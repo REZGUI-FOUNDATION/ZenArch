@@ -1,6 +1,6 @@
 # Path labels for pull requests (actions/labeler, run by .github/workflows/pr-hygiene.yml).
 # Only labels from .github/labels.yml. Add globs here when the code layout is defined.
-documentation:
+type/docs:
   - changed-files:
       - any-glob-to-any-file: ["**/*.md", "docs/**", "llm.txt"]
 area/ci:
