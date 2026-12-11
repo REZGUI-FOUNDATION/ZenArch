@@ -18,6 +18,7 @@ Every workflow follows the same supply-chain rules: actions pinned to a full com
 | Conventional Commits pull request title | [action-semantic-pull-request](https://github.com/amannn/action-semantic-pull-request) | `.github/workflows/pr-hygiene.yml` | yes |
 | Path labels | [labeler](https://github.com/actions/labeler) | `.github/labeler.yml` | no |
 | AI review comments, once per pull request (bot pull requests skipped) | [CodeRabbit](https://coderabbit.ai) app | `.coderabbit.yaml` | no (comments only) |
+| AI review by Claude when a pull request opens (forks and bots skipped; replaces CodeRabbit's automatic review once on) | [claude-code-action](https://github.com/anthropics/claude-code-action) | `.github/workflows/claude-review.yml` | no (comments only) |
 
 ## Scheduled and event jobs
 | What | Tool | When |
@@ -29,6 +30,8 @@ Every workflow follows the same supply-chain rules: actions pinned to a full com
 | Welcome first issue and first pull request | [first-interaction](https://github.com/actions/first-interaction) | on open |
 | Mark, then close, inactive items (exempt: security, blocked, good first issue, help wanted, milestones) | [stale](https://github.com/actions/stale) | daily |
 | Software bill of materials on each release | [sbom-action](https://github.com/anchore/sbom-action) | release published |
+| `@claude` in issues and pull requests (users with write access only) | claude-code-action | on comment |
+| Weekly fact check of the comparison page (opens at most one issue) | claude-code-action | Mondays |
 | Credit every kind of contribution in README | [all-contributors](https://allcontributors.org) app | comment `@all-contributors please add @name for code` |
 
 How to stop each automation without editing code:
@@ -39,5 +42,5 @@ How to stop each automation without editing code:
 ## Not used, and why
 - **Renovate**: Dependabot already updates dependencies; two updaters open duplicate pull requests.
 - **Release Drafter**: release notes come from `changelog.d/` fragments (`scripts/changelog.mjs`).
-- **AI agents that need an API key or subscription token in CI**: against AGENTS.md rule 4 unless the maintainers decide otherwise.
+- **AI agents with a subscription token in CI**: never. The Claude workflows use an API key the maintainers pay for (decision of 11/12/2026); AGENTS.md rule 4 covers the product, not CI. All Claude workflows stay off unless the repository variable `ZEN_CLAUDE=true` (kill switch).
 - **Qodana, Playwright, Promptfoo, MCP-Scan, Trivy**: added when there is code, a UI, prompts, MCP configs or containers to test.
