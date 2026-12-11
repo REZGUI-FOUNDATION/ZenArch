@@ -1,45 +1,65 @@
-# Repository labels: 14 on purpose (ci and stale added 11/12/2026 for the labeler and stale bots). Roadmap phases are tracked with milestones (one per version), not labels.
+# Repository labels, grouped by prefix: type/ (what it is), area/ (where), priority/, status/ (where it stands).
+# "good first issue" and "help wanted" keep GitHub's standard names so GitHub can surface them to newcomers.
+# Roadmap phases are tracked with milestones (one per version), not labels.
 # To change a label, edit this file in a pull request and explain the need.
 # Apply by hand, for each entry: gh label create "<name>" --color <color> --description "<description>" --force
-- name: bug
+- name: type/bug
   color: d73a4a
   description: Something does not work
-- name: enhancement
-  color: a2eeef
+- name: type/feature
+  color: 0e8a16
   description: New feature or idea
-- name: adapter
-  color: 1d76db
-  description: Connection to an agent or tool (request or implementation)
-- name: documentation
+- name: type/docs
   color: 0075ca
-  description: Docs only
-- name: security
+  description: Documentation only
+- name: type/chore
+  color: c5def5
+  description: Upkeep with no user-facing change
+- name: area/adapter
+  color: 5319e7
+  description: Connection to an agent or tool (request or implementation)
+- name: area/core
+  color: 6f42c1
+  description: The small core (policy engine, block list, storage, event bus)
+- name: area/ui
+  color: 8a63d2
+  description: The local web interface
+- name: area/ci
+  color: bfd4f2
+  description: GitHub workflows, bots and repository automation
+- name: area/security
   color: b60205
   description: Security hardening (vulnerabilities go to SECURITY.md, never here)
-- name: dependencies
+- name: area/dependencies
   color: 0366d6
   description: Dependency or GitHub Actions update (used by Dependabot)
+- name: priority/high
+  color: e11d21
+  description: Do next
+- name: priority/medium
+  color: fbca04
+  description: Do soon
+- name: priority/low
+  color: c2e0c6
+  description: When there is time
+- name: status/needs-triage
+  color: fef2c0
+  description: Not reviewed by a maintainer yet
+- name: status/needs-info
+  color: d4c5f9
+  description: Waiting for more details from the author
+- name: status/blocked
+  color: e99695
+  description: Waiting on another issue, a decision or an outside change
+- name: status/rejected
+  color: 000000
+  description: Not taken; the reason is kept in the issue
+- name: status/stale
+  color: cfd3d7
+  description: No activity for a while; closes soon unless updated (set by the stale bot)
 - name: good first issue
   color: 7057ff
   description: Small and well described, good for newcomers
 - name: help wanted
   color: 008672
   description: Open for volunteers, often extras off the critical path
-- name: needs triage
-  color: fbca04
-  description: Not reviewed by a maintainer yet
-- name: needs info
-  color: d4c5f9
-  description: Waiting for more details from the author
-- name: blocked
-  color: e99695
-  description: Waiting on another issue, a decision or an outside change
-- name: rejected
-  color: 000000
-  description: Not taken; the reason is kept in the issue
-- name: ci
-  color: ededed
-  description: GitHub workflows, bots and repository automation
-- name: stale
-  color: cfd3d7
-  description: No activity for a while; closes soon unless updated (set by the stale bot)

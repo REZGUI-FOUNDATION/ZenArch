@@ -3,15 +3,15 @@
 documentation:
   - changed-files:
       - any-glob-to-any-file: ["**/*.md", "docs/**", "llm.txt"]
-ci:
+area/ci:
   - changed-files:
       - any-glob-to-any-file: [".github/**", ".coderabbit.yaml", ".lycheeignore", ".all-contributorsrc"]
-dependencies:
+area/dependencies:
   - changed-files:
       - any-glob-to-any-file: ["package.json", "package-lock.json", "pnpm-lock.yaml"]
-security:
+area/security:
   - changed-files:
       - any-glob-to-any-file: ["SECURITY.md", ".github/workflows/gitleaks.yml", ".github/workflows/codeql.yml", ".github/workflows/scorecard.yml", ".github/workflows/workflow-security.yml"]
-adapter:
+area/adapter:
   - changed-files:
       - any-glob-to-any-file: ["**/adapters/**"]

@@ -1,6 +1,6 @@
 name: Feature request or idea
 description: Propose a feature, an adapter for a tool, or an idea
-labels: ["enhancement", "needs triage"]
+labels: ["type/feature", "status/needs-triage"]
 body:
   - type: textarea
     id: problem

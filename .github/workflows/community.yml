@@ -1,6 +1,6 @@
 # Community upkeep: welcome first issues, mark inactive issues and pull requests (then close them if still quiet),
 # and lock conversations closed for 90 days so old threads do not collect new noise.
-# Exempt: security, blocked, good first issue, help wanted, and anything in a milestone.
+# Exempt: area/security, status/blocked, good first issue, help wanted, and anything in a milestone.
 name: community
 
 on:
@@ -42,10 +42,10 @@ jobs:
           days-before-issue-stale: 60
           days-before-pr-stale: 30
           days-before-close: 14
-          stale-issue-label: stale
-          stale-pr-label: stale
-          exempt-issue-labels: security,blocked,good first issue,help wanted
-          exempt-pr-labels: security,blocked
+          stale-issue-label: status/stale
+          stale-pr-label: status/stale
+          exempt-issue-labels: area/security,status/blocked,good first issue,help wanted
+          exempt-pr-labels: area/security,status/blocked
           exempt-all-milestones: true
           stale-issue-message: This issue has had no activity for 60 days. It will close in 14 days unless someone comments. Closing is not a judgment; it can be reopened.
           stale-pr-message: This pull request has had no activity for 30 days. It will close in 14 days unless it is updated.

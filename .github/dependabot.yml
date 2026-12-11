@@ -7,7 +7,7 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7 # wait a week after a release, so a compromised version is caught before we take it
-    labels: ["dependencies"]
+    labels: ["area/dependencies"]
     commit-message:
       prefix: chore
     groups:
@@ -20,6 +20,6 @@ updates:
   #     interval: weekly
   #   cooldown:
   #     default-days: 7
-  #   labels: ["dependencies"]
+  #   labels: ["area/dependencies"]
   #   commit-message:
   #     prefix: chore
