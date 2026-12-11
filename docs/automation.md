@@ -12,7 +12,7 @@ Every workflow follows the same supply-chain rules: actions pinned to a full com
 | Secrets in the full git history | [gitleaks](https://github.com/gitleaks/gitleaks) CLI | `.github/workflows/gitleaks.yml` | yes |
 | Code vulnerabilities | [CodeQL](https://codeql.github.com) | `.github/workflows/codeql.yml` | yes |
 | Workflow security (permissions, injection, pinning) | [zizmor](https://github.com/zizmorcore/zizmor) | `.github/workflows/workflow-security.yml` | on workflow changes |
-| New dependencies: advisories and licences | [dependency-review-action](https://github.com/actions/dependency-review-action) | `.github/workflows/dependencies.yml` | when a manifest changes |
+| New dependencies: advisories and licences | [dependency-review-action](https://github.com/actions/dependency-review-action) | `.github/workflows/dependencies.yml` | when a manifest changes (needs the repository's Dependency graph turned on) |
 | Known vulnerabilities (osv.dev) | [OSV-Scanner](https://github.com/google/osv-scanner-action) | `.github/workflows/dependencies.yml` | when lockfiles exist |
 | Broken links in Markdown | [lychee](https://github.com/lycheeverse/lychee-action) | `.github/workflows/docs-links.yml` | on docs changes |
 | Conventional Commits pull request title | [action-semantic-pull-request](https://github.com/amannn/action-semantic-pull-request) | `.github/workflows/pr-hygiene.yml` | yes |
