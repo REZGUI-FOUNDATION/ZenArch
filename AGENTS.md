@@ -2,6 +2,13 @@
 
 The **single source of rules** for AI coding agents (Claude Code, Codex, OpenCode, Gemini and others) working in this repository. `CLAUDE.md` and `GEMINI.md` only point here and add tool-specific notes; if they ever disagree with this file, this file wins. Humans: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Entry points for each agent
+- **Read this file natively:** Codex CLI, GitHub Copilot (chat, coding agent and code review), Cline, Roo Code, JetBrains Junie, OpenCode, Kilo Code and Devin, according to their docs (checked 11/12/2026).
+- **Claude Code:** `CLAUDE.md` imports this file (`@AGENTS.md`).
+- **Gemini CLI:** `.gemini/settings.json` adds this file to its context; `GEMINI.md` points here too.
+- **Aider:** run with `--read AGENTS.md`.
+- **Cursor, Windsurf, Zed, Amp and others:** listed as readers on [agents.md](https://agents.md); [TO VERIFY] in their own docs. If your tool does not load this file, tell it to read `AGENTS.md` first.
+
 ## What this project is
 ZenArch (working name: Artificial Superintelligence Central Command) is a light, universal local web app (Node.js + TypeScript on `127.0.0.1`; storage is the built-in `node:sqlite` as a rebuildable index plus append-only JSONL; the UI is React 19 + Tailwind 4 built with Vite into static files; everything except the small core is a plugin) that sits above AI agents and tools. It reads their status, shows one screen, and brings up only what needs a human decision. Read [README.md](README.md), [ROADMAP.md](ROADMAP.md) and [llm.txt](llm.txt) first.
 
@@ -23,6 +30,47 @@ ZenArch (working name: Artificial Superintelligence Central Command) is a light,
 11. **Only publish numbers a script can regenerate.** No hand-typed counts in README, docs or release notes.
 12. **Small files.** Target 600 lines per file, 800 lines maximum (CI enforces it).
 13. **Status comes from signals, never from the screen.** Read agent status only from hooks and OSC 7501. Never parse terminal screen text.
+
+## Intent: what we want, and what we refuse
+Use this list to say "no" early, before any code is written. A refused item stays refused even if it is well made; to change the list, open an issue for the maintainers.
+
+**Wanted**
+- Small adapters that read status from an existing tool (four families: orchestrators, harnesses, providers and gateways, bots).
+- Corrections to facts in the docs and in [docs/comparison.md](docs/comparison.md), each with its source URL and date.
+- Tests, Windows fixes, and anything that makes ZenArch lighter or faster on a weak laptop.
+- Plugins for new features: everything except the small core is a plugin.
+
+**Refused, even if well made**
+- Anything that needs an API key, a subscription token, a model proxy or a non-interactive agent mode inside ZenArch (rule 4).
+- Telemetry, analytics or any silent upload (rule 5).
+- Heavy runtimes in the core: Postgres, Redis, Docker, Electron, a Next.js server, a Python core (rule 3).
+- Native desktop or mobile apps: the browser is the only platform.
+- Built-in models: ZenArch is a harness, not a model (no bundled NLP or embedding models in the core).
+- Reading agent status from the screen (rule 13).
+- Copied code (rule 9), invented facts (rule 1), hand-typed numbers (rule 11).
+- Pull requests that mix topics, reformat unrelated files, or touch many areas at once (rule 10).
+
+**Size ladder**
+- Target: under 200 changed lines per pull request (changelog fragments and generated files excluded).
+- Bigger is possible only after an issue agrees on the plan; split it into parts that each work alone.
+
+## Agent workflow (step by step)
+Follow these steps in order. A human drives the agent and owns the result.
+1. **Read first:** this file, then [README.md](README.md), [ROADMAP.md](ROADMAP.md) and [CONTRIBUTING.md](CONTRIBUTING.md). Do not skim the hard rules.
+2. **Pick one issue.** If none exists for the change, stop and ask the human to open one. Check the intent list above.
+3. **Plan in a few lines** before editing: the files you will touch, what changes, how you will check it. Show the plan to the human.
+4. **Branch from `main`** with a Conventional Commits prefix: `docs/...`, `fix/...`, `feat/...`.
+5. **Change only what the plan says.** Keep files under 600 lines (800 maximum).
+6. **Add one changelog fragment** in `changelog.d/<type>/`, ending with `(thanks @github-name)` of the human owner.
+7. **Run the local checks** and keep their output for the evidence:
+   - `node scripts/changelog.mjs check`
+   - No tracked file over 800 lines, and README under 400 lines (the same tests run in `.github/workflows/checks.yml`).
+   - The tests of the code you touched (once code exists).
+8. **Commit:** the human signs off (`git commit -s`); add a `Co-authored-by:` trailer for the agent.
+9. **Open the pull request** with the template. Fill "Evidence" with real commands and results, and list what you did not check. Leave "Author readiness" for the human; never tick it.
+10. **Answer review comments** (human or bot) with a fix or a short reason. Never resolve a thread without doing one of the two.
+
+If a step fails twice the same way, stop and report what you saw instead of guessing.
 
 ## Every pull request
 - Add one changelog fragment in `changelog.d/<type>/` (see [changelog.d/README.md](changelog.d/README.md)). Never edit `CHANGELOG.md` by hand.

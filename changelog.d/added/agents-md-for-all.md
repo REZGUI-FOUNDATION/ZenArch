@@ -1,0 +1,1 @@
+AGENTS.md for every agent: entry points per tool, an intent list (wanted and refused), a size ladder and a step-by-step agent workflow; "Built with AI, proudly" in README and CONTRIBUTING (thanks @reztahardz)
