@@ -34,14 +34,8 @@ jobs:
           lines=$(wc -l < README.md)
           echo "README.md: $lines lines"
           test "$lines" -lt 400
-      - name: No tracked file over 800 lines (AGENTS.md rule 12)
-        run: |
-          over=0
-          while IFS= read -r f; do
-            n=$(wc -l < "$f")
-            if [ "$n" -gt 800 ]; then echo "::error file=$f::$n lines (maximum 800)"; over=1; fi
-          done < <(git ls-files -- ':!CHANGELOG.md' ':!*.lock' ':!package-lock.json')
-          exit $over
+      - name: File size, 600 lines target and 800 maximum (AGENTS.md rule 12)
+        run: node scripts/file-size.mjs
 
   dco:
     name: DCO sign-off

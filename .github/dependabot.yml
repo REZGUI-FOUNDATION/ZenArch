@@ -1,4 +1,4 @@
-# Dependabot keeps the SHA-pinned actions (and, later, npm packages) up to date.
+# Dependabot keeps the SHA-pinned actions and the locked npm dev dependencies up to date.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -13,13 +13,17 @@ updates:
     groups:
       actions:
         patterns: ["*"]
-  # Enable when package.json lands:
-  # - package-ecosystem: npm
-  #   directory: /
-  #   schedule:
-  #     interval: weekly
-  #   cooldown:
-  #     default-days: 7
-  #   labels: ["area/dependencies"]
-  #   commit-message:
-  #     prefix: chore
+  # Dev dependencies (TypeScript and Node types), locked in package-lock.json.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    labels: ["area/dependencies"]
+    commit-message:
+      prefix: chore
+    ignore:
+      # Node types follow the lowest supported Node line (24), not the newest.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
