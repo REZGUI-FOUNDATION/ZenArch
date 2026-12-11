@@ -1,27 +1,46 @@
 # ZenArch
 
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/REZGUI-FOUNDATION/ZenArch/badge)](https://scorecard.dev/viewer/?uri=github.com/REZGUI-FOUNDATION/ZenArch) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/zenarch-logo-dark.svg">
+    <img src="docs/assets/zenarch-logo-light.svg" alt="ZenArch logo: an arc above three dots, the human in command above the agents" width="320">
+  </picture>
+</p>
 
-**Use your AI tools natively, without API keys, under one board that sits above all of them, on any OS, even a weak PC.**
+<p align="center"><b>One cockpit above all your AI agents. You stay in command.</b></p>
 
-*ZenArch (say "Zen-Arc") — Artificial Superintelligence Central Command — is the human gateway to AI: every agent comes to you, and you stay in command.*
+<p align="center">
+  <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/actions/workflows/checks.yml"><img src="https://img.shields.io/github/actions/workflow/status/REZGUI-FOUNDATION/ZenArch/checks.yml?branch=main&label=checks" alt="Checks status"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/REZGUI-FOUNDATION/ZenArch"><img src="https://api.scorecard.dev/projects/github.com/REZGUI-FOUNDATION/ZenArch/badge" alt="OpenSSF Scorecard"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/REZGUI-FOUNDATION/ZenArch" alt="License"></a>
+  <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/discussions"><img src="https://img.shields.io/github/discussions/REZGUI-FOUNDATION/ZenArch" alt="GitHub Discussions"></a>
+</p>
+
+<p align="center">
+  <a href="ROADMAP.md">Roadmap</a> ·
+  <a href="docs/comparison.md">Comparison</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a> ·
+  <a href="SECURITY.md">Security</a> ·
+  <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/discussions">Discussions</a>
+</p>
+
+ZenArch (say "Zen-Arc") is the human gateway to AI: a local web cockpit where every agent comes to you. Use your AI tools natively, without API keys, under one board that sits above all of them, on any OS, even a weak PC.
+
+> [!NOTE]
+> **Early, docs only.** There is no app code yet and nothing to install. We are in Phase 0 (proofs) and starting Phase 1 (read-only status). See [ROADMAP.md](ROADMAP.md).
 
 > **The core is MIT and free, forever.** Anyone can use it, and anyone can help build it.
 
-**Status:** early. We are in Phase 0 (proofs) and starting Phase 1 (read-only status). The technology stack was locked by the foundations study on 11/12/2026 (see "How it is built"); the roadmap is being rebuilt on it. Nothing here is ready for daily use yet. See [ROADMAP.md](ROADMAP.md).
+## Highlights
+- **Native, no keys.** Each agent runs the way its provider intends, on your own subscription. ZenArch never asks for API keys, never stores subscription tokens, never routes a model through a proxy and never rotates accounts.
+- **One board above all your tools.** One screen for every agent, every agent company and every machine you run, fed by small adapters that turn each tool's own signals into one report format.
+- **"Needs you" first.** Everything that waits for a human decision comes up with ready-made options; the rest is summarized.
+- **Everything is a plugin.** A tiny core (loader, event bus, policy engine, audit log, storage); adapters, tabs and sensors are plugins.
+- **Runs on a weak PC.** Files, hooks, SQLite and a watcher that spends no tokens. No Postgres, Redis or Docker in the core.
 
-## The promises
-| Promise | What it means | How we keep it |
-|---|---|---|
-| **Native, no keys** | Each agent runs the way its provider intends, on your own subscription. For Claude, that is the unmodified interactive Claude Code. | ZenArch never asks for API keys, never stores subscription tokens, never routes a model through a proxy, never rotates accounts. |
-| **One board above all your tools** | One screen for every agent, every agent company and every machine you run. | Small adapters turn each tool's own signals into one report format. |
-| **Extensible** | A tiny core; everything else is a plugin. | The core is only a loader, an event bus, a policy engine, an audit log and storage. Adapters, tabs and sensors are plugins. |
-| **Runs on a weak PC** | The core runs on a dual-core laptop with 8 GB RAM. | Files, hooks, SQLite and a watcher that spends no tokens. No Postgres, Redis or Docker in the core. Measured idle core: about 60 MB RAM; hook start about 0.1 s median (spike on an i3-7100U, 11/12/2026, `_tests/zen_stack_spike`). |
-
-## If you want to understand the problem
+## Why ZenArch
 Your work is spread across many AI tools: coding agents in terminals, agent companies with their own task boards, chat apps, files. Each one asks you to come to it. You lose time switching, and you miss what is waiting for your decision.
 
-## If you want to see the idea
 One place where every agent comes to you, the way subordinate commanders report to a single commander:
 
 - **One screen** shows every agent ("CEO") in one row, with a simple status: working, needs you, done.
@@ -31,7 +50,24 @@ One place where every agent comes to you, the way subordinate commanders report 
 
 ZenArch does **not** replace your tools. It reads them, directs them, and brings up only what needs you.
 
-## If you want to know how it is built
+## Try it (planned)
+Nothing to install yet.
+
+**Target for the first release (not available yet):** two commands, then a page in your browser.
+
+```
+npm install -g zenarch
+zenarch
+```
+
+Then open `http://127.0.0.1:3700`.
+
+Until then: watch or star the repository and read the [roadmap](ROADMAP.md).
+
+## How it is built
+<details>
+<summary>Architecture, stack and the layers under ZenArch</summary>
+
 ZenArch is **one universal local web app**, not one app per operating system.
 
 ```
@@ -74,11 +110,17 @@ Every new tool joins through one small adapter plugin and a minimal contract: **
 
 **Examples (not an exhaustive list, and not endorsements).** Harnesses: Claude Code, Codex CLI, Gemini CLI, OpenCode. Orchestrators: Paperclip and similar. Providers and gateways: model routers. Bots: chat bots. Any agent that publishes an A2A AgentCard can also join. If your tool fills one of these roles, [request an adapter](.github/ISSUE_TEMPLATE/adapter_request.yml).
 
-## If you want to know the principles
+</details>
+
+## Principles
 1. **Above, not instead.** ZenArch reads and directs; it does not duplicate what a tool already does.
 2. **The dashboard stores nothing.** It is a live view over local files, logs and git, so it can be replaced without losing data. The SQLite database is only a rebuildable index, next to an audit log of ZenArch's own actions.
 3. **Native first.** Each agent is used the way its provider intends. No keys, no proxy, no token storage, no account rotation.
 4. **Management by exception.** You see what needs you, not everything that happened.
+
+<details>
+<summary>All principles</summary>
+
 5. **Scripts for numbers, AI for judgment.** Status, quotas and metrics come from scripts that spend no tokens.
 6. **Build small.** A few sections first; a new one only when the previous one is used.
 7. **Manual, then assisted, then automatic.** No task becomes automatic before the first two steps.
@@ -89,29 +131,17 @@ Every new tool joins through one small adapter plugin and a minimal contract: **
 12. **Rolling development.** We use ZenArch while we build it; essentials before extras.
 13. **The tool is yours.** Public roadmap, and contributors credited by name.
 
-## If you want to know what ZenArch builds (and what it does not)
+</details>
+
+## What ZenArch builds (and what it does not)
 **We build:** the unified situation-report format, small adapters that turn each tool's signals into it, the "Needs you" rules, the web dashboard (simple mode by default, advanced modes on demand), and a chief-of-staff session you can talk to.
 
 **We do not build:** task management inside companies, code editors or terminals, models, or a model gateway. Those exist; ZenArch connects to them.
 
-## If you want to try it
-Nothing to install yet.
-
-**Target for the first release (not available yet):** two commands, then a page in your browser.
-
-```
-npm install -g zenarch
-zenarch
-```
-
-Then open `http://127.0.0.1:3700`. (Package name `zenarch` was free on npm on 10/12/2026; it is reserved at the first release.)
-
-Until then: watch or star the repository and read the [roadmap](ROADMAP.md).
-
-## If you want to compare ZenArch with other tools
+## Compare
 See [docs/comparison.md](docs/comparison.md): a dated, sourced comparison with similar projects, including where they are ahead of us.
 
-## If you want to contribute
+## Contribute
 Contributions are welcome, from humans and from humans working with AI agents.
 
 | You want to... | Start here |
@@ -125,16 +155,17 @@ Contributions are welcome, from humans and from humans working with AI agents.
 
 Every commit is signed off (DCO, no CLA). Every change adds a small file in [changelog.d/](changelog.d/README.md) instead of editing the changelog.
 
-## If you are reviewing security
+## Project
+### Security
 - Read [SECURITY.md](SECURITY.md). Never report a vulnerability in a public issue.
 - Supply chain: GitHub Actions are pinned to full commit SHAs, workflows run with least-privilege permissions, and CodeQL, gitleaks and Dependabot run on the repository ([.github/workflows/](.github/workflows/)).
 - Code reuse: we write our own code from ideas. Any code copied from another project is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-## If you are an AI agent reading this repository
+### AI agents reading this repository
 Start with [llm.txt](llm.txt), then [AGENTS.md](AGENTS.md).
 
-## Languages
-English and Arabic. Other languages are welcome when a team of native speakers joins to build and keep them up to date (for example, a Chinese team for Chinese).
+### Languages
+English and Arabic (Arabic README [TO COMPLETE]). Other languages are welcome when a team of native speakers joins to build and keep them up to date.
 
 ## Core team
 - **Founder and maintainer:** [@reztahardz](https://github.com/reztahardz)
