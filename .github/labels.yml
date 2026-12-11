@@ -1,4 +1,4 @@
-# Repository labels: 12 on purpose. Roadmap phases are tracked with milestones (one per version), not labels.
+# Repository labels: 14 on purpose (ci and stale added 11/12/2026 for the labeler and stale bots). Roadmap phases are tracked with milestones (one per version), not labels.
 # To change a label, edit this file in a pull request and explain the need.
 # Apply by hand, for each entry: gh label create "<name>" --color <color> --description "<description>" --force
 - name: bug
@@ -37,3 +37,9 @@
 - name: rejected
   color: 000000
   description: Not taken; the reason is kept in the issue
+- name: ci
+  color: ededed
+  description: GitHub workflows, bots and repository automation
+- name: stale
+  color: cfd3d7
+  description: No activity for a while; closes soon unless updated (set by the stale bot)

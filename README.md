@@ -143,7 +143,10 @@ We build in very small parts. Each part goes to a small team of agents and is re
 ## Contributors
 Every contributor is credited by name here, in each changelog line, and in the release notes.
 
-*No external contributors yet. Yours could be the first name.*
+*No external contributors yet. Yours could be the first name.* Code, docs, ideas, tests and reviews all count: the [all-contributors](https://allcontributors.org) bot adds you to the list below.
+
+<!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
+<!-- ALL-CONTRIBUTORS-LIST:END -->
 
 ## License
 Community edition: [MIT](LICENSE). Copyright (c) 2026 REZGUI-FOUNDATION. **The core is MIT and free, forever.** Third-party code, if any: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -1,0 +1,57 @@
+# Dependency checks. Today the repository has no package manifest, so both jobs mostly confirm "nothing to scan";
+# they start to matter when package.json lands.
+# - dependency-review: blocks a pull request that adds a dependency with a high-severity advisory or a disallowed licence.
+# - osv-scanner: independent vulnerability database (osv.dev), on pull requests and weekly.
+name: dependencies
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "12 4 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  review:
+    name: dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+          deny-licenses: AGPL-1.0-only, AGPL-1.0-or-later, AGPL-3.0-only, AGPL-3.0-or-later, GPL-2.0-only, GPL-2.0-or-later, GPL-3.0-only, GPL-3.0-or-later, SSPL-1.0
+
+  osv-pr:
+    name: osv-scanner (pull request)
+    if: github.event_name == 'pull_request'
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+    with:
+      scan-args: |-
+        --recursive
+        --allow-no-lockfiles
+        ./
+
+  osv-full:
+    name: osv-scanner (full)
+    if: github.event_name != 'pull_request'
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+    with:
+      scan-args: |-
+        --recursive
+        --allow-no-lockfiles
+        ./
