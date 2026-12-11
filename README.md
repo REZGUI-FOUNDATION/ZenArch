@@ -152,6 +152,7 @@ Every contributor is credited by name here, in each changelog line, and in the r
   <tbody>
     <tr>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/reztahardz"><img src="https://avatars.githubusercontent.com/u/363271121?v=4&size=80" width="80px" height="80px" alt="reztahardz"/><br /><sub><b>reztahardz</b></sub></a><br /><a href="#projectManagement-reztahardz" title="Project Management">📆</a> <a href="#maintenance-reztahardz" title="Maintenance">🚧</a> <a href="#ideas-reztahardz" title="Ideas, Planning, & Feedback">🤔</a> <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/commits?author=reztahardz" title="Documentation">📖</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://anthropic.com/claude-code"><img src="https://avatars.githubusercontent.com/u/81847?v=4&size=80" width="80px" height="80px" alt="Claude"/><br /><sub><b>Claude</b></sub></a><br /><a href="https://github.com/REZGUI-FOUNDATION/ZenArch/commits?author=claude" title="Code">💻</a> <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/commits?author=claude" title="Documentation">📖</a> <a href="#infra-claude" title="Infrastructure (Hosting, Build-Tools, etc)">🚇</a> <a href="#research-claude" title="Research">🔬</a></td>
     </tr>
   </tbody>
 </table>
