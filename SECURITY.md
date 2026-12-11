@@ -8,9 +8,7 @@ ZenArch has no release yet. Security fixes go to `main`.
 ## Reporting a vulnerability
 **Do not open a public issue.**
 
-Write to **rez.tahar.dz@gmail.com** with the subject `[ZenArch security]` (temporary address until the project has its own domain).
-
-Once the repository is public, you can also use GitHub's private reporting: the **Security** tab, then **Report a vulnerability**.
+Use GitHub's private reporting: the **Security** tab of this repository, then **Report a vulnerability**. Only the maintainers see the report. A project email address will be added once the project has its own domain.
 
 Please include:
 - what is affected and how to reproduce it;

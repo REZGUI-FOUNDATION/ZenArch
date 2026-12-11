@@ -18,7 +18,7 @@ We want ZenArch to be a welcoming project for everyone, whatever their backgroun
 ## Enforcement
 Maintainers may edit or remove contributions, and warn, suspend or ban participants who break this code.
 
-Report problems privately to the maintainers at: rez.tahar.dz@gmail.com (temporary address until the project has its own domain). Reports are handled confidentially.
+Report problems privately to the maintainers through GitHub's private reporting (the **Security** tab, then **Report a vulnerability**), and say it is a conduct report. A project email address will be added once the project has its own domain. Reports are handled confidentially.
 
 ## Attribution
 This code is inspired by the [Contributor Covenant](https://www.contributor-covenant.org/), version 2.1.
