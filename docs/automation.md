@@ -17,17 +17,24 @@ Every workflow follows the same supply-chain rules: actions pinned to a full com
 | Broken links in Markdown | [lychee](https://github.com/lycheeverse/lychee-action) | `.github/workflows/docs-links.yml` | on docs changes |
 | Conventional Commits pull request title | [action-semantic-pull-request](https://github.com/amannn/action-semantic-pull-request) | `.github/workflows/pr-hygiene.yml` | yes |
 | Path labels | [labeler](https://github.com/actions/labeler) | `.github/labeler.yml` | no |
-| AI review comments | [CodeRabbit](https://coderabbit.ai) app | `.coderabbit.yaml` | no (comments only) |
+| AI review comments, once per pull request (bot pull requests skipped) | [CodeRabbit](https://coderabbit.ai) app | `.coderabbit.yaml` | no (comments only) |
 
 ## Scheduled and event jobs
 | What | Tool | When |
 |---|---|---|
 | Security posture score (public) | [OpenSSF Scorecard](https://github.com/ossf/scorecard-action) | push to `main`, weekly |
-| Dependency and action updates | Dependabot | weekly |
+| Dependency and action updates (7-day cooldown) | Dependabot | weekly |
+| Auto-merge Dependabot patch and minor updates once the ruleset's required checks pass (kill switch for new requests: variable `ZEN_AUTOMERGE_DEPS=false`; cancel a pending one with `gh pr merge --disable-auto <number>`) | [fetch-metadata](https://github.com/dependabot/fetch-metadata) + `gh` | `.github/workflows/dependabot-automerge.yml` |
+| Lock issues and pull requests closed for 90 days | [lock-threads](https://github.com/dessant/lock-threads) | daily |
 | Welcome first issue and first pull request | [first-interaction](https://github.com/actions/first-interaction) | on open |
 | Mark, then close, inactive items (exempt: security, blocked, good first issue, help wanted, milestones) | [stale](https://github.com/actions/stale) | daily |
 | Software bill of materials on each release | [sbom-action](https://github.com/anchore/sbom-action) | release published |
 | Credit every kind of contribution in README | [all-contributors](https://allcontributors.org) app | comment `@all-contributors please add @name for code` |
+
+How to stop each automation without editing code:
+- **Workflows:** disable the workflow in the Actions tab, or use its kill-switch variable where one exists.
+- **CodeRabbit and all-contributors apps:** suspend or uninstall them in the organization settings, under GitHub Apps.
+- **Dependabot updates:** pause them in the repository's Insights, Dependency graph, Dependabot tab, or remove `.github/dependabot.yml`.
 
 ## Not used, and why
 - **Renovate**: Dependabot already updates dependencies; two updaters open duplicate pull requests.

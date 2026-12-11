@@ -1,9 +1,12 @@
 ## What and why
-<!-- What does this change, and which issue does it close? -->
+<!-- What does this change, and which issue does it close? One topic per pull request. -->
 Closes #
 
-## How I checked it
-<!-- Commands you ran and what they showed. No "done" without evidence. -->
+## Evidence
+<!-- Never report a check you did not run as passing. -->
+- **Ran:** <!-- commands, and what they showed -->
+- **Observed:** <!-- result, screenshot or output -->
+- **Not checked:** <!-- what you did not verify, or "nothing" -->
 
 ## Reviewer notes
 <!-- Anything the reviewer should look at first. -->
@@ -16,4 +19,7 @@ Closes #
 - [ ] The core stays light (no Postgres, Redis or Docker required) and sends no telemetry
 - [ ] No tokens, keys or personal data in code, logs or screenshots
 - [ ] No copied code, or it is MIT/Apache-2.0 and listed in THIRD_PARTY_NOTICES.md
-- [ ] If an AI agent helped: I have read, understood and tested all of it (and added `Co-authored-by`)
+
+## Human owner
+<!-- Only the human who submits this pull request ticks this box. An AI agent must never tick it, also for maintainers. -->
+- [ ] **Author readiness:** I am the human owner of this change. I read the final diff, I can explain every line, I tested it, and the evidence above is real. AI help is credited with `Co-authored-by`.
