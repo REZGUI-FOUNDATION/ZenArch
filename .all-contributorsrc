@@ -3,11 +3,27 @@
   "projectOwner": "REZGUI-FOUNDATION",
   "repoType": "github",
   "repoHost": "https://github.com",
-  "files": ["README.md"],
+  "files": [
+    "README.md"
+  ],
   "imageSize": 80,
   "commit": false,
   "commitConvention": "angular",
   "contributorsPerLine": 7,
   "linkToUsage": false,
-  "contributors": []
+  "contributors": [
+    {
+      "login": "reztahardz",
+      "name": "reztahardz",
+      "avatar_url": "https://avatars.githubusercontent.com/u/363271121?v=4",
+      "profile": "https://github.com/reztahardz",
+      "contributions": [
+        "projectManagement",
+        "maintenance",
+        "ideas",
+        "doc"
+      ]
+    }
+  ],
+  "commitType": "docs"
 }
