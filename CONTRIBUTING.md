@@ -73,7 +73,7 @@ Pull requests with unsigned commits cannot be merged; a check verifies it. To fi
 ZenArch is built with AI agents, proudly: using them is an honour here, not something to hide. Contributions made with AI agents are welcome. Your agent follows the step-by-step "Agent workflow" in [AGENTS.md](AGENTS.md); you drive it, check its plan before it edits, and own the result. Every pull request has a **human owner** who is responsible for it: you must have read, understood and tested what you submit, and you tick "Author readiness" in the pull request template yourself. An AI agent never ticks it, also for maintainers. Fill the "Evidence" section with what you ran, what you saw, and what you did not check. Bot pull requests (Dependabot, all-contributors) have no human owner: a maintainer reviews them, and small Dependabot updates may merge automatically once the required checks pass. Point your agent to [AGENTS.md](AGENTS.md), the single source of rules for agents. Low-effort pull requests (unrelated edits, invented facts, untested code) are closed without review.
 
 ## Labels
-Labels are declared in [.github/labels.yml](.github/labels.yml) (about 12, on purpose). To propose a new one, edit that file in a pull request and explain the need.
+Labels are declared in [.github/labels.yml](.github/labels.yml) (about 20 on purpose, grouped by prefix: `type/`, `area/`, `priority/`, `status/`). To propose a new one, edit that file in a pull request and explain the need.
 
 ## Style
 - Documentation in English, short sentences, one idea per paragraph.

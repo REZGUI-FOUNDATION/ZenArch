@@ -1,6 +1,6 @@
 name: Adapter request
 description: Ask for an agent or tool to be supported by ZenArch
-labels: ["adapter", "needs triage"]
+labels: ["area/adapter", "status/needs-triage"]
 body:
   - type: markdown
     attributes:
