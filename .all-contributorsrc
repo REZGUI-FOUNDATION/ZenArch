@@ -3,11 +3,24 @@
   "projectOwner": "REZGUI-FOUNDATION",
   "repoType": "github",
   "repoHost": "https://github.com",
-  "files": ["README.md"],
+  "files": [
+    "README.md"
+  ],
   "imageSize": 80,
   "commit": false,
   "commitConvention": "angular",
   "contributorsPerLine": 7,
   "linkToUsage": false,
-  "contributors": []
+  "contributors": [
+    {
+      "login": "coderabbitai",
+      "name": "CodeRabbit",
+      "avatar_url": "https://avatars.githubusercontent.com/u/132028505?v=4",
+      "profile": "https://www.coderabbit.ai/?utm_source=cr_org&utm_medium=github",
+      "contributions": [
+        "review"
+      ]
+    }
+  ],
+  "commitType": "docs"
 }
