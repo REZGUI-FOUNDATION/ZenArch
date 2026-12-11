@@ -1,6 +1,6 @@
-# Secret scanning with gitleaks on every push, pull request and weekly.
-# Organization repositories need a GITLEAKS_LICENSE secret (a free key from gitleaks.io), per the action's README.
-# PR comments are off so the job keeps read-only permissions.
+# Secret scanning with the gitleaks CLI (MIT) on every push, pull request and weekly.
+# The CLI needs no licence key (the gitleaks-action does, for organization repositories).
+# The release archive is pinned by version and SHA-256; Dependabot does not update it, so bump both by hand.
 name: gitleaks
 
 on:
@@ -13,25 +13,26 @@ on:
 
 permissions:
   contents: read
-  pull-requests: read # the action lists the commits of a pull request
 
 jobs:
   scan:
     name: gitleaks
     runs-on: ubuntu-latest
-    env:
-      HAS_LICENSE: ${{ secrets.GITLEAKS_LICENSE != '' }}
     timeout-minutes: 10
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - if: env.HAS_LICENSE != 'true'
-        run: echo "::warning::GITLEAKS_LICENSE secret missing; scan skipped until the board adds it"
-      - if: env.HAS_LICENSE == 'true'
-        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
-          GITLEAKS_ENABLE_COMMENTS: "false"
+      - name: Install gitleaks (checksum verified)
+        run: |
+          file="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSLo "$RUNNER_TEMP/$file" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$file"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$file" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$file" -C "$RUNNER_TEMP" gitleaks
+      - name: Scan the full git history
+        run: |
+          "$RUNNER_TEMP/gitleaks" git --redact --no-banner --verbose .

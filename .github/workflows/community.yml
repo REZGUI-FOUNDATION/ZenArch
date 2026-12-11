@@ -1,0 +1,50 @@
+# Community upkeep: welcome first issues, and mark inactive issues and pull requests (then close them if still quiet).
+# Exempt: security, blocked, good first issue, help wanted, and anything in a milestone.
+name: community
+
+on:
+  issues:
+    types: [opened]
+  schedule:
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  welcome:
+    name: first issue
+    if: github.event_name == 'issues'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/first-interaction@1c4688942c71f71d4f5502a26ea67c331730fa4d # v3.1.0
+        with:
+          repo_token: ${{ github.token }}
+          issue_message: |
+            Thank you for your first issue on ZenArch! A maintainer will triage it.
+            Please never post API keys, tokens, private data or full logs here. Security problems go through private reporting (see SECURITY.md).
+
+  stale:
+    name: inactive items
+    if: github.event_name != 'issues'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93 # v11.0.0
+        with:
+          days-before-issue-stale: 60
+          days-before-pr-stale: 30
+          days-before-close: 14
+          stale-issue-label: stale
+          stale-pr-label: stale
+          exempt-issue-labels: security,blocked,good first issue,help wanted
+          exempt-pr-labels: security,blocked
+          exempt-all-milestones: true
+          stale-issue-message: This issue has had no activity for 60 days. It will close in 14 days unless someone comments. Closing is not a judgment; it can be reopened.
+          stale-pr-message: This pull request has had no activity for 30 days. It will close in 14 days unless it is updated.

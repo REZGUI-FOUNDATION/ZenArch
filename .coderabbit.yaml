@@ -1,0 +1,30 @@
+# CodeRabbit AI review (free for public repositories). Active only after the board installs the CodeRabbit GitHub App.
+# It reviews and comments; it never approves, merges or pushes. Humans decide.
+language: en-US
+reviews:
+  profile: chill
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+  auto_review:
+    enabled: true
+    drafts: false
+  path_instructions:
+    - path: "**/*"
+      instructions: |
+        Enforce AGENTS.md "Hard rules". In particular flag: invented facts or numbers; any code that asks for or stores
+        API keys or subscription tokens, overrides ANTHROPIC_BASE_URL, or uses `claude -p`, the Agent SDK or
+        --dangerously-skip-permissions; telemetry or silent remote calls; binding beyond 127.0.0.1 without auth;
+        heavy dependencies (Postgres, Redis, Docker, Electron, Next.js server, better-sqlite3, node-pty) in the core;
+        reading agent status from terminal screen text instead of hooks or OSC 7501; files over 800 lines.
+    - path: "**/*.ts"
+      instructions: |
+        Prioritize input validation, async races, path traversal, secret handling, and missing tests.
+        Skip style comments that a linter would catch.
+    - path: ".github/workflows/**"
+      instructions: |
+        Check least-privilege permissions, pull_request_target hazards, actions pinned to a full SHA,
+        persist-credentials: false, and secrets never exposed to fork pull requests.
+chat:
+  auto_reply: true
