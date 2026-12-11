@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZenArch: one cockpit above all your AI agents</title>
+<meta name="description" content="ZenArch is a local web cockpit where every AI agent comes to you. One cockpit above all your AI agents. You stay in command.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="zenarch-favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="./" aria-label="ZenArch home">
+    <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path class="arc" d="M3.5 12.5a8.5 8.5 0 0 1 17 0"/><g class="dots"><circle cx="5.5" cy="19" r="2.2"/><circle cx="12" cy="19" r="2.2"/><circle cx="18.5" cy="19" r="2.2"/></g></svg>
+    <span>ZenArch</span>
+  </a>
+  <nav aria-label="Project links">
+    <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/ROADMAP.md">Roadmap</a>
+    <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/CONTRIBUTING.md">Contribute</a>
+    <a href="https://github.com/REZGUI-FOUNDATION/ZenArch">GitHub</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>One cockpit above all your AI agents. You stay in command.</h1>
+    <p class="lead">ZenArch (say "Zen-Arc") is the human gateway to AI: a local web cockpit where every agent comes to you. Use your AI tools natively, without API keys, under one board that sits above all of them, on any OS, even a weak PC.</p>
+    <p class="note"><strong>Early, docs only.</strong> There is no app code yet and nothing to install. We are in Phase 0 (proofs) and starting Phase 1 (read-only status).</p>
+    <p class="actions">
+      <a class="primary" href="https://github.com/REZGUI-FOUNDATION/ZenArch">Watch or star on GitHub</a>
+      <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/ROADMAP.md">Read the roadmap</a>
+    </p>
+  </section>
+
+  <section>
+    <h2>Highlights</h2>
+    <ul class="cards">
+      <li><h3>Native, no keys</h3><p>Each agent runs the way its provider intends, on your own subscription. ZenArch never asks for API keys, never stores subscription tokens, never routes a model through a proxy and never rotates accounts.</p></li>
+      <li><h3>One board above all your tools</h3><p>One screen for every agent, every agent company and every machine you run, fed by small adapters that turn each tool's own signals into one report format.</p></li>
+      <li><h3>"Needs you" first</h3><p>Everything that waits for a human decision comes up with ready-made options; the rest is summarized.</p></li>
+      <li><h3>Everything is a plugin</h3><p>A tiny core (loader, event bus, policy engine, audit log, storage); adapters, tabs and sensors are plugins.</p></li>
+      <li><h3>Runs on a weak PC</h3><p>Files, hooks, SQLite and a watcher that spends no tokens. No Postgres, Redis or Docker in the core.</p></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Roadmap</h2>
+    <p>Versions, not dates. A phase ships when its measured exit condition is met. Version 1 = phases 1 to 5.</p>
+    <ol class="phases">
+      <li><b>0 · Reconnaissance</b> <span>Survey and proofs</span> <em>done</em></li>
+      <li class="next"><b>1 · Operations picture</b> <span>See all your work from one screen. Read-only.</span> <em>next</em></li>
+      <li><b>2 · Decision room</b> <span>Every decision through one card</span> <em>later</em></li>
+      <li><b>3 · Orders and tasks</b> <span>Goal in plain words, brief, delegated lead, called only for exceptions</span> <em>later</em></li>
+      <li><b>4 · Hardening</b> <span>No critical finding; plugins isolated</span> <em>later</em></li>
+      <li><b>5 · Wider command</b> <span>Four agents from one screen</span> <em>later</em></li>
+      <li><b>1.0</b> <span>First stable release</span> <em>later</em></li>
+    </ol>
+    <p>After 1.0: phone (phase 6), chain of command (7), headquarters and marketplace (8); life and business (9) and scale (10) are under consideration.</p>
+  </section>
+
+  <section>
+    <h2>Try it (planned)</h2>
+    <p>Nothing to install yet. Target for the first release (not available yet): two commands, then a page in your browser at <code>http://127.0.0.1:3700</code>.</p>
+    <pre><code>npm install -g zenarch
+zenarch</code></pre>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>The core is MIT and free, forever. Built with AI agents, in the open; a human owns every change.</p>
+  <p><a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/LICENSE">MIT license</a> · <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/SECURITY.md">Security</a> · <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/discussions">Discussions</a> · <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/README.ar.md" lang="ar">العربية</a></p>
+  <p class="small">Temporary homepage on GitHub Pages. No cookies, no trackers, no external requests.</p>
+</footer>
+</body>
+</html>

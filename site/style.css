@@ -1,0 +1,53 @@
+/* ZenArch temporary homepage. Colours from docs/brand/tokens.json; no gradients, no shadows, no web fonts. */
+:root {
+  --paper: #F6F4EF; --surface: #FFFFFF; --ink: #15171C; --stone: #6B6F76;
+  --torii: #D8432A; --on-accent: #FFFFFF; --hairline: #D9D5CB; --border: #85898F;
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #15171C; --surface: #1E2128; --ink: #F6F4EF; --stone: #9AA0A8;
+    --torii: #FF6B4A; --on-accent: #15171C; --hairline: #3A3F48; --border: #6B7280;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-size: 16px; line-height: 24px; }
+.wrap { max-width: 960px; margin: 0 auto; padding: 0 16px; }
+a { color: var(--ink); text-underline-offset: 3px; }
+a:focus-visible { outline: 2px solid var(--torii); outline-offset: 2px; border-radius: 4px; }
+code, pre { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 14px; }
+pre { background: var(--surface); border: 1px solid var(--hairline); border-radius: 8px; padding: 16px; overflow-x: auto; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 24px; padding-bottom: 24px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 8px; text-decoration: none; font-size: 20px; font-weight: 600; }
+.mark { width: 32px; height: 32px; }
+.arc { fill: none; stroke: var(--torii); stroke-width: 2.6; stroke-linecap: round; }
+.dots { fill: var(--ink); }
+nav { display: flex; gap: 16px; font-size: 14px; }
+h1 { font-size: 48px; line-height: 52px; font-weight: 600; margin: 32px 0 24px; max-width: 18ch; }
+h2 { font-size: 24px; line-height: 32px; font-weight: 600; margin: 0 0 16px; }
+h3 { font-size: 20px; line-height: 28px; font-weight: 600; margin: 0 0 8px; }
+section { padding: 32px 0; border-top: 1px solid var(--hairline); }
+section.hero { border-top: 0; padding-top: 0; }
+.lead { font-size: 20px; line-height: 28px; max-width: 60ch; }
+.note { color: var(--stone); max-width: 60ch; }
+.note strong { color: var(--ink); }
+.actions { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; margin-top: 24px; }
+.actions .primary { background: var(--torii); color: var(--on-accent); font-weight: 600; font-size: 19px; padding: 12px 16px; border-radius: 8px; text-decoration: none; }
+.cards { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.cards li { background: var(--surface); border: 1px solid var(--hairline); border-radius: 8px; padding: 24px; }
+.cards p { margin: 0; color: var(--stone); }
+.phases { list-style: none; padding: 0; margin: 0 0 16px; border: 1px solid var(--hairline); border-radius: 8px; background: var(--surface); }
+.phases li { display: grid; grid-template-columns: 14rem 1fr 4rem; gap: 16px; padding: 12px 16px; border-top: 1px solid var(--hairline); }
+.phases li:first-child { border-top: 0; }
+.phases span { color: var(--stone); }
+.phases em { font-style: normal; font-size: 14px; color: var(--stone); text-align: right; }
+.phases .next em { color: var(--ink); font-weight: 600; }
+.phases .next b { border-left: 3px solid var(--ink); padding-left: 8px; }
+footer { padding-top: 32px; padding-bottom: 32px; border-top: 1px solid var(--hairline); color: var(--stone); font-size: 14px; line-height: 20px; }
+footer a { color: var(--stone); }
+.small { font-size: 12px; line-height: 16px; }
+@media (max-width: 640px) {
+  h1 { font-size: 32px; line-height: 40px; }
+  .phases li { grid-template-columns: 1fr; gap: 4px; }
+  .phases em { text-align: left; }
+}
