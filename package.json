@@ -1,0 +1,20 @@
+{
+  "name": "zenarch",
+  "version": "0.0.1",
+  "private": true,
+  "description": "A light local cockpit where one human supervises many AI agents.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test \"test/**/*.test.ts\" \"test/**/*.test.mjs\"",
+    "check:size": "node scripts/file-size.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "7.0.2"
+  }
+}

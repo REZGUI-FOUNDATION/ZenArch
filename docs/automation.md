@@ -7,7 +7,8 @@ Every workflow follows the same supply-chain rules: actions pinned to a full com
 ## Checks on every pull request
 | What | Tool | File | Blocks merge? |
 |---|---|---|---|
-| Changelog fragments, README length, no file over 800 lines | own script | `.github/workflows/checks.yml` | yes |
+| Changelog fragments, README length, file size (warning over 600 lines, error over 800) | own scripts | `.github/workflows/checks.yml` | yes |
+| Type check and tests on Windows, macOS and Linux, Node 24 and 26 | `tsc`, `node:test` | `.github/workflows/test.yml` | not yet [TO COMPLETE]: add to the ruleset |
 | DCO sign-off on every human commit | own script | `.github/workflows/checks.yml` | yes |
 | Secrets in the full git history | [gitleaks](https://github.com/gitleaks/gitleaks) CLI | `.github/workflows/gitleaks.yml` | yes |
 | Code vulnerabilities | [CodeQL](https://codeql.github.com) | `.github/workflows/codeql.yml` | yes |
