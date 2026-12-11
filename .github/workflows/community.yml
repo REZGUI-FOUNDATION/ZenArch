@@ -64,5 +64,6 @@ jobs:
           process-only: issues, prs
           issue-inactive-days: 90
           pr-inactive-days: 90
-          issue-comment: This issue was closed 90 days ago and is now locked. Please open a new issue and link this one.
-          pr-comment: This pull request was closed 90 days ago and is now locked.
+          # No lock comment: a comment posted before a failed lock would reset the inactivity clock.
+          issue-comment: ""
+          pr-comment: ""

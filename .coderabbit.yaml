@@ -13,7 +13,6 @@ reviews:
     drafts: false
     auto_incremental_review: false # comment "@coderabbitai review" to ask again after new commits
     ignore_usernames: ["allcontributors[bot]", "dependabot[bot]"]
-    ignore_title_keywords: ["as a contributor"]
   path_instructions:
     - path: "**/*"
       instructions: |

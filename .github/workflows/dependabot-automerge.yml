@@ -1,5 +1,7 @@
 # Auto-merge Dependabot patch and minor updates once every required check passes. Majors wait for a human.
-# Kill switch: set the repository variable ZEN_AUTOMERGE_DEPS to "false" to stop it without editing this file.
+# Kill switch: set the repository variable ZEN_AUTOMERGE_DEPS to "false" to stop new auto-merge requests.
+# It does not cancel requests already made: for each open Dependabot PR run `gh pr merge --disable-auto <number>`.
+# Auto-merge waits only for the ruleset's required checks; the settings review R-57 makes one aggregate check required.
 # Needs "Allow auto-merge" in the repository settings (settings review R-57); until then the merge step is skipped.
 name: dependabot auto-merge
 
