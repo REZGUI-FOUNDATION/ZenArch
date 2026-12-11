@@ -1,0 +1,75 @@
+# ZenArch visual identity
+
+<img src="../assets/zenarch-mark-light.svg" alt="ZenArch mark: an arc above three dots" width="64">
+
+The brand book for anyone who builds, designs or writes for ZenArch. The tokens are in [tokens.json](tokens.json) (source) and [tokens.css](tokens.css) (CSS custom properties); the logo files are in [docs/assets/](../assets/).
+
+ZenArch is an open-source browser cockpit where one human supervises many AI coding agents. Its identity is calm, precise and plain: warm paper, near-black ink, one red-orange accent that always means the human.
+
+## Name
+
+ZenArch is said "Zen-Arc". Zen is calm: the cockpit stays quiet while many agents work. Arc is the arc that oversees, and also a story arc: work with a beginning, a middle and a hand-back to the human. Arch is architecture: the structure that holds the agents together. Write it exactly `ZenArch`, one word, capital Z and A. Never "Zen Arch", "ZENARCH" or "Zenarch".
+
+## Mark: "Command deck"
+
+An arc sits above three equal dots: the human in command above the agents. It is drawn on a 24-unit grid and stays legible at 16 px. Logo files are in [docs/assets/](../assets/).
+
+- Use `zenarch-mark-light.svg` / `zenarch-logo-light.svg` on light grounds (`paper`, white) and the `-dark` files on dark grounds. Use `zenarch-favicon.svg` for tabs and app icons.
+- Arc in `torii`, dots in `ink`. Never recolor the dots; never put the arc in another colour.
+- Clear space: at least one dot diameter on every side. Minimum size: 16 px.
+- No gradients, no glow, no shadows, no outlines, no stretching or rotating.
+- No blue-purple gradients and no robot, brain or sparkle clichés anywhere in ZenArch material.
+- Rejected options, kept for the record: A "Zenith arch" (a gate with a dot above it) and B "Z-Arc" (a Z with an arc as its top bar). C won because it is the only one that shows the human-above-agents relationship at 16 px.
+
+## Colour
+
+| Token | Light | Dark | Use |
+| --- | --- | --- | --- |
+| `ink` | #15171C | #F6F4EF | Primary text, the dots of the mark. |
+| `paper` | #F6F4EF | #15171C | Page background. |
+| `surface-raised` | #FFFFFF | #1E2128 | Cards and panels on `paper`. |
+| `stone` | #6B6F76 | #9AA0A8 | Secondary text, captions, metadata. |
+| `torii` | #D8432A | #FF6B4A | Accent: the arc of the mark, focus rings, one primary action per view, "needs you" emphasis. |
+| `on-accent` | #FFFFFF | #15171C | Text on a `torii` fill. |
+| `hairline` | #D9D5CB | #3A3F48 | Decorative dividers and card outlines only. |
+| `border-strong` | #85898F | #6B7280 | Borders of inputs and controls (3:1 or more). |
+
+Contrast, WCAG 2 (checked on `paper` / `surface-raised`):
+
+- `ink`: 16.31 / 17.93 light, 16.31 / 14.66 dark. Pass.
+- `stone`: 4.59 / 5.05 light, 6.80 / 6.11 dark. Pass for text.
+- `torii` light: 4.02 on `paper`, 4.42 on `surface-raised`. Fails 4.5:1 for body text, so on light it is for marks, rings, icons and large text (24px+, or bold 19px+) only. Never set small text in `torii`; use `ink` and add a `torii` mark beside it. Dark: 6.36 / 5.72, passes for text.
+- `on-accent` on `torii`: 4.42 light (large or bold 19px+ text only), 6.36 dark.
+- `border-strong`: 3.20 / 3.52 light, 3.71 / 3.33 dark. Pass for controls. `hairline` (1.33 light, 1.69 dark) is decorative and never the only edge of a control.
+
+Rules: text is `ink` or `stone` on `paper` or `surface-raised`. Use `torii` once per view for the single most important thing, and for focus (a solid 2 px ring in `torii`, at least 3:1 on every surface listed). Do not use `torii` for decoration or for state colours.
+
+Status colours for the app (success, warning, error, info) are not decided: [TO VERIFY] with the board. Do not invent them; when needed, pair any future status colour with a word or icon and keep success and error apart in lightness, not hue alone.
+
+## Typography
+
+Families are hosted faces with system fallbacks, no font files in this system: `sans` is Inter, "Segoe UI", system-ui, sans-serif; `mono` is "JetBrains Mono", ui-monospace, monospace. Use `mono` for code, commands, agent logs, paths and identifiers; `sans` for everything else. Weights are 400 for text and 600 for headings and emphasis.
+
+| Style | Size / line | Weight | Use |
+| --- | --- | --- | --- |
+| `caption` | 12 / 16 | 400 | Timestamps, labels, helper text, in `stone`. |
+| `small` | 14 / 20 | 400 | Dense UI, tables, agent log lines. |
+| `body` | 16 / 24 | 400 | Default reading text. |
+| `h4` | 20 / 28 | 600 | Panel and card titles. |
+| `h3` | 24 / 32 | 600 | Section titles. |
+| `h2` | 32 / 40 | 600 | Page titles. |
+| `display` | 48 / 52 | 600 | Cover and landing headline only. |
+
+## Spacing and shape
+
+Spacing steps: `space-1` 4, `space-2` 8, `space-3` 12, `space-4` 16, `space-6` 24, `space-8` 32 (px). Use `space-4` as the default padding and `space-6` inside cards. Radii: `radius-sm` 4 for inputs and tags, `radius-md` 8 for buttons and cards, `radius-lg` 12 for panels and dialogs. Separate surfaces with `hairline` borders, not shadows.
+
+## Voice
+
+Plain, calm, honest. Short sentences. Say what happened and what the human can do next; never hype, never apologise theatrically, no exclamation marks, no emoji as decoration. Do not claim what the software does not yet do. Where a fact is unknown, write [TO VERIFY] or [TO COMPLETE] instead of guessing. The repository and the product UI are in English; board documents are English and Arabic. Tagline: "One cockpit above all your AI agents. You stay in command."
+
+## Open items
+
+- Status colours: [TO VERIFY] with the board.
+- Component library, icon set and motion: not yet defined [TO VERIFY].
+- Inter and JetBrains Mono are named but not bundled; confirm the hosting approach [TO VERIFY].
