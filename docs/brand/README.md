@@ -44,11 +44,11 @@ Contrast, WCAG 2 (checked on `paper` / `surface-raised`):
 
 Rules: text is `ink` or `stone` on `paper` or `surface-raised`. Use `torii` once per view for the single most important thing, and for focus (a solid 2 px ring in `torii`, at least 3:1 on every surface listed). Do not use `torii` for decoration or for state colours.
 
-Status colours for the app (success, warning, error, info) are not decided: [TO VERIFY] with the board. Do not invent them; when needed, pair any future status colour with a word or icon and keep success and error apart in lightness, not hue alone.
+There are no status colours (decided 11/12/2026). The app shows status by shape and word (filled dot = working, hollow dot = idle, triangle = stuck), and `torii` alone means "needs you". The one exception to "torii once per view" is the godmode bar, which runs across every screen while godmode is on. Details in [docs/ui.md](../ui.md).
 
 ## Typography
 
-Families are hosted faces with system fallbacks, no font files in this system: `sans` is Inter, "Segoe UI", system-ui, sans-serif; `mono` is "JetBrains Mono", ui-monospace, monospace. Use `mono` for code, commands, agent logs, paths and identifiers; `sans` for everything else. Weights are 400 for text and 600 for headings and emphasis.
+Families, with system fallbacks: `sans` is Inter, "IBM Plex Sans Arabic", "Segoe UI", system-ui, sans-serif (Inter for Latin, IBM Plex Sans Arabic for Arabic); `mono` is "JetBrains Mono", ui-monospace, monospace. All three are SIL OFL 1.1. The app bundles the font files and serves them locally; it never loads fonts from a CDN (decided 11/12/2026). Use `mono` for code, commands, agent logs, paths and identifiers; `sans` for everything else. Weights are 400 for text and 600 for headings and emphasis.
 
 | Style | Size / line | Weight | Use |
 | --- | --- | --- | --- |
@@ -66,10 +66,11 @@ Spacing steps: `space-1` 4, `space-2` 8, `space-3` 12, `space-4` 16, `space-6` 2
 
 ## Voice
 
-Plain, calm, honest. Short sentences. Say what happened and what the human can do next; never hype, never apologise theatrically, no exclamation marks, no emoji as decoration. Do not claim what the software does not yet do. Where a fact is unknown, write [TO VERIFY] or [TO COMPLETE] instead of guessing. The repository and the product UI are in English; board documents are English and Arabic. Tagline: "One cockpit above all your AI agents. You stay in command."
+Plain, calm, honest. Short sentences. Say what happened and what the human can do next; never hype, never apologise theatrically, no exclamation marks, no emoji as decoration. Do not claim what the software does not yet do. Where a fact is unknown, write [TO VERIFY] or [TO COMPLETE] instead of guessing. The repository is in English. The product UI ships in English and Arabic (right-to-left), and follows the browser language on first run; board documents are English and Arabic. Tagline: "One cockpit above all your AI agents. You stay in command."
 
 ## Open items
 
-- Status colours: [TO VERIFY] with the board.
-- Component library, icon set and motion: not yet defined [TO VERIFY].
-- Inter and JetBrains Mono are named but not bundled; confirm the hosting approach [TO VERIFY].
+Decided 11/12/2026, see [docs/ui.md](../ui.md): no status colours; shadcn-style components with [Lucide](https://lucide.dev) icons (ISC); fonts bundled with the app; theme follows the system with a manual switch.
+
+- Motion: not yet defined [TO VERIFY].
+- Font file sizes after subsetting [TO VERIFY].

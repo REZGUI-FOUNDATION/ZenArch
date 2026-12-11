@@ -23,6 +23,7 @@
   <a href="SECURITY.md">Security</a> ·
   <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/discussions">Discussions</a> ·
   <a href="docs/brand/README.md">Brand</a> ·
+  <a href="docs/ui.md">UI</a> ·
   <a href="README.ar.md">العربية</a>
 </p>
 
