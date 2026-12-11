@@ -142,6 +142,9 @@ English first, then Chinese. Other languages are welcome as contributions later.
 
 We build in very small parts. Each part goes to a small team of agents and is reviewed by someone other than its author. Volunteers are welcome on any part.
 
+### Built with AI, proudly
+ZenArch is built with AI agents, and we say so in the open. Agents write and review much of the work; a human owns, reads and tests every change before it merges. Each commit an agent helped with carries a `Co-authored-by:` line, so the credit is in the history, not hidden. The rules agents follow are in [AGENTS.md](AGENTS.md).
+
 ## Contributors
 Every contributor is credited by name here, in each changelog line, and in the release notes.
 
