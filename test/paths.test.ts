@@ -55,6 +55,12 @@ describe("zenarchHome", () => {
   test("a relative ZENARCH_HOME is refused", () => {
     assert.throws(() => zenarchHome({ env: { ZENARCH_HOME: "data/zen" } }), /absolute/);
   });
+
+  test("on Windows, a path without its drive is refused", { skip: !isWindows }, () => {
+    assert.throws(() => zenarchHome({ env: { ZENARCH_HOME: "\\data\\zen" } }), /drive/);
+    assert.throws(() => zenarchHome({ env: { ZENARCH_HOME: "C:data" } }), /drive/);
+    assert.equal(zenarchHome({ env: { ZENARCH_HOME: "\\\\server\\share\\zen" } }), "\\\\server\\share\\zen");
+  });
 });
 
 describe("ensureHome", () => {
@@ -92,6 +98,12 @@ describe("resolveInside", () => {
     assert.throws(() => resolveInside(root, "escape"), PathOutsideRootError);
     assert.throws(() => resolveInside(root, "escape/secret.txt"), PathOutsideRootError);
     assert.throws(() => resolveInside(root, "escape/not-yet.txt"), PathOutsideRootError);
+  });
+
+  test("refuses a dangling link whose missing target is outside the root", () => {
+    linkDir(path.join(outside, "not-created"), path.join(root, "dangling"));
+    assert.throws(() => resolveInside(root, "dangling"), PathOutsideRootError);
+    assert.throws(() => resolveInside(root, "dangling/file.txt"), PathOutsideRootError);
   });
 
   test("accepts a directory link that stays inside the root", () => {

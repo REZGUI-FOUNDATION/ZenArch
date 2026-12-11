@@ -3,7 +3,7 @@
 // Every file ZenArch reads or writes under the root goes through resolveInside(),
 // which refuses paths that leave the root, also through a symlink or a Windows junction.
 
-import { mkdirSync, realpathSync } from "node:fs";
+import { lstatSync, mkdirSync, readlinkSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 
@@ -27,14 +27,15 @@ export interface HomeOptions {
 
 /**
  * The absolute path of the data root. It is not created here; see ensureHome().
- * ZENARCH_HOME must be absolute: a relative value would depend on the current folder.
+ * ZENARCH_HOME must be fully qualified: a relative value would depend on the current folder,
+ * and on Windows "\\data" (no drive) would depend on the current drive.
  */
 export function zenarchHome(options: HomeOptions = {}): string {
   const env = options.env ?? process.env;
   const fromEnv = env[HOME_ENV]?.trim();
   if (fromEnv) {
-    if (!path.isAbsolute(fromEnv)) {
-      throw new Error(`${HOME_ENV} must be an absolute path, got "${fromEnv}"`);
+    if (!isFullyQualified(fromEnv)) {
+      throw new Error(`${HOME_ENV} must be an absolute path with its drive, got "${fromEnv}"`);
     }
     return path.resolve(fromEnv);
   }
@@ -81,6 +82,12 @@ export function isWithin(parent: string, child: string): boolean {
   return !climbs && !path.isAbsolute(rel);
 }
 
+// On Windows only "C:\\..." and "\\\\server\\share" are absolute on every drive.
+function isFullyQualified(p: string): boolean {
+  if (process.platform !== "win32") return path.isAbsolute(p);
+  return /^[a-zA-Z]:[\\/]/.test(p) || /^[\\/]{2}[^\\/]/.test(p);
+}
+
 // Paths such as "C:foo" (drive-relative) or "\\server\share" are never relative to our root.
 function hasDriveOrUncPrefix(p: string): boolean {
   return /^[a-zA-Z]:/.test(p) || p.startsWith("\\\\") || p.startsWith("//");
@@ -92,7 +99,9 @@ function foldCase(p: string): string {
 
 // The real path of the deepest part that exists, with the missing tail added back.
 // The missing tail cannot hold a link, because it does not exist yet.
-function realPathOfDeepest(p: string): string {
+// A dangling link (it exists, its target does not) is followed, never dropped.
+function realPathOfDeepest(p: string, depth = 0): string {
+  if (depth > 40) throw new PathOutsideRootError("too many levels of links");
   const missing: string[] = [];
   let current = p;
   for (;;) {
@@ -100,11 +109,23 @@ function realPathOfDeepest(p: string): string {
       return path.join(realpathSync.native(current), ...missing.reverse());
     } catch (error) {
       if (!isMissing(error)) throw error;
+      if (isLink(current)) {
+        const target = path.resolve(path.dirname(current), readlinkSync(current));
+        return path.join(realPathOfDeepest(target, depth + 1), ...missing.reverse());
+      }
       const parent = path.dirname(current);
       if (parent === current) return p;
       missing.push(path.basename(current));
       current = parent;
     }
+  }
+}
+
+function isLink(p: string): boolean {
+  try {
+    return lstatSync(p).isSymbolicLink();
+  } catch {
+    return false;
   }
 }
 
