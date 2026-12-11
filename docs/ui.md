@@ -31,7 +31,7 @@ The first screen is the command screen. Its spirit is "the human talks to the le
 +-----------------------------------------+--------------------+
 ```
 
-- **Centre:** the situation report, then the chat with the lead. In phase 1 the centre shows the situation report only; the chat arrives in phases 2-3.
+- **Centre:** the situation report, then the chat with the lead. In phase 1 the centre shows a basic, read-only situation report (part 1.6); the full report arrives in phase 2 and the chat in phases 2-3.
 - **Needs you:** a side column, the human's single inbox. Each card offers two to four ready choices and one click decides. In phase 1 it is read-only; the buttons arrive in phase 2.
 - **Rows above:** one row per lead or agent, with its status. The list must stay readable with 30 sessions.
 - In right-to-left languages the whole layout mirrors: the Needs you column moves to the left.
@@ -59,7 +59,7 @@ Phase 1 is view-only. Its tabs: Command (minimal), Sessions, Agents, Cost and qu
 ## Honest cells
 
 - Show a number only if it can change a decision today.
-- Every cell is a value, a zero, or "not recorded" with the reason. Never a guess, never a placeholder that looks like data.
+- Every cell is a value, a zero, "not recorded" with the reason, or an inferred value marked as inferred. Never an unmarked guess, never a placeholder that looks like data.
 
 ## Status: shape and word, no status colours
 
@@ -70,6 +70,7 @@ There are no status colours (no green, amber or red). Status is shown by a shape
 | Working | filled dot | Working |
 | Idle | hollow dot | Idle |
 | Stuck | triangle | Stuck |
+| Done | check mark | Done |
 | Waiting for you | `torii` mark | Needs you |
 
 `torii` means one thing in the product: **the human is needed**. It is never used to colour other states. Errors are said in words, with what the human can do next.

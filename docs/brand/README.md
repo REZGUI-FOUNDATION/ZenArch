@@ -48,7 +48,7 @@ There are no status colours (decided 11/12/2026). The app shows status by shape 
 
 ## Typography
 
-Families, with system fallbacks: `sans` is Inter, "IBM Plex Sans Arabic", "Segoe UI", system-ui, sans-serif (Inter for Latin, IBM Plex Sans Arabic for Arabic); `mono` is "JetBrains Mono", ui-monospace, monospace. All three are SIL OFL 1.1. The app bundles the font files and serves them locally; it never loads fonts from a CDN (decided 11/12/2026). Use `mono` for code, commands, agent logs, paths and identifiers; `sans` for everything else. Weights are 400 for text and 600 for headings and emphasis.
+Families, with system fallbacks: `sans` is Inter, "IBM Plex Sans Arabic", "Segoe UI", system-ui, sans-serif (Inter for Latin, IBM Plex Sans Arabic for Arabic); `mono` is "JetBrains Mono", ui-monospace, monospace. All three are SIL OFL 1.1. The app will bundle the font files and serve them locally; it will never load fonts from a CDN (decided 11/12/2026, not built yet). Use `mono` for code, commands, agent logs, paths and identifiers; `sans` for everything else. Weights are 400 for text and 600 for headings and emphasis.
 
 | Style | Size / line | Weight | Use |
 | --- | --- | --- | --- |
@@ -66,7 +66,7 @@ Spacing steps: `space-1` 4, `space-2` 8, `space-3` 12, `space-4` 16, `space-6` 2
 
 ## Voice
 
-Plain, calm, honest. Short sentences. Say what happened and what the human can do next; never hype, never apologise theatrically, no exclamation marks, no emoji as decoration. Do not claim what the software does not yet do. Where a fact is unknown, write [TO VERIFY] or [TO COMPLETE] instead of guessing. The repository is in English. The product UI ships in English and Arabic (right-to-left), and follows the browser language on first run; board documents are English and Arabic. Tagline: "One cockpit above all your AI agents. You stay in command."
+Plain, calm, honest. Short sentences. Say what happened and what the human can do next; never hype, never apologise theatrically, no exclamation marks, no emoji as decoration. Do not claim what the software does not yet do. Where a fact is unknown, write [TO VERIFY] or [TO COMPLETE] instead of guessing. The repository is in English. The product UI, once built, will ship in English and Arabic (right-to-left) and follow the browser language on first run; board documents are English and Arabic. Tagline: "One cockpit above all your AI agents. You stay in command."
 
 ## Open items
 
