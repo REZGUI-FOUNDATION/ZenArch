@@ -6,7 +6,7 @@ name: claude-review
 
 on:
   pull_request:
-    types: [opened, ready_for_review]
+    types: [opened] # once per pull request; for a draft, comment "@claude review" when it is ready
     paths-ignore:
       - "changelog.d/**"
       - "CHANGELOG.md"
@@ -24,7 +24,6 @@ jobs:
     name: Claude review
     if: >-
       vars.ZEN_CLAUDE == 'true' &&
-      !github.event.pull_request.draft &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       !endsWith(github.event.pull_request.user.login, '[bot]')
     runs-on: ubuntu-latest
