@@ -1,0 +1,59 @@
+name: Adapter request
+description: Ask for an agent or tool to be supported by ZenArch
+labels: ["adapter", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ZenArch talks to **roles**, not products. An adapter turns a tool's own signals into the ZenArch situation report.
+        ZenArch only connects through a tool's official interfaces: no API keys collected by ZenArch, no proxies, no unofficial modes.
+  - type: input
+    id: tool
+    attributes:
+      label: Tool name and link
+      placeholder: "ExampleAgent, https://..."
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: Which role does it fill?
+      options:
+        - "Interactive agent session (one agent in a terminal or editor)"
+        - "Agent company or orchestrator (many agents, tasks, approvals)"
+        - "Protocol agent (speaks A2A or another open agent protocol)"
+        - "Something else (explain below)"
+    validations:
+      required: true
+  - type: checkboxes
+    id: signals
+    attributes:
+      label: Which official signals does the tool expose?
+      description: Tick what you know exists; link the documentation below.
+      options:
+        - label: Hooks or event callbacks
+        - label: Session or log files on disk
+        - label: MCP server
+        - label: ACP (Agent Client Protocol)
+        - label: A2A AgentCard
+        - label: Local HTTP API
+        - label: I do not know
+  - type: textarea
+    id: docs
+    attributes:
+      label: Links to the official documentation of those signals
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: License of the tool
+      placeholder: "MIT, Apache-2.0, proprietary, ..."
+  - type: dropdown
+    id: help
+    attributes:
+      label: Would you like to write the adapter?
+      options:
+        - "Yes"
+        - "With help"
+        - "No"

@@ -1,0 +1,28 @@
+# ZenArch
+
+> ZenArch (working name: Artificial Superintelligence Central Command) lets you use your AI tools natively, without API keys, under one board that sits above all of them, on any OS, even a weak PC. It is one universal local web app (Node.js + SQLite on 127.0.0.1) that reads the status of AI agents and agent companies and brings up only what needs a human decision. The core is MIT and free, forever.
+
+Status: pre-release. No code and no release yet (Phase 0, proofs). Do not describe features as available.
+
+Key facts for agents:
+- ZenArch sits above tools; it does not build editors, terminals, task boards, models or a model gateway.
+- Native only: no API keys, no stored subscription tokens, no proxies, no account rotation, no `claude -p` or Agent SDK. No telemetry.
+- Layers under ZenArch are described by role: interactive agent sessions, agent companies (orchestrators), protocol agents (A2A), and the local machine.
+- Adapter contract: register, heartbeat, status, result.
+- Core must run on a dual-core laptop with 8 GB RAM; no Postgres, Redis or Docker in the core.
+- Repository: https://github.com/REZGUI-FOUNDATION/ZenArch. Planned npm package and command `zenarch`, default address http://127.0.0.1:3700 (first-release targets, not published yet). Formerly called ACC (Agent Central Command) until 10/12/2026.
+
+## Start here
+- [README](README.md): what ZenArch is, the three promises, architecture
+- [AGENTS.md](AGENTS.md): the single source of rules for AI agents working in this repository
+- [ROADMAP](ROADMAP.md): versions 0.0 to 1.0 (phases 1-5) and beyond
+
+## Contributing
+- [CONTRIBUTING](CONTRIBUTING.md): workflow, DCO sign-off, changelog fragments, credit, code-reuse rule
+- [changelog.d](changelog.d/README.md): one fragment per pull request
+- [SECURITY](SECURITY.md): reporting and supply-chain rules
+- [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md): copied third-party code (none yet)
+
+## Optional
+- [Comparison](docs/comparison.md): dated comparison with similar projects
+- [CHANGELOG](CHANGELOG.md)
