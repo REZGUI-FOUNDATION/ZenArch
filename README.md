@@ -21,7 +21,9 @@
   <a href="docs/comparison.md">Comparison</a> ·
   <a href="CONTRIBUTING.md">Contributing</a> ·
   <a href="SECURITY.md">Security</a> ·
-  <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/discussions">Discussions</a>
+  <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/discussions">Discussions</a> ·
+  <a href="docs/brand/README.md">Brand</a> ·
+  <a href="README.ar.md">العربية</a>
 </p>
 
 ZenArch (say "Zen-Arc") is the human gateway to AI: a local web cockpit where every agent comes to you. Use your AI tools natively, without API keys, under one board that sits above all of them, on any OS, even a weak PC.
@@ -165,7 +167,7 @@ Every commit is signed off (DCO, no CLA). Every change adds a small file in [cha
 Start with [llm.txt](llm.txt), then [AGENTS.md](AGENTS.md).
 
 ### Languages
-English and Arabic (Arabic README [TO COMPLETE]). Other languages are welcome when a team of native speakers joins to build and keep them up to date.
+English and Arabic ([README in Arabic](README.ar.md), a summary of this page). Other languages are welcome when a team of native speakers joins to build and keep them up to date.
 
 ## Core team
 - **Founder and maintainer:** [@reztahardz](https://github.com/reztahardz)

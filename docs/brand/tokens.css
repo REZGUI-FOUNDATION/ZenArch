@@ -1,0 +1,41 @@
+/* ZenArch visual identity — generated from tokens.json */
+:root, [data-theme="light"] {
+  --paper: #f6f4ef;
+  --surface-raised: #ffffff;
+  --ink: #15171c;
+  --stone: #6b6f76;
+  --torii: #d8432a;
+  --on-accent: #ffffff;
+  --hairline: #d9d5cb;
+  --border-strong: #85898f;
+}
+[data-theme="dark"] {
+  --paper: #15171c;
+  --surface-raised: #1e2128;
+  --ink: #f6f4ef;
+  --stone: #9aa0a8;
+  --torii: #ff6b4a;
+  --on-accent: #15171c;
+  --hairline: #3a3f48;
+  --border-strong: #6b7280;
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --font-sans: Inter, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+.caption { font-family: var(--font-sans); font-size: 12px; line-height: 16px; font-weight: 400; }
+.small { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 400; }
+.body { font-family: var(--font-sans); font-size: 16px; line-height: 24px; font-weight: 400; }
+.h4 { font-family: var(--font-sans); font-size: 20px; line-height: 28px; font-weight: 600; }
+.h3 { font-family: var(--font-sans); font-size: 24px; line-height: 32px; font-weight: 600; }
+.h2 { font-family: var(--font-sans); font-size: 32px; line-height: 40px; font-weight: 600; }
+.display { font-family: var(--font-sans); font-size: 48px; line-height: 52px; font-weight: 600; }
