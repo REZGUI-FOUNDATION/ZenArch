@@ -28,7 +28,7 @@ export interface HomeOptions {
 /**
  * The absolute path of the data root. It is not created here; see ensureHome().
  * ZENARCH_HOME must be fully qualified: a relative value would depend on the current folder,
- * and on Windows "\\data" (no drive) would depend on the current drive.
+ * and on Windows "\data" (no drive) would depend on the current drive.
  */
 export function zenarchHome(options: HomeOptions = {}): string {
   const env = options.env ?? process.env;
@@ -82,7 +82,7 @@ export function isWithin(parent: string, child: string): boolean {
   return !climbs && !path.isAbsolute(rel);
 }
 
-// On Windows only "C:\\..." and "\\\\server\\share" are absolute on every drive.
+// On Windows only "C:\..." and "\\server\share" are absolute on every drive.
 function isFullyQualified(p: string): boolean {
   if (process.platform !== "win32") return path.isAbsolute(p);
   return /^[a-zA-Z]:[\\/]/.test(p) || /^[\\/]{2}[^\\/]/.test(p);
