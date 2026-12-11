@@ -146,6 +146,19 @@ Every contributor is credited by name here, in each changelog line, and in the r
 *No external contributors yet. Yours could be the first name.* Code, docs, ideas, tests and reviews all count: the [all-contributors](https://allcontributors.org) bot adds you to the list below.
 
 <!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
+<!-- prettier-ignore-start -->
+<!-- markdownlint-disable -->
+<table>
+  <tbody>
+    <tr>
+      <td align="center" valign="top" width="14.28%"><a href="https://anthropic.com/claude-code"><img src="https://avatars.githubusercontent.com/u/81847?v=4&size=80" width="80px" height="80px" alt="Claude"/><br /><sub><b>Claude</b></sub></a><br /><a href="https://github.com/REZGUI-FOUNDATION/ZenArch/commits?author=claude" title="Code">💻</a> <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/commits?author=claude" title="Documentation">📖</a> <a href="#infra-claude" title="Infrastructure (Hosting, Build-Tools, etc)">🚇</a> <a href="#research-claude" title="Research">🔬</a></td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- markdownlint-restore -->
+<!-- prettier-ignore-end -->
+
 <!-- ALL-CONTRIBUTORS-LIST:END -->
 
 ## License
