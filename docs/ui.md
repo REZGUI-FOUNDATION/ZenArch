@@ -1,0 +1,114 @@
+# ZenArch user interface
+
+The reference for building the ZenArch web UI (roadmap part 1.9). It records the design decisions the maintainers settled on 11/12/2026, before any UI code exists. Colours, type and spacing come from the [brand book](brand/README.md) and its [tokens](brand/tokens.json); this file says how they are used on screen.
+
+Nothing here is built yet. Where a detail is still open, it is marked `[TO VERIFY]`.
+
+## Platform and budget
+
+- The browser is the only platform: a local web app on `127.0.0.1:3700`. No desktop shell (no Electron, no Tauri). The phone uses the same web UI later (phase 6).
+- Stack: React 19, Tailwind 4 and shadcn-style components, built by Vite into static files served by the ZenArch core.
+- Initial JavaScript: 300 KB or less, compressed. Font files do not count toward this budget.
+- No hidden network calls. The UI loads nothing from outside the machine: no web fonts from a CDN, no analytics, no remote icons.
+
+## The command screen (layout A)
+
+The first screen is the command screen. Its spirit is "the human talks to the lead, and one inbox holds everything that needs the human".
+
+```
++--------------------------------------------------------------+
+| [godmode bar, only while godmode is on]                       |
++--------------------------------------------------------------+
+| top line: quota . waiting for you . readiness                 |
++--------------------------------------------------------------+
+| lead / agent rows (one row each, three-state status)          |
++-----------------------------------------+--------------------+
+|                                         |                    |
+|  situation report                       |   Needs you        |
+|  then the chat with the lead            |   (side column)    |
+|  (chat arrives in phases 2-3)           |                    |
+|                                         |                    |
++-----------------------------------------+--------------------+
+```
+
+- **Centre:** the situation report, then the chat with the lead. In phase 1 the centre shows a basic, read-only situation report (part 1.6); the full report arrives in phase 2 and the chat in phases 2-3.
+- **Needs you:** a side column, the human's single inbox. Each card offers two to four ready choices and one click decides. In phase 1 it is read-only; the buttons arrive in phase 2.
+- **Rows above:** one row per lead or agent, with its status. The list must stay readable with 30 sessions.
+- In right-to-left languages the whole layout mirrors: the Needs you column moves to the left.
+
+Rejected for the record: layout B (the agent table in the centre and the chat in a side drawer) and a mix of A in simple mode with B in advanced mode.
+
+## Three view levels
+
+The same data, three levels of detail. One button switches between them. The UI stores nothing of its own except the user's layout and preferences.
+
+| Level | What it shows |
+| --- | --- |
+| **Commander's seat** (default, simple) | Command, Needs you, Sessions, Agents, Quota. Five sections at most. |
+| **Operations room** (medium) | Adds the full sessions view, the sorted unified inbox and the quota in detail. |
+| **Headquarters** (advanced, custom) | Every section, as panels the user can drag, reorder and save as a layout. |
+
+- Drag, reorder and saved layouts are built in **phase 1** (part 1.9), not later.
+- The drag-and-drop library is chosen during part 1.9 after a license check and a size check inside the 300 KB budget `[TO VERIFY]`.
+- Every tab can be turned off.
+
+## Phase 1 tabs
+
+Phase 1 is view-only. Its tabs: Command (minimal), Sessions, Agents, Cost and quota, Security and audit, Settings. The simple level shows Command, Needs you, Sessions, Agents and Quota.
+
+## Honest cells
+
+- Show a number only if it can change a decision today.
+- Every cell is a value, a zero, "not recorded" with the reason, or an inferred value marked as inferred. Never an unmarked guess, never a placeholder that looks like data.
+
+## Status: shape and word, no status colours
+
+There are no status colours (no green, amber or red). Status is shown by a shape and a word, so it reads without colour and with colour blindness:
+
+| Status | Shape | Word |
+| --- | --- | --- |
+| Working | filled dot | Working |
+| Idle | hollow dot | Idle |
+| Stuck | triangle | Stuck |
+| Done | check mark | Done |
+| Waiting for you | `torii` mark | Needs you |
+
+`torii` means one thing in the product: **the human is needed**. It is never used to colour other states. Errors are said in words, with what the human can do next.
+
+## godmode bar
+
+- While godmode is on, a bar in `torii` runs across the top of every screen. It shows the time left and a "Turn off" button. It cannot be hidden while godmode is on.
+- godmode is `bypassPermissions` for a chosen duration, with a full log; the fixed deny list still applies.
+- The bar is the one allowed exception to "torii once per view": a dangerous mode must never be forgotten. When the bar is visible, keep other `torii` use on that screen to the Needs you mark and focus rings.
+
+## Language and direction
+
+- On first run the UI follows the browser language; a button in Settings changes it.
+- Phase 1 ships English and Arabic, with full right-to-left support for Arabic (mirrored layout, logical CSS properties such as `margin-inline-start`, numbers and code kept left-to-right).
+- Repository documentation stays in English.
+
+## Fonts
+
+- Latin text: Inter. Arabic text: IBM Plex Sans Arabic. Code, commands, paths and agent logs: JetBrains Mono. All three are under the SIL Open Font License 1.1 (IBM Plex: checked 11/12/2026).
+- The font files are **bundled in the ZenArch package**, subset where possible, and served from `127.0.0.1`. Never loaded from Google Fonts or any other CDN.
+- When the files are added, each font gets an entry in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md). Their final size after subsetting is `[TO VERIFY]`.
+
+## Theme
+
+The theme follows the operating system (light or dark), with a manual switch in Settings. Both themes use the brand tokens; there is no third theme.
+
+## Icons
+
+[Lucide](https://lucide.dev) (ISC license), the default set of shadcn-style components. Imported icon by icon so only the icons used are shipped. An icon never carries meaning alone: it sits next to a word or has an accessible label.
+
+## Accessibility
+
+- Text contrast follows the brand book (WCAG 2, 4.5:1 for body text). Small text is never set in `torii` on light themes.
+- Focus is a solid 2 px `torii` ring on every interactive element.
+- Everything works with the keyboard. Status and Needs you changes are announced to screen readers through a polite live region.
+
+## Still open
+
+- Motion (transitions and their timing): not defined `[TO VERIFY]`.
+- Drag-and-drop library: chosen in part 1.9 `[TO VERIFY]`.
+- Font sizes after subsetting `[TO VERIFY]`.
