@@ -1,1 +1,0 @@
-Pull request template with human-owner readiness and evidence, quieter AI review, Dependabot auto-merge for small updates, lock for old threads, contributor image and Scorecard badge (thanks @reztahardz)
