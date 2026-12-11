@@ -70,7 +70,7 @@ Signed-off-by: Your Name <you@example.com>
 Pull requests with unsigned commits cannot be merged; a check verifies it. To fix the last commit: `git commit --amend -s`.
 
 ## Working with AI agents
-Contributions made with AI agents are welcome. The human who opens the pull request is responsible for it: you must have read, understood and tested what you submit. Point your agent to [AGENTS.md](AGENTS.md), the single source of rules for agents. Low-effort pull requests (unrelated edits, invented facts, untested code) are closed without review.
+Contributions made with AI agents are welcome. Every pull request has a **human owner** who is responsible for it: you must have read, understood and tested what you submit, and you tick "Author readiness" in the pull request template yourself. An AI agent never ticks it, also for maintainers. Fill the "Evidence" section with what you ran, what you saw, and what you did not check. Point your agent to [AGENTS.md](AGENTS.md), the single source of rules for agents. Low-effort pull requests (unrelated edits, invented facts, untested code) are closed without review.
 
 ## Labels
 Labels are declared in [.github/labels.yml](.github/labels.yml) (about 12, on purpose). To propose a new one, edit that file in a pull request and explain the need.

@@ -1,0 +1,34 @@
+# Auto-merge Dependabot patch and minor updates once every required check passes. Majors wait for a human.
+# Kill switch: set the repository variable ZEN_AUTOMERGE_DEPS to "false" to stop it without editing this file.
+# Needs "Allow auto-merge" in the repository settings (settings review R-57); until then the merge step is skipped.
+name: dependabot auto-merge
+
+on:
+  pull_request_target: # zizmor: ignore[dangerous-triggers] no checkout, no PR code runs; only Dependabot PRs
+    types: [opened, synchronize, reopened]
+
+permissions: {}
+
+jobs:
+  automerge:
+    name: dependabot auto-merge
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && vars.ZEN_AUTOMERGE_DEPS != 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+      - name: Enable auto-merge for patch and minor updates
+        if: steps.meta.outputs.update-type != 'version-update:semver-major'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .allow_auto_merge)" != "true" ]; then
+            echo "::notice::Allow auto-merge is off in the repository settings; skipping."
+            exit 0
+          fi
+          gh pr merge --auto --merge "$PR_URL"

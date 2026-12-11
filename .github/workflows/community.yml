@@ -1,4 +1,5 @@
-# Community upkeep: welcome first issues, and mark inactive issues and pull requests (then close them if still quiet).
+# Community upkeep: welcome first issues, mark inactive issues and pull requests (then close them if still quiet),
+# and lock conversations closed for 90 days so old threads do not collect new noise.
 # Exempt: security, blocked, good first issue, help wanted, and anything in a milestone.
 name: community
 
@@ -48,3 +49,20 @@ jobs:
           exempt-all-milestones: true
           stale-issue-message: This issue has had no activity for 60 days. It will close in 14 days unless someone comments. Closing is not a judgment; it can be reopened.
           stale-pr-message: This pull request has had no activity for 30 days. It will close in 14 days unless it is updated.
+
+  lock:
+    name: lock old closed threads
+    if: github.event_name != 'issues'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: dessant/lock-threads@89ae32b08ed1a541efecbab17912962a5e38981c # v6.0.2
+        with:
+          process-only: issues, prs
+          issue-inactive-days: 90
+          pr-inactive-days: 90
+          issue-comment: This issue was closed 90 days ago and is now locked. Please open a new issue and link this one.
+          pr-comment: This pull request was closed 90 days ago and is now locked.
