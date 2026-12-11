@@ -1,0 +1,1 @@
+Public roadmap synced with the board decisions of 12/12/2026: three new rules (replaceable parts, never take others down, plugins only as far as needed) and new exit conditions in phases 1 to 5 (thanks @reztahardz)
