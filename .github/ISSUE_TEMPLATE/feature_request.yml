@@ -1,0 +1,49 @@
+name: Feature request or idea
+description: Propose a feature, an adapter for a tool, or an idea
+labels: ["enhancement", "needs triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What decision or task is hard today? Who is it for?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Your proposal
+      description: "What should ZenArch do? If an existing tool already does it, name it: ZenArch connects to tools rather than rebuilding them."
+    validations:
+      required: true
+  - type: dropdown
+    id: phase
+    attributes:
+      label: Which roadmap phase does it belong to?
+      options:
+        - "1 Operations picture"
+        - "2 Decision room"
+        - "3 Field communications"
+        - "4 Hardening"
+        - "5 Wider command"
+        - "6 Chain of command"
+        - "7 Headquarters"
+        - "8 Life and business"
+        - "9 Scale"
+        - "Not sure"
+    validations:
+      required: true
+  - type: checkboxes
+    id: light
+    attributes:
+      label: Light core
+      options:
+        - label: This works without Postgres, Redis or Docker, or it can be an optional add-on.
+  - type: dropdown
+    id: help
+    attributes:
+      label: Would you like to build it?
+      options:
+        - "Yes"
+        - "With help"
+        - "No"

@@ -1,0 +1,12 @@
+# Local build output and logs (never commit)
+build/
+*.log
+
+# Vendored third-party tools (AO, patched locally; kept outside the ZenArch code)
+vendor/
+
+# Dependencies and local secrets
+node_modules/
+.env
+.env.*
+*.key
