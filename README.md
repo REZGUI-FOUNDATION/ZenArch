@@ -52,6 +52,8 @@ One place where every agent comes to you, the way subordinate commanders report 
 
 ZenArch does **not** replace your tools. It reads them, directs them, and brings up only what needs you.
 
+<p align="center"><img src="docs/assets/diagrams/how-it-works.svg" alt="How ZenArch works: your agents report through small adapters; ZenArch turns every signal into one situation report; what needs a human decision goes to Needs you, everything else is summarized; you decide and every action is logged." width="800"></p>
+
 ## Try it (planned)
 Nothing to install yet.
 
@@ -67,8 +69,10 @@ Then open `http://127.0.0.1:3700`.
 Until then: watch or star the repository and read the [roadmap](ROADMAP.md).
 
 ## How it is built
+<p align="center"><img src="docs/assets/diagrams/architecture.svg" alt="ZenArch architecture: you, in command, use a browser (later a paired phone or a server); the local core on 127.0.0.1 (loader, event bus, policy engine, audit log, storage) loads plugins that connect to orchestrators, harnesses, providers and bots. Full text below." width="800"></p>
+
 <details>
-<summary>Architecture, stack and the layers under ZenArch</summary>
+<summary>Full text: architecture, stack and the layers under ZenArch</summary>
 
 ZenArch is **one universal local web app**, not one app per operating system.
 
@@ -170,7 +174,7 @@ Start with [llm.txt](llm.txt), then [AGENTS.md](AGENTS.md).
 English and Arabic ([README in Arabic](README.ar.md), a summary of this page). Other languages are welcome when a team of native speakers joins to build and keep them up to date.
 
 ## Core team
-- **Founder and maintainer:** [@reztahardz](https://github.com/reztahardz)
+- **Founder and maintainer:** 🇩🇿 [@reztahardz](https://github.com/reztahardz)
 - **AI co-developer:** Claude (Anthropic), used natively under Anthropic's terms.
 
 We build in very small parts. Each part goes to a small team of agents and is reviewed by someone other than its author. Volunteers are welcome on any part.

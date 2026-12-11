@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 260" width="800" height="260" role="img" aria-labelledby="t d">
+<title id="t">How ZenArch works</title>
+<desc id="d">Many agents report through small adapters (register, heartbeat, status, result). ZenArch turns every signal into one situation report. What waits for a human decision goes to the Needs you column with ready-made options; everything else is summarized. The human decides, and every action is logged.</desc>
+<style>
+.bg{fill:#F6F4EF}.box{fill:#FFFFFF;stroke:#85898F;stroke-width:1.5}.core{fill:#FFFFFF;stroke:#15171C;stroke-width:2.5}
+.acc{fill:none;stroke:#D8432A;stroke-width:3}.need{stroke:#D8432A;stroke-width:2.5}.dot{fill:#15171C}.ln{stroke:#85898F;stroke-width:1.5;fill:none}.ar{fill:#85898F}
+.t{font:600 16px Inter,"Segoe UI",system-ui,sans-serif;fill:#15171C}.s{font:400 13px Inter,"Segoe UI",system-ui,sans-serif;fill:#6B6F76}
+@media (prefers-color-scheme:dark){.bg{fill:#15171C}.box{fill:#1E2128;stroke:#6B7280}.core{fill:#1E2128;stroke:#F6F4EF}
+.acc{stroke:#FF6B4A}.need{stroke:#FF6B4A}.dot{fill:#F6F4EF}.ln{stroke:#6B7280}.ar{fill:#6B7280}.t{fill:#F6F4EF}.s{fill:#9AA0A8}}
+</style>
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="ar" d="M0 0L8 4L0 8z"/></marker></defs>
+<rect class="bg" width="800" height="260" rx="12"/>
+<g class="dot"><circle cx="50" cy="70" r="9"/><circle cx="80" cy="70" r="9"/><circle cx="110" cy="70" r="9"/><circle cx="50" cy="100" r="9"/><circle cx="80" cy="100" r="9"/><circle cx="110" cy="100" r="9"/></g>
+<text class="t" x="80" y="140" text-anchor="middle">Your agents</text><text class="s" x="80" y="160" text-anchor="middle">any tool, any machine</text>
+<path class="ln" d="M135 85H168" marker-end="url(#a)"/>
+<rect class="box" x="176" y="50" width="150" height="72" rx="8"/><text class="t" x="251" y="78" text-anchor="middle">Adapters</text><text class="s" x="251" y="98" text-anchor="middle">register, heartbeat,</text><text class="s" x="251" y="114" text-anchor="middle">status, result</text>
+<path class="ln" d="M326 85H358" marker-end="url(#a)"/>
+<rect class="core" x="366" y="50" width="170" height="72" rx="12"/><text class="t" x="451" y="78" text-anchor="middle">ZenArch</text><text class="s" x="451" y="98" text-anchor="middle">one situation report</text><text class="s" x="451" y="114" text-anchor="middle">for every agent</text>
+<path class="ln" d="M536 72H568" marker-end="url(#a)"/>
+<path class="ln" d="M536 102C552 102 552 180 568 180" marker-end="url(#a)"/>
+<rect class="box need" x="576" y="40" width="190" height="64" rx="8"/><text class="t" x="671" y="66" text-anchor="middle">Needs you</text><text class="s" x="671" y="86" text-anchor="middle">with ready-made options</text>
+<rect class="box" x="576" y="152" width="190" height="56" rx="8"/><text class="t" x="671" y="176" text-anchor="middle">Everything else</text><text class="s" x="671" y="194" text-anchor="middle">summarized</text>
+<text class="t" x="400" y="232" text-anchor="middle">You decide. Every action is logged; the last word is always the human's.</text>
+</svg>
