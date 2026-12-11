@@ -45,6 +45,15 @@
         "maintenance",
         "security"
       ]
+    },
+    {
+      "login": "coderabbitai",
+      "name": "CodeRabbit",
+      "avatar_url": "https://avatars.githubusercontent.com/u/132028505?v=4",
+      "profile": "https://www.coderabbit.ai/?utm_source=cr_org&utm_medium=github",
+      "contributions": [
+        "review"
+      ]
     }
   ],
   "commitType": "docs"
