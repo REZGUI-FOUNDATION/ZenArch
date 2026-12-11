@@ -1,0 +1,43 @@
+# Weekly fact check of docs/comparison.md by Claude: opens at most one issue listing stale or unsourced rows.
+# Paid from the maintainers' Anthropic API credits. Off unless the repository variable ZEN_CLAUDE=true.
+# Supply-chain rules: actions pinned to a full commit SHA, least-privilege permissions, no persisted credentials.
+name: claude-weekly
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  facts:
+    name: Comparison fact check
+    if: vars.ZEN_CLAUDE == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      issues: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            Read AGENTS.md, then docs/comparison.md.
+            Check each row against its cited source (fetch the source page). List rows whose facts changed,
+            rows with no source, and sources older than 90 days.
+            If you find anything, open ONE issue titled "Weekly comparison check" with a short list:
+            row, what changed, source URL. Never edit files. Never invent facts; if a page cannot be read, say so.
+            If nothing needs attention, do nothing.
+          claude_args: |
+            --model claude-sonnet-5-5
+            --max-turns 15
+            --allowedTools "Read,WebFetch,Bash(gh issue create:*),Bash(gh issue list:*)"

@@ -134,7 +134,7 @@ Every commit is signed off (DCO, no CLA). Every change adds a small file in [cha
 Start with [llm.txt](llm.txt), then [AGENTS.md](AGENTS.md).
 
 ## Languages
-English first, then Chinese. Other languages are welcome as contributions later.
+English and Arabic. Other languages are welcome when a team of native speakers joins to build and keep them up to date (for example, a Chinese team for Chinese).
 
 ## Core team
 - **Founder and maintainer:** [@reztahardz](https://github.com/reztahardz)
