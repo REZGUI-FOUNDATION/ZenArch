@@ -87,6 +87,6 @@ If a step fails twice the same way, stop and report what you saw instead of gues
 - Repository files are in English, in short sentences.
 - Prefer scripts that spend no tokens for status and metrics; reserve model calls for judgment.
 - Useful scripts: `node scripts/changelog.mjs check` (validate fragments), `node scripts/changelog.mjs build --version X.Y.Z` (dry run; add `--write` to apply), `node scripts/changelog.mjs stats` (release numbers from git).
-- Code layout: `src/core/` holds the core (today only `paths.ts`, the data root `~/.zenarch` or `ZENARCH_HOME`); tests live in `test/` and use `node:test`. Node runs the TypeScript sources directly (type stripping), so there is no build step yet.
+- Code layout: `src/core/` holds the core: `paths.ts` (the data root `~/.zenarch` or `ZENARCH_HOME`), `manifest.ts`, `registry.ts`, `loader.ts` and `config.ts` (plugins), `events.ts` (event bus); tests live in `test/` and use `node:test`. Node runs the TypeScript sources directly (type stripping), so there is no build step yet.
 - Commands: `npm ci`, then `npm run typecheck` (strict), `npm test`, and `npm run check:size` (600 lines target, 800 maximum). CI runs them on Windows, macOS and Linux with Node 24 and 26.
 - Stack, locked: Node 24 LTS minimum, TypeScript, `node:sqlite` + JSONL, React 19 + Tailwind 4 via Vite, MIT + DCO; do not choose another.

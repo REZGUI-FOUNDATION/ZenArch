@@ -8,7 +8,8 @@ Rules (from [CONTRIBUTING.md](CONTRIBUTING.md#code-reuse)):
 - Keep the original license header in the copied file, and add an entry below in the same pull request.
 - For Apache-2.0 code: also keep any `NOTICE` text of the original project here, and mark the files you changed.
 
-Runtime dependencies installed through npm are not copied code; their licenses are tracked by the package manager.
+Runtime dependencies installed through npm are not copied code; their licenses are tracked by the package manager. Each one is license-checked before it is added and pinned to an exact version:
+- `zod` 4.6.7: MIT, no dependencies of its own, no install scripts (checked with `npm view`, 12/12/2026). Source: https://github.com/colinhacks/zod
 
 ## Entries
 *None yet. ZenArch contains no copied third-party code.*

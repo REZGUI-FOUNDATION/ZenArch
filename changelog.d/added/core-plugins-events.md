@@ -1,0 +1,1 @@
+The core plugin system: a zod-checked plugin manifest, a registry whose disable undoes every registration of a plugin, a folder loader, layered config (base, user, project, runtime), and a typed event bus with emit, a modify chain and bail; zod 4.6.7 (MIT) is the first runtime dependency (thanks @reztahardz)
