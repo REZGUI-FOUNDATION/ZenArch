@@ -21,7 +21,7 @@ It is written from the code. Where the code does not settle a fact, it says `[TO
 ## What it writes and where
 
 The home folder is `~/.zenarch` (on Windows `%USERPROFILE%\.zenarch`), or the absolute path in `ZENARCH_HOME` (`src/core/paths.ts:11`). Every path is checked to stay inside it (`resolveInside`, also through links).
-On POSIX, folders are `0700` and files `0600`. [TO VERIFY] what these modes do on Windows (Node ignores most of them there).
+On POSIX, folders are `0700` and files `0600`. On Windows, Node can only change the write permission and has no owner, group or others (https://nodejs.org/api/fs.html#file-modes), so these modes do not restrict access there. The home folder sits in your user profile (`C:\Users\<you>`), which Windows by default lets only you, administrators and the system read.
 
 | Path under the home folder | Holds | Written by |
 | --- | --- | --- |
