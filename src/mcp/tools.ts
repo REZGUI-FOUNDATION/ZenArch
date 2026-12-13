@@ -2,6 +2,7 @@
 import { sitrepMarkdown } from "../core/sitrep.ts";
 import { activityView } from "../server/activity-route.ts";
 import { currentSitrep } from "../server/source.ts";
+import { replyTool } from "./channel.ts";
 import { ArgError, type Tool, type ToolSet } from "./protocol.ts";
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
@@ -15,7 +16,8 @@ function only(args: Record<string, unknown>, allowed: string[]): void {
   for (const key of Object.keys(args)) if (!allowed.includes(key)) throw new ArgError(`Unknown argument: ${key}`);
 }
 
-export function makeTools(home: string, version: string): ToolSet {
+/** With `chatSession` (channel mode) the zenarch_reply tool is added and the channel capability declared. */
+export function makeTools(home: string, version: string, chatSession?: string): ToolSet {
   const tools: Tool[] = [
     {
       name: "zenarch_situation_report",
@@ -60,5 +62,6 @@ export function makeTools(home: string, version: string): ToolSet {
       },
     },
   ];
-  return { version, tools };
+  if (chatSession === undefined) return { version, tools };
+  return { version, tools: [...tools, replyTool(home, chatSession)], channel: true };
 }
