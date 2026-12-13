@@ -56,7 +56,7 @@ test("newer version available, --yes logs rollback and installs", async () => {
   let ran = 0;
   assert.equal(await runUpdate(["--yes"], io, { fetch: reply("99.0.0"), install: async () => (ran++, 0) }), 0);
   assert.equal(ran, 1);
-  assert.match(readFileSync(path.join(home, "update.log"), "utf8"), new RegExp(`rollback: npm install -g zenarch@${version().replace(/\./g, "\\.")}`));
+  assert.ok(readFileSync(path.join(home, "update.log"), "utf8").includes(`rollback: npm install -g zenarch@${version()}`));
 });
 
 test("network error exits 1", async () => {

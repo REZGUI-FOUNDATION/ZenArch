@@ -52,7 +52,7 @@ export async function runUpdate(args: string[], io: Io, deps: UpdateDeps = {}): 
   try {
     latest = await fetchLatest(deps.fetch);
   } catch (e) {
-    io.err(`Could not check for updates: ${(e as Error).message}. Check your connection and try again.`);
+    io.err(`Could not check for updates: ${(e as Error).message}.`);
     return 1;
   }
   writeUpdateConfig(home, { ...readUpdateConfig(home), lastCheck: now().toISOString(), latest });

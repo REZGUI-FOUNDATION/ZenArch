@@ -61,6 +61,7 @@ export function appendUpdateLog(home: string, line: string): void {
 /** GET the registry and return only the `version` string. Nothing else is read or kept. */
 export async function fetchLatest(fetchFn: typeof fetch = fetch): Promise<string> {
   const res = await fetchFn(REGISTRY_URL, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+  if (res.status === 404) throw new Error("zenarch is not on the npm registry yet");
   if (!res.ok) throw new Error(`registry answered HTTP ${res.status}`);
   const body: unknown = await res.json();
   const version = typeof body === "object" && body !== null ? (body as { version?: unknown }).version : undefined;
