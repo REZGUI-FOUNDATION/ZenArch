@@ -15,18 +15,18 @@ function RowLine({ row, t, pick }: { row: Row; t: (k: Key) => string; pick: Pick
   const id = row.session;
   const chosen = id !== undefined && pick.selected === id;
   return (
-    <li className={`flex min-w-0 items-center gap-3 border-b border-hairline px-1 py-2 text-sm ${chosen ? "bg-stone/10" : ""}`}>
+    <li className={`flex min-w-0 items-center gap-3 overflow-hidden border-b border-hairline px-1 py-2 text-sm ${chosen ? "bg-stone/10" : ""}`}>
       <span className={`w-28 shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${CHIP[row.kind]}`}>
         <Status kind={row.kind} word={row.paused ? `${t(WORD[row.kind])}, ${t("state.paused")}` : t(WORD[row.kind])} />
       </span>
       <span className="flex min-w-0 flex-1 items-baseline gap-2">
         {id === undefined ? <bdi className="shrink-0 font-semibold">{row.name}</bdi> : (
-          <button type="button" aria-pressed={chosen} onClick={() => pick.onSelect(chosen ? undefined : id)} className="shrink-0 rounded-sm text-start font-semibold hover:underline">
+          <button type="button" aria-pressed={chosen} onClick={() => pick.onSelect(chosen ? undefined : id)} className="max-w-[60%] shrink-0 truncate rounded-sm text-start font-semibold hover:underline">
             <bdi>{row.name}</bdi>
           </button>
         )}
         {id !== undefined && pick.live.has(id) && <span className="shrink-0 rounded-full border border-hairline px-2 text-xs text-moss">{t("rows.chatLive")}</span>}
-        {row.where !== undefined && <bdi className="shrink-0 text-stone">{row.where}</bdi>}
+        {row.where !== undefined && <bdi className="min-w-0 truncate text-stone">{row.where}</bdi>}
         {row.note !== undefined && <bdi className="min-w-0 truncate text-stone">{row.note}</bdi>}
       </span>
       {row.id !== undefined && <bdi className="hidden font-mono text-xs text-stone sm:inline">{row.id}</bdi>}
@@ -36,11 +36,15 @@ function RowLine({ row, t, pick }: { row: Row; t: (k: Key) => string; pick: Pick
 
 export function Rows({ rows, t, pick }: { rows: Row[]; t: (k: Key, v?: Record<string, string | number>) => string; pick: Pick }) {
   const [open, setOpen] = useState(false);
-  const { shown, idle } = fold(rows);
+  // A session you can chat with is never folded away: it stays in the shown rows.
+  const chat = (r: Row): boolean => r.session !== undefined && pick.live.has(r.session);
+  const folded = fold(rows);
+  const shown = [...folded.shown, ...folded.idle.filter(chat)];
+  const idle = folded.idle.filter((r) => !chat(r));
   if (rows.length === 0) return <p className="py-3 text-sm text-stone">{t("rows.empty")}</p>;
   return (
-    <div>
-      <ul className="grid grid-cols-1 gap-x-8 md:grid-cols-2 2xl:grid-cols-3">
+    <div className="@container">
+      <ul className="grid grid-cols-1 gap-x-8 @2xl:grid-cols-2 @6xl:grid-cols-3">
         {(open ? [...shown, ...idle] : shown).map((row) => <RowLine key={row.key} row={row} t={t} pick={pick} />)}
       </ul>
       {idle.length > 0 && (
