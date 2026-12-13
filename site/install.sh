@@ -3,6 +3,7 @@
 #   curl -fsSL https://rezgui-foundation.github.io/ZenArch/install.sh | sh
 # It checks for Node.js 24 or newer and stops with the exact command to get it if missing (it never installs Node).
 # Then it runs `npm install -g zenarch`, or installs the GitHub Release package if zenarch is not on npm yet.
+# ZENARCH_PACKAGE=<file, URL or npm spec> installs that instead (for testing a local `npm pack` output).
 # Read it before you run it: it is short on purpose.
 set -eu
 
@@ -26,7 +27,9 @@ command -v npm >/dev/null 2>&1 || need_node "npm was not found."
 MAJOR="$(node -p 'process.versions.node.split(".")[0]')"
 [ "$MAJOR" -ge 24 ] 2>/dev/null || need_node "You have Node.js $(node -v)."
 
-if npm view zenarch version >/dev/null 2>&1; then
+if [ -n "${ZENARCH_PACKAGE:-}" ]; then
+  SOURCE="$ZENARCH_PACKAGE"
+elif npm view zenarch version >/dev/null 2>&1; then
   SOURCE="zenarch"
 else
   echo "zenarch is not on npm yet: installing the GitHub Release package v${VERSION}."

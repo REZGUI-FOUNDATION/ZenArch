@@ -2,6 +2,7 @@
 #   irm https://rezgui-foundation.github.io/ZenArch/install.ps1 | iex
 # It checks for Node.js 24 or newer and stops with the exact command to get it if missing (it never installs Node).
 # Then it runs `npm install -g zenarch`, or installs the GitHub Release package if zenarch is not on npm yet.
+# $env:ZENARCH_PACKAGE = <file, URL or npm spec> installs that instead (for testing a local `npm pack` output).
 # Read it before you run it: it is short on purpose.
 
 & {
@@ -23,8 +24,9 @@
   if ($major -lt 24) { Show-NodeHelp "You have Node.js $(node -v)."; return }
 
   $source = 'zenarch'
-  npm view zenarch version *> $null
-  if ($LASTEXITCODE -ne 0) {
+  if ($env:ZENARCH_PACKAGE) { $source = $env:ZENARCH_PACKAGE }
+  else { npm view zenarch version *> $null }
+  if (-not $env:ZENARCH_PACKAGE -and $LASTEXITCODE -ne 0) {
     Write-Host "zenarch is not on npm yet: installing the GitHub Release package v$version."
     $source = $tarball
   }
