@@ -295,6 +295,11 @@ const en = {
   "local.target": "Who answers",
   "local.name": "Local model ({model})",
   "local.thinking": "Waiting for the model...",
+  "md.copy": "Copy",
+  "md.copied": "Copied",
+  "md.code": "Code",
+  "md.copyCode": "Copy the code",
+  "md.cut": "This reply is longer than 40000 characters. The rest is not shown.",
 } as const;
 
 export type Key = keyof typeof en;
@@ -592,6 +597,11 @@ const ar: Record<Key, string> = {
   "local.target": "من يجيب",
   "local.name": "النموذج المحلي ({model})",
   "local.thinking": "بانتظار النموذج...",
+  "md.copy": "نسخ",
+  "md.copied": "تم النسخ",
+  "md.code": "كود",
+  "md.copyCode": "نسخ الكود",
+  "md.cut": "هذا الرد أطول من 40000 حرف. الباقي غير معروض.",
 };
 
 const WORDS: Record<Lang, Record<Key, string>> = { en, ar };
