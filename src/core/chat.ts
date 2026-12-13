@@ -88,9 +88,9 @@ function append(home: string, sessionId: string, name: string, message: ChatMess
 }
 
 /** Board to Claude. Called only by the server. */
-export function appendInbox(home: string, sessionId: string, text: string): ChatMessage {
+export function appendInbox(home: string, sessionId: string, text: string, id: string = randomUUID()): ChatMessage {
   checkText(text);
-  return append(home, sessionId, "inbox.jsonl", { id: randomUUID(), dir: "in", text, at: new Date().toISOString() });
+  return append(home, sessionId, "inbox.jsonl", { id, dir: "in", text, at: new Date().toISOString() });
 }
 
 /** Claude to board. Called only by the MCP process. */

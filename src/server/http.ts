@@ -35,7 +35,7 @@ const MESSAGES: Record<number, string> = {
   401: "Open the start URL that the ZenArch server printed.",
   403: "Cross-site request refused.",
   404: "Not found.",
-  405: "Read only: ZenArch accepts GET and HEAD in this version.",
+  405: "Read only: ZenArch accepts GET and HEAD, and POST on /api/chat only.",
   421: "Unknown host: ZenArch answers on 127.0.0.1 only.",
   500: "Internal error.",
 };
@@ -61,9 +61,9 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
   let port = options.port ?? DEFAULT_PORT;
 
   const handle = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
-    const status = refusal({ method: req.method, host: req.headers.host, origin: req.headers.origin, fetchSite: header(req, "sec-fetch-site") }, port);
-    if (status !== undefined) return fail(res, status);
     const url = new URL(req.url ?? "/", `http://${BIND_HOST}:${port}`);
+    const status = refusal({ method: req.method, host: req.headers.host, origin: req.headers.origin, fetchSite: header(req, "sec-fetch-site") }, port, url.pathname);
+    if (status !== undefined) return fail(res, status);
     const given = url.searchParams.get("token");
     if (given !== null) {
       if (!tokenMatches(given, token)) return fail(res, 401);
