@@ -37,10 +37,11 @@ export function parseLive(text: string): string[] | undefined {
 }
 
 /** The conversation of one session, oldest first, from the body of GET /api/chat?session=. */
-export function parseConversation(text: string): { live: boolean; messages: ChatMessage[] } | undefined {
+export function parseConversation(text: string): { live: boolean; cwd: string | null; messages: ChatMessage[] } | undefined {
   const v = json(text);
   if (!v || typeof v["live"] !== "boolean" || !Array.isArray(v["messages"]) || !v["messages"].every(isMessage)) return undefined;
-  return { live: v["live"], messages: [...(v["messages"] as ChatMessage[])].sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0)) };
+  const cwd = typeof v["cwd"] === "string" && v["cwd"] !== "" ? v["cwd"] : null;
+  return { live: v["live"], cwd, messages: [...(v["messages"] as ChatMessage[])].sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0)) };
 }
 
 export type SendResult = { ok: true; message: ChatMessage } | { ok: false; why?: string };
@@ -65,4 +66,21 @@ export async function sendChat(session: string, text: string, doFetch: typeof fe
     return { ok: false, why: "unexpected answer" };
   }
   return { ok: false, why: body.trim().slice(0, 200) || `HTTP ${res.status}` };
+}
+
+/** POST /api/chat/open-folder: open the session's working folder in the file manager (server side). */
+export async function openFolder(session: string, doFetch: typeof fetch = fetch): Promise<{ ok: true } | { ok: false; why?: string }> {
+  try {
+    const res = await doFetch("/api/chat/open-folder", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ session }),
+    });
+    if (res.ok) return { ok: true };
+    const why = (await res.text().catch(() => "")).trim();
+    return { ok: false, why: why.slice(0, 200) || `HTTP ${res.status}` };
+  } catch {
+    return { ok: false };
+  }
 }
