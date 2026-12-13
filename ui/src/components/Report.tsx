@@ -3,6 +3,7 @@ import { clock, count } from "../lib/format.ts";
 import type { Lang, T } from "../lib/i18n.ts";
 import type { Sitrep } from "../lib/api.ts";
 import { summarize } from "../lib/report.ts";
+import { CopyReport } from "./CopyReport.tsx";
 import { Status } from "./Status.tsx";
 
 export function Report({ s, t, lang }: { s: Sitrep; t: T; lang: Lang }) {
@@ -10,7 +11,10 @@ export function Report({ s, t, lang }: { s: Sitrep; t: T; lang: Lang }) {
   const n = (x: number) => count(x, lang);
   return (
     <section aria-labelledby="report-title" className="max-w-3xl">
-      <h2 id="report-title" className="text-xl font-semibold">{t("report.title")}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="report-title" className="text-xl font-semibold">{t("report.title")}</h2>
+        <CopyReport t={t} />
+      </div>
       <p className="text-xs text-stone">{t("report.window", { time: clock(s.to, lang) })}</p>
       <p className="mt-3 text-base">{t("report.summary", { p: n(r.prompts), c: n(r.toolCalls), f: n(r.toolFailures), files: n(r.files) })}</p>
       {r.active.length === 0 && <p className="mt-3 text-stone">{t("report.none")}</p>}
