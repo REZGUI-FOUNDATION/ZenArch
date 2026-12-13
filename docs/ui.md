@@ -18,25 +18,47 @@ Built in part 1.9 (issue #68) in `ui/`. Where a detail is still open, it is mark
 - Initial JavaScript: 300 KB or less, compressed. Font files do not count toward this budget.
 - No hidden network calls. The UI loads nothing from outside the machine: no web fonts from a CDN, no analytics, no remote icons.
 
-## The command screen (layout A)
+## The command screen (layout A, redesign of 13/12/2026)
 
-The first screen is the command screen. Its spirit is "the human talks to the lead, and one inbox holds everything that needs the human".
+The first screen is the command screen. Its spirit is "the human talks to the lead, and one inbox holds everything that needs the human". The board approved mockup v3 of the redesign on 13/12/2026 (#88); this is what it looks like now.
 
 ```
-+--------------------------------------------------------------+
-| [godmode bar, only while godmode is on]                       |
-+--------------------------------------------------------------+
-| top line: quota . waiting for you . readiness                 |
-+--------------------------------------------------------------+
-| lead / agent rows (one row each, three-state status)          |
-+-----------------------------------------+--------------------+
-|                                         |                    |
-|  situation report                       |   Needs you        |
-|  then the chat with the lead            |   (side column)    |
-|  (chat arrives in phases 2-3)           |                    |
-|                                         |                    |
-+-----------------------------------------+--------------------+
++---------+----------------------------------------------------------+
+| sidebar | top bar: page title + what waits . Jump to (Ctrl K) .    |
+|  mark   |          level switch . Live . bell . theme              |
+| Command +----------------------------------------------------------+
+| Watch   | tiles: Needs you . Working . Stuck . Idle . Claude quota |
+| Trust   +-------------------------------------+--------------------+
+| On the  | Command map                         | Needs you          |
+|  road   |  (your assistant in the centre,     | (single inbox)     |
+|  (grey, |   zoom and pan)                     +--------------------+
+|  phase) +-------------------------------------+ Activity           |
+|         | Sessions and agents (status chips)  | (newest first)     |
+|         +-------------------------------------+--------------------+
+|         | situation report                                         |
+|         | [command bar, disabled: "Arrives in phase 2"]            |
++---------+----------------------------------------------------------+
 ```
+
+- **Sidebar:** the mark, the tabs in groups (Watch, Trust) with their counts, and "On the road": greyed items with the roadmap phase that brings them (nothing hidden, ROADMAP rule 12). Below `lg` the tabs move into the top bar.
+- **Tiles:** one tile per state with its shape, word, number and the split into sessions and agents; the Needs you tile alone is in `torii` and shows the oldest wait. The quota tile has the two windows as ink meters.
+- **Command map:** see the next section.
+- **Activity:** the newest events from `GET /api/activity` in words (ran Bash, edited a file, asked permission). The server sends allow-listed fields only, never prompts or commands.
+- **Jump box:** Ctrl+K (Cmd+K) or the "Jump to" button: pages, sessions and agents, filtered as you type.
+- **Bell:** the count of what needs you, on a `torii` circle. Browser notifications are opt-in in Settings, off by default, shown by the browser only.
+- **Command bar:** shown disabled with "Arrives in phase 2", so the road is visible.
+- **Phone:** below `lg`, Needs you and Activity come before the map, the map is shorter and the tiles take two columns.
+
+## The command map
+
+- Your assistant sits in the centre: the full ZenArch mark in its brand colours. Clicking it (or Enter) opens the **assistant briefing**, a drawer built from the situation report by a fixed template: what waits for you, what is stuck, how many work and what they did, the quota. No model in phase 1; the conversation arrives in phase 2.
+- Hubs on a wide ring are projects (sessions) and agent companies (agents). Each session or agent hangs from its hub as the ZenArch mark in its status colour, with a small badge and its name. Needs-you nodes get a dashed `torii` thread and a faint `torii` curve to the centre.
+- **Badges** (board decision 3, 13/12/2026): circles, never the arc, on small badges. Needs you = filled `torii` circle with a thin ring; Working = filled `moss` dot; Stuck = `ochre` triangle; Idle = hollow `stone` circle. The arc stays in the big marks, tiles, chips and the Needs you headings.
+- The layout is pure and deterministic (`ui/src/lib/map.ts`): the same rows give the same picture in any order. At most 30 nodes are drawn; the quietest idle ones are folded into "+N idle not drawn".
+- Scroll to zoom at the pointer, drag to move, the +, - and fit buttons, or the keys + - 0. The view follows the data until the user moves it.
+- Headquarters has the map, the rows, Needs you, Activity and the other sections as panels.
+
+Earlier notes on layout A, still true:
 
 - **Centre:** the situation report, then the chat with the lead. In phase 1 the centre shows a basic, read-only situation report (part 1.6); the full report arrives in phase 2 and the chat in phases 2-3.
 - **Needs you:** a side column, the human's single inbox. Each card offers two to four ready choices and one click decides. In phase 1 it is read-only; the buttons arrive in phase 2.
@@ -79,7 +101,7 @@ Status has a brand colour (decided 13/12/2026, #88, replacing "no status colours
 | Idle | hollow dot, `stone` | Idle |
 | Stuck | triangle, `ochre` | Stuck |
 | Done | check mark, `ai` | Done |
-| Waiting for you | `torii` mark | Needs you |
+| Waiting for you | `torii` arc of the mark (small map badges: filled `torii` circle with a ring) | Needs you |
 
 `torii` means one thing in the product: **the human is needed**. It is never used to colour other states. Errors are said in words, with what the human can do next.
 
@@ -118,8 +140,8 @@ The theme follows the operating system (light or dark), with a manual switch in 
 ## Motion
 
 - Little motion, and only where it answers the human: a panel glides to its new place when the layout changes (transform only, 220 ms, `cubic-bezier(0.23, 1, 0.32, 1)`), buttons scale to 0.97 while pressed, and hover changes colour only.
-- Nothing moves on its own, and keyboard actions are not animated.
-- With `prefers-reduced-motion: reduce`, the glide is skipped.
+- On the command map only, two quiet loops show life: working marks breathe (3.2 s) and needs-you rings pulse (2.4 s). Drawers and the jump box slide in (220 ms). Keyboard actions are not animated.
+- With `prefers-reduced-motion: reduce`, the glide, the loops and the slides are all off.
 
 ## Still open
 
