@@ -36,6 +36,7 @@
     }
   ],
   "needsYou": [],
+  "agents": [],
   "quota": {
     "recorded": false,
     "why": "no status line data yet"
