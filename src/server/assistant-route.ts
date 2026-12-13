@@ -9,16 +9,16 @@ import { checkKey, normalizeEndpoint, publicSettings, readKey, readSettings, sav
 import type { SettingsPatch } from "../core/local-model.ts";
 import { SECURITY_HEADERS } from "./guard.ts";
 import { attachTo, resolveFiles } from "./local-attach.ts";
+import { DEFAULT_THREAD, isThreadId, listThreads, LOCAL, threadSession } from "./local-threads.ts";
 import type { Route } from "./http.ts";
 import { readJsonWrite, reply } from "./write.ts";
 
-const LOCAL = "_local";
 const MAX_TURNS = 20;
 const MAX_HISTORY_CHARS = 24000;
 
 /** The last 20 messages as gateway turns, oldest dropped until the total is at most 24000 characters. */
-export function historyFor(home: string): { role: "user" | "assistant"; content: string }[] {
-  const turns = readMessages(home, LOCAL, MAX_TURNS).map((m) => ({ role: m.dir === "in" ? ("user" as const) : ("assistant" as const), content: m.text }));
+export function historyFor(home: string, thread: string = DEFAULT_THREAD): { role: "user" | "assistant"; content: string }[] {
+  const turns = readMessages(home, threadSession(thread), MAX_TURNS).map((m) => ({ role: m.dir === "in" ? ("user" as const) : ("assistant" as const), content: m.text }));
   let total = turns.reduce((n, t) => n + t.content.length, 0);
   while (turns.length > 1 && total > MAX_HISTORY_CHARS) total -= turns.shift()?.content.length ?? 0;
   return turns;
@@ -100,13 +100,22 @@ export function assistantRoute(home: string): Route {
   };
 
   return async (req, res, url) => {
+    if (url.pathname === "/api/chat/local/threads") {
+      if (req.method !== "GET" && req.method !== "HEAD") return reply(res, 405, { error: "GET only" });
+      return reply(res, 200, { threads: listThreads(home) });
+    }
     if (url.pathname !== "/api/chat/local") return settingsRoute(req, res, url);
     if (req.method === "GET" || req.method === "HEAD") {
+      const thread = url.searchParams.get("thread") ?? DEFAULT_THREAD;
+      if (!isThreadId(thread)) return reply(res, 400, { error: "invalid thread" });
       const s = readSettings(home).local;
-      return reply(res, 200, { enabled: s.enabled, model: s.model, messages: readMessages(home, LOCAL) });
+      return reply(res, 200, { enabled: s.enabled, model: s.model, thread, messages: readMessages(home, threadSession(thread)) });
     }
     const body = await readJsonWrite(req, res);
     if (body === undefined) return true;
+    const thread = asObject(body)["thread"] ?? DEFAULT_THREAD;
+    if (!isThreadId(thread)) return reply(res, 400, { error: "invalid thread" });
+    const session = threadSession(thread);
     const text = asObject(body)["text"];
     if (typeof text !== "string" || text.trim() === "" || text.length > MAX_TEXT) return reply(res, 400, { error: `text must be 1 to ${MAX_TEXT} characters` });
     const s = readSettings(home).local;
@@ -124,16 +133,16 @@ export function assistantRoute(home: string): Route {
     });
     try {
       const id = randomUUID();
-      const sent = appendInbox(home, LOCAL, text, id, attached.files);
-      log({ action: "chat.local.send", target: s.model, detail: { message: id, length: text.length } });
+      const sent = appendInbox(home, session, text, id, attached.files);
+      log({ action: "chat.local.send", target: s.model, detail: { message: id, length: text.length, thread } });
       res.writeHead(200, { ...SECURITY_HEADERS, "content-type": "application/x-ndjson; charset=utf-8" });
       const line = (v: unknown): void => {
         if (!res.destroyed) res.write(`${JSON.stringify(v)}\n`);
       };
       line({ message: sent });
       try {
-        const full = await chatCompletion({ endpoint: s.endpoint, key, model: s.model, messages: [...historyFor(home).slice(0, -1), { role: "user", content: attached.content }], onDelta: (delta) => line({ delta }), signal: abort.signal });
-        line({ reply: appendOutbox(home, LOCAL, id, full) });
+        const full = await chatCompletion({ endpoint: s.endpoint, key, model: s.model, messages: [...historyFor(home, thread).slice(0, -1), { role: "user", content: attached.content }], onDelta: (delta) => line({ delta }), signal: abort.signal });
+        line({ reply: appendOutbox(home, session, id, full) });
       } catch (e) {
         line({ error: message(e, key) });
       }

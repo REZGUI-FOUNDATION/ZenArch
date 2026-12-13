@@ -85,10 +85,35 @@ function build() {
   if (start < 0) { console.error("error: CHANGELOG.md has no '## [Unreleased]' heading"); process.exit(1); }
   const next = text.indexOf("\n## [", start + 1);
   const at = next < 0 ? text.length : next + 1;
+  if (next >= 0 && text.startsWith(`## [${version}] - `, at)) {
+    // The newest section is already this version (built, not yet tagged): fold the late fragments into it.
+    const end = text.indexOf("\n## [", at + 1);
+    const stop = end < 0 ? text.length : end + 1;
+    writeFileSync(CHANGELOG, text.slice(0, at) + foldInto(text.slice(at, stop), fragments) + text.slice(stop));
+    for (const f of fragments) rmSync(f.file);
+    console.log(`CHANGELOG.md: added ${fragments.length} entr${fragments.length === 1 ? "y" : "ies"} to the existing ${version} section; fragments deleted.`);
+    return;
+  }
   const before = text.slice(0, at).replace(/\s*$/, "\n\n");
   writeFileSync(CHANGELOG, before + section + (next < 0 ? "" : "\n" + text.slice(at)));
   for (const f of fragments) rmSync(f.file);
   console.log(`CHANGELOG.md: added ${version} with ${fragments.length} entr${fragments.length === 1 ? "y" : "ies"}; fragments deleted.`);
+}
+
+/** Add fragment lines to an existing version section, under the right "### Type" heading (created if missing). */
+function foldInto(section, fragments) {
+  let out = section.replace(/\s*$/, "\n");
+  for (const [type, title] of TYPES) {
+    const items = fragments.filter((f) => f.type === type).map((f) => `- ${f.text}`);
+    if (!items.length) continue;
+    const head = `\n### ${title}\n`;
+    const h = out.indexOf(head);
+    if (h < 0) { out += `${head}${items.join("\n")}\n`; continue; }
+    const after = out.indexOf("\n### ", h + head.length);
+    const cut = after < 0 ? out.length : after + 1;
+    out = out.slice(0, cut).replace(/\s*$/, "\n") + items.join("\n") + "\n" + (after < 0 ? "" : "\n" + out.slice(cut));
+  }
+  return out + "\n";
 }
 
 function git(args) {
