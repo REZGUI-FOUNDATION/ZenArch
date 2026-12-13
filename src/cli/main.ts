@@ -1,6 +1,7 @@
 // The zenarch command line: a small command table (part 1.10, #104).
 // Add a command with one line in COMMANDS.
 import { readFileSync } from "node:fs";
+import { runMcp } from "./mcp.ts";
 import { runServe } from "./serve.ts";
 import { runStatus } from "./status.ts";
 
@@ -14,6 +15,7 @@ type Command = { summary: string; run: (args: string[], io: Io) => Promise<numbe
 const COMMANDS: Record<string, Command> = {
   status: { summary: "Print the situation report (read only)", run: runStatus },
   serve: { summary: "Start the read-only local server", run: runServe },
+  mcp: { summary: "Read-only MCP server over stdio", run: runMcp },
   help: { summary: "Show this help", run: (_args, io) => (io.out(usage()), 0) },
 };
 

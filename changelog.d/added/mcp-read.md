@@ -1,0 +1,1 @@
+`zenarch mcp` starts a read-only MCP server over stdio with three tools (situation report, what needs you, recent activity), so an agent such as Claude Code can ask ZenArch for status; it cannot change anything (part 2 of #104). (thanks @reztahardz)

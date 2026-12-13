@@ -1,0 +1,94 @@
+// Pure JSON-RPC 2.0 handler for the read-only MCP server (part 2 of #104). No I/O here.
+
+export interface Tool {
+  name: string;
+  title: string;
+  description: string;
+  inputSchema: Record<string, unknown>;
+  annotations: { readOnlyHint: boolean; destructiveHint: boolean; idempotentHint: boolean; openWorldHint: boolean };
+  /** Returns the text of the result. Throw an `ArgError` for bad arguments; any other throw becomes `isError`. */
+  run(args: Record<string, unknown>): string;
+}
+
+export interface ToolSet {
+  version: string;
+  tools: Tool[];
+}
+
+/** Thrown by a tool when its arguments are invalid (reported as JSON-RPC -32602). */
+export class ArgError extends Error {}
+
+export const SUPPORTED = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
+const LATEST = "2025-11-25";
+
+export const PARSE_ERROR = -32700;
+export const INVALID_REQUEST = -32600;
+export const METHOD_NOT_FOUND = -32601;
+export const INVALID_PARAMS = -32602;
+
+type Id = string | number | null;
+
+function isObject(v: unknown): v is Record<string, unknown> {
+  return typeof v === "object" && v !== null && !Array.isArray(v);
+}
+
+export function errorReply(id: Id, code: number, message: string): object {
+  return { jsonrpc: "2.0", id, error: { code, message } };
+}
+
+function ok(id: Id, result: unknown): object {
+  return { jsonrpc: "2.0", id, result };
+}
+
+function describe(t: Tool): object {
+  const { run: _run, ...rest } = t;
+  return rest;
+}
+
+function callTool(id: Id, params: unknown, set: ToolSet): object {
+  if (!isObject(params) || typeof params["name"] !== "string") return errorReply(id, INVALID_PARAMS, "params.name must be a string");
+  const tool = set.tools.find((t) => t.name === params["name"]);
+  if (tool === undefined) return errorReply(id, INVALID_PARAMS, `Unknown tool: ${params["name"]}`);
+  const args = params["arguments"] ?? {};
+  if (!isObject(args)) return errorReply(id, INVALID_PARAMS, "params.arguments must be an object");
+  try {
+    return ok(id, { content: [{ type: "text", text: tool.run(args) }] });
+  } catch (e) {
+    if (e instanceof ArgError) return errorReply(id, INVALID_PARAMS, e.message);
+    const text = e instanceof Error ? e.message : String(e);
+    return ok(id, { isError: true, content: [{ type: "text", text: `Tool failed: ${text}` }] });
+  }
+}
+
+/** Handle one parsed JSON-RPC message. Returns the reply, or undefined when none is due (notifications). */
+export function handleMessage(msg: unknown, tools: ToolSet): object | undefined {
+  if (Array.isArray(msg)) return errorReply(null, INVALID_REQUEST, "Batches are not supported");
+  if (!isObject(msg) || msg["jsonrpc"] !== "2.0" || typeof msg["method"] !== "string") {
+    return errorReply(null, INVALID_REQUEST, "Not a JSON-RPC 2.0 request");
+  }
+  const method = msg["method"];
+  if (!("id" in msg)) return undefined; // notification: never answered
+  const id = msg["id"];
+  if (!(typeof id === "string" || typeof id === "number")) return errorReply(null, INVALID_REQUEST, "id must be a string or a number");
+  const params = msg["params"];
+  switch (method) {
+    case "initialize": {
+      const asked = isObject(params) ? params["protocolVersion"] : undefined;
+      const protocolVersion = typeof asked === "string" && SUPPORTED.includes(asked) ? asked : LATEST;
+      return ok(id, {
+        protocolVersion,
+        capabilities: { tools: { listChanged: false } },
+        serverInfo: { name: "zenarch", version: tools.version },
+        instructions: "ZenArch is read only: these tools only report what your agents are doing and never change anything.",
+      });
+    }
+    case "ping":
+      return ok(id, {});
+    case "tools/list":
+      return ok(id, { tools: tools.tools.map(describe) });
+    case "tools/call":
+      return callTool(id, params, tools);
+    default:
+      return errorReply(id, METHOD_NOT_FOUND, `Method not found: ${method}`);
+  }
+}
