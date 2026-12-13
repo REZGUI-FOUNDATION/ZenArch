@@ -1,0 +1,57 @@
+# Cockpit chat with a Claude Code session
+
+Talk to a running Claude Code session from the ZenArch cockpit. You type in the command bar; Claude answers above it. It uses Claude Code **channels**, which are a research preview: https://code.claude.com/docs/en/channels and https://code.claude.com/docs/en/channels-reference.
+
+ZenArch never runs `claude -p` or the Agent SDK. The session is your own interactive Claude Code.
+
+## Requirements
+- Claude Code with channels (tested on 2.1.346, Windows 11, 13/12/2026).
+- The ZenArch MCP server registered in Claude Code, for example `claude mcp add zenarch -s user -- node <repo>/src/cli/zenarch.ts mcp`. `zenarch setup` does not register it [TO VERIFY for later versions].
+- Team and Enterprise organizations must enable channels first.
+- A terminal session. The flag works only in an interactive session. Desktop app sessions stay read only, and the cockpit says why.
+- `zenarch serve` (or `zenarch demo`) running, to use the cockpit.
+
+## Start a chat-ready session
+PowerShell:
+```
+$env:ZENARCH_CHAT = '1'; claude --dangerously-load-development-channels server:zenarch
+```
+bash:
+```
+ZENARCH_CHAT=1 claude --dangerously-load-development-channels server:zenarch
+```
+Claude Code shows "WARNING: Loading development channels". Choose "I am using this for local development". The flag has that name because ZenArch is not on the approved channel list; ZenArch is local code that you run yourself.
+
+## How to chat
+1. Open the cockpit. In "Sessions and agents", pick the session with the "chat ready" tag.
+2. Type in the command bar and press Enter.
+3. Claude's reply appears above the bar. A test reply came back in about 12 s.
+
+## Permissions
+In the default permission mode, Claude Code asks before each `zenarch_reply` call. To skip that, add `mcp__zenarch__zenarch_reply` to `permissions.allow` in your Claude Code settings. This is optional and your choice.
+
+Permission relay (approving tools from the cockpit) is not built yet. It is a later part.
+
+## What is stored where
+Under the data home (`~/.zenarch` or `ZENARCH_HOME`), one folder per session: `chat/<sessionId>/`.
+
+| File | Holds | Written by |
+|---|---|---|
+| `link.json` | Process id, folder, start time. Exists while the session runs. | the MCP process |
+| `inbox.jsonl` | Your messages (board to Claude) | the server |
+| `outbox.jsonl` | Claude's replies (Claude to board) | the MCP process |
+
+The audit log gets one `chat.send` entry per message you send: message id and length, never the text. See [PRIVACY.md](../PRIVACY.md).
+
+## Limits
+- Plain text, 1 to 4000 characters per message. The request body is at most 16 KiB.
+- Only a live session can receive messages. A session that ended has no `link.json`.
+- Messages sent before a session started are not replayed to it.
+- Old messages stay in the chat files. Delete `<home>/chat/<sessionId>/` to remove them.
+- Replies go through the `zenarch_reply` tool. See [mcp.md](mcp.md), "Channel mode".
+
+## Troubleshooting
+- **No "chat ready" tag.** Check that `ZENARCH_CHAT=1` was set in the shell that started `claude`, and that the flag was used. In the session, run `/mcp` and check that `zenarch` is connected. Check that the cockpit and the session use the same data home.
+- **Message sent, no answer.** The session may be busy. Messages queue until Claude can take them.
+- **Claude answered in the terminal, not in the cockpit.** Tell it to answer with `zenarch_reply`, using the `chat_id` of the channel message.
+- **The dialog about development channels does not appear or the flag is refused.** Your Claude Code may be too old, or your organization has not enabled channels [TO VERIFY].
