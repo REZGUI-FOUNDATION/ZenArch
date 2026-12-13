@@ -26,6 +26,7 @@
   <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/discussions">Discussions</a> ·
   <a href="docs/brand/README.md">Brand</a> ·
   <a href="docs/ui.md">UI</a> ·
+  <a href="docs/chat.md">Chat</a> ·
   <a href="docs/ENTITY-MODEL.md">Entity model</a> ·
   <a href="README.ar.md">العربية</a>
 </p>
