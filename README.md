@@ -7,7 +7,8 @@
   </picture>
 </p>
 
-<p align="center"><b>One cockpit above all your AI agents. You stay in command.</b></p>
+<h3 align="center">The human gateway to everything.</h3>
+<p align="center"><b>Every AI agent, every tool and, one day, every machine reports to one place. You keep the last word.</b></p>
 
 <p align="center">
   <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/actions/workflows/checks.yml"><img src="https://img.shields.io/github/actions/workflow/status/REZGUI-FOUNDATION/ZenArch/checks.yml?branch=main&label=checks" alt="Checks status"></a>
@@ -24,13 +25,18 @@
   <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/discussions">Discussions</a> ·
   <a href="docs/brand/README.md">Brand</a> ·
   <a href="docs/ui.md">UI</a> ·
+  <a href="docs/ENTITY-MODEL.md">Entity model</a> ·
   <a href="README.ar.md">العربية</a>
 </p>
 
-ZenArch (say "Zen-Arc") is the human gateway to AI: a local web cockpit where every agent comes to you. Use your AI tools natively, without API keys, under one board that sits above all of them, on any OS, even a weak PC.
+<p align="center"><img src="docs/assets/diagrams/hero.svg" width="100%" alt="ZenArch, the human gateway to everything: one human at the top, in command, with a normal and a godmode switch; ZenArch in the middle; signals flowing up from coding agents, agent companies, models, bots and channels, your computer, and later home and devices. What needs you flows up; your decisions flow down."></p>
+
+ZenArch (say "Zen-Arc") is **a harness, not a model**: a local web cockpit where every agent comes to you. Use your AI tools natively, without API keys, under one board that sits above all of them, on any OS, even a weak PC. Today it gathers your AI agents; step by step it grows into one gateway between you and everything you run, devices and places included.
+
+> **Found what you were looking for?** One screen for all your AI agents and agent companies. No API keys. Nothing runs in secret, and what matters waits for your yes. A light core that runs on an old laptop, an open plugin system, and a public map that already covers bots, phone, memory, a marketplace, your home and your devices. If you were about to build this yourself: build it here, as a plugin, credited by name.
 
 > [!NOTE]
-> **Early, docs only.** There is no app code yet and nothing to install. We are in Phase 0 (proofs) and starting Phase 1 (read-only status). See [ROADMAP.md](ROADMAP.md).
+> **Early, being built in the open.** Phase 0 (proofs) is done. Phase 1 (read-only operations picture) is under way: the core, the Claude Code sensors with secret redaction, the first adapter, session status, the "needs you" list and the situation report are merged. There is no screen and nothing to install yet. See [ROADMAP.md](ROADMAP.md).
 
 > **The core is MIT and free, forever.** Anyone can use it, and anyone can help build it.
 
@@ -40,6 +46,8 @@ ZenArch (say "Zen-Arc") is the human gateway to AI: a local web cockpit where ev
 - **"Needs you" first.** Everything that waits for a human decision comes up with ready-made options; the rest is summarized.
 - **Everything is a plugin.** A tiny core (loader, event bus, policy engine, audit log, storage); adapters, tabs and sensors are plugins.
 - **Runs on a weak PC.** Files, hooks, SQLite and a watcher that spends no tokens. No Postgres, Redis or Docker in the core.
+
+<p align="center"><img src="docs/assets/diagrams/promise.svg" width="100%" alt="The ZenArch promise, four pillars: native with no keys; you decide; everything is a plugin; light, for everyone."></p>
 
 ## Why ZenArch
 Your work is spread across many AI tools: coding agents in terminals, agent companies with their own task boards, chat apps, files. Each one asks you to come to it. You lose time switching, and you miss what is waiting for your decision.
@@ -55,6 +63,23 @@ ZenArch does **not** replace your tools. It reads them, directs them, and brings
 
 <p align="center"><img src="docs/assets/diagrams/how-it-works.svg" alt="How ZenArch works: your agents report through small adapters; ZenArch turns every signal into one situation report; what needs a human decision goes to Needs you, everything else is summarized; you decide and every action is logged." width="800"></p>
 
+## The whole map
+<p align="center"><img src="docs/assets/diagrams/growing.svg" width="100%" alt="The gateway keeps growing: phase 0 done, phase 1 being built now, version 1.0 at the end of phase 5, then phone and bots, chains of agents, the marketplace, then life, home, devices and scale, and beyond that one gateway between people and every machine."></p>
+
+Everything below is already on the public map, in order. Nothing is hidden for later.
+
+| Family | What joins | When |
+|---|---|---|
+| AI agents | Coding agents, agent companies, the situation report, "needs you", decisions, orders | Version 1.0 (phases 1 to 5) |
+| Field and channels | Phone (same web page), Telegram first, webhooks, one inbox, a bots registry | Phase 6 |
+| Chain of command | Multi-level delegation, teams, review gate, receipts, model choice per role | Phase 7 |
+| Headquarters | Second Brain (Markdown memory, graph), tool radar, open plugin registry, ready-made profiles, domain packs | Phase 8 |
+| Life and the physical world | Mail, calendar, voice, then home, cameras, energy, network and vehicles: observe first, then limited actions with your approval | Phase 9 |
+| Scale | Encrypted sync between your devices, single-file binary, many humans with roles, edge nodes | Phase 10 |
+| The horizon | Unify your AI, then make it smart, then one gateway to everything, then a human-machine operating layer | Beyond 10 |
+
+**Core rules, open plugins.** The core keeps its rules (native, no keys, no telemetry, the policy engine and the deny list). Everything else is yours to shape: a community plugin can add what we would never build into the core, such as a local model when you have a strong PC, trading tools or a car, and every action it takes still goes through the policy engine. See the [roadmap](ROADMAP.md) and the [entity model](docs/ENTITY-MODEL.md).
+
 ## Try it (planned)
 Nothing to install yet.
 
@@ -67,7 +92,7 @@ zenarch
 
 Then open `http://127.0.0.1:3700`.
 
-Until then: watch or star the repository and read the [roadmap](ROADMAP.md).
+Until then: watch or star the repository and read the [roadmap](ROADMAP.md). Developers can already run the core and its tests: `npm ci`, then `npm test` (Node 24 or later).
 
 ## How it is built
 <p align="center"><img src="docs/assets/diagrams/architecture.svg" alt="ZenArch architecture: you, in command, use a browser (later a paired phone or a server); the local core on 127.0.0.1 (loader, event bus, policy engine, audit log, storage) loads plugins that connect to orchestrators, harnesses, providers and bots. Full text below." width="800"></p>
@@ -111,7 +136,7 @@ ZenArch does not target one product. It talks to **roles**; any tool that fills 
 | Providers and gateways | Models and the routers in front of them | A CLI, ACP or an OpenAI-compatible endpoint | Usage, quota and results |
 | Bots | Chat bots that act for you | The bot's own API or webhook | Messages and approvals |
 
-Your machine (files, git, logs, schedules) joins as a sensor plugin: a watcher that spends no tokens and reports file and git events. Protocol agents (A2A) connect through whichever family fits.
+Your machine (files, git, logs, schedules) joins as a sensor plugin: a watcher that spends no tokens and reports file and git events. Protocol agents (A2A) connect through whichever family fits. **Devices and places** (home, cameras, energy, network, vehicles) are the fifth family, planned for phase 9 as plugins outside the core; the design already treats them as first-class (see [docs/ENTITY-MODEL.md](docs/ENTITY-MODEL.md)).
 
 Every new tool joins through one small adapter plugin and a minimal contract: **register, heartbeat, status, result.** Adapters, tabs and sensors are plugins with declared, enforced permissions; the policy engine and the deny list are never plugins.
 
@@ -143,7 +168,7 @@ Every new tool joins through one small adapter plugin and a minimal contract: **
 ## What ZenArch builds (and what it does not)
 **We build:** the unified situation-report format, small adapters that turn each tool's signals into it, the "Needs you" rules, the web dashboard (simple mode by default, advanced modes on demand), and a chief-of-staff session you can talk to.
 
-**We do not build:** task management inside companies, code editors or terminals, models, or a model gateway. Those exist; ZenArch connects to them.
+**We do not build into the core:** task management inside companies, code editors or terminals, models, or a model gateway. Those exist; ZenArch connects to them, and plugins can bring more.
 
 ## Compare
 See [docs/comparison.md](docs/comparison.md): a dated, sourced comparison with similar projects, including where they are ahead of us.
@@ -169,7 +194,7 @@ Every commit is signed off (DCO, no CLA). Every change adds a small file in [cha
 - Code reuse: we write our own code from ideas. Any code copied from another project is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ### AI agents reading this repository
-Start with [llm.txt](llm.txt), then [AGENTS.md](AGENTS.md).
+Start with [llms.txt](llms.txt), then [AGENTS.md](AGENTS.md) and [docs/ENTITY-MODEL.md](docs/ENTITY-MODEL.md).
 
 ### Languages
 English and Arabic ([README in Arabic](README.ar.md), a summary of this page). Other languages are welcome when a team of native speakers joins to build and keep them up to date.

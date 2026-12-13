@@ -1,11 +1,13 @@
 ---
 title: ZenArch roadmap
-lastUpdated: 2026-12-11
-currentVersion: none released yet
+lastUpdated: 2026-12-13
+currentVersion: none released yet (phase 1 in progress, part 1.6 merged)
 ---
 # ZenArch roadmap
 
-> **Approved by the maintainers (11/12/2026).** Rebuilt on the foundations study. Phase 1 starts after the UI design discussion.
+> **Approved by the maintainers (11/12/2026), extended 13/12/2026** with the second ChatGPT and Gemini consultation (items marked *(13/12)*). Phase 1 is being built: parts 1.2 to 1.6 are merged.
+
+<p align="center"><img src="docs/assets/diagrams/growing.svg" width="100%" alt="The ZenArch path: phase 0 done, phase 1 being built, version 1.0 after phase 5, then phases 6 to 10 and the horizon."></p>
 
 **Versions, not dates.** A phase ships when its measured exit condition is met, and it is used for at least a week before the next one starts. This file is updated with every release.
 
@@ -15,11 +17,13 @@ Legend: ✅ done · ▶️ next · ⏳ later · 💭 under consideration
 
 ```
  0 proofs ─► 1 picture ─► 2 decisions ─► 3 orders ─► 4 hardening ─► 5 wider ══► 1.0 ─► 6 field ─► 7 chain ─► 8 HQ & marketplace ─► 9 life ─► 10 scale
-    ✅           ▶️            ⏳             ⏳            ⏳              ⏳                ⏳          ⏳             ⏳                 💭         💭
+    ✅           ▶️            ⏳             ⏳            ⏳              ⏳                ⏳          ⏳             ⏳                 ⏳         💭
 ```
 
 ## What ZenArch is built on
-- **A harness, not a model.** One human above every agent, model and orchestrator, through one local web dashboard on `127.0.0.1:3700`.
+- **The human gateway to everything.** One human above every agent, model and orchestrator today, and above devices and places later, through one local web dashboard on `127.0.0.1:3700`.
+- **A harness, not a model.** ZenArch connects and governs; it never thinks in place of the tools it watches.
+- **Events never act** *(13/12)*. Facts flow up on the event bus; actions flow down only through the policy engine, each with its source and its risk level. See [docs/ENTITY-MODEL.md](docs/ENTITY-MODEL.md).
 - **Native first.** Interactive agent sessions run in their own native tools. No headless print mode, no agent SDK, no API keys for the lead session, no credential reading.
 - **Light.** The reference machine is a dual-core laptop with 8 GB of RAM. Core: Node + TypeScript, built-in `node:sqlite` index, append-only JSONL. Measured on that machine: hook median about 0.1 s, idle core about 60 MB.
 - **The browser is the only platform.** No desktop app. The phone uses the same web UI later.
@@ -32,21 +36,47 @@ Sizes are first estimates in small reviewed pull requests (each file at most 800
 | Phase | Name | Focus | Plugins and tabs | Size (estimate) | Measured exit condition | State |
 |---|---|---|---|---|---|---|
 | 0 | Reconnaissance | Survey and proofs | Native session engine, hooks, stack footprint on a weak PC | — | Proofs work | ✅ |
-| 1 | Operations picture | See all your work from one screen. **Read-only.** | Core (5 parts); hook sensors with secret redaction; status-line quota reader; adapters for one interactive agent tool and one agent company (read); tabs: Command, Sessions, Agents, Cost & quota, Security & audit (viewer), Settings (Arabic + RTL); read-only CLI and MCP server | Large: 18-22 PRs, 7-9k lines | Used for 7 days in a row; observation hook median under 150 ms and never blocks; idle core under 80 MB; zero secrets in the event log on the test fixtures; CI green on Windows, macOS and Linux; dogfooding: ZenArch's own development sessions are watched from the screen during that week, and every friction is filed as an issue | ▶️ |
-| 2 | Decision room | Every decision through one card | Decision hook (permission requests only, fails open to the native prompt); full policy engine with `normal` and `godmode` modes and the fixed deny list; Needs-you tab; emergency stop; the lead session woken with a ready brief; situation report; simple Daily Review | Medium: 12-15 PRs | 100% of permission requests in watched sessions go through Needs-you for a week; every deny-list case refused in both modes; emergency stop under one second; a written and tested rule for when a lead session is replaced by a fresh one as its context grows, with the core writing the hand-over brief between them | ⏳ |
-| 3 | Orders and tasks | Goal in plain words → brief → delegated lead → called only for exceptions | Tasks tab (Kanban, recurring tasks with a calendar); agent register, heartbeat and queue; one-level delegation that returns a summary plus a Markdown report; chat with a live session and "open in terminal"; CLI and MCP actions through the policy engine | Medium-large: 14-18 PRs | 5 real tasks go from goal to report without opening any other tool; a recurring task runs 7 days unattended; a "done" card is refused without concrete evidence (a diff, a test result or the changed file paths), and the agent's claim is shown apart from the proven result; a default cap on concurrent delegated leads that fits a dual-core 8 GB laptop [TO VERIFY] by measurement, adjustable in Settings, with the extra work queued | ⏳ |
-| 4 | Hardening | No critical finding; plugins isolated | Third-party plugins in a separate process under Node's permission model; security and license check, sha256 manifest, pinned versions, one-command rollback; hash-chained audit with verification; sensitivity levels enforced before any send; per-agent autonomy ladder; budgets; post-write secret check; backup, restore and "forget this" | Medium: 12-15 PRs | Security review with no critical or high finding; an undeclared write by a plugin is refused in a test; a tampered audit line is detected; autonomy is set per agent, project and kind of action (editing project files allowed, changing security or publishing settings needs approval), never one global switch, and the system never grants itself a permission; force-stopping ZenArch mid-work does not stop an interactive agent session or an agent company (test) | ⏳ |
-| 5 | Wider command | Four agents from one screen | A second orchestrator adapter; a generic ACP adapter for more interactive agent CLIs; stdio, HTTP and REST bridges; connection screen and `/connect` gateway with heartbeats; cost per agent; English docs and `llms.txt`; install in two commands | Large: 15-18 PRs | Four agents run from the same screen for a week; two-command install passes on clean Windows, macOS and Linux in CI; an adapter template with sample events and their tests lets a developer add a tool in under an hour [TO VERIFY] by a volunteer trial | ⏳ |
+| 1 | Operations picture | See all your work from one screen. **Read-only.** | Core (5 parts); hook sensors with secret redaction; status-line quota reader; adapters for one interactive agent tool and one agent company (read); tabs: Command, Sessions, Agents, Cost & quota, Security & audit (viewer), Settings (Arabic + RTL); read-only CLI and MCP server; *(13/12)* the entity model and the two buses in the contract, an honest compatibility matrix in each adapter manifest, plain words in simple mode, a seed of resource links (projects) | Large: 18-22 PRs, 7-9k lines | Used for 7 days in a row; observation hook median under 150 ms and never blocks; idle core under 80 MB; zero secrets in the event log on the test fixtures; CI green on Windows, macOS and Linux; dogfooding: ZenArch's own development sessions are watched from the screen during that week, and every friction is filed as an issue | ▶️ |
+| 2 | Decision room | Every decision through one card | Decision hook (permission requests only, fails open to the native prompt); full policy engine with `normal` and `godmode` modes and the fixed deny list; Needs-you tab; emergency stop; the lead session woken with a ready brief; situation report; simple Daily Review; *(13/12)* risk per action (L0-L4 classification), the card shows the effect and the source of each command, an attention manager (five levels, quiet hours, "why now?" on every alert) | Medium: 12-15 PRs | 100% of permission requests in watched sessions go through Needs-you for a week; every deny-list case refused in both modes; emergency stop under one second; a written and tested rule for when a lead session is replaced by a fresh one as its context grows, with the core writing the hand-over brief between them | ⏳ |
+| 3 | Orders and tasks | Goal in plain words → brief → delegated lead → called only for exceptions | Tasks tab (Kanban, recurring tasks with a calendar); agent register, heartbeat and queue; one-level delegation that returns a summary plus a Markdown report; chat with a live session and "open in terminal"; CLI and MCP actions through the policy engine; *(13/12)* resource locks (no two agents on one file), the human as an executor inside a task, control state kept apart from the rebuildable index, receipts with effect and undo | Medium-large: 14-18 PRs | 5 real tasks go from goal to report without opening any other tool; a recurring task runs 7 days unattended; a "done" card is refused without concrete evidence (a diff, a test result or the changed file paths), and the agent's claim is shown apart from the proven result; a default cap on concurrent delegated leads that fits a dual-core 8 GB laptop [TO VERIFY] by measurement, adjustable in Settings, with the extra work queued | ⏳ |
+| 4 | Hardening | No critical finding; plugins isolated | Third-party plugins in a separate process under Node's permission model; security and license check, sha256 manifest, pinned versions, one-command rollback; hash-chained audit with verification; sensitivity levels enforced before any send; per-agent autonomy ladder; budgets; post-write secret check; backup, restore and "forget this"; *(13/12)* the full L0-L4 ladder, chaos and recovery tests (network cut mid-task, killed session, corrupt index) | Medium: 12-15 PRs | Security review with no critical or high finding; an undeclared write by a plugin is refused in a test; a tampered audit line is detected; autonomy is set per agent, project and kind of action (editing project files allowed, changing security or publishing settings needs approval), never one global switch, and the system never grants itself a permission; force-stopping ZenArch mid-work does not stop an interactive agent session or an agent company (test) | ⏳ |
+| 5 | Wider command | Four agents from one screen | A second orchestrator adapter; a generic ACP adapter for more interactive agent CLIs; stdio, HTTP and REST bridges; connection screen and `/connect` gateway with heartbeats; cost per agent; English docs and `llms.txt`; install in two commands; *(13/12)* the ZenArch acceptance suite (multi-step task, resume after a cut, two agents on one file refused, unauthorised command refused, injection detected) | Large: 15-18 PRs | Four agents run from the same screen for a week; two-command install passes on clean Windows, macOS and Linux in CI; an adapter template with sample events and their tests lets a developer add a tool in under an hour [TO VERIFY] by a volunteer trial | ⏳ |
 | **1.0** | 1-5 | First stable release | — | — | All exit conditions above still pass | ⏳ |
 
 ## After 1.0
 | Phase | Name | Focus | Exit condition | State |
 |---|---|---|---|---|
-| 6 | Field communications | Same web UI on the phone (installable PWA, push), through the agent tool's native remote control or a private network the user chooses; first chat channel (Telegram) and a bots lead; webhooks; one inbox for all channels | A full working day decided from the phone | ⏳ |
-| 7 | Chain of command and orchestra | Multi-level delegation; teams with a lead; independent review gate and evidence receipts before "done"; model-free evals; Models tab with an orchestra lead over model gateways | A task goes down three levels and comes back with a correct report | ⏳ |
-| 8 | Headquarters and marketplace | Second Brain (Obsidian-compatible Markdown memory, graph, sources on every fact, self-learning with one-click undo); Radar for new tools; open plugin registry and adoption path; ready-made profiles; plugin SDK; domain packs; advanced modes | A user shapes ZenArch with a profile and a community plugin, without a developer | ⏳ |
-| 9 | Life and business | Life dashboard (mail, calendar, reminders, local only); voice (local first); camera on explicit request; browser and computer control through the connected model's native tools, under the policy engine | Maintainers' decision | 💭 |
-| 10 | Scale | End-to-end encrypted sync between one user's devices; single-file binary; enterprise edition (the core stays MIT) | Maintainers' decision | 💭 |
+| 6 | Field communications | Same web UI on the phone (installable PWA, push), through the agent tool's native remote control or a private network the user chooses; first chat channel (Telegram) and a bots lead; webhooks; one inbox for all channels; *(13/12)* a bots registry with one profile format, the attention manager on the phone, universal capture (photo, link, voice, screenshot sorted into the right project) | A full working day decided from the phone | ⏳ |
+| 7 | Chain of command and orchestra | Multi-level delegation; teams with a lead; independent review gate and evidence receipts before "done"; model-free evals; Models tab with an orchestra lead over model gateways; *(13/12)* linked operations with checkpoints and compensation (saga), a context bridge between models and sessions | A task goes down three levels and comes back with a correct report | ⏳ |
+| 8 | Headquarters and marketplace | Second Brain (Obsidian-compatible Markdown memory, graph, sources on every fact, self-learning with one-click undo); Radar for new tools; open plugin registry and adoption path; ready-made profiles; plugin SDK; domain packs; advanced modes; *(13/12)* the registry sorted by four sectors (intelligence, digital, infrastructure and data, physical), a slot for generated UI cards, an onboarding wizard, the resource graph drawn with the Second Brain | A user shapes ZenArch with a profile and a community plugin, without a developer | ⏳ |
+| 9 | Life, business and the physical world | Life dashboard (mail, calendar, reminders, local only); voice (local first); camera on explicit request; browser and computer control through the connected model's native tools, under the policy engine; *(13/12)* **devices and places**, a plugin family outside the core: home (for example Home Assistant, MQTT, Matter), cameras, energy, network; observe first, then limited actions at risk level L3 with your approval; vehicles and machines read-only first; safety-critical control stays with local safety controllers; a digital twin before any high-effect control; desired versus actual state | Observe a home for a week from ZenArch, then one approved action end to end | ⏳ |
+| 10 | Scale | End-to-end encrypted sync between one user's devices; single-file binary; enterprise edition (the core stays MIT); *(13/12)* many humans with roles and multi-approval, an identity and connection manager (never a password vault), edge nodes with the control plane apart from the data plane | Maintainers' decision | 💭 |
+
+## The horizon (beyond phase 10) *(13/12)*
+The phases do not change; this is where they lead.
+1. **Unify:** every AI tool in one place (version 1.0).
+2. **Intelligence:** ZenArch learns what needs you, and when (phases 6 to 8).
+3. **Universal gateway:** digital services, devices and places join as plugins (phases 9 and 10).
+4. **A human-machine operating layer:** you do not learn each machine; each machine reports to you.
+
+**North-star measure:** how many real tasks a non-technical person completes from ZenArch without opening another tool.
+
+## Core rules, open plugins *(13/12)*
+The core and the official plugins keep the hard rules: native, no keys, no telemetry, the policy engine and the deny list. Everything else is open. Users can add, through community plugins, what the core will never ship. These plugins can be built today against the contract and listed in the registry from phase 8. They run isolated (phase 4), declare their permissions, and send every action through the policy engine. The deny list (level L4) binds them too.
+
+| Idea the core never ships | As a plugin |
+|---|---|
+| A local model (for example through Ollama or WebGPU), when the user has a strong PC | A provider plugin; never the lead by default, never a silent fallback |
+| Running models through their APIs, an agent SDK runtime or a model gateway, with the user's own keys | A provider plugin, labelled "needs your API key"; keys stay in the OS store, never in ZenArch |
+| Trading tools and market bots | A bot plugin; every order is level L3 or above and waits for your approval |
+| Vehicles, drones, locks | A device plugin (phase 9 family); read first; actions at L3 with approval; safety-critical control stays in the device |
+| An intent router that turns plain words into actions | A lead or automation plugin; the core itself never thinks |
+| A universal MCP client for many tools | A bridge plugin (with the stdio, HTTP and REST bridges of phase 5) |
+| Snapshots and undo | The native undo of each tool (git, checkpoints) shown in receipts; a plugin may add more, honestly labelled |
+| Adapters sorted as cognitive, execution and actuators | Registry categories in phase 8; the contract stays register, heartbeat, status, result |
+
+## Growth and discovery *(13/12)*
+A parallel track, not a phase: an honest [`llms.txt`](llms.txt), a homepage that search engines and AI assistants can read, dated use-case and comparison pages, and a monthly check of what AI assistants say about ZenArch. A public launch waits for a usable version. Issues ready for AI agents carry seven fields (problem, expected result, files, what not to touch, acceptance, test commands, security limits). `GOVERNANCE.md` and decision records come after 1.0 or with the first outside maintainer.
 
 ## Plugin adoption path (phase 8, prepared from phase 1)
 The plugin contract is designed in phase 1 and versioned semantically, with notice before any breaking change. Isolation and vetting arrive in phase 4. From phase 8, a plugin moves along this path:
@@ -69,14 +99,16 @@ ZenArch aims to cover at least the core features of the two dashboards that insp
 8. **Replaceable parts.** Replacing any component (an agent company, the model behind the lead, an adapter) loses no organisational memory, decisions, logs, agent identities or task links, and needs no rebuild of the screen. Identity and history belong to the core, not to the adapter.
 9. **We never take others down.** A failing adapter does not bring down the core, and a failing ZenArch does not stop the agent tools it watches (tested in phase 4).
 10. **Plugins only as far as needed.** The core builds a small loader and a published contract only. Isolation and a full versioned plugin SDK come after the first adapters work (phases 4 and 5); the plugin API is drawn from real adapters, not invented before them.
+11. **Events never act** *(13/12)*. Only the policy engine turns a request into a command.
+12. **Nothing hidden** *(13/12)*. Every idea we plan is on this map, so that nobody has to start over elsewhere: build it here, as a plugin, credited by name.
 
 ## For contributors
 Where each kind of help goes, by version:
 
-| You want to... | Today (before 0.1) | From 0.1 | From 1.0 |
+| You want to... | Today (phase 1, before 0.1) | From 0.1 | From 1.0 |
 |---|---|---|---|
 | Fix something in 10 minutes | Fix a fact in [docs/comparison.md](docs/comparison.md) ([recipe](CONTRIBUTING.md#fix-something-in-10-minutes)) | Add a tool to the adapter catalog | Same |
-| Report a bug | Not needed yet (no code) | [Bug report](.github/ISSUE_TEMPLATE/bug_report.yml) | Same |
+| Report a bug | [Bug report](.github/ISSUE_TEMPLATE/bug_report.yml) for the core, sensors and adapter that exist | [Bug report](.github/ISSUE_TEMPLATE/bug_report.yml) | Same |
 | Propose a feature or an idea | [Feature request](.github/ISSUE_TEMPLATE/feature_request.yml), and say which phase it belongs to | Same | Same |
 | Get your tool supported | [Adapter request](.github/ISSUE_TEMPLATE/adapter_request.yml) (collected now) | Write the adapter yourself, following the contract | Same, plus the plugin registry (phase 8) |
 | Build a plugin | Wait for the contract (phase 1) | Build against the contract; third-party plugins run isolated from phase 4 | Publish it in the registry (phase 8) |

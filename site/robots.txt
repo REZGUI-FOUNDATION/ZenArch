@@ -1,0 +1,5 @@
+# ZenArch homepage. Search engines and AI assistants are welcome to read it.
+User-agent: *
+Allow: /
+
+Sitemap: https://rezgui-foundation.github.io/ZenArch/sitemap.xml

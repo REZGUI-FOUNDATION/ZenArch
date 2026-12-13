@@ -4,7 +4,7 @@ name: pages
 on:
   push:
     branches: [main]
-    paths: ["site/**", "docs/assets/zenarch-favicon.svg", ".github/workflows/pages.yml"]
+    paths: ["site/**", "docs/assets/zenarch-favicon.svg", "docs/assets/diagrams/**", "llms.txt", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions: {}
@@ -28,7 +28,9 @@ jobs:
         run: |
           mkdir _site
           cp site/* _site/
-          cp docs/assets/zenarch-favicon.svg _site/
+          cp docs/assets/zenarch-favicon.svg llms.txt _site/
+          mkdir _site/diagrams
+          cp docs/assets/diagrams/hero.svg docs/assets/diagrams/promise.svg docs/assets/diagrams/growing.svg _site/diagrams/
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: _site

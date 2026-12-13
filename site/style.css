@@ -51,3 +51,4 @@ footer a { color: var(--stone); }
   .phases li { grid-template-columns: 1fr; gap: 4px; }
   .phases em { text-align: left; }
 }
+.wide { display: block; width: 100%; height: auto; margin: 24px 0; border-radius: 12px; }
