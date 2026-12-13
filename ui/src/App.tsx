@@ -9,11 +9,13 @@ import { ShortcutsHelp } from "./components/ShortcutsHelp.tsx";
 import { Settings } from "./components/Settings.tsx";
 import { Sidebar } from "./components/Sidebar.tsx";
 import { TopBar } from "./components/TopBar.tsx";
+import { UpdateBanner } from "./components/UpdateBanner.tsx";
 import { useAlerts } from "./hooks/useAlerts.ts";
 import { useLive } from "./hooks/useLive.ts";
 import { useNow } from "./hooks/useNow.ts";
 import { usePrefs } from "./hooks/usePrefs.ts";
 import { useTab } from "./hooks/useTab.ts";
+import { useUpdate } from "./hooks/useUpdate.ts";
 import { clock } from "./lib/format.ts";
 import { browserLang, dirOf, translate } from "./lib/i18n.ts";
 import type { T } from "./lib/i18n.ts";
@@ -32,6 +34,7 @@ export function App() {
   const t: T = (key, vars) => translate(lang, key, vars);
   const tabs = visibleTabs(prefs.level, prefs.tabsOff);
   const tab = useTab(tabs);
+  const [update, refreshUpdate] = useUpdate();
   const [jump, setJump] = useState(false);
   const [help, setHelp] = useState(false);
   useEffect(() => {
@@ -61,12 +64,13 @@ export function App() {
     <div className="grid min-h-dvh lg:grid-cols-[15rem_minmax(0,1fr)]">
       <Sidebar tabs={tabs} tab={tab} counts={{ sessions, agents: rows.length - sessions }} needs={needs} t={t} />
       <div className="min-w-0">
+        <UpdateBanner info={update} t={t} />
         <TopBar tabs={tabs} tab={tab} level={prefs.level} onLevel={(level) => setPrefs({ level })} link={live.status} linkWord={linkWord}
           needs={needs} onJump={() => setJump(true)} dark={dark} onTheme={() => setPrefs({ theme: dark ? "light" : "dark" })} t={t} />
         {jump && <JumpBox tabs={tabs} rows={rows} t={t} onClose={() => setJump(false)} />}
         {help && <ShortcutsHelp t={t} onClose={() => setHelp(false)} />}
         <main className="mx-auto max-w-[1600px] px-4 sm:px-6">
-          {tab === "settings" && <Settings prefs={prefs} set={setPrefs} t={t} onKeys={() => setHelp(true)} />}
+          {tab === "settings" && <Settings prefs={prefs} set={setPrefs} t={t} onKeys={() => setHelp(true)} update={update} onUpdate={refreshUpdate} />}
           {tab === "command" && s && <Command s={s} live={live} now={now} t={t} lang={lang} level={prefs.level} assistant={prefs.assistant} onAssistant={(assistant) => setPrefs({ assistant })} pins={pins} />}
           {tab === "sessions" && s && <Sessions s={s} t={t} lang={lang} pins={pins} />}
           {tab === "agents" && s && <Agents s={s} t={t} lang={lang} />}
