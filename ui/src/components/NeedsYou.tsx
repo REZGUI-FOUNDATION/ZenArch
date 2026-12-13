@@ -14,7 +14,7 @@ function Card({ ask, t, lang, live, now }: { ask: Ask; t: T; lang: Lang; live: L
   const w = ask.item ? waited(ask.item, live, now) : undefined;
   const d = w ? duration(w.ms, lang) : undefined;
   return (
-    <li className="rounded-lg border border-hairline bg-raised p-4">
+    <li className="rounded-lg border border-hairline border-s-2 border-s-torii bg-paper p-4">
       <p className="flex items-center gap-2 font-semibold">
         <Shape kind="needs" />
         {ask.reason === "approvals" ? t("reason.approvals", { n: ask.n ?? 0 }) : t(REASON[ask.reason])}
@@ -32,10 +32,10 @@ function Card({ ask, t, lang, live, now }: { ask: Ask; t: T; lang: Lang; live: L
 
 export function NeedsYou({ asks, t, lang, live, now }: { asks: Ask[]; t: T; lang: Lang; live: LiveState; now: number }) {
   return (
-    <section aria-labelledby="needs-title" className="flex flex-col gap-3">
-      <h2 id="needs-title" className="flex items-baseline gap-2 text-xl font-semibold">
-        {t("needs.title")}
-        <span aria-live="polite" className="text-base font-normal text-stone">{asks.length}</span>
+    <section aria-labelledby="needs-title" className="flex flex-col gap-3 rounded-xl border border-hairline bg-raised p-4">
+      <h2 id="needs-title" className="flex items-center gap-2 text-lg font-semibold">
+        <Shape kind="needs" />{t("needs.title")}
+        <span aria-live="polite" className="ms-auto text-xs font-normal text-stone">{t("needs.waitingN", { n: asks.length })}</span>
       </h2>
       {asks.length === 0 ? (
         <div className="rounded-lg border border-dashed border-hairline p-4 text-sm">

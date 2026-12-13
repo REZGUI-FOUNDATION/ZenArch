@@ -192,6 +192,10 @@ const en = {
   "settings.notifyOn": "Tell me in this browser when something new needs me",
   "settings.notifyHint": "Off until you turn it on. This browser shows it; nothing leaves this machine.",
   "settings.notifyDenied": "This browser blocks notifications for this page. Allow them in the browser to turn this on.",
+  "cmdbar.placeholder": "Tell your assistant what to do",
+  "cmdbar.soon": "Arrives in phase 2",
+  "cmdbar.send": "Send (arrives in phase 2)",
+  "needs.waitingN": "{n} waiting",
 } as const;
 
 export type Key = keyof typeof en;
@@ -386,6 +390,10 @@ const ar: Record<Key, string> = {
   "settings.notifyOn": "نبّهني في هذا المتصفح حين يحتاجني شيء جديد",
   "settings.notifyHint": "مطفأة حتى تشغّلها. يعرضها هذا المتصفح، ولا يخرج شيء من هذا الجهاز.",
   "settings.notifyDenied": "هذا المتصفح يمنع الإشعارات لهذه الصفحة. اسمح بها في المتصفح لتشغيلها.",
+  "cmdbar.placeholder": "قل لمساعدك ماذا يفعل",
+  "cmdbar.soon": "يصل في المرحلة 2",
+  "cmdbar.send": "أرسل (يصل في المرحلة 2)",
+  "needs.waitingN": "{n} ينتظر",
 };
 
 const WORDS: Record<Lang, Record<Key, string>> = { en, ar };
