@@ -12,6 +12,11 @@
 
 <p align="center"><a href="README.md">English</a> · <a href="ROADMAP.md">الخارطة (بالإنجليزية)</a> · <a href="CONTRIBUTING.md">المساهمة</a> · <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/discussions">النقاشات</a></p>
 
+<p align="center">
+  <img src="docs/assets/screens/cockpit-arabic.webp" width="100%" alt="قمرة ZenArch بالعربية، من اليمين إلى اليسار، بالوضع الداكن، ببيانات تجريبية وهمية من zenarch demo.">
+  <br><sub>لقطة حقيقية من <code>zenarch demo</code> (بيانات وهمية). المزيد: <a href="docs/assets/screens/cockpit-light.webp">الوضع الفاتح</a> · <a href="docs/assets/screens/cockpit-phone.webp">الهاتف</a> · <a href="docs/assets/screens/needs-you.webp">بطاقة «يحتاجك»</a></sub>
+</p>
+
 <p align="center"><img src="docs/assets/diagrams/hero.svg" width="100%" alt="الإنسان في القيادة بمفتاح normal وgodmode، وZenArch في الوسط، والإشارات تصعد من وكلاء البرمجة وشركات الوكلاء والنماذج والبوتات وحاسوبك، ولاحقاً المنزل والأجهزة."></p>
 
 ZenArch (تُنطق «زِن-آرك») حزام لا نموذج: تطبيق ويب محلي يأتيك فيه كل وكيل، فتبقى أنت صاحب القرار. يجمع اليوم وكلاء الذكاء الصناعي، ويكبر خطوة خطوة ليصير بوابة واحدة بينك وبين كل ما تشغّله، ومنه الأجهزة والأماكن. استعمل أدواتك كما صمّمها مزوّدوها، بلا مفاتيح API، تحت لوحة واحدة فوقها كلها، على أي نظام، ولو على حاسوب ضعيف.

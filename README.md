@@ -30,6 +30,14 @@
   <a href="README.ar.md">العربية</a>
 </p>
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screens/cockpit-dark.webp">
+    <img src="docs/assets/screens/cockpit-light.webp" width="100%" alt="The ZenArch cockpit in light mode, running zenarch demo with fake data: four tiles (needs you, working, stuck, idle), the Claude quota, a command map of sessions and agents around your assistant, the Needs you list and live activity.">
+  </picture>
+  <br><sub>Real screenshot of <code>zenarch demo</code> (fake data). More: <a href="docs/assets/screens/cockpit-arabic.webp">Arabic, right to left</a> · <a href="docs/assets/screens/cockpit-phone.webp">phone</a> · <a href="docs/assets/screens/needs-you.webp">a Needs you card</a></sub>
+</p>
+
 <p align="center"><img src="docs/assets/diagrams/hero.svg" width="100%" alt="ZenArch, the human gateway to everything: one human at the top, in command, with a normal and a godmode switch; ZenArch in the middle; signals flowing up from coding agents, agent companies, models, bots and channels, your computer, and later home and devices. What needs you flows up; your decisions flow down."></p>
 
 ZenArch (say "Zen-Arc") is **a harness, not a model**: a local web cockpit where every agent comes to you. Use your AI tools natively, without API keys, under one board that sits above all of them, on any OS, even a weak PC. Today it gathers your AI agents; step by step it grows into one gateway between you and everything you run, devices and places included.
