@@ -36,8 +36,8 @@ On POSIX, folders are `0700` and files `0600`. On Windows, Node can only change 
 
 What the journal holds from a hook event: the whole payload Claude Code sends, after secret redaction, with every string cut at 2000 characters (`observe.mjs:23-24`). Claude Code's hook payloads include the working folder, the session id and the transcript path. Tool events also carry the tool input and output, so file paths, commands and file contents can appear (truncated). The `UserPromptSubmit` event carries the prompt you typed (field `prompt`, per the Claude Code hooks reference: https://code.claude.com/docs/en/hooks), so your prompts are kept too, redacted and cut the same way. The journal is therefore sensitive. Treat it like your shell history.
 
-Outside the home folder, ZenArch writes one thing: Claude Code's `settings.json`, only when you run the setup with `--write`. Before it writes, it copies the old file to `settings.json.zenarch-backup-<time>-<id>` next to it (`setup.ts:198`).
-A dry run (no `--write`) writes nothing.
+Outside the home folder, ZenArch writes one thing: Claude Code's `settings.json`, only when you run `zenarch setup --yes`. Before it writes, it copies the old file to `settings.json.zenarch-backup-<time>-<id>` next to it (`setup.ts:198`).
+Without `--yes`, `zenarch setup` only shows what it would change and writes nothing.
 
 The audit log has a reader and a hash check (`/api/audit`). Nothing in the current code appends to it yet; actions (phase 2 onwards) will.
 
