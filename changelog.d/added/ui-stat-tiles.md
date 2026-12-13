@@ -1,0 +1,1 @@
+Stat tiles on top of the command screen: needs you, working, stuck and idle with their shape, brand colour and the split into sessions and agents, plus the Claude quota meters; status shapes now carry the brand status colours (#88). (thanks @reztahardz)
