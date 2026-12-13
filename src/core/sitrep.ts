@@ -3,6 +3,8 @@
 // arguments, no file access, no clock. Counts cover records inside [from, to] (both inclusive);
 // the state comes from folding ALL records up to `to`. It never invents a number.
 
+import { foldAgents } from "./agents.ts";
+import type { CompanyAgents } from "./agents.ts";
 import type { JournalRecord } from "./journal.ts";
 import { needsYouItem, needsYouList } from "./needs-you.ts";
 import type { NeedsYouItem } from "./needs-you.ts";
@@ -33,6 +35,8 @@ export interface Sitrep {
   to: string;
   sessions: SitrepSession[];
   needsYou: NeedsYouItem[];
+  /** Agent companies (orchestrators): the latest snapshot of each, up to `to`. */
+  agents: CompanyAgents[];
   quota: QuotaCell;
 }
 
@@ -165,7 +169,7 @@ export function buildSitrep(records: Iterable<JournalRecord>, input: { from: Dat
     if (ask) s.ask = ask;
     return s;
   });
-  return { from: from.toISOString(), to: to.toISOString(), sessions, needsYou: needsYouList(rows, to), quota: quotaCell(input.rateLimits) };
+  return { from: from.toISOString(), to: to.toISOString(), sessions, needsYou: needsYouList(rows, to), agents: foldAgents(upToEnd), quota: quotaCell(input.rateLimits) };
 }
 
 function minutes(ms: number): string {
@@ -189,6 +193,30 @@ function sessionLine(s: SitrepSession): string {
   return `${head}, ${parts.join(", ")}`;
 }
 
+function companyAsks(c: CompanyAgents): string[] {
+  const out: string[] = [];
+  const name = c.companyName ?? c.company;
+  if (c.pendingApprovals > 0) out.push(`- ${name}: ${c.pendingApprovals} ${c.pendingApprovals === 1 ? "approval waits" : "approvals wait"} for you`);
+  for (const a of c.agents) if (a.needsYou && !a.ended) out.push(`- ${name} / ${a.name}: waits for your approval`);
+  return out;
+}
+
+function companyLines(c: CompanyAgents): string[] {
+  const live = c.agents.filter((a) => !a.ended);
+  const count = (state: string) => live.filter((a) => a.state === state).length;
+  const head = `- ${c.companyName ?? c.company} (${c.source}, seen ${c.seenAt}): ${live.length} agents, ${count("working")} working, ${count("stuck")} stuck, ${count("idle")} idle`;
+  const lines = [head];
+  for (const a of live) {
+    if (a.state === "idle" && !a.paused && a.liveRuns === 0) continue;
+    const parts = [a.state === "stuck" && a.error !== undefined ? `stuck: ${a.error}` : a.state];
+    if (a.paused) parts.push("paused");
+    if (a.liveRuns > 0) parts.push(`${a.liveRuns} live runs`);
+    if (a.openIssues > 0) parts.push(`${a.openIssues} open issues`);
+    lines.push(`  - ${a.name}: ${parts.join(", ")}`);
+  }
+  return lines;
+}
+
 function quotaLine(q: QuotaCell): string {
   if (!q.recorded) return `Quota: not recorded (${q.why})`;
   const parts: string[] = [];
@@ -199,8 +227,10 @@ function quotaLine(q: QuotaCell): string {
 
 export function sitrepMarkdown(s: Sitrep): string {
   const lines = [`# Situation report ${s.from} to ${s.to}`, "", "## Needs you", ""];
-  if (s.needsYou.length === 0) lines.push("Nothing needs you.");
-  else for (const item of s.needsYou) lines.push(askLine(item));
+  const companyNeeds = s.agents.flatMap(companyAsks);
+  if (s.needsYou.length === 0 && companyNeeds.length === 0) lines.push("Nothing needs you.");
+  for (const item of s.needsYou) lines.push(askLine(item));
+  lines.push(...companyNeeds);
   lines.push("", "## Sessions", "");
   const live = s.sessions.filter((x) => !x.ended);
   const quiet = live.filter((x) => x.state === "idle" && x.prompts === 0 && x.toolCalls === 0 && x.filesChanged.length === 0 && x.ask === undefined);
@@ -208,6 +238,7 @@ export function sitrepMarkdown(s: Sitrep): string {
   for (const x of shown) lines.push(sessionLine(x));
   if (quiet.length > 0) lines.push(`- ${quiet.length} idle ${quiet.length === 1 ? "session" : "sessions"}`);
   if (live.length === 0) lines.push("No sessions.");
+  if (s.agents.length > 0) lines.push("", "## Agent companies", "", ...s.agents.flatMap(companyLines));
   lines.push("", quotaLine(s.quota), "");
   return lines.join("\n");
 }
