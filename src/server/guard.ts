@@ -1,0 +1,103 @@
+// Pure security checks for the local server (part 1.8, #61).
+// The server binds 127.0.0.1 only; these checks stop DNS rebinding, cross-site requests
+// and requests without the start token. Nothing here touches the network.
+import { createHash, timingSafeEqual } from "node:crypto";
+
+export const COOKIE_NAME = "zenarch_token";
+export const TOKEN_HEADER = "x-zenarch-token";
+
+/** Loopback host names a browser may send for a server bound to 127.0.0.1. */
+const LOOPBACK_NAMES = ["127.0.0.1", "localhost", "[::1]"];
+
+/** The exact Host header values that are allowed for this port. */
+export function allowedHosts(port: number): string[] {
+  return LOOPBACK_NAMES.map((name) => `${name}:${port}`);
+}
+
+/** True only for an exact loopback host with this port (case-insensitive). */
+export function hostAllowed(host: string | undefined, port: number): boolean {
+  if (host === undefined) return false;
+  return allowedHosts(port).includes(host.toLowerCase());
+}
+
+/**
+ * An absent Origin is allowed (same-origin GET and navigation often send none).
+ * A present Origin must be http:// plus an allowed host; "null" and anything else are refused.
+ */
+export function originAllowed(origin: string | undefined, port: number): boolean {
+  if (origin === undefined) return true;
+  return allowedHosts(port).some((host) => origin.toLowerCase() === `http://${host}`);
+}
+
+/** Browsers mark cross-site requests; refuse them even when Origin is missing. */
+export function fetchSiteAllowed(site: string | undefined): boolean {
+  return site === undefined || site === "same-origin" || site === "none";
+}
+
+/** Compare two tokens in constant time (hash first, so the lengths never leak). */
+export function tokenMatches(given: string | undefined, token: string): boolean {
+  if (given === undefined || given.length === 0) return false;
+  const a = createHash("sha256").update(given).digest();
+  const b = createHash("sha256").update(token).digest();
+  return timingSafeEqual(a, b);
+}
+
+/** The value of one cookie from a Cookie header, or undefined. */
+export function readCookie(header: string | undefined, name: string): string | undefined {
+  if (header === undefined) return undefined;
+  for (const part of header.split(";")) {
+    const eq = part.indexOf("=");
+    if (eq < 0) continue;
+    if (part.slice(0, eq).trim() === name) return part.slice(eq + 1).trim();
+  }
+  return undefined;
+}
+
+/** The Set-Cookie value that replaces the start URL token. */
+export function tokenCookie(token: string): string {
+  return `${COOKIE_NAME}=${token}; HttpOnly; SameSite=Strict; Path=/`;
+}
+
+/** The strict Content Security Policy: our own files only, no inline code, no framing. */
+export const CSP = [
+  "default-src 'none'",
+  "script-src 'self'",
+  "style-src 'self'",
+  "img-src 'self' data:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "base-uri 'none'",
+  "form-action 'none'",
+  "frame-ancestors 'none'",
+].join("; ");
+
+/** Headers sent on every response. */
+export const SECURITY_HEADERS: Readonly<Record<string, string>> = Object.freeze({
+  "content-security-policy": CSP,
+  "x-content-type-options": "nosniff",
+  "referrer-policy": "no-referrer",
+  "cache-control": "no-store",
+  "cross-origin-opener-policy": "same-origin",
+  "cross-origin-resource-policy": "same-origin",
+  "x-frame-options": "DENY",
+});
+
+export interface RequestFacts {
+  method: string | undefined;
+  host: string | undefined;
+  origin: string | undefined;
+  fetchSite: string | undefined;
+}
+
+/** Phase 1 is read only (events never act): only GET and HEAD pass. */
+export function methodAllowed(method: string | undefined): boolean {
+  return method === "GET" || method === "HEAD";
+}
+
+/** The HTTP status that refuses this request, or undefined when the checks pass. */
+export function refusal(facts: RequestFacts, port: number): 403 | 405 | 421 | undefined {
+  if (!hostAllowed(facts.host, port)) return 421;
+  if (!originAllowed(facts.origin, port) || !fetchSiteAllowed(facts.fetchSite)) return 403;
+  if (!methodAllowed(facts.method)) return 405;
+  return undefined;
+}
