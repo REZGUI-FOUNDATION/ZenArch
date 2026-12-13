@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
-import { describe, test } from "node:test";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { after, describe, test } from "node:test";
 
-import { mergeLayers, pluginSettings } from "../src/core/config.ts";
+import { mergeLayers, pluginSettings, readUserLayer } from "../src/core/config.ts";
 import { ManifestError, parseManifest } from "../src/core/manifest.ts";
 
 describe("parseManifest", () => {
@@ -85,4 +88,34 @@ test("pluginSettings: a plugin with no row is on with no options", () => {
   const config = mergeLayers({ base: { plugins: { off: { enabled: false } } } });
   assert.deepEqual(pluginSettings(config, "other"), { enabled: true, options: {} });
   assert.equal(pluginSettings(config, "off").enabled, false);
+});
+
+describe("readUserLayer", () => {
+  const dirs: string[] = [];
+  after(() => {
+    for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
+  });
+  const tempHome = () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "zenarch-config-"));
+    dirs.push(dir);
+    return dir;
+  };
+
+  test("a missing file gives undefined", () => {
+    assert.equal(readUserLayer(tempHome()), undefined);
+  });
+
+  test("reads <home>/config/config.json", () => {
+    const home = tempHome();
+    mkdirSync(path.join(home, "config"));
+    writeFileSync(path.join(home, "config", "config.json"), '{"plugins":{"a":{"enabled":false}}}');
+    assert.deepEqual(readUserLayer(home), { plugins: { a: { enabled: false } } });
+  });
+
+  test("invalid JSON throws an error that names the file", () => {
+    const home = tempHome();
+    mkdirSync(path.join(home, "config"));
+    writeFileSync(path.join(home, "config", "config.json"), "{oops");
+    assert.throws(() => readUserLayer(home), /config\.json is not valid JSON/);
+  });
 });

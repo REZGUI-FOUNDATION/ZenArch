@@ -32,6 +32,13 @@ export interface BadLine {
   reason: string;
 }
 
+/** A record with the file it came from. */
+export interface LocatedRecord {
+  record: JournalRecord;
+  day: string;
+  line: number;
+}
+
 export interface ReadResult {
   records: JournalRecord[];
   bad: BadLine[];
@@ -99,9 +106,31 @@ export class Journal {
 
   /** Read one day (YYYY-MM-DD). A missing file is an empty result. */
   read(day: string): ReadResult {
+    const { found, bad } = this.#scanDay(day);
+    return { records: found.map((f) => f.record), bad };
+  }
+
+  /** Read every day in order. */
+  readAll(): ReadResult {
+    const { found, bad } = this.scan();
+    return { records: found.map((f) => f.record), bad };
+  }
+
+  /** Like readAll(), but every record carries its day and line number (used to build the index). */
+  scan(): { found: LocatedRecord[]; bad: BadLine[] } {
+    const all: { found: LocatedRecord[]; bad: BadLine[] } = { found: [], bad: [] };
+    for (const day of this.days()) {
+      const one = this.#scanDay(day);
+      all.found.push(...one.found);
+      all.bad.push(...one.bad);
+    }
+    return all;
+  }
+
+  #scanDay(day: string): { found: LocatedRecord[]; bad: BadLine[] } {
     if (!DAY_PATTERN.test(day)) throw new Error(`day must look like YYYY-MM-DD, got "${day}"`);
     const file = resolveInside(this.#home, `events/${day}.jsonl`);
-    const result: ReadResult = { records: [], bad: [] };
+    const result: { found: LocatedRecord[]; bad: BadLine[] } = { found: [], bad: [] };
     if (!existsSync(file)) return result;
     const { lines, torn } = splitLines(readFileSync(file, "utf8"));
     lines.forEach((text, index) => {
@@ -112,20 +141,9 @@ export class Journal {
       }
       const record = parseRecord(text);
       if (typeof record === "string") result.bad.push({ day, line, reason: record });
-      else result.records.push(record);
+      else result.found.push({ record, day, line });
     });
     return result;
-  }
-
-  /** Read every day in order. */
-  readAll(): ReadResult {
-    const all: ReadResult = { records: [], bad: [] };
-    for (const day of this.days()) {
-      const one = this.read(day);
-      all.records.push(...one.records);
-      all.bad.push(...one.bad);
-    }
-    return all;
   }
 }
 
