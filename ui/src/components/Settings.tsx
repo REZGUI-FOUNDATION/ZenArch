@@ -3,6 +3,7 @@ import type { Lang, T } from "../lib/i18n.ts";
 import type { SetPrefs } from "../hooks/usePrefs.ts";
 import { ASSISTANTS, TABS } from "../lib/prefs.ts";
 import type { Assistant, Prefs, Theme } from "../lib/prefs.ts";
+import { LocalModelCard } from "./LocalModelCard.tsx";
 import { ReportProblem } from "./ReportProblem.tsx";
 
 function Choice<V extends string>({ legend, value, options, onPick }: { legend: string; value: V; options: [V, string][]; onPick: (v: V) => void }) {
@@ -31,6 +32,7 @@ export function Settings({ prefs, set, t, onKeys }: { prefs: Prefs; set: SetPref
         options={[["auto", t("settings.browser")], ["en", "English"], ["ar", "العربية"]]} />
       <Choice<Assistant | ""> legend={t("settings.assistant")} value={prefs.assistant ?? ""} onPick={(a) => { if (a) set({ assistant: a }); }}
         options={ASSISTANTS.map((a): [Assistant, string] => [a, t(a === "local" ? "welcome.local" : "welcome.channels")])} />
+      <LocalModelCard t={t} />
       <Choice<Theme> legend={t("settings.theme")} value={prefs.theme} onPick={(theme) => set({ theme })}
         options={[["system", t("settings.system")], ["light", t("settings.light")], ["dark", t("settings.dark")]]} />
       <fieldset className="border-b border-hairline py-5">
