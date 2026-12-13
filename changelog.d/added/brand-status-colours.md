@@ -1,0 +1,1 @@
+Brand status colours for the UI redesign: `moss` (working), `ochre` (stuck), `ai` (done) and the `surface-sunken` and `surface-overlay` surfaces, each checked for WCAG contrast in light and dark; shape and word stay with every colour (#88). (thanks @reztahardz)

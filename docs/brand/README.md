@@ -16,6 +16,7 @@ An arc sits above three equal dots: the human in command above the agents. It is
 
 - Use `zenarch-mark-light.svg` / `zenarch-logo-light.svg` on light grounds (`paper`, white) and the `-dark` files on dark grounds. Use `zenarch-favicon.svg` for tabs and app icons.
 - Arc in `torii`, dots in `ink`. Never recolor the dots; never put the arc in another colour.
+- One exception (board, 13/12/2026, #88): on the command map of the app, each session or agent node is the whole mark in its status colour (`moss`, `ochre`, `stone` or `torii`), always with a status shape and a name beside it. The logo of the app, the site and every document stays `ink` + `torii`.
 - Clear space: at least one dot diameter on every side. Minimum size: 16 px.
 - No gradients, no glow, no shadows, no outlines, no stretching or rotating.
 - No blue-purple gradients and no robot, brain or sparkle clichés anywhere in ZenArch material.
@@ -33,6 +34,11 @@ An arc sits above three equal dots: the human in command above the agents. It is
 | `on-accent` | #FFFFFF | #15171C | Text on a `torii` fill. |
 | `hairline` | #D9D5CB | #3A3F48 | Decorative dividers and card outlines only. |
 | `border-strong` | #85898F | #6B7280 | Borders of inputs and controls (3:1 or more). |
+| `surface-sunken` | #EDEAE2 | #101216 | Sidebar, wells and meter tracks, below `paper`. |
+| `surface-overlay` | #FFFFFF | #262A32 | Drawers, popovers and the jump box. |
+| `moss` | #2F7350 | #5FC08A | Status: working (filled dot). |
+| `ochre` | #8A5A00 | #E4A84A | Status: stuck (triangle). |
+| `ai` | #3B5998 | #8EA6E6 | Status: done (check mark). `ai` is Japanese indigo. |
 
 Contrast, WCAG 2 (checked on `paper` / `surface-raised`):
 
@@ -42,9 +48,17 @@ Contrast, WCAG 2 (checked on `paper` / `surface-raised`):
 - `on-accent` on `torii`: 4.42 light (large or bold 19px+ text only), 6.36 dark.
 - `border-strong`: 3.20 / 3.52 light, 3.71 / 3.33 dark. Pass for controls. `hairline` (1.33 light, 1.69 dark) is decorative and never the only edge of a control.
 
-Rules: text is `ink` or `stone` on `paper` or `surface-raised`. Use `torii` once per view for the single most important thing, and for focus (a solid 2 px ring in `torii`, at least 3:1 on every surface listed). Do not use `torii` for decoration or for state colours.
+Rules: text is `ink` or `stone` on `paper` or `surface-raised`. Use `torii` once per view for the single most important thing, and for focus (a solid 2 px ring in `torii`, at least 3:1 on every surface listed). Do not use `torii` for decoration or for any state other than "needs you".
 
-There are no status colours (decided 11/12/2026). The app shows status by shape and word (filled dot = working, hollow dot = idle, triangle = stuck), and `torii` alone means "needs you". The one exception to "torii once per view" is the godmode bar, which runs across every screen while godmode is on. Details in [docs/ui.md](../ui.md).
+Status colours (decided 13/12/2026, #88, replacing "no status colours" of 11/12/2026). They come from the same Japanese-garden family as `torii` and are tuned to the brand:
+
+- `moss` = working, `ochre` = stuck, `ai` = done, `stone` = idle, `torii` = needs you and nothing else.
+- Each colour always travels with its shape and its word (filled dot, triangle, check mark, hollow dot, arc), so status reads without colour and with colour blindness.
+- Contrast on `paper` / `surface-raised`: `moss` 5.18 / 5.69 light, 8.02 / 7.21 dark; `ochre` 5.39 / 5.93 light, 8.54 / 7.67 dark; `ai` 6.23 / 6.84 light, 7.47 / 6.71 dark. All pass 4.5:1 for text in both themes. A tinted chip background is the hue at about 8% opacity on the surface.
+- `surface-sunken`: `ink` 14.91:1 light, 17.06:1 dark. On light, `stone` (4.20:1) and `border-strong` (2.92:1) fail there, so no small `stone` text and no control edge on `surface-sunken` in light.
+- `surface-overlay` dark: `ink` 13.09:1, `stone` 5.46:1, `moss` 6.44:1, `ochre` 6.85:1, `ai` 5.99:1.
+
+The one exception to "torii once per view" is the godmode bar, which runs across every screen while godmode is on, together with the Needs you signals. Details in [docs/ui.md](../ui.md).
 
 ## Typography
 
@@ -70,7 +84,7 @@ Plain, calm, honest. Short sentences. Say what happened and what the human can d
 
 ## Open items
 
-Decided 11/12/2026, see [docs/ui.md](../ui.md): no status colours; shadcn-style components with [Lucide](https://lucide.dev) icons (ISC); fonts bundled with the app; theme follows the system with a manual switch.
+Decided 11/12/2026, see [docs/ui.md](../ui.md): shadcn-style components with [Lucide](https://lucide.dev) icons (ISC); fonts bundled with the app; theme follows the system with a manual switch.
 
 - Motion: defined in [docs/ui.md](../ui.md#motion) (13/12/2026, #68).
 - Font file sizes: listed in [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md#fonts-bundled-with-the-ui).

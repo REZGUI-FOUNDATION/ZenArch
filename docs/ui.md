@@ -69,16 +69,16 @@ Phase 1 is view-only. Its tabs: Command (minimal), Sessions, Agents, Cost and qu
 - Show a number only if it can change a decision today.
 - Every cell is a value, a zero, "not recorded" with the reason, or an inferred value marked as inferred. Never an unmarked guess, never a placeholder that looks like data.
 
-## Status: shape and word, no status colours
+## Status: colour, shape and word
 
-There are no status colours (no green, amber or red). Status is shown by a shape and a word, so it reads without colour and with colour blindness:
+Status has a brand colour (decided 13/12/2026, #88, replacing "no status colours"), but the colour never travels alone: the shape and the word always come with it, so status reads without colour and with colour blindness. The colours and their contrast are in the [brand book](brand/README.md#colour).
 
 | Status | Shape | Word |
 | --- | --- | --- |
-| Working | filled dot | Working |
-| Idle | hollow dot | Idle |
-| Stuck | triangle | Stuck |
-| Done | check mark | Done |
+| Working | filled dot, `moss` | Working |
+| Idle | hollow dot, `stone` | Idle |
+| Stuck | triangle, `ochre` | Stuck |
+| Done | check mark, `ai` | Done |
 | Waiting for you | `torii` mark | Needs you |
 
 `torii` means one thing in the product: **the human is needed**. It is never used to colour other states. Errors are said in words, with what the human can do next.
