@@ -37,7 +37,7 @@ ZenArch (say "Zen-Arc") is **a harness, not a model**: a local web cockpit where
 > **Found what you were looking for?** One screen for all your AI agents and agent companies. No API keys. Nothing runs in secret, and what matters waits for your yes. A light core that runs on an old laptop, an open plugin system, and a public map that already covers bots, phone, memory, a marketplace, your home and your devices. If you were about to build this yourself: build it here, as a plugin, credited by name.
 
 > [!NOTE]
-> **Early, being built in the open.** Phase 0 (proofs) is done. Phase 1 (read-only operations picture) is under way: the core, the Claude Code sensors with secret redaction, the first adapter, session status, the "needs you" list and the situation report are merged. There is no screen and nothing to install yet. See [ROADMAP.md](ROADMAP.md).
+> **Early, being built in the open.** Phase 0 (proofs) is done. Phase 1 (read-only operations picture) is built. **0.1.0 is a public preview:** install it, run `zenarch demo`, and tell us what breaks. Many buttons are visible but marked with the phase that brings them. See [ROADMAP.md](ROADMAP.md).
 
 > **The core is MIT and free, forever.** Anyone can use it, and anyone can help build it.
 
@@ -81,19 +81,48 @@ Everything below is already on the public map, in order. Nothing is hidden for l
 
 **Core rules, open plugins.** The core keeps its rules (native, no keys, no telemetry, the policy engine and the deny list). Everything else is yours to shape: a community plugin can add what we would never build into the core, such as a local model when you have a strong PC, trading tools or a car, and every action it takes still goes through the policy engine. See the [roadmap](ROADMAP.md) and the [entity model](docs/ENTITY-MODEL.md).
 
-## Try it (planned)
-Nothing to install yet.
+## Install
+One line, then `zenarch demo` to see the cockpit with fake data.
 
-**Target for the first release (not available yet):** two commands, then a page in your browser.
+**macOS and Linux**
+```sh
+curl -fsSL https://rezgui-foundation.github.io/ZenArch/install.sh | sh
+```
 
+**Windows (PowerShell)**
+```powershell
+irm https://rezgui-foundation.github.io/ZenArch/install.ps1 | iex
+```
+
+**Any system with Node.js 24+**
 ```
 npm install -g zenarch
-zenarch
 ```
+If `zenarch` is not on npm yet, install the release package instead:
+`npm install -g https://github.com/REZGUI-FOUNDATION/ZenArch/releases/download/v0.1.0/zenarch-0.1.0.tgz`
 
-Then open `http://127.0.0.1:3700`.
+The installers only check for Node.js and run npm. If Node.js 24 or newer is missing, they print the command to get it (`winget install OpenJS.NodeJS`, `brew install node`, nvm or fnm) and stop. Read them first: [install.sh](site/install.sh), [install.ps1](site/install.ps1).
 
-Until then: watch or star the repository and read the [roadmap](ROADMAP.md). Developers can already run the core and its tests: `npm ci`, then `npm test` (Node 24 or later). `npm run zenarch -- status` prints the situation report in your terminal. `npm run zenarch -- demo` serves fake demo data to see every screen without real agents.
+### First run
+```
+zenarch demo      # fake sessions and a fake company, live; nothing here is real
+zenarch doctor    # one-screen check: Node, data folder, sensors, port, UI
+zenarch setup     # connect Claude Code: shows the change; add --yes to write it (backup first)
+zenarch           # start the cockpit on http://127.0.0.1:3700 and open the browser
+zenarch status    # the situation report in your terminal
+```
+`zenarch setup --remove --yes` takes the sensors out again. What ZenArch reads and keeps: [PRIVACY.md](PRIVACY.md).
+
+### Requirements
+- Node.js 24 or newer.
+- Windows 10 or 11, macOS, or Linux.
+- A modern browser.
+- Memory: the goal is under 200 MB idle; `npm run measure:memory` measured about 84 MB on the demo data.
+- Disk: the package is about 440 kB (about 840 kB unpacked), from `npm pack`, plus one dependency (zod).
+- Optional: Claude Code, to see your real sessions.
+- Optional: a local agent company (Paperclip is the first adapter), for the orchestrator view.
+
+Developers: `npm ci`, then `npm test`. `npm run zenarch -- <command>` runs the CLI from the sources.
 
 ## How it is built
 <p align="center"><img src="docs/assets/diagrams/architecture.svg" alt="ZenArch architecture: you, in command, use a browser (later a paired phone or a server); the local core on 127.0.0.1 (loader, event bus, policy engine, audit log, storage) loads plugins that connect to orchestrators, harnesses, providers and bots. Full text below." width="800"></p>
