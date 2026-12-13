@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ChatMessage } from "../lib/chat.ts";
 import { clock } from "../lib/format.ts";
 import type { Lang, T } from "../lib/i18n.ts";
+import { Markdown } from "./Markdown.tsx";
 
 export interface Failed { text: string }
 
@@ -63,8 +64,9 @@ function Bubble({ t, lang, m, sender }: { t: T; lang: Lang; m: ChatMessage; send
         <CopyButton t={t} text={m.text} />
       </div>
       <div className={mine ? "max-w-[85%] rounded-2xl bg-ink/5 px-3 py-2" : "w-full"}>
-        {/* #142: render with <Markdown> once it lands */}
-        <div data-md dir="auto" className="whitespace-pre-wrap break-words text-sm">{m.text}</div>
+        {mine
+          ? <div dir="auto" className="whitespace-pre-wrap break-words text-sm">{m.text}</div>
+          : <div data-md dir="auto" className="break-words text-sm"><Markdown text={m.text} t={t} /></div>}
       </div>
     </li>
   );
@@ -87,7 +89,7 @@ export function ChatLog({ t, lang, scope, messages, senderOut, waiting, streamin
         {streaming !== undefined && (
           <li className="flex flex-col items-start">
             <span className="text-xs text-stone">{senderOut}</span>
-            {streaming === "" ? <Dots t={t} /> : <div data-md dir="auto" className="w-full whitespace-pre-wrap break-words text-sm">{streaming}</div>}
+            {streaming === "" ? <Dots t={t} /> : <div data-md dir="auto" className="w-full break-words text-sm"><Markdown text={streaming} t={t} /></div>}
           </li>
         )}
         {streaming === undefined && waiting && <li className="flex flex-col items-start"><Dots t={t} /></li>}
