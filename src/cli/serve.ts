@@ -2,9 +2,9 @@
 // Prints the start URL once: open it in your browser; it swaps the token for a cookie.
 // `zenarch` with no command runs this with --open (#111).
 import { ensureHome, zenarchHome } from "../core/paths.ts";
-import { serve } from "../server/serve.ts";
+import { serve, TOKEN_ENV } from "../server/serve.ts";
 import { hasEvents } from "./doctor.ts";
-import type { Io } from "./main.ts";
+import { version, type Io } from "./main.ts";
 import { openBrowser } from "./open.ts";
 
 const USAGE = "Usage: zenarch [serve] [--port <n>] [--no-paperclip] [--open | --no-open]";
@@ -30,7 +30,8 @@ export async function runServe(args: string[], io: Io): Promise<number> {
     return 2;
   }
   const home = ensureHome(zenarchHome());
-  const running = await serve({ home, ...(port === undefined ? {} : { port }), paperclip });
+  const token = process.env[TOKEN_ENV];
+  const running = await serve({ home, ...(port === undefined ? {} : { port }), paperclip, currentVersion: version(), ...(token !== undefined && /^[\w-]{32,}$/.test(token) ? { token } : {}) });
   io.out(`ZenArch is running (read only). Open this once:\n  ${running.server.startUrl}\nPress Ctrl+C to stop.`);
   if (!hasEvents(home)) {
     io.out(`\nNo agent data yet in ${home}.\n  See it with fake data:      zenarch demo\n  Connect Claude Code:        zenarch setup`);

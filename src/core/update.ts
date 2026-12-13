@@ -1,5 +1,6 @@
 // Update checks: version compare, the update.json settings and the one registry call.
 // The only network call here is a plain GET for the latest version of the zenarch package.
+import { spawn } from "node:child_process";
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
@@ -67,4 +68,20 @@ export async function fetchLatest(fetchFn: typeof fetch = fetch): Promise<string
   const version = typeof body === "object" && body !== null ? (body as { version?: unknown }).version : undefined;
   if (typeof version !== "string" || !parse(version)) throw new Error("registry answer has no valid version");
   return version;
+}
+
+/** Run `npm install -g zenarch@latest` and return its exit code (1 when npm cannot start). */
+export function npmInstall(stdio: "inherit" | "ignore" = "inherit"): Promise<number> {
+  return new Promise((resolve) => {
+    const child = spawn("npm", ["install", "-g", "zenarch@latest"], { stdio, shell: process.platform === "win32" });
+    child.once("error", () => resolve(1));
+    child.once("close", (code) => resolve(code ?? 1));
+  });
+}
+
+/** Write the rollback line to update.log before an install; returns the rollback command. */
+export function logRollback(home: string, current: string, latest: string, at: Date): string {
+  const rollback = `npm install -g zenarch@${current}`;
+  appendUpdateLog(home, `${at.toISOString()} update ${current} -> ${latest}; rollback: ${rollback}`);
+  return rollback;
 }
