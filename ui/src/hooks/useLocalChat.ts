@@ -1,7 +1,7 @@
 // The conversation with the local model (#132). Read once when the command tab opens and when the page
 // becomes visible again; a reply arrives as a stream and is shown while it grows. Plain text only.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { applyEvent, getLocalChat, sendLocal } from "../lib/assistant.ts";
+import { applyEvent, ASSISTANT_SAVED, getLocalChat, sendLocal } from "../lib/assistant.ts";
 import type { LocalEvent } from "../lib/assistant.ts";
 import type { ChatMessage } from "../lib/chat.ts";
 
@@ -37,7 +37,8 @@ export function useLocalChat(): LocalChat {
     };
     read();
     document.addEventListener("visibilitychange", read);
-    return () => { alive = false; document.removeEventListener("visibilitychange", read); };
+    window.addEventListener(ASSISTANT_SAVED, read); // the Settings or welcome card saved: the target may be on now
+    return () => { alive = false; document.removeEventListener("visibilitychange", read); window.removeEventListener(ASSISTANT_SAVED, read); };
   }, []);
 
   const send = useCallback(async (text: string): Promise<boolean> => {
