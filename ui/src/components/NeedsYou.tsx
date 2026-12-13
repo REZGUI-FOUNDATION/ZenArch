@@ -1,0 +1,53 @@
+// The human's single inbox (layout A, side column). Read only in phase 1: answers stay in the session.
+import { duration } from "../lib/format.ts";
+import type { Key, Lang, T } from "../lib/i18n.ts";
+import type { Ask } from "../lib/needs.ts";
+import { waited } from "../lib/stream.ts";
+import type { LiveState } from "../lib/stream.ts";
+import { Shape } from "./Status.tsx";
+
+const REASON: Record<Exclude<Ask["reason"], "approvals">, Key> = {
+  permission: "reason.permission", elicitation: "reason.elicitation", input: "reason.input", "idle-prompt": "reason.idle-prompt", approval: "reason.approval",
+};
+
+function Card({ ask, t, lang, live, now }: { ask: Ask; t: T; lang: Lang; live: LiveState; now: number }) {
+  const w = ask.item ? waited(ask.item, live, now) : undefined;
+  const d = w ? duration(w.ms, lang) : undefined;
+  return (
+    <li className="rounded-lg border border-hairline bg-raised p-4">
+      <p className="flex items-center gap-2 font-semibold">
+        <Shape kind="needs" />
+        {ask.reason === "approvals" ? t("reason.approvals", { n: ask.n ?? 0 }) : t(REASON[ask.reason])}
+        {ask.tool !== undefined && <span className="font-normal text-stone">{t("needs.tool", { tool: ask.tool })}</span>}
+      </p>
+      <p className="mt-1 text-sm">
+        {ask.who}
+        {ask.where !== undefined && <bdi className="ms-2 font-mono text-xs text-stone">{ask.where}</bdi>}
+      </p>
+      {ask.message !== undefined && <p className="mt-2 line-clamp-3 text-sm text-stone">{ask.message}</p>}
+      {w && d && <p className="mt-2 text-xs text-stone">{t("needs.waiting", { d: w.atLeast ? t("time.atLeast", { d }) : d })}</p>}
+    </li>
+  );
+}
+
+export function NeedsYou({ asks, t, lang, live, now }: { asks: Ask[]; t: T; lang: Lang; live: LiveState; now: number }) {
+  return (
+    <section aria-labelledby="needs-title" className="flex flex-col gap-3">
+      <h2 id="needs-title" className="flex items-baseline gap-2 text-xl font-semibold">
+        {t("needs.title")}
+        <span aria-live="polite" className="text-base font-normal text-stone">{asks.length}</span>
+      </h2>
+      {asks.length === 0 ? (
+        <div className="rounded-lg border border-dashed border-hairline p-4 text-sm">
+          <p>{t("needs.empty")}</p>
+          <p className="mt-1 text-stone">{t("needs.emptyHint")}</p>
+        </div>
+      ) : (
+        <ol className="flex flex-col gap-3">
+          {asks.map((ask) => <Card key={ask.key} ask={ask} t={t} lang={lang} live={live} now={now} />)}
+        </ol>
+      )}
+      <p className="text-xs text-stone">{t("needs.readOnly")}</p>
+    </section>
+  );
+}

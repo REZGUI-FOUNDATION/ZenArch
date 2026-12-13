@@ -32,9 +32,30 @@ const en = {
   "rows.empty": "No live session or agent yet. Start a Claude Code session and it appears here.",
   "rows.idleMore": "{n} idle, show them",
   "rows.fold": "Fold the idle rows",
+  "top.quota": "Quota",
+  "top.fiveHour": "5 hours",
+  "top.sevenDay": "7 days",
+  "top.resets": "resets {time}",
+  "top.waiting": "Waiting for you",
+  "top.ready": "Ready",
+  "top.counts": "{s} sessions, {a} agents",
+  "top.updated": "updated {time}",
+  "needs.title": "Needs you",
+  "needs.empty": "Nothing needs you.",
+  "needs.emptyHint": "Asks appear here first, oldest at the top.",
+  "needs.readOnly": "Answer in the session itself. Buttons to answer here arrive in phase 2.",
+  "needs.tool": "for {tool}",
+  "needs.waiting": "waiting {d}",
+  "reason.permission": "Asks permission",
+  "reason.elicitation": "Asks a question",
+  "reason.input": "Waits for your input",
+  "reason.idle-prompt": "Finished, waits for you",
+  "reason.approval": "Approval waits",
+  "reason.approvals": "{n} approvals wait",
 } as const;
 
 export type Key = keyof typeof en;
+export type T = (key: Key, vars?: Record<string, string | number>) => string;
 
 const ar: Record<Key, string> = {
   "tab.command": "القيادة",
@@ -65,6 +86,26 @@ const ar: Record<Key, string> = {
   "rows.empty": "لا جلسة ولا وكيل حيّ بعد. ابدأ جلسة Claude Code وستظهر هنا.",
   "rows.idleMore": "{n} خاملة، اعرضها",
   "rows.fold": "اطوِ الصفوف الخاملة",
+  "top.quota": "الحصة",
+  "top.fiveHour": "5 ساعات",
+  "top.sevenDay": "7 أيام",
+  "top.resets": "تتجدد {time}",
+  "top.waiting": "ينتظرك",
+  "top.ready": "الجاهزية",
+  "top.counts": "{s} جلسة، {a} وكيل",
+  "top.updated": "حُدّثت {time}",
+  "needs.title": "يحتاجك",
+  "needs.empty": "لا شيء يحتاجك.",
+  "needs.emptyHint": "الطلبات تظهر هنا أولاً، والأقدم في الأعلى.",
+  "needs.readOnly": "أجب في الجلسة نفسها. أزرار الجواب هنا تأتي في المرحلة 2.",
+  "needs.tool": "لـ {tool}",
+  "needs.waiting": "ينتظر منذ {d}",
+  "reason.permission": "يطلب إذناً",
+  "reason.elicitation": "يطرح سؤالاً",
+  "reason.input": "ينتظر مدخلاتك",
+  "reason.idle-prompt": "أنهى وينتظرك",
+  "reason.approval": "موافقة تنتظر",
+  "reason.approvals": "{n} موافقات تنتظر",
 };
 
 const WORDS: Record<Lang, Record<Key, string>> = { en, ar };
