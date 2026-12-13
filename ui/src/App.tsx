@@ -1,11 +1,12 @@
 import { useEffect } from "react";
 import { Agents } from "./components/Agents.tsx";
 import { Command } from "./components/Command.tsx";
-import { Header } from "./components/Header.tsx";
 import { Quota } from "./components/Quota.tsx";
 import { Security } from "./components/Security.tsx";
 import { Sessions } from "./components/Sessions.tsx";
 import { Settings } from "./components/Settings.tsx";
+import { Sidebar } from "./components/Sidebar.tsx";
+import { TopBar } from "./components/TopBar.tsx";
 import { useLive } from "./hooks/useLive.ts";
 import { useNow } from "./hooks/useNow.ts";
 import { usePrefs } from "./hooks/usePrefs.ts";
@@ -13,9 +14,9 @@ import { useTab } from "./hooks/useTab.ts";
 import { clock } from "./lib/format.ts";
 import { browserLang, dirOf, translate } from "./lib/i18n.ts";
 import type { T } from "./lib/i18n.ts";
+import { waitingCount } from "./lib/needs.ts";
 import { visibleTabs } from "./lib/prefs.ts";
-
-/** Tabs built so far; the rest of part 1.9 adds to this list. */
+import { toRows } from "./lib/rows.ts";
 
 export function App() {
   const live = useLive();
@@ -33,17 +34,25 @@ export function App() {
     ? t("link.lost", { time: clock(new Date(live.lostAt).toISOString(), lang) })
     : t(live.status === "live" ? "link.live" : live.status === "denied" ? "link.denied" : "link.connecting");
   const s = live.sitrep;
+  const rows = s ? toRows(s) : [];
+  const sessions = rows.filter((r) => r.key.startsWith("s:")).length;
+  const needs = s ? waitingCount(s) : 0;
+  const dark = prefs.theme === "dark" || (prefs.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
   return (
-    <div className="mx-auto max-w-[1600px] px-4 sm:px-6">
-      <Header tabs={tabs} tab={tab} level={prefs.level} onLevel={(level) => setPrefs({ level })} link={live.status} linkWord={linkWord} t={t} />
-      <main>
-        {tab === "settings" && <Settings prefs={prefs} set={setPrefs} t={t} />}
-        {tab === "command" && s && <Command s={s} live={live} now={now} t={t} lang={lang} level={prefs.level} />}
-        {tab === "sessions" && s && <Sessions s={s} t={t} lang={lang} />}
-        {tab === "agents" && s && <Agents s={s} t={t} lang={lang} />}
-        {tab === "quota" && s && <Quota quota={s.quota} t={t} lang={lang} now={now} />}
-        {tab === "security" && <Security t={t} lang={lang} version={s?.to ?? ""} />}
-      </main>
+    <div className="grid min-h-dvh lg:grid-cols-[15rem_minmax(0,1fr)]">
+      <Sidebar tabs={tabs} tab={tab} counts={{ sessions, agents: rows.length - sessions }} needs={needs} t={t} />
+      <div className="min-w-0">
+        <TopBar tabs={tabs} tab={tab} level={prefs.level} onLevel={(level) => setPrefs({ level })} link={live.status} linkWord={linkWord}
+          needs={needs} dark={dark} onTheme={() => setPrefs({ theme: dark ? "light" : "dark" })} t={t} />
+        <main className="mx-auto max-w-[1600px] px-4 sm:px-6">
+          {tab === "settings" && <Settings prefs={prefs} set={setPrefs} t={t} />}
+          {tab === "command" && s && <Command s={s} live={live} now={now} t={t} lang={lang} level={prefs.level} />}
+          {tab === "sessions" && s && <Sessions s={s} t={t} lang={lang} />}
+          {tab === "agents" && s && <Agents s={s} t={t} lang={lang} />}
+          {tab === "quota" && s && <Quota quota={s.quota} t={t} lang={lang} now={now} />}
+          {tab === "security" && <Security t={t} lang={lang} version={s?.to ?? ""} />}
+        </main>
+      </div>
     </div>
   );
 }

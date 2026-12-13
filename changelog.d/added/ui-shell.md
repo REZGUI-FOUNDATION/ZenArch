@@ -1,0 +1,1 @@
+App shell for the UI redesign: a sidebar with grouped tabs, counts and the road ahead (greyed items with their roadmap phase), and a top bar with the title, what waits, the level switch, the link state and a theme switch; it replaces the header (#88). (thanks @reztahardz)

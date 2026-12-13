@@ -1,0 +1,55 @@
+// The top bar of the app shell (#88): the page title and what waits, the level switch, the link
+// state and the theme switch. Below the lg breakpoint it also carries the tabs (no sidebar there).
+import { Moon, Sun } from "lucide-react";
+import type { Key, T } from "../lib/i18n.ts";
+import type { Level, TabId } from "../lib/prefs.ts";
+import type { LinkStatus } from "../lib/stream.ts";
+import { Mark } from "./Mark.tsx";
+import { TAB_ICON } from "./Sidebar.tsx";
+import { Shape } from "./Status.tsx";
+
+const LEVELS: Level[] = ["seat", "ops", "hq"];
+
+interface Props {
+  tabs: TabId[]; tab: TabId; level: Level; onLevel: (l: Level) => void;
+  link: LinkStatus; linkWord: string; needs: number; dark: boolean; onTheme: () => void; t: T;
+}
+
+export function TopBar({ tabs, tab, level, onLevel, link, linkWord, needs, dark, onTheme, t }: Props) {
+  return (
+    <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-hairline px-4 py-3 sm:px-6">
+      <a href="#command" className="lg:hidden" aria-label="ZenArch"><Mark size={24} /></a>
+      <div className="min-w-0">
+        <h1 className="text-xl font-semibold tracking-tight">{t(`tab.${tab}` as Key)}</h1>
+        <p className="text-sm text-stone" aria-live="polite">{needs > 0 ? t("top.waitSome", { n: needs }) : t("top.waitNone")}</p>
+      </div>
+      <div role="radiogroup" aria-label={t("level.label")} className="ms-auto flex rounded-full border border-hairline bg-sunken p-0.5 text-sm">
+        {LEVELS.map((l) => (
+          <button key={l} type="button" role="radio" aria-checked={l === level} onClick={() => onLevel(l)}
+            className={`whitespace-nowrap rounded-full px-3 py-1.5 transition-colors active:scale-[0.97] ${l === level ? "bg-raised font-semibold text-ink shadow-[0_0_0_1px_var(--hairline)]" : "text-stone hover:text-ink"}`}>
+            {t(`level.${l}`)}
+          </button>
+        ))}
+      </div>
+      <p role="status" aria-live="polite" className="flex items-center gap-2 rounded-full border border-hairline bg-raised px-3 py-1.5 text-sm">
+        {link !== "denied" && <Shape kind={link === "live" ? "working" : link === "lost" ? "stuck" : "idle"} />}
+        <span className="max-w-64 truncate">{linkWord}</span>
+      </p>
+      <button type="button" onClick={onTheme} aria-label={t("theme.switch")} title={t("theme.switch")}
+        className="grid size-9 place-items-center rounded-full border border-hairline bg-raised text-stone transition-colors hover:text-ink active:scale-[0.97]">
+        {dark ? <Sun size={16} strokeWidth={1.75} aria-hidden /> : <Moon size={16} strokeWidth={1.75} aria-hidden />}
+      </button>
+      <nav aria-label={t("nav.label")} className="-mx-1 flex w-full gap-1 overflow-x-auto lg:hidden">
+        {tabs.map((id) => {
+          const Icon = TAB_ICON[id];
+          return (
+            <a key={id} href={`#${id}`} aria-current={id === tab ? "page" : undefined}
+              className={`flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-sm ${id === tab ? "bg-raised font-semibold text-ink" : "text-stone"}`}>
+              <Icon size={16} strokeWidth={1.75} aria-hidden />{t(`tab.${id}` as Key)}
+            </a>
+          );
+        })}
+      </nav>
+    </header>
+  );
+}

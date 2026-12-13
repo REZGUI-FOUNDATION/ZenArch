@@ -128,6 +128,18 @@ const en = {
   "panel.agents": "Agents",
   "panel.quota": "Cost & quota",
   "panel.security": "Security & audit",
+  "nav.watch": "Watch",
+  "nav.trust": "Trust",
+  "nav.road": "On the road",
+  "road.decisions": "Decisions",
+  "road.tasks": "Tasks",
+  "road.models": "Models",
+  "road.brain": "Second Brain",
+  "road.phase": "Phase {n}",
+  "needs.count": "{n} need you",
+  "top.waitSome": "{n} waiting for you.",
+  "top.waitNone": "Nothing waits for you.",
+  "theme.switch": "Switch light or dark",
 } as const;
 
 export type Key = keyof typeof en;
@@ -258,6 +270,18 @@ const ar: Record<Key, string> = {
   "panel.agents": "الوكلاء",
   "panel.quota": "الكلفة والحصة",
   "panel.security": "الأمن والتدقيق",
+  "nav.watch": "المراقبة",
+  "nav.trust": "الثقة",
+  "nav.road": "على الطريق",
+  "road.decisions": "القرارات",
+  "road.tasks": "المهام",
+  "road.models": "النماذج",
+  "road.brain": "الدماغ الثاني",
+  "road.phase": "المرحلة {n}",
+  "needs.count": "{n} يحتاجونك",
+  "top.waitSome": "{n} ينتظرك.",
+  "top.waitNone": "لا شيء ينتظرك.",
+  "theme.switch": "بدّل بين الفاتح والداكن",
 };
 
 const WORDS: Record<Lang, Record<Key, string>> = { en, ar };
