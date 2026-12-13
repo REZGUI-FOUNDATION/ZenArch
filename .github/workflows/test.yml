@@ -83,7 +83,8 @@ jobs:
       - name: Pack (prepack builds dist/ and ui/dist)
         run: npm pack
       - name: Install the tarball globally
-        run: npm install -g ./zenarch-*.tgz --no-audit --no-fund
+        # The tarball was just packed from this checkout; its one dependency is pinned in package-lock.json.
+        run: npm install -g ./zenarch-*.tgz --no-audit --no-fund # zizmor: ignore[adhoc-packages]
       - name: Run the installed command
         run: |
           cd "$RUNNER_TEMP"
