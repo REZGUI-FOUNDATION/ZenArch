@@ -1,13 +1,13 @@
 # Privacy
 
-ZenArch is a local cockpit. It is read only, except the optional chat with a Claude Code session (see Cockpit chat). This page says what it reads, writes and keeps.
+ZenArch is a local cockpit. It is read only, except the optional chat with a Claude Code session or with a local model gateway you run yourself (see Cockpit chat and Local model chat). This page says what it reads, writes and keeps.
 It is written from the code. Where the code does not settle a fact, it says `[TO VERIFY]`.
 
 ## Summary
 
 - No telemetry. No analytics. No account. No update check.
 - Everything stays on your PC, in one folder you can delete.
-- The only network traffic is on your own machine: the browser talking to the ZenArch server, and the server reading a local Paperclip (see Network).
+- The only network traffic is on your own machine: the browser talking to the ZenArch server, the server reading a local Paperclip, and, only if you turn it on, the server talking to your own local model gateway (see Network).
 - ZenArch never changes your agents' files or sessions. The one thing it changes in Claude Code is your settings file, and only when you run the setup command.
 
 ## What ZenArch reads
@@ -33,6 +33,9 @@ On POSIX, folders are `0700` and files `0600`. On Windows, Node can only change 
 | `index.db` | SQLite index rebuilt from the journal; safe to delete | `index-db.ts` |
 | `audit/YYYY-MM-DD.jsonl` | Hash-chained audit log (who did what) | `audit.ts` |
 | `chat/<session>/` | Cockpit chat: `link.json` (pid, folder, start time; removed when the session ends), `inbox.jsonl` (your messages, with text), `outbox.jsonl` (Claude's replies, with text) | the server (inbox), the MCP process (link, outbox) |
+| `chat/_local/` | Local model chat: `inbox.jsonl` (your messages, with text), `outbox.jsonl` (the model's replies, with text) | the server |
+| `assistant.json` | Your assistant choice (Claude Code session or local model), the gateway endpoint, model and on/off switch. No secret | the server, from Settings |
+| `local-model.key` | The gateway key, only if you saved one. Alone in its file, `0600` on POSIX | the server, from Settings |
 | `config/config.json` | Your settings, only if you create it | you |
 
 What the journal holds from a hook event: the whole payload Claude Code sends, after secret redaction, with every string cut at 2000 characters (`observe.mjs:23-24`). Claude Code's hook payloads include the working folder, the session id and the transcript path. Tool events also carry the tool input and output, so file paths, commands and file contents can appear (truncated). The `UserPromptSubmit` event carries the prompt you typed (field `prompt`, per the Claude Code hooks reference: https://code.claude.com/docs/en/hooks), so your prompts are kept too, redacted and cut the same way. The journal is therefore sensitive. Treat it like your shell history.
@@ -40,7 +43,7 @@ What the journal holds from a hook event: the whole payload Claude Code sends, a
 Outside the home folder, ZenArch writes one thing: Claude Code's `settings.json`, only when you run `zenarch setup --yes`. It adds the observer hooks, the status line wrapper and one allow rule, `mcp__zenarch__zenarch_reply` (the cockpit chat reply tool only, never a wildcard). Before it writes, it copies the old file to `settings.json.zenarch-backup-<time>-<id>` next to it (`setup.ts:198`).
 Without `--yes`, `zenarch setup` only shows what it would change and writes nothing.
 
-The audit log has a reader and a hash check (`/api/audit`). Each message you send from the cockpit chat adds an entry `chat.send` (message id, session id and length, never the text). More actions will follow from phase 2 on.
+The audit log has a reader and a hash check (`/api/audit`). Each message you send from the cockpit chat adds an entry `chat.send` (message id, session id and length, never the text). Each message to a local model adds `chat.local.send` (message id, model name and length, never the text), and each Settings save adds `assistant.settings` (what changed, never the key or the endpoint). More actions will follow from phase 2 on.
 
 ## Secret redaction
 
@@ -58,10 +61,11 @@ It errs on the side of hiding too much. It is pattern based, so it cannot catch 
 ## Network
 
 - The server binds `127.0.0.1` only (`BIND_HOST`, `http.ts:10`), default port 3700. Any other host is refused in code (`http.ts:58`).
-- It accepts only loopback Host and Origin values, refuses cross-site requests, and answers only GET and HEAD (`guard.ts`), with one exception: `POST /api/chat` (see Cockpit chat).
+- It accepts only loopback Host and Origin values, refuses cross-site requests, and answers only GET and HEAD (`guard.ts`), with these exceptions: `POST /api/chat`, `POST /api/chat/local`, `POST /api/assistant` and `POST /api/assistant/test` (see Cockpit chat and Local model chat).
 - Access needs a random start token (`randomBytes(32)`, `http.ts:59`). It is printed once in your terminal and kept in memory only, not on disk. Opening the start URL swaps it for an `HttpOnly`, `SameSite=Strict` cookie `zenarch_token` (no `Expires` or `Max-Age`, so it is a session cookie under RFC 6265; some browsers restore session cookies when they reopen tabs).
 - Every response carries a strict Content Security Policy (own files only, no framing), `no-store` and `no-referrer` (`guard.ts:62-84`).
 - **Outgoing connections: one.** The Paperclip adapter sends GET requests to `http://127.0.0.1:3100/api` (companies, agents, issues, live runs, approvals), every 30 s by default (`client.ts`, `plugin.ts:37`). It refuses any non-loopback address, sends no key or cookie, and keeps only allow-listed fields: ids, names, roles, titles, statuses, the last heartbeat time, the manager id, and an error reason cut to 100 characters (`normalize.ts`). Start the server with `--no-paperclip` to turn it off.
+- **Local model gateway (off by default).** Only when you turn it on in Settings, or press Test connection, the server sends requests to the OpenAI-compatible endpoint you typed: `GET <endpoint>/models` and `POST <endpoint>/chat/completions` with the last 20 messages of the local conversation (at most 24000 characters). The endpoint must be `127.0.0.1`, `::1` or `localhost`; any other host and any redirect are refused in code (`local-model.ts`, `local-model-client.ts`). Your key goes only in the `Authorization` header of those requests. It is never written to a log, the journal or the audit, and never sent back to the browser, which only learns whether a key is saved. Note: what your gateway does next is up to the gateway; many forward your messages to an online model provider. ZenArch never changes Claude Code's settings or `ANTHROPIC_BASE_URL`.
 - The sensors and the Claude Code adapter use no network (`observe.mjs:5`, `statusline.mjs:6`, `plugin.ts:6`). `statusline.mjs` runs your own status line command if you had one, the same as before.
 
 ## The browser UI

@@ -2,6 +2,8 @@
 
 Talk to a running Claude Code session from the ZenArch cockpit. You type in the command bar; Claude answers above it. It uses Claude Code **channels**, which are a research preview: https://code.claude.com/docs/en/channels and https://code.claude.com/docs/en/channels-reference.
 
+No Claude Code? You can also chat with a model behind your own local OpenAI-compatible gateway: see [local-model.md](local-model.md).
+
 ZenArch never runs `claude -p` or the Agent SDK. The session is your own interactive Claude Code.
 
 ## Requirements

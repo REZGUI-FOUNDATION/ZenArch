@@ -13,7 +13,7 @@ export type Assistant = "claude-channels" | "local";
  * Switch for the "local model gateway" choice (FreeLLMAPI, OmniRoute, Ollama, LM Studio...). Keep it false until
  * the local-model Settings card exists; then set it to true and open that card from Welcome.tsx and Settings.tsx.
  */
-export const LOCAL_MODEL_READY = false;
+export const LOCAL_MODEL_READY = true;
 /** The assistant choices offered today. */
 export const ASSISTANTS: readonly Assistant[] = LOCAL_MODEL_READY ? ["claude-channels", "local"] : ["claude-channels"];
 

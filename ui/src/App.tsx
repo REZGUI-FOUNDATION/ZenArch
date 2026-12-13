@@ -13,6 +13,7 @@ import { UpdateBanner } from "./components/UpdateBanner.tsx";
 import { useAlerts } from "./hooks/useAlerts.ts";
 import { useLive } from "./hooks/useLive.ts";
 import { useNow } from "./hooks/useNow.ts";
+import { useAssistantSync } from "./hooks/useAssistantSync.ts";
 import { usePrefs } from "./hooks/usePrefs.ts";
 import { useTab } from "./hooks/useTab.ts";
 import { useUpdate } from "./hooks/useUpdate.ts";
@@ -30,6 +31,7 @@ export function App() {
   const live = useLive();
   const now = useNow();
   const [prefs, setPrefs] = usePrefs();
+  useAssistantSync(prefs.assistant, (assistant) => setPrefs({ assistant }));
   const lang = prefs.lang ?? browserLang(navigator.languages);
   const t: T = (key, vars) => translate(lang, key, vars);
   const tabs = visibleTabs(prefs.level, prefs.tabsOff);

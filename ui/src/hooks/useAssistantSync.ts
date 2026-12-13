@@ -1,0 +1,37 @@
+// Keep the assistant choice in the ZenArch home too (#132), not only in this browser.
+// On load: a choice saved on the server fills an empty browser choice. After that, a new choice in the browser
+// (welcome card or Settings) is saved to the server once; an unchanged choice sends nothing.
+import { useEffect, useRef } from "react";
+import { getAssistant, saveAssistant } from "../lib/assistant.ts";
+import type { AssistantChoice } from "../lib/assistant.ts";
+import type { Assistant } from "../lib/prefs.ts";
+
+export const toServer = (a: Assistant): AssistantChoice => (a === "local" ? "local" : "claude");
+export const fromServer = (c: AssistantChoice): Assistant => (c === "local" ? "local" : "claude-channels");
+
+export function useAssistantSync(pref: Assistant | undefined, setPref: (a: Assistant) => void): void {
+  // undefined: not read yet; null: read, nothing saved there.
+  const server = useRef<AssistantChoice | null | undefined>(undefined);
+  const latest = useRef(pref);
+  latest.current = pref;
+
+  const push = () => {
+    const p = latest.current;
+    if (p === undefined || server.current === undefined || server.current === toServer(p)) return;
+    server.current = toServer(p);
+    void saveAssistant({ choice: toServer(p) });
+  };
+
+  useEffect(() => {
+    let alive = true;
+    void getAssistant().then((r) => {
+      if (!alive || !r.ok) return;
+      server.current = r.value.choice ?? null;
+      if (latest.current === undefined && r.value.choice !== undefined) setPref(fromServer(r.value.choice));
+      else push();
+    });
+    return () => { alive = false; };
+  }, []);
+
+  useEffect(push, [pref]);
+}

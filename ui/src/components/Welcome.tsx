@@ -4,6 +4,7 @@ import { Check, Copy } from "lucide-react";
 import { useState } from "react";
 import type { T } from "../lib/i18n.ts";
 import { ASSISTANTS } from "../lib/prefs.ts";
+import { LocalModelCard } from "./LocalModelCard.tsx";
 import type { Assistant } from "../lib/prefs.ts";
 
 function CopyLine({ cmd, t }: { cmd: string; t: T }) {
@@ -65,7 +66,12 @@ export function Welcome({ t, assistant, onPick }: Props) {
             </li>
           </ol>
         )}
-        {assistant === "local" && <p className="mt-4 text-xs text-stone">{t("welcome.localNote")}</p>}
+        {assistant === "local" && (
+          <div className="mt-4">
+            <p className="text-xs text-stone">{t("welcome.localNote")}</p>
+            <LocalModelCard t={t} />
+          </div>
+        )}
         <div className="mt-4 border-t border-hairline pt-3">
           <p className="text-xs text-stone">{t("welcome.demoNote")}</p>
           <CopyLine cmd="zenarch demo" t={t} />

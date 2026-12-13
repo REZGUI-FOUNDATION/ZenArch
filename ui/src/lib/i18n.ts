@@ -255,7 +255,7 @@ const en = {
   "welcome.pick": "Choose your assistant",
   "welcome.channels": "Claude Code session (via channels)",
   "welcome.local": "Local model gateway (FreeLLMAPI, OmniRoute, Ollama, LM Studio...)",
-  "welcome.localNote": "Local models are set up in Settings.",
+  "welcome.localNote": "Type your gateway address, test it, pick a model, tick Use a local model and save. Then chat in the command bar below. You can change all this later in Settings.",
   "welcome.demo": "Try the demo",
   "welcome.demoNote": "Or try the demo first: fake data, opens in a new tab on port 3701.",
   "welcome.connect": "Connect Claude Code",
@@ -307,6 +307,11 @@ const en = {
   "local.target": "Who answers",
   "local.name": "Local model ({model})",
   "local.thinking": "Waiting for the model...",
+  "md.copy": "Copy",
+  "md.copied": "Copied",
+  "md.code": "Code",
+  "md.copyCode": "Copy the code",
+  "md.cut": "This reply is longer than 40000 characters. The rest is not shown.",
 } as const;
 
 export type Key = keyof typeof en;
@@ -564,7 +569,7 @@ const ar: Record<Key, string> = {
   "welcome.pick": "اختر مساعدك",
   "welcome.channels": "جلسة Claude Code (عبر القنوات)",
   "welcome.local": "بوابة نماذج محلية (FreeLLMAPI وOmniRoute وOllama وLM Studio...)",
-  "welcome.localNote": "تُضبط النماذج المحلية من الإعدادات.",
+  "welcome.localNote": "اكتب عنوان البوابة، واختبر الاتصال، واختر نموذجًا، وفعّل «استخدم نموذجًا محليًا» ثم احفظ. بعدها تحدّث في شريط الأوامر أسفله. يمكنك تغيير كل هذا لاحقًا من الإعدادات.",
   "welcome.demo": "جرّب العرض التجريبي",
   "welcome.demoNote": "أو جرّب العرض التجريبي أولًا: بيانات وهمية، يُفتح في تبويب جديد على المنفذ 3701.",
   "welcome.connect": "اربط Claude Code",
@@ -616,6 +621,11 @@ const ar: Record<Key, string> = {
   "local.target": "من يجيب",
   "local.name": "النموذج المحلي ({model})",
   "local.thinking": "بانتظار النموذج...",
+  "md.copy": "نسخ",
+  "md.copied": "تم النسخ",
+  "md.code": "كود",
+  "md.copyCode": "نسخ الكود",
+  "md.cut": "هذا الرد أطول من 40000 حرف. الباقي غير معروض.",
 };
 
 const WORDS: Record<Lang, Record<Key, string>> = { en, ar };
