@@ -17,7 +17,7 @@ function Card({ ask, t, lang, live, now }: { ask: Ask; t: T; lang: Lang; live: L
     <li className="rounded-lg border border-hairline border-s-2 border-s-torii bg-paper p-4">
       <p className="flex items-center gap-2 font-semibold">
         <Shape kind="needs" />
-        {ask.reason === "approvals" ? t("reason.approvals", { n: ask.n ?? 0 }) : t(REASON[ask.reason])}
+        {ask.reason === "approvals" ? (ask.n === 1 ? t("reason.approvalsOne") : t("reason.approvals", { n: ask.n ?? 0 })) : t(REASON[ask.reason])}
         {ask.tool !== undefined && <span className="font-normal text-stone">{t("needs.tool", { tool: ask.tool })}</span>}
       </p>
       <p className="mt-1 text-sm">
