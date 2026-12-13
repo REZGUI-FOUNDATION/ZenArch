@@ -36,8 +36,9 @@ export interface SensorPaths {
 type Json = Record<string, unknown>;
 
 const SENSORS_DIR = fileURLToPath(new URL("../../sensors/", import.meta.url));
-// Our exact command form: node "<anything>/src/sensors/observe|statusline.mjs" and nothing else.
-const OURS = /^node "([^"]*)[\\/]src[\\/]sensors[\\/](observe|statusline)\.mjs"$/;
+// Our exact command form: node "<anything>/src|dist/sensors/observe|statusline.mjs" and nothing else
+// (src in a checkout, dist in an installed package).
+const OURS = /^node "([^"]*)[\\/](?:src|dist)[\\/]sensors[\\/](observe|statusline)\.mjs"$/;
 const SAVED_KEY = "ZENARCH_STATUSLINE_CMD";
 /** Events whose matcher the docs say is honoured (tool and permission events); the others ignore it. */
 const MATCHER_EVENTS = new Set(["PreToolUse", "PostToolUse", "PostToolUseFailure", "PermissionRequest"]);

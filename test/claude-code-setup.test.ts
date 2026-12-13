@@ -38,6 +38,7 @@ describe("isOurs", () => {
   test("matches only our exact command form", () => {
     assert.ok(isOurs('node "D:/z/src/sensors/observe.mjs"'));
     assert.ok(isOurs(' node "C:\\z\\src\\sensors\\statusline.mjs" '));
+    assert.ok(isOurs('node "C:/Users/a/AppData/Roaming/npm/node_modules/zenarch/dist/sensors/observe.mjs"'), "installed package");
     for (const foreign of [
       'echo "/x/src/sensors/observe.mjs"',
       'node "/x/src/sensors/observe.mjs" && rm -rf x',
