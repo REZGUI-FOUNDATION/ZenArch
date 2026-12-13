@@ -12,6 +12,8 @@
 //    and each window may be absent. The docs say Claude Code cancels a still-running script on a new update.
 //  - ZENARCH_STATUSLINE_CMD is our own convention (not a Claude Code setting); the adapter (part 1.5) sets
 //    it in settings `env` to the user's previous statusLine command. Seen working 13/12/2026 (setup.ts).
+//  - ZENARCH_STATUSLINE_TIMEOUT_MS is also ours, for tests only: a cold Git Bash start on a slow CI runner
+//    can pass 2 s. Whole milliseconds from 100 to 30000; anything else keeps the 2 s default.
 //  - The statusline page says that on Windows Claude Code runs status line commands through Git Bash
 //    when it is installed, or through PowerShell when it is absent; elsewhere we use sh, like Claude Code.
 //  - https://code.claude.com/docs/en/setup and https://code.claude.com/docs/en/env-vars (read 13/12/2026):
@@ -28,6 +30,12 @@ import { dataHome } from "./observe.mjs";
 
 const MAX_INPUT_BYTES = 1024 * 1024;
 const CHILD_TIMEOUT_MS = 2000;
+
+/** The user's command time limit: ZENARCH_STATUSLINE_TIMEOUT_MS when it is a whole number from 100 to 30000, else 2 s. */
+export function childTimeoutMs(value = process.env.ZENARCH_STATUSLINE_TIMEOUT_MS) {
+  const ms = /^\d{1,5}$/.test(value ?? "") ? Number(value) : NaN;
+  return ms >= 100 && ms <= 30000 ? ms : CHILD_TIMEOUT_MS;
+}
 
 /** The rate_limits object of a status line payload, or undefined when it is missing or not an object. */
 export function extractRateLimits(text) {
@@ -89,7 +97,7 @@ function isFile(file) {
 
 /**
  * Run the user's own command through Claude Code's shell with the same stdin; resolves to its stdout bytes
- * (empty on any failure). After 2 s the whole process tree is killed: on Windows the shell is only
+ * (empty on any failure). After 2 s (see childTimeoutMs) the whole process tree is killed: on Windows the shell is only
  * the parent of the real program, so killing the shell alone would leave the pipe open.
  */
 export function runUserCommand(command, input) {
@@ -109,7 +117,7 @@ export function runUserCommand(command, input) {
     const timer = setTimeout(() => {
       killTree(child);
       finish();
-    }, CHILD_TIMEOUT_MS);
+    }, childTimeoutMs());
     try {
       const how = shellFor(command);
       child = spawn(how.file, how.args, { shell: how.shell, stdio: ["pipe", "pipe", "ignore"], windowsHide: true, detached: process.platform !== "win32" });
