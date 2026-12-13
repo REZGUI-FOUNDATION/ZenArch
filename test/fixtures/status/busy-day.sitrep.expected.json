@@ -1,0 +1,65 @@
+{
+  "from": "2026-01-01T00:00:00.000Z",
+  "to": "2026-01-01T00:07:48.117Z",
+  "sessions": [
+    {
+      "session": "s2",
+      "state": "working",
+      "ended": false,
+      "prompts": 4,
+      "toolCalls": 51,
+      "toolFailures": 2,
+      "filesChanged": [],
+      "project": "p4",
+      "model": "claude-sonnet-5-5"
+    },
+    {
+      "session": "s5",
+      "state": "idle",
+      "ended": false,
+      "prompts": 2,
+      "toolCalls": 1,
+      "toolFailures": 0,
+      "filesChanged": [],
+      "project": "p2",
+      "model": "claude-opus-5-5"
+    },
+    {
+      "session": "s4",
+      "state": "idle",
+      "ended": false,
+      "prompts": 2,
+      "toolCalls": 0,
+      "toolFailures": 0,
+      "filesChanged": [],
+      "project": "p1",
+      "model": "claude-opus-5-5"
+    },
+    {
+      "session": "s1",
+      "state": "idle",
+      "ended": false,
+      "prompts": 1,
+      "toolCalls": 14,
+      "toolFailures": 0,
+      "filesChanged": [],
+      "project": "p1",
+      "model": "claude-opus-5-5"
+    },
+    {
+      "session": "s3",
+      "state": "idle",
+      "ended": false,
+      "prompts": 0,
+      "toolCalls": 0,
+      "toolFailures": 0,
+      "filesChanged": [],
+      "project": "p1"
+    }
+  ],
+  "needsYou": [],
+  "quota": {
+    "recorded": false,
+    "why": "no status line data yet"
+  }
+}

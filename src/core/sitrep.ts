@@ -1,0 +1,201 @@
+// The situation report (concept section 7): who, status, what was done in the window with evidence,
+// blocker, ask, and cost (the subscription quota). Pure: records and the quota object come in as
+// arguments, no file access, no clock. Counts cover records inside [from, to] (both inclusive);
+// the state comes from folding ALL records up to `to`. It never invents a number.
+
+import type { JournalRecord } from "./journal.ts";
+import { needsYouItem, needsYouList } from "./needs-you.ts";
+import type { NeedsYouItem } from "./needs-you.ts";
+import { foldStatus } from "./status.ts";
+import type { SessionRow, SessionState, StatusOptions } from "./status.ts";
+
+export type QuotaCell =
+  | { recorded: true; ts: string; fiveHourPct?: number; sevenDayPct?: number; fiveHourResetsAt?: string; sevenDayResetsAt?: string }
+  | { recorded: false; why: string };
+
+export interface SitrepSession {
+  session: string;
+  project?: string;
+  model?: string;
+  state: SessionState;
+  ended: boolean;
+  prompts: number;
+  toolCalls: number;
+  toolFailures: number;
+  /** Base names only, from the file path of Edit, Write and NotebookEdit calls that succeeded in the window; sorted, at most 10. */
+  filesChanged: string[];
+  blocker?: string;
+  ask?: NeedsYouItem;
+}
+
+export interface Sitrep {
+  from: string;
+  to: string;
+  sessions: SitrepSession[];
+  needsYou: NeedsYouItem[];
+  quota: QuotaCell;
+}
+
+const MAX_FILES = 10;
+const FILE_TOOLS = new Set(["Edit", "Write", "NotebookEdit"]);
+
+function obj(value: unknown): Record<string, unknown> | undefined {
+  return typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : undefined;
+}
+
+function pct(window: unknown): number | undefined {
+  const v = obj(window)?.["used_percentage"];
+  return typeof v === "number" && Number.isFinite(v) ? v : undefined;
+}
+
+function resets(window: unknown): string | undefined {
+  const v = obj(window)?.["resets_at"];
+  if (typeof v !== "number" || !Number.isFinite(v)) return undefined;
+  const date = new Date(v * 1000);
+  return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
+}
+
+/** The quota cell from the parsed rate-limits.json ({ ts, rate_limits: { five_hour, seven_day } }). */
+export function quotaCell(input: unknown): QuotaCell {
+  const file = obj(input);
+  const limits = obj(file?.["rate_limits"]);
+  const ts = file?.["ts"];
+  if (!file || !limits || typeof ts !== "string") return { recorded: false, why: "no status line data yet" };
+  const cell: { recorded: true; ts: string; fiveHourPct?: number; sevenDayPct?: number; fiveHourResetsAt?: string; sevenDayResetsAt?: string } = { recorded: true, ts };
+  const five = pct(limits["five_hour"]);
+  const seven = pct(limits["seven_day"]);
+  const fiveReset = resets(limits["five_hour"]);
+  const sevenReset = resets(limits["seven_day"]);
+  if (five !== undefined) cell.fiveHourPct = five;
+  if (seven !== undefined) cell.sevenDayPct = seven;
+  if (fiveReset !== undefined) cell.fiveHourResetsAt = fiveReset;
+  if (sevenReset !== undefined) cell.sevenDayResetsAt = sevenReset;
+  if (five === undefined && seven === undefined) return { recorded: false, why: "no usage window in the status line data" };
+  return cell;
+}
+
+function baseName(path: string): string {
+  const parts = path.split(/[\\/]/).filter((p) => p !== "");
+  return parts.length > 0 ? parts[parts.length - 1]! : "";
+}
+
+function changedFile(data: Record<string, unknown>): string | undefined {
+  const tool = data["tool_name"];
+  if (typeof tool !== "string" || !FILE_TOOLS.has(tool)) return undefined;
+  const input = obj(data["tool_input"]);
+  // NotebookEdit names its file notebook_path in Claude Code; Edit and Write use file_path.
+  const path = input?.["file_path"] ?? input?.["notebook_path"];
+  if (typeof path !== "string") return undefined;
+  const name = baseName(path);
+  return name === "" ? undefined : name;
+}
+
+interface Window {
+  prompts: number;
+  toolCalls: number;
+  toolFailures: number;
+  files: Set<string>;
+}
+
+function blockerOf(row: SessionRow, to: Date): string | undefined {
+  if (row.ended || row.state !== "stuck") return undefined;
+  if (row.stuckReason === "error") return row.error !== undefined ? `API error: ${row.error}` : "API error";
+  const minutes = Math.max(0, Math.floor((to.getTime() - Date.parse(row.lastTs)) / 60_000));
+  return `silent for ${minutes} min`;
+}
+
+export function buildSitrep(records: Iterable<JournalRecord>, input: { from: Date; to: Date; rateLimits?: unknown; options?: Partial<StatusOptions> }): Sitrep {
+  const { from, to } = input;
+  const fromMs = from.getTime();
+  const toMs = to.getTime();
+  const upToEnd: JournalRecord[] = [];
+  const windows = new Map<string, Window>();
+  for (const record of records) {
+    const t = Date.parse(record.ts);
+    if (!(t <= toMs)) continue;
+    upToEnd.push(record);
+    if (t < fromMs || record.source !== "claude-code" || !record.type.startsWith("hook.")) continue;
+    const data = obj(record.data);
+    const id = data?.["session_id"];
+    if (!data || typeof id !== "string" || id === "") continue;
+    let w = windows.get(id);
+    if (!w) {
+      w = { prompts: 0, toolCalls: 0, toolFailures: 0, files: new Set() };
+      windows.set(id, w);
+    }
+    if (record.type === "hook.user-prompt-submit") w.prompts++;
+    else if (record.type === "hook.post-tool-use") {
+      w.toolCalls++;
+      const file = changedFile(data);
+      if (file !== undefined) w.files.add(file);
+    } else if (record.type === "hook.post-tool-use-failure") {
+      w.toolCalls++;
+      w.toolFailures++;
+    }
+  }
+  const rows = foldStatus(upToEnd, to, input.options);
+  const sessions = rows.map((row): SitrepSession => {
+    const w = windows.get(row.session);
+    const s: SitrepSession = {
+      session: row.session,
+      state: row.state,
+      ended: row.ended,
+      prompts: w?.prompts ?? 0,
+      toolCalls: w?.toolCalls ?? 0,
+      toolFailures: w?.toolFailures ?? 0,
+      filesChanged: w ? [...w.files].sort().slice(0, MAX_FILES) : [],
+    };
+    if (row.project !== undefined) s.project = row.project;
+    if (row.model !== undefined) s.model = row.model;
+    const blocker = blockerOf(row, to);
+    if (blocker !== undefined) s.blocker = blocker;
+    const ask = needsYouItem(row, to);
+    if (ask) s.ask = ask;
+    return s;
+  });
+  return { from: from.toISOString(), to: to.toISOString(), sessions, needsYou: needsYouList(rows, to), quota: quotaCell(input.rateLimits) };
+}
+
+function minutes(ms: number): string {
+  return `${Math.floor(ms / 60_000)} min`;
+}
+
+function askLine(item: NeedsYouItem): string {
+  const where = item.project !== undefined ? ` (${item.project})` : "";
+  const tool = item.tool !== undefined ? ` for ${item.tool}` : "";
+  const message = item.message !== undefined ? `: ${item.message}` : "";
+  return `- ${item.session}${where}: ${item.reason}${tool}, waiting ${minutes(item.waitingMs)} since ${item.since}${message}`;
+}
+
+function sessionLine(s: SitrepSession): string {
+  const who = [s.project, s.model].filter((x) => x !== undefined).join(", ");
+  const head = `- ${s.session}${who !== "" ? ` (${who})` : ""}: ${s.state}`;
+  const failed = s.toolFailures > 0 ? ` (${s.toolFailures} failed)` : "";
+  const parts = [`${s.prompts} prompts`, `${s.toolCalls} tool calls${failed}`];
+  if (s.filesChanged.length > 0) parts.push(`files: ${s.filesChanged.join(", ")}`);
+  if (s.blocker !== undefined) parts.push(`blocker: ${s.blocker}`);
+  return `${head}, ${parts.join(", ")}`;
+}
+
+function quotaLine(q: QuotaCell): string {
+  if (!q.recorded) return `Quota: not recorded (${q.why})`;
+  const parts: string[] = [];
+  if (q.fiveHourPct !== undefined) parts.push(`5-hour ${q.fiveHourPct}%${q.fiveHourResetsAt !== undefined ? ` (resets ${q.fiveHourResetsAt})` : ""}`);
+  if (q.sevenDayPct !== undefined) parts.push(`7-day ${q.sevenDayPct}%${q.sevenDayResetsAt !== undefined ? ` (resets ${q.sevenDayResetsAt})` : ""}`);
+  return `Quota: ${parts.join(", ")}, recorded ${q.ts}`;
+}
+
+export function sitrepMarkdown(s: Sitrep): string {
+  const lines = [`# Situation report ${s.from} to ${s.to}`, "", "## Needs you", ""];
+  if (s.needsYou.length === 0) lines.push("Nothing needs you.");
+  else for (const item of s.needsYou) lines.push(askLine(item));
+  lines.push("", "## Sessions", "");
+  const live = s.sessions.filter((x) => !x.ended);
+  const quiet = live.filter((x) => x.state === "idle" && x.prompts === 0 && x.toolCalls === 0 && x.filesChanged.length === 0 && x.ask === undefined);
+  const shown = live.filter((x) => !quiet.includes(x));
+  for (const x of shown) lines.push(sessionLine(x));
+  if (quiet.length > 0) lines.push(`- ${quiet.length} idle ${quiet.length === 1 ? "session" : "sessions"}`);
+  if (live.length === 0) lines.push("No sessions.");
+  lines.push("", quotaLine(s.quota), "");
+  return lines.join("\n");
+}
