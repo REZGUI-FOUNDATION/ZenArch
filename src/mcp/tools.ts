@@ -1,0 +1,64 @@
+// The three read-only tools of the MCP server (part 2 of #104). Each reads the data home on every call.
+import { sitrepMarkdown } from "../core/sitrep.ts";
+import { activityView } from "../server/activity-route.ts";
+import { currentSitrep } from "../server/source.ts";
+import { ArgError, type Tool, type ToolSet } from "./protocol.ts";
+
+const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
+
+function schema(properties: Record<string, unknown>): Record<string, unknown> {
+  return { type: "object", properties, additionalProperties: false };
+}
+
+/** Reject any argument that is not in `allowed`. */
+function only(args: Record<string, unknown>, allowed: string[]): void {
+  for (const key of Object.keys(args)) if (!allowed.includes(key)) throw new ArgError(`Unknown argument: ${key}`);
+}
+
+export function makeTools(home: string, version: string): ToolSet {
+  const tools: Tool[] = [
+    {
+      name: "zenarch_situation_report",
+      title: "Situation report",
+      description: "The ZenArch situation report: sessions, what needs a human, agent companies and quota. Read only.",
+      inputSchema: schema({ format: { type: "string", enum: ["markdown", "json"], default: "markdown" } }),
+      annotations: READ_ONLY,
+      run(args) {
+        only(args, ["format"]);
+        const format = args["format"] ?? "markdown";
+        if (format !== "markdown" && format !== "json") throw new ArgError('format must be "markdown" or "json"');
+        const sitrep = currentSitrep(home);
+        return format === "json" ? JSON.stringify(sitrep, null, 2) : sitrepMarkdown(sitrep);
+      },
+    },
+    {
+      name: "zenarch_needs_you",
+      title: "What needs a human",
+      description: "Sessions that wait for a human decision and agent companies with pending approvals. Read only.",
+      inputSchema: schema({}),
+      annotations: READ_ONLY,
+      run(args) {
+        only(args, []);
+        const sitrep = currentSitrep(home);
+        const companies = sitrep.agents
+          .filter((c) => c.pendingApprovals > 0)
+          .map((c) => ({ company: c.company, companyName: c.companyName, pendingApprovals: c.pendingApprovals }));
+        return JSON.stringify({ sessions: sitrep.needsYou, companies }, null, 2);
+      },
+    },
+    {
+      name: "zenarch_recent_activity",
+      title: "Recent activity",
+      description: "The most recent activity items, newest first. Read only.",
+      inputSchema: schema({ limit: { type: "integer", minimum: 1, maximum: 100, default: 30 } }),
+      annotations: READ_ONLY,
+      run(args) {
+        only(args, ["limit"]);
+        const limit = args["limit"] ?? 30;
+        if (typeof limit !== "number" || !Number.isInteger(limit) || limit < 1 || limit > 100) throw new ArgError("limit must be an integer from 1 to 100");
+        return JSON.stringify(activityView(home, limit), null, 2);
+      },
+    },
+  ];
+  return { version, tools };
+}
