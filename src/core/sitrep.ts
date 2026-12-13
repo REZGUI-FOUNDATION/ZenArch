@@ -100,8 +100,20 @@ interface Window {
 function blockerOf(row: SessionRow, to: Date): string | undefined {
   if (row.ended || row.state !== "stuck") return undefined;
   if (row.stuckReason === "error") return row.error !== undefined ? `API error: ${row.error}` : "API error";
+  if (row.stuckReason === "failures") return "repeated tool failures";
   const minutes = Math.max(0, Math.floor((to.getTime() - Date.parse(row.lastTs)) / 60_000));
   return `silent for ${minutes} min`;
+}
+
+/** Board answer to issue #47, question 4 (left to us, 13/12/2026): a report covers the time since the
+ * previous report ended, or the last 24 hours when there is none (or it is older than 24 hours or in the future). */
+export const SITREP_DEFAULT_SPAN_MS = 24 * 60 * 60_000;
+
+export function sitrepWindow(now: Date, lastReportTo?: Date): { from: Date; to: Date } {
+  const floor = now.getTime() - SITREP_DEFAULT_SPAN_MS;
+  const last = lastReportTo?.getTime();
+  const from = last !== undefined && Number.isFinite(last) && last >= floor && last <= now.getTime() ? last : floor;
+  return { from: new Date(from), to: new Date(now.getTime()) };
 }
 
 export function buildSitrep(records: Iterable<JournalRecord>, input: { from: Date; to: Date; rateLimits?: unknown; options?: Partial<StatusOptions> }): Sitrep {

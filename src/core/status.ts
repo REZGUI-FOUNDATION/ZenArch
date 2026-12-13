@@ -14,10 +14,14 @@ export interface StatusOptions {
   staleMs: number;
   /** Whether an idle_prompt notification counts as "needs you" (otherwise the row is just idle). */
   idlePromptNeedsYou: boolean;
+  /** This many tool failures in a row (no success, prompt or stop between them) make a session stuck. */
+  failureStreak: number;
 }
 
-// Placeholders awaiting the board's answers in issue #47 (questions 1 and 2): [TO VERIFY].
-export const DEFAULT_STATUS_OPTIONS: StatusOptions = { staleMs: 10 * 60_000, idlePromptNeedsYou: false };
+// The board answered issue #47 on 13/12/2026: 10 minutes of silence make a working session stuck;
+// an idle_prompt notification means "needs you"; repeated tool failures make a session stuck.
+// The board left the streak length to us: 3 failures in a row.
+export const DEFAULT_STATUS_OPTIONS: StatusOptions = { staleMs: 10 * 60_000, idlePromptNeedsYou: true, failureStreak: 3 };
 
 export interface NeedsYou {
   since: string;
@@ -32,7 +36,7 @@ export interface SessionRow {
   project?: string;
   model?: string;
   state: SessionState;
-  stuckReason?: "error" | "silent";
+  stuckReason?: "error" | "silent" | "failures";
   error?: string;
   needsYou?: NeedsYou;
   ended: boolean;
@@ -114,7 +118,28 @@ function notificationReason(kind: unknown, options: StatusOptions): NeedsReason 
   return undefined;
 }
 
-function applyRecord(row: SessionRow, event: string, ts: string, data: HookData, options: StatusOptions): void {
+/** Working, unless a failure streak holds the session stuck: only a success, a prompt or a stop ends it. */
+function work(row: SessionRow): void {
+  if (row.stuckReason !== "failures") setWorking(row);
+}
+
+function applyRecord(row: SessionRow, event: string, ts: string, data: HookData, options: StatusOptions, streaks: Map<string, number>): void {
+  if (event === "post-tool-use-failure") {
+    const streak = (streaks.get(row.session) ?? 0) + 1;
+    streaks.set(row.session, streak);
+    row.toolCalls++;
+    row.toolFailures++;
+    delete row.needsYou;
+    if (streak >= options.failureStreak) {
+      row.state = "stuck";
+      row.stuckReason = "failures";
+      delete row.error;
+    } else work(row);
+    return;
+  }
+  if (event === "post-tool-use" || event === "user-prompt-submit" || event === "stop" || event === "session-start") {
+    streaks.delete(row.session);
+  }
   switch (event) {
     case "session-start":
       setIdle(row);
@@ -127,22 +152,16 @@ function applyRecord(row: SessionRow, event: string, ts: string, data: HookData,
       delete row.needsYou;
       break;
     case "pre-tool-use":
-      setWorking(row);
+      work(row);
       break;
     case "post-tool-use":
       setWorking(row);
       row.toolCalls++;
       delete row.needsYou;
       break;
-    case "post-tool-use-failure":
-      setWorking(row);
-      row.toolCalls++;
-      row.toolFailures++;
-      delete row.needsYou;
-      break;
     case "subagent-start":
     case "pre-compact":
-      setWorking(row);
+      work(row);
       break;
     case "permission-request":
       setNeeds(row, ts, "permission", cut(data.tool_name, MESSAGE_MAX));
@@ -199,6 +218,7 @@ function compareRows(a: SessionRow, b: SessionRow): number {
 export function foldStatus(records: Iterable<JournalRecord>, now: Date, options: Partial<StatusOptions> = {}): SessionRow[] {
   const opts: StatusOptions = { ...DEFAULT_STATUS_OPTIONS, ...options };
   const rows = new Map<string, SessionRow>();
+  const streaks = new Map<string, number>();
   for (const record of records) {
     if (record.source !== "claude-code" || !record.type.startsWith("hook.")) continue;
     const data = asObject(record.data);
@@ -224,7 +244,7 @@ export function foldStatus(records: Iterable<JournalRecord>, now: Date, options:
     if (project !== undefined) row.project = project;
     const model = modelOf(data.model);
     if (model !== undefined) row.model = model;
-    applyRecord(row, record.type.slice("hook.".length), record.ts, data, opts);
+    applyRecord(row, record.type.slice("hook.".length), record.ts, data, opts, streaks);
   }
   const limit = now.getTime() - opts.staleMs;
   for (const row of rows.values()) {
