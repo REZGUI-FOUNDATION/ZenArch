@@ -122,6 +122,14 @@ zenarch status    # the situation report in your terminal
 - Optional: Claude Code, to see your real sessions.
 - Optional: a local agent company (Paperclip is the first adapter), for the orchestrator view.
 
+### Uninstall
+```
+zenarch autostart off --yes     # only if you turned autostart on
+zenarch setup --remove --yes    # removes our hooks and gives your own status line back (backup first)
+npm uninstall -g zenarch
+```
+Your data folder `~/.zenarch` stays until you delete it yourself.
+
 Developers: `npm ci`, then `npm test`. `npm run zenarch -- <command>` runs the CLI from the sources.
 
 ## How it is built
