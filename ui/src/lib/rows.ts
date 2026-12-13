@@ -1,0 +1,47 @@
+// One row per live session and per live agent (layout A, the rows above the report). Pure.
+// The order is stable: needs you, stuck, working, idle; then by name, then by id.
+import type { Sitrep } from "./api.ts";
+
+export type Kind = "needs" | "stuck" | "working" | "idle";
+
+export interface Row {
+  key: string;
+  name: string;
+  /** Model of a session, or the company of an agent. */
+  where?: string;
+  /** Short id of a session, shown in mono. */
+  id?: string;
+  kind: Kind;
+  paused: boolean;
+  /** The reason in words when it is stuck. */
+  note?: string;
+}
+
+const RANK: Record<Kind, number> = { needs: 0, stuck: 1, working: 2, idle: 3 };
+
+export function toRows(s: Sitrep): Row[] {
+  const rows: Row[] = [];
+  for (const x of s.sessions) {
+    if (x.ended) continue;
+    const row: Row = { key: `s:${x.session}`, name: x.project ?? x.session.slice(0, 8), id: x.session.slice(0, 8), kind: x.ask ? "needs" : x.state, paused: false };
+    if (x.model !== undefined) row.where = x.model;
+    if (x.blocker !== undefined) row.note = x.blocker;
+    rows.push(row);
+  }
+  for (const c of s.agents) {
+    for (const a of c.agents) {
+      if (a.ended) continue;
+      const row: Row = { key: `a:${c.source}:${c.company}:${a.agent}`, name: a.name, where: c.companyName ?? c.company, kind: a.needsYou ? "needs" : a.state, paused: a.paused };
+      if (a.state === "stuck" && a.error !== undefined) row.note = a.error;
+      rows.push(row);
+    }
+  }
+  return rows.sort((a, b) => RANK[a.kind] - RANK[b.kind] || a.name.localeCompare(b.name) || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+}
+
+/** Rows to show in full, and the idle ones folded into one line when there are many. */
+export function fold(rows: Row[], maxIdle = 6): { shown: Row[]; idle: Row[] } {
+  const idle = rows.filter((r) => r.kind === "idle");
+  if (idle.length <= maxIdle) return { shown: rows, idle: [] };
+  return { shown: rows.filter((r) => r.kind !== "idle"), idle };
+}
