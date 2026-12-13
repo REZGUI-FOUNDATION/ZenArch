@@ -67,7 +67,7 @@ export function Command({ s, live, now, t, lang, level }: Props) {
       {drawer}
       <div className="grid grid-cols-1 gap-4 py-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex min-w-0 flex-col gap-4">{map}{rowsPanel}</div>
-        <aside className="flex flex-col gap-4">{needs}<Activity version={s.to} t={t} lang={lang} /></aside>
+        <aside className="order-first flex flex-col gap-4 lg:order-none">{needs}<Activity version={s.to} t={t} lang={lang} /></aside>
       </div>
       <div className="border-t border-hairline py-6"><Report s={s} t={t} lang={lang} /></div>
       {level === "ops" && (

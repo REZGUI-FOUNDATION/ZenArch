@@ -81,7 +81,7 @@ export function CommandMap({ rows, t, onAssistant }: { rows: Row[]; t: T; onAssi
         <p className="text-xs text-stone">{t("map.help", { n: rows.length })}</p>
       </header>
       <div className="relative bg-[radial-gradient(var(--hairline)_1px,transparent_1px)] [background-size:22px_22px]" onKeyDown={keys}>
-        <svg ref={svg} viewBox={view.join(" ")} className="block h-[30rem] w-full cursor-grab touch-none select-none active:cursor-grabbing"
+        <svg ref={svg} viewBox={view.join(" ")} className="block h-72 w-full sm:h-[30rem] cursor-grab touch-none select-none active:cursor-grabbing"
           onPointerDown={down} onPointerMove={move} onPointerUp={() => { drag.current = undefined; }} role="group" aria-label={t("map.title")}>
           <defs>
             <radialGradient id="map-halo"><stop offset="0" stopColor="var(--torii)" stopOpacity=".22" /><stop offset="1" stopColor="var(--torii)" stopOpacity="0" /></radialGradient>

@@ -20,7 +20,7 @@ function RowLine({ row, t }: { row: Row; t: (k: Key) => string }) {
         {row.where !== undefined && <bdi className="shrink-0 text-stone">{row.where}</bdi>}
         {row.note !== undefined && <bdi className="min-w-0 truncate text-stone">{row.note}</bdi>}
       </span>
-      {row.id !== undefined && <bdi className="font-mono text-xs text-stone">{row.id}</bdi>}
+      {row.id !== undefined && <bdi className="hidden font-mono text-xs text-stone sm:inline">{row.id}</bdi>}
     </li>
   );
 }
