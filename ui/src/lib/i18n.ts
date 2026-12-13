@@ -52,6 +52,17 @@ const en = {
   "reason.idle-prompt": "Finished, waits for you",
   "reason.approval": "Approval waits",
   "reason.approvals": "{n} approvals wait",
+  "report.title": "Situation report",
+  "report.window": "Last 24 hours, to {time}",
+  "report.summary": "{p} prompts, {c} tool calls ({f} failed), {files} files changed.",
+  "report.session": "{p} prompts, {c} tool calls",
+  "report.failed": "{n} failed",
+  "report.blocker": "Blocker: {b}",
+  "report.quiet": "{n} idle sessions did nothing in this window.",
+  "report.none": "No session did anything in the last 24 hours.",
+  "report.companies": "Agent companies",
+  "report.company": "{n} agents",
+  "report.seen": "seen {time}",
 } as const;
 
 export type Key = keyof typeof en;
@@ -106,6 +117,17 @@ const ar: Record<Key, string> = {
   "reason.idle-prompt": "أنهى وينتظرك",
   "reason.approval": "موافقة تنتظر",
   "reason.approvals": "{n} موافقات تنتظر",
+  "report.title": "تقرير الموقف",
+  "report.window": "آخر 24 ساعة، حتى {time}",
+  "report.summary": "{p} طلب، و{c} استدعاء أداة ({f} فشل)، و{files} ملف تغيّر.",
+  "report.session": "{p} طلب، {c} استدعاء أداة",
+  "report.failed": "{n} فشل",
+  "report.blocker": "العائق: {b}",
+  "report.quiet": "{n} جلسة خاملة لم تفعل شيئاً في هذه المدة.",
+  "report.none": "لم تعمل أي جلسة في آخر 24 ساعة.",
+  "report.companies": "شركات الوكلاء",
+  "report.company": "{n} وكيل",
+  "report.seen": "شوهدت {time}",
 };
 
 const WORDS: Record<Lang, Record<Key, string>> = { en, ar };
