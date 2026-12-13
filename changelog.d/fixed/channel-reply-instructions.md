@@ -1,1 +1,1 @@
-In a chat session, Claude now answers the cockpit through `zenarch_reply` instead of the terminal: the channel instructions say the board cannot see the terminal and how to load a deferred tool (thanks @REZGUI)
+In a chat session, Claude now answers the cockpit through `zenarch_reply` instead of the terminal: the channel instructions say the board cannot see the terminal and how to load a deferred tool (thanks @reztahardz)

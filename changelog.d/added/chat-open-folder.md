@@ -1,1 +1,1 @@
-- The chat shows the session's working folder and can open it in your file manager (thanks @REZGUI)
+- The chat shows the session's working folder and can open it in your file manager (thanks @reztahardz)
