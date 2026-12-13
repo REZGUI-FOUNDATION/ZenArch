@@ -4,7 +4,7 @@ import { useCallback, useState } from "react";
 import type { Sitrep } from "../lib/api.ts";
 import type { Lang, T } from "../lib/i18n.ts";
 import { toAsks } from "../lib/needs.ts";
-import type { Level } from "../lib/prefs.ts";
+import type { Assistant, Level } from "../lib/prefs.ts";
 import { toRows } from "../lib/rows.ts";
 import type { LiveState } from "../lib/stream.ts";
 import { AssistantDrawer } from "./AssistantDrawer.tsx";
@@ -24,12 +24,12 @@ import { Welcome } from "./Welcome.tsx";
 import { isFirstRun } from "../lib/welcome.ts";
 import { StatTiles } from "./StatTiles.tsx";
 
-interface Props { s: Sitrep; live: LiveState; now: number; t: T; lang: Lang; level: Level }
+interface Props { s: Sitrep; live: LiveState; now: number; t: T; lang: Lang; level: Level; assistant: Assistant | undefined; onAssistant: (a: Assistant) => void }
 
-export function Command({ s, live, now, t, lang, level }: Props) {
+export function Command({ s, live, now, t, lang, level, assistant, onAssistant }: Props) {
   const rows = toRows(s);
   const top = <StatTiles counts={tally(rows)} oldest={oldestWait(s.needsYou.map((x) => x.waitingMs))} quota={s.quota} t={t} lang={lang} />;
-  const welcome = isFirstRun(s) && <Welcome t={t} />;
+  const welcome = isFirstRun(s) && <Welcome t={t} assistant={assistant} onPick={onAssistant} />;
   const [brief, setBrief] = useState(false);
   const closeBrief = useCallback(() => setBrief(false), []);
   const map = <CommandMap rows={rows} t={t} onAssistant={() => setBrief(true)} />;
