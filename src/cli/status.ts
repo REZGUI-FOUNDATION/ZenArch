@@ -22,7 +22,7 @@ export function runStatus(args: string[], io: Io): number {
   }
   const dir = home ?? zenarchHome();
   if (!existsSync(dir)) {
-    io.err(`No ZenArch data yet at ${dir}. Start with "npm run claude:setup", then "npm run serve".`);
+    io.err(`No ZenArch data yet at ${dir}. Try "zenarch demo", or connect Claude Code with "zenarch setup".`);
     return 1;
   }
   const sitrep = currentSitrep(dir);

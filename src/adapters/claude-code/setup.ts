@@ -12,7 +12,7 @@
 //    (padding optional); other optional fields such as `refreshInterval` exist and are kept as they are.
 //  - https://code.claude.com/docs/en/settings : the user file is ~/.claude/settings.json; the `env` key sets
 //    environment variables for every session; settings files are strict JSON (no comments).
-//  - Verified 13/12/2026 on Windows 11 with Git Bash (real install by `npm run claude:setup -- --write`): the
+//  - Verified 13/12/2026 on Windows 11 with Git Bash (real install by `zenarch setup --yes`): the
 //    `node "<script>"` hook runs; the running session picked up the new hooks without a restart; every tool
 //    call appended a line to <home>/events/<UTC day>.jsonl and refreshed <home>/sensors/heartbeat.json.
 //    [TO VERIFY] the same command under PowerShell (Windows without Git Bash) and under sh (macOS, Linux).

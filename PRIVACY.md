@@ -86,9 +86,9 @@ The transcripts are Claude Code's, not ours. Claude Code deletes old ones after 
 
 1. Remove the sensors from Claude Code (gives your own status line back, keeps a backup):
    ```
-   npm run claude:setup -- --remove --write
+   zenarch setup --remove --yes
    ```
-   This runs `scripts/claude-setup.ts`. Without `--write` it only shows what it would change.
+   Without `--yes` it only shows what it would change.
 2. Stop the server (Ctrl+C).
 3. Delete the home folder: `rm -rf ~/.zenarch` (PowerShell: `Remove-Item -Recurse -Force "$HOME\.zenarch"`), or the folder in `ZENARCH_HOME`.
 4. Delete the backup files `settings.json.zenarch-backup-*` in your Claude config dir, if you no longer want them. They hold a copy of your old settings.

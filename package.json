@@ -45,7 +45,7 @@
     "acceptance": "node --test test/acceptance.test.ts",
     "measure:memory": "node scripts/measure-memory.ts",
     "check:size": "node scripts/file-size.mjs",
-    "claude:setup": "node scripts/claude-setup.ts",
+    "claude:setup": "node src/cli/zenarch.ts setup",
     "serve": "node src/cli/zenarch.ts serve",
     "zenarch": "node src/cli/zenarch.ts",
     "ui:install": "npm ci --prefix ui --no-audit --no-fund",

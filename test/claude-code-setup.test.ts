@@ -174,26 +174,26 @@ describe("files", () => {
   });
 });
 
-describe("script", () => {
-  const script = fileURLToPath(new URL("../scripts/claude-setup.ts", import.meta.url));
-  const run = (...args: string[]) => spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
+describe("zenarch setup", () => {
+  const script = fileURLToPath(new URL("../src/cli/zenarch.ts", import.meta.url));
+  const run = (...args: string[]) => spawnSync(process.execPath, [script, "setup", ...args], { encoding: "utf8" });
 
-  test("dry run leaves the file untouched, --write changes it with a backup", () => {
+  test("dry run leaves the file untouched, --yes changes it with a backup", () => {
     const dir = temp();
     const file = path.join(dir, "settings.json");
     writeFileSync(file, '{"model":"opus"}');
     const dry = run("--settings", file);
     assert.equal(dry.status, 0, dry.stderr);
     assert.match(dry.stdout, /add PreToolUse observer hook/);
-    assert.match(dry.stdout, /Nothing written\. Add --write to apply\./);
+    assert.match(dry.stdout, /Nothing written\. Run again with --yes/);
     assert.equal(readFileSync(file, "utf8"), '{"model":"opus"}');
 
-    const written = run("--write", "--settings", file);
+    const written = run("--yes", "--settings", file);
     assert.equal(written.status, 0, written.stderr);
     assert.ok(JSON.parse(readFileSync(file, "utf8")).hooks.Stop);
     assert.equal(readdirSync(dir).filter((f) => f.includes(".zenarch-backup-")).length, 1);
 
-    const removed = run("--remove", "--write", "--settings", file);
+    const removed = run("--remove", "--yes", "--settings", file);
     assert.equal(removed.status, 0, removed.stderr);
     assert.deepEqual(JSON.parse(readFileSync(file, "utf8")), { model: "opus" });
   });
@@ -202,7 +202,7 @@ describe("script", () => {
     assert.equal(run("--nope").status, 2);
     const file = path.join(temp(), "s.json");
     writeFileSync(file, "{ nope");
-    const bad = run("--write", "--settings", file);
+    const bad = run("--yes", "--settings", file);
     assert.equal(bad.status, 1);
     assert.equal(readFileSync(file, "utf8"), "{ nope");
   });
