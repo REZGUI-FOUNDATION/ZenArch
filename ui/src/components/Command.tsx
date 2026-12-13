@@ -6,6 +6,7 @@ import { toAsks } from "../lib/needs.ts";
 import type { Level } from "../lib/prefs.ts";
 import { toRows } from "../lib/rows.ts";
 import type { LiveState } from "../lib/stream.ts";
+import { CommandMap } from "./CommandMap.tsx";
 import { Agents } from "./Agents.tsx";
 import { Board } from "./Board.tsx";
 import { NeedsYou } from "./NeedsYou.tsx";
@@ -22,12 +23,23 @@ interface Props { s: Sitrep; live: LiveState; now: number; t: T; lang: Lang; lev
 export function Command({ s, live, now, t, lang, level }: Props) {
   const rows = toRows(s);
   const top = <StatTiles counts={tally(rows)} oldest={oldestWait(s.needsYou.map((x) => x.waitingMs))} quota={s.quota} t={t} lang={lang} />;
+  const map = <CommandMap rows={rows} t={t} onAssistant={() => undefined} />;
+  const rowsPanel = (
+    <section aria-labelledby="rows-title" className="rounded-xl border border-hairline bg-raised">
+      <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline px-4 py-3">
+        <h2 id="rows-title" className="font-semibold">{t("rows.title")}</h2>
+        <p className="text-xs text-stone">{t("rows.order")}</p>
+      </header>
+      <div className="px-4 py-2"><Rows rows={rows} t={t} /></div>
+    </section>
+  );
   const needs = <NeedsYou asks={toAsks(s)} t={t} lang={lang} live={live} now={now} />;
   if (level === "hq") {
     return (
       <>
         {top}
         <Board t={t} panels={{
+          map,
           rows: <div className="py-3"><Rows rows={rows} t={t} /></div>,
           report: <div className="py-4"><Report s={s} t={t} lang={lang} /></div>,
           needs: <div className="py-4">{needs}</div>,
@@ -42,11 +54,11 @@ export function Command({ s, live, now, t, lang, level }: Props) {
   return (
     <>
       {top}
-      <div className="py-4"><Rows rows={rows} t={t} /></div>
-      <div className="grid grid-cols-1 gap-8 border-t border-hairline py-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <Report s={s} t={t} lang={lang} />
-        <aside>{needs}</aside>
+      <div className="grid grid-cols-1 gap-4 py-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="flex min-w-0 flex-col gap-4">{map}{rowsPanel}</div>
+        <aside className="flex flex-col gap-4">{needs}</aside>
       </div>
+      <div className="border-t border-hairline py-6"><Report s={s} t={t} lang={lang} /></div>
       {level === "ops" && (
         <div className="border-t border-hairline">
           <Sessions s={s} t={t} lang={lang} />

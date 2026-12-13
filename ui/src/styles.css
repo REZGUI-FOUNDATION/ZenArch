@@ -60,3 +60,14 @@
   .meter::-webkit-progress-value { background: var(--ink); }
   .meter::-moz-progress-bar { background: var(--ink); }
 }
+
+/* Command map motion (#88): working marks breathe, needs-you rings pulse, the drawer slides in. Off with reduced motion. */
+@layer components {
+  .map-breathe { animation: map-breathe 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .map-pulse { animation: map-pulse 2.4s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+  .drawer { animation: drawer-in 220ms cubic-bezier(0.23, 1, 0.32, 1); }
+  @keyframes map-breathe { 50% { opacity: 0.6; } }
+  @keyframes map-pulse { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(1.7); } }
+  @keyframes drawer-in { from { opacity: 0; transform: translateX(12px); } }
+  @media (prefers-reduced-motion: reduce) { .map-breathe, .map-pulse, .drawer { animation: none; } }
+}
