@@ -89,12 +89,12 @@ export interface RequestFacts {
   fetchSite: string | undefined;
 }
 
-/** The one path that accepts a write (the cockpit chat, #115). */
-export const WRITE_PATH = "/api/chat";
+/** The paths that accept a write: the cockpit chat (#115), the local model chat and its settings (#132). */
+export const WRITE_PATHS: ReadonlySet<string> = new Set(["/api/chat", "/api/chat/local", "/api/assistant", "/api/assistant/test"]);
 
-/** Read only except one route: GET and HEAD pass everywhere, POST passes only for WRITE_PATH. */
+/** Read only except one route: GET and HEAD pass everywhere, POST passes only for WRITE_PATHS. */
 export function methodAllowed(method: string | undefined, path?: string): boolean {
-  return method === "GET" || method === "HEAD" || (method === "POST" && path === WRITE_PATH);
+  return method === "GET" || method === "HEAD" || (method === "POST" && path !== undefined && WRITE_PATHS.has(path));
 }
 
 /** The HTTP status that refuses this request, or undefined when the checks pass. */
