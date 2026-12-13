@@ -1,0 +1,1 @@
+A "Copy report" button on the situation report (`GET /api/report.md` gives it as Markdown) and a "Report a problem" link that opens GitHub's bug form prefilled with only the ZenArch version, your OS and the Node version (`GET /api/about`); nothing is sent until you submit the form (#111). (thanks @REZGUI)

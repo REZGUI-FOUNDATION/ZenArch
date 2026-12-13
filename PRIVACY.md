@@ -97,3 +97,7 @@ The transcripts are Claude Code's, not ours. Claude Code deletes old ones after 
 ## Reporting a privacy problem
 
 If ZenArch keeps or sends something this page does not list, that is a bug. Follow [SECURITY.md](SECURITY.md). Do not post it in a public issue if it exposes private data.
+
+## Update checks
+
+ZenArch contacts registry.npmjs.org only when you run `zenarch update`, or when you set automatic checks to notify or on (`zenarch update --auto notify|on`; off by default). It sends a plain GET for the latest version of the zenarch package and sends nothing about you or your sessions. `update.json` in the home folder keeps only the mode, the latest version number and the time of the last check. `update.log` keeps the rollback command of each `zenarch update --yes`.
