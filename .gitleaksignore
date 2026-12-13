@@ -1,3 +1,5 @@
 # Known fake test value, not a secret: a superseded commit (closed PR #50) of the redaction test.
 # The test now builds this string from parts. Format: <commit>:<file>:<rule>:<line>.
 ab08fc9c4ba318e483ecdf6385e937b65e74c8fb:test/fixture-redaction.test.ts:curl-auth-header:20
+# Known fake test value, not a secret: first commit of PR #134 (the test now builds it from parts).
+49170685151830ca178ac2facce39f6e5bf95879:test/local-model.test.ts:generic-api-key:33

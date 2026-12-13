@@ -25,3 +25,9 @@ test("notifications: only when on and when more things wait than before", () => 
   assert.equal(shouldNotify(true, 2, 2), false);
   assert.equal(shouldNotify(true, 3, 1), false);
 });
+
+test("assistant choice: only a known value is kept", () => {
+  assert.equal(parsePrefs(`{"assistant":"claude-channels"}`).assistant, "claude-channels");
+  assert.equal(parsePrefs(`{"assistant":"local"}`).assistant, "local");
+  assert.equal(parsePrefs(`{"assistant":"gpt"}`).assistant, undefined);
+});

@@ -1,0 +1,1 @@
+The cockpit shows a first-run welcome card that asks you to choose your assistant (Claude Code session via channels), with the demo and setup commands to copy, and a keyboard shortcuts list opened with `?` or from Settings. (thanks @REZGUI)
