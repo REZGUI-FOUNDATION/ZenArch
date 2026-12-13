@@ -140,6 +140,9 @@ const en = {
   "top.waitSome": "{n} waiting for you.",
   "top.waitNone": "Nothing waits for you.",
   "theme.switch": "Switch light or dark",
+  "tiles.label": "At a glance",
+  "tiles.oldest": "Oldest waits {d}",
+  "tiles.quota": "Claude quota",
 } as const;
 
 export type Key = keyof typeof en;
@@ -282,6 +285,9 @@ const ar: Record<Key, string> = {
   "top.waitSome": "{n} ينتظرك.",
   "top.waitNone": "لا شيء ينتظرك.",
   "theme.switch": "بدّل بين الفاتح والداكن",
+  "tiles.label": "نظرة سريعة",
+  "tiles.oldest": "الأقدم ينتظر منذ {d}",
+  "tiles.quota": "حصة Claude",
 };
 
 const WORDS: Record<Lang, Record<Key, string>> = { en, ar };

@@ -2,7 +2,7 @@
 // the quota in detail. Headquarters: every section as a panel to drag, reorder and keep.
 import type { Sitrep } from "../lib/api.ts";
 import type { Lang, T } from "../lib/i18n.ts";
-import { toAsks, waitingCount } from "../lib/needs.ts";
+import { toAsks } from "../lib/needs.ts";
 import type { Level } from "../lib/prefs.ts";
 import { toRows } from "../lib/rows.ts";
 import type { LiveState } from "../lib/stream.ts";
@@ -14,14 +14,14 @@ import { Report } from "./Report.tsx";
 import { Rows } from "./Rows.tsx";
 import { Security } from "./Security.tsx";
 import { Sessions } from "./Sessions.tsx";
-import { TopLine } from "./TopLine.tsx";
+import { oldestWait, tally } from "../lib/tiles.ts";
+import { StatTiles } from "./StatTiles.tsx";
 
 interface Props { s: Sitrep; live: LiveState; now: number; t: T; lang: Lang; level: Level }
 
 export function Command({ s, live, now, t, lang, level }: Props) {
   const rows = toRows(s);
-  const sessions = rows.filter((r) => r.key.startsWith("s:")).length;
-  const top = <TopLine quota={s.quota} waiting={waitingCount(s)} sessions={sessions} agents={rows.length - sessions} updated={s.to} t={t} lang={lang} />;
+  const top = <StatTiles counts={tally(rows)} oldest={oldestWait(s.needsYou.map((x) => x.waitingMs))} quota={s.quota} t={t} lang={lang} />;
   const needs = <NeedsYou asks={toAsks(s)} t={t} lang={lang} live={live} now={now} />;
   if (level === "hq") {
     return (
