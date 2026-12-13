@@ -168,6 +168,20 @@ const en = {
   "rows.title": "Sessions and agents",
   "rows.order": "Needs you first, then stuck, working, idle",
   "panel.map": "Command map",
+  "act.title": "Activity",
+  "act.note": "Newest first",
+  "act.none": "No activity yet.",
+  "act.error": "The activity could not be read.",
+  "act.start": "started a session",
+  "act.prompt": "got a prompt",
+  "act.tool": "ran {tool}",
+  "act.toolFailed": "{tool} failed",
+  "act.file": "edited {file}",
+  "act.ask": "asked permission for {tool}",
+  "act.stop": "finished a turn",
+  "act.stopFailed": "stopped on an error",
+  "act.end": "ended the session",
+  "panel.activity": "Activity",
 } as const;
 
 export type Key = keyof typeof en;
@@ -338,6 +352,20 @@ const ar: Record<Key, string> = {
   "rows.title": "الجلسات والوكلاء",
   "rows.order": "ما يحتاجك أولاً، ثم المتعثر، فالعامل، فالخامل",
   "panel.map": "خريطة القيادة",
+  "act.title": "النشاط",
+  "act.note": "الأحدث أولاً",
+  "act.none": "لا نشاط بعد.",
+  "act.error": "تعذّرت قراءة النشاط.",
+  "act.start": "بدأ جلسة",
+  "act.prompt": "تلقّى طلباً",
+  "act.tool": "شغّل {tool}",
+  "act.toolFailed": "فشل {tool}",
+  "act.file": "عدّل {file}",
+  "act.ask": "طلب إذناً لـ {tool}",
+  "act.stop": "أنهى دوراً",
+  "act.stopFailed": "توقّف على خطأ",
+  "act.end": "أنهى الجلسة",
+  "panel.activity": "النشاط",
 };
 
 const WORDS: Record<Lang, Record<Key, string>> = { en, ar };

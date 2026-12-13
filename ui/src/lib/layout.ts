@@ -1,6 +1,6 @@
 // Headquarters level (docs/ui.md): every section is a panel the user drags, reorders and keeps.
 // Pure: parse a saved order safely, and move one panel. The browser stores only this order.
-export const PANELS = ["map", "rows", "report", "needs", "sessions", "agents", "quota", "security"] as const;
+export const PANELS = ["map", "rows", "report", "needs", "sessions", "agents", "quota", "security", "activity"] as const;
 export type PanelId = (typeof PANELS)[number];
 export const LAYOUT_KEY = "zenarch.layout.v1";
 
