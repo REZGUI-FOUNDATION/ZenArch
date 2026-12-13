@@ -1,6 +1,7 @@
 // The deck of rows under the top line: one per live session or agent, readable with 30 of them.
 import { useState } from "react";
 import type { Key } from "../lib/i18n.ts";
+import { blockerText } from "../lib/server-text.ts";
 import type { Kind, Row } from "../lib/rows.ts";
 import { fold } from "../lib/rows.ts";
 import type { Pins } from "../lib/pins.ts";
@@ -13,7 +14,7 @@ const CHIP: Record<Kind, string> = { needs: "bg-torii/10 text-torii", working: "
 
 interface Pick { live: ReadonlySet<string>; selected?: string; onSelect: (session: string | undefined) => void }
 
-function RowLine({ row, t, pick, pins }: { row: Row; t: (k: Key) => string; pick: Pick; pins: Pins }) {
+function RowLine({ row, t, pick, pins }: { row: Row; t: (k: Key, v?: Record<string, string | number>) => string; pick: Pick; pins: Pins }) {
   const id = row.session;
   const chosen = id !== undefined && pick.selected === id;
   return (
@@ -29,6 +30,7 @@ function RowLine({ row, t, pick, pins }: { row: Row; t: (k: Key) => string; pick
         )}
         {id !== undefined && pick.live.has(id) && <span className="shrink-0 rounded-full border border-hairline px-2 text-xs text-moss">{t("rows.chatLive")}</span>}
         {row.where !== undefined && <bdi className="min-w-0 truncate text-stone">{row.where}</bdi>}
+        {row.blocker !== undefined && <bdi className="min-w-0 truncate text-stone">{blockerText(row.blocker, t)}</bdi>}
         {row.note !== undefined && <bdi className="min-w-0 truncate text-stone">{row.note}</bdi>}
       </span>
       {id !== undefined && <SessionTools session={id} pins={pins} t={t} />}

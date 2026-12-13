@@ -20,3 +20,9 @@ test("each level shows its tabs; turned-off tabs are hidden, Settings never", ()
   assert.ok(visibleTabs("ops", []).includes("security"));
   assert.deepEqual(visibleTabs("hq", ["agents", "quota"]), ["command", "sessions", "security", "settings"]);
 });
+
+test("assistant choice: only a known value is kept", () => {
+  assert.equal(parsePrefs(`{"assistant":"claude-channels"}`).assistant, "claude-channels");
+  assert.equal(parsePrefs(`{"assistant":"local"}`).assistant, "local");
+  assert.equal(parsePrefs(`{"assistant":"gpt"}`).assistant, undefined);
+});

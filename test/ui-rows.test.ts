@@ -23,7 +23,7 @@ const report: Sitrep = {
 test("rows: needs you first, then stuck, working, idle; ended rows are left out", () => {
   const rows = toRows(report);
   assert.deepEqual(rows.map((r) => [r.name, r.kind]), [["ask", "needs"], ["bbbbbbbb", "stuck"], ["Builder", "working"], ["Lead", "idle"], ["zen", "idle"]]);
-  assert.equal(rows[1]?.note, "silent for 12 min");
+  assert.equal(rows[1]?.blocker, "silent for 12 min");
   assert.equal(rows[2]?.where, "Lab");
   assert.equal(rows[3]?.paused, true);
 });

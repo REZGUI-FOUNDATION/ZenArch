@@ -1,4 +1,5 @@
 // The Sessions tab: every agent session of the last 24 hours, live ones first. Ended ones read "Done".
+import { blockerText } from "../lib/server-text.ts";
 import { useState } from "react";
 import type { Sitrep, SitrepSession } from "../lib/api.ts";
 import { count } from "../lib/format.ts";
@@ -47,7 +48,7 @@ export function Sessions({ s, t, lang, pins }: { s: Sitrep; t: T; lang: Lang; pi
                   <td className={`${td} text-end tabular-nums`}>{n(x.toolCalls)}</td>
                   <td className={`${td} text-end tabular-nums`}>{n(x.toolFailures)}</td>
                   <td className={`${td} max-w-64 font-mono text-xs`}><bdi className="line-clamp-2">{x.filesChanged.join(", ")}</bdi></td>
-                  <td className={`${td} max-w-64 text-stone`}><bdi>{x.blocker ?? ""}</bdi></td>
+                  <td className={`${td} max-w-64 text-stone`}><bdi>{x.blocker === undefined ? "" : blockerText(x.blocker, t)}</bdi></td>
                   <td className={td}><SessionTools session={x.session} pins={pins} t={t} /></td>
                 </tr>
               );

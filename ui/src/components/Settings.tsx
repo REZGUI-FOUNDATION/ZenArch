@@ -1,8 +1,8 @@
 // Settings (phase 1): language with full right-to-left Arabic, and the theme. Stored in this browser only.
 import type { Lang, T } from "../lib/i18n.ts";
 import type { SetPrefs } from "../hooks/usePrefs.ts";
-import { TABS } from "../lib/prefs.ts";
-import type { Prefs, Theme } from "../lib/prefs.ts";
+import { ASSISTANTS, TABS } from "../lib/prefs.ts";
+import type { Assistant, Prefs, Theme } from "../lib/prefs.ts";
 import { beep } from "../lib/sound.ts";
 import { ReportProblem } from "./ReportProblem.tsx";
 
@@ -22,7 +22,7 @@ function Choice<V extends string>({ legend, value, options, onPick }: { legend: 
   );
 }
 
-export function Settings({ prefs, set, t }: { prefs: Prefs; set: SetPrefs; t: T }) {
+export function Settings({ prefs, set, t, onKeys }: { prefs: Prefs; set: SetPrefs; t: T; onKeys: () => void }) {
   const pickLang = (v: Lang | "auto") => set(v === "auto" ? { lang: undefined } : { lang: v });
   return (
     <section aria-labelledby="settings-title" className="max-w-3xl py-6">
@@ -30,6 +30,8 @@ export function Settings({ prefs, set, t }: { prefs: Prefs; set: SetPrefs; t: T 
       <p className="mt-1 text-sm text-stone">{t("settings.local")}</p>
       <Choice legend={t("settings.language")} value={prefs.lang ?? "auto"} onPick={pickLang}
         options={[["auto", t("settings.browser")], ["en", "English"], ["ar", "العربية"]]} />
+      <Choice<Assistant | ""> legend={t("settings.assistant")} value={prefs.assistant ?? ""} onPick={(a) => { if (a) set({ assistant: a }); }}
+        options={ASSISTANTS.map((a): [Assistant, string] => [a, t(a === "local" ? "welcome.local" : "welcome.channels")])} />
       <Choice<Theme> legend={t("settings.theme")} value={prefs.theme} onPick={(theme) => set({ theme })}
         options={[["system", t("settings.system")], ["light", t("settings.light")], ["dark", t("settings.dark")]]} />
       <fieldset className="border-b border-hairline py-5">
@@ -68,6 +70,7 @@ export function Settings({ prefs, set, t }: { prefs: Prefs; set: SetPrefs; t: T 
           className="rounded-md border border-strong px-3 py-1.5 text-sm hover:border-ink disabled:opacity-50">{t("pins.reset")}</button>
         <p className="mt-2 text-xs text-stone">{t("pins.resetHint", { m: prefs.muted.length, p: prefs.pinned.length })}</p>
       </div>
+      <p className="pt-5"><button type="button" onClick={onKeys} className="text-sm underline underline-offset-2 hover:text-torii">{t("keys.link")}</button></p>
       <div className="py-5">
         <ReportProblem t={t} className="font-semibold underline underline-offset-2 hover:text-torii" />
         <p className="mt-2 text-xs text-stone">{t("problem.hint")}</p>

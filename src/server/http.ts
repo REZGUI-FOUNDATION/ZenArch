@@ -12,6 +12,13 @@ export const BIND_HOST = "127.0.0.1";
 /** A route answers and returns true, or returns false to let the next one try. */
 export type Route = (req: IncomingMessage, res: ServerResponse, url: URL) => boolean | Promise<boolean>;
 
+/** Counts writes (non-GET requests) in flight, so the auto-updater never restarts during one. */
+export interface Activity {
+  inFlight: number;
+  /** Date.now() when the last write finished (0: none yet). */
+  lastEnd: number;
+}
+
 export interface ServerOptions {
   home: string;
   /** Default 3700; 0 picks a free port (tests). */
@@ -21,6 +28,7 @@ export interface ServerOptions {
   token?: string;
   /** Extra routes, tried after the built-in ones (static files, the stream). */
   routes?: Route[];
+  activity?: Activity;
 }
 
 export interface RunningServer {
@@ -35,7 +43,7 @@ const MESSAGES: Record<number, string> = {
   401: "Open the start URL that the ZenArch server printed.",
   403: "Cross-site request refused.",
   404: "Not found.",
-  405: "Read only: ZenArch accepts GET and HEAD, and POST on /api/chat only.",
+  405: "Read only: ZenArch accepts GET and HEAD, and POST on /api/chat and /api/update/* only.",
   421: "Unknown host: ZenArch answers on 127.0.0.1 only.",
   500: "Internal error.",
 };
@@ -76,7 +84,15 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
     fail(res, 404);
   };
 
+  const act = options.activity;
   const server = createServer((req, res) => {
+    if (act !== undefined && req.method !== "GET" && req.method !== "HEAD") {
+      act.inFlight++;
+      res.once("close", () => {
+        act.inFlight--;
+        act.lastEnd = Date.now();
+      });
+    }
     handle(req, res).catch(() => {
       if (!res.headersSent) fail(res, 500);
       else res.destroy();

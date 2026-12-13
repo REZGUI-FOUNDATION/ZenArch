@@ -7,7 +7,7 @@ import type { Lang, T } from "../lib/i18n.ts";
 import { toAsks } from "../lib/needs.ts";
 import { pinFirst } from "../lib/pins.ts";
 import type { Pins } from "../lib/pins.ts";
-import type { Level } from "../lib/prefs.ts";
+import type { Assistant, Level } from "../lib/prefs.ts";
 import { toRows } from "../lib/rows.ts";
 import type { LiveState } from "../lib/stream.ts";
 import { AssistantDrawer } from "./AssistantDrawer.tsx";
@@ -23,11 +23,13 @@ import { Rows } from "./Rows.tsx";
 import { Security } from "./Security.tsx";
 import { Sessions } from "./Sessions.tsx";
 import { oldestWait, tally } from "../lib/tiles.ts";
+import { Welcome } from "./Welcome.tsx";
+import { isFirstRun } from "../lib/welcome.ts";
 import { StatTiles } from "./StatTiles.tsx";
 
-interface Props { s: Sitrep; live: LiveState; now: number; t: T; lang: Lang; level: Level; pins: Pins }
+interface Props { s: Sitrep; live: LiveState; now: number; t: T; lang: Lang; level: Level; assistant: Assistant | undefined; onAssistant: (a: Assistant) => void; pins: Pins }
 
-export function Command({ s, live, now, t, lang, level, pins }: Props) {
+export function Command({ s, live, now, t, lang, level, assistant, onAssistant, pins }: Props) {
   const rows = pinFirst(toRows(s), pins.pinned, (r) => r.session);
   const [picked, setPicked] = useState<string>();
   const row = rows.find((r) => r.session !== undefined && r.session === picked);
@@ -36,6 +38,7 @@ export function Command({ s, live, now, t, lang, level, pins }: Props) {
   const pick = { live: chat.live, ...(selected !== undefined ? { selected } : {}), onSelect: setPicked };
   const bar = <CommandBar t={t} lang={lang} chat={chat} {...(selected !== undefined ? { session: selected } : {})} {...(row ? { name: row.name } : {})} />;
   const top = <StatTiles counts={tally(rows)} oldest={oldestWait(s.needsYou.map((x) => x.waitingMs))} quota={s.quota} t={t} lang={lang} />;
+  const welcome = isFirstRun(s) && <Welcome t={t} assistant={assistant} onPick={onAssistant} />;
   const [brief, setBrief] = useState(false);
   const closeBrief = useCallback(() => setBrief(false), []);
   const map = <CommandMap rows={rows} t={t} onAssistant={() => setBrief(true)} />;
@@ -53,6 +56,7 @@ export function Command({ s, live, now, t, lang, level, pins }: Props) {
   if (level === "hq") {
     return (
       <>
+        {welcome}
         {top}
         {drawer}
         <Board t={t} panels={{
@@ -72,6 +76,7 @@ export function Command({ s, live, now, t, lang, level, pins }: Props) {
   }
   return (
     <>
+      {welcome}
       {top}
       {drawer}
       <div className="grid grid-cols-1 gap-4 py-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
