@@ -3,6 +3,7 @@ import type { Lang, T } from "../lib/i18n.ts";
 import type { SetPrefs } from "../hooks/usePrefs.ts";
 import { TABS } from "../lib/prefs.ts";
 import type { Prefs, Theme } from "../lib/prefs.ts";
+import { beep } from "../lib/sound.ts";
 import { ReportProblem } from "./ReportProblem.tsx";
 
 function Choice<V extends string>({ legend, value, options, onPick }: { legend: string; value: V; options: [V, string][]; onPick: (v: V) => void }) {
@@ -55,6 +56,12 @@ export function Settings({ prefs, set, t }: { prefs: Prefs; set: SetPrefs; t: T 
           {t("settings.notifyOn")}
         </label>
         <p className="mt-2 text-xs text-stone">{t(typeof Notification !== "undefined" && Notification.permission === "denied" ? "settings.notifyDenied" : "settings.notifyHint")}</p>
+        <label className="mt-3 flex cursor-pointer items-center gap-2 text-sm">
+          <input type="checkbox" className="size-4 accent-ink" checked={prefs.sound}
+            onChange={(e) => { set({ sound: e.target.checked }); if (e.target.checked) beep(); }} />
+          {t("settings.sound")}
+        </label>
+        <p className="mt-2 text-xs text-stone">{t("settings.soundHint")}</p>
       </fieldset>
       <div className="py-5">
         <ReportProblem t={t} className="font-semibold underline underline-offset-2 hover:text-torii" />

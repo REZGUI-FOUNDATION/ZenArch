@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Agents } from "./components/Agents.tsx";
 import { Command } from "./components/Command.tsx";
 import { JumpBox } from "./components/JumpBox.tsx";
@@ -8,6 +8,7 @@ import { Sessions } from "./components/Sessions.tsx";
 import { Settings } from "./components/Settings.tsx";
 import { Sidebar } from "./components/Sidebar.tsx";
 import { TopBar } from "./components/TopBar.tsx";
+import { useAlerts } from "./hooks/useAlerts.ts";
 import { useLive } from "./hooks/useLive.ts";
 import { useNow } from "./hooks/useNow.ts";
 import { usePrefs } from "./hooks/usePrefs.ts";
@@ -15,8 +16,8 @@ import { useTab } from "./hooks/useTab.ts";
 import { clock } from "./lib/format.ts";
 import { browserLang, dirOf, translate } from "./lib/i18n.ts";
 import type { T } from "./lib/i18n.ts";
-import { waitingCount } from "./lib/needs.ts";
-import { shouldNotify, visibleTabs } from "./lib/prefs.ts";
+import { toAsks, waitingCount } from "./lib/needs.ts";
+import { visibleTabs } from "./lib/prefs.ts";
 import { toRows } from "./lib/rows.ts";
 
 export function App() {
@@ -46,14 +47,8 @@ export function App() {
   const rows = s ? toRows(s) : [];
   const sessions = rows.filter((r) => r.key.startsWith("s:")).length;
   const needs = s ? waitingCount(s) : 0;
-  // Opt-in browser notification, shown by this browser only (nothing leaves the machine).
-  const before = useRef(needs);
-  useEffect(() => {
-    if (shouldNotify(prefs.notify, before.current, needs) && typeof Notification !== "undefined" && Notification.permission === "granted") {
-      new Notification("ZenArch", { body: t("top.waitSome", { n: needs }), tag: "zenarch-needs" });
-    }
-    before.current = needs;
-  }, [needs, prefs.notify]);
+  // Opt-in notification and beep for a NEW Needs-you item (nothing leaves this machine).
+  useAlerts(s ? toAsks(s).map((a) => a.key) : undefined, prefs, (n) => t("top.waitSome", { n }));
   const dark = prefs.theme === "dark" || (prefs.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
   return (
     <div className="grid min-h-dvh lg:grid-cols-[15rem_minmax(0,1fr)]">
