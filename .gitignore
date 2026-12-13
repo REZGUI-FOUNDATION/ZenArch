@@ -14,3 +14,7 @@ node_modules/
 # UI build output (npm run ui:build makes it)
 ui/dist/
 *.tsbuildinfo
+
+# Package build output (npm run build makes it)
+dist/
+*.tgz
