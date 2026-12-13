@@ -40,6 +40,9 @@ const SENSORS_DIR = fileURLToPath(new URL("../../sensors/", import.meta.url));
 // (src in a checkout, dist in an installed package).
 const OURS = /^node "([^"]*)[\\/](?:src|dist)[\\/]sensors[\\/](observe|statusline)\.mjs"$/;
 const SAVED_KEY = "ZENARCH_STATUSLINE_CMD";
+/** The one tool the cockpit chat needs without a prompt: the reply tool, never a wildcard, never other tools.
+ *  Rule form mcp__<server>__<tool> in permissions.allow (Claude Code permissions docs) [TO VERIFY page URL]. */
+export const REPLY_RULE = "mcp__zenarch__zenarch_reply";
 /** Events whose matcher the docs say is honoured (tool and permission events); the others ignore it. */
 const MATCHER_EVENTS = new Set(["PreToolUse", "PostToolUse", "PostToolUseFailure", "PermissionRequest"]);
 
@@ -136,7 +139,32 @@ export function planInstall(settings: Json, paths: SensorPaths): { next: Json; c
     next["statusLine"] = { ...current, command: ours };
     changes.push(`move your status line command to env.${SAVED_KEY}`, "set the ZenArch status line wrapper");
   }
+  addReplyRule(next, changes);
   return { next, changes };
+}
+
+function addReplyRule(next: Json, changes: string[]): void {
+  const perms = next["permissions"];
+  if (perms !== undefined && !isObject(perms)) throw new Error('settings "permissions" is not an object; fix it by hand first');
+  const p: Json = isObject(perms) ? perms : {};
+  const allow = p["allow"];
+  if (allow !== undefined && !Array.isArray(allow)) throw new Error("settings permissions.allow is not a list; fix it by hand first");
+  const list: unknown[] = Array.isArray(allow) ? allow : [];
+  if (list.includes(REPLY_RULE)) return;
+  list.push(REPLY_RULE);
+  p["allow"] = list;
+  next["permissions"] = p;
+  changes.push(`allow the cockpit chat reply tool (${REPLY_RULE}) without a prompt`);
+}
+
+function removeReplyRule(next: Json, changes: string[]): void {
+  const perms = next["permissions"];
+  if (!isObject(perms) || !Array.isArray(perms["allow"]) || !perms["allow"].includes(REPLY_RULE)) return;
+  const rest = perms["allow"].filter((r) => r !== REPLY_RULE);
+  if (rest.length > 0) perms["allow"] = rest;
+  else delete perms["allow"];
+  if (Object.keys(perms).length === 0) delete next["permissions"];
+  changes.push(`remove the allow rule ${REPLY_RULE}`);
 }
 
 /** Build the settings without our hooks and status line, giving the user's status line back. */
@@ -180,6 +208,7 @@ export function planRemove(settings: Json): { next: Json; changes: string[] } {
       changes.push("remove the ZenArch status line wrapper");
     }
   }
+  removeReplyRule(next, changes);
   return { next, changes };
 }
 

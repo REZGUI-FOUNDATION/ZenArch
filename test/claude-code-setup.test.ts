@@ -10,6 +10,7 @@ import {
   OBSERVED_EVENTS,
   defaultSensorPaths,
   isOurs,
+  REPLY_RULE,
   planInstall,
   planRemove,
   readSettings,
@@ -63,7 +64,7 @@ describe("planInstall", () => {
     assert.equal((hooks["Stop"] as { matcher?: string }[])[0]?.matcher, undefined);
     assert.ok(isOurs((next["statusLine"] as { command: string }).command));
     assert.equal(next["env"], undefined);
-    assert.equal(changes.length, OBSERVED_EVENTS.length + 1);
+    assert.equal(changes.length, OBSERVED_EVENTS.length + 2, "hooks, status line, reply allow rule");
   });
 
   test("keeps other keys and hooks, moves the user's status line command", () => {
@@ -205,5 +206,25 @@ describe("zenarch setup", () => {
     const bad = run("--yes", "--settings", file);
     assert.equal(bad.status, 1);
     assert.equal(readFileSync(file, "utf8"), "{ nope");
+  });
+});
+
+describe("chat reply allow rule", () => {
+  test("install adds only the reply rule, once, and keeps the user's rules", () => {
+    const paths = { observe: "D:/z/src/sensors/observe.mjs", statusline: "D:/z/src/sensors/statusline.mjs" };
+    const { next, changes } = planInstall({ permissions: { allow: ["Bash(git status)"], deny: ["Read(.env)"] } }, paths);
+    assert.deepEqual((next["permissions"] as { allow: string[] }).allow, ["Bash(git status)", REPLY_RULE]);
+    assert.ok(changes.some((c) => c.includes(REPLY_RULE)));
+    assert.ok(!JSON.stringify(next).includes("mcp__zenarch__*"));
+    const again = planInstall(next, paths);
+    assert.equal(JSON.stringify(again.next["permissions"]), JSON.stringify(next["permissions"]));
+    assert.ok(!again.changes.some((c) => c.includes(REPLY_RULE)));
+  });
+  test("remove takes only the reply rule out and drops empty containers", () => {
+    assert.deepEqual(planRemove({ permissions: { allow: [REPLY_RULE, "Bash(ls)"] } }).next, { permissions: { allow: ["Bash(ls)"] } });
+    assert.deepEqual(planRemove({ permissions: { allow: [REPLY_RULE] } }).next, {});
+  });
+  test("a malformed permissions value is refused, not overwritten", () => {
+    assert.throws(() => planInstall({ permissions: { allow: "x" } }, { observe: "a/src/sensors/observe.mjs", statusline: "a/src/sensors/statusline.mjs" }));
   });
 });

@@ -4,7 +4,7 @@
 // Every accepted message goes to the audit log (ids and length only; the text stays in the inbox).
 import { randomUUID } from "node:crypto";
 import { AuditLog } from "../core/audit.ts";
-import { appendInbox, isLive, isValidSessionId, listLiveChats, MAX_TEXT, readMessages } from "../core/chat.ts";
+import { appendInbox, isLive, isValidSessionId, listLiveChats, readLink, MAX_TEXT, readMessages } from "../core/chat.ts";
 import type { Route } from "./http.ts";
 import { readJsonWrite, reply } from "./write.ts";
 
@@ -16,7 +16,10 @@ export function chatRoute(home: string): Route {
       const session = url.searchParams.get("session");
       if (session === null) return reply(res, 200, { live: listLiveChats(home) });
       if (!isValidSessionId(session)) return reply(res, 400, { error: "invalid session" });
-      return reply(res, 200, { session, live: isLive(home, session), messages: readMessages(home, session) });
+      const live = isLive(home, session);
+      // The working folder (#142) only while the session runs: its link.json is the source.
+      const cwd = live ? (readLink(home, session)?.cwd ?? null) : null;
+      return reply(res, 200, { session, live, cwd, messages: readMessages(home, session) });
     }
     // POST (guard.ts lets nothing else through on this path)
     const body = await readJsonWrite(req, res);
