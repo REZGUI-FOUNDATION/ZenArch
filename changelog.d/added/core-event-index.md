@@ -1,0 +1,1 @@
+The core event index: a rebuildable SQLite index (built-in node:sqlite, WAL) of the journal with type and time queries, plus reading the user config layer from <home>/config/config.json (thanks @reztahardz)

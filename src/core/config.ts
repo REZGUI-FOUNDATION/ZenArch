@@ -1,9 +1,13 @@
 // Layered configuration: base pack, then user, then project, then runtime; a later layer wins.
 // Objects merge key by key; arrays and other values are replaced whole.
 // Each plugin is one row under "plugins": it can be turned off or given options.
-// This part only merges layers; reading them from files comes with storage (roadmap part 1.3).
+// The user layer is read from <home>/config/config.json (readUserLayer); the file for the project
+// layer is not decided yet, so the caller passes it in, like base and runtime.
 
+import { readFileSync } from "node:fs";
 import { z } from "zod";
+
+import { resolveInside } from "./paths.ts";
 
 /** The layers in the order they apply. */
 export const LAYERS = ["base", "user", "project", "runtime"] as const;
@@ -18,6 +22,23 @@ export const LayerSchema = z.looseObject({ plugins: z.record(z.string(), PluginR
 export type ConfigLayer = z.infer<typeof LayerSchema>;
 
 export type Layers = Partial<Record<LayerName, unknown>>;
+
+/** Read the user layer from <home>/config/config.json. A missing file gives undefined; bad JSON throws. */
+export function readUserLayer(home: string): unknown | undefined {
+  const file = resolveInside(home, "config/config.json");
+  let text: string;
+  try {
+    text = readFileSync(file, "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    throw error;
+  }
+  try {
+    return JSON.parse(text);
+  } catch (error) {
+    throw new Error(`${file} is not valid JSON: ${(error as Error).message}`);
+  }
+}
 
 /** Check every layer and merge them in order. The inputs are not changed. */
 export function mergeLayers(layers: Layers): ConfigLayer {
