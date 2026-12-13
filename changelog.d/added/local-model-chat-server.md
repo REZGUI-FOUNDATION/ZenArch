@@ -1,1 +1,1 @@
-The server can chat with a local OpenAI-compatible gateway: settings, a connection test and a streamed chat on loopback addresses only, with the key kept out of every response and log (#132) (thanks @REZGUI)
+The server can chat with a local OpenAI-compatible gateway: settings, a connection test and a streamed chat on loopback addresses only, with the key kept out of every response and log (#132) (thanks @reztahardz)
