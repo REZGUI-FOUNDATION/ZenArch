@@ -1,6 +1,6 @@
 // The top bar of the app shell (#88): the page title and what waits, the level switch, the link
 // state and the theme switch. Below the lg breakpoint it also carries the tabs (no sidebar there).
-import { Moon, Sun } from "lucide-react";
+import { Moon, Search, Sun } from "lucide-react";
 import type { Key, T } from "../lib/i18n.ts";
 import type { Level, TabId } from "../lib/prefs.ts";
 import type { LinkStatus } from "../lib/stream.ts";
@@ -12,10 +12,10 @@ const LEVELS: Level[] = ["seat", "ops", "hq"];
 
 interface Props {
   tabs: TabId[]; tab: TabId; level: Level; onLevel: (l: Level) => void;
-  link: LinkStatus; linkWord: string; needs: number; dark: boolean; onTheme: () => void; t: T;
+  link: LinkStatus; linkWord: string; needs: number; onJump: () => void; dark: boolean; onTheme: () => void; t: T;
 }
 
-export function TopBar({ tabs, tab, level, onLevel, link, linkWord, needs, dark, onTheme, t }: Props) {
+export function TopBar({ tabs, tab, level, onLevel, link, linkWord, needs, onJump, dark, onTheme, t }: Props) {
   return (
     <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-hairline px-4 py-3 sm:px-6">
       <a href="#command" className="lg:hidden" aria-label="ZenArch"><Mark size={24} /></a>
@@ -23,7 +23,12 @@ export function TopBar({ tabs, tab, level, onLevel, link, linkWord, needs, dark,
         <h1 className="text-xl font-semibold tracking-tight">{t(`tab.${tab}` as Key)}</h1>
         <p className="text-sm text-stone" aria-live="polite">{needs > 0 ? t("top.waitSome", { n: needs }) : t("top.waitNone")}</p>
       </div>
-      <div role="radiogroup" aria-label={t("level.label")} className="ms-auto flex rounded-full border border-hairline bg-sunken p-0.5 text-sm">
+      <button type="button" onClick={onJump} aria-label={t("jump.open")} aria-keyshortcuts="Control+K"
+        className="ms-auto flex items-center gap-2 rounded-full border border-hairline bg-raised px-3 py-1.5 text-sm text-stone transition-colors hover:text-ink active:scale-[0.97]">
+        <Search size={14} aria-hidden /><span className="hidden xl:inline">{t("jump.title")}</span>
+        <kbd className="hidden rounded border border-hairline px-1 font-mono text-[11px] xl:inline">Ctrl K</kbd>
+      </button>
+      <div role="radiogroup" aria-label={t("level.label")} className="flex rounded-full border border-hairline bg-sunken p-0.5 text-sm">
         {LEVELS.map((l) => (
           <button key={l} type="button" role="radio" aria-checked={l === level} onClick={() => onLevel(l)}
             className={`whitespace-nowrap rounded-full px-3 py-1.5 transition-colors active:scale-[0.97] ${l === level ? "bg-raised font-semibold text-ink shadow-[0_0_0_1px_var(--hairline)]" : "text-stone hover:text-ink"}`}>

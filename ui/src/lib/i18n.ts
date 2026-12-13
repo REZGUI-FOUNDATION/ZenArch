@@ -182,6 +182,11 @@ const en = {
   "act.stopFailed": "stopped on an error",
   "act.end": "ended the session",
   "panel.activity": "Activity",
+  "jump.title": "Jump to",
+  "jump.open": "Jump to (Ctrl K)",
+  "jump.placeholder": "A page, a session or an agent",
+  "jump.none": "Nothing matches.",
+  "jump.page": "Page",
 } as const;
 
 export type Key = keyof typeof en;
@@ -366,6 +371,11 @@ const ar: Record<Key, string> = {
   "act.stopFailed": "توقّف على خطأ",
   "act.end": "أنهى الجلسة",
   "panel.activity": "النشاط",
+  "jump.title": "انتقل إلى",
+  "jump.open": "انتقل إلى (Ctrl K)",
+  "jump.placeholder": "صفحة أو جلسة أو وكيل",
+  "jump.none": "لا شيء يطابق.",
+  "jump.page": "صفحة",
 };
 
 const WORDS: Record<Lang, Record<Key, string>> = { en, ar };

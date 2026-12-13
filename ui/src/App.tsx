@@ -1,6 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Agents } from "./components/Agents.tsx";
 import { Command } from "./components/Command.tsx";
+import { JumpBox } from "./components/JumpBox.tsx";
 import { Quota } from "./components/Quota.tsx";
 import { Security } from "./components/Security.tsx";
 import { Sessions } from "./components/Sessions.tsx";
@@ -26,6 +27,14 @@ export function App() {
   const t: T = (key, vars) => translate(lang, key, vars);
   const tabs = visibleTabs(prefs.level, prefs.tabsOff);
   const tab = useTab(tabs);
+  const [jump, setJump] = useState(false);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setJump((v) => !v); }
+    };
+    addEventListener("keydown", key);
+    return () => removeEventListener("keydown", key);
+  }, []);
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = dirOf(lang);
@@ -43,7 +52,8 @@ export function App() {
       <Sidebar tabs={tabs} tab={tab} counts={{ sessions, agents: rows.length - sessions }} needs={needs} t={t} />
       <div className="min-w-0">
         <TopBar tabs={tabs} tab={tab} level={prefs.level} onLevel={(level) => setPrefs({ level })} link={live.status} linkWord={linkWord}
-          needs={needs} dark={dark} onTheme={() => setPrefs({ theme: dark ? "light" : "dark" })} t={t} />
+          needs={needs} onJump={() => setJump(true)} dark={dark} onTheme={() => setPrefs({ theme: dark ? "light" : "dark" })} t={t} />
+        {jump && <JumpBox tabs={tabs} rows={rows} t={t} onClose={() => setJump(false)} />}
         <main className="mx-auto max-w-[1600px] px-4 sm:px-6">
           {tab === "settings" && <Settings prefs={prefs} set={setPrefs} t={t} />}
           {tab === "command" && s && <Command s={s} live={live} now={now} t={t} lang={lang} level={prefs.level} />}
