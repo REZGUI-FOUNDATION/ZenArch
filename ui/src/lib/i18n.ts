@@ -197,6 +197,12 @@ const en = {
   "cmdbar.soon": "Arrives in phase 2",
   "cmdbar.send": "Send (arrives in phase 2)",
   "needs.waitingN": "{n} waiting",
+  "quota.why.none": "no status line data yet",
+  "quota.why.window": "no usage window in the status line data",
+  "blocker.apiError": "API error",
+  "blocker.apiErrorWhy": "API error: {why}",
+  "blocker.failures": "repeated tool failures",
+  "blocker.silent": "silent for {n} min",
 } as const;
 
 export type Key = keyof typeof en;
@@ -396,6 +402,12 @@ const ar: Record<Key, string> = {
   "cmdbar.soon": "يصل في المرحلة 2",
   "cmdbar.send": "أرسل (يصل في المرحلة 2)",
   "needs.waitingN": "{n} ينتظر",
+  "quota.why.none": "لا بيانات من شريط الحالة بعد",
+  "quota.why.window": "لا نافذة استخدام في بيانات شريط الحالة",
+  "blocker.apiError": "خطأ في واجهة البرمجة",
+  "blocker.apiErrorWhy": "خطأ في واجهة البرمجة: {why}",
+  "blocker.failures": "تكرّر فشل الأدوات",
+  "blocker.silent": "صامتة منذ {n} د",
 };
 
 const WORDS: Record<Lang, Record<Key, string>> = { en, ar };

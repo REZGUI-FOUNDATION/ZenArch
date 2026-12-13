@@ -1,5 +1,6 @@
 // The stat tiles row on top of the command screen (#88): needs you, working, stuck, idle and the
 // Claude quota. Each number has its shape and word; torii is kept for the Needs you tile alone.
+import { quotaWhy } from "../lib/server-text.ts";
 import type { QuotaCell } from "../lib/api.ts";
 import { clock, duration, percent } from "../lib/format.ts";
 import type { Key, Lang, T } from "../lib/i18n.ts";
@@ -50,7 +51,7 @@ export function StatTiles({ counts, oldest, quota, t, lang }: Props) {
             <Window label="top.sevenDay" pct={quota.sevenDayPct} resets={quota.sevenDayResetsAt} t={t} lang={lang} />
           </div>
         ) : (
-          <p className="text-sm">{t("notRecorded")}<span className="ms-2 text-stone">{quota.why}</span></p>
+          <p className="text-sm">{t("notRecorded")}<span className="ms-2 text-stone">{quotaWhy(quota.why, t)}</span></p>
         )}
       </div>
     </section>
