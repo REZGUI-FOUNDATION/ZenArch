@@ -43,6 +43,18 @@ export function Settings({ prefs, set, t }: { prefs: Prefs; set: SetPrefs; t: T 
         </div>
         <p className="mt-2 text-xs text-stone">{t("settings.tabsHint")}</p>
       </fieldset>
+      <fieldset className="border-b border-hairline py-5">
+        <legend className="float-start w-48 pe-4 font-semibold">{t("settings.notify")}</legend>
+        <label className="flex cursor-pointer items-center gap-2 text-sm">
+          <input type="checkbox" className="size-4 accent-ink" checked={prefs.notify} disabled={typeof Notification === "undefined"}
+            onChange={(e) => {
+              if (!e.target.checked) return set({ notify: false });
+              void Notification.requestPermission().then((p) => set({ notify: p === "granted" }));
+            }} />
+          {t("settings.notifyOn")}
+        </label>
+        <p className="mt-2 text-xs text-stone">{t(typeof Notification !== "undefined" && Notification.permission === "denied" ? "settings.notifyDenied" : "settings.notifyHint")}</p>
+      </fieldset>
     </section>
   );
 }

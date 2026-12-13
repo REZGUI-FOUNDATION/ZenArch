@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Agents } from "./components/Agents.tsx";
 import { Command } from "./components/Command.tsx";
 import { JumpBox } from "./components/JumpBox.tsx";
@@ -16,7 +16,7 @@ import { clock } from "./lib/format.ts";
 import { browserLang, dirOf, translate } from "./lib/i18n.ts";
 import type { T } from "./lib/i18n.ts";
 import { waitingCount } from "./lib/needs.ts";
-import { visibleTabs } from "./lib/prefs.ts";
+import { shouldNotify, visibleTabs } from "./lib/prefs.ts";
 import { toRows } from "./lib/rows.ts";
 
 export function App() {
@@ -46,6 +46,14 @@ export function App() {
   const rows = s ? toRows(s) : [];
   const sessions = rows.filter((r) => r.key.startsWith("s:")).length;
   const needs = s ? waitingCount(s) : 0;
+  // Opt-in browser notification, shown by this browser only (nothing leaves the machine).
+  const before = useRef(needs);
+  useEffect(() => {
+    if (shouldNotify(prefs.notify, before.current, needs) && typeof Notification !== "undefined" && Notification.permission === "granted") {
+      new Notification("ZenArch", { body: t("top.waitSome", { n: needs }), tag: "zenarch-needs" });
+    }
+    before.current = needs;
+  }, [needs, prefs.notify]);
   const dark = prefs.theme === "dark" || (prefs.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
   return (
     <div className="grid min-h-dvh lg:grid-cols-[15rem_minmax(0,1fr)]">
