@@ -3,6 +3,8 @@
 import { isMessage } from "./chat.ts";
 import type { ChatMessage } from "./chat.ts";
 
+/** Window event fired after the local model settings are saved, so the chat target picker reads them again. */
+export const ASSISTANT_SAVED = "zenarch:assistant-saved";
 export type AssistantChoice = "claude" | "local";
 
 export interface PublicAssistantSettings {

@@ -1,9 +1,10 @@
-// Settings card for the local model (#132): which assistant, the gateway address, the key, the model.
+// Settings card for the local model (#132): the gateway address, the key, the model. The assistant choice
+// itself is the Settings row and the welcome card (prefs.assistant, saved to the home by useAssistantSync).
 // The key is typed into a masked field, sent once on Save, then cleared; it is never kept in the browser.
 import { Eye, EyeOff } from "lucide-react";
 import { useEffect, useState } from "react";
-import { getAssistant, saveAssistant, testConnection } from "../lib/assistant.ts";
-import type { AssistantChoice, PublicAssistantSettings, TestResult } from "../lib/assistant.ts";
+import { ASSISTANT_SAVED, getAssistant, saveAssistant, testConnection } from "../lib/assistant.ts";
+import type { PublicAssistantSettings, TestResult } from "../lib/assistant.ts";
 import type { T } from "../lib/i18n.ts";
 
 const field = "w-full rounded-md border border-strong bg-paper px-3 py-1.5 text-sm placeholder:text-stone focus-visible:outline-2 focus-visible:outline-torii";
@@ -12,7 +13,6 @@ const small = "rounded-md border border-strong px-3 py-1.5 text-sm hover:border-
 export function LocalModelCard({ t }: { t: T }) {
   const [saved, setSaved] = useState<PublicAssistantSettings>();
   const [loadFailed, setLoadFailed] = useState(false);
-  const [choice, setChoice] = useState<AssistantChoice>("claude");
   const [enabled, setEnabled] = useState(false);
   const [endpoint, setEndpoint] = useState("");
   const [model, setModel] = useState("");
@@ -25,7 +25,6 @@ export function LocalModelCard({ t }: { t: T }) {
 
   const load = (s: PublicAssistantSettings) => {
     setSaved(s);
-    setChoice(s.choice ?? "claude");
     setEnabled(s.local.enabled);
     setEndpoint(s.local.endpoint);
     setModel(s.local.model);
@@ -41,9 +40,9 @@ export function LocalModelCard({ t }: { t: T }) {
   const save = async (patch: { key?: string }) => {
     setBusy(true);
     setNote(undefined);
-    const r = await saveAssistant({ choice, enabled, endpoint: endpoint.trim(), model, ...patch });
+    const r = await saveAssistant({ enabled, endpoint: endpoint.trim(), model, ...patch });
     setBusy(false);
-    if (r.ok) { load(r.value); setNote({ bad: false, text: t(patch.key === "" ? "local.removed" : "local.saved") }); }
+    if (r.ok) { load(r.value); window.dispatchEvent(new Event(ASSISTANT_SAVED)); setNote({ bad: false, text: t(patch.key === "" ? "local.removed" : "local.saved") }); }
     else setNote({ bad: true, text: t("local.saveFailed", { why: r.error }) });
   };
   const check = async () => {
@@ -61,14 +60,6 @@ export function LocalModelCard({ t }: { t: T }) {
       <legend className="float-start w-48 pe-4 font-semibold">{t("local.title")}</legend>
       {saved === undefined ? <p className="text-sm text-stone" role={loadFailed ? "alert" : undefined}>{t(loadFailed ? "local.loadFailed" : "local.loading")}</p> : (
         <div className="flex flex-col gap-3">
-          <div role="radiogroup" aria-label={t("local.choice")} className="flex flex-wrap gap-2">
-            {(["claude", "local"] as const).map((c) => (
-              <label key={c} className={`cursor-pointer rounded-md border px-3 py-1.5 text-sm transition-colors has-focus-visible:outline-2 has-focus-visible:outline-torii ${c === choice ? "border-ink bg-ink text-paper" : "border-strong hover:border-ink"}`}>
-                <input type="radio" name="assistant-choice" className="sr-only" checked={c === choice} onChange={() => setChoice(c)} />
-                {t(c === "claude" ? "local.claude" : "local.local")}
-              </label>
-            ))}
-          </div>
           <label className="flex cursor-pointer items-center gap-2 text-sm">
             <input type="checkbox" role="switch" className="size-4 accent-ink" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
             {t("local.use")}
