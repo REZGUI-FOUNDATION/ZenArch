@@ -20,7 +20,7 @@ function Choice<V extends string>({ legend, value, options, onPick }: { legend: 
   );
 }
 
-export function Settings({ prefs, set, t }: { prefs: Prefs; set: SetPrefs; t: T }) {
+export function Settings({ prefs, set, t, onKeys }: { prefs: Prefs; set: SetPrefs; t: T; onKeys: () => void }) {
   const pickLang = (v: Lang | "auto") => set(v === "auto" ? { lang: undefined } : { lang: v });
   return (
     <section aria-labelledby="settings-title" className="max-w-3xl py-6">
@@ -55,6 +55,7 @@ export function Settings({ prefs, set, t }: { prefs: Prefs; set: SetPrefs; t: T 
         </label>
         <p className="mt-2 text-xs text-stone">{t(typeof Notification !== "undefined" && Notification.permission === "denied" ? "settings.notifyDenied" : "settings.notifyHint")}</p>
       </fieldset>
+      <p className="py-5"><button type="button" onClick={onKeys} className="text-sm underline underline-offset-2 hover:text-torii">{t("keys.link")}</button></p>
     </section>
   );
 }
