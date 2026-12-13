@@ -21,7 +21,7 @@ const tmp = (): string => mkdtempSync(path.join(tmpdir(), "zen-up-"));
 describe("uploads core", () => {
   test("safeName keeps the base name and extension, strips bad characters, caps at 100", () => {
     assert.equal(safeName("..\\..\\evil/dir/a<b>:c|d?.txt"), "abcd.txt");
-    assert.equal(safeName("  my   report \u0001.md "), "my report .md".replace(" .", " ."));
+    assert.equal(safeName("  my   report \u0001.md "), "my report .md");
     assert.equal(safeName(""), "file");
     assert.equal(safeName("..."), "file");
     assert.equal(safeName("a".repeat(300) + ".json").length, 100);
