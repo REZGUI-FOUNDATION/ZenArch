@@ -17,6 +17,8 @@ import { clock } from "./lib/format.ts";
 import { browserLang, dirOf, translate } from "./lib/i18n.ts";
 import type { T } from "./lib/i18n.ts";
 import { toAsks, waitingCount } from "./lib/needs.ts";
+import { splitMuted, toggleId } from "./lib/pins.ts";
+import type { Pins } from "./lib/pins.ts";
 import { visibleTabs } from "./lib/prefs.ts";
 import { toRows } from "./lib/rows.ts";
 
@@ -48,7 +50,8 @@ export function App() {
   const sessions = rows.filter((r) => r.key.startsWith("s:")).length;
   const needs = s ? waitingCount(s) : 0;
   // Opt-in notification and beep for a NEW Needs-you item (nothing leaves this machine).
-  useAlerts(s ? toAsks(s).map((a) => a.key) : undefined, prefs, (n) => t("top.waitSome", { n }));
+  useAlerts(s ? splitMuted(toAsks(s), prefs.muted).shown.map((a) => a.key) : undefined, prefs, (n) => t("top.waitSome", { n }));
+  const pins: Pins = { muted: prefs.muted, pinned: prefs.pinned, onMute: (id) => setPrefs({ muted: toggleId(prefs.muted, id) }), onPin: (id) => setPrefs({ pinned: toggleId(prefs.pinned, id) }) };
   const dark = prefs.theme === "dark" || (prefs.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
   return (
     <div className="grid min-h-dvh lg:grid-cols-[15rem_minmax(0,1fr)]">
@@ -59,8 +62,8 @@ export function App() {
         {jump && <JumpBox tabs={tabs} rows={rows} t={t} onClose={() => setJump(false)} />}
         <main className="mx-auto max-w-[1600px] px-4 sm:px-6">
           {tab === "settings" && <Settings prefs={prefs} set={setPrefs} t={t} />}
-          {tab === "command" && s && <Command s={s} live={live} now={now} t={t} lang={lang} level={prefs.level} />}
-          {tab === "sessions" && s && <Sessions s={s} t={t} lang={lang} />}
+          {tab === "command" && s && <Command s={s} live={live} now={now} t={t} lang={lang} level={prefs.level} pins={pins} />}
+          {tab === "sessions" && s && <Sessions s={s} t={t} lang={lang} pins={pins} />}
           {tab === "agents" && s && <Agents s={s} t={t} lang={lang} />}
           {tab === "quota" && s && <Quota quota={s.quota} t={t} lang={lang} now={now} />}
           {tab === "security" && <Security t={t} lang={lang} version={s?.to ?? ""} />}

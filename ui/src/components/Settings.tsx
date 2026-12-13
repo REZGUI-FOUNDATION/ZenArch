@@ -63,6 +63,11 @@ export function Settings({ prefs, set, t }: { prefs: Prefs; set: SetPrefs; t: T 
         </label>
         <p className="mt-2 text-xs text-stone">{t("settings.soundHint")}</p>
       </fieldset>
+      <div className="border-b border-hairline py-5">
+        <button type="button" disabled={prefs.muted.length + prefs.pinned.length === 0} onClick={() => set({ muted: [], pinned: [] })}
+          className="rounded-md border border-strong px-3 py-1.5 text-sm hover:border-ink disabled:opacity-50">{t("pins.reset")}</button>
+        <p className="mt-2 text-xs text-stone">{t("pins.resetHint", { m: prefs.muted.length, p: prefs.pinned.length })}</p>
+      </div>
       <div className="py-5">
         <ReportProblem t={t} className="font-semibold underline underline-offset-2 hover:text-torii" />
         <p className="mt-2 text-xs text-stone">{t("problem.hint")}</p>

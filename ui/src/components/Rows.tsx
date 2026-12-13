@@ -3,6 +3,8 @@ import { useState } from "react";
 import type { Key } from "../lib/i18n.ts";
 import type { Kind, Row } from "../lib/rows.ts";
 import { fold } from "../lib/rows.ts";
+import type { Pins } from "../lib/pins.ts";
+import { SessionTools } from "./SessionTools.tsx";
 import { Shape, Status } from "./Status.tsx";
 
 const WORD: Record<Kind, Key> = { needs: "state.needs", stuck: "state.stuck", working: "state.working", idle: "state.idle" };
@@ -11,7 +13,7 @@ const CHIP: Record<Kind, string> = { needs: "bg-torii/10 text-torii", working: "
 
 interface Pick { live: ReadonlySet<string>; selected?: string; onSelect: (session: string | undefined) => void }
 
-function RowLine({ row, t, pick }: { row: Row; t: (k: Key) => string; pick: Pick }) {
+function RowLine({ row, t, pick, pins }: { row: Row; t: (k: Key) => string; pick: Pick; pins: Pins }) {
   const id = row.session;
   const chosen = id !== undefined && pick.selected === id;
   return (
@@ -29,12 +31,13 @@ function RowLine({ row, t, pick }: { row: Row; t: (k: Key) => string; pick: Pick
         {row.where !== undefined && <bdi className="min-w-0 truncate text-stone">{row.where}</bdi>}
         {row.note !== undefined && <bdi className="min-w-0 truncate text-stone">{row.note}</bdi>}
       </span>
+      {id !== undefined && <SessionTools session={id} pins={pins} t={t} />}
       {row.id !== undefined && <bdi className="hidden font-mono text-xs text-stone sm:inline">{row.id}</bdi>}
     </li>
   );
 }
 
-export function Rows({ rows, t, pick }: { rows: Row[]; t: (k: Key, v?: Record<string, string | number>) => string; pick: Pick }) {
+export function Rows({ rows, t, pick, pins }: { rows: Row[]; t: (k: Key, v?: Record<string, string | number>) => string; pick: Pick; pins: Pins }) {
   const [open, setOpen] = useState(false);
   // A session you can chat with is never folded away: it stays in the shown rows.
   const chat = (r: Row): boolean => r.session !== undefined && pick.live.has(r.session);
@@ -45,7 +48,7 @@ export function Rows({ rows, t, pick }: { rows: Row[]; t: (k: Key, v?: Record<st
   return (
     <div className="@container">
       <ul className="grid grid-cols-1 gap-x-8 @2xl:grid-cols-2 @6xl:grid-cols-3">
-        {(open ? [...shown, ...idle] : shown).map((row) => <RowLine key={row.key} row={row} t={t} pick={pick} />)}
+        {(open ? [...shown, ...idle] : shown).map((row) => <RowLine key={row.key} row={row} t={t} pick={pick} pins={pins} />)}
       </ul>
       {idle.length > 0 && (
         <button type="button" onClick={() => setOpen(!open)} aria-expanded={open}
