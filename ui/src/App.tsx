@@ -6,6 +6,7 @@ import { Rows } from "./components/Rows.tsx";
 import { TopLine } from "./components/TopLine.tsx";
 import { useLive } from "./hooks/useLive.ts";
 import { useNow } from "./hooks/useNow.ts";
+import { usePrefs } from "./hooks/usePrefs.ts";
 import { clock } from "./lib/format.ts";
 import { browserLang, dirOf, translate } from "./lib/i18n.ts";
 import type { T } from "./lib/i18n.ts";
@@ -15,7 +16,8 @@ import { toRows } from "./lib/rows.ts";
 export function App() {
   const live = useLive();
   const now = useNow();
-  const lang = browserLang(navigator.languages);
+  const [prefs] = usePrefs();
+  const lang = prefs.lang ?? browserLang(navigator.languages);
   const t: T = (key, vars) => translate(lang, key, vars);
   useEffect(() => {
     document.documentElement.lang = lang;

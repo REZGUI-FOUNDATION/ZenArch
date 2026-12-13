@@ -1,0 +1,58 @@
+// The user's preferences, the only thing the UI stores (in the browser, docs/ui.md). Pure parse
+// and defaults; a bad or old value falls back field by field, never breaking the screen.
+import type { Lang } from "./i18n.ts";
+
+export type Theme = "system" | "light" | "dark";
+export type Level = "seat" | "ops" | "hq";
+export const TABS = ["command", "sessions", "agents", "quota", "security", "settings"] as const;
+export type TabId = (typeof TABS)[number];
+
+export interface Prefs {
+  /** Unset: follow the browser language. */
+  lang?: Lang;
+  theme: Theme;
+  level: Level;
+  /** Tabs turned off. Settings stays on, or there would be no way back. */
+  tabsOff: TabId[];
+}
+
+export const DEFAULT_PREFS: Prefs = { theme: "system", level: "seat", tabsOff: [] };
+export const PREFS_KEY = "zenarch.prefs.v1";
+
+const pick = <T extends string>(value: unknown, allowed: readonly T[]): T | undefined =>
+  allowed.find((a) => a === value);
+
+export function parsePrefs(text: string | null): Prefs {
+  let raw: Record<string, unknown> = {};
+  try {
+    const value: unknown = JSON.parse(text ?? "{}");
+    if (typeof value === "object" && value !== null && !Array.isArray(value)) raw = value as Record<string, unknown>;
+  } catch {
+    // keep the defaults
+  }
+  const off = Array.isArray(raw["tabsOff"]) ? raw["tabsOff"] : [];
+  const prefs: Prefs = {
+    theme: pick(raw["theme"], ["system", "light", "dark"]) ?? DEFAULT_PREFS.theme,
+    level: pick(raw["level"], ["seat", "ops", "hq"]) ?? DEFAULT_PREFS.level,
+    tabsOff: TABS.filter((t) => t !== "settings" && off.includes(t)),
+  };
+  const lang = pick(raw["lang"], ["en", "ar"]);
+  if (lang) prefs.lang = lang;
+  return prefs;
+}
+
+/** The theme to put on the page: undefined lets the CSS follow the system. */
+export function themeAttr(theme: Theme): "light" | "dark" | undefined {
+  return theme === "system" ? undefined : theme;
+}
+
+/** Tabs of each level (docs/ui.md): the seat keeps five sections at most; Settings is always reachable. */
+const LEVEL_TABS: Record<Level, readonly TabId[]> = {
+  seat: ["command", "sessions", "agents", "quota", "settings"],
+  ops: ["command", "sessions", "agents", "quota", "security", "settings"],
+  hq: TABS,
+};
+
+export function visibleTabs(level: Level, tabsOff: readonly TabId[]): TabId[] {
+  return LEVEL_TABS[level].filter((t) => !tabsOff.includes(t));
+}
