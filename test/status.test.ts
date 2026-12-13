@@ -90,10 +90,26 @@ describe("status map", () => {
     assert.equal(row.needsYou, undefined);
     assert.equal(row.lastEvent, "Notification");
   });
-  test("idle_prompt needs you only when the option is on", () => {
+  test("idle_prompt needs you by default (board, #47) and not when the option is off", () => {
     const records = [rec("hook.stop"), rec("hook.notification", { notification_type: "idle_prompt" }, 1)];
-    assert.equal(one(records).needsYou, undefined);
-    assert.equal(one(records, { idlePromptNeedsYou: true }).needsYou?.reason, "idle-prompt");
+    assert.equal(one(records).needsYou?.reason, "idle-prompt");
+    assert.equal(one(records, { idlePromptNeedsYou: false }).needsYou, undefined);
+  });
+  test("three tool failures in a row make the session stuck", () => {
+    const fail = (s: number) => rec("hook.post-tool-use-failure", {}, s);
+    assert.equal(one([fail(1), fail(2)]).state, "working");
+    const row = one([fail(1), fail(2), fail(3), rec("hook.pre-tool-use", {}, 4)]);
+    assert.equal(row.state, "stuck");
+    assert.equal(row.stuckReason, "failures");
+    assert.equal(row.toolFailures, 3);
+  });
+  test("a success, a prompt or a stop breaks the failure streak", () => {
+    const fail = (s: number) => rec("hook.post-tool-use-failure", {}, s);
+    for (const reset of ["hook.post-tool-use", "hook.user-prompt-submit", "hook.stop"]) {
+      assert.equal(one([fail(1), fail(2), rec(reset, {}, 3), fail(4)]).state, "working", reset);
+      assert.notEqual(one([fail(1), fail(2), fail(3), rec(reset, {}, 4)]).state, "stuck", reset);
+    }
+    assert.equal(one([fail(1), fail(2), fail(3)], { failureStreak: 4 }).state, "working");
   });
   test("stop is idle, clears needs-you and stuck", () => {
     const row = one([rec("hook.stop-failure", { error: "x" }), rec("hook.permission-request"), rec("hook.stop", {}, 2)]);

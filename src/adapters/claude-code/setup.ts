@@ -16,8 +16,9 @@
 //    `node "<script>"` hook runs; the running session picked up the new hooks without a restart; every tool
 //    call appended a line to <home>/events/<UTC day>.jsonl and refreshed <home>/sensors/heartbeat.json.
 //    [TO VERIFY] the same command under PowerShell (Windows without Git Bash) and under sh (macOS, Linux).
-//  - [TO VERIFY] that ZENARCH_STATUSLINE_CMD in `env` reaches the status line process. The desktop app's
-//    Code tab showed no status line run (no rate-limits.json after the install); check in a terminal session.
+//  - Verified 13/12/2026 in a terminal `claude` session on Windows 11 with Git Bash: ZENARCH_STATUSLINE_CMD in
+//    `env` reaches the status line process; the user's own status line still showed, and the wrapper wrote
+//    <home>/sensors/rate-limits.json (five_hour and seven_day). The desktop app's Code tab runs no status line.
 //  - StopFailure, PermissionDenied and SubagentStart were added 13/12/2026 for the status reducer (part 1.6):
 //    StopFailure runs instead of Stop when a turn ends on an API error (`error` field); PermissionDenied when
 //    the auto mode classifier denies a tool call; SubagentStart when a subagent starts (`agent_id`, `agent_type`).

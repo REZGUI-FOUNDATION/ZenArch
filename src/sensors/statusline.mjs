@@ -10,8 +10,8 @@
 //    (each `used_percentage` 0-100 and `resets_at` in Unix epoch seconds), plus `spend_limit` behind a
 //    gateway. `rate_limits` appears only for claude.ai Pro/Max/Ultra, only after the first API response,
 //    and each window may be absent. The docs say Claude Code cancels a still-running script on a new update.
-//  - [TO VERIFY] ZENARCH_STATUSLINE_CMD is our own convention (not a Claude Code setting); the adapter
-//    (part 1.5) will set it to the user's previous statusLine command when it installs this wrapper.
+//  - ZENARCH_STATUSLINE_CMD is our own convention (not a Claude Code setting); the adapter (part 1.5) sets
+//    it in settings `env` to the user's previous statusLine command. Seen working 13/12/2026 (setup.ts).
 //  - The statusline page says that on Windows Claude Code runs status line commands through Git Bash
 //    when it is installed, or through PowerShell when it is absent; elsewhere we use sh, like Claude Code.
 //  - https://code.claude.com/docs/en/setup and https://code.claude.com/docs/en/env-vars (read 13/12/2026):

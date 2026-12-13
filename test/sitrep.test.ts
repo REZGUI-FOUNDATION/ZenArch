@@ -3,7 +3,7 @@ import { describe, test } from "node:test";
 
 import type { JournalRecord } from "../src/core/journal.ts";
 import { needsYouList } from "../src/core/needs-you.ts";
-import { buildSitrep, quotaCell, sitrepMarkdown } from "../src/core/sitrep.ts";
+import { buildSitrep, quotaCell, SITREP_DEFAULT_SPAN_MS, sitrepMarkdown, sitrepWindow } from "../src/core/sitrep.ts";
 import type { SessionRow } from "../src/core/status.ts";
 
 const T0 = Date.parse("2026-12-13T10:00:00.000Z");
@@ -160,5 +160,27 @@ describe("sitrepMarkdown", () => {
     assert.match(md, /Nothing needs you\./);
     assert.match(md, /No sessions\./);
     assert.match(md, /Quota: 5-hour 5%, recorded t/);
+  });
+});
+
+describe("sitrepWindow", () => {
+  const now = new Date("2026-12-13T12:00:00.000Z");
+  test("starts at the previous report when it is inside the last 24 hours", () => {
+    const last = new Date("2026-12-13T08:00:00.000Z");
+    assert.deepEqual(sitrepWindow(now, last), { from: last, to: now });
+  });
+  test("falls back to 24 hours with no, old, future or invalid previous report", () => {
+    const floor = new Date(now.getTime() - SITREP_DEFAULT_SPAN_MS);
+    for (const last of [undefined, new Date("2026-12-01T00:00:00Z"), new Date("2026-12-14T00:00:00Z"), new Date("x")]) {
+      assert.deepEqual(sitrepWindow(now, last), { from: floor, to: now });
+    }
+  });
+});
+
+describe("blocker for a failure streak", () => {
+  test("reads repeated tool failures", () => {
+    const fail = (n: number): JournalRecord => ({ v: 1, id: `f${n}`, ts: `2026-12-13T10:00:0${n}.000Z`, type: "hook.post-tool-use-failure", source: "claude-code", data: { session_id: "f" } });
+    const s = buildSitrep([fail(1), fail(2), fail(3)], { from: new Date("2026-12-13T09:00:00Z"), to: new Date("2026-12-13T10:01:00Z") });
+    assert.equal(s.sessions[0]?.blocker, "repeated tool failures");
   });
 });

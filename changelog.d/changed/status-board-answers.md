@@ -1,0 +1,1 @@
+Status follows the board's answers to #47: an idle prompt now means "needs you", three tool failures in a row make a session stuck, and `sitrepWindow` picks the report period (since the last report, else 24 hours). The status line sensor is marked verified in a terminal session. (thanks @reztahardz)
