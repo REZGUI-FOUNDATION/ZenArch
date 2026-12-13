@@ -23,6 +23,11 @@ function CopyLine({ cmd, t }: { cmd: string; t: T }) {
   );
 }
 
+// The chat start line from docs/chat.md: PowerShell on Windows, POSIX shells elsewhere.
+const CHAT_START = /Win/i.test(navigator.userAgent)
+  ? "$env:ZENARCH_CHAT = '1'; claude --dangerously-load-development-channels server:zenarch"
+  : "ZENARCH_CHAT=1 claude --dangerously-load-development-channels server:zenarch";
+
 const choice = "rounded-md border px-3 py-2 text-start text-sm transition-colors active:scale-[0.99]";
 
 interface Props { t: T; assistant: Assistant | undefined; onPick: (a: Assistant) => void }
@@ -55,7 +60,8 @@ export function Welcome({ t, assistant, onPick }: Props) {
             <li>
               <h4 className="text-sm font-semibold">{t("welcome.chat")}</h4>
               <p className="mt-1 text-xs text-stone">{t("welcome.chatNote")}</p>
-              <CopyLine cmd="claude --dangerously-load-development-channels server:zenarch" t={t} />
+              <CopyLine cmd="claude mcp add zenarch -s user -- zenarch mcp" t={t} />
+              <CopyLine cmd={CHAT_START} t={t} />
             </li>
           </ol>
         )}
