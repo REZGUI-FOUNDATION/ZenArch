@@ -116,6 +116,18 @@ const en = {
   "settings.tabsHint": "Turn off what you do not use. Settings always stays.",
   "quota.resetPast": "Reset at {time}. This figure is from before the reset; no newer record yet.",
   "top.resetPast": "reset at {time}, older figure",
+  "board.hint": "Drag a panel by its grip, or move it with the arrows. The layout is kept in this browser.",
+  "board.reset": "Reset the layout",
+  "board.drag": "Drag {name}",
+  "board.earlier": "Move earlier",
+  "board.later": "Move later",
+  "panel.rows": "Sessions and agents",
+  "panel.report": "Situation report",
+  "panel.needs": "Needs you",
+  "panel.sessions": "Sessions",
+  "panel.agents": "Agents",
+  "panel.quota": "Cost & quota",
+  "panel.security": "Security & audit",
 } as const;
 
 export type Key = keyof typeof en;
@@ -234,6 +246,18 @@ const ar: Record<Key, string> = {
   "settings.tabsHint": "أطفئ ما لا تستعمله. الإعدادات تبقى دائماً.",
   "quota.resetPast": "تجددت عند {time}. هذا الرقم من قبل التجدد؛ لا تسجيل أحدث بعد.",
   "top.resetPast": "تجددت عند {time}، رقم أقدم",
+  "board.hint": "اسحب اللوحة من مقبضها، أو حرّكها بالأسهم. يُحفظ التخطيط في هذا المتصفح.",
+  "board.reset": "أعد التخطيط الأصلي",
+  "board.drag": "اسحب {name}",
+  "board.earlier": "قدّمها",
+  "board.later": "أخّرها",
+  "panel.rows": "الجلسات والوكلاء",
+  "panel.report": "تقرير الموقف",
+  "panel.needs": "يحتاجك",
+  "panel.sessions": "الجلسات",
+  "panel.agents": "الوكلاء",
+  "panel.quota": "الكلفة والحصة",
+  "panel.security": "الأمن والتدقيق",
 };
 
 const WORDS: Record<Lang, Record<Key, string>> = { en, ar };
