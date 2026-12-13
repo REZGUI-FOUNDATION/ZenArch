@@ -9,7 +9,7 @@ import { readUpdateConfig, writeUpdateConfig } from "../src/core/update.ts";
 import { startServer } from "../src/server/http.ts";
 import type { Activity } from "../src/server/http.ts";
 import { createUpdateChecker, IDLE_BEFORE_INSTALL_MS, shouldInstallNow } from "../src/server/update-checker.ts";
-import { updateRoute } from "../src/server/update-route.ts";
+import { updateDisabledRoute, updateRoute } from "../src/server/update-route.ts";
 
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = Date.parse("2026-12-13T12:00:00Z");
@@ -183,4 +183,16 @@ test("no request to the registry when the mode is off, even after a mode POST to
     await new Promise((resolve) => setTimeout(resolve, 100));
     assert.equal(counts.fetches.n, 0);
   });
+});
+
+test("with updates off for the server (demo), GET /api/update says disabled, never 404", async () => {
+  let status = 0;
+  let body = "";
+  const res = { writeHead: (s: number) => { status = s; return res; }, setHeader: () => res, end: (b?: string) => { body = String(b ?? ""); } };
+  const route = updateDisabledRoute();
+  const handled = await route({ method: "GET" } as never, res as never, new URL("http://127.0.0.1/api/update"));
+  assert.equal(handled, true);
+  assert.equal(status, 200);
+  assert.deepEqual(JSON.parse(body), { disabled: true });
+  assert.equal(await route({ method: "GET" } as never, res as never, new URL("http://127.0.0.1/api/other")), false);
 });
