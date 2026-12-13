@@ -7,8 +7,9 @@ import { isWithin, zenarchHome } from "../core/paths.ts";
 import { serve } from "../server/serve.ts";
 import { DEMO_MARKER, seedDemoHome, startDemoWriter } from "../demo/writer.ts";
 import type { Io } from "./main.ts";
+import { openBrowser } from "./open.ts";
 
-const USAGE = "Usage: zenarch demo [--port <n>] [--home <dir>] [--no-writer]";
+const USAGE = "Usage: zenarch demo [--port <n>] [--home <dir>] [--no-writer] [--no-open]";
 
 function hasEvents(home: string): boolean {
   const dir = path.join(home, "events");
@@ -20,11 +21,13 @@ export async function runDemo(args: string[], io: Io): Promise<number> {
   let port: number | undefined;
   let home = path.join(tmpdir(), "zenarch-demo");
   let writer = true;
+  let open = true;
   for (let i = 0; i < args.length; i++) {
     const a = args[i]!;
     if (a === "--port" && args[i + 1] !== undefined) port = Number(args[++i]);
     else if (a === "--home" && args[i + 1] !== undefined) home = path.resolve(args[++i]!);
     else if (a === "--no-writer") writer = false;
+    else if (a === "--no-open") open = false;
     else {
       io.err(USAGE);
       return 2;
@@ -50,6 +53,7 @@ export async function runDemo(args: string[], io: Io): Promise<number> {
   const running = await serve({ home, port: port ?? 3701, paperclip: false, projectsDir });
   const live = writer ? startDemoWriter(home) : undefined;
   io.out(`DEMO DATA - nothing here is real\nOpen this once:\n  ${running.server.startUrl}\nPress Ctrl+C to stop.`);
+  if (open) openBrowser(running.server.startUrl);
   return new Promise<number>((resolve) => {
     const stop = (): void => {
       live?.stop();

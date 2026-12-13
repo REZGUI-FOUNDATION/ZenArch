@@ -53,8 +53,13 @@ describe("zenarch main", () => {
     assert.match(r.err, /Unknown command: nope/);
     assert.match(r.err, /Usage: zenarch/);
   });
-  test("no command and --help print usage", async () => {
-    for (const argv of [[], ["--help"], ["help"]]) {
+  test("a bad flag with no command is refused before any server starts", async () => {
+    const r = await run(["--bogus"]);
+    assert.equal(r.code, 2);
+    assert.match(r.err, /Usage: zenarch \[serve\]/);
+  });
+  test("--help and help print usage", async () => {
+    for (const argv of [["--help"], ["help"]]) {
       const r = await run(argv);
       assert.equal(r.code, 0);
       assert.match(r.out, /Usage: zenarch/);
