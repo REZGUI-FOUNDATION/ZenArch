@@ -1,0 +1,44 @@
+// The deck of rows under the top line: one per live session or agent, readable with 30 of them.
+import { useState } from "react";
+import type { Key } from "../lib/i18n.ts";
+import type { Kind, Row } from "../lib/rows.ts";
+import { fold } from "../lib/rows.ts";
+import { Shape, Status } from "./Status.tsx";
+
+const WORD: Record<Kind, Key> = { needs: "state.needs", stuck: "state.stuck", working: "state.working", idle: "state.idle" };
+
+function RowLine({ row, t }: { row: Row; t: (k: Key) => string }) {
+  return (
+    <li className="flex min-w-0 items-center gap-3 border-b border-hairline px-1 py-2 text-sm">
+      <span className="min-w-0 flex-1 truncate">
+        <span className="font-semibold">{row.name}</span>
+        {row.where !== undefined && <span className="ms-2 text-stone">{row.where}</span>}
+        {row.note !== undefined && <span className="ms-2 text-stone">{row.note}</span>}
+      </span>
+      {row.id !== undefined && <bdi className="font-mono text-xs text-stone">{row.id}</bdi>}
+      <span className="w-28 shrink-0 text-stone">
+        <Status kind={row.kind} word={row.paused ? `${t(WORD[row.kind])}, ${t("state.paused")}` : t(WORD[row.kind])} />
+      </span>
+    </li>
+  );
+}
+
+export function Rows({ rows, t }: { rows: Row[]; t: (k: Key, v?: Record<string, string | number>) => string }) {
+  const [open, setOpen] = useState(false);
+  const { shown, idle } = fold(rows);
+  if (rows.length === 0) return <p className="py-3 text-sm text-stone">{t("rows.empty")}</p>;
+  return (
+    <div>
+      <ul className="grid grid-cols-1 gap-x-8 md:grid-cols-2 2xl:grid-cols-3">
+        {(open ? [...shown, ...idle] : shown).map((row) => <RowLine key={row.key} row={row} t={t} />)}
+      </ul>
+      {idle.length > 0 && (
+        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open}
+          className="mt-2 inline-flex items-center gap-2 rounded-md px-2 py-1 text-sm text-stone hover:text-ink">
+          <Shape kind="idle" />
+          {open ? t("rows.fold") : t("rows.idleMore", { n: idle.length })}
+        </button>
+      )}
+    </div>
+  );
+}
