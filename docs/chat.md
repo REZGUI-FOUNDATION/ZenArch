@@ -28,7 +28,7 @@ Claude Code shows "WARNING: Loading development channels". Choose "I am using th
 3. Claude's reply appears above the bar. A test reply came back in about 12 s.
 
 ## Permissions
-In the default permission mode, Claude Code asks before each `zenarch_reply` call. To skip that, add `mcp__zenarch__zenarch_reply` to `permissions.allow` in your Claude Code settings. This is optional and your choice.
+In the default permission mode, Claude Code asks before each `zenarch_reply` call. `zenarch setup --yes` adds the allow rule `mcp__zenarch__zenarch_reply` to `permissions.allow` in your Claude Code user settings, so replies need no prompt. It adds only that one tool: no wildcard and no other ZenArch tool. `zenarch setup` without `--yes` shows the change first, and `zenarch setup --remove --yes` takes the rule out again.
 
 Permission relay (approving tools from the cockpit) is not built yet. It is a later part.
 

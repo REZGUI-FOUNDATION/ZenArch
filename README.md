@@ -124,7 +124,7 @@ zenarch update      # check for a newer version (only when you run it)
 `zenarch setup --remove --yes` takes the sensors out again. What ZenArch reads and keeps: [PRIVACY.md](PRIVACY.md).
 
 ### Chat with Claude from the cockpit
-Type in the cockpit's command bar; a Claude Code session you started in a terminal answers there. Register the MCP server once, then start the session:
+Type in the cockpit's command bar; a Claude Code session you started in a terminal answers there. Run `zenarch setup --yes` once (it also allows the chat reply tool, `mcp__zenarch__zenarch_reply`, and nothing else), register the MCP server once, then start the session:
 ```
 claude mcp add zenarch -s user -- zenarch mcp
 ZENARCH_CHAT=1 claude --dangerously-load-development-channels server:zenarch
