@@ -1,0 +1,43 @@
+# ZenArch installer for Windows (#111).
+#   irm https://rezgui-foundation.github.io/ZenArch/install.ps1 | iex
+# It checks for Node.js 24 or newer and stops with the exact command to get it if missing (it never installs Node).
+# Then it runs `npm install -g zenarch`, or installs the GitHub Release package if zenarch is not on npm yet.
+# $env:ZENARCH_PACKAGE = <file, URL or npm spec> installs that instead (for testing a local `npm pack` output).
+# Read it before you run it: it is short on purpose.
+
+& {
+  $ErrorActionPreference = 'Continue'
+  $version = if ($env:ZENARCH_VERSION) { $env:ZENARCH_VERSION } else { '0.1.0' }
+  $tarball = "https://github.com/REZGUI-FOUNDATION/ZenArch/releases/download/v$version/zenarch-$version.tgz"
+
+  function Show-NodeHelp([string]$why) {
+    Write-Host "ZenArch needs Node.js 24 or newer. $why"
+    Write-Host 'Get it with one of these, then open a new terminal and run this installer again:'
+    Write-Host '  winget install OpenJS.NodeJS'
+    Write-Host '  fnm:  fnm install 24      (https://github.com/Schniz/fnm)'
+    Write-Host '  or download it from https://nodejs.org/'
+  }
+
+  if (-not (Get-Command node -ErrorAction SilentlyContinue)) { Show-NodeHelp 'Node.js was not found.'; return }
+  if (-not (Get-Command npm -ErrorAction SilentlyContinue)) { Show-NodeHelp 'npm was not found.'; return }
+  $major = [int](node -p "process.versions.node.split('.')[0]")
+  if ($major -lt 24) { Show-NodeHelp "You have Node.js $(node -v)."; return }
+
+  $source = 'zenarch'
+  if ($env:ZENARCH_PACKAGE) { $source = $env:ZENARCH_PACKAGE }
+  else { npm view zenarch version *> $null }
+  if (-not $env:ZENARCH_PACKAGE -and $LASTEXITCODE -ne 0) {
+    Write-Host "zenarch is not on npm yet: installing the GitHub Release package v$version."
+    $source = $tarball
+  }
+
+  Write-Host "Running: npm install -g $source"
+  npm install -g $source
+  if ($LASTEXITCODE -ne 0) { Write-Host 'The install failed: see the npm error above.'; return }
+
+  Write-Host ''
+  Write-Host "ZenArch $(zenarch --version) is installed."
+  Write-Host '  See it with demo data:   zenarch demo'
+  Write-Host '  Check your setup:        zenarch doctor'
+  Write-Host '  Watch Claude Code:       zenarch setup   (then: zenarch)'
+}

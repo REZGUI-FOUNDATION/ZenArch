@@ -1,0 +1,73 @@
+// Channel mode of `zenarch mcp` (#115): link this process to its Claude Code session, forward new
+// inbox lines to Claude as channel notifications, and offer the zenarch_reply tool.
+import { statSync, unwatchFile, watchFile } from "node:fs";
+import { appendOutbox, isValidSessionId, MAX_TEXT, readInboxFrom, removeLink, writeLink } from "../core/chat.ts";
+import { resolveInside } from "../core/paths.ts";
+import { ArgError, type Tool } from "./protocol.ts";
+import type { Send, StartChannel } from "./stdio.ts";
+
+/** The session id when channel mode is on (ZENARCH_CHAT=1 and a valid CLAUDE_CODE_SESSION_ID), else undefined. */
+export function channelSession(env: Readonly<Record<string, string | undefined>> = process.env): string | undefined {
+  const id = env["CLAUDE_CODE_SESSION_ID"];
+  return env["ZENARCH_CHAT"] === "1" && isValidSessionId(id) ? id : undefined;
+}
+
+/** The only tool that writes: it appends to the outbox of this session. */
+export function replyTool(home: string, sessionId: string): Tool {
+  return {
+    name: "zenarch_reply",
+    title: "Reply to the board",
+    description: "Send a reply to the board in the ZenArch cockpit chat. Use the chat_id of the <channel> message you answer.",
+    inputSchema: {
+      type: "object",
+      properties: { chat_id: { type: "string" }, text: { type: "string", minLength: 1, maxLength: MAX_TEXT } },
+      required: ["chat_id", "text"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    run(args) {
+      for (const key of Object.keys(args)) if (key !== "chat_id" && key !== "text") throw new ArgError(`Unknown argument: ${key}`);
+      const { chat_id: chatId, text } = args;
+      if (typeof chatId !== "string" || chatId !== sessionId) throw new ArgError("chat_id must be the chat_id of the channel message");
+      if (typeof text !== "string" || text.trim() === "" || text.length > MAX_TEXT) throw new ArgError(`text must be 1 to ${MAX_TEXT} characters`);
+      appendOutbox(home, sessionId, undefined, text);
+      return "sent";
+    },
+  };
+}
+
+/** The pump to pass to serveStdio. Starts at the current end of the inbox: old messages are not replayed. */
+export function channelPump(home: string, sessionId: string, cwd: string = process.env["CLAUDE_PROJECT_DIR"] ?? process.cwd()): StartChannel {
+  return (send: Send) => {
+    writeLink(home, { sessionId, pid: process.pid, cwd, startedAt: new Date().toISOString() });
+    const inbox = resolveInside(home, `chat/${sessionId}/inbox.jsonl`);
+    let offset = 0;
+    try {
+      offset = statSync(inbox).size;
+    } catch {
+      // no inbox yet
+    }
+    const drain = (): void => {
+      const { messages, nextOffset } = readInboxFrom(home, sessionId, offset);
+      offset = nextOffset;
+      for (const m of messages) send({ jsonrpc: "2.0", method: "notifications/claude/channel", params: { content: m.text, meta: { chat_id: sessionId } } });
+    };
+    watchFile(inbox, { interval: 500 }, drain);
+    let stopped = false;
+    const stop = (): void => {
+      if (stopped) return;
+      stopped = true;
+      unwatchFile(inbox, drain);
+      process.off("SIGINT", onSignal);
+      process.off("SIGTERM", onSignal);
+      removeLink(home, sessionId);
+    };
+    const onSignal = (): void => {
+      stop();
+      process.exit(0);
+    };
+    process.once("SIGINT", onSignal);
+    process.once("SIGTERM", onSignal);
+    return stop;
+  };
+}

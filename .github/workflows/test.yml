@@ -56,3 +56,42 @@ jobs:
         run: npm run ui:build
       - name: Initial JavaScript at most 300 KB gzip, nothing external
         run: npm run ui:budget
+
+  package:
+    # Pack the package, install it globally like a user would, and run it (release 0.1.0, #111).
+    name: package (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-26-intel]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Install locked dev dependencies (root and UI)
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm ci --prefix ui --ignore-scripts --no-audit --no-fund
+      - name: Pack (prepack builds dist/ and ui/dist)
+        run: npm pack
+      - name: Install the tarball globally
+        # The tarball was just packed from this checkout; its one dependency is pinned in package-lock.json.
+        run: npm install -g ./zenarch-*.tgz --no-audit --no-fund # zizmor: ignore[adhoc-packages]
+      - name: Run the installed command
+        run: |
+          cd "$RUNNER_TEMP"
+          zenarch --version
+          zenarch doctor
+          zenarch status --home "$RUNNER_TEMP/empty" || test $? -eq 1
+      - name: Acceptance test (event to screen)
+        run: npm run acceptance
+      - name: Installer scripts parse
+        run: sh -n site/install.sh

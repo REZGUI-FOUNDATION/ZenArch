@@ -9,7 +9,7 @@
 - Unknowns are marked `[TO VERIFY]`. We do not guess.
 
 ## Be aware: ZenArch is pre-release
-ZenArch has **no release yet**. Its column describes what it is designed to do, not what it does today. Every project below ships working software now; that is an advantage they have over us.
+ZenArch has **a 0.1.0 public preview, read only**. Its column describes what it is designed to do, not what it does today. Every project below ships working software now; that is an advantage they have over us.
 
 ## Summary
 | Project | Stars | Platforms | How it runs Claude Code | Scope | License |
@@ -28,7 +28,7 @@ ZenArch has **no release yet**. Its column describes what it is designed to do, 
 | kaannsaydamm/OmniCommanderMCP | 0 | All | Not an agent runner (MCP server) | MCP tools | `[TO VERIFY]` |
 
 ## Where others are ahead of ZenArch today
-- **They ship.** All of them have working code; ZenArch has none yet.
+- **They ship.** All of them have working code; ZenArch 0.1.0 is a read-only preview, with no approvals or actions yet.
 - **supacode** is fast, polished and has many contributors and frequent releases. Its hooks-to-status design is the reference for our Phase 1.
 - **frizz** already has a "needs you" queue and option cards, runs on Windows, and releases very often.
 - **aidlc** shows a clean read-only dashboard: every problem linked to its file and line, missing values shown as "not recorded" instead of guessed.

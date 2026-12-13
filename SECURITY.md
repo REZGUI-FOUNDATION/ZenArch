@@ -3,7 +3,7 @@
 ZenArch sits above your AI agents, so its security matters. Thank you for helping keep it safe.
 
 ## Supported versions
-ZenArch has no release yet. Security fixes go to `main`.
+Supported: the latest 0.1.x release (public preview) and `main`. Older versions get no fixes.
 
 ## Reporting a vulnerability
 **Do not open a public issue.**

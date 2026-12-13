@@ -1,9 +1,14 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { PassThrough } from "node:stream";
 import { describe, test } from "node:test";
+
+import { appendInbox, isLive, readLink, readMessages } from "../src/core/chat.ts";
+import { channelPump, channelSession } from "../src/mcp/channel.ts";
+import { serveStdio } from "../src/mcp/stdio.ts";
 
 import { Journal } from "../src/core/journal.ts";
 import { handleMessage } from "../src/mcp/protocol.ts";
@@ -94,5 +99,64 @@ describe("zenarch mcp over stdio", () => {
     assert.deepEqual(replies.map((r) => r.id), [1, 2, 3, null]);
     assert.equal(replies[3]!.error?.code, -32700);
     assert.equal(replies[1]!.result.tools.length, 3);
+  });
+});
+
+describe("channel mode (#115)", () => {
+  const init = { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-11-25" } };
+
+  test("off: no experimental capability, no zenarch_reply, server/discover not found", () => {
+    const r = ask("initialize", { protocolVersion: "2025-11-25" });
+    assert.equal(r.result.capabilities.experimental, undefined);
+    assert.ok(!(ask("tools/list").result.tools as { name: string }[]).some((t) => t.name === "zenarch_reply"));
+    assert.equal(ask("server/discover").error?.code, -32601);
+    assert.equal(channelSession({ CLAUDE_CODE_SESSION_ID: "s1" }), undefined);
+    assert.equal(channelSession({ ZENARCH_CHAT: "1", CLAUDE_CODE_SESSION_ID: "../x" }), undefined);
+    assert.equal(channelSession({ ZENARCH_CHAT: "1", CLAUDE_CODE_SESSION_ID: "s1" }), "s1");
+  });
+
+  test("on: capability, tool, inbox line becomes a notification, reply lands in outbox, link removed", async () => {
+    const home = mkdtempSync(path.join(tmpdir(), "zen-chan-"));
+    try {
+      const set = makeTools(home, "9.9.9", "s1");
+      const r = handleMessage(init, set) as Reply & { result: { instructions: string } };
+      assert.deepEqual(r.result.capabilities.experimental, { "claude/channel": {} });
+      assert.match(r.result.instructions, /zenarch_reply/);
+      const input = new PassThrough();
+      const output = new PassThrough();
+      let out = "";
+      output.on("data", (d: Buffer) => (out += d.toString()));
+      const done = serveStdio(set, input, output, channelPump(home, "s1", "/w"));
+      const write = (o: object): boolean => input.write(JSON.stringify(o) + "\n");
+      const waitFor = async (f: () => boolean): Promise<void> => {
+        for (let i = 0; i < 100 && !f(); i++) await new Promise((res) => setTimeout(res, 50));
+        assert.ok(f(), out);
+      };
+      appendInbox(home, "s1", "old message");
+      write({ jsonrpc: "2.0", method: "notifications/initialized" });
+      await waitFor(() => isLive(home, "s1"));
+      assert.equal(readLink(home, "s1")?.cwd, "/w");
+      const fresh = appendInbox(home, "s1", "hello claude");
+      await waitFor(() => out.includes("notifications/claude/channel"));
+      const note = JSON.parse(out.split("\n").filter(Boolean)[0]!);
+      assert.deepEqual(note, { jsonrpc: "2.0", method: "notifications/claude/channel", params: { content: "hello claude", meta: { chat_id: "s1" } } });
+      assert.ok(fresh.id);
+      write({ jsonrpc: "2.0", id: 5, method: "tools/call", params: { name: "zenarch_reply", arguments: { chat_id: "s1", text: "hi board" } } });
+      write({ jsonrpc: "2.0", id: 6, method: "tools/call", params: { name: "zenarch_reply", arguments: { chat_id: "other", text: "x" } } });
+      write({ jsonrpc: "2.0", id: 7, method: "tools/list" });
+      await waitFor(() => out.includes('"id":7'));
+      const replies = out.split("\n").filter(Boolean).map((l) => JSON.parse(l) as Reply);
+      assert.equal(replies.find((x) => x.id === 5)?.result.content[0].text, "sent");
+      assert.equal(replies.find((x) => x.id === 6)?.error?.code, -32602);
+      const tool = (replies.find((x) => x.id === 7)?.result.tools as { name: string; annotations: { readOnlyHint: boolean } }[]).find((t) => t.name === "zenarch_reply");
+      assert.equal(tool?.annotations.readOnlyHint, false);
+      assert.deepEqual(readMessages(home, "s1").map((m) => [m.dir, m.text]), [["in", "old message"], ["in", "hello claude"], ["out", "hi board"]]);
+      assert.equal(out.includes("old message"), false);
+      input.end();
+      await done;
+      assert.equal(isLive(home, "s1"), false);
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
   });
 });

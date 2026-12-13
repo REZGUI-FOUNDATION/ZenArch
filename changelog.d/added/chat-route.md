@@ -1,0 +1,1 @@
+The server has a chat route: GET /api/chat reads live chats and conversations, and POST /api/chat sends a message to a live Claude Code session; it is the only write, guarded by the token, a same-origin Origin, JSON only, size limits and a live link, and every message is audited (part 2.1, #115). (thanks @reztahardz)
