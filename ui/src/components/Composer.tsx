@@ -1,0 +1,66 @@
+// The message box (#142): auto-growing textarea, round send button, counter and shortcut hint.
+// `leading` and `above` are slots for the attachment and voice buttons and the attachment chips.
+import { ArrowUp, Loader2 } from "lucide-react";
+import { useLayoutEffect, useRef } from "react";
+import type { ReactNode } from "react";
+import { CHAT_MAX, CHAT_WARN } from "../lib/chat.ts";
+import { canSend, keyAction, textDir } from "../lib/composer.ts";
+import type { T } from "../lib/i18n.ts";
+
+interface Props {
+  t: T;
+  value: string;
+  onChange: (text: string) => void;
+  /** Sends the current text; the returned promise settles when the send is over. */
+  onSend: () => Promise<void> | void;
+  capable: boolean;
+  busy: boolean;
+  /** aria-label of the textarea. */
+  label: string;
+  /** Id of the element that describes the box (hint or reason). */
+  describedBy: string;
+  leading?: ReactNode;
+  above?: ReactNode;
+}
+
+export function Composer({ t, value, onChange, onSend, capable, busy, label, describedBy, leading, above }: Props) {
+  const box = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [value]);
+
+  const go = async (): Promise<void> => {
+    if (!canSend({ text: value, busy, capable })) return;
+    await onSend();
+    box.current?.focus();
+  };
+  const over = value.length > CHAT_MAX;
+  const ok = canSend({ text: value, busy, capable });
+
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); void go(); }}>
+      <div className={`flex flex-col rounded-2xl border bg-raised px-3 py-2 focus-within:border-ink ${capable ? "border-strong" : "border-dashed border-strong opacity-80"}`}>
+        {above}
+        <div className="flex items-end gap-2">
+          {leading}
+          <textarea ref={box} rows={1} value={value} disabled={!capable} dir={textDir(value)} onChange={(e) => onChange(e.target.value)}
+            onKeyDown={(e) => {
+              const a = keyAction({ key: e.key, shiftKey: e.shiftKey, isComposing: e.nativeEvent.isComposing, ctrlKey: e.ctrlKey, metaKey: e.metaKey });
+              if (a === "send") { e.preventDefault(); void go(); } else if (e.key === "Escape") e.currentTarget.blur();
+            }}
+            aria-label={label} aria-describedby={describedBy} placeholder={t("cmdbar.placeholder")}
+            className="max-h-60 min-h-10 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-2 text-sm outline-none placeholder:text-stone disabled:cursor-not-allowed" />
+          {value.length >= CHAT_WARN && <span className={`mb-3 shrink-0 text-xs tabular-nums ${over ? "text-torii" : "text-stone"}`}>{t("cmdbar.count", { n: value.length, max: CHAT_MAX })}</span>}
+          <button type="submit" disabled={!ok} aria-label={t(busy ? "chat.sending" : "cmdbar.send")} aria-busy={busy}
+            className="grid size-10 shrink-0 place-items-center rounded-full bg-ink text-paper outline-offset-2 transition-opacity hover:opacity-85 focus-visible:outline-2 disabled:cursor-not-allowed disabled:bg-ink/15 disabled:text-stone">
+            {busy ? <Loader2 size={16} aria-hidden className="animate-spin motion-reduce:animate-none" /> : <ArrowUp size={16} aria-hidden />}
+          </button>
+        </div>
+      </div>
+      {capable && <p id={describedBy} className="mt-1 hidden px-1 text-xs text-stone sm:block">{t("cmdbar.hint")}</p>}
+    </form>
+  );
+}
