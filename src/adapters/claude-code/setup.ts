@@ -12,17 +12,17 @@
 //    (padding optional); other optional fields such as `refreshInterval` exist and are kept as they are.
 //  - https://code.claude.com/docs/en/settings : the user file is ~/.claude/settings.json; the `env` key sets
 //    environment variables for every session; settings files are strict JSON (no comments).
-//  - [TO VERIFY] the quoted `"node" "script"` command also works when Claude Code falls back to PowerShell
-//    (PowerShell needs `& ` before a quoted program path); the default Git Bash is the tested case.
+//  - [TO VERIFY] the command is `node "<script>"`: `node` must be on PATH, and Git Bash, PowerShell and cmd
+//    should all accept a bare program name followed by a quoted argument (not run in all three by us).
 //  - [TO VERIFY] that ZENARCH_STATUSLINE_CMD in `env` reaches the status line process (docs say `env` applies
 //    to every session and its subprocesses, but we have not run it).
 
-import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { randomBytes } from "node:crypto";
+import { constants, copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export interface SensorPaths {
-  node: string;
   observe: string;
   statusline: string;
 }
@@ -30,8 +30,8 @@ export interface SensorPaths {
 type Json = Record<string, unknown>;
 
 const SENSORS_DIR = fileURLToPath(new URL("../../sensors/", import.meta.url));
-const OBSERVE_SUFFIX = "/src/sensors/observe.mjs";
-const STATUSLINE_SUFFIX = "/src/sensors/statusline.mjs";
+// Our exact command form: node "<anything>/src/sensors/observe|statusline.mjs" and nothing else.
+const OURS = /^node "([^"]*)[\\/]src[\\/]sensors[\\/](observe|statusline)\.mjs"$/;
 const SAVED_KEY = "ZENARCH_STATUSLINE_CMD";
 /** Events whose matcher the docs say is honoured (tool and permission events); the others ignore it. */
 const MATCHER_EVENTS = new Set(["PreToolUse", "PostToolUse", "PostToolUseFailure", "PermissionRequest"]);
@@ -56,21 +56,18 @@ const slash = (p: string): string => p.replace(/\\/g, "/");
 /** Absolute paths: this Node binary and the sensor scripts of this checkout. */
 export function defaultSensorPaths(): SensorPaths {
   return {
-    node: slash(process.execPath),
     observe: slash(path.join(SENSORS_DIR, "observe.mjs")),
     statusline: slash(path.join(SENSORS_DIR, "statusline.mjs")),
   };
 }
 
-/** True when a command string runs one of our two sensor scripts. */
+/** True only for our exact command form; a foreign command that merely mentions the path is not ours. */
 export function isOurs(command: unknown): boolean {
-  if (typeof command !== "string") return false;
-  const c = slash(command);
-  return c.includes(`${OBSERVE_SUFFIX}"`) || c.includes(`${STATUSLINE_SUFFIX}"`) || c.endsWith(OBSERVE_SUFFIX) || c.endsWith(STATUSLINE_SUFFIX);
+  return typeof command === "string" && OURS.test(command.trim());
 }
 
 const isObject = (v: unknown): v is Json => v !== null && typeof v === "object" && !Array.isArray(v);
-const quoted = (node: string, script: string): string => `"${slash(node)}" "${slash(script)}"`;
+const quoted = (script: string): string => `node "${slash(script)}"`;
 
 /** Our handlers inside one matcher group. */
 function ourHandlers(group: unknown): unknown[] {
@@ -89,15 +86,22 @@ export function planInstall(settings: Json, paths: SensorPaths): { next: Json; c
     const groups = hooks[event];
     if (groups !== undefined && !Array.isArray(groups)) throw new Error(`settings hooks.${event} is not a list; fix it by hand first`);
     const list: unknown[] = Array.isArray(groups) ? groups : [];
-    if (list.some((g) => ourHandlers(g).length > 0)) continue;
-    const handler = { type: "command", command: quoted(paths.node, paths.observe), async: true, timeout: 5 };
+    const command = quoted(paths.observe);
+    const existing = list.flatMap(ourHandlers) as Json[];
+    if (existing.length > 0) {
+      const stale = existing.filter((h) => h["command"] !== command);
+      for (const h of stale) h["command"] = command;
+      if (stale.length > 0) changes.push(`update ${event} observer hook path`);
+      continue;
+    }
+    const handler = { type: "command", command, async: true, timeout: 5 };
     list.push(MATCHER_EVENTS.has(event) ? { matcher: "*", hooks: [handler] } : { hooks: [handler] });
     hooks[event] = list;
     changes.push(`add ${event} observer hook`);
   }
   if (changes.length > 0) next["hooks"] = hooks;
 
-  const ours = quoted(paths.node, paths.statusline);
+  const ours = quoted(paths.statusline);
   const current = next["statusLine"];
   if (current !== undefined && !isObject(current)) throw new Error('settings "statusLine" is not an object; fix it by hand first');
   if (current === undefined) {
@@ -113,9 +117,9 @@ export function planInstall(settings: Json, paths: SensorPaths): { next: Json; c
   } else {
     if (next["env"] !== undefined && !isObject(next["env"])) throw new Error('settings "env" is not an object; fix it by hand first');
     const env: Json = isObject(next["env"]) ? next["env"] : {};
-    const saved = env[SAVED_KEY];
-    if (saved !== undefined && saved !== current["command"]) {
-      throw new Error(`env.${SAVED_KEY} already holds a different command; remove or merge it by hand first`);
+    // Never adopt an existing value: it can only come from an old partial install or from the user.
+    if (env[SAVED_KEY] !== undefined) {
+      throw new Error(`env.${SAVED_KEY} already exists and your status line is not ours; remove or merge it by hand first`);
     }
     env[SAVED_KEY] = current["command"];
     next["env"] = env;
@@ -188,8 +192,9 @@ export function writeSettings(file: string, next: Json, now: Date = new Date()):
   let backup = "";
   if (existsSync(file)) {
     const stamp = now.toISOString().replace(/\.\d+Z$/, "").replace(/[-:]/g, "").replace("T", "-");
-    backup = `${file}.zenarch-backup-${stamp}`;
-    copyFileSync(file, backup);
+    const ms = String(now.getUTCMilliseconds()).padStart(3, "0");
+    backup = `${file}.zenarch-backup-${stamp}-${ms}-${randomBytes(3).toString("hex")}`;
+    copyFileSync(file, backup, constants.COPYFILE_EXCL);
   }
   const tmp = `${file}.${process.pid}.tmp`;
   writeFileSync(tmp, `${JSON.stringify(next, null, 2)}\n`, { mode: 0o600 });
