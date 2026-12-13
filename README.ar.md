@@ -50,12 +50,15 @@ ZENARCH_CHAT=1 claude --dangerously-load-development-channels server:zenarch
 ```
 في PowerShell على Windows: `$env:ZENARCH_CHAT = '1'; claude --dangerously-load-development-channels server:zenarch`. تعتمد على «القنوات» (channels) في Claude Code، وهي **معاينة بحثية**، ويعرض Claude Code تحذيراً عنها. جلستك التفاعلية أنت، بلا مفتاح API. التفاصيل: [docs/chat.md](docs/chat.md).
 
+**أو حادث نموذجاً محلياً مجانياً.** يعمل ZenArch مع Claude Code (عبر القنوات) ومع النماذج المحلية المجانية عبر بوابتك المتوافقة مع OpenAI على هذا الحاسوب (مثل FreeLLMAPI أو OmniRoute أو Ollama أو LM Studio، وليس أيّها رسمياً). اختر «نموذج محلي» في بطاقة الترحيب أو في الإعدادات، وأدخل العنوان المحلي، واختبره واختر نموذجاً. معطّل افتراضياً، وللعناوين المحلية (loopback) فقط، والمفتاح يبقى في مجلد ZenArch عندك. التفاصيل: [docs/local-model.md](docs/local-model.md).
+
 ### المتطلبات
 - Node.js 24 أو أحدث.
 - Windows 10 أو 11، أو macOS، أو Linux.
 - متصفح حديث.
 - الذاكرة: الهدف أقل من 200 MB في الخمول؛ قاس `npm run measure:memory` about 84 MB على البيانات التجريبية.
 - القرص: الحزمة about 440 kB (about 840 kB بعد الفك) حسب `npm pack`.
+- للمحادثة: Claude Code (القنوات، معاينة بحثية) أو بوابة محلية متوافقة مع OpenAI.
 - اختياري: Claude Code لرؤية جلساتك الحقيقية، وشركة وكلاء محلية (Paperclip أول محوّل) لعرض المنسّق.
 
 ### إزالة التثبيت
