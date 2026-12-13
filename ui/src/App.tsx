@@ -38,7 +38,7 @@ export function App() {
       <Header tabs={tabs} tab={tab} level={prefs.level} onLevel={(level) => setPrefs({ level })} link={live.status} linkWord={linkWord} t={t} />
       <main>
         {tab === "settings" && <Settings prefs={prefs} set={setPrefs} t={t} />}
-        {tab === "command" && s && <Command s={s} live={live} now={now} t={t} lang={lang} />}
+        {tab === "command" && s && <Command s={s} live={live} now={now} t={t} lang={lang} level={prefs.level} />}
         {tab === "sessions" && s && <Sessions s={s} t={t} lang={lang} />}
         {tab === "agents" && s && <Agents s={s} t={t} lang={lang} />}
         {tab === "quota" && s && <Quota quota={s.quota} t={t} lang={lang} now={now} />}
