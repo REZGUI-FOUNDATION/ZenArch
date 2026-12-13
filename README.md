@@ -123,13 +123,21 @@ zenarch update      # check for a newer version (only when you run it)
 ```
 `zenarch setup --remove --yes` takes the sensors out again. What ZenArch reads and keeps: [PRIVACY.md](PRIVACY.md).
 
+### Chat with Claude from the cockpit
+Type in the cockpit's command bar; a Claude Code session you started in a terminal answers there. Register the MCP server once, then start the session:
+```
+claude mcp add zenarch -s user -- zenarch mcp
+ZENARCH_CHAT=1 claude --dangerously-load-development-channels server:zenarch
+```
+On Windows PowerShell: `$env:ZENARCH_CHAT = '1'; claude --dangerously-load-development-channels server:zenarch`. This uses Claude Code **channels, a research preview**; Claude Code shows a warning about development channels. Your own interactive Claude Code, no API key. Details: [docs/chat.md](docs/chat.md).
+
 ### Requirements
 - Node.js 24 or newer.
 - Windows 10 or 11, macOS, or Linux.
 - A modern browser.
 - Memory: the goal is under 200 MB idle; `npm run measure:memory` measured about 84 MB on the demo data.
 - Disk: the package is about 440 kB (about 840 kB unpacked), from `npm pack`, plus one dependency (zod).
-- Optional: Claude Code, to see your real sessions.
+- Optional: Claude Code, to see your real sessions and to chat from the cockpit (channels, a research preview).
 - Optional: a local agent company (Paperclip is the first adapter), for the orchestrator view.
 
 ### Uninstall
