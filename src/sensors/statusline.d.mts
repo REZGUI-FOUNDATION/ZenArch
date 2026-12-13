@@ -17,5 +17,8 @@ export function shellFor(
   exists?: (file: string) => boolean,
 ): { file: string; args: string[]; shell: boolean };
 
-/** Run the user's own command through Claude Code's shell with the given stdin; stdout bytes, empty on any failure or after 2 s. */
+/** The user's command time limit: ZENARCH_STATUSLINE_TIMEOUT_MS when it is a whole number from 100 to 30000, else 2000 ms. */
+export function childTimeoutMs(value?: string): number;
+
+/** Run the user's own command through Claude Code's shell with the given stdin; stdout bytes, empty on any failure or after the time limit (2 s by default). */
 export function runUserCommand(command: string | undefined, input: Uint8Array): Promise<Uint8Array>;

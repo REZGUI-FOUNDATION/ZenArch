@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, describe, test } from "node:test";
 
-import { extractRateLimits, findGitBash, shellFor } from "../src/sensors/statusline.mjs";
+import { childTimeoutMs, extractRateLimits, findGitBash, shellFor } from "../src/sensors/statusline.mjs";
 
 const WRAPPER = path.resolve("src/sensors/statusline.mjs");
 const dirs: string[] = [];
@@ -18,10 +18,15 @@ after(() => {
   for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
 });
 
-function run(home: string, input: string, userCmd?: string) {
+// A cold Git Bash start on a slow CI runner can pass the wrapper's 2 s limit and kill the command before it
+// prints. Tests that check the output give it 30 s; the hanging-command test passes null to keep the real 2 s.
+const SLOW_RUNNER_MS = "30000";
+function run(home: string, input: string, userCmd?: string, timeoutMs: string | null = SLOW_RUNNER_MS) {
   const env: NodeJS.ProcessEnv = { ...process.env, ZENARCH_HOME: home };
   delete env["ZENARCH_STATUSLINE_CMD"];
+  delete env["ZENARCH_STATUSLINE_TIMEOUT_MS"];
   if (userCmd !== undefined) env["ZENARCH_STATUSLINE_CMD"] = userCmd;
+  if (timeoutMs !== null) env["ZENARCH_STATUSLINE_TIMEOUT_MS"] = timeoutMs;
   return spawnSync(process.execPath, [WRAPPER], { input, env });
 }
 
@@ -91,7 +96,7 @@ describe("statusline wrapper", () => {
 
   test("a hanging user command is stopped by the timeout", () => {
     const started = Date.now();
-    const result = run(tempHome(), JSON.stringify(payload), `${node} -e "setTimeout(()=>{},60000)"`);
+    const result = run(tempHome(), JSON.stringify(payload), `${node} -e "setTimeout(()=>{},60000)"`, null);
     assert.equal(result.status, 0);
     assert.ok(Date.now() - started < 8000);
   });
@@ -101,10 +106,19 @@ describe("statusline wrapper", () => {
     // ZENARCH_HOME below a regular file: the sensors folder cannot be created.
     const file = path.join(home, "plain");
     spawnSync(process.execPath, ["-e", `require("node:fs").writeFileSync(${JSON.stringify(file)}, "x")`]);
-    const env = { ...process.env, ZENARCH_HOME: path.join(file, "inner"), ZENARCH_STATUSLINE_CMD: printBytes };
+    const env = { ...process.env, ZENARCH_HOME: path.join(file, "inner"), ZENARCH_STATUSLINE_CMD: printBytes, ZENARCH_STATUSLINE_TIMEOUT_MS: SLOW_RUNNER_MS };
     const result = spawnSync(process.execPath, [WRAPPER], { input: JSON.stringify(payload), env });
     assert.equal(result.status, 0);
     assert.deepEqual([...result.stdout], BYTES);
+  });
+});
+
+describe("childTimeoutMs", () => {
+  test("only a whole number from 100 to 30000 changes the 2 s default", () => {
+    assert.equal(childTimeoutMs(undefined), 2000);
+    assert.equal(childTimeoutMs("100"), 100);
+    assert.equal(childTimeoutMs("30000"), 30000);
+    for (const bad of ["", "99", "30001", "1e4", "-5", "2.5", " 500", "abc", "0x10"]) assert.equal(childTimeoutMs(bad), 2000, bad);
   });
 });
 
