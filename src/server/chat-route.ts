@@ -14,11 +14,11 @@ export const MAX_BODY = 16 * 1024;
 const JSON_TYPE = "application/json; charset=utf-8";
 
 function reply(res: ServerResponse, status: number, body: unknown): true {
-  send(res, status, JSON_TYPE, JSON.stringify(body));
+  send(res, status, JSON_TYPE, JSON.stringify(body), status === 413 ? { connection: "close" } : {});
   return true;
 }
 
-// The body as text, or undefined when it is over the limit (reading stops and the connection closes).
+// The body as text, or undefined when it is over the limit (the rest is discarded, not kept).
 function readBody(req: IncomingMessage, res: ServerResponse): Promise<string | undefined> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
@@ -26,9 +26,11 @@ function readBody(req: IncomingMessage, res: ServerResponse): Promise<string | u
     req.on("data", (chunk: Buffer) => {
       size += chunk.length;
       if (size > MAX_BODY) {
+        // Keep nothing, and let the client finish sending (an early close can reset its connection),
+        // but cut the connection after two seconds.
         req.removeAllListeners("data");
-        req.pause();
-        res.once("finish", () => req.destroy());
+        req.on("data", () => undefined);
+        setTimeout(() => req.destroy(), 2000).unref();
         resolve(undefined);
         return;
       }
