@@ -92,7 +92,7 @@ zenarch
 
 Then open `http://127.0.0.1:3700`.
 
-Until then: watch or star the repository and read the [roadmap](ROADMAP.md). Developers can already run the core and its tests: `npm ci`, then `npm test` (Node 24 or later). `npm run zenarch -- status` prints the situation report in your terminal.
+Until then: watch or star the repository and read the [roadmap](ROADMAP.md). Developers can already run the core and its tests: `npm ci`, then `npm test` (Node 24 or later). `npm run zenarch -- status` prints the situation report in your terminal. `npm run zenarch -- demo` serves fake demo data to see every screen without real agents.
 
 ## How it is built
 <p align="center"><img src="docs/assets/diagrams/architecture.svg" alt="ZenArch architecture: you, in command, use a browser (later a paired phone or a server); the local core on 127.0.0.1 (loader, event bus, policy engine, audit log, storage) loads plugins that connect to orchestrators, harnesses, providers and bots. Full text below." width="800"></p>

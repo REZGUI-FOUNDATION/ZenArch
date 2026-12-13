@@ -2,6 +2,7 @@
 // Add a command with one line in COMMANDS.
 import { readFileSync } from "node:fs";
 import { runMcp } from "./mcp.ts";
+import { runDemo } from "./demo.ts";
 import { runServe } from "./serve.ts";
 import { runStatus } from "./status.ts";
 
@@ -16,6 +17,7 @@ const COMMANDS: Record<string, Command> = {
   status: { summary: "Print the situation report (read only)", run: runStatus },
   serve: { summary: "Start the read-only local server", run: runServe },
   mcp: { summary: "Read-only MCP server over stdio", run: runMcp },
+  demo: { summary: "Serve fake demo data with a live writer", run: runDemo },
   help: { summary: "Show this help", run: (_args, io) => (io.out(usage()), 0) },
 };
 
