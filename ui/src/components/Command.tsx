@@ -1,11 +1,13 @@
 // The command screen. Seat: layout A. Operations room: layout A, then the full sessions view and
 // the quota in detail. Headquarters: every section as a panel to drag, reorder and keep.
+import { useCallback, useState } from "react";
 import type { Sitrep } from "../lib/api.ts";
 import type { Lang, T } from "../lib/i18n.ts";
 import { toAsks } from "../lib/needs.ts";
 import type { Level } from "../lib/prefs.ts";
 import { toRows } from "../lib/rows.ts";
 import type { LiveState } from "../lib/stream.ts";
+import { AssistantDrawer } from "./AssistantDrawer.tsx";
 import { CommandMap } from "./CommandMap.tsx";
 import { Agents } from "./Agents.tsx";
 import { Board } from "./Board.tsx";
@@ -23,7 +25,10 @@ interface Props { s: Sitrep; live: LiveState; now: number; t: T; lang: Lang; lev
 export function Command({ s, live, now, t, lang, level }: Props) {
   const rows = toRows(s);
   const top = <StatTiles counts={tally(rows)} oldest={oldestWait(s.needsYou.map((x) => x.waitingMs))} quota={s.quota} t={t} lang={lang} />;
-  const map = <CommandMap rows={rows} t={t} onAssistant={() => undefined} />;
+  const [brief, setBrief] = useState(false);
+  const closeBrief = useCallback(() => setBrief(false), []);
+  const map = <CommandMap rows={rows} t={t} onAssistant={() => setBrief(true)} />;
+  const drawer = brief && <AssistantDrawer s={s} rows={rows} t={t} lang={lang} onClose={closeBrief} />;
   const rowsPanel = (
     <section aria-labelledby="rows-title" className="rounded-xl border border-hairline bg-raised">
       <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline px-4 py-3">
@@ -38,6 +43,7 @@ export function Command({ s, live, now, t, lang, level }: Props) {
     return (
       <>
         {top}
+        {drawer}
         <Board t={t} panels={{
           map,
           rows: <div className="py-3"><Rows rows={rows} t={t} /></div>,
@@ -54,6 +60,7 @@ export function Command({ s, live, now, t, lang, level }: Props) {
   return (
     <>
       {top}
+      {drawer}
       <div className="grid grid-cols-1 gap-4 py-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex min-w-0 flex-col gap-4">{map}{rowsPanel}</div>
         <aside className="flex flex-col gap-4">{needs}</aside>
