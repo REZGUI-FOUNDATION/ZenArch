@@ -4,6 +4,8 @@
 // Every accepted message goes to the audit log (ids and length only; the text stays in the inbox).
 import { randomUUID } from "node:crypto";
 import { AuditLog } from "../core/audit.ts";
+import type { ChatFile } from "../core/chat.ts";
+import { MAX_FILES_PER_MESSAGE, readUpload } from "../core/uploads.ts";
 import { appendInbox, isLive, isValidSessionId, listLiveChats, readLink, MAX_TEXT, readMessages } from "../core/chat.ts";
 import type { Route } from "./http.ts";
 import { readJsonWrite, reply } from "./write.ts";
@@ -24,13 +26,20 @@ export function chatRoute(home: string): Route {
     // POST (guard.ts lets nothing else through on this path)
     const body = await readJsonWrite(req, res);
     if (body === undefined) return true;
-    const { session, text } = (typeof body === "object" && body !== null ? body : {}) as { session?: unknown; text?: unknown };
+    const { session, text, files } = (typeof body === "object" && body !== null ? body : {}) as { session?: unknown; text?: unknown; files?: unknown };
     if (!isValidSessionId(session)) return reply(res, 400, { error: "invalid session" });
     if (typeof text !== "string" || text.trim() === "" || text.length > MAX_TEXT) return reply(res, 400, { error: `text must be 1 to ${MAX_TEXT} characters` });
+    if (files !== undefined && (!Array.isArray(files) || files.length > MAX_FILES_PER_MESSAGE)) return reply(res, 400, { error: `files must be a list of at most ${MAX_FILES_PER_MESSAGE} upload ids` });
+    const attached: ChatFile[] = [];
+    for (const fid of files ?? []) {
+      const u = readUpload(home, session, fid);
+      if (u === undefined) return reply(res, 400, { error: "unknown upload id" });
+      attached.push({ id: u.id, name: u.name, size: u.size, kind: u.kind });
+    }
     if (!isLive(home, session)) return reply(res, 409, { error: "no live chat for this session" });
     const id = randomUUID();
     audit ??= new AuditLog(home);
     audit.append({ actor: "board", action: "chat.send", target: session, detail: { message: id, length: text.length } });
-    return reply(res, 201, { message: appendInbox(home, session, text, id) });
+    return reply(res, 201, { message: appendInbox(home, session, text, id, attached) });
   };
 }

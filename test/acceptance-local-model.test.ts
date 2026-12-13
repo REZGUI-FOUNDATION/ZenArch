@@ -56,7 +56,7 @@ test("a friend with only a local gateway chooses it, tests it and chats in the c
     const post = async (p: string, b: object) => { const r = await fetch(`${origin}${p}`, { method: "POST", headers, body: JSON.stringify(b) }); const t = await r.text(); bodies.push(t); return { status: r.status, text: t }; };
 
     // Off by default, nothing chosen, and the chat refuses.
-    assert.deepEqual(await get("/api/assistant"), { local: { enabled: false, endpoint: "", model: "", keySet: false } });
+    assert.deepEqual(await get("/api/assistant"), { local: { enabled: false, endpoint: "", model: "", images: false, keySet: false } });
     assert.equal((await post("/api/chat/local", { text: "hi" })).status, 409);
     assert.equal(gw.seen.length, 0, "nothing reaches the gateway before the user turns it on");
 
@@ -66,7 +66,7 @@ test("a friend with only a local gateway chooses it, tests it and chats in the c
     assert.deepEqual(tested, { ok: true, models: ["fake/model-0", MODEL] });
     const saved = await post("/api/assistant", { enabled: true, endpoint: `http://127.0.0.1:${gwPort}`, key: KEY, model: MODEL });
     assert.equal(saved.status, 200);
-    assert.deepEqual(JSON.parse(saved.text), { choice: "local", local: { enabled: true, endpoint: `http://127.0.0.1:${gwPort}/v1`, model: MODEL, keySet: true } });
+    assert.deepEqual(JSON.parse(saved.text), { choice: "local", local: { enabled: true, endpoint: `http://127.0.0.1:${gwPort}/v1`, model: MODEL, images: false, keySet: true } });
     // A second test with no key typed uses the saved key for the saved endpoint.
     assert.equal(JSON.parse((await post("/api/assistant/test", {})).text).ok, true);
 

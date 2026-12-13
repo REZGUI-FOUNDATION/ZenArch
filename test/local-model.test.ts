@@ -20,8 +20,8 @@ test("endpoints are loopback only and end in /v1", () => {
 test("defaults: off, no choice, no key", () => {
   const home = tmp();
   try {
-    assert.deepEqual(readSettings(home), { local: { enabled: false, endpoint: "", model: "" } });
-    assert.deepEqual(publicSettings(home), { local: { enabled: false, endpoint: "", model: "", keySet: false } });
+    assert.deepEqual(readSettings(home), { local: { enabled: false, endpoint: "", model: "", images: false } });
+    assert.deepEqual(publicSettings(home), { local: { enabled: false, endpoint: "", model: "", images: false, keySet: false } });
   } finally {
     rmSync(home, { recursive: true, force: true });
   }
@@ -32,7 +32,7 @@ test("the key is saved apart, never in the public view, and can be removed", () 
   try {
     const key = ["fake", "local", "SECRET", "value"].join("-"); // built from parts so secret scanners see no literal
     const pub = saveSettings(home, { choice: "local", endpoint: "http://127.0.0.1:31415", model: "m1", enabled: true, key });
-    assert.deepEqual(pub, { choice: "local", local: { enabled: true, endpoint: "http://127.0.0.1:31415/v1", model: "m1", keySet: true } });
+    assert.deepEqual(pub, { choice: "local", local: { enabled: true, endpoint: "http://127.0.0.1:31415/v1", model: "m1", images: false, keySet: true } });
     assert.ok(!JSON.stringify(pub).includes("SECRET"));
     assert.ok(!readFileSync(path.join(home, "assistant.json"), "utf8").includes("SECRET"));
     assert.equal(readKey(home), key);
@@ -68,7 +68,7 @@ test("a hand-edited remote endpoint is dropped and the local model turned off", 
   const home = tmp();
   try {
     writeFileSync(path.join(home, "assistant.json"), JSON.stringify({ choice: "zzz", local: { enabled: true, endpoint: "http://evil.example/v1", model: "m" } }));
-    assert.deepEqual(readSettings(home), { local: { enabled: false, endpoint: "", model: "m" } });
+    assert.deepEqual(readSettings(home), { local: { enabled: false, endpoint: "", model: "m", images: false } });
   } finally {
     rmSync(home, { recursive: true, force: true });
   }

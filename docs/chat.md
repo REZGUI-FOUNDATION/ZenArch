@@ -45,6 +45,14 @@ Under the data home (`~/.zenarch` or `ZENARCH_HOME`), one folder per session: `c
 
 The audit log gets one `chat.send` entry per message you send: message id and length, never the text. See [PRIVACY.md](../PRIVACY.md).
 
+## Attachments
+You can attach files to a message (`POST /api/chat/upload`, then send the upload ids as `files` with the message).
+- Up to 5 files per message, 10 MiB each.
+- Types: images (png, jpg, jpeg, gif, webp; checked by their first bytes), text and code (txt, md, json, csv, yaml, xml, html, css, js, ts, py, rs, go, java, c, cpp, sh, sql, toml and similar; must be UTF-8), and pdf. Anything else is refused with 415.
+- Files are kept in `<home>/chat-uploads/<session>/` (owner-only) until you clear them (`POST /api/chat/uploads/clear`) or delete the folder.
+- A Claude session gets the local path of each file in the message and reads it with its own file tools.
+- The local model gets text files inline (16000 characters each, 24000 for the message). Images go only if Settings, Local model, "Model accepts images" is on. PDF files are refused: use a Claude session.
+
 ## Limits
 - Plain text, 1 to 4000 characters per message. The request body is at most 16 KiB.
 - Only a live session can receive messages. A session that ended has no `link.json`.
