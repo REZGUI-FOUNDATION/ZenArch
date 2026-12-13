@@ -2,19 +2,13 @@
 // compare with the reviewed <name>.expected.json. UPDATE_GOLDEN=1 writes the files instead.
 
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { describe, test } from "node:test";
 
-import type { JournalRecord } from "../src/core/journal.ts";
 import { DEFAULT_STATUS_OPTIONS, foldStatus } from "../src/core/status.ts";
+import { FIXTURES, readFixture } from "./status-fixtures.ts";
 
 const DIR = new URL("./fixtures/status/", import.meta.url);
-
-export function readFixture(name: string): JournalRecord[] {
-  return readFileSync(new URL(name, DIR), "utf8").split("\n").filter((l) => l.trim() !== "").map((l) => JSON.parse(l) as JournalRecord);
-}
-
-export const FIXTURES = readdirSync(DIR).filter((f) => f.endsWith(".jsonl")).sort();
 
 describe("status golden", () => {
   for (const file of FIXTURES) {

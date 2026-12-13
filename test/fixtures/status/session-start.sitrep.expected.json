@@ -1,0 +1,43 @@
+{
+  "from": "2026-01-01T00:00:00.000Z",
+  "to": "2026-01-01T00:00:34.858Z",
+  "sessions": [
+    {
+      "session": "s1",
+      "state": "working",
+      "ended": false,
+      "prompts": 0,
+      "toolCalls": 3,
+      "toolFailures": 0,
+      "filesChanged": [],
+      "project": "p1",
+      "model": "claude-opus-5-5"
+    },
+    {
+      "session": "s2",
+      "state": "working",
+      "ended": false,
+      "prompts": 0,
+      "toolCalls": 2,
+      "toolFailures": 0,
+      "filesChanged": [],
+      "project": "p2",
+      "model": "claude-opus-5-5"
+    },
+    {
+      "session": "s3",
+      "state": "idle",
+      "ended": false,
+      "prompts": 0,
+      "toolCalls": 0,
+      "toolFailures": 0,
+      "filesChanged": [],
+      "project": "p1"
+    }
+  ],
+  "needsYou": [],
+  "quota": {
+    "recorded": false,
+    "why": "no status line data yet"
+  }
+}
