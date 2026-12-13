@@ -8,6 +8,7 @@ import { EventBus } from "../core/events.ts";
 import { Registry } from "../core/registry.ts";
 import { startServer } from "./http.ts";
 import type { RunningServer } from "./http.ts";
+import { activityRoute } from "./activity-route.ts";
 import { auditRoute } from "./audit-route.ts";
 import { createStream } from "./sse.ts";
 import { staticRoute } from "./static.ts";
@@ -44,7 +45,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   const server = await startServer({
     home: options.home,
     ...(port === undefined ? {} : { port }),
-    routes: [stream.route, auditRoute(options.home), staticRoute(options.uiDir ?? UI_DIR)],
+    routes: [stream.route, auditRoute(options.home), activityRoute(options.home), staticRoute(options.uiDir ?? UI_DIR)],
   });
   return {
     server,

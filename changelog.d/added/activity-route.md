@@ -1,0 +1,1 @@
+Read-only `GET /api/activity`: the newest journal events as a short allow-listed feed (kind, session, project, tool, file name; never prompts or commands) for the UI Activity panel (part 6 of #88). (thanks @reztahardz)
