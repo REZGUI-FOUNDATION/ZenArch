@@ -14,6 +14,8 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "test": "node --test \"test/**/*.test.ts\" \"test/**/*.test.mjs\"",
+    "acceptance": "node --test test/acceptance.test.ts",
+    "measure:memory": "node scripts/measure-memory.ts",
     "check:size": "node scripts/file-size.mjs",
     "claude:setup": "node scripts/claude-setup.ts",
     "serve": "node src/cli/zenarch.ts serve",
