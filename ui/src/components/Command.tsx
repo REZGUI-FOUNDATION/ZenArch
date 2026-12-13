@@ -2,9 +2,12 @@
 // the quota in detail. Headquarters: every section as a panel to drag, reorder and keep.
 import { useCallback, useState } from "react";
 import { useChat } from "../hooks/useChat.ts";
+import { useLocalChat } from "../hooks/useLocalChat.ts";
 import type { Sitrep } from "../lib/api.ts";
 import type { Lang, T } from "../lib/i18n.ts";
 import { toAsks } from "../lib/needs.ts";
+import { pinFirst } from "../lib/pins.ts";
+import type { Pins } from "../lib/pins.ts";
 import type { Assistant, Level } from "../lib/prefs.ts";
 import { toRows } from "../lib/rows.ts";
 import type { LiveState } from "../lib/stream.ts";
@@ -25,16 +28,17 @@ import { Welcome } from "./Welcome.tsx";
 import { isFirstRun } from "../lib/welcome.ts";
 import { StatTiles } from "./StatTiles.tsx";
 
-interface Props { s: Sitrep; live: LiveState; now: number; t: T; lang: Lang; level: Level; assistant: Assistant | undefined; onAssistant: (a: Assistant) => void }
+interface Props { s: Sitrep; live: LiveState; now: number; t: T; lang: Lang; level: Level; assistant: Assistant | undefined; onAssistant: (a: Assistant) => void; pins: Pins }
 
-export function Command({ s, live, now, t, lang, level, assistant, onAssistant }: Props) {
-  const rows = toRows(s);
+export function Command({ s, live, now, t, lang, level, assistant, onAssistant, pins }: Props) {
+  const rows = pinFirst(toRows(s), pins.pinned, (r) => r.session);
   const [picked, setPicked] = useState<string>();
   const row = rows.find((r) => r.session !== undefined && r.session === picked);
   const selected = row?.session;
   const chat = useChat(selected, s.to);
+  const local = useLocalChat();
   const pick = { live: chat.live, ...(selected !== undefined ? { selected } : {}), onSelect: setPicked };
-  const bar = <CommandBar t={t} lang={lang} chat={chat} {...(selected !== undefined ? { session: selected } : {})} {...(row ? { name: row.name } : {})} />;
+  const bar = <CommandBar t={t} lang={lang} chat={chat} local={local} {...(selected !== undefined ? { session: selected } : {})} {...(row ? { name: row.name } : {})} />;
   const top = <StatTiles counts={tally(rows)} oldest={oldestWait(s.needsYou.map((x) => x.waitingMs))} quota={s.quota} t={t} lang={lang} />;
   const welcome = isFirstRun(s) && <Welcome t={t} assistant={assistant} onPick={onAssistant} />;
   const [brief, setBrief] = useState(false);
@@ -47,10 +51,10 @@ export function Command({ s, live, now, t, lang, level, assistant, onAssistant }
         <h2 id="rows-title" className="font-semibold">{t("rows.title")}</h2>
         <p className="text-xs text-stone">{t("rows.order")}</p>
       </header>
-      <div className="px-4 py-2"><Rows rows={rows} t={t} pick={pick} /></div>
+      <div className="px-4 py-2"><Rows rows={rows} t={t} pick={pick} pins={pins} /></div>
     </section>
   );
-  const needs = <NeedsYou asks={toAsks(s)} t={t} lang={lang} live={live} now={now} />;
+  const needs = <NeedsYou asks={pinFirst(toAsks(s), pins.pinned, (a) => a.item?.session)} t={t} lang={lang} live={live} now={now} pins={pins} />;
   if (level === "hq") {
     return (
       <>
@@ -60,10 +64,10 @@ export function Command({ s, live, now, t, lang, level, assistant, onAssistant }
         <Board t={t} panels={{
           map,
           activity: <Activity version={s.to} t={t} lang={lang} />,
-          rows: <div className="py-3"><Rows rows={rows} t={t} pick={pick} /></div>,
+          rows: <div className="py-3"><Rows rows={rows} t={t} pick={pick} pins={pins} /></div>,
           report: <div className="py-4"><Report s={s} t={t} lang={lang} /></div>,
           needs: <div className="py-4">{needs}</div>,
-          sessions: <Sessions s={s} t={t} lang={lang} />,
+          sessions: <Sessions s={s} t={t} lang={lang} pins={pins} />,
           agents: <Agents s={s} t={t} lang={lang} />,
           quota: <Quota quota={s.quota} t={t} lang={lang} now={now} />,
           security: <Security t={t} lang={lang} version={s.to} />,
@@ -84,7 +88,7 @@ export function Command({ s, live, now, t, lang, level, assistant, onAssistant }
       <div className="border-t border-hairline py-6"><Report s={s} t={t} lang={lang} /></div>
       {level === "ops" && (
         <div className="border-t border-hairline">
-          <Sessions s={s} t={t} lang={lang} />
+          <Sessions s={s} t={t} lang={lang} pins={pins} />
           <Quota quota={s.quota} t={t} lang={lang} now={now} />
         </div>
       )}

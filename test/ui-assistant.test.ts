@@ -1,0 +1,89 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { applyEvent, getLocalChat, parseLocalLine, parseSettings, parseTest, saveAssistant, sendLocal, splitLines, testConnection } from "../ui/src/lib/assistant.ts";
+import type { LocalEvent } from "../ui/src/lib/assistant.ts";
+
+const msg = (id: string, dir: "in" | "out", text = "hi <b>x</b>") => ({ id, dir, text, at: "2026-12-13T10:00:00Z" });
+const FAKE = ["fake", "local", "SECRET", "value"].join("-");
+
+test("settings and test answers are checked for shape", () => {
+  const s = { choice: "local", local: { enabled: true, endpoint: "http://127.0.0.1:1/v1", model: "m", keySet: true } };
+  assert.deepEqual(parseSettings(s), s);
+  assert.deepEqual(parseSettings({ local: { enabled: false, endpoint: "", model: "", keySet: false } })?.choice, undefined);
+  assert.equal(parseSettings({ choice: "other", local: s.local }), undefined);
+  assert.equal(parseSettings({ local: { enabled: "yes" } }), undefined);
+  assert.deepEqual(parseTest({ ok: true, models: ["a", "b"] }), { ok: true, models: ["a", "b"] });
+  assert.deepEqual(parseTest({ ok: false, error: "HTTP 401" }), { ok: false, error: "HTTP 401" });
+  assert.equal(parseTest({ ok: true, models: [1] }), undefined);
+});
+
+test("NDJSON lines become events; unknown or broken lines are skipped", () => {
+  assert.deepEqual(parseLocalLine(JSON.stringify({ delta: "ab" })), { kind: "delta", text: "ab" });
+  assert.equal(parseLocalLine(JSON.stringify({ message: msg("1", "in") }))?.kind, "message");
+  assert.equal(parseLocalLine(JSON.stringify({ reply: msg("2", "out") }))?.kind, "reply");
+  assert.deepEqual(parseLocalLine('{"error":"boom"}'), { kind: "error", error: "boom" });
+  assert.equal(parseLocalLine("not json"), undefined);
+  assert.equal(parseLocalLine('{"reply":{"id":1}}'), undefined);
+  assert.deepEqual(splitLines('{"a":1}\n{"b"'), { lines: ['{"a":1}'], rest: '{"b"' });
+  assert.deepEqual(splitLines("\n\n"), { lines: [], rest: "" });
+});
+
+test("events add each message once and keep its text as it is", () => {
+  const e = (kind: "message" | "reply", id: string): LocalEvent => ({ kind, message: msg(id, kind === "message" ? "in" : "out") });
+  const a = applyEvent([], e("message", "1"));
+  assert.equal(applyEvent(a, e("message", "1")).length, 1);
+  assert.equal(applyEvent(a, e("reply", "2")).length, 2);
+  assert.equal(applyEvent(a, { kind: "delta", text: "x" }), a);
+  assert.equal(a[0]?.text, "hi <b>x</b>");
+});
+
+test("sendLocal reads a chunked stream, even when a line is cut in the middle", async () => {
+  const lines = [JSON.stringify({ message: msg("1", "in") }), JSON.stringify({ delta: "Hel" }), JSON.stringify({ delta: "lo" }), JSON.stringify({ reply: msg("2", "out", "Hello") })].join("\n") + "\n";
+  const bytes = new TextEncoder().encode(lines);
+  let seen: { url: string; init?: RequestInit } | undefined;
+  const f = (async (url: string, init?: RequestInit) => {
+    seen = { url, ...(init ? { init } : {}) };
+    const body = new ReadableStream<Uint8Array>({ start(c) { c.enqueue(bytes.slice(0, 40)); c.enqueue(bytes.slice(40)); c.close(); } });
+    return new Response(body, { status: 200 });
+  }) as unknown as typeof fetch;
+  const got: LocalEvent[] = [];
+  await sendLocal("hello", (e) => got.push(e), f);
+  assert.deepEqual(got.map((e) => e.kind), ["message", "delta", "delta", "reply"]);
+  assert.equal(seen?.url, "/api/chat/local");
+  assert.deepEqual(JSON.parse(String(seen?.init?.body)), { text: "hello" });
+});
+
+test("sendLocal reports a refusal, a cut stream and no network as one error", async () => {
+  const run = async (f: typeof fetch) => { const got: LocalEvent[] = []; await sendLocal("x", (e) => got.push(e), f); return got; };
+  assert.deepEqual(await run((async () => new Response('{"error":"the local model is off"}', { status: 409 })) as unknown as typeof fetch), [{ kind: "error", error: "the local model is off" }]);
+  assert.deepEqual(await run((async () => new Response("", { status: 500 })) as unknown as typeof fetch), [{ kind: "error", error: "HTTP 500" }]);
+  assert.deepEqual(await run((async () => new Response(JSON.stringify({ delta: "a" }) + "\n", { status: 200 })) as unknown as typeof fetch), [{ kind: "delta", text: "a" }, { kind: "error", error: "the answer ended early" }]);
+  assert.deepEqual(await run((async () => { throw new Error("x"); }) as unknown as typeof fetch), [{ kind: "error", error: "offline" }]);
+});
+
+test("the key goes only in a POST body, never in a URL", async () => {
+  const calls: { url: string; init?: RequestInit }[] = [];
+  const f = (async (url: string, init?: RequestInit) => {
+    calls.push({ url, ...(init ? { init } : {}) });
+    return new Response(JSON.stringify(url.endsWith("/test") ? { ok: true, models: ["m"] } : { local: { enabled: true, endpoint: "", model: "", keySet: true } }), { status: 200 });
+  }) as unknown as typeof fetch;
+  assert.deepEqual(await testConnection({ endpoint: "http://127.0.0.1:1/v1", key: FAKE }, f), { ok: true, models: ["m"] });
+  const saved = await saveAssistant({ key: FAKE }, f);
+  assert.equal(saved.ok, true);
+  for (const c of calls) {
+    assert.equal(c.init?.method, "POST");
+    assert.ok(!c.url.includes(FAKE));
+    assert.ok(String(c.init?.body).includes(FAKE));
+  }
+});
+
+test("a failed settings call gives the server's reason, and the chat read checks its shape", async () => {
+  const no = (async () => new Response('{"error":"endpoint must be local"}', { status: 400 })) as unknown as typeof fetch;
+  assert.deepEqual(await saveAssistant({ endpoint: "http://example.com/v1" }, no), { ok: false, error: "endpoint must be local" });
+  assert.deepEqual(await testConnection({}, (async () => { throw new Error("x"); }) as unknown as typeof fetch), { ok: false, error: "offline" });
+  const ok = (async () => new Response(JSON.stringify({ enabled: true, model: "m", messages: [msg("1", "in")] }), { status: 200 })) as unknown as typeof fetch;
+  const r = await getLocalChat(ok);
+  assert.equal(r.ok && r.value.messages.length, 1);
+  const bad = (async () => new Response(JSON.stringify({ enabled: true, model: "m", messages: [{ id: 1 }] }), { status: 200 })) as unknown as typeof fetch;
+  assert.equal((await getLocalChat(bad)).ok, false);
+});

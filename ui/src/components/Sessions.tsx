@@ -4,6 +4,9 @@ import { useState } from "react";
 import type { Sitrep, SitrepSession } from "../lib/api.ts";
 import { count } from "../lib/format.ts";
 import type { Key, Lang, T } from "../lib/i18n.ts";
+import { pinFirst } from "../lib/pins.ts";
+import type { Pins } from "../lib/pins.ts";
+import { SessionTools } from "./SessionTools.tsx";
 import { Status } from "./Status.tsx";
 
 const RANK = { needs: 0, stuck: 1, working: 2, idle: 3, done: 4 } as const;
@@ -12,9 +15,9 @@ export const th = "px-3 py-2 text-xs font-normal text-stone";
 export const NUM = new Set<Key>(["col.prompts", "col.tools", "col.failed", "col.issues", "col.runs"]);
 export const td = "px-3 py-2 align-top";
 
-export function Sessions({ s, t, lang }: { s: Sitrep; t: T; lang: Lang }) {
+export function Sessions({ s, t, lang, pins }: { s: Sitrep; t: T; lang: Lang; pins: Pins }) {
   const [ended, setEnded] = useState(false);
-  const all = [...s.sessions].sort((a, b) => RANK[kindOf(a)] - RANK[kindOf(b)] || b.toolCalls - a.toolCalls);
+  const all = pinFirst([...s.sessions].sort((a, b) => RANK[kindOf(a)] - RANK[kindOf(b)] || b.toolCalls - a.toolCalls), pins.pinned, (x) => x.session);
   const list = ended ? all : all.filter((x) => !x.ended);
   const n = (x: number) => count(x, lang);
   return (
@@ -30,7 +33,7 @@ export function Sessions({ s, t, lang }: { s: Sitrep; t: T; lang: Lang }) {
       <div className="mt-4 overflow-x-auto rounded-lg border border-hairline">
         <table className="w-full text-sm">
           <thead className="border-b border-hairline bg-raised">
-            <tr>{(["col.status", "col.project", "col.session", "col.model", "col.prompts", "col.tools", "col.failed", "col.files", "col.blocker"] as Key[]).map((k) => <th key={k} scope="col" className={`${th} ${NUM.has(k) ? "text-end" : "text-start"}`}>{t(k)}</th>)}</tr>
+            <tr>{(["col.status", "col.project", "col.session", "col.model", "col.prompts", "col.tools", "col.failed", "col.files", "col.blocker"] as Key[]).map((k) => <th key={k} scope="col" className={`${th} ${NUM.has(k) ? "text-end" : "text-start"}`}>{t(k)}</th>)}<th scope="col" className={th}><span className="sr-only">{t("pins.title")}</span></th></tr>
           </thead>
           <tbody className="divide-y divide-hairline">
             {list.map((x) => {
@@ -46,6 +49,7 @@ export function Sessions({ s, t, lang }: { s: Sitrep; t: T; lang: Lang }) {
                   <td className={`${td} text-end tabular-nums`}>{n(x.toolFailures)}</td>
                   <td className={`${td} max-w-64 font-mono text-xs`}><bdi className="line-clamp-2">{x.filesChanged.join(", ")}</bdi></td>
                   <td className={`${td} max-w-64 text-stone`}><bdi>{x.blocker === undefined ? "" : blockerText(x.blocker, t)}</bdi></td>
+                  <td className={td}><SessionTools session={x.session} pins={pins} t={t} /></td>
                 </tr>
               );
             })}

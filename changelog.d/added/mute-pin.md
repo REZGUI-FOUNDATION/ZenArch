@@ -1,0 +1,1 @@
+Mute or pin a session: a muted session leaves Needs you, alerts and sound (an "N muted" line shows it again), a pinned one stays at the top of the lists; kept in this browser, with a reset in Settings (thanks @REZGUI)
