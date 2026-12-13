@@ -42,6 +42,14 @@ ZenArch (تُنطق «زِن-آرك») حزام لا نموذج: تطبيق وي
 
 بعد التثبيت: `zenarch demo` (بيانات وهمية)، و`zenarch doctor` (فحص في شاشة واحدة)، و`zenarch setup` (ربط Claude Code: يعرض التغيير، ويكتبه مع `--yes` بعد نسخة احتياطية)، و`zenarch` (يشغّل القمرة على `http://127.0.0.1:3700` ويفتح المتصفح).
 
+### المحادثة مع Claude من القمرة
+اكتب في شريط الأوامر في القمرة، فتجيبك هناك جلسة Claude Code شغّلتها في الطرفية. سجّل خادم MCP مرة واحدة، ثم شغّل الجلسة:
+```
+claude mcp add zenarch -s user -- zenarch mcp
+ZENARCH_CHAT=1 claude --dangerously-load-development-channels server:zenarch
+```
+في PowerShell على Windows: `$env:ZENARCH_CHAT = '1'; claude --dangerously-load-development-channels server:zenarch`. تعتمد على «القنوات» (channels) في Claude Code، وهي **معاينة بحثية**، ويعرض Claude Code تحذيراً عنها. جلستك التفاعلية أنت، بلا مفتاح API. التفاصيل: [docs/chat.md](docs/chat.md).
+
 ### المتطلبات
 - Node.js 24 أو أحدث.
 - Windows 10 أو 11، أو macOS، أو Linux.
