@@ -1,0 +1,27 @@
+// Preferences live in the browser's localStorage; the theme is set on <html> (CSS follows the system when unset).
+import { useEffect, useState } from "react";
+import { PREFS_KEY, parsePrefs, themeAttr } from "../lib/prefs.ts";
+import type { Prefs } from "../lib/prefs.ts";
+
+function load(): Prefs {
+  try {
+    return parsePrefs(localStorage.getItem(PREFS_KEY));
+  } catch {
+    return parsePrefs(null);
+  }
+}
+
+export function usePrefs(): [Prefs, (change: Partial<Prefs>) => void] {
+  const [prefs, setPrefs] = useState(load);
+  useEffect(() => {
+    const attr = themeAttr(prefs.theme);
+    if (attr) document.documentElement.dataset["theme"] = attr;
+    else delete document.documentElement.dataset["theme"];
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    } catch {
+      // storage is full or blocked: the choice holds until the page closes
+    }
+  }, [prefs]);
+  return [prefs, (change) => setPrefs((p) => ({ ...p, ...change }))];
+}
