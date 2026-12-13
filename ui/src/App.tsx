@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Agents } from "./components/Agents.tsx";
 import { Command } from "./components/Command.tsx";
 import { Header } from "./components/Header.tsx";
+import { Quota } from "./components/Quota.tsx";
 import { Security } from "./components/Security.tsx";
 import { Sessions } from "./components/Sessions.tsx";
 import { Settings } from "./components/Settings.tsx";
@@ -13,10 +14,8 @@ import { clock } from "./lib/format.ts";
 import { browserLang, dirOf, translate } from "./lib/i18n.ts";
 import type { T } from "./lib/i18n.ts";
 import { visibleTabs } from "./lib/prefs.ts";
-import type { TabId } from "./lib/prefs.ts";
 
 /** Tabs built so far; the rest of part 1.9 adds to this list. */
-const BUILT: readonly TabId[] = ["command", "sessions", "agents", "security", "settings"];
 
 export function App() {
   const live = useLive();
@@ -24,7 +23,7 @@ export function App() {
   const [prefs, setPrefs] = usePrefs();
   const lang = prefs.lang ?? browserLang(navigator.languages);
   const t: T = (key, vars) => translate(lang, key, vars);
-  const tabs = visibleTabs(prefs.level, prefs.tabsOff).filter((id) => BUILT.includes(id));
+  const tabs = visibleTabs(prefs.level, prefs.tabsOff);
   const tab = useTab(tabs);
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -42,6 +41,7 @@ export function App() {
         {tab === "command" && s && <Command s={s} live={live} now={now} t={t} lang={lang} />}
         {tab === "sessions" && s && <Sessions s={s} t={t} lang={lang} />}
         {tab === "agents" && s && <Agents s={s} t={t} lang={lang} />}
+        {tab === "quota" && s && <Quota quota={s.quota} t={t} lang={lang} now={now} />}
         {tab === "security" && <Security t={t} lang={lang} version={s?.to ?? ""} />}
       </main>
     </div>

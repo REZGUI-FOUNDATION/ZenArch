@@ -107,6 +107,15 @@ const en = {
   "col.actor": "Who",
   "col.action": "Action",
   "col.target": "On",
+  "quota.source": "From Claude Code's status line. ZenArch reads it, it never asks the provider.",
+  "quota.resetsIn": "Resets in {d}, at {time}",
+  "quota.recorded": "Recorded at {time}, {d} ago.",
+  "quota.cost": "Cost",
+  "quota.costWhy": "The subscription plan has no per-token bill, and ZenArch does not estimate one.",
+  "settings.tabs": "Tabs",
+  "settings.tabsHint": "Turn off what you do not use. Settings always stays.",
+  "quota.resetPast": "Reset at {time}. This figure is from before the reset; no newer record yet.",
+  "top.resetPast": "reset at {time}, older figure",
 } as const;
 
 export type Key = keyof typeof en;
@@ -216,6 +225,15 @@ const ar: Record<Key, string> = {
   "col.actor": "من",
   "col.action": "الفعل",
   "col.target": "على",
+  "quota.source": "من سطر حالة Claude Code. يقرؤه ZenArch ولا يسأل المزوّد أبداً.",
+  "quota.resetsIn": "تتجدد بعد {d}، عند {time}",
+  "quota.recorded": "سُجّلت عند {time}، قبل {d}.",
+  "quota.cost": "الكلفة",
+  "quota.costWhy": "خطة الاشتراك بلا فاتورة لكل رمز، وZenArch لا يقدّرها.",
+  "settings.tabs": "التبويبات",
+  "settings.tabsHint": "أطفئ ما لا تستعمله. الإعدادات تبقى دائماً.",
+  "quota.resetPast": "تجددت عند {time}. هذا الرقم من قبل التجدد؛ لا تسجيل أحدث بعد.",
+  "top.resetPast": "تجددت عند {time}، رقم أقدم",
 };
 
 const WORDS: Record<Lang, Record<Key, string>> = { en, ar };
