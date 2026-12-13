@@ -40,7 +40,7 @@ const MESSAGES: Record<number, string> = {
   500: "Internal error.",
 };
 
-export function send(res: ServerResponse, status: number, type: string, body: string, extra: Record<string, string> = {}): void {
+export function send(res: ServerResponse, status: number, type: string, body: string | Buffer, extra: Record<string, string> = {}): void {
   res.writeHead(status, { ...SECURITY_HEADERS, "content-type": type, ...extra });
   res.end(body);
 }
@@ -70,9 +70,9 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
       return send(res, 303, "text/plain; charset=utf-8", "", { location: url.pathname, "set-cookie": tokenCookie(token) });
     }
     if (!tokenMatches(readCookie(req.headers.cookie, COOKIE_NAME) ?? header(req, TOKEN_HEADER), token)) return fail(res, 401);
-    if (url.pathname === "/") return send(res, 200, "text/html; charset=utf-8", PLACEHOLDER);
     if (url.pathname === "/api/sitrep") return send(res, 200, "application/json; charset=utf-8", JSON.stringify(currentSitrep(options.home)));
     for (const route of routes) if (await route(req, res, url)) return;
+    if (url.pathname === "/") return send(res, 200, "text/html; charset=utf-8", PLACEHOLDER);
     fail(res, 404);
   };
 
