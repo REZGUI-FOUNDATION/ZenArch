@@ -5,6 +5,7 @@ import { JumpBox } from "./components/JumpBox.tsx";
 import { Quota } from "./components/Quota.tsx";
 import { Security } from "./components/Security.tsx";
 import { Sessions } from "./components/Sessions.tsx";
+import { ShortcutsHelp } from "./components/ShortcutsHelp.tsx";
 import { Settings } from "./components/Settings.tsx";
 import { Sidebar } from "./components/Sidebar.tsx";
 import { TopBar } from "./components/TopBar.tsx";
@@ -18,6 +19,7 @@ import type { T } from "./lib/i18n.ts";
 import { waitingCount } from "./lib/needs.ts";
 import { shouldNotify, visibleTabs } from "./lib/prefs.ts";
 import { toRows } from "./lib/rows.ts";
+import { isHelpKey, isTypingTarget } from "./lib/welcome.ts";
 
 export function App() {
   const live = useLive();
@@ -28,9 +30,11 @@ export function App() {
   const tabs = visibleTabs(prefs.level, prefs.tabsOff);
   const tab = useTab(tabs);
   const [jump, setJump] = useState(false);
+  const [help, setHelp] = useState(false);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setJump((v) => !v); }
+      else if (isHelpKey(e) && !isTypingTarget(e.target as HTMLElement | null) && !document.querySelector("[aria-modal=true]")) { e.preventDefault(); setHelp(true); }
     };
     addEventListener("keydown", key);
     return () => removeEventListener("keydown", key);
@@ -62,9 +66,10 @@ export function App() {
         <TopBar tabs={tabs} tab={tab} level={prefs.level} onLevel={(level) => setPrefs({ level })} link={live.status} linkWord={linkWord}
           needs={needs} onJump={() => setJump(true)} dark={dark} onTheme={() => setPrefs({ theme: dark ? "light" : "dark" })} t={t} />
         {jump && <JumpBox tabs={tabs} rows={rows} t={t} onClose={() => setJump(false)} />}
+        {help && <ShortcutsHelp t={t} onClose={() => setHelp(false)} />}
         <main className="mx-auto max-w-[1600px] px-4 sm:px-6">
-          {tab === "settings" && <Settings prefs={prefs} set={setPrefs} t={t} />}
-          {tab === "command" && s && <Command s={s} live={live} now={now} t={t} lang={lang} level={prefs.level} />}
+          {tab === "settings" && <Settings prefs={prefs} set={setPrefs} t={t} onKeys={() => setHelp(true)} />}
+          {tab === "command" && s && <Command s={s} live={live} now={now} t={t} lang={lang} level={prefs.level} assistant={prefs.assistant} onAssistant={(assistant) => setPrefs({ assistant })} />}
           {tab === "sessions" && s && <Sessions s={s} t={t} lang={lang} />}
           {tab === "agents" && s && <Agents s={s} t={t} lang={lang} />}
           {tab === "quota" && s && <Quota quota={s.quota} t={t} lang={lang} now={now} />}

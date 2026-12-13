@@ -1,6 +1,5 @@
 // zenarch update: check the npm registry for a newer version, only when asked (#111).
-import { spawn } from "node:child_process";
-import { appendUpdateLog, compareVersions, fetchLatest, readUpdateConfig, writeUpdateConfig, type UpdateMode } from "../core/update.ts";
+import { compareVersions, fetchLatest, logRollback, npmInstall, readUpdateConfig, writeUpdateConfig, type UpdateMode } from "../core/update.ts";
 import { ensureHome, zenarchHome } from "../core/paths.ts";
 import { version, type Io } from "./main.ts";
 
@@ -13,14 +12,6 @@ export interface UpdateDeps {
 
 const USAGE = "Usage: zenarch update [--yes | --status | --auto on|notify|off]";
 const INSTALL = "npm install -g zenarch@latest";
-
-function npmInstall(): Promise<number> {
-  return new Promise((resolve) => {
-    const child = spawn("npm", ["install", "-g", "zenarch@latest"], { stdio: "inherit", shell: process.platform === "win32" });
-    child.once("error", () => resolve(1));
-    child.once("close", (code) => resolve(code ?? 1));
-  });
-}
 
 const MEANING: Record<UpdateMode, string> = {
   off: "Automatic checks are off. ZenArch contacts the registry only when you run `zenarch update`.",
@@ -64,9 +55,9 @@ export async function runUpdate(args: string[], io: Io, deps: UpdateDeps = {}): 
     io.out(`ZenArch ${latest} is available (you have ${current}). Upgrade: ${INSTALL}\nor run: zenarch update --yes`);
     return 0;
   }
-  appendUpdateLog(home, `${now().toISOString()} update ${current} -> ${latest}; rollback: npm install -g zenarch@${current}`);
-  io.out(`Installing ZenArch ${latest}. To go back: npm install -g zenarch@${current}`);
-  const code = await (deps.install ?? npmInstall)();
+  const rollback = logRollback(home, current, latest, now());
+  io.out(`Installing ZenArch ${latest}. To go back: ${rollback}`);
+  const code = await (deps.install ?? (() => npmInstall()))();
   if (code !== 0) io.err(`npm exited with code ${code}`);
   return code === 0 ? 0 : 1;
 }

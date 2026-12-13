@@ -11,10 +11,14 @@ export interface Row {
   where?: string;
   /** Short id of a session, shown in mono. */
   id?: string;
+  /** Full id of a session (agents have none): what the chat is addressed to. */
+  session?: string;
   kind: Kind;
   paused: boolean;
   /** The reason in words when it is stuck. */
   note?: string;
+  /** A session's blocker as the server wrote it; show it through blockerText. */
+  blocker?: string;
   /** The hub on the command map: the project of a session, the company of an agent. */
   group?: string;
 }
@@ -25,9 +29,9 @@ export function toRows(s: Sitrep): Row[] {
   const rows: Row[] = [];
   for (const x of s.sessions) {
     if (x.ended) continue;
-    const row: Row = { key: `s:${x.session}`, name: x.project ?? x.session.slice(0, 8), id: x.session.slice(0, 8), kind: x.ask ? "needs" : x.state, paused: false };
+    const row: Row = { key: `s:${x.session}`, name: x.project ?? x.session.slice(0, 8), id: x.session.slice(0, 8), session: x.session, kind: x.ask ? "needs" : x.state, paused: false };
     if (x.model !== undefined) row.where = x.model;
-    if (x.blocker !== undefined) row.note = x.blocker;
+    if (x.blocker !== undefined) row.blocker = x.blocker;
     if (x.project !== undefined) row.group = x.project;
     rows.push(row);
   }
