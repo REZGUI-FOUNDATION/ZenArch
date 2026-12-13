@@ -1,0 +1,1 @@
+`zenarch mcp` has a channel mode (ZENARCH_CHAT=1 inside Claude Code): it links to its session, forwards messages from the cockpit chat to Claude as channel notifications, and adds the zenarch_reply tool; without the variable nothing changes (part 2.1, #115). (thanks @reztahardz)

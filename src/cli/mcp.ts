@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { zenarchHome } from "../core/paths.ts";
+import { channelPump, channelSession } from "../mcp/channel.ts";
 import { makeTools } from "../mcp/tools.ts";
 import { serveStdio } from "../mcp/stdio.ts";
 import type { Io } from "./main.ts";
@@ -19,6 +20,9 @@ export async function runMcp(args: string[], io: Io): Promise<number> {
   }
   const file = new URL("../../package.json", import.meta.url);
   const version = (JSON.parse(readFileSync(file, "utf8")) as { version: string }).version;
-  await serveStdio(makeTools(home ?? zenarchHome(), version));
+  const root = home ?? zenarchHome();
+  const session = channelSession();
+  if (session === undefined) await serveStdio(makeTools(root, version));
+  else await serveStdio(makeTools(root, version, session), process.stdin, process.stdout, channelPump(root, session));
   return 0;
 }

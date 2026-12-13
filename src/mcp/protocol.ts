@@ -13,7 +13,14 @@ export interface Tool {
 export interface ToolSet {
   version: string;
   tools: Tool[];
+  /** Channel mode (#115): the server declares the claude/channel capability and says how to answer the board. */
+  channel?: boolean;
 }
+
+const READ_ONLY_TEXT = "ZenArch is read only: these tools only report what your agents are doing and never change anything.";
+const CHANNEL_TEXT =
+  "ZenArch tools are read only, except that messages from the board arrive as <channel source=\"zenarch\" chat_id=\"...\"> " +
+  "and must be answered by calling zenarch_reply with that chat_id and the reply text. The board reads only what goes through zenarch_reply.";
 
 /** Thrown by a tool when its arguments are invalid (reported as JSON-RPC -32602). */
 export class ArgError extends Error {}
@@ -77,9 +84,9 @@ export function handleMessage(msg: unknown, tools: ToolSet): object | undefined 
       const protocolVersion = typeof asked === "string" && SUPPORTED.includes(asked) ? asked : LATEST;
       return ok(id, {
         protocolVersion,
-        capabilities: { tools: { listChanged: false } },
+        capabilities: tools.channel === true ? { tools: { listChanged: false }, experimental: { "claude/channel": {} } } : { tools: { listChanged: false } },
         serverInfo: { name: "zenarch", version: tools.version },
-        instructions: "ZenArch is read only: these tools only report what your agents are doing and never change anything.",
+        instructions: tools.channel === true ? CHANNEL_TEXT : READ_ONLY_TEXT,
       });
     }
     case "ping":
