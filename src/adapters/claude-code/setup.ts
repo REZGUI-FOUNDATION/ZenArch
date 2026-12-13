@@ -12,10 +12,15 @@
 //    (padding optional); other optional fields such as `refreshInterval` exist and are kept as they are.
 //  - https://code.claude.com/docs/en/settings : the user file is ~/.claude/settings.json; the `env` key sets
 //    environment variables for every session; settings files are strict JSON (no comments).
-//  - [TO VERIFY] the command is `node "<script>"`: `node` must be on PATH, and Git Bash, PowerShell and cmd
-//    should all accept a bare program name followed by a quoted argument (not run in all three by us).
-//  - [TO VERIFY] that ZENARCH_STATUSLINE_CMD in `env` reaches the status line process (docs say `env` applies
-//    to every session and its subprocesses, but we have not run it).
+//  - Verified 13/12/2026 on Windows 11 with Git Bash (real install by `npm run claude:setup -- --write`): the
+//    `node "<script>"` hook runs; the running session picked up the new hooks without a restart; every tool
+//    call appended a line to <home>/events/<UTC day>.jsonl and refreshed <home>/sensors/heartbeat.json.
+//    [TO VERIFY] the same command under PowerShell (Windows without Git Bash) and under sh (macOS, Linux).
+//  - [TO VERIFY] that ZENARCH_STATUSLINE_CMD in `env` reaches the status line process. The desktop app's
+//    Code tab showed no status line run (no rate-limits.json after the install); check in a terminal session.
+//  - StopFailure, PermissionDenied and SubagentStart were added 13/12/2026 for the status reducer (part 1.6):
+//    StopFailure runs instead of Stop when a turn ends on an API error (`error` field); PermissionDenied when
+//    the auto mode classifier denies a tool call; SubagentStart when a subagent starts (`agent_id`, `agent_type`).
 
 import { randomBytes } from "node:crypto";
 import { constants, copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
@@ -47,7 +52,10 @@ export const OBSERVED_EVENTS: readonly string[] = [
   "PostToolUseFailure",
   "Notification",
   "Stop",
+  "SubagentStart",
   "SubagentStop",
+  "StopFailure",
+  "PermissionDenied",
   "PreCompact",
 ];
 
