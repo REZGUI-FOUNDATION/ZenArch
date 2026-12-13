@@ -8,6 +8,7 @@ Built in part 1.9 (issue #68) in `ui/`. Where a detail is still open, it is mark
 
 - `npm run ui:install` once, then `npm run ui:build`: Vite writes the static files to `ui/dist` (git-ignored).
 - `npm run serve` serves `ui/dist` on `127.0.0.1:3700`; open the start URL it prints.
+- `npm run zenarch -- status` prints the situation report in the terminal (`--json` for JSON), without the server.
 - `npm run ui:budget` checks the initial JavaScript (300 KB gzip at most) and refuses external references; CI runs it.
 - Pure UI logic lives in `ui/src/lib` without DOM types and is tested by `npm test` with `node:test`.
 

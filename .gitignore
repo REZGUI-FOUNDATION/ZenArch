@@ -13,3 +13,4 @@ node_modules/
 
 # UI build output (npm run ui:build makes it)
 ui/dist/
+*.tsbuildinfo
