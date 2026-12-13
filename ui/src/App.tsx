@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Agents } from "./components/Agents.tsx";
 import { Command } from "./components/Command.tsx";
 import { JumpBox } from "./components/JumpBox.tsx";
@@ -10,6 +10,7 @@ import { Settings } from "./components/Settings.tsx";
 import { Sidebar } from "./components/Sidebar.tsx";
 import { TopBar } from "./components/TopBar.tsx";
 import { UpdateBanner } from "./components/UpdateBanner.tsx";
+import { useAlerts } from "./hooks/useAlerts.ts";
 import { useLive } from "./hooks/useLive.ts";
 import { useNow } from "./hooks/useNow.ts";
 import { usePrefs } from "./hooks/usePrefs.ts";
@@ -18,8 +19,10 @@ import { useUpdate } from "./hooks/useUpdate.ts";
 import { clock } from "./lib/format.ts";
 import { browserLang, dirOf, translate } from "./lib/i18n.ts";
 import type { T } from "./lib/i18n.ts";
-import { waitingCount } from "./lib/needs.ts";
-import { shouldNotify, visibleTabs } from "./lib/prefs.ts";
+import { toAsks, waitingCount } from "./lib/needs.ts";
+import { splitMuted, toggleId } from "./lib/pins.ts";
+import type { Pins } from "./lib/pins.ts";
+import { visibleTabs } from "./lib/prefs.ts";
 import { toRows } from "./lib/rows.ts";
 import { isHelpKey, isTypingTarget } from "./lib/welcome.ts";
 
@@ -53,14 +56,9 @@ export function App() {
   const rows = s ? toRows(s) : [];
   const sessions = rows.filter((r) => r.key.startsWith("s:")).length;
   const needs = s ? waitingCount(s) : 0;
-  // Opt-in browser notification, shown by this browser only (nothing leaves the machine).
-  const before = useRef(needs);
-  useEffect(() => {
-    if (shouldNotify(prefs.notify, before.current, needs) && typeof Notification !== "undefined" && Notification.permission === "granted") {
-      new Notification("ZenArch", { body: t("top.waitSome", { n: needs }), tag: "zenarch-needs" });
-    }
-    before.current = needs;
-  }, [needs, prefs.notify]);
+  // Opt-in notification and beep for a NEW Needs-you item (nothing leaves this machine).
+  useAlerts(s ? splitMuted(toAsks(s), prefs.muted).shown.map((a) => a.key) : undefined, prefs, (n) => t("top.waitSome", { n }));
+  const pins: Pins = { muted: prefs.muted, pinned: prefs.pinned, onMute: (id) => setPrefs({ muted: toggleId(prefs.muted, id) }), onPin: (id) => setPrefs({ pinned: toggleId(prefs.pinned, id) }) };
   const dark = prefs.theme === "dark" || (prefs.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
   return (
     <div className="grid min-h-dvh lg:grid-cols-[15rem_minmax(0,1fr)]">
@@ -73,8 +71,8 @@ export function App() {
         {help && <ShortcutsHelp t={t} onClose={() => setHelp(false)} />}
         <main className="mx-auto max-w-[1600px] px-4 sm:px-6">
           {tab === "settings" && <Settings prefs={prefs} set={setPrefs} t={t} onKeys={() => setHelp(true)} update={update} onUpdate={refreshUpdate} />}
-          {tab === "command" && s && <Command s={s} live={live} now={now} t={t} lang={lang} level={prefs.level} assistant={prefs.assistant} onAssistant={(assistant) => setPrefs({ assistant })} />}
-          {tab === "sessions" && s && <Sessions s={s} t={t} lang={lang} />}
+          {tab === "command" && s && <Command s={s} live={live} now={now} t={t} lang={lang} level={prefs.level} assistant={prefs.assistant} onAssistant={(assistant) => setPrefs({ assistant })} pins={pins} />}
+          {tab === "sessions" && s && <Sessions s={s} t={t} lang={lang} pins={pins} />}
           {tab === "agents" && s && <Agents s={s} t={t} lang={lang} />}
           {tab === "quota" && s && <Quota quota={s.quota} t={t} lang={lang} now={now} />}
           {tab === "security" && <Security t={t} lang={lang} version={s?.to ?? ""} />}

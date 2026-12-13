@@ -1,16 +1,20 @@
 // The human's single inbox (layout A, side column). Read only in phase 1: answers stay in the session.
+import { useState } from "react";
 import { duration } from "../lib/format.ts";
 import type { Key, Lang, T } from "../lib/i18n.ts";
 import type { Ask } from "../lib/needs.ts";
+import { splitMuted } from "../lib/pins.ts";
+import type { Pins } from "../lib/pins.ts";
 import { waited } from "../lib/stream.ts";
 import type { LiveState } from "../lib/stream.ts";
+import { SessionTools } from "./SessionTools.tsx";
 import { Shape } from "./Status.tsx";
 
 const REASON: Record<Exclude<Ask["reason"], "approvals">, Key> = {
   permission: "reason.permission", elicitation: "reason.elicitation", input: "reason.input", "idle-prompt": "reason.idle-prompt", approval: "reason.approval",
 };
 
-function Card({ ask, t, lang, live, now }: { ask: Ask; t: T; lang: Lang; live: LiveState; now: number }) {
+function Card({ ask, t, lang, live, now, pins }: { ask: Ask; t: T; lang: Lang; live: LiveState; now: number; pins: Pins }) {
   const w = ask.item ? waited(ask.item, live, now) : undefined;
   const d = w ? duration(w.ms, lang) : undefined;
   return (
@@ -19,6 +23,7 @@ function Card({ ask, t, lang, live, now }: { ask: Ask; t: T; lang: Lang; live: L
         <Shape kind="needs" />
         {ask.reason === "approvals" ? (ask.n === 1 ? t("reason.approvalsOne") : t("reason.approvals", { n: ask.n ?? 0 })) : t(REASON[ask.reason])}
         {ask.tool !== undefined && <span className="font-normal text-stone">{t("needs.tool", { tool: ask.tool })}</span>}
+        {ask.item && <span className="ms-auto"><SessionTools session={ask.item.session} pins={pins} t={t} /></span>}
       </p>
       <p className="mt-1 text-sm">
         <bdi>{ask.who}</bdi>
@@ -30,22 +35,30 @@ function Card({ ask, t, lang, live, now }: { ask: Ask; t: T; lang: Lang; live: L
   );
 }
 
-export function NeedsYou({ asks, t, lang, live, now }: { asks: Ask[]; t: T; lang: Lang; live: LiveState; now: number }) {
+export function NeedsYou({ asks, t, lang, live, now, pins }: { asks: Ask[]; t: T; lang: Lang; live: LiveState; now: number; pins: Pins }) {
+  const [showMuted, setShowMuted] = useState(false);
+  const { shown, muted } = splitMuted(asks, pins.muted);
+  const list = showMuted ? asks : shown;
   return (
     <section aria-labelledby="needs-title" className="flex flex-col gap-3 rounded-xl border border-hairline bg-raised p-4">
       <h2 id="needs-title" className="flex items-center gap-2 text-lg font-semibold">
         <Shape kind="needs" />{t("needs.title")}
-        <span aria-live="polite" className="ms-auto text-xs font-normal text-stone">{t("needs.waitingN", { n: asks.length })}</span>
+        <span aria-live="polite" className="ms-auto text-xs font-normal text-stone">{t("needs.waitingN", { n: shown.length })}</span>
       </h2>
-      {asks.length === 0 ? (
+      {list.length === 0 ? (
         <div className="rounded-lg border border-dashed border-hairline p-4 text-sm">
           <p>{t("needs.empty")}</p>
           <p className="mt-1 text-stone">{t("needs.emptyHint")}</p>
         </div>
       ) : (
         <ol className="flex flex-col gap-3">
-          {asks.map((ask) => <Card key={ask.key} ask={ask} t={t} lang={lang} live={live} now={now} />)}
+          {list.map((ask) => <Card key={ask.key} ask={ask} t={t} lang={lang} live={live} now={now} pins={pins} />)}
         </ol>
+      )}
+      {muted.length > 0 && (
+        <button type="button" aria-expanded={showMuted} onClick={() => setShowMuted(!showMuted)} className="self-start rounded-md text-xs text-stone underline underline-offset-2 hover:text-ink">
+          {t(showMuted ? "pins.hideMuted" : "pins.mutedN", { n: muted.length })}
+        </button>
       )}
       <p className="text-xs text-stone">{t("needs.readOnly")}</p>
     </section>
