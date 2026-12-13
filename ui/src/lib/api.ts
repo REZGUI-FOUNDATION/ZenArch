@@ -1,0 +1,80 @@
+// The shapes the UI reads from the server (GET /api/sitrep and the SSE /api/stream).
+// They mirror src/core (sitrep, needs-you, agents); test/ui-contract.test.ts keeps them in step. No DOM here.
+
+export type SessionState = "working" | "idle" | "stuck";
+
+export interface NeedsYouItem {
+  session: string;
+  project?: string;
+  reason: "permission" | "elicitation" | "input" | "idle-prompt";
+  tool?: string;
+  message?: string;
+  since: string;
+  waitingMs: number;
+}
+
+export type QuotaCell =
+  | { recorded: true; ts: string; fiveHourPct?: number; sevenDayPct?: number; fiveHourResetsAt?: string; sevenDayResetsAt?: string }
+  | { recorded: false; why: string };
+
+export interface SitrepSession {
+  session: string;
+  project?: string;
+  model?: string;
+  state: SessionState;
+  ended: boolean;
+  prompts: number;
+  toolCalls: number;
+  toolFailures: number;
+  filesChanged: string[];
+  blocker?: string;
+  ask?: NeedsYouItem;
+}
+
+export interface AgentRow {
+  agent: string;
+  name: string;
+  role?: string;
+  state: SessionState;
+  error?: string;
+  paused: boolean;
+  needsYou?: { reason: "approval" };
+  ended: boolean;
+  nativeStatus: string;
+  lastHeartbeatAt?: string;
+  openIssues: number;
+  liveRuns: number;
+}
+
+export interface CompanyAgents {
+  company: string;
+  companyName?: string;
+  agents: AgentRow[];
+  pendingApprovals: number;
+  source: string;
+  seenAt: string;
+}
+
+export interface Sitrep {
+  from: string;
+  to: string;
+  sessions: SitrepSession[];
+  needsYou: NeedsYouItem[];
+  agents: CompanyAgents[];
+  quota: QuotaCell;
+}
+
+/** The report from JSON text, or undefined when it is not one (a bad message never replaces a good picture). */
+export function parseSitrep(text: string): Sitrep | undefined {
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+  if (typeof value !== "object" || value === null) return undefined;
+  const v = value as Record<string, unknown>;
+  const ok = typeof v["from"] === "string" && typeof v["to"] === "string" && Array.isArray(v["sessions"])
+    && Array.isArray(v["needsYou"]) && Array.isArray(v["agents"]) && typeof v["quota"] === "object" && v["quota"] !== null;
+  return ok ? (value as Sitrep) : undefined;
+}
