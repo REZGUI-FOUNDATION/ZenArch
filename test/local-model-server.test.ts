@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createServer, request } from "node:http";
 import type { IncomingMessage, Server, ServerResponse } from "node:http";
-import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -240,10 +240,17 @@ test("routes: 409 when off, 403 without Origin, 409 while busy, abort on disconn
 test("history: last 20 messages, oldest dropped over 24000 characters", () => {
   const home = mkdtempSync(path.join(tmpdir(), "zen-hist-"));
   try {
+    // Distinct times: messages written in the same millisecond sort inbox first (chat.ts), which is not what this test checks.
+    const at = (n: number) => new Date(Date.UTC(2026, 0, 1, 0, 0, n)).toISOString();
+    const line = (id: string, dir: string, n: number) => `${JSON.stringify({ id, dir, text: id, at: at(n) })}\n`;
+    mkdirSync(path.join(home, "chat", "_local"), { recursive: true });
+    let inbox = "", outbox = "";
     for (let i = 0; i < 15; i++) {
-      appendInbox(home, "_local", `q${i}`);
-      appendOutbox(home, "_local", undefined, `a${i}`);
+      inbox += line(`q${i}`, "in", 2 * i);
+      outbox += line(`a${i}`, "out", 2 * i + 1);
     }
+    writeFileSync(path.join(home, "chat", "_local", "inbox.jsonl"), inbox);
+    writeFileSync(path.join(home, "chat", "_local", "outbox.jsonl"), outbox);
     const h = historyFor(home);
     assert.equal(h.length, 20);
     assert.equal(h[0]!.content, "q5");
