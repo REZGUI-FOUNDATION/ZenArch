@@ -1,0 +1,47 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { layout, NO_HUB } from "../ui/src/lib/map.ts";
+import type { Row } from "../ui/src/lib/rows.ts";
+
+const row = (key: string, kind: Row["kind"], group?: string): Row => ({ key, name: key, id: key.slice(2, 6), kind, paused: false, ...(group ? { group } : {}) });
+const rows: Row[] = [
+  row("s:aaaa1", "needs", "lab"), row("s:bbbb2", "idle", "lab"), row("a:p:c:cto", "stuck", "Paperclip"),
+  row("a:p:c:ceo", "working", "Paperclip"), row("s:cccc3", "working"),
+];
+
+test("map: one hub per project or company, rows without one share the empty hub", () => {
+  const m = layout(rows);
+  assert.deepEqual(m.hubs.map((h) => h.key).sort(), [NO_HUB, "Paperclip", "lab"].sort());
+  assert.equal(m.nodes.length, 5);
+  assert.equal(m.nodes.find((n) => n.key === "a:p:c:cto")?.hub, "Paperclip");
+  assert.equal(m.nodes.find((n) => n.key === "s:aaaa1")?.label, "aaaa", "a session under its project shows its short id");
+  assert.equal(m.more, 0);
+});
+
+test("map: the same rows in any order give the same picture", () => {
+  assert.deepEqual(layout([...rows].reverse()), layout(rows));
+});
+
+test("map: the cap keeps needs you, stuck and working and folds the quietest idle rows", () => {
+  const many = [...rows, ...Array.from({ length: 40 }, (_, i) => row(`s:idle${String(i).padStart(2, "0")}`, "idle", `p${i % 3}`))];
+  const m = layout(many, 30);
+  assert.equal(m.nodes.length, 30);
+  assert.equal(m.more, many.length - 30);
+  for (const k of ["s:aaaa1", "a:p:c:cto", "a:p:c:ceo", "s:cccc3"]) assert.ok(m.nodes.some((n) => n.key === k), k);
+});
+
+test("map: no two nodes or hubs share a spot, and the box holds them all", () => {
+  const many = Array.from({ length: 30 }, (_, i) => row(`s:n${String(i).padStart(2, "0")}`, "working", `p${i % 4}`));
+  const m = layout(many);
+  const spots = [...m.hubs, ...m.nodes].map((p) => `${p.x},${p.y}`);
+  assert.equal(new Set(spots).size, spots.length);
+  for (const p of [...m.hubs, ...m.nodes, { x: 0, y: 0 }]) {
+    assert.ok(p.x > m.box.x && p.x < m.box.x + m.box.w && p.y > m.box.y && p.y < m.box.y + m.box.h);
+  }
+});
+
+test("map: nothing to show is an empty map around the centre", () => {
+  const m = layout([]);
+  assert.deepEqual([m.hubs, m.nodes, m.more], [[], [], 0]);
+  assert.ok(m.box.w > 0 && m.box.h > 0);
+});
