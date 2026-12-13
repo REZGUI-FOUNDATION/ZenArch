@@ -12,6 +12,11 @@
 
 <p align="center"><a href="README.md">English</a> · <a href="ROADMAP.md">الخارطة (بالإنجليزية)</a> · <a href="CONTRIBUTING.md">المساهمة</a> · <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/discussions">النقاشات</a></p>
 
+<p align="center">
+  <img src="docs/assets/screens/cockpit-arabic.webp" width="100%" alt="قمرة ZenArch بالعربية، من اليمين إلى اليسار، بالوضع الداكن، ببيانات تجريبية وهمية من zenarch demo.">
+  <br><sub>لقطة حقيقية من <code>zenarch demo</code> (بيانات وهمية). المزيد: <a href="docs/assets/screens/cockpit-light.webp">الوضع الفاتح</a> · <a href="docs/assets/screens/cockpit-phone.webp">الهاتف</a> · <a href="docs/assets/screens/needs-you.webp">بطاقة «يحتاجك»</a></sub>
+</p>
+
 <p align="center"><img src="docs/assets/diagrams/hero.svg" width="100%" alt="الإنسان في القيادة بمفتاح normal وgodmode، وZenArch في الوسط، والإشارات تصعد من وكلاء البرمجة وشركات الوكلاء والنماذج والبوتات وحاسوبك، ولاحقاً المنزل والأجهزة."></p>
 
 ZenArch (تُنطق «زِن-آرك») حزام لا نموذج: تطبيق ويب محلي يأتيك فيه كل وكيل، فتبقى أنت صاحب القرار. يجمع اليوم وكلاء الذكاء الصناعي، ويكبر خطوة خطوة ليصير بوابة واحدة بينك وبين كل ما تشغّله، ومنه الأجهزة والأماكن. استعمل أدواتك كما صمّمها مزوّدوها، بلا مفاتيح API، تحت لوحة واحدة فوقها كلها، على أي نظام، ولو على حاسوب ضعيف.
@@ -44,6 +49,14 @@ ZenArch (تُنطق «زِن-آرك») حزام لا نموذج: تطبيق وي
 - الذاكرة: الهدف أقل من 200 MB في الخمول؛ قاس `npm run measure:memory` about 84 MB على البيانات التجريبية.
 - القرص: الحزمة about 440 kB (about 840 kB بعد الفك) حسب `npm pack`.
 - اختياري: Claude Code لرؤية جلساتك الحقيقية، وشركة وكلاء محلية (Paperclip أول محوّل) لعرض المنسّق.
+
+### إزالة التثبيت
+```
+zenarch autostart off --yes     # فقط إن فعّلت التشغيل عند الدخول
+zenarch setup --remove --yes    # يزيل خطافاتنا ويعيد لك شريط الحالة الخاص بك (بنسخة احتياطية أولا)
+npm uninstall -g zenarch
+```
+مجلد بياناتك `~/.zenarch` يبقى حتى تحذفه أنت بنفسك.
 
 ## لماذا ZenArch
 عملك موزّع على أدوات كثيرة: وكلاء برمجة في الطرفيات، وشركات وكلاء بلوحات مهامها، وتطبيقات محادثة، وملفات. كل أداة تطلب أن تذهب إليها، فتضيع الوقت في التنقل وتفوتك القرارات التي تنتظرك. في ZenArch يأتيك كل وكيل كما يرفع القادة تقاريرهم إلى قائد واحد، ولا يحلّ محلّ أدواتك: يقرؤها ويوجّهها ويرفع إليك ما يحتاجك فقط.

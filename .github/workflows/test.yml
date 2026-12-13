@@ -82,9 +82,18 @@ jobs:
           npm ci --prefix ui --ignore-scripts --no-audit --no-fund
       - name: Pack (prepack builds dist/ and ui/dist)
         run: npm pack
-      - name: Install the tarball globally
-        # The tarball was just packed from this checkout; its one dependency is pinned in package-lock.json.
-        run: npm install -g ./zenarch-*.tgz --no-audit --no-fund # zizmor: ignore[adhoc-packages]
+      # The installers install the tarball just packed from this checkout (ZENARCH_PACKAGE);
+      # its one dependency is pinned in package-lock.json.
+      - name: Install the tarball with install.sh
+        if: runner.os != 'Windows'
+        run: ZENARCH_PACKAGE="$PWD/$(ls zenarch-*.tgz)" sh site/install.sh
+      - name: Install the tarball with install.ps1
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:ZENARCH_PACKAGE = (Resolve-Path zenarch-*.tgz).Path
+          Get-Content -Raw site/install.ps1 | Invoke-Expression
+          if (-not (Get-Command zenarch -ErrorAction SilentlyContinue)) { exit 1 }
       - name: Run the installed command
         run: |
           cd "$RUNNER_TEMP"
@@ -93,5 +102,3 @@ jobs:
           zenarch status --home "$RUNNER_TEMP/empty" || test $? -eq 1
       - name: Acceptance test (event to screen)
         run: npm run acceptance
-      - name: Installer scripts parse
-        run: sh -n site/install.sh

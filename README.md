@@ -30,6 +30,14 @@
   <a href="README.ar.md">العربية</a>
 </p>
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screens/cockpit-dark.webp">
+    <img src="docs/assets/screens/cockpit-light.webp" width="100%" alt="The ZenArch cockpit in light mode, running zenarch demo with fake data: four tiles (needs you, working, stuck, idle), the Claude quota, a command map of sessions and agents around your assistant, the Needs you list and live activity.">
+  </picture>
+  <br><sub>Real screenshot of <code>zenarch demo</code> (fake data). More: <a href="docs/assets/screens/cockpit-arabic.webp">Arabic, right to left</a> · <a href="docs/assets/screens/cockpit-phone.webp">phone</a> · <a href="docs/assets/screens/needs-you.webp">a Needs you card</a></sub>
+</p>
+
 <p align="center"><img src="docs/assets/diagrams/hero.svg" width="100%" alt="ZenArch, the human gateway to everything: one human at the top, in command, with a normal and a godmode switch; ZenArch in the middle; signals flowing up from coding agents, agent companies, models, bots and channels, your computer, and later home and devices. What needs you flows up; your decisions flow down."></p>
 
 ZenArch (say "Zen-Arc") is **a harness, not a model**: a local web cockpit where every agent comes to you. Use your AI tools natively, without API keys, under one board that sits above all of them, on any OS, even a weak PC. Today it gathers your AI agents; step by step it grows into one gateway between you and everything you run, devices and places included.
@@ -110,6 +118,7 @@ zenarch doctor    # one-screen check: Node, data folder, sensors, port, UI
 zenarch setup     # connect Claude Code: shows the change; add --yes to write it (backup first)
 zenarch           # start the cockpit on http://127.0.0.1:3700 and open the browser
 zenarch status    # the situation report in your terminal
+zenarch update      # check for a newer version (only when you run it)
 ```
 `zenarch setup --remove --yes` takes the sensors out again. What ZenArch reads and keeps: [PRIVACY.md](PRIVACY.md).
 
@@ -121,6 +130,14 @@ zenarch status    # the situation report in your terminal
 - Disk: the package is about 440 kB (about 840 kB unpacked), from `npm pack`, plus one dependency (zod).
 - Optional: Claude Code, to see your real sessions.
 - Optional: a local agent company (Paperclip is the first adapter), for the orchestrator view.
+
+### Uninstall
+```
+zenarch autostart off --yes     # only if you turned autostart on
+zenarch setup --remove --yes    # removes our hooks and gives your own status line back (backup first)
+npm uninstall -g zenarch
+```
+Your data folder `~/.zenarch` stays until you delete it yourself.
 
 Developers: `npm ci`, then `npm test`. `npm run zenarch -- <command>` runs the CLI from the sources.
 

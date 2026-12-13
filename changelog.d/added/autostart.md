@@ -1,0 +1,1 @@
+zenarch autostart on|off|status (opt-in) starts the server at login without opening the browser: a Startup .cmd on Windows, a LaunchAgent on macOS, an XDG autostart entry on Linux; nothing is written without --yes (#111). (thanks @REZGUI)
