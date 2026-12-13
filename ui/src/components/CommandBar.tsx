@@ -69,13 +69,13 @@ export function CommandBar({ t, lang, session, name, chat, local, voice: voiceOn
   const waiting = !isLocal && isWaiting(messages, Date.now());
 
   return (
-    <div className={`sticky bottom-0 z-30 bg-gradient-to-t from-paper from-60% to-transparent pt-4 pb-3 ${drag ? "rounded-xl outline-2 outline-dashed outline-torii" : ""}`}
+    <div className={`sticky bottom-0 z-30 bg-gradient-to-t from-paper from-60% to-transparent pt-4 pb-3 max-sm:bg-paper max-sm:bg-none max-sm:pt-2 ${drag ? "rounded-xl outline-2 outline-dashed outline-torii" : ""}`}
       onDragOver={(e) => { if (capable && e.dataTransfer.types.includes("Files")) { e.preventDefault(); setDrag(true); } }}
       onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDrag(false); }}
       onDrop={(e) => { setDrag(false); if (capable && e.dataTransfer.files.length > 0) { e.preventDefault(); att.add([...e.dataTransfer.files]); } }}>
       {drag && <p role="status" className="mb-1 px-1 text-xs text-torii">{t("attach.drop")}</p>}
       {local.enabled && (
-        <div role="group" aria-label={t("local.target")} className="mb-2 inline-flex rounded-md border border-strong p-0.5 text-xs">
+        <div role="group" aria-label={t("local.target")} className="mb-2 inline-flex rounded-md border border-strong bg-paper p-0.5 text-xs">
           {(["claude", "local"] as const).map((v) => (
             <button key={v} type="button" aria-pressed={picked === v} onClick={() => { setPicked(v); setError(undefined); }}
               className={`min-h-10 rounded px-3 outline-offset-2 focus-visible:outline-2 ${picked === v ? "bg-ink text-paper" : "text-stone hover:text-ink"}`}>{t(v === "claude" ? "local.claude" : "local.local")}</button>
