@@ -8,7 +8,7 @@
 </p>
 
 <h3 align="center">The human gateway to everything.</h3>
-<p align="center"><b>Every AI agent, every tool and, one day, every machine reports to one place. You keep the last word.</b></p>
+<p align="center"><b>The command center above all your AI agents and tools. One screen, one chat, every agent: Claude Code, local models, agent companies. You stay in command. Local-first, open source.</b></p>
 
 <p align="center">
   <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/actions/workflows/checks.yml"><img src="https://img.shields.io/github/actions/workflow/status/REZGUI-FOUNDATION/ZenArch/checks.yml?branch=main&label=checks" alt="Checks status"></a>
