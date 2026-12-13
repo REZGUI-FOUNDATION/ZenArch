@@ -16,8 +16,10 @@ export interface MapLayout {
 
 /** Hub key of rows that have no project or company. */
 export const NO_HUB = "";
-const FAN = 7; // nodes per ring around a hub
-const NODE_GAP = 26; // degrees between two nodes of one ring
+const GAP = 66; // room between two nodes of one ring, in map units (a label fits)
+const SPREAD = (200 * Math.PI) / 180; // a hub's fan opens at most this wide, facing away from the centre
+const ringOf = (i: number) => 92 + i * 60; // distance of ring i from its hub
+const fits = (i: number) => Math.floor((SPREAD * ringOf(i)) / GAP) + 1;
 const PAD = 70; // room for labels around the box
 
 const byKey = (a: { key: string }, b: { key: string }) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
@@ -32,22 +34,25 @@ export function layout(rows: readonly Row[], max = 30): MapLayout {
     groups.set(g, [...(groups.get(g) ?? []), r]);
   }
   const keys = [...groups.keys()].sort();
-  const ringR = Math.max(170, keys.length * 52);
+  // Hubs sit on an ellipse, wider than tall, to match the wide map panel.
+  const rx = Math.max(300, keys.length * 75);
+  const ry = Math.round(rx * 0.55);
   const hubs: MapHub[] = [];
   const nodes: MapNode[] = [];
   keys.forEach((key, i) => {
     const a = -Math.PI / 2 + (2 * Math.PI * i) / keys.length;
-    const hx = Math.round(Math.cos(a) * ringR);
-    const hy = Math.round(Math.sin(a) * ringR);
+    const hx = Math.round(Math.cos(a) * rx);
+    const hy = Math.round(Math.sin(a) * ry);
     hubs.push({ key, label: key, x: hx, y: hy });
     const members = [...(groups.get(key) ?? [])].sort(byKey);
+    let ring = 0;
+    let first = 0; // index of the first member on this ring
     members.forEach((r, j) => {
-      const ring = Math.floor(j / FAN);
-      const inRing = Math.min(FAN, members.length - ring * FAN);
-      const slot = j % FAN;
-      // Spread around the outward direction; outer rings shift half a gap so labels do not stack.
-      const off = ((slot - (inRing - 1) / 2) * NODE_GAP + (ring % 2) * (NODE_GAP / 2)) * (Math.PI / 180);
-      const d = 82 + ring * 56;
+      if (j - first >= fits(ring)) { first = j; ring += 1; }
+      const d = ringOf(ring);
+      const inRing = Math.min(fits(ring), members.length - first);
+      // Centred on the outward direction; outer rings shift half a gap so labels do not stack.
+      const off = ((j - first - (inRing - 1) / 2) * GAP + (ring % 2) * (GAP / 2)) / d;
       nodes.push({
         key: r.key, label: r.key.startsWith("s:") && r.group !== undefined ? (r.id ?? r.name) : r.name, kind: r.kind, hub: key,
         x: Math.round(hx + Math.cos(a + off) * d), y: Math.round(hy + Math.sin(a + off) * d),
