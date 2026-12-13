@@ -1,1 +1,0 @@
-The core journal and audit log: an append-only raw event log in <home>/events/YYYY-MM-DD.jsonl (UTC days) with a tolerant reader, and a sha256 hash-chained audit log in <home>/audit/ that detects edits, deletions and reordering (thanks @reztahardz)

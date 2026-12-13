@@ -1,1 +1,0 @@
-Needs-you alerts are stricter: a browser notification only when a new item enters Needs you and the tab is in the background, one at a time (a repeat replaces the last, a click brings you back), and an optional soft beep in Settings, off by default (thanks @reztahardz)

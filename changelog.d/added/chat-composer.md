@@ -1,1 +1,0 @@
-The chat has a modern composer (auto-growing box, round send button, per-chat drafts, shortcut hints) and a richer conversation view (times, waiting dots, retry, copy message, the session folder with Open folder and Copy path). (thanks @reztahardz)

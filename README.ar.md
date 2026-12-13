@@ -14,7 +14,7 @@
 
 <p align="center">
   <img src="docs/assets/screens/cockpit-arabic.webp" width="100%" alt="قمرة ZenArch بالعربية، من اليمين إلى اليسار، بالوضع الداكن، ببيانات تجريبية وهمية من zenarch demo.">
-  <br><sub>لقطة حقيقية من <code>zenarch demo</code> (بيانات وهمية). المزيد: <a href="docs/assets/screens/cockpit-light.webp">الوضع الفاتح</a> · <a href="docs/assets/screens/cockpit-phone.webp">الهاتف</a> · <a href="docs/assets/screens/needs-you.webp">بطاقة «يحتاجك»</a></sub>
+  <br><sub>لقطة حقيقية من <code>zenarch demo</code> (بيانات وهمية). المزيد: <a href="docs/assets/screens/zenarch-demo.webp">عرض متحرك</a> · <a href="docs/assets/screens/chat-local-light.webp">المحادثة</a> · <a href="docs/assets/screens/cockpit-light.webp">الوضع الفاتح</a> · <a href="docs/assets/screens/cockpit-phone.webp">الهاتف</a> · <a href="docs/assets/screens/needs-you.webp">بطاقة «يحتاجك»</a></sub>
 </p>
 
 <p align="center"><img src="docs/assets/diagrams/hero.svg" width="100%" alt="الإنسان في القيادة بمفتاح normal وgodmode، وZenArch في الوسط، والإشارات تصعد من وكلاء البرمجة وشركات الوكلاء والنماذج والبوتات وحاسوبك، ولاحقاً المنزل والأجهزة."></p>

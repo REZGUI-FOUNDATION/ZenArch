@@ -1,1 +1,0 @@
-The cockpit chat guide `docs/chat.md`, the chat parts of `PRIVACY.md` and `docs/mcp.md`, roadmap part 2.1 marked done, and an end-to-end acceptance test of the chat with a real `zenarch mcp` child and no Claude (`npm run acceptance`); the channel now reads its start offset before it writes the link, so a first message cannot be skipped (issue #115) (thanks @reztahardz)
