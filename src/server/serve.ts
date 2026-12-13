@@ -1,5 +1,6 @@
 // Wire the read-only picture together (part 1.8, #61): the adapters write to the journal,
 // the server reads it. Used by `npm run serve`.
+import { spawn } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createClaudeCodePlugin } from "../adapters/claude-code/plugin.ts";
@@ -7,12 +8,17 @@ import { createPaperclipPlugin } from "../adapters/paperclip/plugin.ts";
 import { EventBus } from "../core/events.ts";
 import { Registry } from "../core/registry.ts";
 import { startServer } from "./http.ts";
-import type { RunningServer } from "./http.ts";
+import type { Activity, RunningServer } from "./http.ts";
 import { activityRoute } from "./activity-route.ts";
 import { auditRoute } from "./audit-route.ts";
 import { chatRoute } from "./chat-route.ts";
 import { createStream } from "./sse.ts";
 import { staticRoute } from "./static.ts";
+import { createUpdateChecker } from "./update-checker.ts";
+import { updateRoute } from "./update-route.ts";
+
+/** Env var that hands the start token to the restarted server, so the open browser tab keeps working. */
+export const TOKEN_ENV = "ZENARCH_RESTART_TOKEN";
 
 /** The UI build folder (part 1.9 fills it); missing is fine. */
 export const UI_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../ui/dist");
@@ -25,6 +31,10 @@ export interface ServeOptions {
   /** Claude Code projects folder (default: the real one). */
   projectsDir?: string;
   uiDir?: string;
+  /** Start token to reuse (set by a self-restart). */
+  token?: string;
+  /** The running version; turns on the update routes and the update checker (#111). */
+  currentVersion?: string;
 }
 
 export interface Serving {
@@ -43,17 +53,40 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   }
   const stream = createStream(options.home);
   const port = options.port;
+  const activity: Activity = { inFlight: 0, lastEnd: 0 };
+  const routes = [stream.route, chatRoute(options.home), auditRoute(options.home), activityRoute(options.home)];
+  let restart = (): void => undefined;
+  const current = options.currentVersion;
+  const checker = current === undefined ? undefined : createUpdateChecker({ home: options.home, current, activity, restart: () => restart() });
+  if (checker !== undefined && current !== undefined) routes.push(updateRoute({ home: options.home, current, checker, restart: () => restart() }));
   const server = await startServer({
     home: options.home,
     ...(port === undefined ? {} : { port }),
-    routes: [stream.route, chatRoute(options.home), auditRoute(options.home), activityRoute(options.home), staticRoute(options.uiDir ?? UI_DIR)],
+    ...(options.token === undefined ? {} : { token: options.token }),
+    activity,
+    routes: [...routes, staticRoute(options.uiDir ?? UI_DIR)],
   });
-  return {
+  // After an install: stop this server (frees the port), start a detached one with the same
+  // port and token, then exit. If the new one cannot start, nothing else is left running.
+  restart = () => {
+    void (async () => {
+      await serving.stop();
+      const entry = process.argv[1];
+      if (entry !== undefined) {
+        spawn(process.execPath, [entry, "serve", "--port", String(server.port), "--no-open"], { detached: true, stdio: "ignore", env: { ...process.env, [TOKEN_ENV]: server.token } }).unref();
+      }
+      process.exit(0);
+    })();
+  };
+  checker?.start();
+  const serving: Serving = {
     server,
     async stop() {
+      checker?.stop();
       stream.close();
       await server.close();
       for (const name of ["paperclip", "claude-code"]) if (registry.state(name) === "enabled") await registry.disable(name);
     },
   };
+  return serving;
 }
