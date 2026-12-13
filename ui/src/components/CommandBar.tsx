@@ -1,20 +1,74 @@
-// The command bar (#88, mockup v3): where you will tell your assistant what to do. Shown now, disabled,
-// so the road is visible (ROADMAP rule 12: nothing hidden); it arrives in phase 2.
+// The command bar (#88, #115): talk to the selected session when it has a live ZenArch channel.
+// Other sessions stay read only and the bar says why. Messages are shown as plain text, never as HTML.
 import { ArrowRight, ChevronRight } from "lucide-react";
-import type { T } from "../lib/i18n.ts";
+import { useEffect, useRef, useState } from "react";
+import type { Chat } from "../hooks/useChat.ts";
+import { CHAT_MAX, CHAT_WARN, sendChat } from "../lib/chat.ts";
+import { clock } from "../lib/format.ts";
+import type { Lang, T } from "../lib/i18n.ts";
 
-export function CommandBar({ t }: { t: T }) {
+interface Props { t: T; lang: Lang; session?: string; name?: string; chat: Chat }
+
+export function CommandBar({ t, lang, session, name, chat }: Props) {
+  const capable = session !== undefined && chat.live.has(session);
+  const [text, setText] = useState("");
+  const [error, setError] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  const log = useRef<HTMLOListElement>(null);
+  const label = name ?? "";
+  useEffect(() => { setText(""); setError(undefined); }, [session]);
+  useEffect(() => { const el = log.current; if (el) el.scrollTop = el.scrollHeight; }, [chat.messages.length, session]);
+
+  const submit = async () => {
+    const body = text.trim();
+    if (!capable || busy || body === "" || body.length > CHAT_MAX) return;
+    setBusy(true);
+    setError(undefined);
+    const r = await sendChat(session, text);
+    setBusy(false);
+    if (r.ok) {
+      setText("");
+      chat.append(r.message);
+      chat.refresh();
+    } else {
+      setError(r.why === undefined ? t("chat.offline") : t("chat.failed", { why: r.why }));
+    }
+  };
+  const reason = session === undefined ? t("cmdbar.pick") : capable ? "" : t("cmdbar.readOnly");
+  const show = text.length >= CHAT_WARN;
+  const over = text.length > CHAT_MAX;
+
   return (
     <div className="sticky bottom-0 z-30 bg-gradient-to-t from-paper from-60% to-transparent pt-4 pb-3">
-      <div className="flex items-center gap-3 rounded-xl border border-dashed border-strong bg-raised px-4 py-2.5 opacity-80">
-        <ChevronRight size={16} className="shrink-0 text-stone" aria-hidden />
-        <input type="text" disabled aria-describedby="cmdbar-soon" placeholder={t("cmdbar.placeholder")} aria-label={t("cmdbar.placeholder")}
-          className="min-w-0 flex-1 cursor-not-allowed bg-transparent text-sm placeholder:text-stone" />
-        <span id="cmdbar-soon" className="shrink-0 whitespace-nowrap rounded-full border border-hairline px-2.5 py-0.5 text-xs text-stone">{t("cmdbar.soon")}</span>
-        <button type="button" disabled aria-label={t("cmdbar.send")} className="grid size-8 shrink-0 cursor-not-allowed place-items-center rounded-md border border-hairline text-stone">
+      {capable && (
+        <section aria-label={t("chat.title", { name: label })} className="mb-2 rounded-xl border border-hairline bg-raised">
+          <ol ref={log} aria-live="polite" aria-relevant="additions" className="flex max-h-64 flex-col gap-2 overflow-y-auto px-4 py-3 text-sm">
+            {chat.messages.length === 0 && <li className="text-stone">{t("chat.empty")}</li>}
+            {chat.messages.map((m) => (
+              <li key={m.id} className={m.dir === "in" ? "self-end text-end" : "self-start"}>
+                <p className="text-xs text-stone">{m.dir === "in" ? t("chat.you") : t("chat.claude")} <bdi>{clock(m.at, lang)}</bdi></p>
+                <p dir="auto" className="whitespace-pre-wrap break-words">{m.text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      <form onSubmit={(e) => { e.preventDefault(); void submit(); }}
+        className={`flex items-end gap-3 rounded-xl border bg-raised px-4 py-2.5 ${capable ? "border-strong" : "border-dashed border-strong opacity-80"}`}>
+        <ChevronRight size={16} className="mb-2 shrink-0 text-stone" aria-hidden />
+        <textarea rows={1} value={text} disabled={!capable} dir="auto" onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void submit(); } }}
+          aria-label={capable ? t("cmdbar.chatWith", { name: label }) : t("cmdbar.placeholder")}
+          aria-describedby="cmdbar-note" placeholder={t("cmdbar.placeholder")}
+          className="max-h-32 min-h-8 min-w-0 flex-1 resize-none bg-transparent py-1 text-sm placeholder:text-stone disabled:cursor-not-allowed" />
+        {show && <span className={`mb-1.5 shrink-0 text-xs tabular-nums ${over ? "text-torii" : "text-stone"}`}>{t("cmdbar.count", { n: text.length, max: CHAT_MAX })}</span>}
+        <button type="submit" disabled={!capable || busy || text.trim() === "" || over} aria-label={t("cmdbar.send")}
+          className="grid size-8 shrink-0 place-items-center rounded-md border border-hairline text-stone enabled:text-ink enabled:hover:bg-paper disabled:cursor-not-allowed">
           <ArrowRight size={14} aria-hidden className="rtl:-scale-x-100" />
         </button>
-      </div>
+      </form>
+      <p id="cmdbar-note" className="mt-1 px-1 text-xs text-stone">{capable ? t("cmdbar.hint") : reason}</p>
+      {error !== undefined && <p role="alert" className="mt-1 px-1 text-xs text-torii">{error}</p>}
     </div>
   );
 }

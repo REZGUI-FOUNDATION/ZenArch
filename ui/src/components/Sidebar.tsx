@@ -5,6 +5,7 @@ import type { LucideIcon } from "lucide-react";
 import type { Key, T } from "../lib/i18n.ts";
 import type { TabId } from "../lib/prefs.ts";
 import { Mark } from "./Mark.tsx";
+import { ReportProblem } from "./ReportProblem.tsx";
 
 export const TAB_ICON: Record<TabId, LucideIcon> = { command: Compass, sessions: SquareTerminal, agents: Network, quota: Gauge, security: ShieldCheck, settings: Settings2 };
 const GROUPS: { title?: Key; tabs: TabId[] }[] = [
@@ -63,7 +64,10 @@ export function Sidebar({ tabs, tab, counts, needs, t }: Props) {
           ))}
         </ul>
       </nav>
-      <p className="mt-auto border-t border-hairline px-2 pt-3 font-mono text-xs text-stone" dir="ltr">{location.host}</p>
+      <div className="mt-auto flex flex-col gap-1 border-t border-hairline px-2 pt-3 text-xs text-stone">
+        <ReportProblem t={t} className="underline underline-offset-2 hover:text-ink" />
+        <p className="font-mono" dir="ltr">{location.host}</p>
+      </div>
     </aside>
   );
 }
