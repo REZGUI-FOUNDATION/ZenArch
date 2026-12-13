@@ -1,0 +1,140 @@
+// /api/assistant and /api/chat/local (#132): the local model settings and the chat with a loopback
+// OpenAI-compatible gateway. The token check runs first (http.ts); every POST also passes readJsonWrite.
+// The key is read here, sent to the gateway only, and never put in a response, an audit entry or a log.
+import { randomUUID } from "node:crypto";
+import { AuditLog } from "../core/audit.ts";
+import { appendInbox, appendOutbox, MAX_TEXT, readMessages } from "../core/chat.ts";
+import { chatCompletion, listModels } from "../core/local-model-client.ts";
+import type { ChatTurn } from "../core/local-model-client.ts";
+import { checkKey, normalizeEndpoint, publicSettings, readKey, readSettings, saveSettings } from "../core/local-model.ts";
+import type { SettingsPatch } from "../core/local-model.ts";
+import { SECURITY_HEADERS } from "./guard.ts";
+import type { Route } from "./http.ts";
+import { readJsonWrite, reply } from "./write.ts";
+
+const LOCAL = "_local";
+const MAX_TURNS = 20;
+const MAX_HISTORY_CHARS = 24000;
+
+/** The last 20 messages as gateway turns, oldest dropped until the total is at most 24000 characters. */
+export function historyFor(home: string): ChatTurn[] {
+  const turns = readMessages(home, LOCAL, MAX_TURNS).map((m): ChatTurn => ({ role: m.dir === "in" ? "user" : "assistant", content: m.text }));
+  let total = turns.reduce((n, t) => n + t.content.length, 0);
+  while (turns.length > 1 && total > MAX_HISTORY_CHARS) total -= turns.shift()?.content.length ?? 0;
+  return turns;
+}
+
+function asObject(body: unknown): Record<string, unknown> {
+  return typeof body === "object" && body !== null ? (body as Record<string, unknown>) : {};
+}
+
+function message(e: unknown, key: string | undefined): string {
+  const text = e instanceof Error ? e.message : "the request failed";
+  return key !== undefined && key !== "" ? text.split(key).join("[key]") : text;
+}
+
+function patchFrom(b: Record<string, unknown>): SettingsPatch | undefined {
+  const patch: SettingsPatch = {};
+  if (b["choice"] !== undefined) {
+    if (b["choice"] !== "claude" && b["choice"] !== "local") return undefined;
+    patch.choice = b["choice"];
+  }
+  if (b["enabled"] !== undefined) {
+    if (typeof b["enabled"] !== "boolean") return undefined;
+    patch.enabled = b["enabled"];
+  }
+  for (const name of ["endpoint", "model", "key"] as const) {
+    const v = b[name];
+    if (v === undefined) continue;
+    if (typeof v !== "string") return undefined;
+    patch[name] = v;
+  }
+  return patch;
+}
+
+export function assistantRoute(home: string): Route {
+  let audit: AuditLog | undefined;
+  let busy = false;
+  const log = (input: { action: string; target: string; detail: unknown }): void => {
+    audit ??= new AuditLog(home);
+    audit.append({ actor: "board", ...input });
+  };
+
+  const settingsRoute: Route = async (req, res, url) => {
+    if (url.pathname === "/api/assistant") {
+      if (req.method === "GET" || req.method === "HEAD") return reply(res, 200, publicSettings(home));
+      const body = await readJsonWrite(req, res);
+      if (body === undefined) return true;
+      const patch = patchFrom(asObject(body));
+      if (patch === undefined) return reply(res, 400, { error: "choice is claude or local, enabled is true or false, the rest are text" });
+      let saved;
+      try {
+        saved = saveSettings(home, patch);
+      } catch (e) {
+        return reply(res, 400, { error: message(e, patch.key) });
+      }
+      const keyChanged = patch.key === undefined ? "kept" : patch.key.trim() === "" ? "removed" : "set";
+      log({ action: "assistant.settings", target: "local-model", detail: { choice: saved.choice ?? null, enabled: saved.local.enabled, endpointSet: saved.local.endpoint !== "", modelSet: saved.local.model !== "", keyChanged } });
+      return reply(res, 200, saved);
+    }
+    if (url.pathname === "/api/assistant/test") {
+      const body = await readJsonWrite(req, res);
+      if (body === undefined) return true;
+      const b = asObject(body);
+      const saved = readSettings(home);
+      const given = typeof b["key"] === "string" ? b["key"].trim() : "";
+      let key: string | undefined = given === "" ? undefined : given;
+      try {
+        const endpoint = typeof b["endpoint"] === "string" && b["endpoint"].trim() !== "" ? normalizeEndpoint(b["endpoint"]) : saved.local.endpoint;
+        if (endpoint === "") return reply(res, 200, { ok: false, error: "set the endpoint first" });
+        if (key !== undefined) checkKey(key);
+        else if (endpoint === saved.local.endpoint) key = readKey(home); // the saved key goes only to the saved endpoint
+        return reply(res, 200, { ok: true, models: await listModels(endpoint, key) });
+      } catch (e) {
+        return reply(res, 200, { ok: false, error: message(e, key) });
+      }
+    }
+    return false;
+  };
+
+  return async (req, res, url) => {
+    if (url.pathname !== "/api/chat/local") return settingsRoute(req, res, url);
+    if (req.method === "GET" || req.method === "HEAD") {
+      const s = readSettings(home).local;
+      return reply(res, 200, { enabled: s.enabled, model: s.model, messages: readMessages(home, LOCAL) });
+    }
+    const body = await readJsonWrite(req, res);
+    if (body === undefined) return true;
+    const text = asObject(body)["text"];
+    if (typeof text !== "string" || text.trim() === "" || text.length > MAX_TEXT) return reply(res, 400, { error: `text must be 1 to ${MAX_TEXT} characters` });
+    const s = readSettings(home).local;
+    if (!s.enabled || s.model === "" || s.endpoint === "") return reply(res, 409, { error: "the local model is off" });
+    if (busy) return reply(res, 409, { error: "a reply is still running" });
+    busy = true;
+    const key = readKey(home);
+    const abort = new AbortController();
+    res.on("close", () => {
+      if (!res.writableFinished) abort.abort();
+    });
+    try {
+      const id = randomUUID();
+      const sent = appendInbox(home, LOCAL, text, id);
+      log({ action: "chat.local.send", target: s.model, detail: { message: id, length: text.length } });
+      res.writeHead(200, { ...SECURITY_HEADERS, "content-type": "application/x-ndjson; charset=utf-8" });
+      const line = (v: unknown): void => {
+        if (!res.destroyed) res.write(`${JSON.stringify(v)}\n`);
+      };
+      line({ message: sent });
+      try {
+        const full = await chatCompletion({ endpoint: s.endpoint, key, model: s.model, messages: historyFor(home), onDelta: (delta) => line({ delta }), signal: abort.signal });
+        line({ reply: appendOutbox(home, LOCAL, id, full) });
+      } catch (e) {
+        line({ error: message(e, key) });
+      }
+      res.end();
+    } finally {
+      busy = false;
+    }
+    return true;
+  };
+}
