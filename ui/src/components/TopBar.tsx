@@ -1,6 +1,6 @@
 // The top bar of the app shell (#88): the page title and what waits, the level switch, the link
 // state and the theme switch. Below the lg breakpoint it also carries the tabs (no sidebar there).
-import { Moon, Search, Sun } from "lucide-react";
+import { Bell, Moon, Search, Sun } from "lucide-react";
 import type { Key, T } from "../lib/i18n.ts";
 import type { Level, TabId } from "../lib/prefs.ts";
 import type { LinkStatus } from "../lib/stream.ts";
@@ -40,6 +40,11 @@ export function TopBar({ tabs, tab, level, onLevel, link, linkWord, needs, onJum
         {link !== "denied" && <Shape kind={link === "live" ? "working" : link === "lost" ? "stuck" : "idle"} />}
         <span className="max-w-64 truncate">{linkWord}</span>
       </p>
+      <a href="#command" aria-label={needs > 0 ? t("needs.count", { n: needs }) : t("bell.none")} title={needs > 0 ? t("needs.count", { n: needs }) : t("bell.none")}
+        className="relative grid size-9 place-items-center rounded-full border border-hairline bg-raised text-stone transition-colors hover:text-ink">
+        <Bell size={16} strokeWidth={1.75} aria-hidden />
+        {needs > 0 && <span className="absolute -end-1 -top-1 grid min-w-4 place-items-center rounded-full bg-torii px-1 text-[10px] font-semibold text-on-accent tabular-nums">{needs}</span>}
+      </a>
       <button type="button" onClick={onTheme} aria-label={t("theme.switch")} title={t("theme.switch")}
         className="grid size-9 place-items-center rounded-full border border-hairline bg-raised text-stone transition-colors hover:text-ink active:scale-[0.97]">
         {dark ? <Sun size={16} strokeWidth={1.75} aria-hidden /> : <Moon size={16} strokeWidth={1.75} aria-hidden />}
