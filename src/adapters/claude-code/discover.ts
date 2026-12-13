@@ -62,6 +62,8 @@ export function findOnPath(command: string, e: Env, extraDirs: string[] = []): s
   const dirs = [...pathValue.split(win ? ";" : ":"), ...extraDirs].map((d) => d.trim()).filter((d) => d !== "");
   const names = win ? windowsNames(command, e) : [command];
   for (const dir of dirs) {
+    // A relative PATH entry depends on the current folder: skip it rather than run a planted file.
+    if (!(win ? path.win32.isAbsolute(dir) : path.posix.isAbsolute(dir))) continue;
     const base = path.resolve(dir);
     for (const name of names) {
       const candidate = path.join(base, name);
