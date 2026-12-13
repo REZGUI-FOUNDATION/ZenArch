@@ -6,7 +6,7 @@ test("preferences fall back field by field and Settings cannot be turned off", (
   assert.deepEqual(parsePrefs(null), DEFAULT_PREFS);
   assert.deepEqual(parsePrefs("{oops"), DEFAULT_PREFS);
   assert.deepEqual(parsePrefs(`{"theme":"dark","level":"x","lang":"ar","tabsOff":["agents","settings","nope"]}`),
-    { theme: "dark", level: "seat", lang: "ar", tabsOff: ["agents"], notify: false, sound: false, muted: [], pinned: [] });
+    { theme: "dark", level: "seat", lang: "ar", tabsOff: ["agents"], notify: false, sound: false, muted: [], pinned: [], voice: false });
   assert.equal(parsePrefs(`{"notify":true}`).notify, true);
   assert.equal(parsePrefs(`{"notify":"yes"}`).notify, false);
   assert.equal(parsePrefs(`{"sound":true}`).sound, true);

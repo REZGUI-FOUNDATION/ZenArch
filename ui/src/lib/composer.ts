@@ -66,9 +66,9 @@ export function textDir(text: string): "rtl" | "ltr" | "auto" {
   return "auto";
 }
 
-export function canSend(s: { text: string; busy: boolean; capable: boolean }): boolean {
+export function canSend(s: { text: string; busy: boolean; capable: boolean; files?: number; blocked?: boolean }): boolean {
   const n = s.text.trim().length;
-  return s.capable && !s.busy && n > 0 && s.text.length <= CHAT_MAX;
+  return s.capable && !s.busy && s.blocked !== true && (n > 0 || (s.files ?? 0) > 0) && s.text.length <= CHAT_MAX;
 }
 
 /** True when the newest "in" message has no later "out" message and is under 10 minutes old. */

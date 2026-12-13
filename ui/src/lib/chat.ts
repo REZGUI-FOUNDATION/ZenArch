@@ -1,6 +1,9 @@
 // The chat with a live Claude Code session (#115): the shapes of GET/POST /api/chat and the send call.
 // "in" is the board's message to Claude, "out" is Claude's reply. No DOM here; text is shown as text only.
 
+import { isUploadInfo } from "./attachments.ts";
+import type { UploadInfo } from "./attachments.ts";
+
 export const CHAT_MAX = 4000;
 /** Show the counter from this length on. */
 export const CHAT_WARN = 3600;
@@ -12,13 +15,16 @@ export interface ChatMessage {
   text: string;
   at: string;
   replyTo?: string;
+  /** Files sent with the message (name, size and kind only). */
+  files?: UploadInfo[];
 }
 
 export function isMessage(v: unknown): v is ChatMessage {
   if (typeof v !== "object" || v === null) return false;
   const m = v as Record<string, unknown>;
   return typeof m["id"] === "string" && (m["dir"] === "in" || m["dir"] === "out") && typeof m["text"] === "string" && typeof m["at"] === "string"
-    && (m["replyTo"] === undefined || typeof m["replyTo"] === "string");
+    && (m["replyTo"] === undefined || typeof m["replyTo"] === "string")
+    && (m["files"] === undefined || (Array.isArray(m["files"]) && m["files"].every(isUploadInfo)));
 }
 
 function json(text: string): Record<string, unknown> | undefined {
@@ -47,14 +53,14 @@ export function parseConversation(text: string): { live: boolean; cwd: string | 
 export type SendResult = { ok: true; message: ChatMessage } | { ok: false; why?: string };
 
 /** POST one message. A refusal gives the server's plain-text reason; a network failure gives no reason. */
-export async function sendChat(session: string, text: string, doFetch: typeof fetch = fetch): Promise<SendResult> {
+export async function sendChat(session: string, text: string, files: string[] = [], doFetch: typeof fetch = fetch): Promise<SendResult> {
   let res: Response;
   try {
     res = await doFetch("/api/chat", {
       method: "POST",
       credentials: "same-origin",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ session, text }),
+      body: JSON.stringify({ session, text, ...(files.length > 0 ? { files } : {}) }),
     });
   } catch {
     return { ok: false };

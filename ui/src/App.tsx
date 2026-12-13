@@ -26,6 +26,8 @@ import type { Pins } from "./lib/pins.ts";
 import { visibleTabs } from "./lib/prefs.ts";
 import { toRows } from "./lib/rows.ts";
 import { isHelpKey, isTypingTarget } from "./lib/welcome.ts";
+import { speechSupported } from "./lib/voice.ts";
+import type { SpeechHost } from "./lib/voice.ts";
 
 export function App() {
   const live = useLive();
@@ -73,7 +75,7 @@ export function App() {
         {help && <ShortcutsHelp t={t} onClose={() => setHelp(false)} />}
         <main className="mx-auto max-w-[1600px] px-4 sm:px-6">
           {tab === "settings" && <Settings prefs={prefs} set={setPrefs} t={t} onKeys={() => setHelp(true)} update={update} onUpdate={refreshUpdate} />}
-          {tab === "command" && s && <Command s={s} live={live} now={now} t={t} lang={lang} level={prefs.level} assistant={prefs.assistant} onAssistant={(assistant) => setPrefs({ assistant })} pins={pins} />}
+          {tab === "command" && s && <Command s={s} live={live} now={now} t={t} lang={lang} level={prefs.level} voice={prefs.voice && speechSupported(window as unknown as SpeechHost)} assistant={prefs.assistant} onAssistant={(assistant) => setPrefs({ assistant })} pins={pins} />}
           {tab === "sessions" && s && <Sessions s={s} t={t} lang={lang} pins={pins} />}
           {tab === "agents" && s && <Agents s={s} t={t} lang={lang} />}
           {tab === "quota" && s && <Quota quota={s.quota} t={t} lang={lang} now={now} />}

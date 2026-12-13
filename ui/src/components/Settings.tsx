@@ -6,7 +6,9 @@ import { ASSISTANTS, TABS } from "../lib/prefs.ts";
 import { postMode } from "../lib/update.ts";
 import type { UpdateInfo, UpdateMode } from "../lib/update.ts";
 import type { Assistant, Prefs, Theme } from "../lib/prefs.ts";
+import { ClearUploads } from "./ClearUploads.tsx";
 import { LocalModelCard } from "./LocalModelCard.tsx";
+import { VoiceSetting } from "./VoiceSetting.tsx";
 import { beep } from "../lib/sound.ts";
 import { ReportProblem } from "./ReportProblem.tsx";
 
@@ -39,6 +41,8 @@ export function Settings({ prefs, set, t, onKeys, update, onUpdate }: { prefs: P
       <Choice<Assistant | ""> legend={t("settings.assistant")} value={prefs.assistant ?? ""} onPick={(a) => { if (a) set({ assistant: a }); }}
         options={ASSISTANTS.map((a): [Assistant, string] => [a, t(a === "local" ? "welcome.local" : "welcome.channels")])} />
       <LocalModelCard t={t} />
+      <ClearUploads t={t} />
+      <VoiceSetting t={t} on={prefs.voice} onChange={(voice) => set({ voice })} />
       <Choice<Theme> legend={t("settings.theme")} value={prefs.theme} onPick={(theme) => set({ theme })}
         options={[["system", t("settings.system")], ["light", t("settings.light")], ["dark", t("settings.dark")]]} />
       <fieldset className="border-b border-hairline py-5">

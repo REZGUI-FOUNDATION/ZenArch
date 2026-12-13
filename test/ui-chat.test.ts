@@ -20,13 +20,13 @@ test("a conversation is sorted oldest first and keeps its text as it is", () => 
 test("send posts JSON; 201 gives the message, a refusal gives the plain-text reason", async () => {
   let seen: { url: string; init?: RequestInit } | undefined;
   const ok = (async (url: string, init?: RequestInit) => { seen = { url, ...(init ? { init } : {}) }; return new Response(JSON.stringify({ message: m("9", "in", "2026-12-13T10:00:00Z") }), { status: 201 }); }) as unknown as typeof fetch;
-  const r = await sendChat("s1", "hello", ok);
+  const r = await sendChat("s1", "hello", [], ok);
   assert.equal(r.ok, true);
   assert.equal(seen?.url, "/api/chat");
   assert.equal(seen?.init?.method, "POST");
   assert.deepEqual(JSON.parse(String(seen?.init?.body)), { session: "s1", text: "hello" });
   const no = (async () => new Response("no live channel", { status: 409 })) as unknown as typeof fetch;
-  assert.deepEqual(await sendChat("s1", "x", no), { ok: false, why: "no live channel" });
+  assert.deepEqual(await sendChat("s1", "x", [], no), { ok: false, why: "no live channel" });
   const down = (async () => { throw new Error("x"); }) as unknown as typeof fetch;
-  assert.deepEqual(await sendChat("s1", "x", down), { ok: false });
+  assert.deepEqual(await sendChat("s1", "x", [], down), { ok: false });
 });
