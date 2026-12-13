@@ -52,7 +52,7 @@ test("refusal: rebinding 421, cross-site 403, writes 405, good GET passes", () =
 test("POST passes only for /api/chat", () => {
   assert.equal(refusal({ ...ok, method: "POST" }, P, "/api/chat"), undefined);
   for (const p of ["/api/chat/x", "/api/assistant/x", "/api/audit", "/", undefined]) assert.equal(refusal({ ...ok, method: "POST" }, P, p), 405, String(p));
-  for (const p of ["/api/chat", "/api/chat/local", "/api/chat/open-folder", "/api/assistant", "/api/assistant/test", "/api/update/mode", "/api/update/install"]) assert.equal(refusal({ ...ok, method: "POST" }, P, p), undefined, p);
+  for (const p of ["/api/chat", "/api/chat/local", "/api/chat/open-folder", "/api/chat/upload", "/api/chat/uploads/clear", "/api/assistant", "/api/assistant/test", "/api/update/mode", "/api/update/install"]) assert.equal(refusal({ ...ok, method: "POST" }, P, p), undefined, p);
   assert.equal(refusal({ ...ok, method: "POST" }, P, "/api/update"), 405);
   assert.equal(refusal({ ...ok, method: "PUT" }, P, "/api/chat"), 405);
   assert.equal(refusal({ ...ok, method: "POST", origin: "http://evil.com" }, P, "/api/chat"), 403);

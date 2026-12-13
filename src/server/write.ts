@@ -12,14 +12,14 @@ export function reply(res: ServerResponse, status: number, body: unknown): true 
   return true;
 }
 
-// The body as text, or undefined when it is over the limit (the rest is discarded, not kept).
-function readBody(req: IncomingMessage): Promise<string | undefined> {
+// The body, or undefined when it is over `max` bytes (the rest is discarded, not kept).
+export function readCapped(req: IncomingMessage, max: number): Promise<Buffer | undefined> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
     let size = 0;
     req.on("data", (chunk: Buffer) => {
       size += chunk.length;
-      if (size > MAX_BODY) {
+      if (size > max) {
         // Keep nothing, and let the client finish sending (an early close can reset its connection),
         // but cut the connection after two seconds.
         req.removeAllListeners("data");
@@ -30,26 +30,33 @@ function readBody(req: IncomingMessage): Promise<string | undefined> {
       }
       chunks.push(chunk);
     });
-    req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+    req.on("end", () => resolve(Buffer.concat(chunks)));
     req.on("error", reject);
   });
 }
 
-/** The parsed JSON body of a write, or undefined after the refusal (403, 415, 413 or 400) was sent. */
-export async function readJsonWrite(req: IncomingMessage, res: ServerResponse): Promise<unknown | undefined> {
+/** True for a same-origin write; otherwise the 403 was sent and false is returned. */
+export function sameOriginWrite(req: IncomingMessage, res: ServerResponse): boolean {
   const origin = req.headers.origin;
   const site = req.headers["sec-fetch-site"];
   const siteValue = Array.isArray(site) ? site[0] : site;
   const port = Number(req.headers.host?.split(":").pop());
   if (origin === undefined || !originAllowed(origin, port) || !fetchSiteAllowed(siteValue) || (siteValue !== undefined && siteValue !== "same-origin")) {
     reply(res, 403, { error: "same-origin requests only" });
-    return undefined;
+    return false;
   }
+  return true;
+}
+
+/** The parsed JSON body of a write, or undefined after the refusal (403, 415, 413 or 400) was sent. */
+export async function readJsonWrite(req: IncomingMessage, res: ServerResponse): Promise<unknown | undefined> {
+  if (!sameOriginWrite(req, res)) return undefined;
   if (!(req.headers["content-type"] ?? "").toLowerCase().startsWith("application/json")) {
     reply(res, 415, { error: "application/json only" });
     return undefined;
   }
-  const raw = await readBody(req);
+  const buf = await readCapped(req, MAX_BODY);
+  const raw = buf?.toString("utf8");
   if (raw === undefined) {
     reply(res, 413, { error: "body over 16 KiB" });
     return undefined;

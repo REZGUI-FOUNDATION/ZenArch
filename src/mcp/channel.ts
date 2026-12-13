@@ -1,8 +1,10 @@
 // Channel mode of `zenarch mcp` (#115): link this process to its Claude Code session, forward new
 // inbox lines to Claude as channel notifications, and offer the zenarch_reply tool.
 import { statSync, unwatchFile, watchFile } from "node:fs";
+import type { ChatMessage } from "../core/chat.ts";
 import { appendOutbox, isValidSessionId, MAX_TEXT, readInboxFrom, removeLink, writeLink } from "../core/chat.ts";
 import { resolveInside } from "../core/paths.ts";
+import { readUpload } from "../core/uploads.ts";
 import { ArgError, type Tool } from "./protocol.ts";
 import type { Send, StartChannel } from "./stdio.ts";
 
@@ -36,6 +38,12 @@ export function replyTool(home: string, sessionId: string): Tool {
   };
 }
 
+/** The message text, plus the local paths of its attachments (#142) so Claude can read them with its file tools. */
+export function contentOf(home: string, sessionId: string, m: ChatMessage): string {
+  const paths = (m.files ?? []).map((f) => readUpload(home, sessionId, f.id)?.path).filter((p): p is string => p !== undefined);
+  return paths.length === 0 ? m.text : `${m.text}\n\nAttached files (local paths, read them with your file tools):\n${paths.map((p) => `- ${p}`).join("\n")}`;
+}
+
 /** The pump to pass to serveStdio. Starts at the current end of the inbox: old messages are not replayed. */
 export function channelPump(home: string, sessionId: string, cwd: string = process.env["CLAUDE_PROJECT_DIR"] ?? process.cwd()): StartChannel {
   return (send: Send) => {
@@ -51,7 +59,7 @@ export function channelPump(home: string, sessionId: string, cwd: string = proce
     const drain = (): void => {
       const { messages, nextOffset } = readInboxFrom(home, sessionId, offset);
       offset = nextOffset;
-      for (const m of messages) send({ jsonrpc: "2.0", method: "notifications/claude/channel", params: { content: m.text, meta: { chat_id: sessionId } } });
+      for (const m of messages) send({ jsonrpc: "2.0", method: "notifications/claude/channel", params: { content: contentOf(home, sessionId, m), meta: { chat_id: sessionId } } });
     };
     watchFile(inbox, { interval: 500 }, drain);
     let stopped = false;

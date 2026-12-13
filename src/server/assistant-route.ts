@@ -5,10 +5,10 @@ import { randomUUID } from "node:crypto";
 import { AuditLog } from "../core/audit.ts";
 import { appendInbox, appendOutbox, MAX_TEXT, readMessages } from "../core/chat.ts";
 import { chatCompletion, listModels } from "../core/local-model-client.ts";
-import type { ChatTurn } from "../core/local-model-client.ts";
 import { checkKey, normalizeEndpoint, publicSettings, readKey, readSettings, saveSettings } from "../core/local-model.ts";
 import type { SettingsPatch } from "../core/local-model.ts";
 import { SECURITY_HEADERS } from "./guard.ts";
+import { attachTo, resolveFiles } from "./local-attach.ts";
 import type { Route } from "./http.ts";
 import { readJsonWrite, reply } from "./write.ts";
 
@@ -17,8 +17,8 @@ const MAX_TURNS = 20;
 const MAX_HISTORY_CHARS = 24000;
 
 /** The last 20 messages as gateway turns, oldest dropped until the total is at most 24000 characters. */
-export function historyFor(home: string): ChatTurn[] {
-  const turns = readMessages(home, LOCAL, MAX_TURNS).map((m): ChatTurn => ({ role: m.dir === "in" ? "user" : "assistant", content: m.text }));
+export function historyFor(home: string): { role: "user" | "assistant"; content: string }[] {
+  const turns = readMessages(home, LOCAL, MAX_TURNS).map((m) => ({ role: m.dir === "in" ? ("user" as const) : ("assistant" as const), content: m.text }));
   let total = turns.reduce((n, t) => n + t.content.length, 0);
   while (turns.length > 1 && total > MAX_HISTORY_CHARS) total -= turns.shift()?.content.length ?? 0;
   return turns;
@@ -39,9 +39,11 @@ function patchFrom(b: Record<string, unknown>): SettingsPatch | undefined {
     if (b["choice"] !== "claude" && b["choice"] !== "local") return undefined;
     patch.choice = b["choice"];
   }
-  if (b["enabled"] !== undefined) {
-    if (typeof b["enabled"] !== "boolean") return undefined;
-    patch.enabled = b["enabled"];
+  for (const name of ["enabled", "images"] as const) {
+    const v = b[name];
+    if (v === undefined) continue;
+    if (typeof v !== "boolean") return undefined;
+    patch[name] = v;
   }
   for (const name of ["endpoint", "model", "key"] as const) {
     const v = b[name];
@@ -66,7 +68,7 @@ export function assistantRoute(home: string): Route {
       const body = await readJsonWrite(req, res);
       if (body === undefined) return true;
       const patch = patchFrom(asObject(body));
-      if (patch === undefined) return reply(res, 400, { error: "choice is claude or local, enabled is true or false, the rest are text" });
+      if (patch === undefined) return reply(res, 400, { error: "choice is claude or local, enabled and images are true or false, the rest are text" });
       let saved;
       try {
         saved = saveSettings(home, patch);
@@ -109,6 +111,10 @@ export function assistantRoute(home: string): Route {
     if (typeof text !== "string" || text.trim() === "" || text.length > MAX_TEXT) return reply(res, 400, { error: `text must be 1 to ${MAX_TEXT} characters` });
     const s = readSettings(home).local;
     if (!s.enabled || s.model === "" || s.endpoint === "") return reply(res, 409, { error: "the local model is off" });
+    const found = resolveFiles(home, LOCAL, asObject(body)["files"]);
+    if ("error" in found) return reply(res, 400, { error: found.error });
+    const attached = attachTo(text, found.uploads, s.images);
+    if ("error" in attached) return reply(res, 400, { error: attached.error });
     if (busy) return reply(res, 409, { error: "a reply is still running" });
     busy = true;
     const key = readKey(home);
@@ -118,7 +124,7 @@ export function assistantRoute(home: string): Route {
     });
     try {
       const id = randomUUID();
-      const sent = appendInbox(home, LOCAL, text, id);
+      const sent = appendInbox(home, LOCAL, text, id, attached.files);
       log({ action: "chat.local.send", target: s.model, detail: { message: id, length: text.length } });
       res.writeHead(200, { ...SECURITY_HEADERS, "content-type": "application/x-ndjson; charset=utf-8" });
       const line = (v: unknown): void => {
@@ -126,7 +132,7 @@ export function assistantRoute(home: string): Route {
       };
       line({ message: sent });
       try {
-        const full = await chatCompletion({ endpoint: s.endpoint, key, model: s.model, messages: historyFor(home), onDelta: (delta) => line({ delta }), signal: abort.signal });
+        const full = await chatCompletion({ endpoint: s.endpoint, key, model: s.model, messages: [...historyFor(home).slice(0, -1), { role: "user", content: attached.content }], onDelta: (delta) => line({ delta }), signal: abort.signal });
         line({ reply: appendOutbox(home, LOCAL, id, full) });
       } catch (e) {
         line({ error: message(e, key) });

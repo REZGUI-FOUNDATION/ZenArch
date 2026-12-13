@@ -16,6 +16,15 @@ export interface ChatMessage {
   text: string;
   at: string;
   replyTo?: string;
+  /** Files attached to an inbox message (#142): metadata only, never a path or content. */
+  files?: ChatFile[];
+}
+
+export interface ChatFile {
+  id: string;
+  name: string;
+  size: number;
+  kind: "image" | "text" | "file";
 }
 
 export interface ChatLink {
@@ -88,9 +97,11 @@ function append(home: string, sessionId: string, name: string, message: ChatMess
 }
 
 /** Board to Claude. Called only by the server. */
-export function appendInbox(home: string, sessionId: string, text: string, id: string = randomUUID()): ChatMessage {
+export function appendInbox(home: string, sessionId: string, text: string, id: string = randomUUID(), files?: ChatFile[]): ChatMessage {
   checkText(text);
-  return append(home, sessionId, "inbox.jsonl", { id, dir: "in", text, at: new Date().toISOString() });
+  const message: ChatMessage = { id, dir: "in", text, at: new Date().toISOString() };
+  if (files !== undefined && files.length > 0) message.files = files;
+  return append(home, sessionId, "inbox.jsonl", message);
 }
 
 /** Claude to board. Called only by the MCP process. */

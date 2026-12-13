@@ -14,6 +14,8 @@ export interface LocalModelSettings {
   /** The OpenAI-compatible base URL, ending in /v1, or "" when not set. */
   endpoint: string;
   model: string;
+  /** The model takes images (#142). Off by default: images are refused until the user says so. */
+  images: boolean;
 }
 
 export interface AssistantSettings {
@@ -35,7 +37,7 @@ export const MAX_MODEL = 200;
 /** The only host names accepted for the gateway (URL.hostname writes ::1 as [::1]). */
 export const LOOPBACK_HOSTS: ReadonlySet<string> = new Set(["127.0.0.1", "localhost", "[::1]"]);
 
-const EMPTY: AssistantSettings = { local: { enabled: false, endpoint: "", model: "" } };
+const EMPTY: AssistantSettings = { local: { enabled: false, endpoint: "", model: "", images: false } };
 // Control characters would let a value break a header or a log line.
 const CONTROL = /[\u0000-\u001f\u007f]/;
 
@@ -100,6 +102,7 @@ export function readSettings(home: string): AssistantSettings {
   if (v["choice"] === "claude" || v["choice"] === "local") out.choice = v["choice"];
   const local = (typeof v["local"] === "object" && v["local"] !== null ? v["local"] : {}) as Record<string, unknown>;
   out.local.enabled = local["enabled"] === true;
+  out.local.images = local["images"] === true;
   if (typeof local["endpoint"] === "string" && local["endpoint"] !== "") {
     try {
       out.local.endpoint = normalizeEndpoint(local["endpoint"]);
@@ -121,6 +124,7 @@ export function readSettings(home: string): AssistantSettings {
 export interface SettingsPatch {
   choice?: AssistantChoice;
   enabled?: boolean;
+  images?: boolean;
   endpoint?: string;
   model?: string;
   /** A new key; "" removes the saved key. Undefined keeps it. */
@@ -138,6 +142,7 @@ export function saveSettings(home: string, patch: SettingsPatch): PublicAssistan
     next.local.model = patch.model.trim();
   }
   if (patch.enabled !== undefined) next.local.enabled = patch.enabled;
+  if (patch.images !== undefined) next.local.images = patch.images;
   if (next.local.enabled && next.local.endpoint === "") throw new Error("set the endpoint before turning the local model on");
   if (patch.key !== undefined) {
     const key = patch.key.trim();
