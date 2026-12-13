@@ -16,7 +16,7 @@ The server answers `initialize` with the client's requested version when it is o
 
 ## Add it to Claude Code
 ```
-claude mcp add zenarch -- node <path-to-repo>/src/cli/zenarch.ts mcp
+claude mcp add zenarch -- zenarch mcp
 ```
 
 ## Privacy

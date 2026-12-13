@@ -1,12 +1,13 @@
 # ZenArch user interface
 
-The reference for building the ZenArch web UI (roadmap part 1.9). It records the design decisions the maintainers settled on 11/12/2026, before any UI code exists. Colours, type and spacing come from the [brand book](brand/README.md) and its [tokens](brand/tokens.json); this file says how they are used on screen.
+The reference for building the ZenArch web UI (roadmap part 1.9). It records the design decisions the maintainers settled on 11/12/2026, before the UI code was written. Colours, type and spacing come from the [brand book](brand/README.md) and its [tokens](brand/tokens.json); this file says how they are used on screen.
 
 Built in part 1.9 (issue #68) in `ui/`. Where a detail is still open, it is marked `[TO VERIFY]`.
 
 ## Build and run
 
-- `npm run ui:install` once, then `npm run ui:build`: Vite writes the static files to `ui/dist` (git-ignored).
+- Installed package (`npm install -g zenarch`): the UI ships prebuilt; `zenarch` serves it and opens the browser, `zenarch demo` shows fake data.
+- From a clone: `npm run ui:install` once, then `npm run ui:build`: Vite writes the static files to `ui/dist` (git-ignored).
 - `npm run serve` serves `ui/dist` on `127.0.0.1:3700`; open the start URL it prints.
 - `npm run zenarch -- status` prints the situation report in the terminal (`--json` for JSON), without the server.
 - `npm run zenarch -- demo` serves fake sessions and a fake company with a live writer on `127.0.0.1:3701`, so you can see every screen with no real agents (temp folder, never your real data).

@@ -1,11 +1,11 @@
 ---
 title: ZenArch roadmap
 lastUpdated: 2026-12-13
-currentVersion: none released yet (phase 1 in progress, part 1.6 merged)
+currentVersion: 0.1.0 (public preview, 13/12/2026)
 ---
 # ZenArch roadmap
 
-> **Approved by the maintainers (11/12/2026), extended 13/12/2026** with the second ChatGPT and Gemini consultation (items marked *(13/12)*). Phase 1 is being built: parts 1.2 to 1.6 are merged.
+> **Approved by the maintainers (11/12/2026), extended 13/12/2026** with the second ChatGPT and Gemini consultation (items marked *(13/12)*). Phase 1 (parts 1.1 to 1.10) is built and shipped as **0.1.0, a public preview**; its exit condition (7 days of use) is under way.
 
 <p align="center"><img src="docs/assets/diagrams/growing.svg" width="100%" alt="The ZenArch path: phase 0 done, phase 1 being built, version 1.0 after phase 5, then phases 6 to 10 and the horizon."></p>
 
@@ -17,7 +17,7 @@ Legend: ✅ done · ▶️ next · ⏳ later · 💭 under consideration
 
 ```
  0 proofs ─► 1 picture ─► 2 decisions ─► 3 orders ─► 4 hardening ─► 5 wider ══► 1.0 ─► 6 field ─► 7 chain ─► 8 HQ & marketplace ─► 9 life ─► 10 scale
-    ✅           ▶️            ⏳             ⏳            ⏳              ⏳                ⏳          ⏳             ⏳                 ⏳         💭
+    ✅           ✅            ▶️             ⏳            ⏳              ⏳                ⏳          ⏳             ⏳                 ⏳         💭
 ```
 
 ## What ZenArch is built on
@@ -31,12 +31,12 @@ Legend: ✅ done · ▶️ next · ⏳ later · 💭 under consideration
 - **Governance is the point.** Decisions, escalation, permission modes, audit and secret redaction are where existing dashboards are thinnest; ZenArch starts there.
 
 ## Version 1 = phases 1 to 5
-Sizes are first estimates in small reviewed pull requests (each file at most 800 lines) and lines of TypeScript with tests. They will be recalibrated after phase 1.
+Sizes are first estimates in small reviewed pull requests (each file at most 800 lines) and lines of TypeScript with tests. They will be recalibrated with 0.2.
 
 | Phase | Name | Focus | Plugins and tabs | Size (estimate) | Measured exit condition | State |
 |---|---|---|---|---|---|---|
 | 0 | Reconnaissance | Survey and proofs | Native session engine, hooks, stack footprint on a weak PC | — | Proofs work | ✅ |
-| 1 | Operations picture | See all your work from one screen. **Read-only.** | Core (5 parts); hook sensors with secret redaction; status-line quota reader; adapters for one interactive agent tool and one agent company (read); tabs: Command, Sessions, Agents, Cost & quota, Security & audit (viewer), Settings (Arabic + RTL); read-only CLI and MCP server; *(13/12)* the entity model and the two buses in the contract, an honest compatibility matrix in each adapter manifest, plain words in simple mode, a seed of resource links (projects) | Large: 18-22 PRs, 7-9k lines | Used for 7 days in a row; observation hook median under 150 ms and never blocks; idle core under 200 MB (board decision 13/12/2026, was 80 MB); zero secrets in the event log on the test fixtures; CI green on Windows, macOS and Linux; dogfooding: ZenArch's own development sessions are watched from the screen during that week, and every friction is filed as an issue | ▶️ |
+| 1 | Operations picture | See all your work from one screen. **Read-only.** | Core (5 parts); hook sensors with secret redaction; status-line quota reader; adapters for one interactive agent tool and one agent company (read); tabs: Command, Sessions, Agents, Cost & quota, Security & audit (viewer), Settings (Arabic + RTL); read-only CLI and MCP server; *(13/12)* the entity model and the two buses in the contract, an honest compatibility matrix in each adapter manifest, plain words in simple mode, a seed of resource links (projects) | Large: 18-22 PRs, 7-9k lines | Used for 7 days in a row; observation hook median under 150 ms and never blocks; idle core under 200 MB (board decision 13/12/2026, was 80 MB); zero secrets in the event log on the test fixtures; CI green on Windows, macOS and Linux; dogfooding: ZenArch's own development sessions are watched from the screen during that week, and every friction is filed as an issue | ✅ built, 0.1.0 preview (7-day use under way) |
 | 2 | Decision room | Every decision through one card | Decision hook (permission requests only, fails open to the native prompt); full policy engine with `normal` and `godmode` modes and the fixed deny list; Needs-you tab; emergency stop; the lead session woken with a ready brief; situation report; simple Daily Review; *(13/12)* risk per action (L0-L4 classification), the card shows the effect and the source of each command, an attention manager (five levels, quiet hours, "why now?" on every alert) | Medium: 12-15 PRs | 100% of permission requests in watched sessions go through Needs-you for a week; every deny-list case refused in both modes; emergency stop under one second; a written and tested rule for when a lead session is replaced by a fresh one as its context grows, with the core writing the hand-over brief between them | ⏳ |
 | 3 | Orders and tasks | Goal in plain words → brief → delegated lead → called only for exceptions | Tasks tab (Kanban, recurring tasks with a calendar); agent register, heartbeat and queue; one-level delegation that returns a summary plus a Markdown report; chat with a live session and "open in terminal"; CLI and MCP actions through the policy engine; *(13/12)* resource locks (no two agents on one file), the human as an executor inside a task, control state kept apart from the rebuildable index, receipts with effect and undo | Medium-large: 14-18 PRs | 5 real tasks go from goal to report without opening any other tool; a recurring task runs 7 days unattended; a "done" card is refused without concrete evidence (a diff, a test result or the changed file paths), and the agent's claim is shown apart from the proven result; a default cap on concurrent delegated leads that fits a dual-core 8 GB laptop [TO VERIFY] by measurement, adjustable in Settings, with the extra work queued | ⏳ |
 | 4 | Hardening | No critical finding; plugins isolated | Third-party plugins in a separate process under Node's permission model; security and license check, sha256 manifest, pinned versions, one-command rollback; hash-chained audit with verification; sensitivity levels enforced before any send; per-agent autonomy ladder; budgets; post-write secret check; backup, restore and "forget this"; *(13/12)* the full L0-L4 ladder, chaos and recovery tests (network cut mid-task, killed session, corrupt index) | Medium: 12-15 PRs | Security review with no critical or high finding; an undeclared write by a plugin is refused in a test; a tampered audit line is detected; autonomy is set per agent, project and kind of action (editing project files allowed, changing security or publishing settings needs approval), never one global switch, and the system never grants itself a permission; force-stopping ZenArch mid-work does not stop an interactive agent session or an agent company (test) | ⏳ |
@@ -76,7 +76,7 @@ The core and the official plugins keep the hard rules: native, no keys, no telem
 | Adapters sorted as cognitive, execution and actuators | Registry categories in phase 8; the contract stays register, heartbeat, status, result |
 
 ## Growth and discovery *(13/12)*
-A parallel track, not a phase: an honest [`llms.txt`](llms.txt), a homepage that search engines and AI assistants can read, dated use-case and comparison pages, and a monthly check of what AI assistants say about ZenArch. A public launch waits for a usable version. Issues ready for AI agents carry seven fields (problem, expected result, files, what not to touch, acceptance, test commands, security limits). `GOVERNANCE.md` and decision records come after 1.0 or with the first outside maintainer.
+A parallel track, not a phase: an honest [`llms.txt`](llms.txt), a homepage that search engines and AI assistants can read, dated use-case and comparison pages, and a monthly check of what AI assistants say about ZenArch. 0.1.0 is a public preview; the wider public launch waits for 1.0. Install channels: npm and the one-line installers since 0.1.0; Homebrew, Scoop and winget packages are planned. Issues ready for AI agents carry seven fields (problem, expected result, files, what not to touch, acceptance, test commands, security limits). `GOVERNANCE.md` and decision records come after 1.0 or with the first outside maintainer.
 
 ## Plugin adoption path (phase 8, prepared from phase 1)
 The plugin contract is designed in phase 1 and versioned semantically, with notice before any breaking change. Isolation and vetting arrive in phase 4. From phase 8, a plugin moves along this path:
@@ -105,12 +105,12 @@ ZenArch aims to cover at least the core features of the two dashboards that insp
 ## For contributors
 Where each kind of help goes, by version:
 
-| You want to... | Today (phase 1, before 0.1) | From 0.1 | From 1.0 |
+| You want to... | Before 0.1 | Today (0.1.x) | From 1.0 |
 |---|---|---|---|
 | Fix something in 10 minutes | Fix a fact in [docs/comparison.md](docs/comparison.md) ([recipe](CONTRIBUTING.md#fix-something-in-10-minutes)) | Add a tool to the adapter catalog | Same |
 | Report a bug | [Bug report](.github/ISSUE_TEMPLATE/bug_report.yml) for the core, sensors and adapter that exist | [Bug report](.github/ISSUE_TEMPLATE/bug_report.yml) | Same |
 | Propose a feature or an idea | [Feature request](.github/ISSUE_TEMPLATE/feature_request.yml), and say which phase it belongs to | Same | Same |
-| Get your tool supported | [Adapter request](.github/ISSUE_TEMPLATE/adapter_request.yml) (collected now) | Write the adapter yourself, following the contract | Same, plus the plugin registry (phase 8) |
+| Get your tool supported | [Adapter request](.github/ISSUE_TEMPLATE/adapter_request.yml) (collected) | Write the adapter yourself, following the contract | Same, plus the plugin registry (phase 8) |
 | Build a plugin | Wait for the contract (phase 1) | Build against the contract; third-party plugins run isolated from phase 4 | Publish it in the registry (phase 8) |
 | Start small | Issues labelled `good first issue` | Same | Same |
 
