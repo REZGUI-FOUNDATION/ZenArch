@@ -10,10 +10,10 @@ const WORD: Record<Kind, Key> = { needs: "state.needs", stuck: "state.stuck", wo
 function RowLine({ row, t }: { row: Row; t: (k: Key) => string }) {
   return (
     <li className="flex min-w-0 items-center gap-3 border-b border-hairline px-1 py-2 text-sm">
-      <span className="min-w-0 flex-1 truncate">
-        <span className="font-semibold">{row.name}</span>
-        {row.where !== undefined && <span className="ms-2 text-stone">{row.where}</span>}
-        {row.note !== undefined && <span className="ms-2 text-stone">{row.note}</span>}
+      <span className="flex min-w-0 flex-1 items-baseline gap-2">
+        <bdi className="shrink-0 font-semibold">{row.name}</bdi>
+        {row.where !== undefined && <bdi className="shrink-0 text-stone">{row.where}</bdi>}
+        {row.note !== undefined && <bdi className="min-w-0 truncate text-stone">{row.note}</bdi>}
       </span>
       {row.id !== undefined && <bdi className="font-mono text-xs text-stone">{row.id}</bdi>}
       <span className="w-28 shrink-0 text-stone">

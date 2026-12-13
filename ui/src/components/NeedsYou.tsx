@@ -21,7 +21,7 @@ function Card({ ask, t, lang, live, now }: { ask: Ask; t: T; lang: Lang; live: L
         {ask.tool !== undefined && <span className="font-normal text-stone">{t("needs.tool", { tool: ask.tool })}</span>}
       </p>
       <p className="mt-1 text-sm">
-        {ask.who}
+        <bdi>{ask.who}</bdi>
         {ask.where !== undefined && <bdi className="ms-2 font-mono text-xs text-stone">{ask.where}</bdi>}
       </p>
       {ask.message !== undefined && <p className="mt-2 line-clamp-3 text-sm text-stone">{ask.message}</p>}
