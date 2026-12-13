@@ -25,8 +25,9 @@ function run(home: string, input: string, userCmd?: string) {
   return spawnSync(process.execPath, [WRAPPER], { input, env });
 }
 
-// A user command that works through sh and cmd.exe alike.
-const node = `"${process.execPath}"`;
+// A user command for the shell shellFor() picks: sh, Git Bash, or PowerShell (which needs the & call operator
+// before a quoted program path).
+const node = process.platform === "win32" && !findGitBash() ? `& "${process.execPath}"` : `"${process.execPath}"`;
 const BYTES = [104, 195, 169, 27, 91, 51, 50, 109, 111, 107, 27, 91, 48, 109, 10, 10]; // "hé", an ANSI colour, "ok", reset, 2 newlines
 const printBytes = `${node} -e "process.stdout.write(Buffer.from([${BYTES.join(",")}]))"`;
 const echoStdin = `${node} -e "process.stdin.pipe(process.stdout)"`;
