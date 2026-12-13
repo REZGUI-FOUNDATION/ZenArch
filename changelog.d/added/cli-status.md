@@ -1,0 +1,1 @@
+`zenarch status` prints the situation report from your terminal, as markdown or with `--json`, without starting the server; the new `zenarch` command (`npm run zenarch -- <command>`) also runs `serve` and `help`, and `npm run serve` now goes through it (part 1.10, #104). (thanks @reztahardz)

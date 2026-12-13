@@ -8,12 +8,16 @@
   "engines": {
     "node": ">=24"
   },
+  "bin": {
+    "zenarch": "src/cli/zenarch.ts"
+  },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "test": "node --test \"test/**/*.test.ts\" \"test/**/*.test.mjs\"",
     "check:size": "node scripts/file-size.mjs",
     "claude:setup": "node scripts/claude-setup.ts",
-    "serve": "node scripts/serve.ts",
+    "serve": "node src/cli/zenarch.ts serve",
+    "zenarch": "node src/cli/zenarch.ts",
     "ui:install": "npm ci --prefix ui --no-audit --no-fund",
     "ui:build": "npm run build --prefix ui",
     "ui:budget": "node scripts/ui-budget.mjs"
