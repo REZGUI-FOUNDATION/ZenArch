@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Mark } from "./components/Mark.tsx";
 import { NeedsYou } from "./components/NeedsYou.tsx";
+import { Report } from "./components/Report.tsx";
 import { Rows } from "./components/Rows.tsx";
 import { TopLine } from "./components/TopLine.tsx";
 import { useLive } from "./hooks/useLive.ts";
@@ -38,7 +39,7 @@ export function App() {
             agents={rows.length - rows.filter((r) => r.key.startsWith("s:")).length} updated={s.to} t={t} lang={lang} />
           <div className="py-4"><Rows rows={rows} t={t} /></div>
           <div className="grid grid-cols-1 gap-8 border-t border-hairline py-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-            <div />
+            <Report s={s} t={t} lang={lang} />
             <aside><NeedsYou asks={toAsks(s)} t={t} lang={lang} live={live} now={now} /></aside>
           </div>
         </main>
