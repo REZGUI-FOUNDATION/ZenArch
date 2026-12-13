@@ -130,7 +130,7 @@ describe("script", () => {
     const dry = run("--settings", file);
     assert.equal(dry.status, 0, dry.stderr);
     assert.match(dry.stdout, /add PreToolUse observer hook/);
-    assert.match(dry.stdout, /Nothing written\. Run with --write to apply\./);
+    assert.match(dry.stdout, /Nothing written\. Add --write to apply\./);
     assert.equal(readFileSync(file, "utf8"), '{"model":"opus"}');
 
     const written = run("--write", "--settings", file);
@@ -138,7 +138,7 @@ describe("script", () => {
     assert.ok(JSON.parse(readFileSync(file, "utf8")).hooks.Stop);
     assert.equal(readdirSync(dir).filter((f) => f.includes(".zenarch-backup-")).length, 1);
 
-    const removed = run("--remove", "--settings", file);
+    const removed = run("--remove", "--write", "--settings", file);
     assert.equal(removed.status, 0, removed.stderr);
     assert.deepEqual(JSON.parse(readFileSync(file, "utf8")), { model: "opus" });
   });
