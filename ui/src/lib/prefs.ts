@@ -1,6 +1,7 @@
 // The user's preferences, the only thing the UI stores (in the browser, docs/ui.md). Pure parse
 // and defaults; a bad or old value falls back field by field, never breaking the screen.
 import type { Lang } from "./i18n.ts";
+import { parseIds } from "./pins.ts";
 
 export type Theme = "system" | "light" | "dark";
 export type Level = "seat" | "ops" | "hq";
@@ -25,11 +26,17 @@ export interface Prefs {
   tabsOff: TabId[];
   /** Browser notifications when something new needs you. Off until the user turns it on. */
   notify: boolean;
+  /** A short beep when something new needs you. Off until the user turns it on. */
+  sound: boolean;
+  /** Session ids hidden from Needs you, alerts and sound (at most 200). */
+  muted: string[];
+  /** Session ids kept at the top of the session lists (at most 200). */
+  pinned: string[];
   /** The assistant (main model) the user chose on first entry. Unset: not chosen yet. */
   assistant?: Assistant;
 }
 
-export const DEFAULT_PREFS: Prefs = { theme: "system", level: "seat", tabsOff: [], notify: false };
+export const DEFAULT_PREFS: Prefs = { theme: "system", level: "seat", tabsOff: [], notify: false, sound: false, muted: [], pinned: [] };
 export const PREFS_KEY = "zenarch.prefs.v1";
 
 const pick = <T extends string>(value: unknown, allowed: readonly T[]): T | undefined =>
@@ -49,17 +56,15 @@ export function parsePrefs(text: string | null): Prefs {
     level: pick(raw["level"], ["seat", "ops", "hq"]) ?? DEFAULT_PREFS.level,
     tabsOff: TABS.filter((t) => t !== "settings" && off.includes(t)),
     notify: raw["notify"] === true,
+    sound: raw["sound"] === true,
+    muted: parseIds(raw["muted"]),
+    pinned: parseIds(raw["pinned"]),
   };
   const lang = pick(raw["lang"], ["en", "ar"]);
   if (lang) prefs.lang = lang;
   const assistant = pick(raw["assistant"], ["claude-channels", "local"]);
   if (assistant) prefs.assistant = assistant;
   return prefs;
-}
-
-/** Notify only when more things wait than before, never for the same ones again. */
-export function shouldNotify(on: boolean, before: number, now: number): boolean {
-  return on && now > before;
 }
 
 /** The theme to put on the page: undefined lets the CSS follow the system. */

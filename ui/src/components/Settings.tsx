@@ -7,6 +7,7 @@ import { postMode } from "../lib/update.ts";
 import type { UpdateInfo, UpdateMode } from "../lib/update.ts";
 import type { Assistant, Prefs, Theme } from "../lib/prefs.ts";
 import { LocalModelCard } from "./LocalModelCard.tsx";
+import { beep } from "../lib/sound.ts";
 import { ReportProblem } from "./ReportProblem.tsx";
 
 function Choice<V extends string>({ legend, value, options, onPick, bare }: { legend: string; value: V; options: [V, string][]; onPick: (v: V) => void; bare?: boolean }) {
@@ -64,7 +65,18 @@ export function Settings({ prefs, set, t, onKeys, update, onUpdate }: { prefs: P
           {t("settings.notifyOn")}
         </label>
         <p className="mt-2 text-xs text-stone">{t(typeof Notification !== "undefined" && Notification.permission === "denied" ? "settings.notifyDenied" : "settings.notifyHint")}</p>
+        <label className="mt-3 flex cursor-pointer items-center gap-2 text-sm">
+          <input type="checkbox" className="size-4 accent-ink" checked={prefs.sound}
+            onChange={(e) => { set({ sound: e.target.checked }); if (e.target.checked) beep(); }} />
+          {t("settings.sound")}
+        </label>
+        <p className="mt-2 text-xs text-stone">{t("settings.soundHint")}</p>
       </fieldset>
+      <div className="border-b border-hairline py-5">
+        <button type="button" disabled={prefs.muted.length + prefs.pinned.length === 0} onClick={() => set({ muted: [], pinned: [] })}
+          className="rounded-md border border-strong px-3 py-1.5 text-sm hover:border-ink disabled:opacity-50">{t("pins.reset")}</button>
+        <p className="mt-2 text-xs text-stone">{t("pins.resetHint", { m: prefs.muted.length, p: prefs.pinned.length })}</p>
+      </div>
       <p className="pt-5"><button type="button" onClick={onKeys} className="text-sm underline underline-offset-2 hover:text-torii">{t("keys.link")}</button></p>
       <div className="py-5">
         <ReportProblem t={t} className="font-semibold underline underline-offset-2 hover:text-torii" />
