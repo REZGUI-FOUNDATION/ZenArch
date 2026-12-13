@@ -1,0 +1,1 @@
+Core shape for the agents of an agent company (`src/core/agents.ts`): one generic row per agent and `foldAgents`, which keeps the latest snapshot per source and company (part 1.7, #56). (thanks @reztahardz)
