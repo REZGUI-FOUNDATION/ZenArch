@@ -22,6 +22,7 @@
   <a href="docs/comparison.md">Comparison</a> ·
   <a href="CONTRIBUTING.md">Contributing</a> ·
   <a href="SECURITY.md">Security</a> ·
+  <a href="PRIVACY.md">Privacy</a> ·
   <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/discussions">Discussions</a> ·
   <a href="docs/brand/README.md">Brand</a> ·
   <a href="docs/ui.md">UI</a> ·
@@ -190,6 +191,7 @@ Every commit is signed off (DCO, no CLA). Every change adds a small file in [cha
 ## Project
 ### Security
 - Read [SECURITY.md](SECURITY.md). Never report a vulnerability in a public issue.
+- Read [PRIVACY.md](PRIVACY.md): what ZenArch reads, writes and keeps, and what it never sends.
 - Supply chain: GitHub Actions are pinned to full commit SHAs, workflows run with least-privilege permissions, and CodeQL, gitleaks and Dependabot run on the repository ([.github/workflows/](.github/workflows/)).
 - Code reuse: we write our own code from ideas. Any code copied from another project is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 

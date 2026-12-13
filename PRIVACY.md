@@ -1,0 +1,98 @@
+# Privacy
+
+ZenArch is a local, read-only cockpit. This page says what it reads, writes and keeps.
+It is written from the code. Where the code does not settle a fact, it says `[TO VERIFY]`.
+
+## Summary
+
+- No telemetry. No analytics. No account. No update check.
+- Everything stays on your PC, in one folder you can delete.
+- The only network traffic is on your own machine: the browser talking to the ZenArch server, and the server reading a local Paperclip (see Network).
+- ZenArch never changes your agents' files or sessions. The one thing it changes in Claude Code is your settings file, and only when you run the setup command.
+
+## What ZenArch reads
+
+- **Hook events from Claude Code.** After you install the sensors, Claude Code starts `src/sensors/observe.mjs` on 14 events (list: `OBSERVED_EVENTS`, `src/adapters/claude-code/setup.ts:46`). It reads the hook JSON from stdin (at most 1 MB, `observe.mjs:23`).
+- **Session transcripts.** The watcher reads `<Claude config dir>/projects/<project>/<session>.jsonl` (`watcher.ts`, `discover.ts`). The config dir is `CLAUDE_CONFIG_DIR` or `~/.claude`. It keeps only a pointer per new line (session, project, file, offset, size, kind, time), never the text (`plugin.ts:2`).
+- **Status line numbers.** `src/sensors/statusline.mjs` keeps only the `rate_limits` object (your 5-hour and 7-day usage) and a time (`statusline.mjs:3`).
+- **Claude Code settings.** `discover.ts` parses `settings.json` only to see which keys exist.
+- **Paperclip, if it runs locally.** See Network.
+
+## What it writes and where
+
+The home folder is `~/.zenarch` (on Windows `%USERPROFILE%\.zenarch`), or the absolute path in `ZENARCH_HOME` (`src/core/paths.ts:11`). Every path is checked to stay inside it (`resolveInside`, also through links).
+On POSIX, folders are `0700` and files `0600`. [TO VERIFY] what these modes do on Windows (Node ignores most of them there).
+
+| Path under the home folder | Holds | Written by |
+| --- | --- | --- |
+| `events/YYYY-MM-DD.jsonl` | The journal: one JSON line per event, source of truth | `observe.mjs`, adapters |
+| `sensors/heartbeat.json` | Time, last event name, session id | `observe.mjs` |
+| `sensors/rate-limits.json` | Your usage limits and a time | `statusline.mjs` |
+| `sensors/errors.log` | Short, redacted error lines from the hook (300 chars max) | `observe.mjs` |
+| `adapters/claude-code/cursors.json` | Byte position in each transcript | `cursor.ts` |
+| `index.db` | SQLite index rebuilt from the journal; safe to delete | `index-db.ts` |
+| `audit/YYYY-MM-DD.jsonl` | Hash-chained audit log (who did what) | `audit.ts` |
+| `config/config.json` | Your settings, only if you create it | you |
+
+What the journal holds from a hook event: the whole payload Claude Code sends, after secret redaction, with every string cut at 2000 characters (`observe.mjs:23-24`). Claude Code's hook payloads include the working folder, the session id and the transcript path. Tool events also carry the tool input and output, so file paths, commands and file contents can appear (truncated). Prompt text can also appear [TO VERIFY: which events carry it]. The journal is therefore sensitive. Treat it like your shell history.
+
+Outside the home folder, ZenArch writes one thing: Claude Code's `settings.json`, only when you run the setup with `--write`. Before it writes, it copies the old file to `settings.json.zenarch-backup-<time>-<id>` next to it (`setup.ts:198`).
+A dry run (no `--write`) writes nothing.
+
+The audit log has a reader and a hash check (`/api/audit`). Nothing in the current code appends to it yet [TO VERIFY: whether a later part does].
+
+## Secret redaction
+
+Before the journal is written, `src/sensors/secrets.mjs` replaces secrets with `[REDACTED:<type>]`. It covers:
+
+- private key blocks, also when cut off;
+- passwords and credentials inside URLs;
+- keys and tokens of common services (Anthropic, OpenAI, GitHub, AWS, Slack, Google, Stripe, npm);
+- JWTs, Bearer and Basic authorization values;
+- values after names like `password`, `secret`, `api_key`, `access_token`.
+
+Also, any field whose name ends in password, secret, token, apikey, authorization or cookie is replaced whole (`isSecretKey`, `redactDeep`).
+It errs on the side of hiding too much. It is pattern based, so it cannot catch every secret. A secret in a form it does not know can reach the journal. Do not rely on it as your only protection.
+
+## Network
+
+- The server binds `127.0.0.1` only (`BIND_HOST`, `http.ts:10`), default port 3700. Any other host is refused in code (`http.ts:58`).
+- It accepts only loopback Host and Origin values, refuses cross-site requests, and answers only GET and HEAD (`guard.ts`).
+- Access needs a random start token (`randomBytes(32)`, `http.ts:59`). It is printed once in your terminal and kept in memory only, not on disk. Opening the start URL swaps it for an `HttpOnly`, `SameSite=Strict` cookie `zenarch_token` (no expiry set, so it is a session cookie [TO VERIFY in each browser]).
+- Every response carries a strict Content Security Policy (own files only, no framing), `no-store` and `no-referrer` (`guard.ts:62-84`).
+- **Outgoing connections: one.** The Paperclip adapter sends GET requests to `http://127.0.0.1:3100/api` (companies, agents, issues, live runs, approvals), every 30 s by default (`client.ts`, `plugin.ts:37`). It refuses any non-loopback address, sends no key or cookie, and keeps only allow-listed fields: ids, names, roles, titles, statuses, the last heartbeat time, the manager id, and an error reason cut to 100 characters (`normalize.ts`). Start the server with `--no-paperclip` to turn it off.
+- The sensors and the Claude Code adapter use no network (`observe.mjs:5`, `statusline.mjs:6`, `plugin.ts:6`). `statusline.mjs` runs your own status line command if you had one, the same as before.
+
+## The browser UI
+
+- No call goes to another host: only `/api/sitrep`, `/api/stream`, `/api/activity` and `/api/audit` on the same origin. No `https://` address is in `ui/src`.
+- Fonts (Inter, IBM Plex Sans Arabic, JetBrains Mono) are bundled npm packages served by the local server (`ui/src/fonts.css`). No font CDN.
+- `localStorage` keys: `zenarch.prefs.v1` (your settings) and `zenarch.layout.v1` (panel order). They hold no session data.
+- Browser notifications are off until you tick the box in Settings and allow the browser prompt. They show only a count of sessions waiting for you (`App.tsx:52`).
+- The Activity panel gets a short, allow-listed feed: time, kind, 8 characters of the session id, project folder name, tool name, file name. Prompts, commands and tool output are not sent to the browser (`activity-route.ts:1`).
+
+## The MCP server and CLI
+
+`zenarch status` and the read-only MCP server (`zenarch mcp`, part 1.10) print the same situation report. The MCP server talks only over stdio to the agent tool that started it and opens no network port. Note: an agent that calls it may send that report to its model provider, like any other text in its context.
+[TO VERIFY] Neither command is in the code yet at the time of writing (part 1.10 is in progress); check this section when they land.
+
+## Retention
+
+ZenArch deletes nothing by itself. There is no rotation, no expiry and no size limit on the journal, the audit log or the cursors (no delete call exists in `src/`). The journal grows by one file a day. Delete old day files by hand if you want. `index.db` is rebuilt from the journal.
+The transcripts are Claude Code's, not ours. Claude Code deletes old ones after its own `cleanupPeriodDays` setting (`watcher.ts:6`).
+
+## How to remove everything
+
+1. Remove the sensors from Claude Code (gives your own status line back, keeps a backup):
+   ```
+   npm run claude:setup -- --remove --write
+   ```
+   This runs `scripts/claude-setup.ts`. Without `--write` it only shows what it would change.
+2. Stop the server (Ctrl+C).
+3. Delete the home folder: `rm -rf ~/.zenarch` (PowerShell: `Remove-Item -Recurse -Force "$HOME\.zenarch"`), or the folder in `ZENARCH_HOME`.
+4. Delete the backup files `settings.json.zenarch-backup-*` in your Claude config dir, if you no longer want them. They hold a copy of your old settings.
+5. In your browser, clear site data for `127.0.0.1:3700` (removes the two `localStorage` keys and the cookie).
+
+## Reporting a privacy problem
+
+If ZenArch keeps or sends something this page does not list, that is a bug. Follow [SECURITY.md](SECURITY.md). Do not post it in a public issue if it exposes private data.
