@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, describe, test } from "node:test";
 
-import { extractRateLimits } from "../src/sensors/statusline.mjs";
+import { extractRateLimits, findGitBash, shellFor } from "../src/sensors/statusline.mjs";
 
 const WRAPPER = path.resolve("src/sensors/statusline.mjs");
 const dirs: string[] = [];
@@ -114,5 +114,52 @@ describe("extractRateLimits", () => {
       assert.equal(extractRateLimits(JSON.stringify(bad)), undefined);
     }
     assert.equal(extractRateLimits("nope"), undefined);
+  });
+});
+
+describe("shellFor (issue #45)", () => {
+  const W = (...parts: string[]) => path.win32.join(...parts);
+  const only = (...files: string[]) => (file: string) => files.includes(file);
+
+  test("POSIX keeps sh through spawn's shell option", () => {
+    assert.deepEqual(shellFor("echo hi", "linux", {}, only()), { file: "echo hi", args: [], shell: true });
+  });
+
+  test("Windows uses CLAUDE_CODE_GIT_BASH_PATH when the file exists", () => {
+    const bash = W("D:", "Tools", "Git", "bin", "bash.exe");
+    assert.deepEqual(shellFor("echo $((1+2))", "win32", { CLAUDE_CODE_GIT_BASH_PATH: bash }, only(bash)), {
+      file: bash,
+      args: ["-c", "echo $((1+2))"],
+      shell: false,
+    });
+  });
+
+  test("an invalid CLAUDE_CODE_GIT_BASH_PATH is ignored, like Claude Code does", () => {
+    const usual = W("C:", "Program Files", "Git", "bin", "bash.exe");
+    const env = { CLAUDE_CODE_GIT_BASH_PATH: "C:\\missing\\bash.exe", ProgramFiles: W("C:", "Program Files") };
+    assert.equal(findGitBash(env, only(usual)), usual);
+    assert.equal(findGitBash({ CLAUDE_CODE_GIT_BASH_PATH: "bash.exe" }, only("bash.exe")), undefined);
+  });
+
+  test("Git Bash is found from git.exe on PATH (cmd, bin and mingw64/bin)", () => {
+    const root = W("E:", "PortableGit");
+    const bash = W(root, "bin", "bash.exe");
+    for (const dir of [W(root, "cmd"), W(root, "bin"), W(root, "mingw64", "bin")]) {
+      const env = { PATH: `C:\\Windows\\System32;"${dir}"` };
+      assert.equal(findGitBash(env, only(W(dir, "git.exe"), bash)), bash, dir);
+    }
+  });
+
+  test("a bash.exe on PATH alone (for example WSL's) is never used", () => {
+    const wsl = W("C:", "Windows", "System32", "bash.exe");
+    const how = shellFor("ls", "win32", { PATH: W("C:", "Windows", "System32") }, only(wsl));
+    assert.equal(how.file, "powershell.exe");
+    assert.deepEqual(how.args, ["-NoProfile", "-NonInteractive", "-Command", "ls"]);
+  });
+
+  test("on this Windows machine a Bash-only command now works", { skip: process.platform !== "win32" || !findGitBash() }, () => {
+    const result = run(tempHome(), JSON.stringify(payload), `echo "sum=$((1+2))"`);
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout.toString("utf8").trim(), "sum=3");
   });
 });
