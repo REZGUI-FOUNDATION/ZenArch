@@ -13,6 +13,7 @@ import { activityRoute } from "./activity-route.ts";
 import { assistantRoute } from "./assistant-route.ts";
 import { auditRoute } from "./audit-route.ts";
 import { chatRoute } from "./chat-route.ts";
+import { folderRoute } from "./folder-route.ts";
 import { reportRoute } from "./report-route.ts";
 import { createStream } from "./sse.ts";
 import { staticRoute } from "./static.ts";
@@ -56,7 +57,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   const stream = createStream(options.home);
   const port = options.port;
   const activity: Activity = { inFlight: 0, lastEnd: 0 };
-  const routes = [stream.route, chatRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home)];
+  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home)];
   let restart = (): void => undefined;
   const current = options.currentVersion;
   const checker = current === undefined ? undefined : createUpdateChecker({ home: options.home, current, activity, restart: () => restart() });
