@@ -2,6 +2,7 @@
 // the quota in detail. Headquarters: every section as a panel to drag, reorder and keep.
 import { useCallback, useState } from "react";
 import { useChat } from "../hooks/useChat.ts";
+import { useLocalChat } from "../hooks/useLocalChat.ts";
 import type { Sitrep } from "../lib/api.ts";
 import type { Lang, T } from "../lib/i18n.ts";
 import { toAsks } from "../lib/needs.ts";
@@ -35,8 +36,9 @@ export function Command({ s, live, now, t, lang, level, assistant, onAssistant, 
   const row = rows.find((r) => r.session !== undefined && r.session === picked);
   const selected = row?.session;
   const chat = useChat(selected, s.to);
+  const local = useLocalChat();
   const pick = { live: chat.live, ...(selected !== undefined ? { selected } : {}), onSelect: setPicked };
-  const bar = <CommandBar t={t} lang={lang} chat={chat} {...(selected !== undefined ? { session: selected } : {})} {...(row ? { name: row.name } : {})} />;
+  const bar = <CommandBar t={t} lang={lang} chat={chat} local={local} {...(selected !== undefined ? { session: selected } : {})} {...(row ? { name: row.name } : {})} />;
   const top = <StatTiles counts={tally(rows)} oldest={oldestWait(s.needsYou.map((x) => x.waitingMs))} quota={s.quota} t={t} lang={lang} />;
   const welcome = isFirstRun(s) && <Welcome t={t} assistant={assistant} onPick={onAssistant} />;
   const [brief, setBrief] = useState(false);
