@@ -1,13 +1,16 @@
 // Settings (phase 1): language with full right-to-left Arabic, and the theme. Stored in this browser only.
 import type { Lang, T } from "../lib/i18n.ts";
 import type { SetPrefs } from "../hooks/usePrefs.ts";
+import { useState } from "react";
 import { ASSISTANTS, TABS } from "../lib/prefs.ts";
+import { postMode } from "../lib/update.ts";
+import type { UpdateInfo, UpdateMode } from "../lib/update.ts";
 import type { Assistant, Prefs, Theme } from "../lib/prefs.ts";
 import { ReportProblem } from "./ReportProblem.tsx";
 
-function Choice<V extends string>({ legend, value, options, onPick }: { legend: string; value: V; options: [V, string][]; onPick: (v: V) => void }) {
+function Choice<V extends string>({ legend, value, options, onPick, bare }: { legend: string; value: V; options: [V, string][]; onPick: (v: V) => void; bare?: boolean }) {
   return (
-    <fieldset className="border-b border-hairline py-5">
+    <fieldset className={bare ? "" : "border-b border-hairline py-5"}>
       <legend className="float-start w-48 pe-4 font-semibold">{legend}</legend>
       <div className="flex flex-wrap gap-2">
         {options.map(([v, label]) => (
@@ -21,7 +24,9 @@ function Choice<V extends string>({ legend, value, options, onPick }: { legend: 
   );
 }
 
-export function Settings({ prefs, set, t, onKeys }: { prefs: Prefs; set: SetPrefs; t: T; onKeys: () => void }) {
+export function Settings({ prefs, set, t, onKeys, update, onUpdate }: { prefs: Prefs; set: SetPrefs; t: T; onKeys: () => void; update?: UpdateInfo | undefined; onUpdate?: () => void }) {
+  const [saveFailed, setSaveFailed] = useState(false);
+  const pickUpdate = (mode: UpdateMode) => void postMode(mode).then((r) => { setSaveFailed(!r.ok); if (r.ok) onUpdate?.(); });
   const pickLang = (v: Lang | "auto") => set(v === "auto" ? { lang: undefined } : { lang: v });
   return (
     <section aria-labelledby="settings-title" className="max-w-3xl py-6">
@@ -63,6 +68,15 @@ export function Settings({ prefs, set, t, onKeys }: { prefs: Prefs; set: SetPref
         <ReportProblem t={t} className="font-semibold underline underline-offset-2 hover:text-torii" />
         <p className="mt-2 text-xs text-stone">{t("problem.hint")}</p>
       </div>
+      {update !== undefined && (
+        <div className="border-b border-hairline py-5">
+          <Choice<UpdateMode> legend={t("settings.updates")} value={update.mode} onPick={pickUpdate} bare
+            options={[["off", t("settings.updatesOff")], ["notify", t("settings.updatesNotify")], ["auto", t("settings.updatesAuto")]]} />
+          <p className="mt-2 text-xs text-stone">{t("settings.updatesHint")}</p>
+          <p className="mt-1 text-xs text-stone">{t("settings.updatesVersions", { current: update.current, latest: update.latest ?? t("settings.updatesUnknown") })}</p>
+          {saveFailed && <p role="alert" className="mt-1 text-xs text-torii">{t("settings.updatesFailed")}</p>}
+        </div>
+      )}
     </section>
   );
 }
