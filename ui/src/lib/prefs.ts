@@ -7,6 +7,15 @@ export type Level = "seat" | "ops" | "hq";
 export const TABS = ["command", "sessions", "agents", "quota", "security", "settings"] as const;
 export type TabId = (typeof TABS)[number];
 
+export type Assistant = "claude-channels" | "local";
+/**
+ * Switch for the "local model gateway" choice (FreeLLMAPI, OmniRoute, Ollama, LM Studio...). Keep it false until
+ * the local-model Settings card exists; then set it to true and open that card from Welcome.tsx and Settings.tsx.
+ */
+export const LOCAL_MODEL_READY = false;
+/** The assistant choices offered today. */
+export const ASSISTANTS: readonly Assistant[] = LOCAL_MODEL_READY ? ["claude-channels", "local"] : ["claude-channels"];
+
 export interface Prefs {
   /** Unset: follow the browser language. */
   lang?: Lang;
@@ -16,6 +25,8 @@ export interface Prefs {
   tabsOff: TabId[];
   /** Browser notifications when something new needs you. Off until the user turns it on. */
   notify: boolean;
+  /** The assistant (main model) the user chose on first entry. Unset: not chosen yet. */
+  assistant?: Assistant;
 }
 
 export const DEFAULT_PREFS: Prefs = { theme: "system", level: "seat", tabsOff: [], notify: false };
@@ -41,6 +52,8 @@ export function parsePrefs(text: string | null): Prefs {
   };
   const lang = pick(raw["lang"], ["en", "ar"]);
   if (lang) prefs.lang = lang;
+  const assistant = pick(raw["assistant"], ["claude-channels", "local"]);
+  if (assistant) prefs.assistant = assistant;
   return prefs;
 }
 

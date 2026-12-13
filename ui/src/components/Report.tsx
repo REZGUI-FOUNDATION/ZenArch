@@ -1,4 +1,5 @@
 // The situation report, centre of layout A. Phase 1 shows the basic report; the chat with the lead comes later.
+import { blockerText } from "../lib/server-text.ts";
 import { clock, count } from "../lib/format.ts";
 import type { Lang, T } from "../lib/i18n.ts";
 import type { Sitrep } from "../lib/api.ts";
@@ -36,7 +37,7 @@ export function Report({ s, t, lang }: { s: Sitrep; t: T; lang: Lang }) {
                 {x.filesChanged.map((f) => <li key={f}><bdi className="rounded-sm border border-hairline px-1.5 py-0.5 font-mono text-xs">{f}</bdi></li>)}
               </ul>
             )}
-            {x.blocker !== undefined && <p className="mt-2 text-sm">{t("report.blocker")} <bdi>{x.blocker}</bdi></p>}
+            {x.blocker !== undefined && <p className="mt-2 text-sm">{t("report.blocker")} <bdi>{blockerText(x.blocker, t)}</bdi></p>}
           </li>
         ))}
       </ul>

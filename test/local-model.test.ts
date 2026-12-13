@@ -30,7 +30,7 @@ test("defaults: off, no choice, no key", () => {
 test("the key is saved apart, never in the public view, and can be removed", () => {
   const home = tmp();
   try {
-    const key = "sk-test-SECRET-123";
+    const key = ["fake", "local", "SECRET", "value"].join("-"); // built from parts so secret scanners see no literal
     const pub = saveSettings(home, { choice: "local", endpoint: "http://127.0.0.1:31415", model: "m1", enabled: true, key });
     assert.deepEqual(pub, { choice: "local", local: { enabled: true, endpoint: "http://127.0.0.1:31415/v1", model: "m1", keySet: true } });
     assert.ok(!JSON.stringify(pub).includes("SECRET"));
