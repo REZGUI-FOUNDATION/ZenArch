@@ -1,0 +1,98 @@
+{
+  "recordedAt": "2026-12-13T14:46:17.924Z",
+  "company": {
+    "id": "company-1",
+    "name": "ZenarCh"
+  },
+  "agents": [
+    {
+      "id": "agent-1",
+      "name": "Security & License",
+      "status": "idle",
+      "role": "security",
+      "title": "security/deps slices, releases, tool-intake; on demand (Opus)",
+      "lifecycleState": "ready",
+      "reportsTo": "agent-3"
+    },
+    {
+      "id": "agent-2",
+      "name": "Intern Developers",
+      "status": "idle",
+      "role": "engineer",
+      "title": "Code/test drafts for intern-ok slices only, under the Builder (OmniRoute strong models only)",
+      "lifecycleState": "ready",
+      "reportsTo": "agent-4"
+    },
+    {
+      "id": "agent-3",
+      "name": "Lead",
+      "status": "idle",
+      "role": "ceo",
+      "title": "ZenarCh Lead: splits roadmap work into slices, coordinates, merges locally (Opus)",
+      "lifecycleState": "ready"
+    },
+    {
+      "id": "agent-4",
+      "name": "Builder",
+      "status": "idle",
+      "role": "engineer",
+      "title": "Single owner of product code (Sonnet)",
+      "lifecycleState": "ready",
+      "reportsTo": "agent-3"
+    },
+    {
+      "id": "agent-5",
+      "name": "Reviewer",
+      "status": "idle",
+      "role": "engineer",
+      "title": "Reviews every slice, never the author (Opus)",
+      "lifecycleState": "ready",
+      "reportsTo": "agent-3"
+    },
+    {
+      "id": "agent-6",
+      "name": "Product Owner",
+      "status": "idle",
+      "role": "pm",
+      "title": "Backlog order and Definition of Done, on demand (Sonnet)",
+      "lifecycleState": "ready",
+      "reportsTo": "agent-3"
+    },
+    {
+      "id": "agent-7",
+      "name": "Tester",
+      "status": "idle",
+      "role": "qa",
+      "title": "Acceptance tests first; only one who declares done (Sonnet)",
+      "lifecycleState": "ready",
+      "reportsTo": "agent-3"
+    },
+    {
+      "id": "agent-8",
+      "name": "Interns",
+      "status": "idle",
+      "role": "general",
+      "title": "Drafts, templates, translations, summaries: unreviewed drafts with the real model name (OmniRoute, FreeLLMAPI backup)",
+      "lifecycleState": "ready",
+      "reportsTo": "agent-3"
+    },
+    {
+      "id": "agent-9",
+      "name": "Docs & Community",
+      "status": "idle",
+      "role": "general",
+      "title": "English docs, on demand (Sonnet)",
+      "lifecycleState": "ready",
+      "reportsTo": "agent-3"
+    }
+  ],
+  "issues": [
+    {
+      "id": "issue-1",
+      "status": "backlog",
+      "assigneeAgentId": "agent-3"
+    }
+  ],
+  "runs": [],
+  "approvals": []
+}
