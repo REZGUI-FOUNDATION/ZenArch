@@ -41,6 +41,15 @@ function readBody(req: IncomingMessage): Promise<string | undefined> {
   });
 }
 
+/** When updates are off for this server (zenarch demo), GET /api/update answers a clean "disabled" instead of a 404. */
+export function updateDisabledRoute(): Route {
+  return (req, res, url) => {
+    if (url.pathname !== "/api/update") return false;
+    if (req.method !== "GET") return reply(res, 405, { error: "GET only" });
+    return reply(res, 200, { disabled: true });
+  };
+}
+
 export interface UpdateRouteDeps {
   home: string;
   current: string;

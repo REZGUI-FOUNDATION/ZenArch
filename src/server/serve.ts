@@ -19,7 +19,7 @@ import { createStream } from "./sse.ts";
 import { staticRoute } from "./static.ts";
 import { uploadRoute } from "./upload-route.ts";
 import { createUpdateChecker } from "./update-checker.ts";
-import { updateRoute } from "./update-route.ts";
+import { updateDisabledRoute, updateRoute } from "./update-route.ts";
 
 /** Env var that hands the start token to the restarted server, so the open browser tab keeps working. */
 export const TOKEN_ENV = "ZENARCH_RESTART_TOKEN";
@@ -63,6 +63,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   const current = options.currentVersion;
   const checker = current === undefined ? undefined : createUpdateChecker({ home: options.home, current, activity, restart: () => restart() });
   if (checker !== undefined && current !== undefined) routes.push(updateRoute({ home: options.home, current, checker, restart: () => restart() }));
+  else routes.push(updateDisabledRoute());
   const server = await startServer({
     home: options.home,
     ...(port === undefined ? {} : { port }),
