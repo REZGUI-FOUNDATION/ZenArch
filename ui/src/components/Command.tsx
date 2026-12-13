@@ -1,6 +1,6 @@
 // The command screen. Seat: layout A. Operations room: layout A, then the full sessions view and
 // the quota in detail. Headquarters: every section as a panel to drag, reorder and keep.
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, useEffect } from "react";
 import { useChat } from "../hooks/useChat.ts";
 import { useLocalChat } from "../hooks/useLocalChat.ts";
 import { useThreads } from "../hooks/useThreads.ts";
@@ -42,6 +42,8 @@ export function Command({ s, live, now, t, lang, level, voice, assistant, onAssi
   const chat = useChat(selected, s.to);
   const threads = useThreads();
   const local = useLocalChat(threads.thread);
+  // Keep the Chats list current: on load, on a thread switch and after each message.
+  useEffect(threads.refresh, [threads.refresh, threads.thread, local.messages.length]);
   const names = useMemo(() => new Map(rows.flatMap((r) => (r.session !== undefined ? [[r.session, r.name] as const] : []))), [rows]);
   const name = row?.name ?? (selected !== undefined ? sessionName(selected, names, chat.cwd) ?? t("chat.newSession") : undefined);
   const pick = { live: chat.live, ...(selected !== undefined ? { selected } : {}), onSelect: setPicked };
