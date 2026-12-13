@@ -141,7 +141,6 @@ function applyRecord(row: SessionRow, event: string, ts: string, data: HookData,
       delete row.needsYou;
       break;
     case "subagent-start":
-    case "subagent-stop":
     case "pre-compact":
       setWorking(row);
       break;
@@ -172,7 +171,9 @@ function applyRecord(row: SessionRow, event: string, ts: string, data: HookData,
       delete row.needsYou;
       break;
     default:
-      // permission-denied and unknown hook types: only lastTs and lastEvent change.
+      // subagent-stop (a background subagent can end after the main turn's Stop, so it must not
+      // make an idle session working again), permission-denied and unknown hook types:
+      // only lastTs and lastEvent change.
       break;
   }
 }
@@ -227,7 +228,8 @@ export function foldStatus(records: Iterable<JournalRecord>, now: Date, options:
   }
   const limit = now.getTime() - opts.staleMs;
   for (const row of rows.values()) {
-    if (row.state === "working" && !row.ended && Date.parse(row.lastTs) < limit) {
+    // A session waiting for the human is not silent: it waits on us, so the stale limit does not apply.
+    if (row.state === "working" && !row.ended && !row.needsYou && Date.parse(row.lastTs) < limit) {
       row.state = "stuck";
       row.stuckReason = "silent";
     }

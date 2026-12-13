@@ -46,7 +46,12 @@ describe("status map", () => {
     assert.equal(row.toolFailures, 1);
     assert.equal(row.state, "working");
   });
-  for (const type of ["hook.subagent-start", "hook.subagent-stop", "hook.pre-compact"]) {
+  test("a subagent-stop after stop keeps the session idle (background subagent)", () => {
+    const row = one([rec("hook.user-prompt-submit"), rec("hook.stop", {}, 1), rec("hook.subagent-stop", {}, 2)]);
+    assert.equal(row.state, "idle");
+    assert.equal(row.lastEvent, "hook.subagent-stop");
+  });
+  for (const type of ["hook.subagent-start", "hook.pre-compact"]) {
     test(`${type} is working`, () => {
       assert.equal(one([rec("hook.session-start"), rec(type, {}, 1)]).state, "working");
     });
@@ -138,6 +143,12 @@ describe("status staleness, order and purity", () => {
     const over = foldStatus(records, new Date(T0 + stale + 1), {})[0]!;
     assert.equal(over.state, "stuck");
     assert.equal(over.stuckReason, "silent");
+  });
+  test("a session waiting for the human never goes stale", () => {
+    const records = [rec("hook.pre-tool-use"), rec("hook.permission-request", { tool_name: "Bash" }, 1)];
+    const row = foldStatus(records, new Date(T0 + 10 * stale))[0]!;
+    assert.equal(row.state, "working");
+    assert.equal(row.needsYou?.reason, "permission");
   });
   test("idle rows never go stale", () => {
     assert.equal(foldStatus([rec("hook.stop")], new Date(T0 + 10 * stale))[0]!.state, "idle");
