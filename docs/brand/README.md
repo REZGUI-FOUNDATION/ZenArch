@@ -48,7 +48,7 @@ There are no status colours (decided 11/12/2026). The app shows status by shape 
 
 ## Typography
 
-Families, with system fallbacks: `sans` is Inter, "IBM Plex Sans Arabic", "Segoe UI", system-ui, sans-serif (Inter for Latin, IBM Plex Sans Arabic for Arabic); `mono` is "JetBrains Mono", ui-monospace, monospace. All three are SIL OFL 1.1. The app will bundle the font files and serve them locally; it will never load fonts from a CDN (decided 11/12/2026, not built yet). Use `mono` for code, commands, agent logs, paths and identifiers; `sans` for everything else. Weights are 400 for text and 600 for headings and emphasis.
+Families, with system fallbacks: `sans` is Inter, "IBM Plex Sans Arabic", "Segoe UI", system-ui, sans-serif (Inter for Latin, IBM Plex Sans Arabic for Arabic); `mono` is "JetBrains Mono", ui-monospace, monospace. All three are SIL OFL 1.1. The app bundles the font files and serves them locally; it never loads fonts from a CDN (decided 11/12/2026, built 13/12/2026 in #68). Use `mono` for code, commands, agent logs, paths and identifiers; `sans` for everything else. Weights are 400 for text and 600 for headings and emphasis.
 
 | Style | Size / line | Weight | Use |
 | --- | --- | --- | --- |
@@ -72,5 +72,5 @@ Plain, calm, honest. Short sentences. Say what happened and what the human can d
 
 Decided 11/12/2026, see [docs/ui.md](../ui.md): no status colours; shadcn-style components with [Lucide](https://lucide.dev) icons (ISC); fonts bundled with the app; theme follows the system with a manual switch.
 
-- Motion: not yet defined [TO VERIFY].
-- Font file sizes after subsetting [TO VERIFY].
+- Motion: defined in [docs/ui.md](../ui.md#motion) (13/12/2026, #68).
+- Font file sizes: listed in [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md#fonts-bundled-with-the-ui).

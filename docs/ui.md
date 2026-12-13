@@ -2,7 +2,14 @@
 
 The reference for building the ZenArch web UI (roadmap part 1.9). It records the design decisions the maintainers settled on 11/12/2026, before any UI code exists. Colours, type and spacing come from the [brand book](brand/README.md) and its [tokens](brand/tokens.json); this file says how they are used on screen.
 
-Nothing here is built yet. Where a detail is still open, it is marked `[TO VERIFY]`.
+Built in part 1.9 (issue #68) in `ui/`. Where a detail is still open, it is marked `[TO VERIFY]`.
+
+## Build and run
+
+- `npm run ui:install` once, then `npm run ui:build`: Vite writes the static files to `ui/dist` (git-ignored).
+- `npm run serve` serves `ui/dist` on `127.0.0.1:3700`; open the start URL it prints.
+- `npm run ui:budget` checks the initial JavaScript (300 KB gzip at most) and refuses external references; CI runs it.
+- Pure UI logic lives in `ui/src/lib` without DOM types and is tested by `npm test` with `node:test`.
 
 ## Platform and budget
 
@@ -49,7 +56,8 @@ The same data, three levels of detail. One button switches between them. The UI 
 | **Headquarters** (advanced, custom) | Every section, as panels the user can drag, reorder and save as a layout. |
 
 - Drag, reorder and saved layouts are built in **phase 1** (part 1.9), not later.
-- The drag-and-drop library is chosen during part 1.9 after a license check and a size check inside the 300 KB budget `[TO VERIFY]`.
+- Drag and drop uses no library: our own small pointer-and-keyboard code (`ui/src/components/Board.tsx`), decided in #68. A panel moves by its grip (pointer capture, one pointer at a time) or by its arrow buttons; the order is saved in the browser at once and can be reset.
+- Tabs by level: the seat shows Command, Sessions, Agents, Cost and quota, and Settings; the Operations room adds Security and audit, and its command screen adds the full sessions view and the quota in detail; Headquarters shows every section as a panel.
 - Every tab can be turned off.
 
 ## Phase 1 tabs
@@ -91,7 +99,7 @@ There are no status colours (no green, amber or red). Status is shown by a shape
 
 - Latin text: Inter. Arabic text: IBM Plex Sans Arabic. Code, commands, paths and agent logs: JetBrains Mono. All three are under the SIL Open Font License 1.1 (IBM Plex: checked 11/12/2026).
 - The font files are **bundled in the ZenArch package**, subset where possible, and served from `127.0.0.1`. Never loaded from Google Fonts or any other CDN.
-- When the files are added, each font gets an entry in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md). Their final size after subsetting is `[TO VERIFY]`.
+- Each font has an entry in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) with the size of each bundled subset file; the build writes the OFL texts to `licenses/fonts.txt`.
 
 ## Theme
 
@@ -107,8 +115,12 @@ The theme follows the operating system (light or dark), with a manual switch in 
 - Focus is a solid 2 px `torii` ring on every interactive element.
 - Everything works with the keyboard. Status and Needs you changes are announced to screen readers through a polite live region.
 
+## Motion
+
+- Little motion, and only where it answers the human: a panel glides to its new place when the layout changes (transform only, 220 ms, `cubic-bezier(0.23, 1, 0.32, 1)`), buttons scale to 0.97 while pressed, and hover changes colour only.
+- Nothing moves on its own, and keyboard actions are not animated.
+- With `prefers-reduced-motion: reduce`, the glide is skipped.
+
 ## Still open
 
-- Motion (transitions and their timing): not defined `[TO VERIFY]`.
-- Drag-and-drop library: chosen in part 1.9 `[TO VERIFY]`.
-- Font sizes after subsetting `[TO VERIFY]`.
+- Texts that come from the server (a blocker such as "silent for 12 min", a quota reason, an agent's error) stay in English in the Arabic UI until the server sends codes instead of sentences `[TO VERIFY]`.
