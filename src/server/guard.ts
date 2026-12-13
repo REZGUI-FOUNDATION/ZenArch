@@ -93,7 +93,7 @@ export interface RequestFacts {
 export const WRITE_PATH = "/api/chat";
 
 /** The only paths that accept a write: the chat, the local model chat and settings (#132), and the update switch and install button (#111). */
-export const WRITE_PATHS: readonly string[] = [WRITE_PATH, "/api/chat/local", "/api/chat/open-folder", "/api/assistant", "/api/assistant/test", "/api/update/mode", "/api/update/install"];
+export const WRITE_PATHS: readonly string[] = [WRITE_PATH, "/api/chat/local", "/api/chat/open-folder", "/api/chat/upload", "/api/chat/uploads/clear", "/api/assistant", "/api/assistant/test", "/api/update/mode", "/api/update/install"];
 
 /** Read only except those routes: GET and HEAD pass everywhere, POST passes only for WRITE_PATHS. */
 export function methodAllowed(method: string | undefined, path?: string): boolean {

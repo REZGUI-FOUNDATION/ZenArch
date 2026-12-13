@@ -1,0 +1,1 @@
+Chat attachments on the server: `POST /api/chat/upload` keeps a picture, text, code or PDF file (10 MiB, 5 per message) in the ZenArch home, a Claude session gets the file paths, the local model gets text inline (images only if you turn that on), and `POST /api/chat/uploads/clear` deletes them (#142) (thanks @REZGUI)

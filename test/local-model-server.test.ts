@@ -154,7 +154,7 @@ test("routes: settings, test, chat stream, history roles, and the key stays out 
       assert.equal((await post("/api/assistant", { enabled: "yes" })).status, 400);
       assert.equal((await post("/api/assistant", { endpoint: "http://example.com" })).status, 400);
       const pub = JSON.parse((await get("/api/assistant")).body);
-      assert.deepEqual(pub, { choice: "local", local: { enabled: true, endpoint: g.url, model: "a", keySet: true } });
+      assert.deepEqual(pub, { choice: "local", local: { enabled: true, endpoint: g.url, model: "a", images: false, keySet: true } });
 
       const t = JSON.parse((await post("/api/assistant/test", {})).body);
       assert.deepEqual(t, { ok: true, models: ["a", "b"] });

@@ -36,6 +36,7 @@ On POSIX, folders are `0700` and files `0600`. On Windows, Node can only change 
 | `chat/_local/` | Local model chat: `inbox.jsonl` (your messages, with text), `outbox.jsonl` (the model's replies, with text) | the server |
 | `assistant.json` | Your assistant choice (Claude Code session or local model), the gateway endpoint, model and on/off switch. No secret | the server, from Settings |
 | `local-model.key` | The gateway key, only if you saved one. Alone in its file, `0600` on POSIX | the server, from Settings |
+| `chat-uploads/<session>/` | Chat attachments (#142): each file as `<id>-<name>` plus a `<id>.json` with its metadata (no content); owner-only | the server |
 | `config/config.json` | Your settings, only if you create it | you |
 
 What the journal holds from a hook event: the whole payload Claude Code sends, after secret redaction, with every string cut at 2000 characters (`observe.mjs:23-24`). Claude Code's hook payloads include the working folder, the session id and the transcript path. Tool events also carry the tool input and output, so file paths, commands and file contents can appear (truncated). The `UserPromptSubmit` event carries the prompt you typed (field `prompt`, per the Claude Code hooks reference: https://code.claude.com/docs/en/hooks), so your prompts are kept too, redacted and cut the same way. The journal is therefore sensitive. Treat it like your shell history.
@@ -89,6 +90,10 @@ Chat is off unless you start a Claude Code session on purpose with `ZENARCH_CHAT
 - **What it writes.** The text of each message you send goes to `chat/<session>/inbox.jsonl`, and each reply from Claude to `outbox.jsonl`, in plain text, not redacted. The audit entry `chat.send` holds the message id and the length, never the text. Old messages stay until you delete the folder `chat/<session>/`.
 - **Where messages go.** A message reaches the Claude Code session, so it goes to that session's model provider, like anything you type there. ZenArch itself sends nothing anywhere.
 - **The one write route.** The server now accepts `POST /api/chat`. It needs the start token or cookie, a loopback Host, a same-origin Origin, a JSON body of at most 16 KiB and a live linked session (`chat-route.ts`). Every other path stays GET and HEAD only.
+
+## Chat attachments
+
+Files you attach in the chat are kept in `<home>/chat-uploads/<session>/` (the local model chat uses `_local`), readable by you only. They stay until you press "Clear uploads" or delete that folder. The audit log records the upload id, size and kind, never the file name or content. A Claude Code session reads an attached file from disk through its own file tools, so its content goes to that session's model provider like anything Claude reads. With the local model, the content of a text file (and of an image, only if you turned on "Model accepts images") goes to your loopback gateway and nowhere else. ZenArch itself sends nothing anywhere.
 
 ## Retention
 

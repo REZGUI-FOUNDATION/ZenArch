@@ -8,9 +8,12 @@ export const MAX_MODELS = 500;
 const MAX_JSON_BYTES = 1024 * 1024;
 const CHAT_TIMEOUT_MS = 120_000;
 
+/** One part of a user turn that carries an image (#142): OpenAI content parts. */
+export type ContentPart = { type: "text"; text: string } | { type: "image_url"; image_url: { url: string } };
+
 export interface ChatTurn {
   role: "user" | "assistant";
-  content: string;
+  content: string | ContentPart[];
 }
 
 export interface ChatCompletionOptions {
