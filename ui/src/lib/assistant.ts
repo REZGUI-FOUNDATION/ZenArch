@@ -9,10 +9,10 @@ export type AssistantChoice = "claude" | "local";
 
 export interface PublicAssistantSettings {
   choice?: AssistantChoice;
-  local: { enabled: boolean; endpoint: string; model: string; keySet: boolean };
+  local: { enabled: boolean; endpoint: string; model: string; keySet: boolean; images: boolean };
 }
 
-export interface AssistantPatch { choice?: AssistantChoice; enabled?: boolean; endpoint?: string; model?: string; key?: string }
+export interface AssistantPatch { choice?: AssistantChoice; enabled?: boolean; endpoint?: string; model?: string; key?: string; images?: boolean }
 
 export type TestResult = { ok: true; models: string[] } | { ok: false; error: string };
 
@@ -38,7 +38,7 @@ export function parseSettings(v: unknown): PublicAssistantSettings | undefined {
   if (!o || !l || typeof l["enabled"] !== "boolean" || typeof l["endpoint"] !== "string" || typeof l["model"] !== "string" || typeof l["keySet"] !== "boolean") return undefined;
   const choice = o["choice"];
   if (choice !== undefined && choice !== "claude" && choice !== "local") return undefined;
-  return { ...(choice !== undefined ? { choice } : {}), local: { enabled: l["enabled"], endpoint: l["endpoint"], model: l["model"], keySet: l["keySet"] } };
+  return { ...(choice !== undefined ? { choice } : {}), local: { enabled: l["enabled"], endpoint: l["endpoint"], model: l["model"], keySet: l["keySet"], images: l["images"] === true } };
 }
 
 export function parseTest(v: unknown): TestResult | undefined {
@@ -107,10 +107,10 @@ export function parseLocalConversation(v: unknown): LocalConversation | undefine
 export const getLocalChat = (doFetch: typeof fetch = fetch) => call("/api/chat/local", {}, parseLocalConversation, doFetch);
 
 /** POST one message and read the NDJSON answer line by line; every event goes to `onEvent`. Never throws. */
-export async function sendLocal(text: string, onEvent: (e: LocalEvent) => void, doFetch: typeof fetch = fetch, signal?: AbortSignal): Promise<void> {
+export async function sendLocal(text: string, onEvent: (e: LocalEvent) => void, doFetch: typeof fetch = fetch, signal?: AbortSignal, files: string[] = []): Promise<void> {
   let res: Response;
   try {
-    res = await doFetch("/api/chat/local", { ...post({ text }), credentials: "same-origin", ...(signal ? { signal } : {}) });
+    res = await doFetch("/api/chat/local", { ...post({ text, ...(files.length > 0 ? { files } : {}) }), credentials: "same-origin", ...(signal ? { signal } : {}) });
   } catch {
     return onEvent({ kind: "error", error: "offline" });
   }

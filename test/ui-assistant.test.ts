@@ -7,7 +7,7 @@ const msg = (id: string, dir: "in" | "out", text = "hi <b>x</b>") => ({ id, dir,
 const FAKE = ["fake", "local", "SECRET", "value"].join("-");
 
 test("settings and test answers are checked for shape", () => {
-  const s = { choice: "local", local: { enabled: true, endpoint: "http://127.0.0.1:1/v1", model: "m", keySet: true } };
+  const s = { choice: "local", local: { enabled: true, endpoint: "http://127.0.0.1:1/v1", model: "m", keySet: true, images: false } };
   assert.deepEqual(parseSettings(s), s);
   assert.deepEqual(parseSettings({ local: { enabled: false, endpoint: "", model: "", keySet: false } })?.choice, undefined);
   assert.equal(parseSettings({ choice: "other", local: s.local }), undefined);

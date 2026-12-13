@@ -1,0 +1,1 @@
+The chat box can attach files (paperclip, drag and drop, paste) with previews and a "Clear uploads" button in Settings, and dictate messages with the browser's speech service (off by default; Settings, Voice dictation). (thanks @reztahardz)

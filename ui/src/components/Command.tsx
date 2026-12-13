@@ -28,9 +28,9 @@ import { Welcome } from "./Welcome.tsx";
 import { isFirstRun } from "../lib/welcome.ts";
 import { StatTiles } from "./StatTiles.tsx";
 
-interface Props { s: Sitrep; live: LiveState; now: number; t: T; lang: Lang; level: Level; assistant: Assistant | undefined; onAssistant: (a: Assistant) => void; pins: Pins }
+interface Props { s: Sitrep; live: LiveState; now: number; t: T; lang: Lang; level: Level; voice: boolean; assistant: Assistant | undefined; onAssistant: (a: Assistant) => void; pins: Pins }
 
-export function Command({ s, live, now, t, lang, level, assistant, onAssistant, pins }: Props) {
+export function Command({ s, live, now, t, lang, level, voice, assistant, onAssistant, pins }: Props) {
   const rows = pinFirst(toRows(s), pins.pinned, (r) => r.session);
   const [picked, setPicked] = useState<string>();
   const row = rows.find((r) => r.session !== undefined && r.session === picked);
@@ -38,7 +38,7 @@ export function Command({ s, live, now, t, lang, level, assistant, onAssistant, 
   const chat = useChat(selected, s.to);
   const local = useLocalChat();
   const pick = { live: chat.live, ...(selected !== undefined ? { selected } : {}), onSelect: setPicked };
-  const bar = <CommandBar t={t} lang={lang} chat={chat} local={local} {...(selected !== undefined ? { session: selected } : {})} {...(row ? { name: row.name } : {})} />;
+  const bar = <CommandBar t={t} lang={lang} chat={chat} local={local} voice={voice} {...(selected !== undefined ? { session: selected } : {})} {...(row ? { name: row.name } : {})} />;
   const top = <StatTiles counts={tally(rows)} oldest={oldestWait(s.needsYou.map((x) => x.waitingMs))} quota={s.quota} t={t} lang={lang} />;
   const welcome = isFirstRun(s) && <Welcome t={t} assistant={assistant} onPick={onAssistant} />;
   const [brief, setBrief] = useState(false);

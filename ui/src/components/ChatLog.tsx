@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ChatMessage } from "../lib/chat.ts";
 import { clock } from "../lib/format.ts";
 import type { Lang, T } from "../lib/i18n.ts";
+import { SentFiles } from "./AttachChips.tsx";
 import { Markdown } from "./Markdown.tsx";
 
 export interface Failed { text: string }
@@ -68,6 +69,7 @@ function Bubble({ t, lang, m, sender }: { t: T; lang: Lang; m: ChatMessage; send
           ? <div dir="auto" className="whitespace-pre-wrap break-words text-sm">{m.text}</div>
           : <div data-md dir="auto" className="break-words text-sm"><Markdown text={m.text} t={t} /></div>}
       </div>
+      {m.files !== undefined && m.files.length > 0 && <SentFiles t={t} files={m.files} />}
     </li>
   );
 }

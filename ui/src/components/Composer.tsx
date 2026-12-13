@@ -21,9 +21,15 @@ interface Props {
   describedBy: string;
   leading?: ReactNode;
   above?: ReactNode;
+  /** Number of stored attachments: a message may be only files. */
+  files?: number;
+  /** Holds sending back (for example images the local model does not take). */
+  blocked?: boolean;
+  /** Files pasted into the box. */
+  onFiles?: (files: File[]) => void;
 }
 
-export function Composer({ t, value, onChange, onSend, capable, busy, label, describedBy, leading, above }: Props) {
+export function Composer({ t, value, onChange, onSend, capable, busy, label, describedBy, leading, above, files, blocked, onFiles }: Props) {
   const box = useRef<HTMLTextAreaElement>(null);
   useLayoutEffect(() => {
     const el = box.current;
@@ -32,13 +38,14 @@ export function Composer({ t, value, onChange, onSend, capable, busy, label, des
     el.style.height = `${el.scrollHeight}px`;
   }, [value]);
 
+  const state = { text: value, busy, capable, ...(files !== undefined ? { files } : {}), ...(blocked !== undefined ? { blocked } : {}) };
   const go = async (): Promise<void> => {
-    if (!canSend({ text: value, busy, capable })) return;
+    if (!canSend(state)) return;
     await onSend();
     box.current?.focus();
   };
   const over = value.length > CHAT_MAX;
-  const ok = canSend({ text: value, busy, capable });
+  const ok = canSend(state);
 
   return (
     <form onSubmit={(e) => { e.preventDefault(); void go(); }}>
@@ -47,6 +54,7 @@ export function Composer({ t, value, onChange, onSend, capable, busy, label, des
         <div className="flex items-end gap-2">
           {leading}
           <textarea ref={box} rows={1} value={value} disabled={!capable} dir={textDir(value)} onChange={(e) => onChange(e.target.value)}
+            onPaste={(e) => { const f = [...e.clipboardData.files]; if (f.length > 0 && onFiles) { e.preventDefault(); onFiles(f); } }}
             onKeyDown={(e) => {
               const a = keyAction({ key: e.key, shiftKey: e.shiftKey, isComposing: e.nativeEvent.isComposing, ctrlKey: e.ctrlKey, metaKey: e.metaKey });
               if (a === "send") { e.preventDefault(); void go(); } else if (e.key === "Escape") e.currentTarget.blur();

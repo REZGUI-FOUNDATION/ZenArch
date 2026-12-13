@@ -16,6 +16,7 @@ export function LocalModelCard({ t }: { t: T }) {
   const [enabled, setEnabled] = useState(false);
   const [endpoint, setEndpoint] = useState("");
   const [model, setModel] = useState("");
+  const [images, setImages] = useState(false);
   const [key, setKey] = useState("");
   const [show, setShow] = useState(false);
   const [models, setModels] = useState<string[]>([]);
@@ -28,6 +29,7 @@ export function LocalModelCard({ t }: { t: T }) {
     setEnabled(s.local.enabled);
     setEndpoint(s.local.endpoint);
     setModel(s.local.model);
+    setImages(s.local.images);
     setKey("");
     setShow(false);
   };
@@ -40,7 +42,7 @@ export function LocalModelCard({ t }: { t: T }) {
   const save = async (patch: { key?: string }) => {
     setBusy(true);
     setNote(undefined);
-    const r = await saveAssistant({ enabled, endpoint: endpoint.trim(), model, ...patch });
+    const r = await saveAssistant({ enabled, endpoint: endpoint.trim(), model, images, ...patch });
     setBusy(false);
     if (r.ok) { load(r.value); window.dispatchEvent(new Event(ASSISTANT_SAVED)); setNote({ bad: false, text: t(patch.key === "" ? "local.removed" : "local.saved") }); }
     else setNote({ bad: true, text: t("local.saveFailed", { why: r.error }) });
@@ -89,6 +91,11 @@ export function LocalModelCard({ t }: { t: T }) {
               {options.map((m) => <option key={m} value={m}>{m}</option>)}
             </select>
           </label>
+          <label className="flex cursor-pointer items-center gap-2 text-sm">
+            <input type="checkbox" role="switch" className="size-4 accent-ink" checked={images} onChange={(e) => setImages(e.target.checked)} />
+            {t("local.images")}
+          </label>
+          <p className="-mt-2 text-xs text-stone">{t("local.imagesHint")}</p>
           <div className="flex flex-wrap items-center gap-3">
             <button type="button" disabled={busy} onClick={() => void save(key !== "" ? { key } : {})} className="rounded-md border border-ink bg-ink px-4 py-1.5 text-sm text-paper disabled:opacity-50">{t("local.save")}</button>
             {note !== undefined && <p role={note.bad ? "alert" : "status"} className={`text-sm ${note.bad ? "text-torii" : ""}`}>{note.text}</p>}

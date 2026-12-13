@@ -32,11 +32,13 @@ export interface Prefs {
   muted: string[];
   /** Session ids kept at the top of the session lists (at most 200). */
   pinned: string[];
+  /** Voice dictation with the browser's speech service. Off until the user turns it on. */
+  voice: boolean;
   /** The assistant (main model) the user chose on first entry. Unset: not chosen yet. */
   assistant?: Assistant;
 }
 
-export const DEFAULT_PREFS: Prefs = { theme: "system", level: "seat", tabsOff: [], notify: false, sound: false, muted: [], pinned: [] };
+export const DEFAULT_PREFS: Prefs = { theme: "system", level: "seat", tabsOff: [], notify: false, sound: false, muted: [], pinned: [], voice: false };
 export const PREFS_KEY = "zenarch.prefs.v1";
 
 const pick = <T extends string>(value: unknown, allowed: readonly T[]): T | undefined =>
@@ -59,6 +61,7 @@ export function parsePrefs(text: string | null): Prefs {
     sound: raw["sound"] === true,
     muted: parseIds(raw["muted"]),
     pinned: parseIds(raw["pinned"]),
+    voice: raw["voice"] === true,
   };
   const lang = pick(raw["lang"], ["en", "ar"]);
   if (lang) prefs.lang = lang;

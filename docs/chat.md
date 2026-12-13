@@ -53,6 +53,11 @@ You can attach files to a message (`POST /api/chat/upload`, then send the upload
 - A Claude session gets the local path of each file in the message and reads it with its own file tools.
 - The local model gets text files inline (16000 characters each, 24000 for the message). Images go only if Settings, Local model, "Model accepts images" is on. PDF files are refused: use a Claude session.
 
+In the cockpit, press the paperclip, drop files on the chat box, or paste an image into it. Each file uploads at once and shows a chip with its size and state; the x removes it. Images up to 2 MiB get a small preview. With only files and no text, the message is "(see attached files)". On the local model, images need Settings, Local model, "Model accepts images"; the box says so and holds the send until you turn it on or remove the image. Settings has "Clear uploads" (click twice) to delete every upload.
+
+## Dictation
+Settings, "Voice dictation" (off by default) adds a microphone button to the message box. It uses the speech service of your browser (Web Speech API): in Chrome and Edge your voice goes to the browser maker's servers to become text. ZenArch only receives the text you send and never the audio. The language follows the screen (Arabic: ar-DZ, English: en-US). It stops when you send, press Esc, or leave the page. Browsers without speech recognition show no button.
+
 ## Limits
 - Plain text, 1 to 4000 characters per message. The request body is at most 16 KiB.
 - Only a live session can receive messages. A session that ended has no `link.json`.

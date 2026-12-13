@@ -95,6 +95,10 @@ Chat is off unless you start a Claude Code session on purpose with `ZENARCH_CHAT
 
 Files you attach in the chat are kept in `<home>/chat-uploads/<session>/` (the local model chat uses `_local`), readable by you only. They stay until you press "Clear uploads" or delete that folder. The audit log records the upload id, size and kind, never the file name or content. A Claude Code session reads an attached file from disk through its own file tools, so its content goes to that session's model provider like anything Claude reads. With the local model, the content of a text file (and of an image, only if you turned on "Model accepts images") goes to your loopback gateway and nowhere else. ZenArch itself sends nothing anywhere.
 
+## Voice dictation
+
+Off by default (Settings, Voice dictation; turn it off there at any time). Dictation uses the speech API that belongs to your browser. In Chrome and Edge your voice is sent to the browser maker's servers (Google or Microsoft) to be turned into text; other browsers may differ [TO VERIFY]. ZenArch never receives or stores the audio: it only receives the text that you then send, like any typed message.
+
 ## Retention
 
 ZenArch deletes nothing by itself. There is no rotation, no expiry and no size limit on the journal, the audit log or the cursors (no delete call exists in `src/`). The journal grows by one file a day. Delete old day files by hand if you want. `index.db` is rebuilt from the journal.
