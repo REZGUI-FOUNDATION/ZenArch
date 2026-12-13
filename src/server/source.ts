@@ -1,0 +1,36 @@
+// Where the server's read-only data comes from (part 1.8, #61): the journal and the quota file.
+import { existsSync, readFileSync } from "node:fs";
+import { Journal, utcDay } from "../core/journal.ts";
+import type { JournalRecord } from "../core/journal.ts";
+import { resolveInside } from "../core/paths.ts";
+import { buildSitrep, sitrepWindow } from "../core/sitrep.ts";
+import type { Sitrep } from "../core/sitrep.ts";
+
+/** The journal records of the days that overlap [from, to]. Bad lines are skipped here. */
+export function recordsSince(home: string, from: Date, to: Date): JournalRecord[] {
+  const journal = new Journal(home);
+  const first = utcDay(from);
+  const last = utcDay(to);
+  const out: JournalRecord[] = [];
+  for (const day of journal.days()) {
+    if (day >= first && day <= last) out.push(...journal.read(day).records);
+  }
+  return out;
+}
+
+/** The parsed rate-limits.json, or undefined when it is missing or unreadable. */
+export function readRateLimits(home: string): unknown {
+  const file = resolveInside(home, "sensors/rate-limits.json");
+  if (!existsSync(file)) return undefined;
+  try {
+    return JSON.parse(readFileSync(file, "utf8"));
+  } catch {
+    return undefined;
+  }
+}
+
+/** The situation report for the last 24 hours, as the server shows it. */
+export function currentSitrep(home: string, now: Date = new Date()): Sitrep {
+  const { from, to } = sitrepWindow(now);
+  return buildSitrep(recordsSince(home, from, to), { from, to, rateLimits: readRateLimits(home) });
+}
