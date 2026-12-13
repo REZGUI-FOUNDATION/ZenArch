@@ -7,6 +7,7 @@ import { runDoctor } from "./doctor.ts";
 import { runServe } from "./serve.ts";
 import { runSetup } from "./setup.ts";
 import { runStatus } from "./status.ts";
+import { runUpdate } from "./update.ts";
 
 export interface Io {
   out(s: string): void;
@@ -22,6 +23,7 @@ const COMMANDS: Record<string, Command> = {
   doctor: { summary: "Check Node, data home, sensors, port and UI", run: runDoctor },
   mcp: { summary: "Read-only MCP server over stdio", run: runMcp },
   demo: { summary: "Serve fake demo data with a live writer", run: runDemo },
+  update: { summary: "Check for a newer version (--yes installs)", run: runUpdate },
   help: { summary: "Show this help", run: (_args, io) => (io.out(usage()), 0) },
 };
 
@@ -30,7 +32,7 @@ export function usage(): string {
   return ["Usage: zenarch [command] [options]", "", "With no command: start the server and open the browser (--no-open to skip).", "", "Commands:", ...rows, "", "Options:", "  -v, --version  Print the version", "  -h, --help     Show this help"].join("\n");
 }
 
-function version(): string {
+export function version(): string {
   const file = new URL("../../package.json", import.meta.url);
   return (JSON.parse(readFileSync(file, "utf8")) as { version: string }).version;
 }

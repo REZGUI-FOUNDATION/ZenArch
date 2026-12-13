@@ -110,6 +110,7 @@ zenarch doctor    # one-screen check: Node, data folder, sensors, port, UI
 zenarch setup     # connect Claude Code: shows the change; add --yes to write it (backup first)
 zenarch           # start the cockpit on http://127.0.0.1:3700 and open the browser
 zenarch status    # the situation report in your terminal
+zenarch update      # check for a newer version (only when you run it)
 ```
 `zenarch setup --remove --yes` takes the sensors out again. What ZenArch reads and keeps: [PRIVACY.md](PRIVACY.md).
 
