@@ -6,5 +6,16 @@ export function extractRateLimits(text: string): Record<string, unknown> | undef
 /** Save { ts, rate_limits } to <home>/sensors/rate-limits.json. */
 export function saveRateLimits(home: string, limits: unknown, now?: Date): void;
 
-/** Run the user's own command through the shell with the given stdin; stdout bytes, empty on any failure or after 2 s. */
+/** Git Bash for this Windows machine (CLAUDE_CODE_GIT_BASH_PATH, then git.exe on PATH, then usual folders), or undefined. */
+export function findGitBash(env?: NodeJS.ProcessEnv, exists?: (file: string) => boolean): string | undefined;
+
+/** How to start the user's command: Windows uses Git Bash, else PowerShell; other systems use sh. */
+export function shellFor(
+  command: string,
+  platform?: NodeJS.Platform,
+  env?: NodeJS.ProcessEnv,
+  exists?: (file: string) => boolean,
+): { file: string; args: string[]; shell: boolean };
+
+/** Run the user's own command through Claude Code's shell with the given stdin; stdout bytes, empty on any failure or after 2 s. */
 export function runUserCommand(command: string | undefined, input: Uint8Array): Promise<Uint8Array>;

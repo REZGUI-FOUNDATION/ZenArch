@@ -12,10 +12,15 @@
 //    and each window may be absent. The docs say Claude Code cancels a still-running script on a new update.
 //  - [TO VERIFY] ZENARCH_STATUSLINE_CMD is our own convention (not a Claude Code setting); the adapter
 //    (part 1.5) will set it to the user's previous statusLine command when it installs this wrapper.
-//  - [TO VERIFY] that the user's command is always run through a shell by Claude Code (we use the
-//    platform shell: sh on POSIX, cmd.exe on Windows).
+//  - The statusline page says that on Windows Claude Code runs status line commands through Git Bash
+//    when it is installed, or through PowerShell when it is absent; elsewhere we use sh, like Claude Code.
+//  - https://code.claude.com/docs/en/setup and https://code.claude.com/docs/en/env-vars (read 13/12/2026):
+//    CLAUDE_CODE_GIT_BASH_PATH (Windows only) names bash.exe; an invalid path is ignored and Claude Code
+//    detects Git Bash itself. How it detects it is not documented: our search (from git.exe on PATH, then
+//    the usual install folders) is [TO VERIFY]. We never take a bare `bash` from PATH, which can be WSL's.
+//  - [TO VERIFY] whether Claude Code falls back to powershell.exe or pwsh, and with which flags.
 
-import { mkdirSync, renameSync, writeFileSync, readFileSync } from "node:fs";
+import { mkdirSync, renameSync, writeFileSync, readFileSync, statSync } from "node:fs";
 import { spawn, spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -44,8 +49,46 @@ export function saveRateLimits(home, limits, now = new Date()) {
   renameSync(temp, path.join(dir, "rate-limits.json"));
 }
 
+/** Git Bash for this Windows machine, or undefined. `exists` is injected so tests need no real install. */
+export function findGitBash(env = process.env, exists = isFile) {
+  const fromEnv = env.CLAUDE_CODE_GIT_BASH_PATH?.trim();
+  if (fromEnv && path.win32.isAbsolute(fromEnv) && exists(fromEnv)) return fromEnv;
+  const roots = [];
+  for (const dir of (env.PATH ?? env.Path ?? "").split(";")) {
+    const clean = dir.trim().replace(/^"|"$/g, "");
+    if (!clean || !path.win32.isAbsolute(clean) || !exists(path.win32.join(clean, "git.exe"))) continue;
+    // Git for Windows puts git.exe in <root>\cmd, <root>\bin or <root>\mingw64\bin.
+    const up = path.win32.basename(clean).toLowerCase() === "bin" && path.win32.basename(path.win32.dirname(clean)).toLowerCase() === "mingw64" ? 2 : 1;
+    roots.push(up === 2 ? path.win32.dirname(path.win32.dirname(clean)) : path.win32.dirname(clean));
+  }
+  for (const base of [env.ProgramFiles, env["ProgramFiles(x86)"], env.LOCALAPPDATA && path.win32.join(env.LOCALAPPDATA, "Programs")]) {
+    if (base) roots.push(path.win32.join(base, "Git"));
+  }
+  for (const root of roots) {
+    const bash = path.win32.join(root, "bin", "bash.exe");
+    if (exists(bash)) return bash;
+  }
+  return undefined;
+}
+
+/** How to start the user's command: { file, args, shell } for spawn. Windows: Git Bash, else PowerShell; elsewhere sh. */
+export function shellFor(command, platform = process.platform, env = process.env, exists = isFile) {
+  if (platform !== "win32") return { file: command, args: [], shell: true };
+  const bash = findGitBash(env, exists);
+  if (bash) return { file: bash, args: ["-c", command], shell: false };
+  return { file: "powershell.exe", args: ["-NoProfile", "-NonInteractive", "-Command", command], shell: false };
+}
+
+function isFile(file) {
+  try {
+    return statSync(file).isFile();
+  } catch {
+    return false;
+  }
+}
+
 /**
- * Run the user's own command through the shell with the same stdin; resolves to its stdout bytes
+ * Run the user's own command through Claude Code's shell with the same stdin; resolves to its stdout bytes
  * (empty on any failure). After 2 s the whole process tree is killed: on Windows the shell is only
  * the parent of the real program, so killing the shell alone would leave the pipe open.
  */
@@ -68,7 +111,8 @@ export function runUserCommand(command, input) {
       finish();
     }, CHILD_TIMEOUT_MS);
     try {
-      child = spawn(command, { shell: true, stdio: ["pipe", "pipe", "ignore"], windowsHide: true, detached: process.platform !== "win32" });
+      const how = shellFor(command);
+      child = spawn(how.file, how.args, { shell: how.shell, stdio: ["pipe", "pipe", "ignore"], windowsHide: true, detached: process.platform !== "win32" });
       child.on("error", finish);
       child.on("close", finish);
       child.stdin.on("error", () => {});
