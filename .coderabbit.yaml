@@ -1,6 +1,10 @@
 # CodeRabbit AI review (free for public repositories), installed 11/12/2026.
 # It reviews and comments; it never approves, merges or pushes. Humans decide.
 # One AI reviewer only, reviewing once per pull request, to keep the noise low.
+# Board decision 13/12/2026: pull requests from the core team account (the board and its
+# Claude Code sessions) are not reviewed automatically, so they are not held up; every other
+# contributor is still reviewed. The core team asks for a review on demand on risky code
+# by commenting "@coderabbitai review".
 language: en-US
 reviews:
   profile: chill
@@ -12,7 +16,7 @@ reviews:
     enabled: true
     drafts: false
     auto_incremental_review: false # comment "@coderabbitai review" to ask again after new commits
-    ignore_usernames: ["allcontributors[bot]", "dependabot[bot]"]
+    ignore_usernames: ["allcontributors[bot]", "dependabot[bot]", "reztahardz"]
   path_instructions:
     - path: "**/*"
       instructions: |
