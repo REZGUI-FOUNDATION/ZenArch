@@ -37,6 +37,8 @@ test("threads: history is per thread, list is newest first with title and count"
     assert.deepEqual(listThreads(home), []);
     appendInbox(home, "_local", "first\n  question about the default thread that is quite long indeed, longer than sixty characters in total");
     appendOutbox(home, "_local", undefined, "answer");
+    const t0 = Date.now();
+    while (Date.now() <= t0 + 2) { /* distinct timestamps: fast machines write both in the same millisecond */ }
     appendInbox(home, "_local_abcdefgh", "other thread");
     appendInbox(home, "plainsession", "not a local thread");
     const list = listThreads(home);
