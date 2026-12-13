@@ -89,15 +89,18 @@ export interface RequestFacts {
   fetchSite: string | undefined;
 }
 
-/** Phase 1 is read only (events never act): only GET and HEAD pass. */
-export function methodAllowed(method: string | undefined): boolean {
-  return method === "GET" || method === "HEAD";
+/** The one path that accepts a write (the cockpit chat, #115). */
+export const WRITE_PATH = "/api/chat";
+
+/** Read only except one route: GET and HEAD pass everywhere, POST passes only for WRITE_PATH. */
+export function methodAllowed(method: string | undefined, path?: string): boolean {
+  return method === "GET" || method === "HEAD" || (method === "POST" && path === WRITE_PATH);
 }
 
 /** The HTTP status that refuses this request, or undefined when the checks pass. */
-export function refusal(facts: RequestFacts, port: number): 403 | 405 | 421 | undefined {
+export function refusal(facts: RequestFacts, port: number, path?: string): 403 | 405 | 421 | undefined {
   if (!hostAllowed(facts.host, port)) return 421;
   if (!originAllowed(facts.origin, port) || !fetchSiteAllowed(facts.fetchSite)) return 403;
-  if (!methodAllowed(facts.method)) return 405;
+  if (!methodAllowed(facts.method, path)) return 405;
   return undefined;
 }
