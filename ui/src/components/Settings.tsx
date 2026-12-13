@@ -3,6 +3,7 @@ import type { Lang, T } from "../lib/i18n.ts";
 import type { SetPrefs } from "../hooks/usePrefs.ts";
 import { TABS } from "../lib/prefs.ts";
 import type { Prefs, Theme } from "../lib/prefs.ts";
+import { ReportProblem } from "./ReportProblem.tsx";
 
 function Choice<V extends string>({ legend, value, options, onPick }: { legend: string; value: V; options: [V, string][]; onPick: (v: V) => void }) {
   return (
@@ -55,6 +56,10 @@ export function Settings({ prefs, set, t }: { prefs: Prefs; set: SetPrefs; t: T 
         </label>
         <p className="mt-2 text-xs text-stone">{t(typeof Notification !== "undefined" && Notification.permission === "denied" ? "settings.notifyDenied" : "settings.notifyHint")}</p>
       </fieldset>
+      <div className="py-5">
+        <ReportProblem t={t} className="font-semibold underline underline-offset-2 hover:text-torii" />
+        <p className="mt-2 text-xs text-stone">{t("problem.hint")}</p>
+      </div>
     </section>
   );
 }
