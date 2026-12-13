@@ -34,12 +34,12 @@ On POSIX, folders are `0700` and files `0600`. [TO VERIFY] what these modes do o
 | `audit/YYYY-MM-DD.jsonl` | Hash-chained audit log (who did what) | `audit.ts` |
 | `config/config.json` | Your settings, only if you create it | you |
 
-What the journal holds from a hook event: the whole payload Claude Code sends, after secret redaction, with every string cut at 2000 characters (`observe.mjs:23-24`). Claude Code's hook payloads include the working folder, the session id and the transcript path. Tool events also carry the tool input and output, so file paths, commands and file contents can appear (truncated). Prompt text can also appear [TO VERIFY: which events carry it]. The journal is therefore sensitive. Treat it like your shell history.
+What the journal holds from a hook event: the whole payload Claude Code sends, after secret redaction, with every string cut at 2000 characters (`observe.mjs:23-24`). Claude Code's hook payloads include the working folder, the session id and the transcript path. Tool events also carry the tool input and output, so file paths, commands and file contents can appear (truncated). The `UserPromptSubmit` event carries the prompt you typed (field `prompt`, per the Claude Code hooks reference: https://code.claude.com/docs/en/hooks), so your prompts are kept too, redacted and cut the same way. The journal is therefore sensitive. Treat it like your shell history.
 
 Outside the home folder, ZenArch writes one thing: Claude Code's `settings.json`, only when you run the setup with `--write`. Before it writes, it copies the old file to `settings.json.zenarch-backup-<time>-<id>` next to it (`setup.ts:198`).
 A dry run (no `--write`) writes nothing.
 
-The audit log has a reader and a hash check (`/api/audit`). Nothing in the current code appends to it yet [TO VERIFY: whether a later part does].
+The audit log has a reader and a hash check (`/api/audit`). Nothing in the current code appends to it yet; actions (phase 2 onwards) will.
 
 ## Secret redaction
 
@@ -58,7 +58,7 @@ It errs on the side of hiding too much. It is pattern based, so it cannot catch 
 
 - The server binds `127.0.0.1` only (`BIND_HOST`, `http.ts:10`), default port 3700. Any other host is refused in code (`http.ts:58`).
 - It accepts only loopback Host and Origin values, refuses cross-site requests, and answers only GET and HEAD (`guard.ts`).
-- Access needs a random start token (`randomBytes(32)`, `http.ts:59`). It is printed once in your terminal and kept in memory only, not on disk. Opening the start URL swaps it for an `HttpOnly`, `SameSite=Strict` cookie `zenarch_token` (no expiry set, so it is a session cookie [TO VERIFY in each browser]).
+- Access needs a random start token (`randomBytes(32)`, `http.ts:59`). It is printed once in your terminal and kept in memory only, not on disk. Opening the start URL swaps it for an `HttpOnly`, `SameSite=Strict` cookie `zenarch_token` (no `Expires` or `Max-Age`, so it is a session cookie under RFC 6265; some browsers restore session cookies when they reopen tabs).
 - Every response carries a strict Content Security Policy (own files only, no framing), `no-store` and `no-referrer` (`guard.ts:62-84`).
 - **Outgoing connections: one.** The Paperclip adapter sends GET requests to `http://127.0.0.1:3100/api` (companies, agents, issues, live runs, approvals), every 30 s by default (`client.ts`, `plugin.ts:37`). It refuses any non-loopback address, sends no key or cookie, and keeps only allow-listed fields: ids, names, roles, titles, statuses, the last heartbeat time, the manager id, and an error reason cut to 100 characters (`normalize.ts`). Start the server with `--no-paperclip` to turn it off.
 - The sensors and the Claude Code adapter use no network (`observe.mjs:5`, `statusline.mjs:6`, `plugin.ts:6`). `statusline.mjs` runs your own status line command if you had one, the same as before.
@@ -74,7 +74,8 @@ It errs on the side of hiding too much. It is pattern based, so it cannot catch 
 ## The MCP server and CLI
 
 `zenarch status` and the read-only MCP server (`zenarch mcp`, part 1.10) print the same situation report. The MCP server talks only over stdio to the agent tool that started it and opens no network port. Note: an agent that calls it may send that report to its model provider, like any other text in its context.
-[TO VERIFY] Neither command is in the code yet at the time of writing (part 1.10 is in progress); check this section when they land.
+
+`zenarch demo` serves fake data from its own folder in the temp directory (marked with a `DEMO` file); it refuses your real home folder and reads none of your sessions.
 
 ## Retention
 
