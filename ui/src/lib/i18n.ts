@@ -29,6 +29,9 @@ const en = {
   "time.days": "{n} d",
   "time.atLeast": "at least {d}",
   "notRecorded": "Not recorded",
+  "rows.empty": "No live session or agent yet. Start a Claude Code session and it appears here.",
+  "rows.idleMore": "{n} idle, show them",
+  "rows.fold": "Fold the idle rows",
 } as const;
 
 export type Key = keyof typeof en;
@@ -59,6 +62,9 @@ const ar: Record<Key, string> = {
   "time.days": "{n} ي",
   "time.atLeast": "على الأقل {d}",
   "notRecorded": "غير مسجَّل",
+  "rows.empty": "لا جلسة ولا وكيل حيّ بعد. ابدأ جلسة Claude Code وستظهر هنا.",
+  "rows.idleMore": "{n} خاملة، اعرضها",
+  "rows.fold": "اطوِ الصفوف الخاملة",
 };
 
 const WORDS: Record<Lang, Record<Key, string>> = { en, ar };
