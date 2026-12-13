@@ -6,19 +6,21 @@ import { fold } from "../lib/rows.ts";
 import { Shape, Status } from "./Status.tsx";
 
 const WORD: Record<Kind, Key> = { needs: "state.needs", stuck: "state.stuck", working: "state.working", idle: "state.idle" };
+// Status chips: shape, word and a light wash of the status colour (whole class names for Tailwind).
+const CHIP: Record<Kind, string> = { needs: "bg-torii/10 text-torii", working: "bg-moss/10 text-moss", stuck: "bg-ochre/10 text-ochre", idle: "bg-stone/10 text-stone" };
 
 function RowLine({ row, t }: { row: Row; t: (k: Key) => string }) {
   return (
     <li className="flex min-w-0 items-center gap-3 border-b border-hairline px-1 py-2 text-sm">
+      <span className={`w-28 shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${CHIP[row.kind]}`}>
+        <Status kind={row.kind} word={row.paused ? `${t(WORD[row.kind])}, ${t("state.paused")}` : t(WORD[row.kind])} />
+      </span>
       <span className="flex min-w-0 flex-1 items-baseline gap-2">
         <bdi className="shrink-0 font-semibold">{row.name}</bdi>
         {row.where !== undefined && <bdi className="shrink-0 text-stone">{row.where}</bdi>}
         {row.note !== undefined && <bdi className="min-w-0 truncate text-stone">{row.note}</bdi>}
       </span>
       {row.id !== undefined && <bdi className="font-mono text-xs text-stone">{row.id}</bdi>}
-      <span className="w-28 shrink-0 text-stone">
-        <Status kind={row.kind} word={row.paused ? `${t(WORD[row.kind])}, ${t("state.paused")}` : t(WORD[row.kind])} />
-      </span>
     </li>
   );
 }

@@ -12,6 +12,7 @@ import { CommandMap } from "./CommandMap.tsx";
 import { Activity } from "./Activity.tsx";
 import { Agents } from "./Agents.tsx";
 import { Board } from "./Board.tsx";
+import { CommandBar } from "./CommandBar.tsx";
 import { NeedsYou } from "./NeedsYou.tsx";
 import { Quota } from "./Quota.tsx";
 import { Report } from "./Report.tsx";
@@ -56,6 +57,7 @@ export function Command({ s, live, now, t, lang, level }: Props) {
           quota: <Quota quota={s.quota} t={t} lang={lang} now={now} />,
           security: <Security t={t} lang={lang} version={s.to} />,
         }} />
+        <CommandBar t={t} />
       </>
     );
   }
@@ -74,6 +76,7 @@ export function Command({ s, live, now, t, lang, level }: Props) {
           <Quota quota={s.quota} t={t} lang={lang} now={now} />
         </div>
       )}
+      <CommandBar t={t} />
     </>
   );
 }
