@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 330" width="1200" height="330" role="img" aria-labelledby="t d">
+<title id="t">The gateway keeps growing</title>
+<desc id="d">The ZenArch path, in phases, not dates. Phase 0, proofs, is done. Phase 1, the operations picture, is being built now. Phases 1 to 5 make version 1.0: decisions, orders, hardening, wider command. Then the phone and bots (6), chains of agents (7), the marketplace and second brain (8), life, home and devices (9) and scale (10). Beyond: one gateway between people and every machine.</desc>
+<style>
+.bg{fill:#F6F4EF}.rail{stroke:#85898F;stroke-width:3;fill:none;stroke-dasharray:2 8;stroke-linecap:round}
+.done{stroke:#15171C;stroke-width:4;fill:none;stroke-linecap:round}.flow{stroke:#D8432A;stroke-width:4;fill:none;stroke-dasharray:10 14;animation:flow 1.4s linear infinite}
+.st{fill:#FFFFFF;stroke:#85898F;stroke-width:2.5}.sd{fill:#15171C}.now{fill:#D8432A}.ring{fill:none;stroke:#D8432A;stroke-width:2.5;animation:ring 2.2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.br{fill:none;stroke:#15171C;stroke-width:2}.far{fill:none;stroke:#85898F;stroke-width:2;stroke-dasharray:4 8;animation:flow 3s linear infinite}
+.n{font:700 20px Inter,"Segoe UI",system-ui,sans-serif;fill:#15171C}.t{font:600 17px Inter,"Segoe UI",system-ui,sans-serif;fill:#15171C}
+.s{font:400 15px Inter,"Segoe UI",system-ui,sans-serif;fill:#6B6F76}.k{font:600 14px Inter,"Segoe UI",system-ui,sans-serif;fill:#D8432A;letter-spacing:.08em}
+.h{font:600 18px Inter,"Segoe UI",system-ui,sans-serif;fill:#6B6F76;font-style:italic}
+@keyframes flow{to{stroke-dashoffset:-48}}
+@keyframes ring{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(2.2)}}
+@media (prefers-color-scheme:dark){.bg{fill:#15171C}.st{fill:#1E2128;stroke:#6B7280}.sd{fill:#F6F4EF}.done,.br{stroke:#F6F4EF}
+.now{fill:#FF6B4A}.ring,.flow{stroke:#FF6B4A}.rail,.far{stroke:#6B7280}.n,.t{fill:#F6F4EF}.s,.h{fill:#9AA0A8}.k{fill:#FF6B4A}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect class="bg" width="1200" height="330" rx="16"/>
+
+<!-- version 1 bracket over phases 1-5 -->
+<path class="br" d="M170 70v-14h470v14"/>
+<text class="t" x="405" y="46" text-anchor="middle">Version 1.0 = phases 1 to 5</text>
+
+<path class="rail" d="M70 130H1130"/>
+<path class="done" d="M70 130H170"/>
+<path class="flow" d="M170 130H1050"/>
+<path class="far" d="M1050 130C1090 130 1100 230 1140 230"/>
+
+<!-- stations: 0 done, 1 now, the rest ahead -->
+<circle class="sd" cx="70" cy="130" r="12"/>
+<circle class="ring" cx="170" cy="130" r="12"/><circle class="now" cx="170" cy="130" r="12"/>
+<g class="st"><circle cx="287" cy="130" r="11"/><circle cx="405" cy="130" r="11"/><circle cx="522" cy="130" r="11"/><circle cx="640" cy="130" r="11"/>
+<circle cx="742" cy="130" r="11"/><circle cx="844" cy="130" r="11"/><circle cx="946" cy="130" r="11"/><circle cx="1048" cy="130" r="11"/></g>
+<rect class="sd" x="694" y="120" width="10" height="20" rx="2"/>
+
+<g text-anchor="middle">
+<text class="n" x="70" y="172">0</text><text class="s" x="70" y="194">proofs</text><text class="s" x="70" y="214">done</text>
+<text class="n" x="170" y="172">1</text><text class="s" x="170" y="194">the picture</text><text class="k" x="170" y="216">BUILDING NOW</text>
+<text class="n" x="287" y="172">2</text><text class="s" x="287" y="194">decisions</text>
+<text class="n" x="405" y="172">3</text><text class="s" x="405" y="194">orders</text>
+<text class="n" x="522" y="172">4</text><text class="s" x="522" y="194">hardening</text>
+<text class="n" x="640" y="172">5</text><text class="s" x="640" y="194">wider</text>
+<text class="t" x="699" y="104">1.0</text>
+<text class="n" x="742" y="172">6</text><text class="s" x="742" y="194">phone, bots</text>
+<text class="n" x="844" y="172">7</text><text class="s" x="844" y="194">chains</text>
+<text class="n" x="946" y="172">8</text><text class="s" x="946" y="194">marketplace</text>
+<text class="n" x="1048" y="172">9 · 10</text><text class="s" x="1048" y="194">life, home,</text><text class="s" x="1048" y="214">devices, scale</text>
+</g>
+
+<text class="h" x="1140" y="270" text-anchor="end">then: one gateway between people and every machine</text>
+<text class="s" x="70" y="300">Phases, not dates. A phase ships when its measured exit condition is met.</text>
+</svg>

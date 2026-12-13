@@ -10,7 +10,7 @@ The **single source of rules** for AI coding agents (Claude Code, Codex, OpenCod
 - **Cursor, Windsurf, Zed, Amp and others:** listed as readers on [agents.md](https://agents.md); [TO VERIFY] in their own docs. If your tool does not load this file, tell it to read `AGENTS.md` first.
 
 ## What this project is
-ZenArch (working name: Artificial Superintelligence Central Command) is a light, universal local web app (Node.js + TypeScript on `127.0.0.1`; storage is the built-in `node:sqlite` as a rebuildable index plus append-only JSONL; the UI is React 19 + Tailwind 4 built with Vite into static files; everything except the small core is a plugin) that sits above AI agents and tools. It reads their status, shows one screen, and brings up only what needs a human decision. Read [README.md](README.md), [ROADMAP.md](ROADMAP.md) and [llm.txt](llm.txt) first.
+ZenArch, the human gateway to everything, is a light, universal local web app (Node.js + TypeScript on `127.0.0.1`; storage is the built-in `node:sqlite` as a rebuildable index plus append-only JSONL; the UI is React 19 + Tailwind 4 built with Vite into static files; everything except the small core is a plugin) that sits above AI agents and tools. It reads their status, shows one screen, and brings up only what needs a human decision. Read [README.md](README.md), [ROADMAP.md](ROADMAP.md), [llms.txt](llms.txt) and [docs/ENTITY-MODEL.md](docs/ENTITY-MODEL.md) first.
 
 ## Naming
 - Name: **ZenArch** (capital Z and A). Repository: https://github.com/REZGUI-FOUNDATION/ZenArch. Planned npm package and command: `zenarch`; default address `http://127.0.0.1:3700` (targets for the first release, nothing published yet).
@@ -49,6 +49,8 @@ Use this list to say "no" early, before any code is written. A refused item stay
 - Reading agent status from the screen (rule 13).
 - Copied code (rule 9), invented facts (rule 1), hand-typed numbers (rule 11).
 - Pull requests that mix topics, reformat unrelated files, or touch many areas at once (rule 10).
+
+**Core rules and plugin freedom.** The refused list binds this repository: the core and the official plugins. It does not limit what users build for themselves. A community plugin, published outside this repository, may do what the core never will (run a local model, use the user's own API key for another service, watch markets or a car), as long as it declares its permissions, runs isolated (phase 4) and sends every action through the policy engine. The deny list (risk level L4) still applies to it. Such a plugin is never adopted into the official bundle while it breaks a hard rule. See [docs/ENTITY-MODEL.md](docs/ENTITY-MODEL.md).
 
 **Size ladder**
 - Target: under 200 changed lines per pull request (changelog fragments and generated files excluded).

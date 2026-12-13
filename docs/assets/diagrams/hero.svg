@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 580" width="1200" height="580" role="img" aria-labelledby="t d">
+<title id="t">ZenArch: the human gateway to everything</title>
+<desc id="d">One human at the top, in command, with a normal and a godmode switch. Below, ZenArch, the gateway. Signals flow up from everything you run: coding agents, agent companies, models, bots and channels, your computer, and later your home, devices and places. What needs you flows up to the human; your decisions flow back down.</desc>
+<style>
+.bg{fill:#F6F4EF}.card{fill:#FFFFFF;stroke:#15171C;stroke-width:2.5}.node{fill:#FFFFFF;stroke:#85898F;stroke-width:2}
+.later{fill:#FFFFFF;stroke:#85898F;stroke-width:2;stroke-dasharray:5 5}
+.g{fill:none;stroke:#15171C;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.gl{stroke:#85898F}
+.ink{fill:#15171C}.acc{fill:#D8432A}.arc{fill:none;stroke:#D8432A;stroke-linecap:round}
+.ln{fill:none;stroke:#85898F;stroke-width:2;stroke-dasharray:7 9;animation:flow 1.6s linear infinite}
+.lnl{fill:none;stroke:#85898F;stroke-width:2;stroke-dasharray:3 9;opacity:.6;animation:flow 2.4s linear infinite}
+.up{fill:none;stroke:#15171C;stroke-width:2.5;stroke-dasharray:7 9;animation:flow 1.2s linear infinite}
+.dn{fill:none;stroke:#D8432A;stroke-width:2.5;stroke-dasharray:7 9;animation:flow 1.2s linear infinite}
+.pk{fill:#D8432A}
+.t{font:600 22px Inter,"Segoe UI",system-ui,sans-serif;fill:#15171C}.w{font:700 40px Inter,"Segoe UI",system-ui,sans-serif;fill:#15171C;letter-spacing:-.5px}
+.s{font:400 17px Inter,"Segoe UI",system-ui,sans-serif;fill:#6B6F76}.k{font:600 15px Inter,"Segoe UI",system-ui,sans-serif;fill:#6B6F76;letter-spacing:.08em}
+.sw{fill:#FFFFFF;stroke:#15171C;stroke-width:2}.knob{fill:#D8432A;fill-opacity:.16;stroke:#D8432A;stroke-width:2;animation:knob 7s ease-in-out infinite}
+.halo{fill:none;stroke:#D8432A;stroke-width:2;animation:halo 3s ease-out infinite;transform-origin:600px 78px}
+@keyframes flow{to{stroke-dashoffset:-32}}
+@keyframes knob{0%,40%{transform:translateX(0)}50%,90%{transform:translateX(100px)}100%{transform:translateX(0)}}
+@keyframes halo{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.5)}}
+@media (prefers-color-scheme:dark){.bg{fill:#15171C}.card,.sw{fill:#1E2128;stroke:#F6F4EF}.node,.later{fill:#1E2128;stroke:#6B7280}
+.g{stroke:#F6F4EF}.ink{fill:#F6F4EF}.acc,.pk{fill:#FF6B4A}.knob{fill:#FF6B4A;stroke:#FF6B4A}.arc,.dn,.halo{stroke:#FF6B4A}.up{stroke:#F6F4EF}
+.ln,.lnl{stroke:#6B7280}.t,.w{fill:#F6F4EF}.s,.k{fill:#9AA0A8}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.pk{display:none}}
+</style>
+<rect class="bg" width="1200" height="580" rx="16"/>
+
+<!-- the human, in command -->
+<circle class="halo" cx="600" cy="78" r="40"/>
+<circle class="card" cx="600" cy="78" r="40"/>
+<g class="g"><circle cx="600" cy="68" r="10"/><path d="M582 98c2-12 10-18 18-18s16 6 18 18"/></g>
+<text class="t" x="664" y="72">You, in command</text>
+<g transform="translate(664 84)">
+  <rect class="sw" width="204" height="30" rx="15"/>
+  <rect class="knob" x="2" y="2" width="100" height="26" rx="13"/>
+  <text class="k" x="52" y="20" text-anchor="middle">NORMAL</text><text class="k" x="153" y="20" text-anchor="middle">GODMODE</text>
+</g>
+
+<!-- needs you goes up, decisions come down -->
+<path id="pu" class="up" d="M612 226V122"/>
+<path id="pd" class="dn" d="M588 122V226"/>
+<text class="s" x="576" y="180" text-anchor="end">your decisions</text>
+<text class="s" x="624" y="180">needs you</text>
+<circle class="pk" r="5"><animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#pd"/></animateMotion></circle>
+
+<!-- the gateway -->
+<rect class="card" x="430" y="226" width="340" height="120" rx="18"/>
+<g transform="translate(462 252) scale(2.6)"><path class="arc" stroke-width="2.6" d="M3.5 12.5a8.5 8.5 0 0 1 17 0"/><g class="ink"><circle cx="5.5" cy="19" r="2.2"/><circle cx="12" cy="19" r="2.2"/><circle cx="18.5" cy="19" r="2.2"/></g></g>
+<text class="w" x="540" y="292">ZenArch</text>
+<text class="s" x="541" y="320">the human gateway</text>
+
+<!-- everything you run reports up -->
+<path id="p1" class="ln" d="M120 438C120 380 520 390 540 346"/>
+<path id="p2" class="ln" d="M312 438C312 392 560 392 570 346"/>
+<path id="p3" class="ln" d="M504 438C504 400 590 396 595 346"/>
+<path id="p4" class="ln" d="M696 438C696 400 610 396 605 346"/>
+<path id="p5" class="ln" d="M888 438C888 392 640 392 630 346"/>
+<path id="p6" class="lnl" d="M1080 438C1080 380 680 390 660 346"/>
+<circle class="pk" r="4"><animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#p1"/></animateMotion></circle>
+<circle class="pk" r="4"><animateMotion dur="2.2s" begin="0.7s" repeatCount="indefinite"><mpath href="#p2"/></animateMotion></circle>
+<circle class="pk" r="4"><animateMotion dur="2s" begin="1.3s" repeatCount="indefinite"><mpath href="#p3"/></animateMotion></circle>
+<circle class="pk" r="4"><animateMotion dur="2.1s" begin="0.4s" repeatCount="indefinite"><mpath href="#p4"/></animateMotion></circle>
+<circle class="pk" r="4"><animateMotion dur="2.4s" begin="1s" repeatCount="indefinite"><mpath href="#p5"/></animateMotion></circle>
+
+<g transform="translate(120 474)"><circle class="node" r="36"/><g class="g"><rect x="-17" y="-13" width="34" height="26" rx="4"/><path d="M-9-4l5 4-5 4M2 6h8"/></g></g>
+<g transform="translate(312 474)"><circle class="node" r="36"/><g class="g"><circle cx="0" cy="-9" r="5"/><circle cx="-11" cy="9" r="5"/><circle cx="11" cy="9" r="5"/><path d="M-3-5l-5 10M3-5l5 10M-6 9h12"/></g></g>
+<g transform="translate(504 474)"><circle class="node" r="36"/><g class="g"><path d="M0-17l15 8.5v17L0 17l-15-8.5v-17z"/><circle cx="0" cy="0" r="4"/></g></g>
+<g transform="translate(696 474)"><circle class="node" r="36"/><g class="g"><rect x="-15" y="-9" width="30" height="22" rx="7"/><path d="M0-9v-6"/><circle cx="0" cy="-17" r="2"/><circle cx="-6" cy="2" r="2"/><circle cx="6" cy="2" r="2"/></g></g>
+<g transform="translate(888 474)"><circle class="node" r="36"/><g class="g"><rect x="-17" y="-14" width="34" height="22" rx="3"/><path d="M0 8v6M-7 14h14"/></g></g>
+<g transform="translate(1080 474)"><circle class="later" r="36"/><g class="g gl"><path d="M-15 1L0-13 15 1M-11-2v15h22V-2"/><path d="M-3 13V5h6v8"/></g></g>
+
+<g text-anchor="middle">
+<text class="t" x="120" y="540">Coding agents</text>
+<text class="t" x="312" y="540">Agent companies</text>
+<text class="t" x="504" y="540">Models</text>
+<text class="t" x="696" y="540">Bots and channels</text>
+<text class="t" x="888" y="540">Your computer</text>
+<text class="t" x="1080" y="540">Home and devices</text>
+<text class="k" x="1080" y="566">LATER, AS PLUGINS</text>
+</g>
+</svg>

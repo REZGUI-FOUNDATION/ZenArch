@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" role="img" aria-labelledby="t d">
+<title id="t">The ZenArch promise</title>
+<desc id="d">Four promises hold up one gateway. Native, no keys: every tool runs the way its maker intends, on your own subscription. You decide: nothing runs in secret, every action is logged, the last word is human. Everything is a plugin: a tiny core, and you add or remove anything, including things we would not build ourselves. Light: the core runs on a dual-core laptop with 8 GB of RAM.</desc>
+<style>
+.bg{fill:#F6F4EF}.card{fill:#FFFFFF;stroke:#85898F;stroke-width:2}.beam{fill:#15171C}
+.hl{fill:none;stroke:#D8432A;stroke-width:3;opacity:0;animation:hl 8s ease-in-out infinite}
+.g{fill:none;stroke:#15171C;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.a{stroke:#D8432A}
+.ln{stroke:#85898F;stroke-width:2;fill:none;stroke-dasharray:6 8;animation:flow 1.4s linear infinite}
+.T{font:700 26px Inter,"Segoe UI",system-ui,sans-serif;fill:#F6F4EF;letter-spacing:.02em}
+.t{font:700 22px Inter,"Segoe UI",system-ui,sans-serif;fill:#15171C}.s{font:400 16px Inter,"Segoe UI",system-ui,sans-serif;fill:#6B6F76}
+@keyframes hl{0%,4%{opacity:0}8%,22%{opacity:1}26%,100%{opacity:0}}
+@keyframes flow{to{stroke-dashoffset:-28}}
+@media (prefers-color-scheme:dark){.bg{fill:#15171C}.card{fill:#1E2128;stroke:#6B7280}.beam{fill:#F6F4EF}.T{fill:#15171C}
+.g{stroke:#F6F4EF}.a,.hl{stroke:#FF6B4A}.ln{stroke:#6B7280}.t{fill:#F6F4EF}.s{fill:#9AA0A8}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.hl{opacity:0}}
+</style>
+<rect class="bg" width="1200" height="400" rx="16"/>
+<rect class="beam" x="40" y="30" width="1120" height="64" rx="14"/>
+<g transform="translate(70 42) scale(1.6)"><path fill="none" stroke="#D8432A" stroke-width="2.6" stroke-linecap="round" d="M3.5 12.5a8.5 8.5 0 0 1 17 0"/><g fill="#85898F"><circle cx="5.5" cy="19" r="2.2"/><circle cx="12" cy="19" r="2.2"/><circle cx="18.5" cy="19" r="2.2"/></g></g>
+<text class="T" x="600" y="71" text-anchor="middle">THE PROMISE · one gateway, four pillars</text>
+
+<path class="ln" d="M172 94V130M457 94V130M742 94V130M1027 94V130"/>
+
+<g transform="translate(40 130)">
+  <rect class="card" width="265" height="240" rx="14"/><rect class="hl" width="265" height="240" rx="14" style="animation-delay:0s"/>
+  <g class="g" transform="translate(40 52)"><circle cx="0" cy="0" r="18"/><path d="M-6 0h12"/><path class="a" d="M-24-24l48 48"/></g>
+  <text class="t" x="24" y="118">Native, no keys</text>
+  <text class="s" x="24" y="150">Every tool runs the way</text><text class="s" x="24" y="172">its maker intends, on your</text><text class="s" x="24" y="194">own subscription. No proxy,</text><text class="s" x="24" y="216">no account rotation.</text>
+</g>
+<g transform="translate(325 130)">
+  <rect class="card" width="265" height="240" rx="14"/><rect class="hl" width="265" height="240" rx="14" style="animation-delay:2s"/>
+  <g class="g" transform="translate(40 52)"><circle cx="0" cy="-8" r="8"/><path d="M-15 18c2-10 8-14 15-14s13 4 15 14"/><path class="a" d="M14-6l5 5 9-10"/></g>
+  <text class="t" x="24" y="118">You decide</text>
+  <text class="s" x="24" y="150">Nothing runs in secret.</text><text class="s" x="24" y="172">Every action is logged.</text><text class="s" x="24" y="194">What needs you comes to</text><text class="s" x="24" y="216">you; the last word is yours.</text>
+</g>
+<g transform="translate(610 130)">
+  <rect class="card" width="265" height="240" rx="14"/><rect class="hl" width="265" height="240" rx="14" style="animation-delay:4s"/>
+  <g class="g" transform="translate(40 52)"><rect x="-18" y="-18" width="16" height="16" rx="3"/><rect x="2" y="-18" width="16" height="16" rx="3"/><rect x="-18" y="2" width="16" height="16" rx="3"/><rect class="a" x="2" y="2" width="16" height="16" rx="3"/></g>
+  <text class="t" x="24" y="118">Everything is a plugin</text>
+  <text class="s" x="24" y="150">A tiny core. Add or remove</text><text class="s" x="24" y="172">anything, even what we</text><text class="s" x="24" y="194">would not build ourselves.</text><text class="s" x="24" y="216">The safety rules stay.</text>
+</g>
+<g transform="translate(895 130)">
+  <rect class="card" width="265" height="240" rx="14"/><rect class="hl" width="265" height="240" rx="14" style="animation-delay:6s"/>
+  <g class="g" transform="translate(40 52)"><path d="M-14 16c-6-16 4-32 28-32 2 24-12 36-28 32z"/><path class="a" d="M-14 16l16-16"/></g>
+  <text class="t" x="24" y="118">Light, for everyone</text>
+  <text class="s" x="24" y="150">The core runs on a</text><text class="s" x="24" y="172">dual-core laptop with 8 GB</text><text class="s" x="24" y="194">of RAM. No Docker, no</text><text class="s" x="24" y="216">database server.</text>
+</g>
+</svg>
