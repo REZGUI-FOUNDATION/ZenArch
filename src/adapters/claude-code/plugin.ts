@@ -43,7 +43,9 @@ export function createClaudeCodePlugin(options: ClaudeCodePluginOptions): Plugin
     manifest: MANIFEST,
     activate(ctx: PluginContext) {
       const journal = new Journal(options.home);
-      const pollMs = typeof ctx.options["pollMs"] === "number" ? ctx.options["pollMs"] : options.pollMs;
+      const fromCtx = ctx.options["pollMs"];
+      // A zero, negative or endless interval would spin or never poll: only a finite number of at least 10 ms counts.
+      const pollMs = typeof fromCtx === "number" && Number.isFinite(fromCtx) && fromCtx >= 10 ? fromCtx : options.pollMs;
       const forcePoll = typeof ctx.options["forcePoll"] === "boolean" ? ctx.options["forcePoll"] : options.forcePoll;
       const record = (type: string, data: unknown): void => {
         journal.append(type, data, { source: SOURCE });
