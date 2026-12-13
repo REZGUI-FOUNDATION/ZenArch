@@ -37,6 +37,8 @@ On POSIX, folders are `0700` and files `0600`. On Windows, Node can only change 
 | `assistant.json` | Your assistant choice (Claude Code session or local model), the gateway endpoint, model and on/off switch. No secret | the server, from Settings |
 | `local-model.key` | The gateway key, only if you saved one. Alone in its file, `0600` on POSIX | the server, from Settings |
 | `chat-uploads/<session>/` | Chat attachments (#142): each file as `<id>-<name>` plus a `<id>.json` with its metadata (no content); owner-only | the server |
+| `launch.json` | The working folders you picked with the folder dialog for New chat (at most 8, paths) | the server, from New chat |
+| `launch/zenarch-chat.command` | macOS and Linux only: the small start script the terminal runs (folder and the `claude` command) | the server, from New chat |
 | `config/config.json` | Your settings, only if you create it | you |
 
 What the journal holds from a hook event: the whole payload Claude Code sends, after secret redaction, with every string cut at 2000 characters (`observe.mjs:23-24`). Claude Code's hook payloads include the working folder, the session id and the transcript path. Tool events also carry the tool input and output, so file paths, commands and file contents can appear (truncated). The `UserPromptSubmit` event carries the prompt you typed (field `prompt`, per the Claude Code hooks reference: https://code.claude.com/docs/en/hooks), so your prompts are kept too, redacted and cut the same way. The journal is therefore sensitive. Treat it like your shell history.
@@ -44,7 +46,7 @@ What the journal holds from a hook event: the whole payload Claude Code sends, a
 Outside the home folder, ZenArch writes one thing: Claude Code's `settings.json`, only when you run `zenarch setup --yes`. It adds the observer hooks, the status line wrapper and one allow rule, `mcp__zenarch__zenarch_reply` (the cockpit chat reply tool only, never a wildcard). Before it writes, it copies the old file to `settings.json.zenarch-backup-<time>-<id>` next to it (`setup.ts:198`).
 Without `--yes`, `zenarch setup` only shows what it would change and writes nothing.
 
-The audit log has a reader and a hash check (`/api/audit`). Each message you send from the cockpit chat adds an entry `chat.send` (message id, session id and length, never the text). Each message to a local model adds `chat.local.send` (message id, model name and length, never the text), and each Settings save adds `assistant.settings` (what changed, never the key or the endpoint). More actions will follow from phase 2 on.
+The audit log has a reader and a hash check (`/api/audit`). Each message you send from the cockpit chat adds an entry `chat.send` (message id, session id and length, never the text). Each message to a local model adds `chat.local.send` (message id, model name and length, never the text), and each Settings save adds `assistant.settings` (what changed, never the key or the endpoint). New chat adds `chat.pick-folder` (the folder dialog was opened) and `chat.launch` (the terminal kind), never the path. More actions will follow from phase 2 on.
 
 ## Secret redaction
 
@@ -90,6 +92,7 @@ Chat is off unless you start a Claude Code session on purpose with `ZENARCH_CHAT
 - **What it writes.** The text of each message you send goes to `chat/<session>/inbox.jsonl`, and each reply from Claude to `outbox.jsonl`, in plain text, not redacted. The audit entry `chat.send` holds the message id and the length, never the text. Old messages stay until you delete the folder `chat/<session>/`.
 - **Where messages go.** A message reaches the Claude Code session, so it goes to that session's model provider, like anything you type there. ZenArch itself sends nothing anywhere.
 - **The one write route.** The server now accepts `POST /api/chat`. It needs the start token or cookie, a loopback Host, a same-origin Origin, a JSON body of at most 16 KiB and a live linked session (`chat-route.ts`). Every other path stays GET and HEAD only.
+- **New chat launches a terminal.** `POST /api/chat/launch` opens a visible terminal on this computer that runs your interactive `claude` with the channel flag, in a folder you picked yourself with the system folder dialog (`POST /api/chat/pick-folder`). The browser sends only an index into `launch.json`, never a path. Same token, Host and Origin checks, one launch per 5 s, audited. It never runs `claude -p` or `--dangerously-skip-permissions`, and it sends nothing over the network.
 
 ## Chat attachments
 
