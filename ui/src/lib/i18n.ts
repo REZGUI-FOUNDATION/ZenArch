@@ -143,6 +143,19 @@ const en = {
   "tiles.label": "At a glance",
   "tiles.oldest": "Oldest waits {d}",
   "tiles.quota": "Claude quota",
+  "map.title": "Command map",
+  "map.help": "Your assistant in the centre, {n} sessions and agents around it. Scroll to zoom, drag to move.",
+  "map.assistant": "Your assistant",
+  "map.open": "Open the briefing",
+  "map.noHub": "No project",
+  "map.more": "+{n} idle not drawn",
+  "map.zoomIn": "Zoom in",
+  "map.zoomOut": "Zoom out",
+  "map.fit": "Fit the map",
+  "map.legendNote": "Each node also carries its shape and word.",
+  "rows.title": "Sessions and agents",
+  "rows.order": "Needs you first, then stuck, working, idle",
+  "panel.map": "Command map",
 } as const;
 
 export type Key = keyof typeof en;
@@ -288,6 +301,19 @@ const ar: Record<Key, string> = {
   "tiles.label": "نظرة سريعة",
   "tiles.oldest": "الأقدم ينتظر منذ {d}",
   "tiles.quota": "حصة Claude",
+  "map.title": "خريطة القيادة",
+  "map.help": "مساعدك في المركز، و{n} جلسة ووكيل حوله. مرّر للتكبير، واسحب للتحريك.",
+  "map.assistant": "مساعدك",
+  "map.open": "افتح الإحاطة",
+  "map.noHub": "بلا مشروع",
+  "map.more": "+{n} خامل غير مرسوم",
+  "map.zoomIn": "كبّر",
+  "map.zoomOut": "صغّر",
+  "map.fit": "اعرض الخريطة كلها",
+  "map.legendNote": "كل عقدة تحمل شكلها وكلمتها أيضاً.",
+  "rows.title": "الجلسات والوكلاء",
+  "rows.order": "ما يحتاجك أولاً، ثم المتعثر، فالعامل، فالخامل",
+  "panel.map": "خريطة القيادة",
 };
 
 const WORDS: Record<Lang, Record<Key, string>> = { en, ar };

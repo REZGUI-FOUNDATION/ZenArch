@@ -14,8 +14,8 @@ test("a saved order is cleaned: unknown and repeated ids dropped, missing panels
 
 test("moving a panel keeps every other panel in its order", () => {
   const order = [...PANELS];
-  assert.deepEqual(moveTo(order, "needs", 0).slice(0, 3), ["needs", "rows", "report"]);
+  assert.deepEqual(moveTo(order, "needs", 0).slice(0, 3), ["needs", "map", "rows"]);
   assert.deepEqual(moveTo(order, "rows", 99).at(-1), "rows");
-  assert.deepEqual(moveTo(order, "rows", -5), order);
-  assert.equal(moveTo(order, "report", 1), order);
+  assert.deepEqual(moveTo(order, "map", -5), order);
+  assert.equal(moveTo(order, "rows", 1), order);
 });
