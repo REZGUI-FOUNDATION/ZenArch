@@ -93,7 +93,7 @@ export function CommandBar({ t, lang, session, name, chat, local }: Props) {
       </form>
       <p id="cmdbar-note" className="mt-1 px-1 text-xs text-stone">{capable ? t("cmdbar.hint") : reason}</p>
       {error !== undefined && <p role="alert" className="mt-1 px-1 text-xs text-torii">{error}</p>}
-      {isLocal && local.error !== undefined && <p role="alert" className="mt-1 px-1 text-xs text-torii">{t("chat.failed", { why: local.error })}</p>}
+      {isLocal && local.error !== undefined && <p role="alert" className="mt-1 px-1 text-xs text-torii">{local.error === "offline" ? t("chat.offline") : t("chat.failed", { why: local.error })}</p>}
     </div>
   );
 }
