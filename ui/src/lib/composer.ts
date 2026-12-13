@@ -2,7 +2,8 @@
 // No DOM here except the optional sessionStorage, which is always wrapped in try/catch.
 import { CHAT_MAX } from "./chat.ts";
 
-export type Target = "local" | { session: string };
+/** The local model has threads (newchat.ts): `{ thread }` is one of them, "local" the default one. */
+export type Target = "local" | { session: string } | { thread: string };
 
 export const DRAFT_STORE = "zenarch.drafts";
 export const MAX_DRAFTS = 20;
@@ -10,7 +11,8 @@ export const MAX_DRAFTS = 20;
 export const WAIT_MS = 10 * 60_000;
 
 export function draftKey(target: Target): string {
-  return target === "local" ? "local" : `s:${target.session}`;
+  if (target === "local") return "local";
+  return "thread" in target ? `local:${target.thread}` : `s:${target.session}`;
 }
 
 const drafts = new Map<string, string>();

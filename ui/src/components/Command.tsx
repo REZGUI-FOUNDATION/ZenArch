@@ -1,8 +1,10 @@
 // The command screen. Seat: layout A. Operations room: layout A, then the full sessions view and
 // the quota in detail. Headquarters: every section as a panel to drag, reorder and keep.
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useChat } from "../hooks/useChat.ts";
 import { useLocalChat } from "../hooks/useLocalChat.ts";
+import { useThreads } from "../hooks/useThreads.ts";
+import { sessionName } from "../lib/newchat.ts";
 import type { Sitrep } from "../lib/api.ts";
 import type { Lang, T } from "../lib/i18n.ts";
 import { toAsks } from "../lib/needs.ts";
@@ -16,6 +18,7 @@ import { CommandMap } from "./CommandMap.tsx";
 import { Activity } from "./Activity.tsx";
 import { Agents } from "./Agents.tsx";
 import { Board } from "./Board.tsx";
+import { ChatTools } from "./ChatTools.tsx";
 import { CommandBar } from "./CommandBar.tsx";
 import { NeedsYou } from "./NeedsYou.tsx";
 import { Quota } from "./Quota.tsx";
@@ -28,17 +31,25 @@ import { Welcome } from "./Welcome.tsx";
 import { isFirstRun } from "../lib/welcome.ts";
 import { StatTiles } from "./StatTiles.tsx";
 
-interface Props { s: Sitrep; live: LiveState; now: number; t: T; lang: Lang; level: Level; voice: boolean; assistant: Assistant | undefined; onAssistant: (a: Assistant) => void; pins: Pins }
+interface Props { s: Sitrep; live: LiveState; now: number; t: T; lang: Lang; level: Level; voice: boolean; assistant: Assistant | undefined; onAssistant: (a: Assistant) => void; pins: Pins; noticeSeen: boolean; onNoticeSeen: () => void; /** A session to select at once (just started from the first screen). */ initialSession?: string | undefined }
 
-export function Command({ s, live, now, t, lang, level, voice, assistant, onAssistant, pins }: Props) {
+export function Command({ s, live, now, t, lang, level, voice, assistant, onAssistant, pins, noticeSeen, onNoticeSeen, initialSession }: Props) {
   const rows = pinFirst(toRows(s), pins.pinned, (r) => r.session);
-  const [picked, setPicked] = useState<string>();
+  const [picked, setPicked] = useState<string | undefined>(initialSession);
   const row = rows.find((r) => r.session !== undefined && r.session === picked);
-  const selected = row?.session;
+  // A live session can be selected before the situation report lists it (a session just started).
+  const selected = picked;
   const chat = useChat(selected, s.to);
-  const local = useLocalChat();
+  const threads = useThreads();
+  const local = useLocalChat(threads.thread);
+  const names = useMemo(() => new Map(rows.flatMap((r) => (r.session !== undefined ? [[r.session, r.name] as const] : []))), [rows]);
+  const name = row?.name ?? (selected !== undefined ? sessionName(selected, names, chat.cwd) ?? t("chat.newSession") : undefined);
   const pick = { live: chat.live, ...(selected !== undefined ? { selected } : {}), onSelect: setPicked };
-  const bar = <CommandBar t={t} lang={lang} chat={chat} local={local} voice={voice} {...(selected !== undefined ? { session: selected } : {})} {...(row ? { name: row.name } : {})} />;
+  const target = assistant === "local" ? "local" : "claude";
+  const tools = <ChatTools t={t} target={target} localEnabled={local.enabled} onAssistant={onAssistant} session={selected} live={chat.live} names={names}
+    onSession={setPicked} threads={threads} noticeSeen={noticeSeen} onNoticeSeen={onNoticeSeen} />;
+  const bar = <CommandBar t={t} lang={lang} chat={chat} local={local} voice={voice} target={target} tools={tools} thread={threads.thread}
+    {...(selected !== undefined ? { session: selected } : {})} {...(name !== undefined ? { name } : {})} />;
   const top = <StatTiles counts={tally(rows)} oldest={oldestWait(s.needsYou.map((x) => x.waitingMs))} quota={s.quota} t={t} lang={lang} />;
   const welcome = isFirstRun(s) && <Welcome t={t} assistant={assistant} onPick={onAssistant} />;
   const [brief, setBrief] = useState(false);

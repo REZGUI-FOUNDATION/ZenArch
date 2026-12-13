@@ -1,0 +1,1 @@
+Choose your assistant on the first screen, then start a new chat from the chat bar: new local model conversations, a Chats picker, and a New chat dialog that opens a Claude Code terminal in a folder you pick (thanks @reztahardz)
