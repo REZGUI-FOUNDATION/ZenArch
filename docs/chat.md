@@ -55,3 +55,6 @@ The audit log gets one `chat.send` entry per message you send: message id and le
 - **Message sent, no answer.** The session may be busy. Messages queue until Claude can take them.
 - **Claude answered in the terminal, not in the cockpit.** Tell it to answer with `zenarch_reply`, using the `chat_id` of the channel message.
 - **The dialog about development channels does not appear or the flag is refused.** Your Claude Code may be too old, or your organization has not enabled channels [TO VERIFY].
+
+## Working folder
+The chat header shows the folder the session works in (its `cwd`, from `link.json`) while the session runs. "Open folder" asks the server (`POST /api/chat/open-folder` with the session id) to open it in your file manager: `explorer` on Windows, `open` on macOS, `xdg-open` on Linux, run without a shell. The route takes a session id, never a path, so it opens only the folder of a live session. Each open adds a `chat.open-folder` entry to the audit log (session id only, no path).
