@@ -13,9 +13,11 @@ const B64 = "A-Za-z0-9+/=_-";
 // A string entry is the replacement; a function gets the match groups and returns it.
 const RULES = [
   ["private-key", /-----BEGIN [A-Z ]{0,30}PRIVATE KEY-----[\s\S]{0,12000}?-----END [A-Z ]{0,30}PRIVATE KEY-----/g],
-  // A block cut off by truncation: header plus base64 lines with no END line.
-  ["private-key", new RegExp(`-----BEGIN [A-Z ]{0,30}PRIVATE KEY-----[\\s${B64}]{0,12000}`, "g")],
-  ["url-credentials", /\b([a-z][a-z0-9+.-]{1,20}:\/\/)[^\s:@/?#"'<>]{1,200}:[^\s@/"'<>]{1,200}@/gi, "$1[REDACTED:url-credentials]@"],
+  // A block with no END line within the limit (cut off, or too long): redact the header and
+  // every base64 or space character after it, with no length limit, so no key material is
+  // ever returned. One character class, so the work stays linear.
+  ["private-key", new RegExp(`-----BEGIN [A-Z ]{0,30}PRIVATE KEY-----[\\s${B64}]*`, "g")],
+  ["url-credentials", /\b([a-z][a-z0-9+.-]{1,20}:\/\/)[^\s:@/?#"'<>]{1,200}:[^\s@/?#"'<>]{1,200}@/gi, "$1[REDACTED:url-credentials]@"],
   ["anthropic-key", /(?<![A-Za-z0-9_-])sk-ant-[A-Za-z0-9_-]{20,250}/g],
   ["openai-key", /(?<![A-Za-z0-9_-])sk-(?:proj-|svcacct-|admin-)[A-Za-z0-9_-]{20,250}/g],
   ["openai-key", /(?<![A-Za-z0-9_-])sk-[A-Za-z0-9]{32,100}(?![A-Za-z0-9])/g],
@@ -28,16 +30,25 @@ const RULES = [
   ["stripe-key", /(?<![A-Za-z0-9_])[sr]k_(?:live|test)_[A-Za-z0-9]{16,99}/g],
   ["npm-token", /(?<![A-Za-z0-9_])npm_[A-Za-z0-9]{36}(?![A-Za-z0-9])/g],
   ["jwt", /(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]{8,2000}\.eyJ[A-Za-z0-9_-]{8,2000}\.[A-Za-z0-9_-]{5,1000}/g],
-  // "Bearer <token>": the token must hold a digit or a symbol, so "Bearer bonds" stays.
+  // In an Authorization header the bearer value is always a credential, letters only or not.
+  ["bearer-token", /\b(Authorization["']?\s*[:=]\s*["']?Bearer +)[A-Za-z0-9._~+/=-]{1,500}/gi, "$1[REDACTED:bearer-token]"],
+  // Elsewhere, "Bearer <token>": the token must hold a digit or a symbol, so "Bearer bonds" stays.
   ["bearer-token", /\b(Bearer +)(?=[A-Za-z0-9._~+/=-]{0,500}[0-9._~+/=-])[A-Za-z0-9._~+/=-]{8,500}/g, "$1[REDACTED:bearer-token]"],
   ["basic-auth", /\b(Authorization["']?\s*[:=]\s*["']?Basic +)[A-Za-z0-9+/]{8,500}={0,2}/gi, "$1[REDACTED:basic-auth]"],
   // password=..., "password": "...", secret: '...'. The key name stays, the value goes.
-  ["password", /\b((?:password|passwd|pwd|secret|client[_-]?secret|api[_-]?key|apikey|(?:access|auth|refresh)[_-]?token)["']?\s*[:=]\s*)(?:"[^"\n]{1,500}"|'[^'\n]{1,500}'|(?!\[REDACTED)[^\s"',;&]{6,500})/gi, "$1[REDACTED:password]"],
+  ["password", /\b((?:password|passwd|pwd|secret|client[_-]?secret|api[_-]?key|apikey|(?:access|auth|refresh)[_-]?token)["']?\s*[:=]\s*)(?:"(?:[^"\\\n]|\\.){1,500}"?|'(?:[^'\\\n]|\\.){1,500}'?|(?!\[REDACTED)[^\s"',;&]{6,500})/gi, "$1[REDACTED:password]"],
 ];
 
 // Key names whose whole value is secret, compared with "_" and "-" removed, lower case.
 const SECRET_KEY_ENDINGS = ["password", "passwd", "secret", "token", "apikey", "authorization", "cookie", "setcookie"];
+// Short names that are secret only as the whole key.
+const SECRET_KEY_NAMES = ["pwd"];
 const MAX_DEPTH = 50;
+
+// A plain assignment to "__proto__" would change the prototype; define an own property instead.
+function setOwn(target, key, value) {
+  Object.defineProperty(target, key, { value, enumerable: true, writable: true, configurable: true });
+}
 
 function add(found, type, n = 1) {
   found[type] = (found[type] ?? 0) + n;
@@ -61,7 +72,7 @@ export function redact(text) {
 /** True when the key name says its value is a secret (password, token, api_key, cookie...). */
 export function isSecretKey(key) {
   const name = String(key).replace(/[_-]/g, "").toLowerCase();
-  return SECRET_KEY_ENDINGS.some((ending) => name.endsWith(ending));
+  return SECRET_KEY_NAMES.includes(name) || SECRET_KEY_ENDINGS.some((ending) => name.endsWith(ending));
 }
 
 /**
@@ -89,9 +100,9 @@ export function redactDeep(value) {
         const secretValue = (typeof item === "string" && item !== "") || (item !== null && typeof item === "object");
         if (isSecretKey(key) && secretValue) {
           add(found, "secret-field");
-          result[key] = "[REDACTED:secret-field]";
+          setOwn(result, key, "[REDACTED:secret-field]");
         } else {
-          result[key] = walk(item, depth + 1);
+          setOwn(result, key, walk(item, depth + 1));
         }
       }
     }

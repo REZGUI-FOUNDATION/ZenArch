@@ -142,4 +142,30 @@ describe("secrets scanner", () => {
     }
     for (const k of ["max_tokens", "tokenizer", "session_id", "command", "keyboard"]) assert.ok(!isSecretKey(k), k);
   });
+
+  test("review fixes (PR #33)", () => {
+    const begin = "-----BEGIN " + "PRIVATE KEY-----\n";
+    const longKey = begin + up(13000);
+    const out = redact("before " + longKey).text;
+    assert.equal(out, "before [REDACTED:private-key]");
+
+    const url = "https://example.org:8080?q=user@example.net/x";
+    assert.equal(redact(url).text, url);
+
+    const header = "Authorization: Bearer " + "abcdefghijklmnop".repeat(2);
+    assert.equal(redact(header).text, "Authorization: Bearer [REDACTED:bearer-token]");
+
+    const tail = "second" + "-part";
+    const json = JSON.stringify({ password: 'first"' + tail });
+    assert.ok(!redact(json).text.includes(tail));
+
+    const pw = "six" + "letters";
+    assert.equal((redactDeep({ pwd: pw }).value as { pwd: string }).pwd, "[REDACTED:secret-field]");
+    assert.ok(!redact("pwd=" + pw).text.includes(pw));
+
+    const copy = redactDeep(JSON.parse('{"__proto__":{"visible":1},"n":2}')).value as Record<string, unknown>;
+    assert.ok(Object.hasOwn(copy, "__proto__"));
+    assert.equal(Object.getPrototypeOf(copy), Object.prototype);
+    assert.equal(JSON.stringify(copy), '{"__proto__":{"visible":1},"n":2}');
+  });
 });
