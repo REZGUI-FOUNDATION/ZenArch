@@ -39,7 +39,6 @@ export function replyTool(home: string, sessionId: string): Tool {
 /** The pump to pass to serveStdio. Starts at the current end of the inbox: old messages are not replayed. */
 export function channelPump(home: string, sessionId: string, cwd: string = process.env["CLAUDE_PROJECT_DIR"] ?? process.cwd()): StartChannel {
   return (send: Send) => {
-    writeLink(home, { sessionId, pid: process.pid, cwd, startedAt: new Date().toISOString() });
     const inbox = resolveInside(home, `chat/${sessionId}/inbox.jsonl`);
     let offset = 0;
     try {
@@ -47,6 +46,8 @@ export function channelPump(home: string, sessionId: string, cwd: string = proce
     } catch {
       // no inbox yet
     }
+    // The link goes up only after the start offset is read, so a message sent right after it is not skipped.
+    writeLink(home, { sessionId, pid: process.pid, cwd, startedAt: new Date().toISOString() });
     const drain = (): void => {
       const { messages, nextOffset } = readInboxFrom(home, sessionId, offset);
       offset = nextOffset;

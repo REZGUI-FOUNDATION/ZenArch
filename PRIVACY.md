@@ -1,6 +1,6 @@
 # Privacy
 
-ZenArch is a local, read-only cockpit. This page says what it reads, writes and keeps.
+ZenArch is a local cockpit. It is read only, except the optional chat with a Claude Code session (see Cockpit chat). This page says what it reads, writes and keeps.
 It is written from the code. Where the code does not settle a fact, it says `[TO VERIFY]`.
 
 ## Summary
@@ -32,6 +32,7 @@ On POSIX, folders are `0700` and files `0600`. On Windows, Node can only change 
 | `adapters/claude-code/cursors.json` | Byte position in each transcript | `cursor.ts` |
 | `index.db` | SQLite index rebuilt from the journal; safe to delete | `index-db.ts` |
 | `audit/YYYY-MM-DD.jsonl` | Hash-chained audit log (who did what) | `audit.ts` |
+| `chat/<session>/` | Cockpit chat: `link.json` (pid, folder, start time; removed when the session ends), `inbox.jsonl` (your messages, with text), `outbox.jsonl` (Claude's replies, with text) | the server (inbox), the MCP process (link, outbox) |
 | `config/config.json` | Your settings, only if you create it | you |
 
 What the journal holds from a hook event: the whole payload Claude Code sends, after secret redaction, with every string cut at 2000 characters (`observe.mjs:23-24`). Claude Code's hook payloads include the working folder, the session id and the transcript path. Tool events also carry the tool input and output, so file paths, commands and file contents can appear (truncated). The `UserPromptSubmit` event carries the prompt you typed (field `prompt`, per the Claude Code hooks reference: https://code.claude.com/docs/en/hooks), so your prompts are kept too, redacted and cut the same way. The journal is therefore sensitive. Treat it like your shell history.
@@ -39,7 +40,7 @@ What the journal holds from a hook event: the whole payload Claude Code sends, a
 Outside the home folder, ZenArch writes one thing: Claude Code's `settings.json`, only when you run `zenarch setup --yes`. Before it writes, it copies the old file to `settings.json.zenarch-backup-<time>-<id>` next to it (`setup.ts:198`).
 Without `--yes`, `zenarch setup` only shows what it would change and writes nothing.
 
-The audit log has a reader and a hash check (`/api/audit`). Nothing in the current code appends to it yet; actions (phase 2 onwards) will.
+The audit log has a reader and a hash check (`/api/audit`). Each message you send from the cockpit chat adds an entry `chat.send` (message id, session id and length, never the text). More actions will follow from phase 2 on.
 
 ## Secret redaction
 
@@ -57,7 +58,7 @@ It errs on the side of hiding too much. It is pattern based, so it cannot catch 
 ## Network
 
 - The server binds `127.0.0.1` only (`BIND_HOST`, `http.ts:10`), default port 3700. Any other host is refused in code (`http.ts:58`).
-- It accepts only loopback Host and Origin values, refuses cross-site requests, and answers only GET and HEAD (`guard.ts`).
+- It accepts only loopback Host and Origin values, refuses cross-site requests, and answers only GET and HEAD (`guard.ts`), with one exception: `POST /api/chat` (see Cockpit chat).
 - Access needs a random start token (`randomBytes(32)`, `http.ts:59`). It is printed once in your terminal and kept in memory only, not on disk. Opening the start URL swaps it for an `HttpOnly`, `SameSite=Strict` cookie `zenarch_token` (no `Expires` or `Max-Age`, so it is a session cookie under RFC 6265; some browsers restore session cookies when they reopen tabs).
 - Every response carries a strict Content Security Policy (own files only, no framing), `no-store` and `no-referrer` (`guard.ts:62-84`).
 - **Outgoing connections: one.** The Paperclip adapter sends GET requests to `http://127.0.0.1:3100/api` (companies, agents, issues, live runs, approvals), every 30 s by default (`client.ts`, `plugin.ts:37`). It refuses any non-loopback address, sends no key or cookie, and keeps only allow-listed fields: ids, names, roles, titles, statuses, the last heartbeat time, the manager id, and an error reason cut to 100 characters (`normalize.ts`). Start the server with `--no-paperclip` to turn it off.
@@ -76,6 +77,14 @@ It errs on the side of hiding too much. It is pattern based, so it cannot catch 
 `zenarch status` and the read-only MCP server (`zenarch mcp`, part 1.10) print the same situation report. The MCP server talks only over stdio to the agent tool that started it and opens no network port. Note: an agent that calls it may send that report to its model provider, like any other text in its context.
 
 `zenarch demo` serves fake data from its own folder in the temp directory (marked with a `DEMO` file); it refuses your real home folder and reads none of your sessions.
+
+## Cockpit chat
+
+Chat is off unless you start a Claude Code session on purpose with `ZENARCH_CHAT=1` (guide: [docs/chat.md](docs/chat.md)).
+
+- **What it writes.** The text of each message you send goes to `chat/<session>/inbox.jsonl`, and each reply from Claude to `outbox.jsonl`, in plain text, not redacted. The audit entry `chat.send` holds the message id and the length, never the text. Old messages stay until you delete the folder `chat/<session>/`.
+- **Where messages go.** A message reaches the Claude Code session, so it goes to that session's model provider, like anything you type there. ZenArch itself sends nothing anywhere.
+- **The one write route.** The server now accepts `POST /api/chat`. It needs the start token or cookie, a loopback Host, a same-origin Origin, a JSON body of at most 16 KiB and a live linked session (`chat-route.ts`). Every other path stays GET and HEAD only.
 
 ## Retention
 

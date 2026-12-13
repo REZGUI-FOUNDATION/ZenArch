@@ -1,6 +1,6 @@
-# ZenArch as an MCP server (read only)
+# ZenArch as an MCP server (read only, except zenarch_reply in channel mode)
 
-`zenarch mcp [--home <dir>]` starts a Model Context Protocol server on stdio. It lets an agent ask ZenArch what is going on. It is **read only**: no tool changes anything, and it does not create the data home. It speaks over **stdio only** (newline-delimited JSON-RPC, one message per line); there is no network listener. Spec: https://modelcontextprotocol.io/specification/2025-11-25 (see the lifecycle and transports pages).
+`zenarch mcp [--home <dir>]` starts a Model Context Protocol server on stdio. It lets an agent ask ZenArch what is going on. It is **read only, except `zenarch_reply` in channel mode** (see below): no other tool changes anything, and it does not create the data home. It speaks over **stdio only** (newline-delimited JSON-RPC, one message per line); there is no network listener. Spec: https://modelcontextprotocol.io/specification/2025-11-25 (see the lifecycle and transports pages).
 
 ## Tools
 | Tool | Arguments | Returns |
@@ -18,6 +18,9 @@ The server answers `initialize` with the client's requested version when it is o
 ```
 claude mcp add zenarch -- zenarch mcp
 ```
+
+## Channel mode
+With `ZENARCH_CHAT=1` and a `CLAUDE_CODE_SESSION_ID` in the environment, the same process also links to its Claude Code session, forwards messages from the cockpit chat as `notifications/claude/channel`, and offers one more tool, `zenarch_reply`, which appends a reply to the chat outbox of that session. Without `ZENARCH_CHAT=1` none of this runs. How to start it and what it stores: [chat.md](chat.md).
 
 ## Privacy
 The tool results are returned to the calling agent, which may send them to its model provider. The situation report can name your projects and sessions. ZenArch itself sends nothing anywhere.
