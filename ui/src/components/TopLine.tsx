@@ -10,7 +10,7 @@ function Window({ label, pct, resets, t, lang }: { label: Key; pct?: number; res
     <div className="min-w-32 flex-1">
       <p className="flex justify-between gap-2 text-sm"><span>{t(label)}</span><span className="font-semibold tabular-nums">{percent(pct, lang)}</span></p>
       <progress className="meter mt-1" max={100} value={Math.min(100, Math.max(0, pct))} aria-label={t(label)} />
-      {resets !== undefined && <p className="mt-0.5 text-xs text-stone">{t("top.resets", { time: clock(resets, lang) })}</p>}
+      {resets !== undefined && <p className="mt-0.5 text-xs text-stone">{t(Date.parse(resets) <= Date.now() ? "top.resetPast" : "top.resets", { time: clock(resets, lang) })}</p>}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 // Settings (phase 1): language with full right-to-left Arabic, and the theme. Stored in this browser only.
 import type { Lang, T } from "../lib/i18n.ts";
 import type { SetPrefs } from "../hooks/usePrefs.ts";
+import { TABS } from "../lib/prefs.ts";
 import type { Prefs, Theme } from "../lib/prefs.ts";
 
 function Choice<V extends string>({ legend, value, options, onPick }: { legend: string; value: V; options: [V, string][]; onPick: (v: V) => void }) {
@@ -29,6 +30,19 @@ export function Settings({ prefs, set, t }: { prefs: Prefs; set: SetPrefs; t: T 
         options={[["auto", t("settings.browser")], ["en", "English"], ["ar", "العربية"]]} />
       <Choice<Theme> legend={t("settings.theme")} value={prefs.theme} onPick={(theme) => set({ theme })}
         options={[["system", t("settings.system")], ["light", t("settings.light")], ["dark", t("settings.dark")]]} />
+      <fieldset className="border-b border-hairline py-5">
+        <legend className="float-start w-48 pe-4 font-semibold">{t("settings.tabs")}</legend>
+        <div className="flex flex-wrap gap-x-5 gap-y-2">
+          {TABS.filter((id) => id !== "settings").map((id) => (
+            <label key={id} className="flex cursor-pointer items-center gap-2 text-sm">
+              <input type="checkbox" className="size-4 accent-ink" checked={!prefs.tabsOff.includes(id)}
+                onChange={(e) => set({ tabsOff: e.target.checked ? prefs.tabsOff.filter((x) => x !== id) : [...prefs.tabsOff, id] })} />
+              {t(`tab.${id}`)}
+            </label>
+          ))}
+        </div>
+        <p className="mt-2 text-xs text-stone">{t("settings.tabsHint")}</p>
+      </fieldset>
     </section>
   );
 }

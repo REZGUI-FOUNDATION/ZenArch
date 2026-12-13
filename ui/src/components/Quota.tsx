@@ -1,0 +1,45 @@
+// Cost & quota: the subscription windows as Claude Code's status line last recorded them.
+// Cost stays "not recorded": the plan has no per-token bill and ZenArch never estimates one.
+import type { QuotaCell } from "../lib/api.ts";
+import { clock, duration, percent } from "../lib/format.ts";
+import type { Key, Lang, T } from "../lib/i18n.ts";
+
+function Big({ label, pct, resets, t, lang, now }: { label: Key; pct: number | undefined; resets: string | undefined; t: T; lang: Lang; now: number }) {
+  return (
+    <div className="rounded-lg border border-hairline bg-raised p-6">
+      <h2 className="text-sm text-stone">{t(label)}</h2>
+      {pct === undefined ? <p className="mt-2">{t("notRecorded")}</p> : (
+        <>
+          <p className={`mt-1 text-5xl font-semibold tabular-nums ${resets !== undefined && Date.parse(resets) <= now ? "text-stone" : ""}`}>{percent(pct, lang)}</p>
+          <progress className="meter mt-4" max={100} value={Math.min(100, Math.max(0, pct))} aria-label={t(label)} />
+        </>
+      )}
+      {resets !== undefined && Date.parse(resets) <= now && <p className="mt-3 text-sm">{t("quota.resetPast", { time: clock(resets, lang, now) })}</p>}
+      {resets !== undefined && Date.parse(resets) > now && (
+        <p className="mt-3 text-sm">{t("quota.resetsIn", { d: duration(Date.parse(resets) - now, lang), time: clock(resets, lang, now) })}</p>
+      )}
+    </div>
+  );
+}
+
+export function Quota({ quota, t, lang, now }: { quota: QuotaCell; t: T; lang: Lang; now: number }) {
+  return (
+    <section aria-labelledby="quota-title" className="max-w-4xl py-6">
+      <h1 id="quota-title" className="text-2xl font-semibold">{t("tab.quota")}</h1>
+      <p className="mt-1 text-sm text-stone">{t("quota.source")}</p>
+      {quota.recorded ? (
+        <>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+            <Big label="top.fiveHour" pct={quota.fiveHourPct} resets={quota.fiveHourResetsAt} t={t} lang={lang} now={now} />
+            <Big label="top.sevenDay" pct={quota.sevenDayPct} resets={quota.sevenDayResetsAt} t={t} lang={lang} now={now} />
+          </div>
+          <p className="mt-3 text-xs text-stone">{t("quota.recorded", { time: clock(quota.ts, lang, now), d: duration(now - Date.parse(quota.ts), lang) })}</p>
+        </>
+      ) : (
+        <p className="mt-6">{t("notRecorded")}<bdi className="ms-2 text-stone">{quota.why}</bdi></p>
+      )}
+      <h2 className="mt-8 font-semibold">{t("quota.cost")}</h2>
+      <p className="mt-1 text-sm">{t("notRecorded")}<span className="ms-2 text-stone">{t("quota.costWhy")}</span></p>
+    </section>
+  );
+}
