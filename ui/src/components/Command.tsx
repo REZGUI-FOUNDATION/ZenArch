@@ -1,6 +1,7 @@
 // The command screen. Seat: layout A. Operations room: layout A, then the full sessions view and
 // the quota in detail. Headquarters: every section as a panel to drag, reorder and keep.
 import { useCallback, useState } from "react";
+import { useChat } from "../hooks/useChat.ts";
 import type { Sitrep } from "../lib/api.ts";
 import type { Lang, T } from "../lib/i18n.ts";
 import { toAsks } from "../lib/needs.ts";
@@ -26,6 +27,12 @@ interface Props { s: Sitrep; live: LiveState; now: number; t: T; lang: Lang; lev
 
 export function Command({ s, live, now, t, lang, level }: Props) {
   const rows = toRows(s);
+  const [picked, setPicked] = useState<string>();
+  const row = rows.find((r) => r.session !== undefined && r.session === picked);
+  const selected = row?.session;
+  const chat = useChat(selected, s.to);
+  const pick = { live: chat.live, ...(selected !== undefined ? { selected } : {}), onSelect: setPicked };
+  const bar = <CommandBar t={t} lang={lang} chat={chat} {...(selected !== undefined ? { session: selected } : {})} {...(row ? { name: row.name } : {})} />;
   const top = <StatTiles counts={tally(rows)} oldest={oldestWait(s.needsYou.map((x) => x.waitingMs))} quota={s.quota} t={t} lang={lang} />;
   const [brief, setBrief] = useState(false);
   const closeBrief = useCallback(() => setBrief(false), []);
@@ -37,7 +44,7 @@ export function Command({ s, live, now, t, lang, level }: Props) {
         <h2 id="rows-title" className="font-semibold">{t("rows.title")}</h2>
         <p className="text-xs text-stone">{t("rows.order")}</p>
       </header>
-      <div className="px-4 py-2"><Rows rows={rows} t={t} /></div>
+      <div className="px-4 py-2"><Rows rows={rows} t={t} pick={pick} /></div>
     </section>
   );
   const needs = <NeedsYou asks={toAsks(s)} t={t} lang={lang} live={live} now={now} />;
@@ -49,7 +56,7 @@ export function Command({ s, live, now, t, lang, level }: Props) {
         <Board t={t} panels={{
           map,
           activity: <Activity version={s.to} t={t} lang={lang} />,
-          rows: <div className="py-3"><Rows rows={rows} t={t} /></div>,
+          rows: <div className="py-3"><Rows rows={rows} t={t} pick={pick} /></div>,
           report: <div className="py-4"><Report s={s} t={t} lang={lang} /></div>,
           needs: <div className="py-4">{needs}</div>,
           sessions: <Sessions s={s} t={t} lang={lang} />,
@@ -57,7 +64,7 @@ export function Command({ s, live, now, t, lang, level }: Props) {
           quota: <Quota quota={s.quota} t={t} lang={lang} now={now} />,
           security: <Security t={t} lang={lang} version={s.to} />,
         }} />
-        <CommandBar t={t} />
+        {bar}
       </>
     );
   }
@@ -76,7 +83,7 @@ export function Command({ s, live, now, t, lang, level }: Props) {
           <Quota quota={s.quota} t={t} lang={lang} now={now} />
         </div>
       )}
-      <CommandBar t={t} />
+      {bar}
     </>
   );
 }

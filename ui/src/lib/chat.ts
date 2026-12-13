@@ -1,0 +1,68 @@
+// The chat with a live Claude Code session (#115): the shapes of GET/POST /api/chat and the send call.
+// "in" is the board's message to Claude, "out" is Claude's reply. No DOM here; text is shown as text only.
+
+export const CHAT_MAX = 4000;
+/** Show the counter from this length on. */
+export const CHAT_WARN = 3600;
+export const POLL_MS = 2000;
+
+export interface ChatMessage {
+  id: string;
+  dir: "in" | "out";
+  text: string;
+  at: string;
+  replyTo?: string;
+}
+
+export function isMessage(v: unknown): v is ChatMessage {
+  if (typeof v !== "object" || v === null) return false;
+  const m = v as Record<string, unknown>;
+  return typeof m["id"] === "string" && (m["dir"] === "in" || m["dir"] === "out") && typeof m["text"] === "string" && typeof m["at"] === "string"
+    && (m["replyTo"] === undefined || typeof m["replyTo"] === "string");
+}
+
+function json(text: string): Record<string, unknown> | undefined {
+  try {
+    const v: unknown = JSON.parse(text);
+    return typeof v === "object" && v !== null ? (v as Record<string, unknown>) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Session ids with a live channel, from the body of GET /api/chat. */
+export function parseLive(text: string): string[] | undefined {
+  const live = json(text)?.["live"];
+  return Array.isArray(live) && live.every((x) => typeof x === "string") ? (live as string[]) : undefined;
+}
+
+/** The conversation of one session, oldest first, from the body of GET /api/chat?session=. */
+export function parseConversation(text: string): { live: boolean; messages: ChatMessage[] } | undefined {
+  const v = json(text);
+  if (!v || typeof v["live"] !== "boolean" || !Array.isArray(v["messages"]) || !v["messages"].every(isMessage)) return undefined;
+  return { live: v["live"], messages: [...(v["messages"] as ChatMessage[])].sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0)) };
+}
+
+export type SendResult = { ok: true; message: ChatMessage } | { ok: false; why?: string };
+
+/** POST one message. A refusal gives the server's plain-text reason; a network failure gives no reason. */
+export async function sendChat(session: string, text: string, doFetch: typeof fetch = fetch): Promise<SendResult> {
+  let res: Response;
+  try {
+    res = await doFetch("/api/chat", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ session, text }),
+    });
+  } catch {
+    return { ok: false };
+  }
+  const body = await res.text().catch(() => "");
+  if (res.status === 201) {
+    const message = json(body)?.["message"];
+    if (isMessage(message)) return { ok: true, message };
+    return { ok: false, why: "unexpected answer" };
+  }
+  return { ok: false, why: body.trim().slice(0, 200) || `HTTP ${res.status}` };
+}
