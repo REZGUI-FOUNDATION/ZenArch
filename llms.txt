@@ -28,6 +28,7 @@ Key facts for agents:
 ## Contributing
 - [CONTRIBUTING](https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/CONTRIBUTING.md): workflow, DCO sign-off, changelog fragments, credit, code-reuse rule
 - [SECURITY](https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/SECURITY.md): reporting and supply-chain rules
+- [PRIVACY](https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/PRIVACY.md): what ZenArch reads, writes and keeps locally, and how to delete it
 
 ## Optional
 - [Comparison](https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/docs/comparison.md): dated comparison with similar projects
