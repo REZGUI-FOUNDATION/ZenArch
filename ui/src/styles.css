@@ -1,5 +1,5 @@
-/* ZenArch UI styles (part 1.9, #68). Colours, radii and spacing come from the brand tokens only.
-   Tailwind's default palette is removed, so a status colour cannot creep in (docs/ui.md). */
+/* ZenArch UI styles (part 1.9 #68, redesign #88). Colours, radii and spacing come from the brand tokens only.
+   Tailwind's default palette is removed: only the brand colours below exist, status colours included. */
 @import "tailwindcss";
 @import "../../docs/brand/tokens.css";
 
@@ -13,6 +13,11 @@
   --color-on-accent: var(--on-accent);
   --color-hairline: var(--hairline);
   --color-strong: var(--border-strong);
+  --color-sunken: var(--surface-sunken);
+  --color-overlay: var(--surface-overlay);
+  --color-moss: var(--moss);
+  --color-ochre: var(--ochre);
+  --color-ai: var(--ai);
 }
 
 /* No manual choice: follow the system. Same values as the dark block of tokens.css. */
@@ -26,6 +31,11 @@
     --on-accent: #15171c;
     --hairline: #3a3f48;
     --border-strong: #6b7280;
+    --surface-sunken: #101216;
+    --surface-overlay: #262a32;
+    --moss: #5fc08a;
+    --ochre: #e4a84a;
+    --ai: #8ea6e6;
   }
 }
 
