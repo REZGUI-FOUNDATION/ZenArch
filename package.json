@@ -12,7 +12,8 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "node --test \"test/**/*.test.ts\" \"test/**/*.test.mjs\"",
     "check:size": "node scripts/file-size.mjs",
-    "claude:setup": "node scripts/claude-setup.ts"
+    "claude:setup": "node scripts/claude-setup.ts",
+    "serve": "node scripts/serve.ts"
   },
   "devDependencies": {
     "@types/node": "24.19.5",
