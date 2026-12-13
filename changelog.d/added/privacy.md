@@ -1,1 +1,0 @@
-PRIVACY.md says what ZenArch reads, writes and keeps, where, for how long, what it never sends, and how to remove it all, written from the code, with every fact the code does not settle marked `[TO VERIFY]` (part 1.10, #104). (thanks @reztahardz)

@@ -1,1 +1,0 @@
-The local server starts with pure security checks: loopback Host only, Origin and Sec-Fetch-Site checks, a constant-time token check, the token cookie, and a strict CSP (part 1.8, #61). (thanks @reztahardz)

@@ -1,1 +1,0 @@
-`zenarch demo` serves fake sessions (working, waiting for you, stuck, idle, ended) and a fake agent company with a live writer, in a temporary folder, so every screen state can be seen with no real agents; it refuses your real data folder (part 1.10, #104). (thanks @reztahardz)

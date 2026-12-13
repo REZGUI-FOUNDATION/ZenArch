@@ -1,1 +1,0 @@
-Repository skeleton: strict TypeScript, node:test, the data folder ~/.zenarch (or ZENARCH_HOME) with a path guard that refuses escapes and outside links, a 600/800 file-size check, and CI on Windows, macOS and Linux with Node 24 and 26 (thanks @reztahardz)

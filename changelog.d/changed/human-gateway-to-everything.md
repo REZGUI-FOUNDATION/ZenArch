@@ -1,1 +1,0 @@
-Rename llm.txt to llms.txt with the real phase 1 status, a new tagline (the human gateway to everything), animated diagrams on the README and the homepage, the entity model, and the second consultation's ideas on the roadmap (thanks @reztahardz)

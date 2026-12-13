@@ -1,1 +1,0 @@
-The secret scanner (src/sensors/secrets.mjs): a zero-dependency module that replaces API keys, tokens, JWTs, private key blocks, URL credentials and passwords with [REDACTED:<type>] before anything is written, with a typed declaration for the core (thanks @reztahardz)

@@ -1,1 +1,0 @@
-A session transcript watcher for interactive agent sessions: reports each new line once as a pointer (no history replay on start, cursors survive restarts), uses file watching with a polling fallback (thanks @reztahardz)

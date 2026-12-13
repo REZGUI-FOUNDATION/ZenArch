@@ -1,1 +1,0 @@
-The statusline wrapper test no longer fails on a slow Windows runner: tests that check the user's output give the command more time, and the hanging-command test still checks the real 2 s limit (thanks @reztahardz)

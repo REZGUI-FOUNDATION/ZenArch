@@ -1,1 +1,0 @@
-The observer hook (src/sensors/observe.mjs): a zero-dependency Claude Code hook that redacts the hook JSON, appends one journal line and refreshes a heartbeat file, always exits 0 within 2 s and never calls the server; scripts/bench-hook.mjs measures its median start-to-finish time (thanks @reztahardz)

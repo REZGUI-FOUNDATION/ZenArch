@@ -1,1 +1,0 @@
-`zenarch update` checks the npm registry for a newer version only when you run it (`--yes` installs it, `--status` and `--auto on|notify|off` show and set the check mode, off by default), see PRIVACY.md (thanks @reztahardz)
