@@ -54,3 +54,5 @@ jobs:
         run: npm ci --prefix ui --ignore-scripts --no-audit --no-fund
       - name: Type check and build the UI
         run: npm run ui:build
+      - name: Initial JavaScript at most 300 KB gzip, nothing external
+        run: npm run ui:budget

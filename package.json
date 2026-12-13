@@ -15,7 +15,8 @@
     "claude:setup": "node scripts/claude-setup.ts",
     "serve": "node scripts/serve.ts",
     "ui:install": "npm ci --prefix ui --no-audit --no-fund",
-    "ui:build": "npm run build --prefix ui"
+    "ui:build": "npm run build --prefix ui",
+    "ui:budget": "node scripts/ui-budget.mjs"
   },
   "devDependencies": {
     "@types/node": "24.19.5",
