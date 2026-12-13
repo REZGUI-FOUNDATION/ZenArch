@@ -1,6 +1,7 @@
 // The zenarch command line: a small command table (part 1.10, #104).
 // Add a command with one line in COMMANDS.
 import { readFileSync } from "node:fs";
+import { runAutostart } from "./autostart.ts";
 import { runMcp } from "./mcp.ts";
 import { runDemo } from "./demo.ts";
 import { runDoctor } from "./doctor.ts";
@@ -21,12 +22,13 @@ const COMMANDS: Record<string, Command> = {
   setup: { summary: "Connect Claude Code (shows the change; --yes writes it)", run: runSetup },
   doctor: { summary: "Check Node, data home, sensors, port and UI", run: runDoctor },
   mcp: { summary: "Read-only MCP server over stdio", run: runMcp },
+  autostart: { summary: "Start ZenArch at login: on, off or status (--yes writes)", run: runAutostart },
   demo: { summary: "Serve fake demo data with a live writer", run: runDemo },
   help: { summary: "Show this help", run: (_args, io) => (io.out(usage()), 0) },
 };
 
 export function usage(): string {
-  const rows = Object.entries(COMMANDS).map(([name, c]) => `  ${name.padEnd(8)}${c.summary}`);
+  const rows = Object.entries(COMMANDS).map(([name, c]) => `  ${name.padEnd(11)}${c.summary}`);
   return ["Usage: zenarch [command] [options]", "", "With no command: start the server and open the browser (--no-open to skip).", "", "Commands:", ...rows, "", "Options:", "  -v, --version  Print the version", "  -h, --help     Show this help"].join("\n");
 }
 
