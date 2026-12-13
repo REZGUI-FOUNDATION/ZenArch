@@ -28,10 +28,10 @@ export function TopBar({ tabs, tab, level, onLevel, link, linkWord, needs, onJum
         <Search size={14} aria-hidden /><span className="hidden xl:inline">{t("jump.title")}</span>
         <kbd className="hidden rounded border border-hairline px-1 font-mono text-[11px] xl:inline">Ctrl K</kbd>
       </button>
-      <div role="radiogroup" aria-label={t("level.label")} className="flex rounded-full border border-hairline bg-sunken p-0.5 text-sm">
+      <div role="radiogroup" aria-label={t("level.label")} className="order-last flex w-full overflow-x-auto rounded-full sm:order-none sm:w-auto border border-hairline bg-sunken p-0.5 text-sm">
         {LEVELS.map((l) => (
           <button key={l} type="button" role="radio" aria-checked={l === level} onClick={() => onLevel(l)}
-            className={`whitespace-nowrap rounded-full px-3 py-1.5 transition-colors active:scale-[0.97] ${l === level ? "bg-raised font-semibold text-ink shadow-[0_0_0_1px_var(--hairline)]" : "text-stone hover:text-ink"}`}>
+            className={`flex-1 whitespace-nowrap rounded-full px-3 py-1.5 transition-colors sm:flex-none active:scale-[0.97] ${l === level ? "bg-raised font-semibold text-ink shadow-[0_0_0_1px_var(--hairline)]" : "text-stone hover:text-ink"}`}>
             {t(`level.${l}`)}
           </button>
         ))}
@@ -49,7 +49,7 @@ export function TopBar({ tabs, tab, level, onLevel, link, linkWord, needs, onJum
         className="grid size-9 place-items-center rounded-full border border-hairline bg-raised text-stone transition-colors hover:text-ink active:scale-[0.97]">
         {dark ? <Sun size={16} strokeWidth={1.75} aria-hidden /> : <Moon size={16} strokeWidth={1.75} aria-hidden />}
       </button>
-      <nav aria-label={t("nav.label")} className="-mx-1 flex w-full gap-1 overflow-x-auto lg:hidden">
+      <nav aria-label={t("nav.label")} className="order-last -mx-1 flex w-full gap-1 overflow-x-auto lg:hidden">
         {tabs.map((id) => {
           const Icon = TAB_ICON[id];
           return (
