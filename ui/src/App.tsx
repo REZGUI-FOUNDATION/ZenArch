@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Agents } from "./components/Agents.tsx";
 import { Command } from "./components/Command.tsx";
 import { Header } from "./components/Header.tsx";
+import { Security } from "./components/Security.tsx";
 import { Sessions } from "./components/Sessions.tsx";
 import { Settings } from "./components/Settings.tsx";
 import { useLive } from "./hooks/useLive.ts";
@@ -15,7 +16,7 @@ import { visibleTabs } from "./lib/prefs.ts";
 import type { TabId } from "./lib/prefs.ts";
 
 /** Tabs built so far; the rest of part 1.9 adds to this list. */
-const BUILT: readonly TabId[] = ["command", "sessions", "agents", "settings"];
+const BUILT: readonly TabId[] = ["command", "sessions", "agents", "security", "settings"];
 
 export function App() {
   const live = useLive();
@@ -41,6 +42,7 @@ export function App() {
         {tab === "command" && s && <Command s={s} live={live} now={now} t={t} lang={lang} />}
         {tab === "sessions" && s && <Sessions s={s} t={t} lang={lang} />}
         {tab === "agents" && s && <Agents s={s} t={t} lang={lang} />}
+        {tab === "security" && <Security t={t} lang={lang} version={s?.to ?? ""} />}
       </main>
     </div>
   );
