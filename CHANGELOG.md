@@ -128,6 +128,10 @@ Pending entries are the fragments in [changelog.d/](changelog.d/).
 - The local server starts with pure security checks: loopback Host only, Origin and Sec-Fetch-Site checks, a constant-time token check, the token cookie, and a strict CSP (part 1.8, #61). (thanks @reztahardz)
 - The local server can serve the UI build safely: no directory listing, and no way out of the root through encoded paths, hidden files or links (part 1.8, #61). (thanks @reztahardz)
 
+### Fixed
+- `zenarch demo` no longer leaves a 404 in the browser console: with updates off for the server, `/api/update` answers "disabled" (thanks @reztahardz)
+- On a phone, the chat bar is solid, so the Claude / local model picker no longer overlaps the cards while scrolling (thanks @reztahardz)
+
 ## [0.0.1] - 2026-12-11
 
 ### Added
