@@ -1,0 +1,1 @@
+The statusLine wrapper (src/sensors/statusline.mjs): saves only the rate_limits object (with a timestamp) to <home>/sensors/rate-limits.json and passes the user's own status line (ZENARCH_STATUSLINE_CMD) through byte for byte; it never fails and stops a hung command after 2 s (thanks @reztahardz)
