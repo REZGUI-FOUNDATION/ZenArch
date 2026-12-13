@@ -1,0 +1,1 @@
+Open a new chat-ready Claude Code session from the cockpit in a visible terminal (folder picked with the OS dialog, audited, never a path from the browser) and keep several local model chat threads (thanks @reztahardz)
