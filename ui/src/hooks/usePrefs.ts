@@ -11,7 +11,9 @@ function load(): Prefs {
   }
 }
 
-export function usePrefs(): [Prefs, (change: Partial<Prefs>) => void] {
+export type SetPrefs = (change: { [K in keyof Prefs]?: Prefs[K] | undefined }) => void;
+
+export function usePrefs(): [Prefs, SetPrefs] {
   const [prefs, setPrefs] = useState(load);
   useEffect(() => {
     const attr = themeAttr(prefs.theme);
@@ -23,5 +25,5 @@ export function usePrefs(): [Prefs, (change: Partial<Prefs>) => void] {
       // storage is full or blocked: the choice holds until the page closes
     }
   }, [prefs]);
-  return [prefs, (change) => setPrefs((p) => ({ ...p, ...change }))];
+  return [prefs, (change) => setPrefs((p) => ({ ...p, ...change }) as Prefs)];
 }

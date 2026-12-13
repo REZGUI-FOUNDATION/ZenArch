@@ -18,9 +18,9 @@ export function Report({ s, t, lang }: { s: Sitrep; t: T; lang: Lang }) {
         {r.active.map((x) => (
           <li key={x.session} className="py-3">
             <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span className="font-semibold">{x.project ?? x.session.slice(0, 8)}</span>
+              <bdi className="font-semibold">{x.project ?? x.session.slice(0, 8)}</bdi>
               <bdi className="font-mono text-xs text-stone">{x.session.slice(0, 8)}</bdi>
-              {x.model !== undefined && <span className="text-sm text-stone">{x.model}</span>}
+              {x.model !== undefined && <bdi className="text-sm text-stone">{x.model}</bdi>}
               <span className="ms-auto text-sm text-stone"><Status kind={x.ask ? "needs" : x.state} word={t(x.ask ? "state.needs" : `state.${x.state}`)} /></span>
             </p>
             <p className="mt-1 text-sm">
@@ -32,7 +32,7 @@ export function Report({ s, t, lang }: { s: Sitrep; t: T; lang: Lang }) {
                 {x.filesChanged.map((f) => <li key={f}><bdi className="rounded-sm border border-hairline px-1.5 py-0.5 font-mono text-xs">{f}</bdi></li>)}
               </ul>
             )}
-            {x.blocker !== undefined && <p className="mt-2 text-sm">{t("report.blocker", { b: x.blocker })}</p>}
+            {x.blocker !== undefined && <p className="mt-2 text-sm">{t("report.blocker")} <bdi>{x.blocker}</bdi></p>}
           </li>
         ))}
       </ul>
@@ -43,7 +43,7 @@ export function Report({ s, t, lang }: { s: Sitrep; t: T; lang: Lang }) {
           <ul className="mt-2 divide-y divide-hairline border-y border-hairline">
             {r.companies.map((c) => (
               <li key={c.key} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2 text-sm">
-                <span className="font-semibold">{c.name}</span>
+                <bdi className="font-semibold">{c.name}</bdi>
                 <span className="text-stone">{t("report.company", { n: n(c.total) })}</span>
                 <Status kind="working" word={`${n(c.working)} ${t("state.working")}`} />
                 <Status kind="stuck" word={`${n(c.stuck)} ${t("state.stuck")}`} />
