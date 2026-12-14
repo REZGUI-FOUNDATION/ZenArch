@@ -49,3 +49,14 @@ Phase 1 (parts 1.1 to 1.10) is built. This file holds the 0.1.0 release steps an
 | P1-045 | Usage line under the box from the session's own status line: 5h and 7d limits, model, effort, context used, cache warm or cold | feat | ✅ done | any | P1-033 | - |
 | P1-046 | Permission mode for new chats in the footer and the + menu, allow-listed (never bypass or skip permissions, rule 4) | feat | ✅ done | any | P1-039 | - |
 | P1-047 | A new chat starts quietly: its terminal opens minimized, nothing to type, the chat appears in the cockpit | feat | ✅ done | any | P1-039 | - |
+
+## Network map (board 14/12/2026)
+
+The home map becomes the network map: ZenArch in the centre, every tool a node linked only to it (AGENTS.md rule 14).
+
+| ID | Task | Type | Status | Lane | Needs | Link |
+|---|---|---|---|---|---|---|
+| P1-048 | Map centre is ZenArch (opens the assistant); each connected tool is a node on the first ring, its sessions and agents grouped around it; links only to the centre | feat | 🟢 ready | any | - | - |
+| P1-049 | Live links: a link flows while its tool sent an event in the last minute, takes the tool's status colour, and stays still under reduced motion | feat | 🟢 ready | any | P1-048 | - |
+| P1-050 | Tools from the adapter catalog that are not connected appear faint, marked "install wizard, after 0.1" (the wizard's place) | feat | 🟢 ready | any | P1-048 | - |
+| P1-051 | Click a tool node: a small panel with status, last contact, sessions and how many need you | feat | 🟢 ready | any | P1-048 | - |
