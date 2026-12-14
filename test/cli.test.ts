@@ -56,7 +56,7 @@ describe("zenarch main", () => {
   test("a bad flag with no command is refused before any server starts", async () => {
     const r = await run(["--bogus"]);
     assert.equal(r.code, 2);
-    assert.match(r.err, /Usage: zenarch \[serve\]/);
+    assert.match(r.err, /Usage: zenarch \[--port/);
   });
   test("--help and help print usage", async () => {
     for (const argv of [["--help"], ["help"]]) {
