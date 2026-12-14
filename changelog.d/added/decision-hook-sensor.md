@@ -1,0 +1,1 @@
+Decision hook sensor (part 1 of the phase 2 decision hook): a Claude Code `PermissionRequest` hook that waits a short time for an allow or deny from ZenArch and otherwise leaves the native prompt alone; not installed yet (thanks @reztahardz)
