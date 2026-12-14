@@ -156,6 +156,7 @@ const en = {
   "map.assistant": "ZenArch",
   "map.open": "Open the briefing",
   "map.toolSessions": "Agent sessions",
+  "map.live": "Signal in the last minute",
   "map.needsOn": "{n} need you",
   "map.more": "+{n} idle not drawn",
   "map.zoomIn": "Zoom in",

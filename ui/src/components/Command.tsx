@@ -2,12 +2,14 @@
 // the quota in detail. Headquarters: every section as a panel to drag, reorder and keep.
 import { UsageLine } from "./UsageLine.tsx";
 import { useCallback, useMemo, useState, useEffect } from "react";
+import { useActivity } from "../hooks/useActivity.ts";
 import { useChat } from "../hooks/useChat.ts";
 import { useLocalChat } from "../hooks/useLocalChat.ts";
 import { useThreads } from "../hooks/useThreads.ts";
 import { sessionName } from "../lib/newchat.ts";
 import type { Sitrep } from "../lib/api.ts";
 import type { Lang, T } from "../lib/i18n.ts";
+import { lastContact } from "../lib/contact.ts";
 import { toAsks } from "../lib/needs.ts";
 import { pinFirst } from "../lib/pins.ts";
 import type { Pins } from "../lib/pins.ts";
@@ -59,7 +61,9 @@ export function Command({ s, live, now, t, lang, level, voice, voiceOn, onVoiceO
   const welcome = isFirstRun(s) && <Welcome t={t} assistant={assistant} onPick={onAssistant} />;
   const [brief, setBrief] = useState(false);
   const closeBrief = useCallback(() => setBrief(false), []);
-  const map = <CommandMap rows={rows} t={t} onAssistant={() => setBrief(true)} />;
+  const feed = useActivity(s.to);
+  const contact = useMemo(() => lastContact(s, Array.isArray(feed) ? feed : undefined), [s, feed]);
+  const map = <CommandMap rows={rows} contact={contact} now={now} t={t} onAssistant={() => setBrief(true)} />;
   const drawer = brief && <AssistantDrawer s={s} rows={rows} t={t} lang={lang} onClose={closeBrief} />;
   const rowsPanel = (
     <section aria-labelledby="rows-title" className="rounded-xl border border-hairline bg-raised">
@@ -79,7 +83,7 @@ export function Command({ s, live, now, t, lang, level, voice, voiceOn, onVoiceO
         {drawer}
         <Board t={t} panels={{
           map,
-          activity: <Activity version={s.to} t={t} lang={lang} />,
+          activity: <Activity items={feed} t={t} lang={lang} />,
           rows: <div className="py-3"><Rows rows={rows} t={t} pick={pick} pins={pins} /></div>,
           report: <div className="py-4"><Report s={s} t={t} lang={lang} /></div>,
           needs: <div className="py-4">{needs}</div>,
@@ -99,7 +103,7 @@ export function Command({ s, live, now, t, lang, level, voice, voiceOn, onVoiceO
       {drawer}
       <div className="grid grid-cols-1 gap-4 py-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex min-w-0 flex-col gap-4">{map}{rowsPanel}</div>
-        <aside className="order-first flex flex-col gap-4 lg:order-none">{needs}<Activity version={s.to} t={t} lang={lang} /></aside>
+        <aside className="order-first flex flex-col gap-4 lg:order-none">{needs}<Activity items={feed} t={t} lang={lang} /></aside>
       </div>
       <div className="border-t border-hairline py-6"><Report s={s} t={t} lang={lang} /></div>
       {level === "ops" && (
