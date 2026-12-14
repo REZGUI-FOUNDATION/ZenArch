@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Sitrep } from "../ui/src/lib/api.ts";
-import { toAsks, waitingCount } from "../ui/src/lib/needs.ts";
+import { askCount, toAsks, waitingCount } from "../ui/src/lib/needs.ts";
 
 const agent = { nativeStatus: "pending_approval", openIssues: 0, liveRuns: 0, paused: false, ended: false, state: "idle" as const };
 const report: Sitrep = {
@@ -26,4 +26,15 @@ test("asks keep the sessions' oldest-first order, then agents, then the company 
 
 test("the waiting count is session asks plus pending approvals", () => {
   assert.equal(waitingCount(report), 4);
+});
+
+test("header, tile and panel count the same (P1-081): a company approval alone is 1, not 0", () => {
+  const only: Sitrep = { ...report, needsYou: [], agents: [{ ...report.agents[0]!, pendingApprovals: 1, agents: [] }] };
+  assert.equal(waitingCount(only), 1);
+  assert.equal(askCount(toAsks(only)), 1);
+  // the agent waiting for approval is one of its company's 2, not a third
+  assert.equal(askCount(toAsks(report)), 4);
+  // without a company line, a waiting agent counts on its own
+  const noLine: Sitrep = { ...report, needsYou: [], agents: [{ ...report.agents[0]!, pendingApprovals: 0 }] };
+  assert.equal(askCount(toAsks(noLine)), 1);
 });

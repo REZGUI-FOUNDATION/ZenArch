@@ -32,14 +32,14 @@ function Window({ label, pct, resets, t, lang }: { label: Key; pct: number | und
   );
 }
 
-interface Props { counts: Record<Kind, Tally>; oldest?: number | undefined; quota: QuotaCell; t: T; lang: Lang }
+interface Props { counts: Record<Kind, Tally>; /** Everything that waits, as in the header (waitingCount). */ needs: number; oldest?: number | undefined; quota: QuotaCell; t: T; lang: Lang }
 
-export function StatTiles({ counts, oldest, quota, t, lang }: Props) {
+export function StatTiles({ counts, needs, oldest, quota, t, lang }: Props) {
   const split = (k: Kind) => t("top.counts", { s: counts[k].sessions, a: counts[k].agents });
   const total = (k: Kind) => counts[k].sessions + counts[k].agents;
   return (
     <section aria-label={t("tiles.label")} className="grid grid-cols-2 gap-3 pt-5 md:grid-cols-4 xl:grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.6fr)]">
-      <Tile kind="needs" n={total("needs")} {...(oldest !== undefined ? { help: t("tiles.oldest", { d: duration(oldest, lang) }) } : {})} t={t} />
+      <Tile kind="needs" n={needs} {...(oldest !== undefined ? { help: t("tiles.oldest", { d: duration(oldest, lang) }) } : {})} t={t} />
       <Tile kind="working" n={total("working")} help={split("working")} t={t} />
       <Tile kind="stuck" n={total("stuck")} help={split("stuck")} t={t} />
       <Tile kind="idle" n={total("idle")} help={split("idle")} t={t} />

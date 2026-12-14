@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { duration } from "../lib/format.ts";
 import type { Key, Lang, T } from "../lib/i18n.ts";
-import type { Ask } from "../lib/needs.ts";
+import { askCount, type Ask } from "../lib/needs.ts";
 import { splitMuted } from "../lib/pins.ts";
 import type { Pins } from "../lib/pins.ts";
 import { waited } from "../lib/stream.ts";
@@ -43,7 +43,7 @@ export function NeedsYou({ asks, t, lang, live, now, pins }: { asks: Ask[]; t: T
     <section aria-labelledby="needs-title" className="flex flex-col gap-3 rounded-xl border border-hairline bg-raised p-4">
       <h2 id="needs-title" className="flex items-center gap-2 text-lg font-semibold">
         <Shape kind="needs" />{t("needs.title")}
-        <span aria-live="polite" className="ms-auto text-xs font-normal text-stone">{t("needs.waitingN", { n: shown.length })}</span>
+        <span aria-live="polite" className="ms-auto text-xs font-normal text-stone">{t("needs.waitingN", { n: askCount(shown) })}</span>
       </h2>
       {list.length === 0 ? (
         <div className="rounded-lg border border-dashed border-hairline p-4 text-sm">
