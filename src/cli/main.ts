@@ -2,6 +2,7 @@
 // Add a command with one line in COMMANDS.
 import { readFileSync } from "node:fs";
 import { runAutostart } from "./autostart.ts";
+import { runChannel } from "./channel.ts";
 import { runStart, runStop } from "./background.ts";
 import { runMcp } from "./mcp.ts";
 import { runDemo } from "./demo.ts";
@@ -24,6 +25,7 @@ const COMMANDS: Record<string, Command> = {
   status: { summary: "Print the situation report (read only)", run: runStatus },
   serve: { summary: "Run the server in this terminal (foreground)", run: runServe },
   stop: { summary: "Stop the background server", run: runStop },
+  channel: { summary: "Set up the Claude Code channel plugin for quiet chats (--yes writes)", run: (args, io) => runChannel(args, io) },
   setup: { summary: "Connect Claude Code (shows the change; --yes writes it)", run: runSetup },
   doctor: { summary: "Check Node, data home, sensors, port and UI", run: runDoctor },
   mcp: { summary: "Read-only MCP server over stdio", run: runMcp },
