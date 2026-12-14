@@ -10,6 +10,7 @@ import { runServe } from "./serve.ts";
 import { runSetup } from "./setup.ts";
 import { runShortcut } from "./shortcut.ts";
 import { runStatus } from "./status.ts";
+import { runUninstall } from "./uninstall.ts";
 import { runUpdate } from "./update.ts";
 
 export interface Io {
@@ -30,6 +31,7 @@ const COMMANDS: Record<string, Command> = {
   autostart: { summary: "Start ZenArch at login: on, off or status (--yes writes)", run: runAutostart },
   demo: { summary: "Serve fake demo data with a live writer", run: runDemo },
   update: { summary: "Check for a newer version (--yes installs)", run: runUpdate },
+  uninstall: { summary: "Undo autostart, the icon and our Claude Code hooks (--yes writes)", run: (args, io) => runUninstall(args, io) },
   help: { summary: "Show this help", run: (_args, io) => (io.out(usage()), 0) },
 };
 
