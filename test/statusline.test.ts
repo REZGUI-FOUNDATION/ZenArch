@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, describe, test } from "node:test";
 
-import { childTimeoutMs, extractRateLimits, findGitBash, shellFor } from "../src/sensors/statusline.mjs";
+import { childTimeoutMs, extractRateLimits, extractSessionLine, findGitBash, shellFor } from "../src/sensors/statusline.mjs";
 
 const WRAPPER = path.resolve("src/sensors/statusline.mjs");
 const dirs: string[] = [];
@@ -55,7 +55,20 @@ describe("statusline wrapper", () => {
     assert.ok(!Number.isNaN(Date.parse(saved.ts)));
     const text = readFileSync(path.join(home, "sensors", "rate-limits.json"), "utf8");
     assert.ok(!text.includes("s1") && !text.includes("Opus") && !text.includes("/work"));
-    assert.deepEqual(readdirSync(path.join(home, "sensors")), ["rate-limits.json"]);
+    assert.deepEqual(readdirSync(path.join(home, "sensors")).sort(), ["lines", "rate-limits.json"]);
+    // P1-045: the session's line keeps only allow-listed fields, never paths.
+    const line = readFileSync(path.join(home, "sensors", "lines", "s1.json"), "utf8");
+    assert.deepEqual(Object.keys(JSON.parse(line)).sort(), ["model", "ts"]);
+    assert.ok(!line.includes("/work") && !line.includes("t.jsonl"));
+  });
+
+  test("extractSessionLine keeps the allow-listed fields and refuses bad ids", () => {
+    const full = { session_id: "abc-1", model: { display_name: "Opus 5.5" }, effort: { level: "high" }, cost: { total_cost_usd: 3 },
+      context_window: { used_percentage: 8, context_window_size: 200000 }, prompt_cache: { warm: true, expires_at: 1738425600, hit_ratio: 0.9 } };
+    assert.deepEqual(extractSessionLine(JSON.stringify(full)), { session: "abc-1", line: { model: "Opus 5.5", effort: "high", contextPct: 8, contextSize: 200000, cacheWarm: true, cacheExpiresAt: 1738425600 } });
+    assert.equal(extractSessionLine(JSON.stringify({ ...full, session_id: "../x" })), undefined);
+    assert.equal(extractSessionLine(JSON.stringify({ ...full, effort: { level: "turbo" } }))?.line.effort, undefined);
+    assert.equal(extractSessionLine("not json"), undefined);
   });
 
   test("the user's command output passes through byte for byte", () => {

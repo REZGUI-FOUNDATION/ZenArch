@@ -98,7 +98,7 @@ export const getLaunchInfo = (doFetch: typeof fetch = fetch): Promise<Result<Lau
 export const pickFolder = (doFetch: typeof fetch = fetch): Promise<Result<PickResult>> => call("/api/chat/pick-folder", post({}), parsePick, doFetch);
 /** `folder` is an index into the folders the server listed, never a path. */
 /** Start a Claude Code session in a saved folder, with an optional model alias and effort level. */
-export const launchChat = (folder: number, doFetch: typeof fetch = fetch, choice: { model?: string; effort?: string } = {}): Promise<Result<LaunchResult>> => call("/api/chat/launch", post({ folder, ...choice }), parseLaunchResult, doFetch);
+export const launchChat = (folder: number, doFetch: typeof fetch = fetch, choice: { model?: string; effort?: string; mode?: string } = {}): Promise<Result<LaunchResult>> => call("/api/chat/launch", post({ folder, ...choice }), parseLaunchResult, doFetch);
 
 /** The first live session that was not there before the launch, or undefined. */
 export function newSessionId(before: ReadonlySet<string>, live: readonly string[]): string | undefined {
