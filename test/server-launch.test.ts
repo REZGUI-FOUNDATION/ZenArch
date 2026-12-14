@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs"
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { launchPlan, readFolders, saveFolder, scriptText, shQuote, detectTerminal, MAX_FOLDERS, WINDOWS_COMMAND } from "../src/core/launch.ts";
+import { choiceFlags, launchPlan, parseChoice, readFolders, saveFolder, scriptText, shQuote, detectTerminal, MAX_FOLDERS, WINDOWS_COMMAND } from "../src/core/launch.ts";
 import type { LaunchPlan } from "../src/core/launch.ts";
 import { auditView } from "../src/server/audit-route.ts";
 import { startServer } from "../src/server/http.ts";
@@ -220,4 +220,26 @@ test("launch route: busy dialog 409, cross-origin 403, no token 401, wrong metho
     assert.equal((await call(c.port, "GET", "/api/chat/pick-folder", { "x-zenarch-token": "tok" })).status, 405);
     assert.equal(c.started.length, 0);
   });
+});
+
+test("model and effort: allow-listed words only, added after the channels flag", () => {
+  assert.deepEqual(parseChoice("opus", "high"), { model: "opus", effort: "high" });
+  assert.deepEqual(parseChoice(undefined, ""), {});
+  for (const [m, e] of [["opus; rm -rf /", undefined], ["gpt", undefined], [undefined, "ultra"], [3, undefined]]) assert.throws(() => parseChoice(m, e));
+  assert.equal(choiceFlags({ model: "sonnet", effort: "max" }), " --model sonnet --effort max");
+  assert.ok(scriptText("/w", undefined, { model: "haiku" }).includes("server:zenarch --model haiku\n"));
+  const p = launchPlan("win32", { wt: true, folder: "C:\\w", choice: { model: "opus", effort: "low" } });
+  const enc = p.args[p.args.indexOf("-EncodedCommand") + 1] ?? "";
+  assert.equal(Buffer.from(enc, "base64").toString("utf16le"), `${WINDOWS_COMMAND} --model opus --effort low`);
+});
+
+test("launch route: model and effort reach the plan; a bad one is 400 and starts nothing", async () => {
+  await withLaunch(async (c) => {
+    saveFolder(c.home, c.work);
+    assert.equal((await c.post("/api/chat/launch", { model: "opus", effort: "nope" })).status, 400);
+    assert.equal(c.started.length, 0);
+    assert.equal((await c.post("/api/chat/launch", { model: "sonnet", effort: "high" })).status, 200);
+    const script = readFileSync(path.join(c.home, "launch", "zenarch-chat.command"), "utf8");
+    assert.ok(script.includes("server:zenarch --model sonnet --effort high"));
+  }, { platform: "linux", terminal: "xterm" });
 });
