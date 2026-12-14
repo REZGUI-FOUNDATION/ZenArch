@@ -4,6 +4,7 @@ The public list of every task, phase by phase. [ROADMAP.md](../ROADMAP.md) says 
 
 - One file per phase: [phase-1.md](phase-1.md) (0.1.0 release and leftovers), [phase-2.md](phase-2.md) (Decision room, the current phase) and [later.md](later.md) (phases 3 to 5, still coarse).
 - One task = one pull request under 200 changed lines (AGENTS.md size ladder). Anything bigger is split here first.
+- The milestones above these tasks are in [docs/roadmap/](../docs/roadmap/README.md). A milestone's status is derived from its tasks, so a PR that changes a row may also change its milestone row; `check` says when.
 - The table is the truth. Numbers about it come only from `node scripts/tasks.mjs stats` (rule 11).
 
 ## Columns

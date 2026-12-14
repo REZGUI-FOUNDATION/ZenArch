@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import { test } from "node:test";
-import { checkTasks, loadTasks, nextTask, parseTasks, stats } from "../scripts/tasks.mjs";
+import { checkMilestones, checkTasks, deriveStatus, loadMilestones, loadTasks, nextTask, parseMilestones, parseTasks, stats, tasksOf } from "../scripts/tasks.mjs";
 
 const HEAD = "| ID | Task | Type | Status | Lane | Needs | Link |\n|---|---|---|---|---|---|---|\n";
 const rows = (body) => parseTasks(HEAD + body, "t.md");
@@ -31,4 +31,25 @@ test("stats counts per phase and status", () => {
   const s = stats(rows("| P2-001 | a | feat | ✅ done | any | - | - |\n| P2-002 | b | feat | 🟢 ready | any | - | - |\n| P2-003 | c | feat | 🟢 ready | any | - | - |\n"));
   assert.equal(s.P2.done, 1);
   assert.equal(s.P2.ready, 2);
+});
+
+const MHEAD = "| ID | Milestone | What you get | Done when | Status | Tasks |\n|---|---|---|---|---|---|\n";
+
+test("the roadmap milestones in docs/roadmap/ match their tasks", () => {
+  assert.deepEqual(checkMilestones(loadMilestones(path.resolve("docs/roadmap")), loadTasks(path.resolve("tasks"))), []);
+});
+
+test("milestone status is derived from its tasks, ranges and lists", () => {
+  const r = rows("| P2-001 | a | feat | ✅ done | any | - | - |\n| P2-002 | b | feat | 🟢 ready | any | - | - |\n| P2-003 | c | feat | 🙋 board | board | - | - |\n| P2-004 | d | feat | 🎨 design | any | - | - |\n");
+  assert.equal(tasksOf("P2-001 to P2-003", r).found.length, 3);
+  assert.equal(deriveStatus(tasksOf("P2-001", r).found), "done");
+  assert.equal(deriveStatus(tasksOf("P2-001 to P2-002", r).found), "doing");
+  assert.equal(deriveStatus(tasksOf("P2-002, P2-003", r).found), "ready");
+  assert.equal(deriveStatus(tasksOf("P2-003 to P2-004", r).found), "board");
+  assert.equal(deriveStatus(tasksOf("P2-004", r).found), "design");
+  assert.equal(deriveStatus(tasksOf("-", r).found), undefined);
+  const ms = parseMilestones(MHEAD + "| M2-A | x | y | z | 🟢 ready | P2-001 to P2-002 |\n| M2-B | x | y | z | ⏳ later | - |\n| M2-B | x | y | z | maybe | P9-001 |\n", "m.md");
+  const p = checkMilestones(ms, r).join("\n");
+  for (const want of [/tasks say "doing"/, /duplicate id/, /status "maybe"/, /unknown tasks "P9-001"/]) assert.match(p, want);
+  assert.doesNotMatch(p, /M2-B: status is/);
 });

@@ -5,6 +5,9 @@
 //   node scripts/tasks.mjs next [--lane any]  the next task to build: first ready row, phase order, needs done
 //   node scripts/tasks.mjs stats              counts per phase and status
 //   node scripts/tasks.mjs list <status>      rows with that status
+//   node scripts/tasks.mjs milestones         progress of each milestone in docs/roadmap/*.md
+// A milestone row: | ID | Milestone | What you get | Done when | Status | Tasks |
+// Its status is derived from its tasks; check fails when the written status differs.
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -12,7 +15,9 @@ import { fileURLToPath } from "node:url";
 export const STATUSES = ["done", "doing", "ready", "design", "blocked", "board"];
 export const TYPES = ["feat", "bug", "docs", "test", "design", "chore", "research"];
 export const LANES = ["any", "day", "board"];
+export const MILESTONE_STATUSES = [...STATUSES, "later"];
 const ROW = /^\|\s*(P\d+-\d{3})\s*\|/;
+const MROW = /^\|\s*(M\d+-[\w.]+)\s*\|/;
 
 /** Parses the rows of one tasks file. Pure. */
 export function parseTasks(text, file = "tasks.md") {
@@ -66,6 +71,69 @@ export function stats(rows) {
   return out;
 }
 
+/** Parses the milestone rows of one roadmap file. Pure. */
+export function parseMilestones(text, file = "roadmap.md") {
+  const out = [];
+  text.split(/\r?\n/).forEach((line, i) => {
+    if (!MROW.test(line)) return;
+    const cells = line.split("|").slice(1, -1).map((c) => c.trim());
+    out.push({ id: cells[0], title: cells[1], status: (cells[4] ?? "").split(/\s+/).at(-1), tasks: cells[5] ?? "", file, line: i + 1, cells: cells.length });
+  });
+  return out;
+}
+
+const num = (id) => Number(id.slice(id.indexOf("-") + 1));
+
+/** The task rows a Tasks cell names: "-", "P2-001", "P2-001 to P2-012", comma separated. Pure. */
+export function tasksOf(cell, rows) {
+  const ids = new Set(rows.map((r) => r.id));
+  const found = [], missing = [];
+  for (const part of cell.split(",").map((x) => x.trim()).filter((x) => x && x !== "-")) {
+    const m = part.match(/^(P\d+-\d{3})(?: to (P\d+-\d{3}))?$/);
+    if (!m) { missing.push(part); continue; }
+    const [, a, b = a] = m;
+    const hit = rows.filter((r) => phaseOf(r.id) === phaseOf(a) && num(r.id) >= num(a) && num(r.id) <= num(b));
+    if (!ids.has(a) || !ids.has(b) || phaseOf(a) !== phaseOf(b)) missing.push(part);
+    found.push(...hit);
+  }
+  return { found, missing };
+}
+
+/** A milestone's status from its tasks. Pure. */
+export function deriveStatus(list) {
+  if (list.length === 0) return undefined;
+  const has = (s) => list.some((r) => r.status === s);
+  if (list.every((r) => r.status === "done")) return "done";
+  if (has("done") || has("doing")) return "doing";
+  for (const s of ["ready", "board", "blocked"]) if (has(s)) return s;
+  return "design";
+}
+
+/** Problems with the milestones, as lines of text. Pure. */
+export function checkMilestones(ms, rows) {
+  const problems = [];
+  const seen = new Set();
+  for (const m of ms) {
+    const at = `${m.file}:${m.line} ${m.id}`;
+    if (m.cells !== 6) problems.push(`${at}: expected 6 cells, got ${m.cells}`);
+    if (seen.has(m.id)) problems.push(`${at}: duplicate id`);
+    seen.add(m.id);
+    if (!MILESTONE_STATUSES.includes(m.status)) problems.push(`${at}: status "${m.status}" is not one of ${MILESTONE_STATUSES.join(", ")}`);
+    const { found, missing } = tasksOf(m.tasks, rows);
+    for (const x of missing) problems.push(`${at}: unknown tasks "${x}"`);
+    const want = deriveStatus(found);
+    if (want && want !== m.status) problems.push(`${at}: status is "${m.status}" but its tasks say "${want}"`);
+  }
+  return problems;
+}
+
+export function loadMilestones(dir) {
+  return readdirSync(dir)
+    .filter((f) => f.endsWith(".md") && f !== "README.md")
+    .sort()
+    .flatMap((f) => parseMilestones(readFileSync(path.join(dir, f), "utf8"), `docs/roadmap/${f}`));
+}
+
 export function loadTasks(dir) {
   return readdirSync(dir)
     .filter((f) => f.endsWith(".md") && f !== "README.md")
@@ -74,13 +142,14 @@ export function loadTasks(dir) {
 }
 
 function cli(argv) {
-  const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "tasks");
-  const rows = loadTasks(dir);
+  const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const rows = loadTasks(path.join(root, "tasks"));
+  const ms = loadMilestones(path.join(root, "docs", "roadmap"));
   const [cmd = "check", ...rest] = argv;
   if (cmd === "check") {
-    const problems = checkTasks(rows);
+    const problems = [...checkTasks(rows), ...checkMilestones(ms, rows)];
     for (const p of problems) console.error(p);
-    if (problems.length === 0) console.log(`ok: ${rows.length} tasks`);
+    if (problems.length === 0) console.log(`ok: ${rows.length} tasks, ${ms.length} milestones`);
     return problems.length === 0 ? 0 : 1;
   }
   if (cmd === "next") {
@@ -97,7 +166,15 @@ function cli(argv) {
     for (const r of rows.filter((x) => x.status === rest[0])) console.log(`${r.id} ${r.title}`);
     return 0;
   }
-  console.error("Usage: node scripts/tasks.mjs check | next [--lane any|day|board] | stats | list <status>");
+  if (cmd === "milestones") {
+    for (const m of ms) {
+      const { found } = tasksOf(m.tasks, rows);
+      const done = found.filter((r) => r.status === "done").length;
+      console.log(`${m.id} ${deriveStatus(found) ?? m.status}${found.length ? ` ${done}/${found.length}` : ""} ${m.title}`);
+    }
+    return 0;
+  }
+  console.error("Usage: node scripts/tasks.mjs check | next [--lane any|day|board] | stats | list <status> | milestones");
   return 2;
 }
 
