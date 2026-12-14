@@ -3,7 +3,7 @@
 // enter that file only through the OS folder dialog that opens on this machine. The terminal and the
 // dialog run without a shell and are injectable, so tests never open a window. Token, Host and Origin
 // ran in http.ts; readJsonWrite adds the same-origin, JSON and size checks. Both writes are audited,
-// with no path in the entry. Never `claude -p`, never --dangerously-skip-permissions.
+// with no path in the entry. Never `claude -p`; godmode only as the allow-listed --permission-mode bypassPermissions.
 import { execFile, spawn } from "node:child_process";
 import path from "node:path";
 import { AuditLog } from "../core/audit.ts";
@@ -13,6 +13,10 @@ import type { Route } from "./http.ts";
 import { readJsonWrite, reply } from "./write.ts";
 
 export const LAUNCH_PATH = "/api/chat/launch";
+/** P1-047 is blocked: Claude Code shows a development channels confirmation at every start with the channel flag
+ * (https://code.claude.com/docs/en/channels-reference, read 14/12/2026). A minimized terminal would hide it, so the
+ * terminal opens in front until ZenArch's channel no longer needs that flag. */
+const QUIET_START = false;
 export const PICK_FOLDER_PATH = "/api/chat/pick-folder";
 export const LAUNCH_GAP_MS = 5000;
 export const DIALOG_TIMEOUT_MS = 5 * 60 * 1000;
@@ -133,13 +137,13 @@ export function launchRoute(home: string, overrides: Partial<LaunchDeps> = {}): 
     }
     try {
       const script = deps.platform === "win32" ? undefined : writeScript(home, folder, true, choice);
-      const plan = launchPlan(deps.platform, { wt: terminal === "wt", quiet: true, folder, home, choice, ...(script === undefined ? {} : { script }), terminal });
+      const plan = launchPlan(deps.platform, { wt: terminal === "wt", quiet: QUIET_START, folder, home, choice, ...(script === undefined ? {} : { script }), terminal });
       await deps.start(plan);
     } catch {
       return reply(res, 500, { error: "the terminal could not be started" });
     }
     saveFolder(home, folder);
-    log("chat.launch", { terminal, model: choice.model ?? null, effort: choice.effort ?? null, mode: choice.mode ?? null, quiet: true });
+    log("chat.launch", { terminal, model: choice.model ?? null, effort: choice.effort ?? null, mode: choice.mode ?? null, quiet: QUIET_START });
     return reply(res, 200, { ok: true, terminal, startedAt: new Date(deps.now()).toISOString() });
   };
 }
