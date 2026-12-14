@@ -6,6 +6,7 @@
 # ZENARCH_PACKAGE=<file, URL or npm spec> installs that instead (for testing a local `npm pack` output).
 # At the end it starts ZenArch: the desktop icon, autostart at login, and the cockpit opens in your browser (P1-060).
 # ZENARCH_NO_START=1 skips that last step (CI and tests).
+# With Claude Code installed, it also runs `zenarch channel --yes` (P1-072): one sudo prompt for managed settings.
 # The screen shows the ZenArch mark and one line per step (P1-062); NO_COLOR=1 turns colour off.
 # Read it before you run it: it is short on purpose.
 set -eu
@@ -82,6 +83,17 @@ if ! OUT="$(npm install -g "$SOURCE" --no-fund --no-audit --loglevel=error 2>&1)
   exit 1
 fi
 done_step "ZenArch $(zenarch --version 2>/dev/null || echo "$VERSION")" "npm install -g $SOURCE"
+
+# P1-072: with Claude Code here, install the channel plugin and allow its channel (one sudo prompt). Never fatal.
+if command -v claude >/dev/null 2>&1; then
+  step "Claude Code chat channel"
+  if OUT="$(zenarch channel --yes 2>&1)"; then
+    done_step "Claude Code chat channel" "new chats start quietly"
+  else
+    fail_step "Claude Code chat channel" "Not set up: chats still work and ask once at start. Details:"
+    printf '%s\n' "$OUT"
+  fi
+fi
 
 if [ -n "${ZENARCH_NO_START:-}" ]; then
   printf '\n%b  Ready. Start it with: zenarch%b\n' "$I" "$R"
