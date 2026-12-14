@@ -6,16 +6,17 @@ import path from "node:path";
 import { resolveInside } from "./paths.ts";
 
 export const MAX_FOLDERS = 8;
-/** The interactive command, the same as docs/chat.md. Never `-p`, never skip-permissions. */
+/** The interactive command, the same as docs/chat.md. Never `-p`; permissions only through the allow-listed --permission-mode. */
 export const CLAUDE_ARGS = "--dangerously-load-development-channels server:zenarch";
 
 /** Model aliases and effort levels a new session may start with (`claude --help`, Claude Code 2.1.346). Allow-lists:
  * only these words ever reach a command line. */
 export const CLAUDE_MODELS = ["fable", "opus", "sonnet", "haiku"] as const;
 export const EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const;
-/** Permission modes a new session may start in (P1-046; `claude --help` lists them). Never bypassPermissions (rule 4),
- * never dontAsk (it silently refuses what the board would want to see). */
-export const MODES = ["manual", "acceptEdits", "plan", "auto"] as const;
+/** Permission modes a new session may start in (P1-046; `claude --help` lists them). bypassPermissions is godmode,
+ * allowed by the board amendment of 14/12/2026 to rule 4 (picked by the board after a warning, audited). Never dontAsk
+ * (it silently refuses what the board would want to see). */
+export const MODES = ["manual", "acceptEdits", "plan", "auto", "bypassPermissions"] as const;
 export interface ClaudeChoice { model?: (typeof CLAUDE_MODELS)[number]; effort?: (typeof EFFORTS)[number]; mode?: (typeof MODES)[number] }
 
 /** A model or effort from untrusted input, or undefined when absent; throws on any other value. */

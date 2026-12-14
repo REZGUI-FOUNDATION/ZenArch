@@ -48,4 +48,6 @@ Phase 1 (parts 1.1 to 1.10) is built. This file holds the 0.1.0 release steps an
 | P1-044 | "Needs you" shows the whole ZenArch mark, never the arc alone (board 14/12/2026) | bug | ✅ done | any | - | - |
 | P1-045 | Usage line under the box from the session's own status line: 5h and 7d limits, model, effort, context used, cache warm or cold | feat | ✅ done | any | P1-033 | - |
 | P1-046 | Permission mode for new chats in the footer and the + menu, allow-listed (never bypass or skip permissions, rule 4) | feat | ✅ done | any | P1-039 | - |
-| P1-047 | A new chat starts quietly: its terminal opens minimized, nothing to type, the chat appears in the cockpit | feat | ✅ done | any | P1-039 | - |
+| P1-047 | A new chat starts quietly: its terminal opens minimized, nothing to type, the chat appears in the cockpit | feat | ⛔ blocked | any | P1-039 | Claude Code asks to confirm the development channel at every start; a minimized window hides it. Code kept (`QUIET_START`), off until the channel no longer needs the flag [TO VERIFY] |
+| P1-048 | The chat box is always on: with no open chat, the first message starts a new Claude chat in the last folder and is sent when it is ready | feat | ✅ done | any | P1-043 | - |
+| P1-049 | Godmode: Bypass permissions in the permission menu, after a warning, audited (board amendment to rule 4, 14/12/2026) | feat | ✅ done | board | P1-046 | - |

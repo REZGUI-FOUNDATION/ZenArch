@@ -4,8 +4,8 @@ export const CLAUDE_MODELS = ["fable", "opus", "sonnet", "haiku"] as const;
 export const EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const;
 export type ClaudeModel = (typeof CLAUDE_MODELS)[number];
 export type Effort = (typeof EFFORTS)[number];
-/** Permission modes (P1-046), the same allow-list as the server. Never bypass. */
-export const MODES = ["manual", "acceptEdits", "plan", "auto"] as const;
+/** Permission modes (P1-046), the same allow-list as the server. bypassPermissions is godmode (board 14/12/2026). */
+export const MODES = ["manual", "acceptEdits", "plan", "auto", "bypassPermissions"] as const;
 export type Mode = (typeof MODES)[number];
 export interface ClaudeChoice { model?: ClaudeModel; effort?: Effort; mode?: Mode }
 

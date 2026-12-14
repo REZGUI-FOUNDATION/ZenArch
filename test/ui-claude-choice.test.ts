@@ -16,7 +16,8 @@ test("modelName capitalises the alias", () => {
 
 test("permission mode: allow-listed, saved apart from model and effort (P1-046)", () => {
   assert.deepEqual(parseChoice('{"mode":"plan"}'), { mode: "plan" });
-  assert.deepEqual(parseChoice('{"mode":"bypassPermissions"}'), {});
+  assert.deepEqual(parseChoice('{"mode":"bypassPermissions"}'), { mode: "bypassPermissions" });
+  assert.deepEqual(parseChoice('{"mode":"dontAsk"}'), {});
   const store = new Map<string, string>();
   (globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) };
   saveMode("auto");
