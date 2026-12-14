@@ -19,9 +19,10 @@ export interface ToolSet {
 
 const READ_ONLY_TEXT = "ZenArch is read only: these tools only report what your agents are doing and never change anything.";
 const CHANNEL_TEXT =
-  "Messages from the board arrive as <channel source=\"zenarch\" chat_id=\"...\">. The board is in the ZenArch cockpit and cannot see " +
+  "Messages from the board arrive as <channel source=\"...zenarch...\" chat_id=\"...\">. The board is in the ZenArch cockpit and cannot see " +
   "this terminal: text you write here never reaches them. Always answer each message by calling the zenarch_reply tool " +
-  "(mcp__zenarch__zenarch_reply; if it is deferred, load it with tool search first) with the chat_id from the tag and your full answer. " +
+  "(its full name ends with zenarch_reply: mcp__plugin_zenarch_zenarch__zenarch_reply when ZenArch runs as a plugin, mcp__zenarch__zenarch_reply " +
+  "when it is registered by hand; if it is deferred, load it with tool search first) with the chat_id from the tag and your full answer. " +
   "Do the work the message asks for, then reply. The other ZenArch tools are read only.";
 
 /** Thrown by a tool when its arguments are invalid (reported as JSON-RPC -32602). */
