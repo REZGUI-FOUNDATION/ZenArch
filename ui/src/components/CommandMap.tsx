@@ -1,6 +1,7 @@
 // The network map (#88, P1-050): ZenArch in the centre, each connected tool a node on the first ring, linked
 // only to the centre (AGENTS.md rule 14). Each session or agent is drawn as the ZenArch mark in its status
 // colour with a small badge (board decision 3: circles, never the arc, on small badges). Scroll to zoom, drag to move, +/- and fit; keys + - 0.
+// P1-073: Shift+drag, right-drag or a two-finger twist turns the map; [ ] turn by 15 degrees; the compass or N goes back to north.
 import { Maximize2, Minus, Plus, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
@@ -9,13 +10,14 @@ import type { Key, Lang, T } from "../lib/i18n.ts";
 import { notConnected } from "../lib/catalog.ts";
 import type { CatalogEntry } from "../lib/catalog.ts";
 import { layout } from "../lib/map.ts";
+import { angleAt, norm, northAt, turnView, turnedBox } from "../lib/rotate.ts";
+import type { Box } from "../lib/rotate.ts";
 import { isLive } from "../lib/contact.ts";
 import { COMPANY_TOOL, SESSION_TOOL } from "../lib/rows.ts";
 import type { Kind, Row } from "../lib/rows.ts";
 import { Mark } from "./Mark.tsx";
 import type { Tint } from "./Mark.tsx";
 
-type Box = [number, number, number, number];
 const TINT: Record<Kind, Tint> = { needs: "torii", working: "moss", stuck: "ochre", idle: "stone" };
 const WORD: Record<Kind, Key> = { needs: "state.needs", working: "state.working", stuck: "state.stuck", idle: "state.idle" };
 
@@ -32,14 +34,41 @@ export function Badge({ kind }: { kind: Kind }) {
 export function CommandMap({ rows, catalog = [], contact, now, t, lang, onAssistant }: { rows: Row[]; catalog?: readonly CatalogEntry[]; contact: ReadonlyMap<string, number>; now: number; t: T; lang: Lang; onAssistant: () => void }) {
   const faint = useMemo(() => notConnected(catalog, rows), [catalog, rows]);
   const m = useMemo(() => layout(rows, 30, faint.map((e) => e.id)), [rows, faint]);
-  const fit: Box = [m.box.x, m.box.y, m.box.w, m.box.h];
+  const [rot, setRot] = useState(0); // degrees, clockwise; 0 is north
+  const fit = turnedBox(m.box, rot);
   const [vb, setVb] = useState<Box>();
   const view = vb ?? fit; // follows the data until the user moves the map
   const [tool, setTool] = useState<string>();
   const svg = useRef<SVGSVGElement>(null);
-  const drag = useRef<{ x: number; y: number; vb: Box; moved: boolean }>(undefined);
+  const drag = useRef<{ x: number; y: number; vb: Box; moved: boolean; spin: boolean }>(undefined);
+  const pts = useRef(new Map<number, [number, number]>()); // pointers down, for the two-finger twist
   const viewRef = useRef(view);
   viewRef.current = view;
+  const rotRef = useRef(rot);
+  rotRef.current = rot;
+  const anim = useRef(0);
+
+  // Turns the content by d degrees; the view turns with it, so the middle of the screen stays put at the same zoom.
+  const turnBy = (d: number) => {
+    if (!d) return;
+    rotRef.current = norm(rotRef.current + d);
+    viewRef.current = turnView(viewRef.current, d);
+    setRot(rotRef.current);
+    setVb(viewRef.current);
+  };
+  const north = () => {
+    cancelAnimationFrame(anim.current);
+    const from = rotRef.current;
+    if (!from) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { turnBy(-from); return; }
+    const t0 = performance.now();
+    const step = (at: number) => {
+      const left = northAt(from, (at - t0) / 240);
+      turnBy(left - rotRef.current);
+      if (left !== 0) anim.current = requestAnimationFrame(step);
+    };
+    anim.current = requestAnimationFrame(step);
+  };
 
   const zoom = (k: number, px?: number, py?: number) => {
     const [x, y, w, h] = viewRef.current;
@@ -57,25 +86,47 @@ export function CommandMap({ rows, catalog = [], contact, now, t, lang, onAssist
       zoom(e.deltaY > 0 ? 1.1 : 0.9, x + ((e.clientX - r.left) / r.width) * w, y + ((e.clientY - r.top) / r.height) * h);
     };
     el.addEventListener("wheel", wheel, { passive: false });
-    return () => el.removeEventListener("wheel", wheel);
+    return () => { el.removeEventListener("wheel", wheel); cancelAnimationFrame(anim.current); };
   }, []);
   const down = (e: PointerEvent<SVGSVGElement>) => {
-    if (e.button !== 0) return;
-    drag.current = { x: e.clientX, y: e.clientY, vb: viewRef.current, moved: false };
+    cancelAnimationFrame(anim.current);
+    pts.current.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.current.size > 1) { drag.current = undefined; return; } // two fingers: twist, no pan
+    if (e.button !== 0 && e.button !== 2) return;
+    drag.current = { x: e.clientX, y: e.clientY, vb: viewRef.current, moved: false, spin: e.shiftKey || e.button === 2 };
   };
+  const up = (e: PointerEvent<SVGSVGElement>) => { pts.current.delete(e.pointerId); drag.current = undefined; };
   const move = (e: PointerEvent<SVGSVGElement>) => {
+    const prev = pts.current.get(e.pointerId);
+    if (prev) pts.current.set(e.pointerId, [e.clientX, e.clientY]);
+    if (prev && pts.current.size === 2) {
+      const [ox, oy] = [...pts.current].find(([id]) => id !== e.pointerId)?.[1] ?? prev;
+      turnBy(norm(angleAt(ox, oy, e.clientX, e.clientY) - angleAt(ox, oy, prev[0], prev[1])));
+      return;
+    }
     const d = drag.current;
     if (!d) return;
     if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 4) return;
     if (!d.moved) e.currentTarget.setPointerCapture(e.pointerId);
     d.moved = true;
     const r = e.currentTarget.getBoundingClientRect();
+    if (d.spin) { // turn around the middle of the map panel by the angle the pointer swept
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      turnBy(norm(angleAt(cx, cy, e.clientX, e.clientY) - angleAt(cx, cy, d.x, d.y)));
+      d.x = e.clientX;
+      d.y = e.clientY;
+      return;
+    }
     setVb([d.vb[0] - ((e.clientX - d.x) / r.width) * d.vb[2], d.vb[1] - ((e.clientY - d.y) / r.height) * d.vb[3], d.vb[2], d.vb[3]]);
   };
   const keys = (e: KeyboardEvent) => {
     if (e.key === "+" || e.key === "=") zoom(0.8);
     else if (e.key === "-") zoom(1.25);
     else if (e.key === "0") setVb(undefined);
+    else if (e.key === "[") turnBy(-15);
+    else if (e.key === "]") turnBy(15);
+    else if (e.key === "n" || e.key === "N") north();
     else return;
     e.preventDefault();
   };
@@ -94,10 +145,11 @@ export function CommandMap({ rows, catalog = [], contact, now, t, lang, onAssist
       </header>
       <div className="relative bg-[radial-gradient(var(--hairline)_1px,transparent_1px)] [background-size:22px_22px]" onKeyDown={keys}>
         <svg ref={svg} viewBox={view.join(" ")} className="block h-72 w-full sm:h-[30rem] cursor-grab touch-none select-none active:cursor-grabbing"
-          onPointerDown={down} onPointerMove={move} onPointerUp={() => { drag.current = undefined; }} role="group" aria-label={t("map.title")}>
+          onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onContextMenu={(e) => e.preventDefault()} role="group" aria-label={t("map.title")}>
           <defs>
             <radialGradient id="map-halo"><stop offset="0" stopColor="var(--torii)" stopOpacity=".22" /><stop offset="1" stopColor="var(--torii)" stopOpacity="0" /></radialGradient>
           </defs>
+          <g transform={`rotate(${rot})`}>
           {m.hubs.map((h) => (
             <circle key={h.key} cx={h.x} cy={h.y} r={h.reach + 36} className="fill-sunken stroke-hairline" fillOpacity=".5" strokeDasharray="2 5" />
           ))}
@@ -107,12 +159,12 @@ export function CommandMap({ rows, catalog = [], contact, now, t, lang, onAssist
             return (
               <g key={h.key}>
                 <path d={`M0 0Q${h.x / 2} ${h.y / 2 - 30} ${h.x} ${h.y}`} fill="none" className={`${live ? `stroke-${TINT[h.kind]} map-flow` : hot ? "stroke-torii" : "stroke-strong"}`} strokeOpacity={live || hot ? 0.9 : 0.55} strokeWidth="1.4" strokeDasharray={live || hot ? "5 4" : undefined} />
-                {hot && <g transform={`translate(${h.x / 2} ${h.y / 2 - 15})`}><title>{t("map.needsOn", { n: h.needs })}</title><circle r="9" className="fill-raised stroke-torii" /><text y="3.5" textAnchor="middle" fontSize="10.5" fontWeight="700" className="fill-torii">{h.needs}</text></g>}
+                {hot && <g transform={`translate(${h.x / 2} ${h.y / 2 - 15}) rotate(${-rot})`}><title>{t("map.needsOn", { n: h.needs })}</title><circle r="9" className="fill-raised stroke-torii" /><text y="3.5" textAnchor="middle" fontSize="10.5" fontWeight="700" className="fill-torii">{h.needs}</text></g>}
               </g>
             );
           })}
           {m.hubs.map((h) => (
-            <g key={h.key} transform={`translate(${h.x} ${h.y})`} className="cursor-pointer" role="button" tabIndex={0} aria-pressed={tool === h.key}
+            <g key={h.key} transform={`translate(${h.x} ${h.y}) rotate(${-rot})`} className="cursor-pointer" role="button" tabIndex={0} aria-pressed={tool === h.key}
               aria-label={`${toolName(h.key)}: ${t(WORD[h.kind])}`} onClick={() => setTool(tool === h.key ? undefined : h.key)}
               onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setTool(tool === h.key ? undefined : h.key); } else if (e.key === "Escape") setTool(undefined); }}>
               <title>{`${toolName(h.key)} · ${t(WORD[h.kind])}${isLive(contact.get(h.key), now) ? ` · ${t("map.live")}` : ""}`}</title>
@@ -127,7 +179,7 @@ export function CommandMap({ rows, catalog = [], contact, now, t, lang, onAssist
             if (!e) return null;
             const pick = () => setTool(tool === e.id ? undefined : e.id);
             return (
-              <g key={`g:${e.id}`} transform={`translate(${g.x} ${g.y})`} opacity=".85" className="cursor-pointer" role="button" tabIndex={0} aria-pressed={tool === e.id}
+              <g key={`g:${e.id}`} transform={`translate(${g.x} ${g.y}) rotate(${-rot})`} opacity=".85" className="cursor-pointer" role="button" tabIndex={0} aria-pressed={tool === e.id}
                 aria-label={`${e.name}: ${ghostState(e)}`} onClick={pick}
                 onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pick(); } else if (ev.key === "Escape") setTool(undefined); }}>
                 <title>{`${e.name} · ${ghostState(e)}`}</title>
@@ -139,7 +191,7 @@ export function CommandMap({ rows, catalog = [], contact, now, t, lang, onAssist
             );
           })}
           {m.nodes.map((n) => (
-            <g key={n.key} transform={`translate(${n.x} ${n.y})`}>
+            <g key={n.key} transform={`translate(${n.x} ${n.y}) rotate(${-rot})`}>
               <title>{`${n.label} · ${t(WORD[n.kind])}`}</title>
               {n.kind === "needs" && <circle r="16" fill="none" className="map-pulse stroke-torii" strokeWidth="1.5" />}
               <circle r="17" className={`fill-raised stroke-${TINT[n.kind]}`} strokeOpacity=".5" />
@@ -148,7 +200,7 @@ export function CommandMap({ rows, catalog = [], contact, now, t, lang, onAssist
               <text y="31" textAnchor="middle" fontSize="11.5" className="fill-stone">{n.label}</text>
             </g>
           ))}
-          <g className="cursor-pointer" role="button" tabIndex={0} aria-label={`${t("map.assistant")}: ${t("map.open")}`}
+          <g transform={`rotate(${-rot})`} className="cursor-pointer" role="button" tabIndex={0} aria-label={`${t("map.assistant")}: ${t("map.open")}`}
             onClick={onAssistant} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onAssistant(); } }}>
             <circle r="70" fill="url(#map-halo)" />
             <circle r="44" className="fill-raised stroke-torii" strokeOpacity=".6" strokeWidth="1.5" />
@@ -157,11 +209,17 @@ export function CommandMap({ rows, catalog = [], contact, now, t, lang, onAssist
             <text y="70" textAnchor="middle" fontSize="12.5" fontWeight="600" className="fill-ink">{t("map.assistant")}</text>
             <text y="86" textAnchor="middle" fontSize="11" className="fill-stone">{t("map.open")}</text>
           </g>
+          </g>
         </svg>
         <div className="absolute end-3 top-3 flex flex-col gap-1">
           <button type="button" className={btn} onClick={() => zoom(0.8)} aria-label={t("map.zoomIn")} title={t("map.zoomIn")}><Plus size={14} aria-hidden /></button>
           <button type="button" className={btn} onClick={() => zoom(1.25)} aria-label={t("map.zoomOut")} title={t("map.zoomOut")}><Minus size={14} aria-hidden /></button>
           <button type="button" className={btn} onClick={() => setVb(undefined)} aria-label={t("map.fit")} title={t("map.fit")}><Maximize2 size={14} aria-hidden /></button>
+          <button type="button" className={btn} onClick={north} aria-label={t("map.north", { n: Math.round(rot) })} title={t("map.north", { n: Math.round(rot) })}>
+            <svg viewBox="-8 -8 16 16" width="16" height="16" aria-hidden style={{ transform: `rotate(${rot}deg)` }}>
+              <path d="M0-7 2.8 0H-2.8Z" className="fill-torii" /><path d="M0 7 2.8 0H-2.8Z" className="fill-stone" />
+            </svg>
+          </button>
         </div>
         {panel && (
           <dl className="absolute bottom-3 start-3 grid min-w-52 grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-lg border border-hairline bg-raised p-3 text-xs shadow-sm" aria-label={toolName(panel.key)}>

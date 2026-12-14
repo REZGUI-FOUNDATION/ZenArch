@@ -1,0 +1,1 @@
+Turn the network map like a street map (Shift+drag, right-drag, a two-finger twist or the [ and ] keys), with a compass button and the N key to go back to north; labels stay upright (thanks @reztahardz)

@@ -28,4 +28,5 @@ export const SHORTCUTS: readonly { keys: readonly string[]; what: Key }[] = [
   { keys: ["↑", "↓"], what: "keys.pick" },
   { keys: ["Enter"], what: "keys.go" },
   { keys: ["+", "-", "0"], what: "keys.map" },
+  { keys: ["[", "]", "N"], what: "keys.mapTurn" },
 ];
