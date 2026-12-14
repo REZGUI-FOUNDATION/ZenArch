@@ -127,14 +127,14 @@ export function CommandMap({ rows, catalog = [], contact, now, t, lang, onAssist
             if (!e) return null;
             const pick = () => setTool(tool === e.id ? undefined : e.id);
             return (
-              <g key={`g:${e.id}`} transform={`translate(${g.x} ${g.y})`} opacity=".6" className="cursor-pointer" role="button" tabIndex={0} aria-pressed={tool === e.id}
+              <g key={`g:${e.id}`} transform={`translate(${g.x} ${g.y})`} opacity=".85" className="cursor-pointer" role="button" tabIndex={0} aria-pressed={tool === e.id}
                 aria-label={`${e.name}: ${ghostState(e)}`} onClick={pick}
                 onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pick(); } else if (ev.key === "Escape") setTool(undefined); }}>
                 <title>{`${e.name} · ${ghostState(e)}`}</title>
                 <rect x="-17" y="-17" width="34" height="34" rx="9" fill="none" className="stroke-stone" strokeWidth="1.4" strokeDasharray="4 3" />
                 <g transform="translate(-9 -10)"><Mark size={18} tint="stone" /></g>
-                <text y="34" textAnchor="middle" fontSize="12" className="fill-stone">{e.name}</text>
-                <text y="48" textAnchor="middle" fontSize="10.5" className="fill-stone">{ghostState(e)}</text>
+                <text y="36" textAnchor="middle" fontSize="16" fontWeight="600" className="fill-stone">{e.name}</text>
+                <text y="54" textAnchor="middle" fontSize="13" className="fill-stone">{ghostState(e)}</text>
               </g>
             );
           })}

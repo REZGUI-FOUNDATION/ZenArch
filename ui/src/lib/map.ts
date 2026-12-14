@@ -66,8 +66,8 @@ export function layout(rows: readonly Row[], max = 30, ghostKeys: readonly strin
   });
   // Faint nodes sit on the outer part of the first ring: an ellipse past the hubs and their fans, evenly spread.
   const reach = Math.max(0, ...hubs.map((h) => h.reach));
-  const gx = rx + reach + 110;
-  const gy = ry + reach + 110;
+  const gx = rx + reach + 70;
+  const gy = ry + reach + 70;
   const ghosts: MapGhost[] = [...ghostKeys].sort().map((key, i, all) => {
     const a = -Math.PI / 2 + Math.PI / all.length + (2 * Math.PI * i) / all.length;
     return { key, x: Math.round(Math.cos(a) * gx), y: Math.round(Math.sin(a) * gy) };
