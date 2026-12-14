@@ -9,6 +9,7 @@ import path from "node:path";
 import { AuditLog } from "../core/audit.ts";
 import { commandFor, detectTerminal, encodeCommand, folderExists, launchPlan, parseChoice, readFolders, saveFolder, writeScript } from "../core/launch.ts";
 import type { LaunchPlan } from "../core/launch.ts";
+import { pluginChannelReady } from "../adapters/claude-code/channel-plugin.ts";
 import type { Route } from "./http.ts";
 import { readJsonWrite, reply } from "./write.ts";
 
@@ -32,6 +33,10 @@ export interface LaunchDeps {
   /** The OS folder dialog on this machine. */
   pick(): Promise<DialogResult>;
   now(): number;
+  /** The channel plugin is ready for this folder (P1-071). Then the launch has no confirmation, so the terminal starts
+   * quietly (P1-047). With the development flag Claude Code asks at every start
+   * (https://code.claude.com/docs/en/channels-reference, read 14/12/2026): the terminal stays in front. */
+  pluginReady(folder: string): boolean;
 }
 
 /** Spawn without a shell, detached, no stdio, ZENARCH_CHAT=1; resolves once the process started. */
@@ -77,7 +82,7 @@ export async function osPick(platform: NodeJS.Platform = process.platform): Prom
 
 export function launchRoute(home: string, overrides: Partial<LaunchDeps> = {}): Route {
   const platform = overrides.platform ?? process.platform;
-  const deps: LaunchDeps = { platform, detect: () => detectTerminal(platform), start: startTerminal, pick: () => osPick(platform), now: Date.now, ...overrides };
+  const deps: LaunchDeps = { platform, detect: () => detectTerminal(platform), start: startTerminal, pick: () => osPick(platform), now: Date.now, pluginReady: (folder) => pluginChannelReady({ platform, folder }), ...overrides };
   let audit: AuditLog | undefined;
   let picking = false;
   let lastLaunch = Number.NEGATIVE_INFINITY;
@@ -135,15 +140,16 @@ export function launchRoute(home: string, overrides: Partial<LaunchDeps> = {}): 
       log("chat.launch", { terminal: null });
       return reply(res, 200, { ok: false, copy: commandFor(deps.platform) });
     }
+    const plugin = deps.pluginReady(folder);
     try {
-      const script = deps.platform === "win32" ? undefined : writeScript(home, folder, true, choice);
-      const plan = launchPlan(deps.platform, { wt: terminal === "wt", quiet: QUIET_START, folder, home, choice, ...(script === undefined ? {} : { script }), terminal });
+      const script = deps.platform === "win32" ? undefined : writeScript(home, folder, true, choice, plugin);
+      const plan = launchPlan(deps.platform, { wt: terminal === "wt", quiet: plugin, plugin, folder, home, choice, ...(script === undefined ? {} : { script }), terminal });
       await deps.start(plan);
     } catch {
       return reply(res, 500, { error: "the terminal could not be started" });
     }
     saveFolder(home, folder);
-    log("chat.launch", { terminal, model: choice.model ?? null, effort: choice.effort ?? null, mode: choice.mode ?? null, quiet: QUIET_START });
+    log("chat.launch", { terminal, model: choice.model ?? null, effort: choice.effort ?? null, mode: choice.mode ?? null, quiet: plugin, channel: plugin ? "plugin" : "development" });
     return reply(res, 200, { ok: true, terminal, startedAt: new Date(deps.now()).toISOString() });
   };
 }
