@@ -1,6 +1,6 @@
 // The project menu under the box (#162, P1-041): the working folder, the chats and
 // "New chat" (who answers is picked under the box, P1-034). Local target: threads. Claude target: live chat-ready sessions, and New chat opens the launch dialog.
-import { Box, Check, ChevronDown, Copy, FolderOpen, Plus } from "lucide-react";
+import { Box, Check, ChevronDown, Copy, FolderOpen, Plus, SquarePen } from "lucide-react";
 import { openFolder } from "../lib/chat.ts";
 import { projectName } from "../lib/composer.ts";
 import { useEffect, useState } from "react";
@@ -28,9 +28,11 @@ interface Props {
   onNoticeSeen: () => void;
   /** The working folder of the selected Claude session. */
   cwd: string | null;
+  /** Bumped by "New chat" in the + menu. */
+  newChat: number;
 }
 
-export function ChatTools({ t, target, localEnabled, onAssistant, session, live, names, onSession, threads, noticeSeen, onNoticeSeen, cwd }: Props) {
+export function ChatTools({ t, target, localEnabled, onAssistant, session, live, names, onSession, threads, noticeSeen, onNoticeSeen, cwd, newChat: asked }: Props) {
   const [dialog, setDialog] = useState<"new" | "setup">();
   const isLocal = target === "local";
   // Setting up from the dialog: as soon as the saved settings turn the model on, make it the assistant.
@@ -44,6 +46,7 @@ export function ChatTools({ t, target, localEnabled, onAssistant, session, live,
     if (isLocal) threads.select(newThreadId());
     else setDialog("new");
   };
+  useEffect(() => { if (asked > 0) newChat(); }, [asked]); // eslint-disable-line react-hooks/exhaustive-deps
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const project = projectName(cwd) ?? (isLocal ? t("picker.local") : t("chat.chats"));
@@ -51,6 +54,7 @@ export function ChatTools({ t, target, localEnabled, onAssistant, session, live,
   const item = "flex min-h-9 w-full items-center gap-2 rounded-md px-2 text-start text-sm hover:bg-ink/5 focus-visible:outline-2";
   const pick = (id: string): void => { setOpen(false); (isLocal ? threads.select : onSession)(id); };
   return (
+    <div className="flex items-center">
     <div className="relative" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false); }}
       onKeyDown={(e) => { if (e.key === "Escape" && open) { e.stopPropagation(); setOpen(false); } }}>
       <button type="button" aria-haspopup="menu" aria-expanded={open} title={cwd ?? ""}
@@ -81,6 +85,9 @@ export function ChatTools({ t, target, localEnabled, onAssistant, session, live,
           {isLocal && !localEnabled && <button type="button" role="menuitem" onClick={() => { setOpen(false); setDialog("setup"); }} className={item}>{t("chat.setupLocal")}</button>}
         </div>
       )}
+    </div>
+      <button type="button" onClick={newChat} aria-label={t("chat.new")} title={t("chat.new")}
+        className="grid size-8 place-items-center rounded-md text-stone hover:bg-ink/5 hover:text-ink focus-visible:outline-2"><SquarePen size={14} aria-hidden /></button>
       {dialog === "new" && <NewChatDialog t={t} noticeSeen={noticeSeen} onNoticeSeen={onNoticeSeen} onClose={() => setDialog(undefined)}
         onReady={(id) => { onSession(id); setDialog(undefined); }} />}
       {dialog === "setup" && <Dialog title={t("chat.setupLocal")} closeLabel={t("chat.close")} onClose={() => setDialog(undefined)}><LocalModelCard t={t} /></Dialog>}

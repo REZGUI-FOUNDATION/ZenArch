@@ -1,4 +1,5 @@
 // Status by shape, word and brand colour (docs/ui.md, #88): the colour never comes alone. Torii is "needs you" alone.
+import { Mark } from "./Mark.tsx";
 import type { Kind } from "../lib/rows.ts";
 
 export function Shape({ kind, className = "" }: { kind: Kind | "done"; className?: string }) {
@@ -13,8 +14,8 @@ export function Shape({ kind, className = "" }: { kind: Kind | "done"; className
     case "done":
       return <svg {...common}><path d="m2 6.4 2.6 2.6L10 3.4" fill="none" className="stroke-ai" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>;
     case "needs":
-      // The arc of the ZenArch mark: the human above the agents.
-      return <svg {...common}><path d="M1.6 8.6a4.4 4.4 0 0 1 8.8 0" fill="none" className="stroke-torii" strokeWidth="2" strokeLinecap="round" /></svg>;
+      // The whole ZenArch mark, never the arc alone (board 14/12/2026): the human above the agents.
+      return <span className={`inline-flex shrink-0 ${className}`}><Mark size={14} /></span>;
   }
 }
 
