@@ -1,0 +1,38 @@
+# ZenArch task board
+
+The public list of every task, phase by phase. [ROADMAP.md](../ROADMAP.md) says **what** each phase delivers; these files say **which small tasks** get it there and where each one stands. Any developer or AI agent can pick the next task from here without asking anyone, and everybody stays in step.
+
+- One file per phase: [phase-1.md](phase-1.md) (0.1.0 release and leftovers), then `phase-2.md` (Decision room, the current phase) and `later.md` (phases 3 to 5, still coarse).
+- One task = one pull request under 200 changed lines (AGENTS.md size ladder). Anything bigger is split here first.
+- The table is the truth. Numbers about it come only from `node scripts/tasks.mjs stats` (rule 11).
+
+## Columns
+
+`| ID | Task | Type | Status | Lane | Needs | Link |`
+
+- **ID**: `P<phase>-<number>`, for example `P2-014`. Never reused, never renumbered. New tasks take the next free number at the end of their section.
+- **Type**: `feat` (new behaviour), `bug` (something broken), `docs`, `test`, `design` (a decision or a mockup before code), `chore` (tooling, upkeep), `research` (read and report, no product code).
+- **Status**:
+
+| Status | Meaning | Who sets it |
+|---|---|---|
+| ✅ `done` | Merged in `main` (or the decision is written down). | The PR that does it |
+| 🔨 `doing` | Someone is on it: an open PR has the ID in its title. | The PR that starts it |
+| 🟢 `ready` | Not started, clear enough to build now. | Anyone, when a task is clear |
+| 🎨 `design` | Needs a design or a choice first: a mockup, a short proposal in the linked issue. | Anyone |
+| ⛔ `blocked` | A problem stops it: another task, a bug, a missing fact. The Link says what. | Anyone |
+| 🙋 `board` | Waits for the maintainers: a decision, a live check on a real PC, or a publish step. | Anyone |
+
+- **Lane**: who can do it. `any` = anyone, including an unattended agent such as the night run. `day` = needs a real PC, a live agent session or a person looking at a screen. `board` = only the maintainers.
+- **Needs**: IDs that must be `done` first (`-` if none).
+- **Link**: the issue or PR, if any.
+
+## How to take a task (people and agents)
+
+1. Run `node scripts/tasks.mjs next` (add `--lane day` if you can test on a real PC). It prints the first `ready` task, in phase order, whose Needs are all done.
+2. Check that no open PR already has that ID in its title (`gh pr list --search "P2-014"`). If one does, take the next ready task.
+3. Open your PR with the ID in its title, for example `feat: emergency stop route [P2-031]`. That claims it. In the same PR set the row to `doing`; if you merge it in that PR, set it to `done`.
+4. If you find a bug or a missing step, add a row (type `bug` or the right type) at the end of its section, in the same PR or a small docs PR.
+5. A task that turns out bigger than one PR: set it to `design`, write the split in its issue, and add the parts as new rows.
+
+`node scripts/tasks.mjs check` validates every row and runs in `npm test`.

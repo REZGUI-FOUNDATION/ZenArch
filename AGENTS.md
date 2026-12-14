@@ -59,7 +59,7 @@ Use this list to say "no" early, before any code is written. A refused item stay
 ## Agent workflow (step by step)
 Follow these steps in order. A human drives the agent and owns the result.
 1. **Read first:** this file, then [README.md](README.md), [ROADMAP.md](ROADMAP.md) and [CONTRIBUTING.md](CONTRIBUTING.md). Do not skim the hard rules.
-2. **Pick one issue.** If none exists for the change, stop and ask the human to open one. Check the intent list above.
+2. **Pick one task.** Run `node scripts/tasks.mjs next` to get the next ready task from the public task board in [tasks/](tasks/README.md), and put its ID in your PR title. A change with no task row needs an issue: if none exists, stop and ask the human to open one. Check the intent list above.
 3. **Plan in a few lines** before editing: the files you will touch, what changes, how you will check it. Show the plan to the human.
 4. **Branch from `main`** with a Conventional Commits prefix: `docs/...`, `fix/...`, `feat/...`.
 5. **Change only what the plan says.** Keep files under 600 lines (800 maximum).
