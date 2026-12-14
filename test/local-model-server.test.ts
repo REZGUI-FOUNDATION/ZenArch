@@ -225,7 +225,10 @@ test("routes: 409 when off, 403 without Origin, 409 while busy, abort on disconn
       release = undefined;
       await new Promise<void>((resolve) => {
         const req = request({ host: "127.0.0.1", port, path: "/api/chat/local", method: "POST", headers: { host: `127.0.0.1:${port}`, "x-zenarch-token": "tok", origin: `http://127.0.0.1:${port}`, "content-type": "application/json" } }, (res) => {
-          res.once("data", () => { req.destroy(); resolve(); });
+          // Wait for the gateway's first piece: the message echo comes before the gateway call, and a
+          // disconnect then aborts a fetch that never reached the gateway (P1-068).
+          let got = "";
+          res.on("data", (c: Buffer) => { got += String(c); if (got.includes('"delta"')) { req.destroy(); resolve(); } });
         });
         req.on("error", () => undefined);
         req.end(JSON.stringify({ text: "three" }));
@@ -259,6 +262,12 @@ test("history: last 20 messages, oldest dropped over 24000 characters", () => {
     const big = historyFor(home);
     assert.ok(big.reduce((n, t) => n + t.content.length, 0) <= 24000);
     assert.equal(big.at(-1)!.content.length, 4000);
+    // a message sent in the same millisecond as the previous reply still comes after it (P1-068)
+    rmSync(path.join(home, "chat"), { recursive: true, force: true });
+    mkdirSync(path.join(home, "chat", "_local"), { recursive: true });
+    writeFileSync(path.join(home, "chat", "_local", "inbox.jsonl"), line("q", "in", 0) + line("now", "in", 1));
+    writeFileSync(path.join(home, "chat", "_local", "outbox.jsonl"), line("a", "out", 1));
+    assert.deepEqual(historyFor(home, undefined, "now").map((t) => `${t.role}:${t.content}`), ["user:q", "assistant:a", "user:now"]);
   } finally {
     rmSync(home, { recursive: true, force: true });
   }
