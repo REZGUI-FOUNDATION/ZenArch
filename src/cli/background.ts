@@ -10,6 +10,7 @@ import { findRunning, readServerFile, removeServerFile, startUrlFor, type Server
 import { cliBin } from "./autostart.ts";
 import type { Io } from "./main.ts";
 import { openBrowser } from "./open.ts";
+import { say } from "./say.ts";
 
 const USAGE = "Usage: zenarch [--port <n>] [--no-paperclip] [--no-open] [--verbose]";
 const LOG_LIMIT = 1024 * 1024;
@@ -78,12 +79,12 @@ export async function runStart(args: string[], io: Io, deps: StartDeps = realDep
     }
   }
   if (info === undefined) {
-    io.err(`ZenArch did not start. Details: ${logFile(home)}`);
+    io.err(say("notStarted", logFile(home)));
     return 1;
   }
   const url = startUrlFor(info.port, info.token);
   if (open) deps.open(url);
-  io.out(open ? "ZenArch is open in your browser." : `ZenArch is running on port ${info.port}.`);
+  io.out(open ? say("open") : say("running", String(info.port)));
   if (verbose) io.out(`  ${url}\n  Log: ${logFile(home)}\n  Stop: zenarch stop`);
   return 0;
 }
@@ -97,17 +98,17 @@ export async function runStop(args: string[], io: Io, find: StartDeps["find"] = 
   const home = zenarchHome();
   const info = readServerFile(home);
   if (info === undefined || (await find(home)) === undefined) {
-    io.out("ZenArch is not running.");
+    io.out(say("notRunning"));
     return 0;
   }
   try {
     process.kill(info.pid);
   } catch (e) {
-    io.err(`Cannot stop ZenArch (pid ${info.pid}): ${(e as Error).message}`);
+    io.err(say("cantStop", String(info.pid), (e as Error).message));
     return 1;
   }
   for (let i = 0; i < 30 && (await find(home)) !== undefined; i++) await sleep(100);
   removeServerFile(home, info.pid);
-  io.out("ZenArch stopped.");
+  io.out(say("stopped"));
   return 0;
 }

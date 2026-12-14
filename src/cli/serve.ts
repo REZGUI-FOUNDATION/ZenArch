@@ -7,6 +7,7 @@ import { candidatePorts, findRunning, portFree, removeServerFile, stableToken, s
 import { hasEvents } from "./doctor.ts";
 import { version, type Io } from "./main.ts";
 import { openBrowser } from "./open.ts";
+import { say } from "./say.ts";
 
 const USAGE = "Usage: zenarch [serve] [--port <n>] [--no-paperclip] [--open | --no-open]";
 
@@ -49,7 +50,7 @@ export async function runServe(args: string[], io: Io): Promise<number> {
     }
   }
   if (chosen === undefined) {
-    io.err(port === undefined ? "Ports 3700-3719 are all busy. Free one, or run: zenarch --port <n>" : `Port ${port} is busy. Run zenarch without --port to pick a free one.`);
+    io.err(port === undefined ? say("portsBusy") : say("portBusy", String(port)));
     return 1;
   }
   const running = await serve({ home, port: chosen, paperclip, currentVersion: version(), token });
