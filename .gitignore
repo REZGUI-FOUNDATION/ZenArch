@@ -18,3 +18,7 @@ ui/dist/
 # Package build output (npm run build makes it)
 dist/
 *.tgz
+
+# Windows Sandbox test folders (scripts/sandbox/run.ps1 makes them)
+scripts/sandbox/in/
+scripts/sandbox/out/
