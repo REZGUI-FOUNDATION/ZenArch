@@ -1,0 +1,128 @@
+// Decision hook (part 1 of #177): a PermissionRequest command hook. It writes a redacted request to
+// <home>/decisions/pending/<id>.json, waits a bounded time for <home>/decisions/answers/<id>.json (written
+// by ZenArch with temp file + rename) and prints only allow or deny (+ message), never updatedInput or
+// updatedPermissions: ZenArch never grants itself a permission. It FAILS OPEN: no valid answer in time, or
+// any error, means no output and exit 0. No network. Not installed yet (part 4). No dependencies.
+// Docs (read 14/12/2026): https://code.claude.com/docs/en/hooks , "PermissionRequest input" and
+// "PermissionRequest decision control" (exit code 2 is not a decision here; default timeout 600 s).
+// [TO VERIFY] that exit 0 with no output falls through to the native prompt on this event (the page says
+// so for PreToolUse), and whether the native prompt shows while the hook is still waiting.
+
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { redactDeep } from "./secrets.mjs";
+import { dataHome, truncateStrings } from "./observe.mjs";
+
+const MAX_INPUT_BYTES = 1024 * 1024;
+const DEFAULT_WAIT_MS = 25_000;
+const MAX_WAIT_MS = 120_000;
+const POLL_MS = 250;
+const MAX_MESSAGE = 500;
+
+/** The wait in ms: ZENARCH_DECIDE_WAIT_MS when it is a whole number from 0 to 120000, else 25000. */
+export function waitMs(env = process.env) {
+  const raw = env.ZENARCH_DECIDE_WAIT_MS?.trim();
+  if (!raw || !/^\d{1,6}$/.test(raw)) return DEFAULT_WAIT_MS;
+  return Math.min(Number(raw), MAX_WAIT_MS);
+}
+
+/** The pending record for a PermissionRequest payload, or undefined for anything else. Secrets redacted. */
+export function pendingRequest(text, id, now = new Date(), wait = DEFAULT_WAIT_MS) {
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+  if (parsed === null || typeof parsed !== "object" || parsed.hook_event_name !== "PermissionRequest") return undefined;
+  const pick = (v, n) => (typeof v === "string" ? v.slice(0, n) : undefined);
+  return {
+    v: 1,
+    id,
+    ts: now.toISOString(),
+    expires: new Date(now.getTime() + wait).toISOString(),
+    session_id: pick(parsed.session_id, 200),
+    cwd: pick(parsed.cwd, 1000),
+    permission_mode: pick(parsed.permission_mode, 50),
+    tool_name: pick(parsed.tool_name, 200) ?? "unknown",
+    tool_input: truncateStrings(redactDeep(parsed.tool_input ?? null).value),
+  };
+}
+
+/** The hook output for an answer file's text, or undefined when the answer is not a clean allow or deny. */
+export function hookOutput(text) {
+  let answer;
+  try {
+    answer = JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+  if (answer === null || typeof answer !== "object") return undefined;
+  let decision;
+  if (answer.behavior === "allow") decision = { behavior: "allow" };
+  else if (answer.behavior === "deny") {
+    decision = { behavior: "deny" };
+    if (typeof answer.message === "string" && answer.message.trim()) decision.message = answer.message.trim().slice(0, MAX_MESSAGE);
+  } else return undefined;
+  return { hookSpecificOutput: { hookEventName: "PermissionRequest", decision } };
+}
+
+function writePending(home, record) {
+  const dir = path.join(home, "decisions", "pending");
+  mkdirSync(dir, { recursive: true, mode: 0o700 });
+  mkdirSync(path.join(home, "decisions", "answers"), { recursive: true, mode: 0o700 });
+  const temp = path.join(dir, `${record.id}.${process.pid}.tmp`);
+  writeFileSync(temp, `${JSON.stringify(record)}\n`, { mode: 0o600 });
+  renameSync(temp, path.join(dir, `${record.id}.json`));
+}
+
+function main() {
+  // stdin must close within 2 s; otherwise give up quietly rather than hold the prompt.
+  setTimeout(() => started || process.exit(0), 2000).unref();
+  const chunks = [];
+  let size = 0;
+  let started = false;
+  const start = () => {
+    if (started) return;
+    started = true;
+    const home = dataHome();
+    const wait = waitMs();
+    const id = randomUUID();
+    const record = home === undefined || size > MAX_INPUT_BYTES ? undefined : pendingRequest(Buffer.concat(chunks).toString("utf8"), id, new Date(), wait);
+    if (record === undefined || wait === 0) process.exit(0);
+    const pending = path.join(home, "decisions", "pending", `${id}.json`);
+    const answer = path.join(home, "decisions", "answers", `${id}.json`);
+    const done = (output) => {
+      for (const file of [pending, answer]) rmSync(file, { force: true });
+      if (output !== undefined) process.stdout.write(`${JSON.stringify(output)}\n`);
+      process.exit(0);
+    };
+    try {
+      writePending(home, record);
+    } catch {
+      done(undefined);
+    }
+    const deadline = Date.now() + wait;
+    const tick = () => {
+      try {
+        if (existsSync(answer)) return done(hookOutput(readFileSync(answer, "utf8")));
+      } catch {
+        return done(undefined);
+      }
+      if (Date.now() >= deadline) return done(undefined);
+      setTimeout(tick, POLL_MS);
+    };
+    tick();
+  };
+  process.stdin.on("data", (chunk) => {
+    size += chunk.length;
+    if (size <= MAX_INPUT_BYTES) chunks.push(chunk);
+  });
+  process.stdin.on("end", start);
+  process.stdin.on("error", () => process.exit(0));
+}
+
+// Run only as a script, not when a test imports the helpers.
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

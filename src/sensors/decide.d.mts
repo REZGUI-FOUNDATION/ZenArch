@@ -1,0 +1,14 @@
+// Types for decide.mjs (the decision hook is plain JavaScript with no dependencies).
+
+export interface PendingRequest {
+  v: 1; id: string; ts: string; expires: string; tool_name: string; tool_input: unknown;
+  session_id: string | undefined; cwd: string | undefined; permission_mode: string | undefined;
+}
+export type HookOutput = { hookSpecificOutput: { hookEventName: "PermissionRequest"; decision: { behavior: "allow" | "deny"; message?: string } } };
+
+/** The wait in ms from ZENARCH_DECIDE_WAIT_MS (0 to 120000), else 25000. */
+export function waitMs(env?: Record<string, string | undefined>): number;
+/** The redacted pending record for a PermissionRequest payload, or undefined for anything else. */
+export function pendingRequest(text: string, id: string, now?: Date, wait?: number): PendingRequest | undefined;
+/** The hook output for an answer file's text, or undefined unless it is a clean allow or deny. */
+export function hookOutput(text: string): HookOutput | undefined;
