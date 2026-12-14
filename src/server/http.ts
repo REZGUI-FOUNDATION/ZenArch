@@ -53,6 +53,12 @@ export function send(res: ServerResponse, status: number, type: string, body: st
   res.end(body);
 }
 
+/** Shown when a browser opens the cockpit without being signed in (#166): one step, in both languages. */
+const SIGN_IN_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>ZenArch</title></head>
+<body>
+<h1>ZenArch</h1><p>Type <code>zenarch</code> in a terminal. It opens this page signed in.</p>
+<p dir="rtl" lang="ar">اكتب <code>zenarch</code> في الطرفية، فتُفتح هذه الصفحة وأنت داخل.</p></body></html>\n`;
+
 function fail(res: ServerResponse, status: number): void {
   send(res, status, "text/plain; charset=utf-8", `${MESSAGES[status] ?? "Error."}\n`, status === 405 ? { allow: "GET, HEAD" } : {});
 }
@@ -77,7 +83,10 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
       if (!tokenMatches(given, token)) return fail(res, 401);
       return send(res, 303, "text/plain; charset=utf-8", "", { location: url.pathname, "set-cookie": tokenCookie(token) });
     }
-    if (!tokenMatches(readCookie(req.headers.cookie, COOKIE_NAME) ?? header(req, TOKEN_HEADER), token)) return fail(res, 401);
+    if (!tokenMatches(readCookie(req.headers.cookie, COOKIE_NAME) ?? header(req, TOKEN_HEADER), token)) {
+      if (req.method === "GET" && !url.pathname.startsWith("/api/") && (header(req, "accept") ?? "").includes("text/html")) return send(res, 401, "text/html; charset=utf-8", SIGN_IN_PAGE);
+      return fail(res, 401);
+    }
     if (url.pathname === "/api/sitrep") return send(res, 200, "application/json; charset=utf-8", JSON.stringify(currentSitrep(options.home)));
     for (const route of routes) if (await route(req, res, url)) return;
     if (url.pathname === "/") return send(res, 200, "text/html; charset=utf-8", PLACEHOLDER);
