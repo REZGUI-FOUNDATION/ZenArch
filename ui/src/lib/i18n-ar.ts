@@ -373,6 +373,7 @@ export const ar: Record<Key, string> = {
   "plus.menu": "إضافة",
   "plus.commands": "الأوامر (/)",
   "voice.mode": "الوضع الصوتي",
+  "voice.turnOn": "تشغيل الإملاء",
   "picker.claude": "Claude Code",
   "picker.session": "جلسة Claude (قناة)",
   "picker.local": "البوابة المحلية",

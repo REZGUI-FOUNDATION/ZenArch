@@ -377,6 +377,7 @@ const en = {
   "plus.menu": "Add",
   "plus.commands": "Commands (/)",
   "voice.mode": "Voice mode",
+  "voice.turnOn": "Turn on dictation",
   "picker.claude": "Claude Code",
   "picker.session": "Claude session (channel)",
   "picker.local": "Local gateway",
