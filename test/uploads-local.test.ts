@@ -56,7 +56,7 @@ test("local chat: a text file is inlined in the newest user turn, capped; unknow
     // the next turn keeps the earlier one as plain text, without the file body
     await post({ text: "again" });
     const second = (JSON.parse(bodies[1]!) as { messages: { content: string }[] }).messages;
-    assert.equal(second[0]!.content, "look");
+    assert.equal(second[1]!.content, "look");
   });
 });
 

@@ -178,7 +178,8 @@ test("routes: settings, test, chat stream, history roles, and the key stays out 
       assert.equal((ls[3]!["reply"] as { text: string }).text, "Hello");
       await post("/api/chat/local", { text: "again" });
       const sent = JSON.parse(g.seen.at(-1)!.body) as { messages: { role: string; content: string }[] };
-      assert.deepEqual(sent.messages.map((m) => m.role), ["user", "assistant", "user"]);
+      assert.deepEqual(sent.messages.map((m) => m.role), ["system", "user", "assistant", "user"]);
+      assert.match(sent.messages[0]!.content, /same language as the user/);
       const list = JSON.parse((await get("/api/chat/local")).body);
       assert.equal(list.enabled, true);
       assert.equal(list.messages.length, 4);

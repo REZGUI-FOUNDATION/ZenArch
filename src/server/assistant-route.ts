@@ -17,6 +17,9 @@ const MAX_TURNS = 20;
 const MAX_HISTORY_CHARS = 24000;
 
 /** The last 20 messages as gateway turns, oldest dropped until the total is at most 24000 characters. */
+/** Board, 14/12/2026: answer in the language the human writes in, as Claude does. Sent first, never stored. */
+export const REPLY_LANGUAGE = "Reply in the same language as the user's latest message (for example Arabic to Arabic, English to English).";
+
 export function historyFor(home: string, thread: string = DEFAULT_THREAD): { role: "user" | "assistant"; content: string }[] {
   const turns = readMessages(home, threadSession(thread), MAX_TURNS).map((m) => ({ role: m.dir === "in" ? ("user" as const) : ("assistant" as const), content: m.text }));
   let total = turns.reduce((n, t) => n + t.content.length, 0);
@@ -141,7 +144,7 @@ export function assistantRoute(home: string): Route {
       };
       line({ message: sent });
       try {
-        const full = await chatCompletion({ endpoint: s.endpoint, key, model: s.model, messages: [...historyFor(home, thread).slice(0, -1), { role: "user", content: attached.content }], onDelta: (delta) => line({ delta }), signal: abort.signal });
+        const full = await chatCompletion({ endpoint: s.endpoint, key, model: s.model, messages: [{ role: "system", content: REPLY_LANGUAGE }, ...historyFor(home, thread).slice(0, -1), { role: "user", content: attached.content }], onDelta: (delta) => line({ delta }), signal: abort.signal });
         line({ reply: appendOutbox(home, session, id, full) });
       } catch (e) {
         line({ error: message(e, key) });

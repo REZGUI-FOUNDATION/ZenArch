@@ -9,6 +9,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { serve } from "../src/server/serve.ts";
+import { REPLY_LANGUAGE } from "../src/server/assistant-route.ts";
 
 const KEY = ["accept", "local", "SECRET", "value"].join("-"); // built from parts: no literal for secret scanners
 const MODEL = "fake/model-1";
@@ -82,7 +83,7 @@ test("a friend with only a local gateway chooses it, tests it and chats in the c
     const sent = JSON.parse(gw.seen.find((s) => s.path === "/v1/chat/completions")!.body) as { model: string; stream: boolean; messages: unknown[] };
     assert.equal(sent.model, MODEL);
     assert.equal(sent.stream, true);
-    assert.deepEqual(sent.messages, [{ role: "user", content: "Say hello" }]);
+    assert.deepEqual(sent.messages, [{ role: "system", content: REPLY_LANGUAGE }, { role: "user", content: "Say hello" }]);
 
     // The key never leaves the home folder except toward the gateway.
     for (const b of bodies) assert.ok(!b.includes(KEY), "no response carries the key");

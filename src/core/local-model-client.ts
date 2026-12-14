@@ -12,7 +12,7 @@ const CHAT_TIMEOUT_MS = 120_000;
 export type ContentPart = { type: "text"; text: string } | { type: "image_url"; image_url: { url: string } };
 
 export interface ChatTurn {
-  role: "user" | "assistant";
+  role: "system" | "user" | "assistant";
   content: string | ContentPart[];
 }
 
