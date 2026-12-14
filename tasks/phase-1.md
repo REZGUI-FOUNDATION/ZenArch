@@ -83,4 +83,5 @@ The home map becomes the network map: ZenArch in the centre, every tool a node l
 | P1-073 | Turn the map like a street map (Shift+drag, right-drag, two-finger twist, keys [ and ]); a compass button and N go back to north; labels stay upright | feat | ✅ done | any | P1-050 | - |
 | P1-074 | One "+" add slot in the largest gap of the first ring replaces the faint catalog tools; it opens a picker of the tools not connected | feat | ✅ done | any | P1-052 | - |
 | P1-075 | Carry reportsTo from the agent-company adapter to the UI rows (data for the company tree) | feat | ✅ done | any | - | - |
-| P1-076 | Draw each company as a tree with +/− collapse per directly linked node, and a red animated link when the assistant contacts a deep agent directly | feat | 🟢 ready | any | P1-075 | - |
+| P1-076 | Draw each company as a tree with +/− collapse per directly linked node, and a red animated link when the assistant contacts a deep agent directly | feat | ✅ done | any | P1-075 | - |
+| P1-077 | A real signal for the red direct link: record when the assistant contacts a specific agent (through the event bus, policy engine and audit log, rule 14) and feed it to the map as row key to time; the drawing is ready behind `directLinks` | feat | 🟢 ready | any | P1-076 | - |
