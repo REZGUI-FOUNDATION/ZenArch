@@ -89,11 +89,12 @@ jobs:
       # its one dependency is pinned in package-lock.json.
       - name: Install the tarball with install.sh
         if: runner.os != 'Windows'
-        run: ZENARCH_PACKAGE="$PWD/$(ls zenarch-*.tgz)" sh site/install.sh
+        run: ZENARCH_NO_START=1 ZENARCH_PACKAGE="$PWD/$(ls zenarch-*.tgz)" sh site/install.sh
       - name: Install the tarball with install.ps1
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
+          $env:ZENARCH_NO_START = '1'
           $env:ZENARCH_PACKAGE = (Resolve-Path zenarch-*.tgz).Path
           Get-Content -Raw site/install.ps1 | Invoke-Expression
           if (-not (Get-Command zenarch -ErrorAction SilentlyContinue)) { exit 1 }

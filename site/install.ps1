@@ -3,6 +3,8 @@
 # It checks for Node.js 24 or newer and stops with the exact command to get it if missing (it never installs Node).
 # Then it runs `npm install -g zenarch`, or installs the GitHub Release package if zenarch is not on npm yet.
 # $env:ZENARCH_PACKAGE = <file, URL or npm spec> installs that instead (for testing a local `npm pack` output).
+# At the end it starts ZenArch: the desktop icon, autostart at login, and the cockpit opens in your browser (P1-060).
+# $env:ZENARCH_NO_START = '1' skips that last step (CI and tests).
 # Read it before you run it: it is short on purpose.
 
 & {
@@ -37,7 +39,13 @@
 
   Write-Host ''
   Write-Host "ZenArch $(zenarch --version) is installed."
-  Write-Host '  See it with demo data:   zenarch demo'
-  Write-Host '  Check your setup:        zenarch doctor'
-  Write-Host '  Watch Claude Code:       zenarch setup   (then: zenarch)'
+  if ($env:ZENARCH_NO_START) {
+    Write-Host '  Start it with:           zenarch'
+    Write-Host '  Watch Claude Code:       zenarch setup'
+    return
+  }
+  # First run: adds the desktop icon and autostart at login, then opens the cockpit (nothing to type).
+  zenarch
+  if ($LASTEXITCODE -ne 0) { Write-Host 'ZenArch did not start: run zenarch doctor to see why.'; return }
+  Write-Host '  Next time: the ZenArch icon on your desktop. Watch Claude Code: zenarch setup'
 }
