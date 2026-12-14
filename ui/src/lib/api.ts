@@ -35,6 +35,8 @@ export interface AgentRow {
   agent: string;
   name: string;
   role?: string;
+  /** Id of the agent it reports to; absent for a top agent. */
+  reportsTo?: string;
   state: SessionState;
   error?: string;
   paused: boolean;

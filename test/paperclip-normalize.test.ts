@@ -56,3 +56,9 @@ test("counts open issues, live runs and pending approvals", () => {
   assert.equal(snap.pendingApprovals, 1);
   assert.equal(snap.companyName, undefined);
 });
+
+test("reportsTo passes the allow-list and lands in the row; a missing one stays absent", () => {
+  const [a, b] = pickAgents([{ id: "a", name: "A", status: "idle", reportsTo: "boss" }, { id: "b", name: "B", status: "idle" }]);
+  assert.equal(agentRow(a!, 0, 0).reportsTo, "boss");
+  assert.equal("reportsTo" in agentRow(b!, 0, 0), false);
+});
