@@ -60,7 +60,7 @@ Phase 1 (parts 1.1 to 1.10) is built. This file holds the 0.1.0 release steps an
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
 | P1-060 | The installers start ZenArch at the end: desktop icon, autostart and the cockpit opens in the browser, nothing to type | feat | ✅ done | any | - | #111 |
-| P1-061 | Windows installer: Node.js 24 missing, ask once (Y/n), install it with winget, refresh PATH and go on; if winget is missing, the current message | feat | 🟢 ready | day | - | #111 |
+| P1-061 | Windows installer: Node.js 24 missing, ask once (Y/n), install it with winget, refresh PATH and go on; if winget is missing, the current message | feat | ✅ done | day | - | #111 |
 | P1-062 | Branded installer screen: the ZenArch mark drawn in the terminal, brand colours, one line per step with a tick, a short final line; our own design (board 14/12/2026) | feat | 🟢 ready | any | P1-060 | #111 |
 | P1-063 | The same branded banner when `zenarch` starts from a terminal; never from the icon or autostart, which keep no window | feat | 🟢 ready | any | P1-062 | #111 |
 | P1-064 | Connect Claude Code from the cockpit in one click: show the change, write it on click (`setup` and the MCP entry); the server is read only today, so the design comes first | feat | 🎨 design | any | P1-003 | - |
