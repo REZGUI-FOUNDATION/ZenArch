@@ -152,6 +152,7 @@ export const ar: Record<Key, string> = {
   "map.assistant": "ZenArch",
   "map.open": "افتح الإحاطة",
   "map.toolSessions": "جلسات الوكلاء",
+  "map.live": "إشارة في الدقيقة الأخيرة",
   "map.needsOn": "{n} تحتاجك",
   "map.more": "+{n} خامل غير مرسوم",
   "map.zoomIn": "كبّر",

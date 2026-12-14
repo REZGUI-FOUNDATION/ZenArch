@@ -1,21 +1,12 @@
 // The Activity panel (#88, mockup v3): the newest events from GET /api/activity, read again each time
-// the live picture changes. Read only; the server sends allow-listed fields only.
+// the live picture changes (useActivity). Read only; the server sends allow-listed fields only.
 import { Activity as Icon } from "lucide-react";
-import { useEffect, useState } from "react";
-import { parseActivity, toLines } from "../lib/activity.ts";
+import { toLines } from "../lib/activity.ts";
 import type { ActivityItem } from "../lib/activity.ts";
 import { clock } from "../lib/format.ts";
 import type { Lang, T } from "../lib/i18n.ts";
 
-export function Activity({ version, t, lang, max = 8 }: { version: string; t: T; lang: Lang; max?: number }) {
-  const [items, setItems] = useState<ActivityItem[] | "error">();
-  useEffect(() => {
-    let alive = true;
-    fetch("/api/activity", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((v: unknown) => alive && setItems(parseActivity(v) ?? "error"), () => alive && setItems("error"));
-    return () => { alive = false; };
-  }, [version]);
+export function Activity({ items, t, lang, max = 8 }: { items: ActivityItem[] | "error" | undefined; t: T; lang: Lang; max?: number }) {
   const lines = Array.isArray(items) ? toLines(items).slice(0, max) : [];
   return (
     <section aria-labelledby="act-title" className="rounded-xl border border-hairline bg-raised">
