@@ -2,6 +2,9 @@
 // Per user only: no admin rights, nothing system-wide, no scheduled task, no systemd.
 // `zenarch serve` never opens the browser, so it is the right command to run at login.
 // Tests only: ZENARCH_AUTOSTART_DIR replaces the folder that holds the autostart file.
+// Windows (P1-080): a Startup shortcut runs wscript.exe with assets/zenarch-launch.js, like the icon (P1-019),
+// so login shows no console and no taskbar button. The old ZenArch.cmd flashed a cmd and a node window.
+import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
@@ -15,7 +18,7 @@ export type Platform = "win32" | "darwin" | "linux";
 
 /** Folder and file name of our autostart entry. Pure: platform, env and home are parameters. */
 export function autostartFile(platform: Platform, env: Record<string, string | undefined>, home: string): string {
-  const name = platform === "win32" ? "ZenArch.cmd" : platform === "darwin" ? `${MAC_LABEL}.plist` : "zenarch.desktop";
+  const name = platform === "win32" ? "ZenArch.lnk" : platform === "darwin" ? `${MAC_LABEL}.plist` : "zenarch.desktop";
   const override = env["ZENARCH_AUTOSTART_DIR"];
   if (override) return path.join(override, name);
   if (platform === "win32") return path.win32.join(env["APPDATA"] || path.win32.join(home, "AppData", "Roaming"), "Microsoft", "Windows", "Start Menu", "Programs", "Startup", name);
@@ -26,13 +29,15 @@ export function autostartFile(platform: Platform, env: Record<string, string | u
 const xml = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 export const desktopArg = (s: string): string => `"${s.replace(/[\\"`$]/g, "\\$&").replace(/%/g, "%%")}"`;
 
-/** File content that runs `<node> <bin> serve` at login. Pure. */
-export function autostartContent(platform: Platform, node: string, bin: string): string {
-  if (platform === "win32") {
-    const q = (s: string): string => `"${s.replace(/%/g, "%%")}"`;
-    // The launcher starts the server detached with no window and exits, so no console stays (#169).
-    return `@echo off\r\nstart "" /min ${q(node)} ${q(bin)} --no-open --no-wait\r\n`;
-  }
+/** The old Windows entry (before P1-080), removed when autostart is written or turned off. */
+export const legacyAutostartFile = (file: string): string => file.replace(/ZenArch\.lnk$/, "ZenArch.cmd");
+
+/** The icon launcher run by wscript.exe (P1-019), shipped in assets/. */
+export const launcherFile = (): string => path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "assets", "zenarch-launch.js");
+
+/** What runs at login, as one line: on Windows the shortcut's target. Pure. */
+export function autostartContent(platform: Platform, node: string, bin: string, launcher: string = launcherFile()): string {
+  if (platform === "win32") return `Shortcut: wscript.exe //E:JScript "${launcher}" "${node}" "${bin}" --no-open --no-wait (no window)\n`;
   if (platform === "darwin") {
     const args = [node, bin, "serve"].map((a) => `    <string>${xml(a)}</string>`).join("\n");
     return `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0">\n<dict>\n  <key>Label</key>\n  <string>${MAC_LABEL}</string>\n  <key>ProgramArguments</key>\n  <array>\n${args}\n  </array>\n  <key>RunAtLoad</key>\n  <true/>\n</dict>\n</plist>\n`;
@@ -51,12 +56,33 @@ function currentPlatform(): Platform {
   return process.platform === "win32" || process.platform === "darwin" ? process.platform : "linux";
 }
 
-/** Writes the autostart file for this user (on by default since 14/12/2026, #169). Returns its path; throws on failure. */
+/** PowerShell that writes the Startup shortcut. The server starts detached; nothing opens. Pure. */
+export function startupShortcutScript(file: string, node: string, bin: string, launcher: string): string {
+  const ps = (s: string): string => `'${s.replace(/'/g, "''")}'`;
+  return [
+    "$ErrorActionPreference = 'Stop'",
+    "$w = Join-Path $env:SystemRoot 'System32\\wscript.exe'",
+    `$l = (New-Object -ComObject WScript.Shell).CreateShortcut(${ps(file)})`,
+    `if (Test-Path -LiteralPath $w) { $l.TargetPath = $w; $l.Arguments = ${ps(`//E:JScript "${launcher}" "${node}" "${bin}" --no-open --no-wait`)} }`,
+    `else { $l.TargetPath = ${ps(node)}; $l.Arguments = ${ps(`"${bin}" --no-open --no-wait`)} }`,
+    "$l.WindowStyle = 7",
+    "$l.Description = 'ZenArch at login'",
+    "$l.Save()",
+  ].join("\n");
+}
+
+/** Writes the autostart entry for this user (on by default since 14/12/2026, #169). Returns its path; throws on failure. */
 export function writeAutostart(): string {
   const platform = currentPlatform();
   const file = autostartFile(platform, process.env, homedir());
   mkdirSync(path.dirname(file), { recursive: true });
-  writeFileSync(file, autostartContent(platform, process.execPath, cliBin()));
+  if (platform !== "win32") {
+    writeFileSync(file, autostartContent(platform, process.execPath, cliBin()));
+    return file;
+  }
+  const script = startupShortcutScript(file, process.execPath, cliBin(), launcherFile());
+  execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-EncodedCommand", Buffer.from(script, "utf16le").toString("base64")], { stdio: "ignore", windowsHide: true, timeout: 30_000 });
+  rmSync(legacyAutostartFile(file), { force: true });
   return file;
 }
 
@@ -69,7 +95,8 @@ export function runAutostart(args: string[], io: Io): number {
   }
   const platform = currentPlatform();
   const file = autostartFile(platform, process.env, homedir());
-  const present = existsSync(file);
+  const legacy = platform === "win32" ? legacyAutostartFile(file) : undefined;
+  const present = existsSync(file) || (legacy !== undefined && existsSync(legacy));
   if (action === "status") {
     io.out(`Autostart: ${present ? "on" : "off"}\n  ${file}`);
     return 0;
@@ -100,7 +127,8 @@ export function runAutostart(args: string[], io: Io): number {
     return 0;
   }
   try {
-    rmSync(file);
+    rmSync(file, { force: true });
+    if (legacy !== undefined) rmSync(legacy, { force: true });
   } catch (e) {
     io.err(`Cannot delete ${file}: ${(e as Error).message}`);
     return 1;

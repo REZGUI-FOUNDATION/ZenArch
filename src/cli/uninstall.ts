@@ -5,7 +5,7 @@ import { existsSync, rmSync } from "node:fs";
 import { homedir } from "node:os";
 import { planRemove, readSettings, writeSettings } from "../adapters/claude-code/setup.ts";
 import { zenarchHome } from "../core/paths.ts";
-import { autostartFile, type Platform } from "./autostart.ts";
+import { autostartFile, legacyAutostartFile, type Platform } from "./autostart.ts";
 import type { Io } from "./main.ts";
 import { claudeSettingsFile } from "./setup.ts";
 import { applyShortcut } from "./shortcut.ts";
@@ -21,7 +21,10 @@ export interface UninstallDeps {
 
 function realDeps(): UninstallDeps {
   const platform: Platform = process.platform === "win32" || process.platform === "darwin" ? process.platform : "linux";
-  return { autostart: autostartFile(platform, process.env, homedir()), settings: claudeSettingsFile(), home: zenarchHome(), removeIcon: () => applyShortcut(false) };
+  const file = autostartFile(platform, process.env, homedir());
+  // Before P1-080 Windows used ZenArch.cmd: remove that one when it is the only entry.
+  const autostart = platform === "win32" && !existsSync(file) && existsSync(legacyAutostartFile(file)) ? legacyAutostartFile(file) : file;
+  return { autostart, settings: claudeSettingsFile(), home: zenarchHome(), removeIcon: () => applyShortcut(false) };
 }
 
 /** The setup changes in one short line: the per-event hook lines become one count. */
