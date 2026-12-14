@@ -6,6 +6,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
 import { duration } from "../lib/format.ts";
 import type { Key, Lang, T } from "../lib/i18n.ts";
+import { notConnected } from "../lib/catalog.ts";
+import type { CatalogEntry } from "../lib/catalog.ts";
 import { layout } from "../lib/map.ts";
 import { isLive } from "../lib/contact.ts";
 import { COMPANY_TOOL, SESSION_TOOL } from "../lib/rows.ts";
@@ -27,8 +29,9 @@ export function Badge({ kind }: { kind: Kind }) {
   }
 }
 
-export function CommandMap({ rows, contact, now, t, lang, onAssistant }: { rows: Row[]; contact: ReadonlyMap<string, number>; now: number; t: T; lang: Lang; onAssistant: () => void }) {
-  const m = useMemo(() => layout(rows), [rows]);
+export function CommandMap({ rows, catalog = [], contact, now, t, lang, onAssistant }: { rows: Row[]; catalog?: readonly CatalogEntry[]; contact: ReadonlyMap<string, number>; now: number; t: T; lang: Lang; onAssistant: () => void }) {
+  const faint = useMemo(() => notConnected(catalog, rows), [catalog, rows]);
+  const m = useMemo(() => layout(rows, 30, faint.map((e) => e.id)), [rows, faint]);
   const fit: Box = [m.box.x, m.box.y, m.box.w, m.box.h];
   const [vb, setVb] = useState<Box>();
   const view = vb ?? fit; // follows the data until the user moves the map
@@ -77,6 +80,8 @@ export function CommandMap({ rows, contact, now, t, lang, onAssistant }: { rows:
     e.preventDefault();
   };
   const panel = m.hubs.find((h) => h.key === tool);
+  const ghost = faint.find((e) => e.id === tool);
+  const ghostState = (e: CatalogEntry) => (e.status === "planned" ? t("map.ghostPlanned", { n: e.phase }) : t("map.ghostNotConnected"));
   const mine = rows.filter((r) => r.tool === tool);
   const at = tool === undefined ? undefined : contact.get(tool);
   const toolName = (key: string) => (key === SESSION_TOOL ? t("map.toolSessions") : key.slice(COMPANY_TOOL.length));
@@ -117,6 +122,22 @@ export function CommandMap({ rows, contact, now, t, lang, onAssistant }: { rows:
               <text y="34" textAnchor="middle" fontSize="12" fontWeight="600" className="fill-ink">{toolName(h.key)}</text>
             </g>
           ))}
+          {m.ghosts.map((g) => {
+            const e = faint.find((x) => x.id === g.key);
+            if (!e) return null;
+            const pick = () => setTool(tool === e.id ? undefined : e.id);
+            return (
+              <g key={`g:${e.id}`} transform={`translate(${g.x} ${g.y})`} opacity=".6" className="cursor-pointer" role="button" tabIndex={0} aria-pressed={tool === e.id}
+                aria-label={`${e.name}: ${ghostState(e)}`} onClick={pick}
+                onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pick(); } else if (ev.key === "Escape") setTool(undefined); }}>
+                <title>{`${e.name} · ${ghostState(e)}`}</title>
+                <rect x="-17" y="-17" width="34" height="34" rx="9" fill="none" className="stroke-stone" strokeWidth="1.4" strokeDasharray="4 3" />
+                <g transform="translate(-9 -10)"><Mark size={18} tint="stone" /></g>
+                <text y="34" textAnchor="middle" fontSize="12" className="fill-stone">{e.name}</text>
+                <text y="48" textAnchor="middle" fontSize="10.5" className="fill-stone">{ghostState(e)}</text>
+              </g>
+            );
+          })}
           {m.nodes.map((n) => (
             <g key={n.key} transform={`translate(${n.x} ${n.y})`}>
               <title>{`${n.label} · ${t(WORD[n.kind])}`}</title>
@@ -152,12 +173,22 @@ export function CommandMap({ rows, contact, now, t, lang, onAssistant }: { rows:
             <dt className="text-stone">{t("map.panelNeeds")}</dt><dd className={mine.some((r) => r.kind === "needs") ? "font-semibold text-torii" : ""}>{mine.filter((r) => r.kind === "needs").length}</dd>
           </dl>
         )}
+        {ghost && (
+          <dl className="absolute bottom-3 start-3 grid min-w-52 grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-lg border border-dashed border-hairline bg-raised p-3 text-xs shadow-sm" aria-label={ghost.name}>
+            <dt className="col-span-2 flex items-center justify-between gap-3 text-sm font-semibold text-ink">{ghost.name}
+              <button type="button" className="text-stone hover:text-ink" onClick={() => setTool(undefined)} aria-label={t("map.panelClose")}><X size={14} aria-hidden /></button></dt>
+            <dt className="text-stone">{t("map.ghostRole")}</dt><dd>{ghost.role}</dd>
+            <dt className="text-stone">{t("map.panelStatus")}</dt><dd>{ghostState(ghost)}</dd>
+            <dd className="col-span-2"><a className="underline hover:text-torii" href={ghost.url} target="_blank" rel="noopener noreferrer">{t("map.ghostLink")}</a></dd>
+          </dl>
+        )}
         {m.more > 0 && <p className="absolute start-3 top-3 rounded-full border border-hairline bg-raised px-2 py-0.5 text-xs text-stone">{t("map.more", { n: m.more })}</p>}
       </div>
       <footer className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-hairline px-4 py-2 text-xs text-stone">
         {(["needs", "working", "stuck", "idle"] as const).map((k) => (
           <span key={k} className="flex items-center gap-1.5"><svg viewBox="-7 -7 14 14" width="12" height="12" aria-hidden><Badge kind={k} /></svg>{t(WORD[k])}</span>
         ))}
+        {faint.length > 0 && <span className="flex items-center gap-1.5"><svg viewBox="-9 -9 18 18" width="14" height="14" aria-hidden><rect x="-7" y="-7" width="14" height="14" rx="3" fill="none" className="stroke-stone" strokeWidth="1.2" strokeDasharray="3 2" /></svg>{t("map.ghostLegend")}</span>}
         <span className="flex items-center gap-1.5"><svg viewBox="0 0 22 6" width="22" height="6" aria-hidden><line x1="1" y1="3" x2="21" y2="3" className="stroke-stone" strokeWidth="1.4" strokeDasharray="5 4" /></svg>{t("map.live")}</span>
         <span>{t("map.legendNote")}</span>
       </footer>

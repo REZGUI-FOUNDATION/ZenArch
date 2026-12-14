@@ -7,9 +7,12 @@ import type { Kind, Row } from "./rows.ts";
 /** A tool node: its status is the loudest of its rows; `needs` counts the rows that wait for the human. */
 export interface MapHub { key: string; label: string; x: number; y: number; kind: Kind; needs: number; count: number; reach: number }
 export interface MapNode { key: string; label: string; kind: Kind; hub: string; x: number; y: number }
+/** A faint node for a catalog tool that is not connected (P1-052): placed, never linked to anything. */
+export interface MapGhost { key: string; x: number; y: number }
 export interface MapLayout {
   hubs: MapHub[];
   nodes: MapNode[];
+  ghosts: MapGhost[];
   /** Rows left off the map to keep it readable (the quietest ones). */
   more: number;
   /** The box that holds everything, for "fit". */
@@ -24,7 +27,7 @@ const PAD = 70; // room for labels around the box
 
 const byKey = (a: { key: string }, b: { key: string }) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
 
-export function layout(rows: readonly Row[], max = 30): MapLayout {
+export function layout(rows: readonly Row[], max = 30, ghostKeys: readonly string[] = []): MapLayout {
   // Keep the loudest rows: needs you, stuck, working, then idle; the cut only ever drops the quietest.
   const rank: Record<Kind, number> = { needs: 0, stuck: 1, working: 2, idle: 3 };
   const kept = [...rows].sort((a, b) => rank[a.kind] - rank[b.kind] || byKey(a, b)).slice(0, Math.max(0, max));
@@ -61,9 +64,17 @@ export function layout(rows: readonly Row[], max = 30): MapLayout {
       });
     });
   });
-  const xs = [0, ...hubs.map((h) => h.x), ...nodes.map((n) => n.x)];
-  const ys = [0, ...hubs.map((h) => h.y), ...nodes.map((n) => n.y)];
+  // Faint nodes sit on the outer part of the first ring: an ellipse past the hubs and their fans, evenly spread.
+  const reach = Math.max(0, ...hubs.map((h) => h.reach));
+  const gx = rx + reach + 110;
+  const gy = ry + reach + 110;
+  const ghosts: MapGhost[] = [...ghostKeys].sort().map((key, i, all) => {
+    const a = -Math.PI / 2 + Math.PI / all.length + (2 * Math.PI * i) / all.length;
+    return { key, x: Math.round(Math.cos(a) * gx), y: Math.round(Math.sin(a) * gy) };
+  });
+  const xs = [0, ...hubs.map((h) => h.x), ...nodes.map((n) => n.x), ...ghosts.map((g) => g.x)];
+  const ys = [0, ...hubs.map((h) => h.y), ...nodes.map((n) => n.y), ...ghosts.map((g) => g.y)];
   const x = Math.min(...xs) - PAD;
   const y = Math.min(...ys) - PAD;
-  return { hubs, nodes, more: rows.length - kept.length, box: { x, y, w: Math.max(...xs) + PAD - x, h: Math.max(...ys) + PAD - y } };
+  return { hubs, nodes, ghosts, more: rows.length - kept.length, box: { x, y, w: Math.max(...xs) + PAD - x, h: Math.max(...ys) + PAD - y } };
 }
