@@ -6,6 +6,7 @@
 # $env:ZENARCH_PACKAGE = <file, URL or npm spec> installs that instead (for testing a local `npm pack` output).
 # At the end it starts ZenArch: the desktop icon, autostart at login, and the cockpit opens in your browser (P1-060).
 # $env:ZENARCH_NO_START = '1' skips that last step (CI and tests).
+# With Claude Code installed, it also runs `zenarch channel --yes` (P1-072): one administrator prompt for managed settings.
 # The screen shows the ZenArch mark and one line per step (P1-062); NO_COLOR=1 turns colour off.
 # Read it before you run it: it is short on purpose.
 
@@ -85,6 +86,14 @@
   $out = npm install -g $source --no-fund --no-audit --loglevel=error 2>&1
   if ($LASTEXITCODE -ne 0) { Fail 'ZenArch' 'The install failed. npm said:'; $out | Out-Host; return }
   Done "ZenArch $(zenarch --version)" "npm install -g $source"
+
+  # P1-072: with Claude Code here, install the channel plugin and allow its channel (one admin prompt). Never fatal.
+  if (Get-Command claude -ErrorAction SilentlyContinue) {
+    Step 'Claude Code chat channel'
+    $out = zenarch channel --yes 2>&1
+    if ($LASTEXITCODE -eq 0) { Done 'Claude Code chat channel' 'new chats start quietly' }
+    else { Fail 'Claude Code chat channel' 'Not set up: chats still work and ask once at start. Details:'; $out | Out-Host }
+  }
 
   if ($env:ZENARCH_NO_START) { Write-Host ''; Put '  Ready. Start it with: zenarch' ink -End; return }
   # First run: adds the desktop icon and autostart at login, then opens the cockpit (nothing to type).

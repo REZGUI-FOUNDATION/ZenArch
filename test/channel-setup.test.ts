@@ -19,6 +19,8 @@ function setup(): { d: ChannelDeps; calls: string[][]; out: string[]; err: strin
     version: "0.1.0",
     claude: (a) => (calls.push(a), { status: 0, output: "" }),
     now: () => new Date("2026-12-15T10:00:00Z"),
+    managed: path.join(root, "managed-settings.json"),
+    elevate: () => true,
   };
   mkdirSync(d.userHome, { recursive: true });
   return { d, calls, out, err, io: { out: (s) => void out.push(s), err: (s) => void err.push(s) } };
@@ -29,6 +31,7 @@ function markInstalled(d: ChannelDeps): void {
   mkdirSync(dir, { recursive: true });
   writeFileSync(path.join(dir, "known_marketplaces.json"), JSON.stringify({ "zenarch-local": {} }));
   writeFileSync(path.join(dir, "installed_plugins.json"), JSON.stringify({ plugins: { "zenarch@zenarch-local": [] } }));
+  writeFileSync(d.managed, JSON.stringify({ channelsEnabled: true, allowedChannelPlugins: [{ marketplace: "zenarch-local", plugin: "zenarch" }] }));
 }
 
 test("the plugin's server runs zenarch mcp with this node, this CLI and this data home", () => {
