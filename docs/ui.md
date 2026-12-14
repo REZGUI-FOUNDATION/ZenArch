@@ -76,7 +76,7 @@ The same data, three levels of detail. One button switches between them. The UI 
 
 | Level | What it shows |
 | --- | --- |
-| **Commander's seat** (default, simple) | Command, Needs you, Sessions, Agents, Quota. Five sections at most. |
+| **Central Command** (default, simple) | Command, Needs you, Sessions, Agents, Quota. Five sections at most. |
 | **Operations room** (medium) | Adds the full sessions view, the sorted unified inbox and the quota in detail. |
 | **Headquarters** (advanced, custom) | Every section, as panels the user can drag, reorder and save as a layout. |
 
