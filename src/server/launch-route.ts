@@ -33,7 +33,7 @@ export interface LaunchDeps {
 /** Spawn without a shell, detached, no stdio, ZENARCH_CHAT=1; resolves once the process started. */
 export function startTerminal(plan: LaunchPlan): Promise<void> {
   return new Promise((resolve, reject) => {
-    const child = spawn(plan.cmd, plan.args, { shell: false, detached: true, stdio: "ignore", cwd: plan.cwd, env: { ...process.env, ZENARCH_CHAT: "1" } });
+    const child = spawn(plan.cmd, plan.args, { shell: false, detached: true, stdio: "ignore", cwd: plan.cwd, env: { ...process.env, ZENARCH_CHAT: "1", ...(plan.home === undefined ? {} : { ZENARCH_HOME: plan.home }) } });
     child.once("error", reject);
     child.once("spawn", () => {
       child.unref();
@@ -126,8 +126,8 @@ export function launchRoute(home: string, overrides: Partial<LaunchDeps> = {}): 
       return reply(res, 200, { ok: false, copy: commandFor(deps.platform) });
     }
     try {
-      const script = deps.platform === "win32" ? undefined : writeScript(home, folder);
-      const plan = launchPlan(deps.platform, { wt: terminal === "wt", folder, ...(script === undefined ? {} : { script }), terminal });
+      const script = deps.platform === "win32" ? undefined : writeScript(home, folder, true);
+      const plan = launchPlan(deps.platform, { wt: terminal === "wt", folder, home, ...(script === undefined ? {} : { script }), terminal });
       await deps.start(plan);
     } catch {
       return reply(res, 500, { error: "the terminal could not be started" });

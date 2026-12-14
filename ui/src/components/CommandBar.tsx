@@ -1,6 +1,7 @@
 // The command bar (#88, #115, #142), with attachments and dictation: talk to the selected session when it has a live ZenArch channel.
 // Other sessions stay read only and the bar says why. Messages are shown as plain text, never as HTML.
 import { useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import type { Chat } from "../hooks/useChat.ts";
 import { useAttachments } from "../hooks/useAttachments.ts";
 import { useVoice } from "../hooks/useVoice.ts";
@@ -17,14 +18,13 @@ import type { Failed } from "./ChatLog.tsx";
 import { Composer } from "./Composer.tsx";
 import { AttachButton, MicButton } from "./ComposerButtons.tsx";
 
-interface Props { t: T; lang: Lang; session?: string; name?: string; chat: Chat; local: LocalChat; /** Dictation is on in Settings and the browser has it. */ voice: boolean }
+interface Props { t: T; lang: Lang; session?: string; name?: string; chat: Chat; local: LocalChat; /** Who answers, from the assistant choice. */ target: "claude" | "local"; /** The row above the conversation (ChatTools). */ tools: ReactNode; /** The open local thread. */ thread: string; /** Dictation is on in Settings and the browser has it. */ voice: boolean }
 
-export function CommandBar({ t, lang, session, name, chat, local, voice: voiceOn }: Props) {
-  const [picked, setPicked] = useState<"claude" | "local">("claude");
-  const isLocal = local.enabled && picked === "local";
+export function CommandBar({ t, lang, session, name, chat, local, target, tools, thread, voice: voiceOn }: Props) {
+  const isLocal = local.enabled && target === "local";
   const capable = isLocal || (session !== undefined && chat.live.has(session));
   const messages = isLocal ? local.messages : chat.messages;
-  const key = draftKey(isLocal ? "local" : { session: session ?? "" });
+  const key = draftKey(isLocal ? (thread === "default" ? "local" : { thread }) : { session: session ?? "" });
   const [text, setText] = useState(() => getDraft(key));
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -64,7 +64,7 @@ export function CommandBar({ t, lang, session, name, chat, local, voice: voiceOn
     if (text.trim() === raw) edit("");
   };
   const here = failed !== undefined && failed.key === key ? failed : undefined;
-  const reason = isLocal ? "" : session === undefined ? t("cmdbar.pick") : capable ? "" : t("cmdbar.readOnly");
+  const reason = isLocal ? "" : target === "local" ? t("cmdbar.localSetup") : session === undefined ? t(chat.live.size === 0 ? "cmdbar.noLive" : "cmdbar.pick") : capable ? "" : t("cmdbar.readOnly");
   const title = isLocal ? sender : name ?? "";
   const waiting = !isLocal && isWaiting(messages, Date.now());
 
@@ -74,14 +74,7 @@ export function CommandBar({ t, lang, session, name, chat, local, voice: voiceOn
       onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDrag(false); }}
       onDrop={(e) => { setDrag(false); if (capable && e.dataTransfer.files.length > 0) { e.preventDefault(); att.add([...e.dataTransfer.files]); } }}>
       {drag && <p role="status" className="mb-1 px-1 text-xs text-torii">{t("attach.drop")}</p>}
-      {local.enabled && (
-        <div role="group" aria-label={t("local.target")} className="mb-2 inline-flex rounded-md border border-strong bg-paper p-0.5 text-xs">
-          {(["claude", "local"] as const).map((v) => (
-            <button key={v} type="button" aria-pressed={picked === v} onClick={() => { setPicked(v); setError(undefined); }}
-              className={`min-h-10 rounded px-3 outline-offset-2 focus-visible:outline-2 ${picked === v ? "bg-ink text-paper" : "text-stone hover:text-ink"}`}>{t(v === "claude" ? "local.claude" : "local.local")}</button>
-          ))}
-        </div>
-      )}
+      {tools}
       {capable && (
         <section aria-label={t("chat.title", { name: title })} className="mb-2 rounded-xl border border-hairline bg-raised">
           <ChatHeader t={t} title={title} {...(!isLocal && session !== undefined ? { session } : {})} cwd={isLocal ? null : chat.cwd} />

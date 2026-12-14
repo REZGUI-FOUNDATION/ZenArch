@@ -1,33 +1,11 @@
 // First-run card: shown on the Command page while no session and no agent company exists.
 // Three ways to start, each with a command to copy. Nothing is run from here.
-import { Check, Copy } from "lucide-react";
-import { useState } from "react";
+import { CopyLine } from "./CopyLine.tsx";
 import type { T } from "../lib/i18n.ts";
+import { chatStartLine } from "../lib/newchat.ts";
 import { ASSISTANTS } from "../lib/prefs.ts";
 import { LocalModelCard } from "./LocalModelCard.tsx";
 import type { Assistant } from "../lib/prefs.ts";
-
-function CopyLine({ cmd, t }: { cmd: string; t: T }) {
-  const [done, setDone] = useState(false);
-  const copy = () => {
-    void navigator.clipboard.writeText(cmd).then(() => { setDone(true); setTimeout(() => setDone(false), 1500); }, () => undefined);
-  };
-  return (
-    <div className="mt-2 flex items-center gap-2 rounded-md border border-hairline bg-sunken px-3 py-1.5">
-      <code dir="ltr" className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-xs">{cmd}</code>
-      <button type="button" onClick={copy} aria-label={`${t("welcome.copy")}: ${cmd}`}
-        className="flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-xs text-stone hover:text-ink active:scale-[0.97]">
-        {done ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
-        <span aria-live="polite">{done ? t("welcome.copied") : t("welcome.copy")}</span>
-      </button>
-    </div>
-  );
-}
-
-// The chat start line from docs/chat.md: PowerShell on Windows, POSIX shells elsewhere.
-const CHAT_START = /Win/i.test(navigator.userAgent)
-  ? "$env:ZENARCH_CHAT = '1'; claude --dangerously-load-development-channels server:zenarch"
-  : "ZENARCH_CHAT=1 claude --dangerously-load-development-channels server:zenarch";
 
 const choice = "rounded-md border px-3 py-2 text-start text-sm transition-colors active:scale-[0.99]";
 
@@ -62,7 +40,7 @@ export function Welcome({ t, assistant, onPick }: Props) {
               <h4 className="text-sm font-semibold">{t("welcome.chat")}</h4>
               <p className="mt-1 text-xs text-stone">{t("welcome.chatNote")}</p>
               <CopyLine cmd="claude mcp add zenarch -s user -- zenarch mcp" t={t} />
-              <CopyLine cmd={CHAT_START} t={t} />
+              <CopyLine cmd={chatStartLine(navigator.userAgent)} t={t} />
             </li>
           </ol>
         )}

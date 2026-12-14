@@ -13,6 +13,8 @@ export interface LaunchPlan {
   cmd: string;
   args: string[];
   cwd: string;
+  /** ZENARCH_HOME for the new session. */
+  home?: string;
 }
 
 export interface PlanInput {
@@ -21,6 +23,8 @@ export interface PlanInput {
   folder: string;
   /** The script to run (macOS and Linux). */
   script?: string;
+  /** The cockpit's ZenArch home, passed as ZENARCH_HOME so the new session's channel writes where the cockpit reads. */
+  home?: string;
   /** The Linux terminal program; default x-terminal-emulator. */
   terminal?: string;
 }
@@ -44,22 +48,33 @@ export function shQuote(value: string): string {
   return `'${value.replaceAll("'", "'\\''")}'`;
 }
 
+/** A PowerShell single-quoted word: ' becomes ''. */
+export function psQuote(value: string): string {
+  return `'${value.replaceAll("'", "''")}'`;
+}
+
+/** The PowerShell line for a launch: the home (when given) as ZENARCH_HOME, then the command. */
+export function windowsLine(home?: string): string {
+  return home === undefined ? WINDOWS_COMMAND : `$env:ZENARCH_HOME=${psQuote(home)}; ${WINDOWS_COMMAND}`;
+}
+
 /** The sh script macOS and Linux terminals run. */
-export function scriptText(folder: string): string {
-  return `#!/bin/sh\ncd ${shQuote(folder)} || exit 1\nZENARCH_CHAT=1 exec claude ${CLAUDE_ARGS}\n`;
+export function scriptText(folder: string, home?: string): string {
+  const env = home === undefined ? "" : `ZENARCH_HOME=${shQuote(home)} `;
+  return `#!/bin/sh\ncd ${shQuote(folder)} || exit 1\n${env}ZENARCH_CHAT=1 exec claude ${CLAUDE_ARGS}\n`;
 }
 
 /** What to spawn for a launch. The folder is the cwd (and wt's -d), never part of a command string. */
 export function launchPlan(platform: NodeJS.Platform, input: PlanInput): LaunchPlan {
   const { folder } = input;
   if (platform === "win32") {
-    const enc = encodeCommand(WINDOWS_COMMAND);
-    if (input.wt) return { cmd: "wt.exe", args: ["-w", "new", "-d", folder, "powershell.exe", "-NoExit", "-EncodedCommand", enc], cwd: folder };
-    return { cmd: "cmd.exe", args: ["/d", "/c", "start", "", "powershell.exe", "-NoExit", "-EncodedCommand", enc], cwd: folder };
+    const enc = encodeCommand(windowsLine(input.home));
+    if (input.wt) return { cmd: "wt.exe", args: ["-w", "new", "-d", folder, "powershell.exe", "-NoExit", "-EncodedCommand", enc], cwd: folder, ...(input.home === undefined ? {} : { home: input.home }) };
+    return { cmd: "cmd.exe", args: ["/d", "/c", "start", "", "powershell.exe", "-NoExit", "-EncodedCommand", enc], cwd: folder, ...(input.home === undefined ? {} : { home: input.home }) };
   }
   const script = input.script ?? "";
-  if (platform === "darwin") return { cmd: "open", args: ["-a", "Terminal", script], cwd: folder };
-  return { cmd: input.terminal ?? "x-terminal-emulator", args: ["-e", "sh", script], cwd: folder };
+  if (platform === "darwin") return { cmd: "open", args: ["-a", "Terminal", script], cwd: folder, ...(input.home === undefined ? {} : { home: input.home }) };
+  return { cmd: input.terminal ?? "x-terminal-emulator", args: ["-e", "sh", script], cwd: folder, ...(input.home === undefined ? {} : { home: input.home }) };
 }
 
 export const LINUX_TERMINALS = ["x-terminal-emulator", "gnome-terminal", "konsole", "xterm"] as const;
@@ -126,10 +141,10 @@ export function saveFolder(home: string, folder: string): string[] {
 }
 
 /** Write the launch script (macOS and Linux) to <home>/launch/zenarch-chat.command, mode 0700. */
-export function writeScript(home: string, folder: string): string {
+export function writeScript(home: string, folder: string, passHome = false): string {
   const file = resolveInside(home, "launch/zenarch-chat.command");
   mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
-  writeFileSync(file, scriptText(folder), { mode: 0o700 });
+  writeFileSync(file, scriptText(folder, passHome ? home : undefined), { mode: 0o700 });
   return file;
 }
 

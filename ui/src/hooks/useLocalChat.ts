@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { applyEvent, ASSISTANT_SAVED, getAssistant, getLocalChat, sendLocal } from "../lib/assistant.ts";
 import type { LocalEvent } from "../lib/assistant.ts";
 import type { ChatMessage } from "../lib/chat.ts";
+import { DEFAULT_THREAD } from "../lib/newchat.ts";
 
 export interface LocalChat {
   enabled: boolean;
@@ -18,7 +19,7 @@ export interface LocalChat {
   send: (text: string, files?: string[]) => Promise<boolean>;
 }
 
-export function useLocalChat(): LocalChat {
+export function useLocalChat(thread = DEFAULT_THREAD): LocalChat {
   const [enabled, setEnabled] = useState(false);
   const [model, setModel] = useState("");
   const [images, setImages] = useState(false);
@@ -32,18 +33,19 @@ export function useLocalChat(): LocalChat {
     const read = () => {
       if (document.visibilityState !== "visible" || running.current) return;
       void getAssistant().then((r) => { if (alive && r.ok) setImages(r.value.local.images); });
-      void getLocalChat().then((r) => {
+      void getLocalChat(fetch, thread).then((r) => {
         if (!alive || !r.ok || running.current) return;
         setEnabled(r.value.enabled);
         setModel(r.value.model);
         setMessages(r.value.messages);
       });
     };
+    setMessages([]);
     read();
     document.addEventListener("visibilitychange", read);
     window.addEventListener(ASSISTANT_SAVED, read); // the Settings or welcome card saved: the target may be on now
     return () => { alive = false; document.removeEventListener("visibilitychange", read); window.removeEventListener(ASSISTANT_SAVED, read); };
-  }, []);
+  }, [thread]);
 
   const send = useCallback(async (text: string, files: string[] = []): Promise<boolean> => {
     if (running.current) return false;
@@ -56,11 +58,11 @@ export function useLocalChat(): LocalChat {
       else if (e.kind === "reply") setStreaming(undefined);
       else if (e.kind === "error") { ok = false; setError(e.error); }
       setMessages((all) => applyEvent(all, e));
-    }, fetch, undefined, files);
+    }, fetch, undefined, files, thread);
     setStreaming(undefined);
     running.current = false;
     return ok;
-  }, []);
+  }, [thread]);
 
   return { enabled, model, images, messages, streaming, error, send };
 }
