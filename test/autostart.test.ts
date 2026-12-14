@@ -1,18 +1,23 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, test } from "node:test";
 
-import { autostartContent, autostartFile } from "../src/cli/autostart.ts";
+import { autostartContent, autostartFile, legacyAutostartFile, startupShortcutScript } from "../src/cli/autostart.ts";
 import { main } from "../src/cli/main.ts";
 
 describe("autostart paths and content (pure)", () => {
-  test("Windows: .cmd in the Startup folder that starts the server with no window left", () => {
+  test("Windows (P1-080): a Startup shortcut through wscript.exe and the icon launcher, no console", () => {
     const file = autostartFile("win32", { APPDATA: "C:\\Users\\a\\AppData\\Roaming" }, "C:\\Users\\a");
-    assert.ok(file.endsWith("Microsoft\\Windows\\Start Menu\\Programs\\Startup\\ZenArch.cmd"), file);
-    const c = autostartContent("win32", "C:\\Program Files\\nodejs\\node.exe", "C:\\z\\cli\\zenarch.js");
-    assert.equal(c, '@echo off\r\nstart "" /min "C:\\Program Files\\nodejs\\node.exe" "C:\\z\\cli\\zenarch.js" --no-open --no-wait\r\n');
+    assert.ok(file.endsWith("Microsoft\\Windows\\Start Menu\\Programs\\Startup\\ZenArch.lnk"), file);
+    assert.ok(legacyAutostartFile(file).endsWith("Startup\\ZenArch.cmd") || legacyAutostartFile(file).endsWith("Startup/ZenArch.cmd"));
+    const c = autostartContent("win32", "C:\\node.exe", "C:\\z\\zenarch.js", "C:\\a\\zenarch-launch.js");
+    assert.equal(c, 'Shortcut: wscript.exe //E:JScript "C:\\a\\zenarch-launch.js" "C:\\node.exe" "C:\\z\\zenarch.js" --no-open --no-wait (no window)\n');
+    const ps = startupShortcutScript("C:\\it's\\ZenArch.lnk", "C:\\node.exe", "C:\\z\\zenarch.js", "C:\\a\\zenarch-launch.js");
+    assert.match(ps, /CreateShortcut\('C:\\it''s\\ZenArch\.lnk'\)/);
+    assert.match(ps, /\$l\.TargetPath = \$w; \$l\.Arguments = '\/\/E:JScript "C:\\a\\zenarch-launch\.js" "C:\\node\.exe" "C:\\z\\zenarch\.js" --no-open --no-wait'/);
+    assert.match(ps, /\$l\.WindowStyle = 7/);
   });
   test("macOS: LaunchAgents plist with RunAtLoad", () => {
     assert.equal(autostartFile("darwin", {}, "/Users/a"), "/Users/a/Library/LaunchAgents/io.github.rezgui-foundation.zenarch.plist");
@@ -58,7 +63,8 @@ describe("zenarch autostart", () => {
     assert.ok(dry.out.includes(f));
     assert.equal(existsSync(f), false);
     assert.equal((await run("on", "--yes")).code, 0);
-    assert.match(readFileSync(f, "utf8"), process.platform === "win32" ? /--no-wait/ : /serve/);
+    if (process.platform === "win32") assert.ok(readFileSync(f).includes(Buffer.from("zenarch-launch.js", "utf16le")), "the .lnk runs the launcher");
+    else assert.match(readFileSync(f, "utf8"), /serve/);
     assert.match((await run("status")).out, /Autostart: on/);
     assert.match((await run("off")).out, /Nothing deleted/);
     assert.equal(existsSync(f), true);
@@ -67,6 +73,19 @@ describe("zenarch autostart", () => {
     const again = await run("off", "--yes");
     assert.equal(again.code, 0);
     assert.match(again.out, /already off/);
+  });
+  test("Windows: the old ZenArch.cmd counts as on and is removed by on and by off", { skip: process.platform !== "win32" }, async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "zen-auto-"));
+    process.env["ZENARCH_AUTOSTART_DIR"] = dir;
+    const old = legacyAutostartFile(file(dir));
+    writeFileSync(old, "@echo off\r\n");
+    assert.match((await run("status")).out, /Autostart: on/);
+    assert.equal((await run("on", "--yes")).code, 0);
+    assert.equal(existsSync(old), false);
+    writeFileSync(old, "@echo off\r\n");
+    assert.equal((await run("off", "--yes")).code, 0);
+    assert.equal(existsSync(old), false);
+    assert.equal(existsSync(file(dir)), false);
   });
   test("bad arguments exit 2", async () => {
     assert.equal((await run()).code, 2);
