@@ -1,11 +1,12 @@
-// The command map (#88, mockup v3): your assistant in the centre, hubs per project or company, and each
-// session or agent drawn as the ZenArch mark in its status colour with a small badge (board decision 3:
-// circles, never the arc, on small badges). Scroll to zoom, drag to move, +/- and fit; keys + - 0.
+// The network map (#88, P1-050): ZenArch in the centre, each connected tool a node on the first ring, linked
+// only to the centre (AGENTS.md rule 14). Each session or agent is drawn as the ZenArch mark in its status
+// colour with a small badge (board decision 3: circles, never the arc, on small badges). Scroll to zoom, drag to move, +/- and fit; keys + - 0.
 import { Maximize2, Minus, Plus } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
 import type { Key, T } from "../lib/i18n.ts";
-import { NO_HUB, layout } from "../lib/map.ts";
+import { layout } from "../lib/map.ts";
+import { COMPANY_TOOL, SESSION_TOOL } from "../lib/rows.ts";
 import type { Kind, Row } from "../lib/rows.ts";
 import { Mark } from "./Mark.tsx";
 import type { Tint } from "./Mark.tsx";
@@ -72,7 +73,7 @@ export function CommandMap({ rows, t, onAssistant }: { rows: Row[]; t: T; onAssi
     else return;
     e.preventDefault();
   };
-  const hub = new Map(m.hubs.map((h) => [h.key, h]));
+  const toolName = (key: string) => (key === SESSION_TOOL ? t("map.toolSessions") : key.slice(COMPANY_TOOL.length));
   const btn = "grid size-8 place-items-center rounded-md border border-hairline bg-raised text-stone hover:text-ink active:scale-[0.97]";
   return (
     <section aria-labelledby="map-title" className="overflow-hidden rounded-xl border border-hairline bg-raised">
@@ -86,21 +87,25 @@ export function CommandMap({ rows, t, onAssistant }: { rows: Row[]; t: T; onAssi
           <defs>
             <radialGradient id="map-halo"><stop offset="0" stopColor="var(--torii)" stopOpacity=".22" /><stop offset="1" stopColor="var(--torii)" stopOpacity="0" /></radialGradient>
           </defs>
-          {m.hubs.map((h) => <path key={h.key} d={`M0 0Q${h.x / 2} ${h.y / 2 - 30} ${h.x} ${h.y}`} fill="none" className="stroke-strong" strokeOpacity=".55" strokeWidth="1.2" />)}
-          {m.nodes.map((n) => {
-            const h = hub.get(n.hub);
-            const hot = n.kind === "needs";
+          {m.hubs.map((h) => (
+            <circle key={h.key} cx={h.x} cy={h.y} r={h.reach + 36} className="fill-sunken stroke-hairline" fillOpacity=".5" strokeDasharray="2 5" />
+          ))}
+          {m.hubs.map((h) => {
+            const hot = h.needs > 0;
             return (
-              <g key={n.key}>
-                {h && <line x1={h.x} y1={h.y} x2={n.x} y2={n.y} className={hot ? "stroke-torii" : "stroke-hairline"} strokeWidth={hot ? 1.5 : 1} strokeDasharray={hot ? "4 4" : undefined} />}
-                {hot && <path d={`M0 0Q${n.x / 2} ${n.y / 2 - 40} ${n.x} ${n.y}`} fill="none" className="stroke-torii" strokeOpacity=".5" />}
+              <g key={h.key}>
+                <path d={`M0 0Q${h.x / 2} ${h.y / 2 - 30} ${h.x} ${h.y}`} fill="none" className={hot ? "stroke-torii" : "stroke-strong"} strokeOpacity={hot ? 0.9 : 0.55} strokeWidth="1.4" strokeDasharray={hot ? "5 4" : undefined} />
+                {hot && <g transform={`translate(${h.x / 2} ${h.y / 2 - 15})`}><title>{t("map.needsOn", { n: h.needs })}</title><circle r="9" className="fill-raised stroke-torii" /><text y="3.5" textAnchor="middle" fontSize="10.5" fontWeight="700" className="fill-torii">{h.needs}</text></g>}
               </g>
             );
           })}
           {m.hubs.map((h) => (
             <g key={h.key} transform={`translate(${h.x} ${h.y})`}>
-              <circle r="14" className="fill-sunken stroke-strong" /><circle r="4" className="fill-stone" />
-              <text y="30" textAnchor="middle" fontSize="12" fontWeight="600" className="fill-ink">{h.key === NO_HUB ? t("map.noHub") : h.label}</text>
+              <title>{`${toolName(h.key)} · ${t(WORD[h.kind])}`}</title>
+              <rect x="-17" y="-17" width="34" height="34" rx="9" className={`fill-sunken stroke-${TINT[h.kind]}`} strokeWidth="1.6" />
+              <circle r="4" className="fill-stone" />
+              <g transform="translate(15 -15)"><circle r="6.5" className="fill-raised stroke-hairline" /><Badge kind={h.kind} /></g>
+              <text y="34" textAnchor="middle" fontSize="12" fontWeight="600" className="fill-ink">{toolName(h.key)}</text>
             </g>
           ))}
           {m.nodes.map((n) => (

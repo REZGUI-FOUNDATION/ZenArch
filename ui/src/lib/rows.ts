@@ -21,7 +21,14 @@ export interface Row {
   blocker?: string;
   /** The hub on the command map: the project of a session, the company of an agent. */
   group?: string;
+  /** The tool this row comes from, a node on the first ring of the network map: SESSION_TOOL, or `agents:<source>`. */
+  tool: string;
 }
+
+/** Tool key of live interactive agent sessions (the role; the screen names it through i18n). */
+export const SESSION_TOOL = "session";
+/** Tool key of the agent company that an adapter reads (the source name is the adapter's own). */
+export const COMPANY_TOOL = "agents:";
 
 const RANK: Record<Kind, number> = { needs: 0, stuck: 1, working: 2, idle: 3 };
 
@@ -29,7 +36,7 @@ export function toRows(s: Sitrep): Row[] {
   const rows: Row[] = [];
   for (const x of s.sessions) {
     if (x.ended) continue;
-    const row: Row = { key: `s:${x.session}`, name: x.project ?? x.session.slice(0, 8), id: x.session.slice(0, 8), session: x.session, kind: x.ask ? "needs" : x.state, paused: false };
+    const row: Row = { key: `s:${x.session}`, name: x.project ?? x.session.slice(0, 8), id: x.session.slice(0, 8), session: x.session, tool: SESSION_TOOL, kind: x.ask ? "needs" : x.state, paused: false };
     if (x.model !== undefined) row.where = x.model;
     if (x.blocker !== undefined) row.blocker = x.blocker;
     if (x.project !== undefined) row.group = x.project;
@@ -38,7 +45,7 @@ export function toRows(s: Sitrep): Row[] {
   for (const c of s.agents) {
     for (const a of c.agents) {
       if (a.ended) continue;
-      const row: Row = { key: `a:${c.source}:${c.company}:${a.agent}`, name: a.name, where: c.companyName ?? c.company, group: c.companyName ?? c.company, kind: a.needsYou ? "needs" : a.state, paused: a.paused };
+      const row: Row = { key: `a:${c.source}:${c.company}:${a.agent}`, name: a.name, where: c.companyName ?? c.company, group: c.companyName ?? c.company, tool: COMPANY_TOOL + c.source, kind: a.needsYou ? "needs" : a.state, paused: a.paused };
       if (a.state === "stuck" && a.error !== undefined) row.note = a.error;
       rows.push(row);
     }

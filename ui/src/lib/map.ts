@@ -1,9 +1,11 @@
-// The command map layout (#88): your assistant in the centre, one hub per project or agent company on a
-// ring around it, and each session or agent fanned out from its hub. Pure and deterministic: the same
-// rows always give the same picture, whatever their order. No DOM here.
+// The network map layout (#88, P1-050): ZenArch in the centre, one node per connected tool on the first
+// ring, and each of the tool's sessions or agents fanned out around it. Only the centre links to a tool
+// (AGENTS.md rule 14: everything goes through ZenArch). Pure and deterministic: the same rows always give
+// the same picture, whatever their order. No DOM here.
 import type { Kind, Row } from "./rows.ts";
 
-export interface MapHub { key: string; label: string; x: number; y: number }
+/** A tool node: its status is the loudest of its rows; `needs` counts the rows that wait for the human. */
+export interface MapHub { key: string; label: string; x: number; y: number; kind: Kind; needs: number; count: number; reach: number }
 export interface MapNode { key: string; label: string; kind: Kind; hub: string; x: number; y: number }
 export interface MapLayout {
   hubs: MapHub[];
@@ -14,8 +16,6 @@ export interface MapLayout {
   box: { x: number; y: number; w: number; h: number };
 }
 
-/** Hub key of rows that have no project or company. */
-export const NO_HUB = "";
 const GAP = 66; // room between two nodes of one ring, in map units (a label fits)
 const SPREAD = (200 * Math.PI) / 180; // a hub's fan opens at most this wide, facing away from the centre
 const ringOf = (i: number) => 92 + i * 60; // distance of ring i from its hub
@@ -30,8 +30,7 @@ export function layout(rows: readonly Row[], max = 30): MapLayout {
   const kept = [...rows].sort((a, b) => rank[a.kind] - rank[b.kind] || byKey(a, b)).slice(0, Math.max(0, max));
   const groups = new Map<string, Row[]>();
   for (const r of kept) {
-    const g = r.group ?? NO_HUB;
-    groups.set(g, [...(groups.get(g) ?? []), r]);
+    groups.set(r.tool, [...(groups.get(r.tool) ?? []), r]);
   }
   const keys = [...groups.keys()].sort();
   // Hubs sit on an ellipse, wider than tall, to match the wide map panel.
@@ -43,8 +42,10 @@ export function layout(rows: readonly Row[], max = 30): MapLayout {
     const a = -Math.PI / 2 + (2 * Math.PI * i) / keys.length;
     const hx = Math.round(Math.cos(a) * rx);
     const hy = Math.round(Math.sin(a) * ry);
-    hubs.push({ key, label: key, x: hx, y: hy });
     const members = [...(groups.get(key) ?? [])].sort(byKey);
+    const hub: MapHub = { key, label: key, x: hx, y: hy, kind: "idle", needs: members.filter((r) => r.kind === "needs").length, count: members.length, reach: 0 };
+    for (const r of members) if (rank[r.kind] < rank[hub.kind]) hub.kind = r.kind;
+    hubs.push(hub);
     let ring = 0;
     let first = 0; // index of the first member on this ring
     members.forEach((r, j) => {
@@ -53,6 +54,7 @@ export function layout(rows: readonly Row[], max = 30): MapLayout {
       const inRing = Math.min(fits(ring), members.length - first);
       // Centred on the outward direction; outer rings shift half a gap so labels do not stack.
       const off = ((j - first - (inRing - 1) / 2) * GAP + (ring % 2) * (GAP / 2)) / d;
+      hub.reach = Math.max(hub.reach, d);
       nodes.push({
         key: r.key, label: r.key.startsWith("s:") && r.group !== undefined ? (r.id ?? r.name) : r.name, kind: r.kind, hub: key,
         x: Math.round(hx + Math.cos(a + off) * d), y: Math.round(hy + Math.sin(a + off) * d),
