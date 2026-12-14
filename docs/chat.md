@@ -19,7 +19,7 @@ On first entry, before anything else, the cockpit asks which assistant you work 
 ## New chat from the cockpit
 The chat bar has **New chat** next to the **Chats** picker.
 - **Local model:** New chat starts a new conversation thread. Chats lists your earlier threads.
-- **Claude Code:** New chat opens a dialog. Pick the working folder (the last one you used is the default; **Choose folder...** opens your system's folder dialog, so the browser never sends a path), then **Open terminal**. ZenArch opens a visible terminal in that folder running your own interactive `claude --dangerously-load-development-channels server:zenarch` with `ZENARCH_CHAT=1`: Windows Terminal if present, else PowerShell on Windows; Terminal on macOS; `x-terminal-emulator` (or gnome-terminal, konsole, xterm) on Linux. With no terminal found, the dialog shows the command to copy. Accept the development-channels warning in the terminal once. The cockpit waits for the new session to be "chat ready" and selects it.
+- **Claude Code:** New chat opens a dialog. Pick the working folder (the last one you used is the default; **Choose folder...** opens your system's folder dialog, so the browser never sends a path), then **Open terminal**. ZenArch opens a visible terminal in that folder running your own interactive `claude --dangerously-load-development-channels server:zenarch` with `ZENARCH_CHAT=1`: Windows Terminal if present, else PowerShell on Windows; Terminal on macOS; `x-terminal-emulator` (or gnome-terminal, konsole, xterm) on Linux. With no terminal found, the dialog shows the command to copy. Accept the development-channels warning in the terminal once. When the ZenArch channel plugin is ready (below), the terminal opens minimized instead, runs `claude --channels plugin:zenarch@zenarch-local` and asks nothing. The cockpit waits for the new session to be "chat ready" and selects it.
 - The launch is `POST /api/chat/launch` (folder index only), the folder dialog is `POST /api/chat/pick-folder`: start token, loopback Host and same-origin Origin checked, at most one launch per 5 s, each one audited (`chat.launch`, `chat.pick-folder`, no path). Never `claude -p`. The permission mode picked under the box is passed as `--permission-mode` (allow-listed); Bypass permissions (godmode, board amendment 14/12/2026) is offered only after a warning and audited. Folders you picked are kept in `launch.json` in the ZenArch home (at most 8).
 
 ## Start a chat-ready session by hand
@@ -73,6 +73,16 @@ Settings, "Voice dictation" (off by default) adds a microphone button to the mes
 - Messages sent before a session started are not replayed to it.
 - Old messages stay in the chat files. Delete `<home>/chat/<sessionId>/` to remove them.
 - Replies go through the `zenarch_reply` tool. See [mcp.md](mcp.md), "Channel mode".
+
+## Quiet start with the channel plugin (P1-047, P1-071)
+
+A new chat starts with no prompt and no window in front when all of these hold (checked at each launch by `src/adapters/claude-code/channel-plugin.ts`, read only):
+
+- The plugin `zenarch@zenarch-local` is installed and not disabled in Claude Code (a local marketplace whose `.mcp.json` runs `zenarch mcp`).
+- Managed settings allow its channel: `channelsEnabled: true` and `{ "marketplace": "zenarch-local", "plugin": "zenarch" }` in `allowedChannelPlugins` (`managed-settings.json` in `C:\Program Files\ClaudeCode\` on Windows, `/Library/Application Support/ClaudeCode/` on macOS, `/etc/claude-code/` on Linux). Writing that file needs an administrator once.
+- No hand-registered MCP server named `zenarch` (user or project scope): Claude Code then suppresses the plugin's server as a duplicate (seen in a debug log, 14/12/2026). Remove it with `claude mcp remove zenarch -s user`.
+
+Under the plugin the reply tool is `mcp__plugin_zenarch_zenarch__zenarch_reply`; `zenarch setup --yes` allows it. Tried live on Windows 11 with Claude Code 2.1.346 (14/12/2026); macOS and Linux not tried yet [TO VERIFY]. The installer step is P1-072.
 
 ## Troubleshooting
 - **No "chat ready" tag.** Check that `ZENARCH_CHAT=1` was set in the shell that started `claude`, and that the flag was used. In the session, run `/mcp` and check that `zenarch` is connected. Check that the cockpit and the session use the same data home.

@@ -106,7 +106,7 @@ interface Ctx {
   post(p: string, b: unknown, h?: Record<string, string>): Promise<Res>;
 }
 
-async function withLaunch(fn: (c: Ctx) => Promise<void>, over: { platform?: NodeJS.Platform; terminal?: string | null } = {}): Promise<void> {
+async function withLaunch(fn: (c: Ctx) => Promise<void>, over: { platform?: NodeJS.Platform; terminal?: string | null; plugin?: boolean } = {}): Promise<void> {
   const home = mkdtempSync(path.join(tmpdir(), "zen-launch-"));
   const work = mkdtempSync(path.join(tmpdir(), "zen-lwork-"));
   const started: LaunchPlan[] = [];
@@ -117,7 +117,7 @@ async function withLaunch(fn: (c: Ctx) => Promise<void>, over: { platform?: Node
     home,
     port: 0,
     token: "tok",
-    routes: [launchRoute(home, { platform: over.platform ?? "win32", detect: () => terminal, start: async (p) => void started.push(p), pick: async () => dialog.gate ?? dialog.next, now: () => clock.t })],
+    routes: [launchRoute(home, { platform: over.platform ?? "win32", detect: () => terminal, start: async (p) => void started.push(p), pick: async () => dialog.gate ?? dialog.next, now: () => clock.t, pluginReady: () => over.plugin === true })],
   });
   const base = { "x-zenarch-token": "tok", origin: `http://127.0.0.1:${s.port}`, "sec-fetch-site": "same-origin", "content-type": "application/json" };
   try {
@@ -247,6 +247,19 @@ test("quiet start: minimized on Windows even with wt, background on macOS (P1-04
   assert.ok(w.args.includes("/min") && !w.args.includes("-w"));
   assert.equal(launchPlan("win32", { wt: true, folder: "C:\\w" }).cmd, "wt.exe");
   assert.deepEqual(launchPlan("darwin", { wt: false, quiet: true, folder: "/w", script: "/s" }).args, ["-g", "-a", "Terminal", "/s"]);
+});
+
+test("launch route: a ready plugin launches with --channels plugin:, minimized (P1-047, P1-071)", async () => {
+  await withLaunch(async (c) => {
+    saveFolder(c.home, c.work);
+    assert.equal((await c.post("/api/chat/launch", {})).status, 200);
+    const p = c.started[0] as LaunchPlan;
+    assert.equal(p.cmd, "cmd.exe");
+    assert.ok(p.args.includes("/min"));
+    const line = Buffer.from(p.args[p.args.length - 1] as string, "base64").toString("utf16le");
+    assert.ok(line.includes("claude --channels plugin:zenarch@zenarch-local"));
+    assert.ok(!line.includes("dangerously"));
+  }, { plugin: true });
 });
 
 test("launch route: model and effort reach the plan; a bad one is 400 and starts nothing", async () => {
