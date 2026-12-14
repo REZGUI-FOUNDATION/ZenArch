@@ -1,0 +1,30 @@
+# Phase 4: Hardening
+
+**State:** not started; its tasks are coarse until phase 3 ends. **Release:** 0.4.0. **Tasks:** [tasks/later.md](../../tasks/later.md). Levels and statuses: [README.md](README.md).
+
+## Goal
+ZenArch is safe to trust with more autonomy: third-party plugins run isolated, the audit proves itself, autonomy is set per agent and per kind of action, and a failure on either side never takes the other down.
+
+## In this phase
+- Plugin isolation and vetting, audit verification, sensitivity levels, autonomy ladder, budgets.
+- Backup, restore and "forget this"; chaos and recovery tests; a security review.
+
+## Not in this phase
+- The public plugin registry (phase 8).
+
+## Milestones
+
+| ID | Milestone | What you get | Done when | Status | Tasks |
+|---|---|---|---|---|---|
+| M4-A | Plugin isolation | Third-party plugins in their own process under Node's permission model | An undeclared write by a plugin is refused (test) | 🎨 design | P4-001 |
+| M4-B | Plugin check | Security and license check, sha256 manifest, pinned versions, one-command rollback | A changed plugin file is detected; rollback works | 🎨 design | P4-002 |
+| M4-C | Audit verification | A command that verifies the hash chain | A tampered audit line is detected (test) | 🎨 design | P4-003 |
+| M4-D | Sensitivity levels | Data marked by sensitivity, enforced before any send | A sensitive item is held back in a test | 🎨 design | P4-004 |
+| M4-E | Autonomy ladder | Autonomy per agent, project and kind of action, never one global switch | The system never grants itself a permission (test) | 🎨 design | P4-005 |
+| M4-F | Budgets and secret check | Budgets, and a secret check after every write | Over-budget work is stopped; a written secret is caught | 🎨 design | P4-006 |
+| M4-G | Backup and forget | Backup, restore and "forget this" | A restore brings back the same state; forgotten data is gone | 🎨 design | P4-007 |
+| M4-H | Chaos tests | Network cut, killed session, corrupt index | ZenArch recovers; force-stopping it never stops an agent tool | 🎨 design | P4-008 |
+| M4-I | Security review | An outside-eyes review of the whole core | No critical or high finding | 🎨 design | P4-009 |
+
+## Exit conditions
+From [ROADMAP.md](../../ROADMAP.md), phase 4: no critical or high finding (M4-I); an undeclared plugin write refused (M4-A); a tampered audit line detected (M4-C); autonomy per agent, project and kind of action (M4-E); stopping ZenArch never stops an agent tool (M4-H).

@@ -12,13 +12,18 @@ A developer or an AI agent reads a phase file here to understand the plan, then 
 
 ## Files
 
+- [phase-1.md](phase-1.md): Operations picture (built, 0.1.0 preview)
 - [phase-2.md](phase-2.md): Decision room (current phase, 0.2.0)
+- [phase-3.md](phase-3.md): Orders and tasks
+- [phase-4.md](phase-4.md): Hardening
+- [phase-5.md](phase-5.md): Wider command, then 1.0
+- [after-1.0.md](after-1.0.md): phases 6 to 10
 
 ## Milestone rows
 
 `| ID | Milestone | What you get | Done when | Status | Tasks |`
 
-- **ID**: `M<phase>-<letter>`, for example `M2-C`. The letter matches the section of the phase's task file. Never reused.
+- **ID**: `M<phase>-<letter>`, for example `M2-C` (a built part keeps its number, for example `M1-1.4`). Never reused.
 - **What you get**: the result for the user, in plain words.
 - **Done when**: a check anyone can run or see.
 - **Tasks**: the task IDs, as a range (`P2-001 to P2-012`), a list (`P3-001, P3-004`) or `-`.
