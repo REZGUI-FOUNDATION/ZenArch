@@ -3,6 +3,7 @@
 // colour with a small badge (board decision 3: circles, never the arc, on small badges). Scroll to zoom, drag to move, +/- and fit; keys + - 0.
 // P1-076: an agent company is drawn as a tree; each tool hub has a +/- toggle that shows or hides what is under it.
 // P1-078: drag a hub or an agent and the map stretches like rubber, then settles (useElastic).
+// Board 14/12/2026: the centre drags too, links are elastic curves, and an open hub shows its agents as plain linked nodes.
 // P1-073: Shift+drag, right-drag or a two-finger twist turns the map; [ ] turn by 15 degrees; the compass or N goes back to north.
 import { Maximize2, Minus, Plus, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -20,7 +21,8 @@ import { isLive } from "../lib/contact.ts";
 import { COMPANY_TOOL, SESSION_TOOL } from "../lib/rows.ts";
 import type { Kind, Row } from "../lib/rows.ts";
 import { Mark } from "./Mark.tsx";
-import { useElastic } from "./useElastic.ts";
+import { CENTRE, useElastic } from "./useElastic.ts";
+import { BEND, curve, middle } from "../lib/curve.ts";
 import type { Tint } from "./Mark.tsx";
 
 const NONE: ReadonlyMap<string, number> = new Map();
@@ -63,6 +65,10 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, now, t,
   const rotRef = useRef(rot);
   rotRef.current = rot;
   const anim = useRef(0);
+  const dragged = useRef(false); // the last press moved something, so its click is not a click
+  const tap = (f: () => void) => () => { if (!dragged.current) f(); };
+  const c = el.end(CENTRE, { x: 0, y: 0 });
+  const end = (p: { key: string; x: number; y: number }) => el.end(p.key, p);
 
   // Turns the content by d degrees; the view turns with it, so the middle of the screen stays put at the same zoom.
   const turnBy = (d: number) => {
@@ -106,14 +112,20 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, now, t,
   }, []);
   const down = (e: PointerEvent<SVGSVGElement>) => {
     cancelAnimationFrame(anim.current);
+    dragged.current = false;
     pts.current.set(e.pointerId, [e.clientX, e.clientY]);
     if (pts.current.size > 1) { drag.current = undefined; return; } // two fingers: twist, no pan
     if (e.button !== 0 && e.button !== 2) return;
     drag.current = { x: e.clientX, y: e.clientY, vb: viewRef.current, moved: false, spin: e.shiftKey || e.button === 2 };
   };
-  const up = (e: PointerEvent<SVGSVGElement>) => { pts.current.delete(e.pointerId); drag.current = undefined; el.release(); };
+  const up = (e: PointerEvent<SVGSVGElement>) => {
+    pts.current.delete(e.pointerId);
+    if (el.release() || drag.current?.moved) dragged.current = true;
+    drag.current = undefined;
+  };
   // A plain left press on a hub or node holds it (under reduced motion it pans, like the background).
   const grab = (key: string) => (e: PointerEvent<SVGGElement>) => {
+    dragged.current = false;
     if (e.button === 0 && !e.shiftKey && pts.current.size === 0 && el.grab(key, e.clientX, e.clientY)) e.stopPropagation();
   };
   const move = (e: PointerEvent<SVGSVGElement>) => {
@@ -175,31 +187,29 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, now, t,
             <radialGradient id="map-halo"><stop offset="0" stopColor="var(--torii)" stopOpacity=".22" /><stop offset="1" stopColor="var(--torii)" stopOpacity="0" /></radialGradient>
           </defs>
           <g transform={`rotate(${rot})`}>
-          {m.hubs.filter((h) => open(h.key)).map((h) => (
-            <circle key={h.key} cx={h.x} cy={h.y} r={h.reach + 36} className="fill-sunken stroke-hairline" fillOpacity=".5" strokeDasharray="2 5" />
-          ))}
           {m.hubs.map((h) => {
             const hot = h.needs > 0;
             const live = isLive(contact.get(h.key), now);
+            const [bx, by] = middle(c, end(h));
             return (
               <g key={h.key}>
-                <path d={`M0 0Q${h.x / 2} ${h.y / 2 - 30} ${h.x} ${h.y}`} fill="none" className={`${live ? `stroke-${TINT[h.kind]} map-flow` : hot ? "stroke-torii" : "stroke-strong"}`} strokeOpacity={live || hot ? 0.9 : 0.55} strokeWidth="1.4" strokeDasharray={live || hot ? "5 4" : undefined} />
-                {hot && <g transform={`translate(${h.x / 2} ${h.y / 2 - 15}) rotate(${-rot})`}><title>{t("map.needsOn", { n: h.needs })}</title><circle r="9" className="fill-raised stroke-torii" /><text y="3.5" textAnchor="middle" fontSize="10.5" fontWeight="700" className="fill-torii">{h.needs}</text></g>}
+                <path d={curve(c, end(h))} fill="none" className={`${live ? `stroke-${TINT[h.kind]} map-flow` : hot ? "stroke-torii" : "stroke-strong"}`} strokeOpacity={live || hot ? 0.9 : 0.55} strokeWidth="1.4" strokeDasharray={live || hot ? "5 4" : undefined} />
+                {hot && <g transform={`translate(${bx} ${by}) rotate(${-rot})`}><title>{t("map.needsOn", { n: h.needs })}</title><circle r="9" className="fill-raised stroke-torii" /><text y="3.5" textAnchor="middle" fontSize="10.5" fontWeight="700" className="fill-torii">{h.needs}</text></g>}
               </g>
             );
           })}
-          {shown.map((n) => { // company tree links: thin, in the hub's colour, each agent to the one it reports to (or to its hub)
+          {shown.map((n) => { // links inside a tool: thin, in the hub's colour, each node to the one it reports to (or to its hub)
             const h = m.hubs.find((x) => x.key === n.hub);
-            if (!h?.tree) return null;
+            if (!h) return null;
             const p = (n.parent === undefined ? undefined : nodeAt.get(n.parent)) ?? h;
-            return <line key={`t:${n.key}`} x1={p.x} y1={p.y} x2={n.x} y2={n.y} className={`stroke-${TINT[h.kind]}`} strokeOpacity=".55" strokeWidth="1" />;
+            return <path key={`t:${n.key}`} d={curve(end(p), end(n), BEND * 0.75)} fill="none" className={`stroke-${TINT[h.kind]}`} strokeOpacity=".55" strokeWidth="1.1" strokeLinecap="round" />;
           })}
-          {directLinks(m, direct, now, open).map((d) => ( // straight on screen, yet still a route through ZenArch (rule 14)
-            <line key={`d:${d.key}`} x1="0" y1="0" x2={d.x} y2={d.y} className="stroke-torii map-flow" strokeWidth="2" strokeDasharray="6 4" role="img" aria-label={t("map.direct", { name: d.label })} />
+          {directLinks(m, direct, now, open).map((d) => ( // a short way on screen, yet still a route through ZenArch (rule 14)
+            <path key={`d:${d.key}`} d={curve(c, d, BEND / 2)} fill="none" className="stroke-torii map-flow" strokeWidth="2" strokeDasharray="6 4" role="img" aria-label={t("map.direct", { name: d.label })} />
           ))}
           {m.hubs.map((h) => (
             <g key={h.key} transform={`translate(${h.x} ${h.y}) rotate(${-rot})`} className="cursor-pointer" role="button" tabIndex={0} aria-pressed={tool === h.key} onPointerDown={grab(h.key)}
-              aria-label={`${toolName(h.key)}: ${t(WORD[h.kind])}`} onClick={() => setTool(tool === h.key ? undefined : h.key)}
+              aria-label={`${toolName(h.key)}: ${t(WORD[h.kind])}`} onClick={tap(() => setTool(tool === h.key ? undefined : h.key))}
               onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setTool(tool === h.key ? undefined : h.key); } else if (e.key === "Escape") setTool(undefined); }}>
               <title>{`${toolName(h.key)} · ${t(WORD[h.kind])}${isLive(contact.get(h.key), now) ? ` · ${t("map.live")}` : ""}`}</title>
               <rect x="-17" y="-17" width="34" height="34" rx="9" className={`fill-sunken stroke-${TINT[h.kind]}`} strokeWidth="1.6" />
@@ -224,7 +234,7 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, now, t,
           })}
           {faint.length > 0 && (
             <g>
-              <line x1="0" y1="0" x2={m.add.x} y2={m.add.y} className="stroke-stone" strokeOpacity=".7" strokeWidth=".9" strokeDasharray="2 4" role="img" aria-label={t("map.addTool")} />
+              <path d={curve(c, m.add)} fill="none" className="stroke-stone" strokeOpacity=".7" strokeWidth=".9" strokeDasharray="2 4" role="img" aria-label={t("map.addTool")} />
               <g transform={`translate(${m.add.x} ${m.add.y}) rotate(${-rot})`} className="cursor-pointer" role="button" tabIndex={0} aria-pressed={adding}
                 aria-label={t("map.addTool")} onClick={pickAdd}
                 onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pickAdd(); } else if (ev.key === "Escape") setTool(undefined); }}>
@@ -244,14 +254,16 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, now, t,
               <text y="31" textAnchor="middle" fontSize="11.5" className="fill-stone">{n.label}</text>
             </g>
           ))}
-          <g transform={`rotate(${-rot})`} className="cursor-pointer" role="button" tabIndex={0} aria-label={`${t("map.assistant")}: ${t("map.open")}`}
-            onClick={onAssistant} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onAssistant(); } }}>
+          <g transform={`translate(${c.x} ${c.y}) rotate(${-rot})`} className="cursor-pointer" role="button" tabIndex={0} aria-label={`${t("map.assistant")}: ${t("map.open")}`}
+            onPointerDown={grab(CENTRE)} onClick={tap(onAssistant)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onAssistant(); } }}>
             <circle r="70" fill="url(#map-halo)" />
+            <g className="map-hold">
             <circle r="44" className="fill-raised stroke-torii" strokeOpacity=".6" strokeWidth="1.5" />
             <circle r="52" fill="none" className="stroke-hairline" strokeDasharray="2 5" />
             <g transform="translate(-26 -28)"><Mark size={52} /></g>
             <text y="70" textAnchor="middle" fontSize="12.5" fontWeight="600" className="fill-ink">{t("map.assistant")}</text>
             <text y="86" textAnchor="middle" fontSize="11" className="fill-stone">{t("map.open")}</text>
+            </g>
           </g>
           </g>
         </svg>
