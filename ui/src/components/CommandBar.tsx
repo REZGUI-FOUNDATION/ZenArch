@@ -23,9 +23,9 @@ import { Soon } from "./Soon.tsx";
 import type { Assistant } from "../lib/prefs.ts";
 import { AudioLines } from "lucide-react";
 
-interface Props { t: T; lang: Lang; session?: string; name?: string; chat: Chat; local: LocalChat; /** Who answers, from the assistant choice. */ target: "claude" | "local"; /** The project menu under the box (ChatTools). */ tools: ReactNode; /** The open local thread. */ thread: string; /** The browser has speech recognition. */ voice: boolean; /** Dictation is on in Settings. */ voiceOn: boolean; onVoiceOn: () => void; onAssistant: (a: Assistant) => void; onNewChat: () => void }
+interface Props { t: T; lang: Lang; session?: string; name?: string; chat: Chat; local: LocalChat; /** Who answers, from the assistant choice. */ target: "claude" | "local"; /** The project menu under the box (ChatTools). */ tools: ReactNode; /** The usage line (UsageLine). */ usage: ReactNode; /** The open local thread. */ thread: string; /** The browser has speech recognition. */ voice: boolean; /** Dictation is on in Settings. */ voiceOn: boolean; onVoiceOn: () => void; onAssistant: (a: Assistant) => void; onNewChat: () => void }
 
-export function CommandBar({ t, lang, session, name, chat, local, target, tools, thread, voice, voiceOn, onVoiceOn, onAssistant, onNewChat }: Props) {
+export function CommandBar({ t, lang, session, name, chat, local, target, tools, usage, thread, voice, voiceOn, onVoiceOn, onAssistant, onNewChat }: Props) {
   const isLocal = local.enabled && target === "local";
   const capable = isLocal || (session !== undefined && chat.live.has(session));
   const messages = isLocal ? local.messages : chat.messages;
@@ -90,7 +90,7 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
         files={ids.length} blocked={holding} onFiles={att.add}
         leading={<AttachButton t={t} onFiles={att.add} disabled={busy || !capable} onNewChat={onNewChat} />}
         trailing={<><Soon t={t} icon={<AudioLines size={18} aria-hidden />} label={t("voice.mode")} phase={9} round />{voice && <MicButton t={t} listening={mic.listening} onToggle={mic.listening ? mic.stop : mic.start} disabled={busy || !capable} on={voiceOn} onTurnOn={() => { onVoiceOn(); if (capable) mic.start(); }} />}</>}
-        footer={<ComposerFooter t={t} project={tools} picker={<ModelPicker t={t} target={target} localEnabled={local.enabled} model={local.model} onAssistant={onAssistant} />} />}
+        footer={<ComposerFooter t={t} project={tools} usage={usage} picker={<ModelPicker t={t} target={target} localEnabled={local.enabled} model={local.model} onAssistant={onAssistant} />} />}
         above={<>
           <ChipList t={t} chips={att.chips} onRemove={att.remove} />
           {note !== undefined && <p role="status" className="mb-2 text-xs text-torii">{t(note === "noImages" ? "attach.noImages" : "attach.pdfLocal")}</p>}

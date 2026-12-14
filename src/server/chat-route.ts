@@ -9,6 +9,7 @@ import { MAX_FILES_PER_MESSAGE, readUpload } from "../core/uploads.ts";
 import { appendInbox, isLive, isValidSessionId, listLiveChats, readLink, MAX_TEXT, readMessages } from "../core/chat.ts";
 import type { Route } from "./http.ts";
 import { readJsonWrite, reply } from "./write.ts";
+import { readSessionLine } from "./source.ts";
 
 export function chatRoute(home: string): Route {
   let audit: AuditLog | undefined;
@@ -21,7 +22,8 @@ export function chatRoute(home: string): Route {
       const live = isLive(home, session);
       // The working folder (#142) only while the session runs: its link.json is the source.
       const cwd = live ? (readLink(home, session)?.cwd ?? null) : null;
-      return reply(res, 200, { session, live, cwd, messages: readMessages(home, session) });
+      const line = live ? (readSessionLine(home, session) ?? null) : null;
+      return reply(res, 200, { session, live, cwd, line, messages: readMessages(home, session) });
     }
     // POST (guard.ts lets nothing else through on this path)
     const body = await readJsonWrite(req, res);
