@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
 import type { Key, T } from "../lib/i18n.ts";
 import { layout } from "../lib/map.ts";
+import { isLive } from "../lib/contact.ts";
 import { COMPANY_TOOL, SESSION_TOOL } from "../lib/rows.ts";
 import type { Kind, Row } from "../lib/rows.ts";
 import { Mark } from "./Mark.tsx";
@@ -25,7 +26,7 @@ export function Badge({ kind }: { kind: Kind }) {
   }
 }
 
-export function CommandMap({ rows, t, onAssistant }: { rows: Row[]; t: T; onAssistant: () => void }) {
+export function CommandMap({ rows, contact, now, t, onAssistant }: { rows: Row[]; contact: ReadonlyMap<string, number>; now: number; t: T; onAssistant: () => void }) {
   const m = useMemo(() => layout(rows), [rows]);
   const fit: Box = [m.box.x, m.box.y, m.box.w, m.box.h];
   const [vb, setVb] = useState<Box>();
@@ -92,16 +93,17 @@ export function CommandMap({ rows, t, onAssistant }: { rows: Row[]; t: T; onAssi
           ))}
           {m.hubs.map((h) => {
             const hot = h.needs > 0;
+            const live = isLive(contact.get(h.key), now);
             return (
               <g key={h.key}>
-                <path d={`M0 0Q${h.x / 2} ${h.y / 2 - 30} ${h.x} ${h.y}`} fill="none" className={hot ? "stroke-torii" : "stroke-strong"} strokeOpacity={hot ? 0.9 : 0.55} strokeWidth="1.4" strokeDasharray={hot ? "5 4" : undefined} />
+                <path d={`M0 0Q${h.x / 2} ${h.y / 2 - 30} ${h.x} ${h.y}`} fill="none" className={`${live ? `stroke-${TINT[h.kind]} map-flow` : hot ? "stroke-torii" : "stroke-strong"}`} strokeOpacity={live || hot ? 0.9 : 0.55} strokeWidth="1.4" strokeDasharray={live || hot ? "5 4" : undefined} />
                 {hot && <g transform={`translate(${h.x / 2} ${h.y / 2 - 15})`}><title>{t("map.needsOn", { n: h.needs })}</title><circle r="9" className="fill-raised stroke-torii" /><text y="3.5" textAnchor="middle" fontSize="10.5" fontWeight="700" className="fill-torii">{h.needs}</text></g>}
               </g>
             );
           })}
           {m.hubs.map((h) => (
             <g key={h.key} transform={`translate(${h.x} ${h.y})`}>
-              <title>{`${toolName(h.key)} · ${t(WORD[h.kind])}`}</title>
+              <title>{`${toolName(h.key)} · ${t(WORD[h.kind])}${isLive(contact.get(h.key), now) ? ` · ${t("map.live")}` : ""}`}</title>
               <rect x="-17" y="-17" width="34" height="34" rx="9" className={`fill-sunken stroke-${TINT[h.kind]}`} strokeWidth="1.6" />
               <circle r="4" className="fill-stone" />
               <g transform="translate(15 -15)"><circle r="6.5" className="fill-raised stroke-hairline" /><Badge kind={h.kind} /></g>
@@ -139,6 +141,7 @@ export function CommandMap({ rows, t, onAssistant }: { rows: Row[]; t: T; onAssi
         {(["needs", "working", "stuck", "idle"] as const).map((k) => (
           <span key={k} className="flex items-center gap-1.5"><svg viewBox="-7 -7 14 14" width="12" height="12" aria-hidden><Badge kind={k} /></svg>{t(WORD[k])}</span>
         ))}
+        <span className="flex items-center gap-1.5"><svg viewBox="0 0 22 6" width="22" height="6" aria-hidden><line x1="1" y1="3" x2="21" y2="3" className="stroke-stone" strokeWidth="1.4" strokeDasharray="5 4" /></svg>{t("map.live")}</span>
         <span>{t("map.legendNote")}</span>
       </footer>
     </section>
