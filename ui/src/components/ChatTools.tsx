@@ -1,12 +1,13 @@
-// The tools row above the conversation (#162): the "Chats" picker and
+// The project menu under the box (#162, P1-041): the working folder, the chats and
 // "New chat" (who answers is picked under the box, P1-034). Local target: threads. Claude target: live chat-ready sessions, and New chat opens the launch dialog.
-import { Plus } from "lucide-react";
+import { Box, Check, ChevronDown, Copy, FolderOpen, Plus } from "lucide-react";
+import { openFolder } from "../lib/chat.ts";
+import { projectName } from "../lib/composer.ts";
 import { useEffect, useState } from "react";
 import type { Threads } from "../hooks/useThreads.ts";
 import type { T } from "../lib/i18n.ts";
 import { newThreadId, sessionName } from "../lib/newchat.ts";
 import type { Assistant } from "../lib/prefs.ts";
-import { ChatPicker } from "./ChatPicker.tsx";
 import { Dialog } from "./Dialog.tsx";
 import { LocalModelCard } from "./LocalModelCard.tsx";
 import { NewChatDialog } from "./NewChatDialog.tsx";
@@ -25,9 +26,11 @@ interface Props {
   threads: Threads;
   noticeSeen: boolean;
   onNoticeSeen: () => void;
+  /** The working folder of the selected Claude session. */
+  cwd: string | null;
 }
 
-export function ChatTools({ t, target, localEnabled, onAssistant, session, live, names, onSession, threads, noticeSeen, onNoticeSeen }: Props) {
+export function ChatTools({ t, target, localEnabled, onAssistant, session, live, names, onSession, threads, noticeSeen, onNoticeSeen, cwd }: Props) {
   const [dialog, setDialog] = useState<"new" | "setup">();
   const isLocal = target === "local";
   // Setting up from the dialog: as soon as the saved settings turn the model on, make it the assistant.
@@ -41,14 +44,43 @@ export function ChatTools({ t, target, localEnabled, onAssistant, session, live,
     if (isLocal) threads.select(newThreadId());
     else setDialog("new");
   };
+  const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const project = projectName(cwd) ?? (isLocal ? t("picker.local") : t("chat.chats"));
+  const current = isLocal ? threads.thread : session;
+  const item = "flex min-h-9 w-full items-center gap-2 rounded-md px-2 text-start text-sm hover:bg-ink/5 focus-visible:outline-2";
+  const pick = (id: string): void => { setOpen(false); (isLocal ? threads.select : onSession)(id); };
   return (
-    <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-      <ChatPicker t={t} value={isLocal ? threads.thread : session} choices={choices} onPick={isLocal ? threads.select : onSession}
-        {...(isLocal ? { onOpen: threads.refresh } : {})} />
-      <button type="button" onClick={newChat} className="flex min-h-10 items-center gap-1.5 rounded-md border border-strong px-3 text-sm hover:border-ink">
-        <Plus size={16} aria-hidden />{t("chat.new")}
+    <div className="relative" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false); }}
+      onKeyDown={(e) => { if (e.key === "Escape" && open) { e.stopPropagation(); setOpen(false); } }}>
+      <button type="button" aria-haspopup="menu" aria-expanded={open} title={cwd ?? ""}
+        onClick={() => { if (!open && isLocal) threads.refresh(); setOpen((o) => !o); setCopied(false); }}
+        className="inline-flex min-h-8 max-w-60 items-center gap-1.5 rounded-md px-1.5 text-xs text-stone hover:bg-ink/5 hover:text-ink focus-visible:outline-2">
+        <Box size={14} aria-hidden /><bdi className="truncate">{project}</bdi><ChevronDown size={12} aria-hidden />
       </button>
-      {isLocal && !localEnabled && <button type="button" onClick={() => setDialog("setup")} className="min-h-10 text-sm underline">{t("chat.setupLocal")}</button>}
+      {open && (
+        <div role="menu" aria-label={t("chat.chats")} className="absolute bottom-full start-0 z-40 mb-2 max-h-80 w-72 overflow-y-auto rounded-lg border border-hairline bg-overlay p-1 shadow-xl">
+          <button type="button" role="menuitem" autoFocus onClick={() => { setOpen(false); newChat(); }} className={item}><Plus size={14} aria-hidden />{t("chat.new")}</button>
+          <p className="px-2 pt-2 pb-0.5 text-[11px] text-stone">{t("chat.chats")}</p>
+          {choices.length === 0 && <p className="px-2 py-1 text-xs text-stone">{t("chat.noChats")}</p>}
+          {choices.map((c) => (
+            <button key={c.id} type="button" role="menuitemradio" aria-checked={c.id === current} onClick={() => pick(c.id)} className={item}>
+              <Check size={14} aria-hidden className={c.id === current ? "shrink-0" : "invisible shrink-0"} /><bdi className="flex-1 truncate">{c.label}</bdi>
+            </button>
+          ))}
+          {cwd !== null && session !== undefined && !isLocal && (
+            <>
+              <div className="my-1 border-t border-hairline" />
+              <p className="truncate px-2 pb-0.5 text-[11px] text-stone [direction:rtl] text-left" title={cwd}><bdi>{cwd}</bdi></p>
+              <button type="button" role="menuitem" onClick={() => { setOpen(false); void openFolder(session); }} className={item}><FolderOpen size={14} aria-hidden />{t("chat.openFolder")}</button>
+              <button type="button" role="menuitem" onClick={() => void navigator.clipboard.writeText(cwd).then(() => setCopied(true), () => undefined)} className={item}>
+                <Copy size={14} aria-hidden />{t(copied ? "chat.copied" : "chat.copyPath")}
+              </button>
+            </>
+          )}
+          {isLocal && !localEnabled && <button type="button" role="menuitem" onClick={() => { setOpen(false); setDialog("setup"); }} className={item}>{t("chat.setupLocal")}</button>}
+        </div>
+      )}
       {dialog === "new" && <NewChatDialog t={t} noticeSeen={noticeSeen} onNoticeSeen={onNoticeSeen} onClose={() => setDialog(undefined)}
         onReady={(id) => { onSession(id); setDialog(undefined); }} />}
       {dialog === "setup" && <Dialog title={t("chat.setupLocal")} closeLabel={t("chat.close")} onClose={() => setDialog(undefined)}><LocalModelCard t={t} /></Dialog>}

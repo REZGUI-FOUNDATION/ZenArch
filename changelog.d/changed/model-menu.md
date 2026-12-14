@@ -1,0 +1,1 @@
+The chat footer works like a full chat app: a Model menu with Claude models and effort levels or the local gateway models in nested lists, and one project menu under the box for the folder, the chats and New chat (thanks @reztahardz)

@@ -1,6 +1,7 @@
 // Start a new Claude Code chat session from the page (#162): read the folders, pick one, open the terminal,
 // then wait until a session that was not live before shows a chat channel. The wait reads GET /api/chat every
 // 2 s while the page is visible and stops after 3 minutes. The browser never sends a path, only an index.
+import { readChoice } from "../lib/claude-choice.ts";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { parseLive } from "../lib/chat.ts";
 import { getLaunchInfo, launchChat, newSessionId, pickFolder, WAIT_MAX_MS, WAIT_POLL_MS } from "../lib/newchat.ts";
@@ -69,7 +70,7 @@ export function useLaunch(onReady: (id: string) => void): Launch {
     setPhase("opening");
     void (async () => {
       before.current = new Set((await readLive()) ?? []);
-      const r = await launchChat(folder);
+      const r = await launchChat(folder, fetch, readChoice());
       if (!r.ok) { setError(r.error); setPhase("form"); }
       else if (!r.value.ok) { setCopy(r.value.copy); setPhase("copy"); }
       else setPhase("waiting");

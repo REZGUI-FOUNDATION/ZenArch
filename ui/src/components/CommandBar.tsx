@@ -23,7 +23,7 @@ import { Soon } from "./Soon.tsx";
 import type { Assistant } from "../lib/prefs.ts";
 import { AudioLines } from "lucide-react";
 
-interface Props { t: T; lang: Lang; session?: string; name?: string; chat: Chat; local: LocalChat; /** Who answers, from the assistant choice. */ target: "claude" | "local"; /** The row above the conversation (ChatTools). */ tools: ReactNode; /** The open local thread. */ thread: string; /** Dictation is on in Settings and the browser has it. */ voice: boolean; onAssistant: (a: Assistant) => void }
+interface Props { t: T; lang: Lang; session?: string; name?: string; chat: Chat; local: LocalChat; /** Who answers, from the assistant choice. */ target: "claude" | "local"; /** The project menu under the box (ChatTools). */ tools: ReactNode; /** The open local thread. */ thread: string; /** Dictation is on in Settings and the browser has it. */ voice: boolean; onAssistant: (a: Assistant) => void }
 
 export function CommandBar({ t, lang, session, name, chat, local, target, tools, thread, voice: voiceOn, onAssistant }: Props) {
   const isLocal = local.enabled && target === "local";
@@ -79,10 +79,9 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
       onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDrag(false); }}
       onDrop={(e) => { setDrag(false); if (capable && e.dataTransfer.files.length > 0) { e.preventDefault(); att.add([...e.dataTransfer.files]); } }}>
       {drag && <p role="status" className="mb-1 px-1 text-xs text-torii">{t("attach.drop")}</p>}
-      {tools}
       {capable && (
         <section aria-label={t("chat.title", { name: title })} className="mb-2 rounded-xl border border-hairline bg-raised">
-          <ChatHeader t={t} title={title} {...(!isLocal && session !== undefined ? { session } : {})} cwd={isLocal ? null : chat.cwd} />
+          <ChatHeader t={t} title={title} />
           <ChatLog t={t} lang={lang} scope={key} messages={messages} senderOut={sender} waiting={waiting} streaming={isLocal ? local.streaming : undefined}
             failed={here} onRetry={() => void submit(here?.text ?? "")} onEdit={() => { if (here) { edit(here.text); setFailed(undefined); } }} />
         </section>
@@ -91,7 +90,7 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
         files={ids.length} blocked={holding} onFiles={att.add}
         leading={<AttachButton t={t} onFiles={att.add} disabled={busy || !capable} />}
         trailing={<>{capable && voiceOn && <MicButton t={t} listening={mic.listening} onToggle={mic.listening ? mic.stop : mic.start} disabled={busy} />}<Soon t={t} icon={<AudioLines size={18} aria-hidden />} label={t("voice.mode")} phase={9} round /></>}
-        footer={<ComposerFooter t={t} cwd={isLocal ? null : chat.cwd} picker={<ModelPicker t={t} target={target} localEnabled={local.enabled} model={local.model} onAssistant={onAssistant} />} />}
+        footer={<ComposerFooter t={t} project={tools} picker={<ModelPicker t={t} target={target} localEnabled={local.enabled} model={local.model} onAssistant={onAssistant} />} />}
         above={<>
           <ChipList t={t} chips={att.chips} onRemove={att.remove} />
           {note !== undefined && <p role="status" className="mb-2 text-xs text-torii">{t(note === "noImages" ? "attach.noImages" : "attach.pdfLocal")}</p>}
