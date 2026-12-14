@@ -30,7 +30,7 @@ const xml = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;"
 export const desktopArg = (s: string): string => `"${s.replace(/[\\"`$]/g, "\\$&").replace(/%/g, "%%")}"`;
 
 /** The old Windows entry (before P1-080), removed when autostart is written or turned off. */
-export const legacyAutostartFile = (file: string): string => path.join(path.dirname(file), "ZenArch.cmd");
+export const legacyAutostartFile = (file: string): string => file.replace(/ZenArch\.lnk$/, "ZenArch.cmd");
 
 /** The icon launcher run by wscript.exe (P1-019), shipped in assets/. */
 export const launcherFile = (): string => path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "assets", "zenarch-launch.js");
