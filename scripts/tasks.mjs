@@ -167,7 +167,7 @@ function cli(argv) {
     return 0;
   }
   if (cmd === "milestones") {
-    for (const m of ms) {
+    for (const m of [...ms].sort((a, b) => phaseOf(a.id) - phaseOf(b.id))) {
       const { found } = tasksOf(m.tasks, rows);
       const done = found.filter((r) => r.status === "done").length;
       console.log(`${m.id} ${deriveStatus(found) ?? m.status}${found.length ? ` ${done}/${found.length}` : ""} ${m.title}`);

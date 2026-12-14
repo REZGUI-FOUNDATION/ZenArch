@@ -9,6 +9,8 @@ currentVersion: 0.1.0 (public preview, 13/12/2026)
 
 <p align="center"><img src="docs/assets/diagrams/growing.svg" width="100%" alt="The ZenArch path: phase 0 done, phase 1 being built, version 1.0 after phase 5, then phases 6 to 10 and the horizon."></p>
 
+**Three levels.** This file holds the phases. The [detailed roadmap](docs/roadmap/README.md) splits each phase into milestones with their status, and the [task board](tasks/README.md) splits milestones into one-PR tasks.
+
 **Versions, not dates.** A phase ships when its measured exit condition is met, and it is used for at least a week before the next one starts. This file is updated with every release.
 
 **The core is MIT and free, forever.** Paid offers, if any ever exist, will be optional services or add-ons around the core, never a locked core.
@@ -104,7 +106,7 @@ ZenArch aims to cover at least the core features of the two dashboards that insp
 
 ## For contributors
 
-Every task of every phase, with its status (done, doing, ready, design, blocked, waiting for the maintainers), is on the public [task board](tasks/README.md). Take the next one with `node scripts/tasks.mjs next`.
+Every task of every phase, with its status (done, doing, ready, design, blocked, waiting for the maintainers), is on the public [task board](tasks/README.md); the milestones above them are in the [detailed roadmap](docs/roadmap/README.md). Take the next one with `node scripts/tasks.mjs next`.
 
 Where each kind of help goes, by version:
 
