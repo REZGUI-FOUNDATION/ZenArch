@@ -35,7 +35,7 @@ Phase 1 (parts 1.1 to 1.10) is built. This file holds the 0.1.0 release steps an
 | P1-031 | Chat window design: the board chose the same layout and behaviour as Claude's chat (14/12/2026), in our own code and brand | design | ✅ done | board | - | - |
 | P1-032 | Split the chosen chat design into build rows (P1-033 to P1-037) | design | ✅ done | any | P1-031 | - |
 | P1-033 | Composer like Claude's chat: + menu, mic and send in the box; footer with project, Local, branch, model and mode; features not built yet shown grey with their phase | feat | ✅ done | any | P1-032 | - |
-| P1-034 | Model and source picker in the footer, like Claude's model menu: Claude session or a local gateway model, switched in one click | feat | 🟢 ready | any | P1-033 | - |
+| P1-034 | Model and source picker in the footer, like Claude's model menu: Claude session or a local gateway model, switched in one click | feat | ✅ done | any | P1-033 | - |
 | P1-035 | Several saved local gateways (for example FreeLLMAPI and OmniRoute), each with its models in the picker | feat | 🟢 ready | any | P1-034 | - |
 | P1-036 | Footer shows the git branch of the session's folder (read only) | feat | 🟢 ready | any | P1-033 | - |
 | P1-037 | Follow Claude's chat: at each tech watch, compare its composer with ours and add a row for each change | chore | 🟢 ready | day | P1-033 | - |

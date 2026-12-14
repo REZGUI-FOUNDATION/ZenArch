@@ -50,7 +50,7 @@ export function Command({ s, live, now, t, lang, level, voice, assistant, onAssi
   const target = assistant === "local" ? "local" : "claude";
   const tools = <ChatTools t={t} target={target} localEnabled={local.enabled} onAssistant={onAssistant} session={selected} live={chat.live} names={names}
     onSession={setPicked} threads={threads} noticeSeen={noticeSeen} onNoticeSeen={onNoticeSeen} />;
-  const bar = <CommandBar t={t} lang={lang} chat={chat} local={local} voice={voice} target={target} tools={tools} thread={threads.thread}
+  const bar = <CommandBar t={t} lang={lang} chat={chat} local={local} voice={voice} target={target} tools={tools} thread={threads.thread} onAssistant={onAssistant}
     {...(selected !== undefined ? { session: selected } : {})} {...(name !== undefined ? { name } : {})} />;
   const top = <StatTiles counts={tally(rows)} oldest={oldestWait(s.needsYou.map((x) => x.waitingMs))} quota={s.quota} t={t} lang={lang} />;
   const welcome = isFirstRun(s) && <Welcome t={t} assistant={assistant} onPick={onAssistant} />;
