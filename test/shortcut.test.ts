@@ -13,7 +13,7 @@ test("the brand icons and the Windows launcher ship in assets/", () => {
   assert.ok(existsSync(iconFile("ico")));
   assert.ok(existsSync(iconFile("png")));
   const js = readFileSync(launcherScript(), "utf8");
-  assert.match(js, /\.Run\(line, 0, false\)/); // hidden window, do not wait
+  assert.match(js, /\.Run\(parts.join\(" "\), 0, false\)/); // hidden window, do not wait
 });
 
 test("Windows: both .lnk files start the CLI with --no-wait through wscript.exe (no console), with the icon", () => {
