@@ -29,6 +29,17 @@ export function readRateLimits(home: string): unknown {
   }
 }
 
+/** The status line copy of one session (P1-045), or undefined. The id is checked by the caller. */
+export function readSessionLine(home: string, session: string): unknown {
+  const file = resolveInside(home, `sensors/lines/${session}.json`);
+  if (!existsSync(file)) return undefined;
+  try {
+    return JSON.parse(readFileSync(file, "utf8"));
+  } catch {
+    return undefined;
+  }
+}
+
 /** The situation report for the last 24 hours, as the server shows it. */
 export function currentSitrep(home: string, now: Date = new Date()): Sitrep {
   const { from, to } = sitrepWindow(now);

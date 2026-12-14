@@ -83,7 +83,7 @@ export function App() {
               onPick={(assistant, session) => { setFresh(session); setPrefs({ assistant }); }} />
           )}
           {tab === "settings" && <Settings prefs={prefs} set={setPrefs} t={t} onKeys={() => setHelp(true)} update={update} onUpdate={refreshUpdate} />}
-          {chosen && tab === "command" && s && <Command s={s} live={live} now={now} t={t} lang={lang} level={prefs.level} voice={prefs.voice && speechSupported(window as unknown as SpeechHost)} assistant={prefs.assistant} onAssistant={(assistant) => setPrefs({ assistant })} pins={pins} noticeSeen={prefs.launchNoticeSeen === true} onNoticeSeen={() => setPrefs({ launchNoticeSeen: true })} initialSession={fresh} />}
+          {chosen && tab === "command" && s && <Command s={s} live={live} now={now} t={t} lang={lang} level={prefs.level} voice={speechSupported(window as unknown as SpeechHost)} voiceOn={prefs.voice} onVoiceOn={() => setPrefs({ voice: true })} assistant={prefs.assistant} onAssistant={(assistant) => setPrefs({ assistant })} pins={pins} noticeSeen={prefs.launchNoticeSeen === true} onNoticeSeen={() => setPrefs({ launchNoticeSeen: true })} initialSession={fresh} />}
           {chosen && tab === "sessions" && s && <Sessions s={s} t={t} lang={lang} pins={pins} />}
           {chosen && tab === "agents" && s && <Agents s={s} t={t} lang={lang} />}
           {chosen && tab === "quota" && s && <Quota quota={s.quota} t={t} lang={lang} now={now} />}

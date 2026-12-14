@@ -7,7 +7,7 @@
 import { execFile, spawn } from "node:child_process";
 import path from "node:path";
 import { AuditLog } from "../core/audit.ts";
-import { commandFor, detectTerminal, encodeCommand, folderExists, launchPlan, readFolders, saveFolder, writeScript } from "../core/launch.ts";
+import { commandFor, detectTerminal, encodeCommand, folderExists, launchPlan, parseChoice, readFolders, saveFolder, writeScript } from "../core/launch.ts";
 import type { LaunchPlan } from "../core/launch.ts";
 import type { Route } from "./http.ts";
 import { readJsonWrite, reply } from "./write.ts";
@@ -118,6 +118,12 @@ export function launchRoute(home: string, overrides: Partial<LaunchDeps> = {}): 
     if (folders.length === 0) return reply(res, 400, { error: "pick a folder first" });
     if (typeof index !== "number" || !Number.isInteger(index) || index < 0 || index >= folders.length) return reply(res, 400, { error: "folder must be an index into the saved folders" });
     const folder = folders[index] as string;
+    let choice;
+    try {
+      choice = parseChoice(b["model"], b["effort"]);
+    } catch (e) {
+      return reply(res, 400, { error: (e as Error).message });
+    }
     if (deps.now() - lastLaunch < LAUNCH_GAP_MS) return reply(res, 429, { error: "wait a few seconds before launching again" });
     lastLaunch = deps.now();
     const terminal = deps.detect();
@@ -126,14 +132,14 @@ export function launchRoute(home: string, overrides: Partial<LaunchDeps> = {}): 
       return reply(res, 200, { ok: false, copy: commandFor(deps.platform) });
     }
     try {
-      const script = deps.platform === "win32" ? undefined : writeScript(home, folder, true);
-      const plan = launchPlan(deps.platform, { wt: terminal === "wt", folder, home, ...(script === undefined ? {} : { script }), terminal });
+      const script = deps.platform === "win32" ? undefined : writeScript(home, folder, true, choice);
+      const plan = launchPlan(deps.platform, { wt: terminal === "wt", folder, home, choice, ...(script === undefined ? {} : { script }), terminal });
       await deps.start(plan);
     } catch {
       return reply(res, 500, { error: "the terminal could not be started" });
     }
     saveFolder(home, folder);
-    log("chat.launch", { terminal });
+    log("chat.launch", { terminal, model: choice.model ?? null, effort: choice.effort ?? null });
     return reply(res, 200, { ok: true, terminal, startedAt: new Date(deps.now()).toISOString() });
   };
 }

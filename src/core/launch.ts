@@ -9,6 +9,31 @@ export const MAX_FOLDERS = 8;
 /** The interactive command, the same as docs/chat.md. Never `-p`, never skip-permissions. */
 export const CLAUDE_ARGS = "--dangerously-load-development-channels server:zenarch";
 
+/** Model aliases and effort levels a new session may start with (`claude --help`, Claude Code 2.1.346). Allow-lists:
+ * only these words ever reach a command line. */
+export const CLAUDE_MODELS = ["fable", "opus", "sonnet", "haiku"] as const;
+export const EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const;
+export interface ClaudeChoice { model?: (typeof CLAUDE_MODELS)[number]; effort?: (typeof EFFORTS)[number] }
+
+/** A model or effort from untrusted input, or undefined when absent; throws on any other value. */
+export function parseChoice(model: unknown, effort: unknown): ClaudeChoice {
+  const out: ClaudeChoice = {};
+  if (model !== undefined && model !== "") {
+    if (!(CLAUDE_MODELS as readonly unknown[]).includes(model)) throw new Error(`model is one of ${CLAUDE_MODELS.join(", ")}`);
+    out.model = model as (typeof CLAUDE_MODELS)[number];
+  }
+  if (effort !== undefined && effort !== "") {
+    if (!(EFFORTS as readonly unknown[]).includes(effort)) throw new Error(`effort is one of ${EFFORTS.join(", ")}`);
+    out.effort = effort as (typeof EFFORTS)[number];
+  }
+  return out;
+}
+
+/** The extra flags for a choice, with a leading space, or "". */
+export function choiceFlags(c: ClaudeChoice = {}): string {
+  return `${c.model === undefined ? "" : ` --model ${c.model}`}${c.effort === undefined ? "" : ` --effort ${c.effort}`}`;
+}
+
 export interface LaunchPlan {
   cmd: string;
   args: string[];
@@ -27,6 +52,8 @@ export interface PlanInput {
   home?: string;
   /** The Linux terminal program; default x-terminal-emulator. */
   terminal?: string;
+  /** Model and effort for the new session. */
+  choice?: ClaudeChoice;
 }
 
 /** The PowerShell line a Windows terminal runs. */
@@ -54,21 +81,22 @@ export function psQuote(value: string): string {
 }
 
 /** The PowerShell line for a launch: the home (when given) as ZENARCH_HOME, then the command. */
-export function windowsLine(home?: string): string {
-  return home === undefined ? WINDOWS_COMMAND : `$env:ZENARCH_HOME=${psQuote(home)}; ${WINDOWS_COMMAND}`;
+export function windowsLine(home?: string, choice?: ClaudeChoice): string {
+  const cmd = WINDOWS_COMMAND + choiceFlags(choice);
+  return home === undefined ? cmd : `$env:ZENARCH_HOME=${psQuote(home)}; ${cmd}`;
 }
 
 /** The sh script macOS and Linux terminals run. */
-export function scriptText(folder: string, home?: string): string {
+export function scriptText(folder: string, home?: string, choice?: ClaudeChoice): string {
   const env = home === undefined ? "" : `ZENARCH_HOME=${shQuote(home)} `;
-  return `#!/bin/sh\ncd ${shQuote(folder)} || exit 1\n${env}ZENARCH_CHAT=1 exec claude ${CLAUDE_ARGS}\n`;
+  return `#!/bin/sh\ncd ${shQuote(folder)} || exit 1\n${env}ZENARCH_CHAT=1 exec claude ${CLAUDE_ARGS}${choiceFlags(choice)}\n`;
 }
 
 /** What to spawn for a launch. The folder is the cwd (and wt's -d), never part of a command string. */
 export function launchPlan(platform: NodeJS.Platform, input: PlanInput): LaunchPlan {
   const { folder } = input;
   if (platform === "win32") {
-    const enc = encodeCommand(windowsLine(input.home));
+    const enc = encodeCommand(windowsLine(input.home, input.choice));
     if (input.wt) return { cmd: "wt.exe", args: ["-w", "new", "-d", folder, "powershell.exe", "-NoExit", "-EncodedCommand", enc], cwd: folder, ...(input.home === undefined ? {} : { home: input.home }) };
     return { cmd: "cmd.exe", args: ["/d", "/c", "start", "", "powershell.exe", "-NoExit", "-EncodedCommand", enc], cwd: folder, ...(input.home === undefined ? {} : { home: input.home }) };
   }
@@ -141,10 +169,10 @@ export function saveFolder(home: string, folder: string): string[] {
 }
 
 /** Write the launch script (macOS and Linux) to <home>/launch/zenarch-chat.command, mode 0700. */
-export function writeScript(home: string, folder: string, passHome = false): string {
+export function writeScript(home: string, folder: string, passHome = false, choice?: ClaudeChoice): string {
   const file = resolveInside(home, "launch/zenarch-chat.command");
   mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
-  writeFileSync(file, scriptText(folder, passHome ? home : undefined), { mode: 0o700 });
+  writeFileSync(file, scriptText(folder, passHome ? home : undefined, choice), { mode: 0o700 });
   return file;
 }
 

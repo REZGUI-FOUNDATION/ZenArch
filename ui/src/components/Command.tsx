@@ -1,5 +1,6 @@
 // The command screen. Seat: layout A. Operations room: layout A, then the full sessions view and
 // the quota in detail. Headquarters: every section as a panel to drag, reorder and keep.
+import { UsageLine } from "./UsageLine.tsx";
 import { useCallback, useMemo, useState, useEffect } from "react";
 import { useChat } from "../hooks/useChat.ts";
 import { useLocalChat } from "../hooks/useLocalChat.ts";
@@ -31,9 +32,9 @@ import { Welcome } from "./Welcome.tsx";
 import { isFirstRun } from "../lib/welcome.ts";
 import { StatTiles } from "./StatTiles.tsx";
 
-interface Props { s: Sitrep; live: LiveState; now: number; t: T; lang: Lang; level: Level; voice: boolean; assistant: Assistant | undefined; onAssistant: (a: Assistant) => void; pins: Pins; noticeSeen: boolean; onNoticeSeen: () => void; /** A session to select at once (just started from the first screen). */ initialSession?: string | undefined }
+interface Props { s: Sitrep; live: LiveState; now: number; t: T; lang: Lang; level: Level; voice: boolean; voiceOn: boolean; onVoiceOn: () => void; assistant: Assistant | undefined; onAssistant: (a: Assistant) => void; pins: Pins; noticeSeen: boolean; onNoticeSeen: () => void; /** A session to select at once (just started from the first screen). */ initialSession?: string | undefined }
 
-export function Command({ s, live, now, t, lang, level, voice, assistant, onAssistant, pins, noticeSeen, onNoticeSeen, initialSession }: Props) {
+export function Command({ s, live, now, t, lang, level, voice, voiceOn, onVoiceOn, assistant, onAssistant, pins, noticeSeen, onNoticeSeen, initialSession }: Props) {
   const rows = pinFirst(toRows(s), pins.pinned, (r) => r.session);
   const [picked, setPicked] = useState<string | undefined>(initialSession);
   const row = rows.find((r) => r.session !== undefined && r.session === picked);
@@ -48,9 +49,11 @@ export function Command({ s, live, now, t, lang, level, voice, assistant, onAssi
   const name = row?.name ?? (selected !== undefined ? sessionName(selected, names, chat.cwd) ?? t("chat.newSession") : undefined);
   const pick = { live: chat.live, ...(selected !== undefined ? { selected } : {}), onSelect: setPicked };
   const target = assistant === "local" ? "local" : "claude";
-  const tools = <ChatTools t={t} target={target} localEnabled={local.enabled} onAssistant={onAssistant} session={selected} live={chat.live} names={names}
-    onSession={setPicked} threads={threads} noticeSeen={noticeSeen} onNoticeSeen={onNoticeSeen} />;
-  const bar = <CommandBar t={t} lang={lang} chat={chat} local={local} voice={voice} target={target} tools={tools} thread={threads.thread} onAssistant={onAssistant}
+  // "New chat" from the + menu: ChatTools owns the dialog, so it watches this counter.
+  const [newChat, setNewChat] = useState(0);
+  const tools = <ChatTools newChat={newChat} t={t} target={target} localEnabled={local.enabled} onAssistant={onAssistant} session={selected} live={chat.live} names={names}
+    onSession={setPicked} threads={threads} noticeSeen={noticeSeen} onNoticeSeen={onNoticeSeen} cwd={target === "local" ? null : chat.cwd} />;
+  const bar = <CommandBar t={t} lang={lang} chat={chat} local={local} voice={voice} voiceOn={voiceOn} onVoiceOn={onVoiceOn} onNewChat={() => setNewChat((n) => n + 1)} target={target} tools={tools} usage={<UsageLine t={t} lang={lang} quota={s.quota} line={chat.line} now={now} />} thread={threads.thread} onAssistant={onAssistant}
     {...(selected !== undefined ? { session: selected } : {})} {...(name !== undefined ? { name } : {})} />;
   const top = <StatTiles counts={tally(rows)} oldest={oldestWait(s.needsYou.map((x) => x.waitingMs))} quota={s.quota} t={t} lang={lang} />;
   const welcome = isFirstRun(s) && <Welcome t={t} assistant={assistant} onPick={onAssistant} />;
