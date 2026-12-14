@@ -2,11 +2,14 @@
 // ring, and each of the tool's sessions or agents fanned out around it. Only the centre links to a tool
 // (AGENTS.md rule 14: everything goes through ZenArch). Pure and deterministic: the same rows always give
 // the same picture, whatever their order. No DOM here.
+import { COMPANY_TOOL } from "./rows.ts";
 import type { Kind, Row } from "./rows.ts";
+import { treeSpots } from "./tree.ts";
 
 /** A tool node: its status is the loudest of its rows; `needs` counts the rows that wait for the human. */
-export interface MapHub { key: string; label: string; x: number; y: number; kind: Kind; needs: number; count: number; reach: number }
-export interface MapNode { key: string; label: string; kind: Kind; hub: string; x: number; y: number }
+export interface MapHub { key: string; label: string; x: number; y: number; kind: Kind; needs: number; count: number; reach: number; tree: boolean }
+/** `parent` (company trees only, P1-076): the node it hangs from; absent for a top agent, which hangs from its hub. */
+export interface MapNode { key: string; label: string; kind: Kind; hub: string; x: number; y: number; parent?: string; depth: number }
 /** The "+" add slot (P1-074): where a new tool would go. Its dashed line to the centre is not a route (rule 14). */
 export interface MapAdd { x: number; y: number }
 export interface MapLayout {
@@ -25,6 +28,7 @@ const GAP = 66; // room between two nodes of one ring, in map units (a label fit
 const SPREAD = (200 * Math.PI) / 180; // a hub's fan opens at most this wide, facing away from the centre
 const ringOf = (i: number) => 92 + i * 60; // distance of ring i from its hub
 const fits = (i: number) => Math.floor((SPREAD * ringOf(i)) / GAP) + 1;
+const STEP = 78; // room between two levels of a company tree
 const PAD = 70; // room for labels around the box
 
 /** The angle of a point on the hub ellipse (rx, ry), as used to place the hubs. */
@@ -51,9 +55,23 @@ export function layout(rows: readonly Row[], max = 30): MapLayout {
     const hx = Math.round(Math.cos(a) * rx);
     const hy = Math.round(Math.sin(a) * ry);
     const members = [...(groups.get(key) ?? [])].sort(byKey);
-    const hub: MapHub = { key, label: key, x: hx, y: hy, kind: "idle", needs: members.filter((r) => r.kind === "needs").length, count: members.length, reach: 0 };
+    const hub: MapHub = { key, label: key, x: hx, y: hy, kind: "idle", needs: members.filter((r) => r.kind === "needs").length, count: members.length, reach: 0, tree: key.startsWith(COMPANY_TOOL) };
     for (const r of members) if (rank[r.kind] < rank[hub.kind]) hub.kind = r.kind;
     hubs.push(hub);
+    if (hub.tree) { // an agent company grows as a tree away from the centre, each agent under the one it reports to
+      const byRow = new Map(members.map((r) => [r.key, r]));
+      for (const s of treeSpots(members, GAP, STEP, ringOf(0))) {
+        const r = byRow.get(s.key);
+        if (r === undefined) continue;
+        const x = hx + Math.cos(a) * s.along - Math.sin(a) * s.across;
+        const y = hy + Math.sin(a) * s.along + Math.cos(a) * s.across;
+        hub.reach = Math.max(hub.reach, Math.hypot(x - hx, y - hy));
+        const n: MapNode = { key: r.key, label: r.name, kind: r.kind, hub: key, x: Math.round(x), y: Math.round(y), depth: s.depth };
+        if (s.parent !== undefined) n.parent = s.parent;
+        nodes.push(n);
+      }
+      return;
+    }
     let ring = 0;
     let first = 0; // index of the first member on this ring
     members.forEach((r, j) => {
@@ -64,7 +82,7 @@ export function layout(rows: readonly Row[], max = 30): MapLayout {
       const off = ((j - first - (inRing - 1) / 2) * GAP + (ring % 2) * (GAP / 2)) / d;
       hub.reach = Math.max(hub.reach, d);
       nodes.push({
-        key: r.key, label: r.key.startsWith("s:") && r.group !== undefined ? (r.id ?? r.name) : r.name, kind: r.kind, hub: key,
+        key: r.key, label: r.key.startsWith("s:") && r.group !== undefined ? (r.id ?? r.name) : r.name, kind: r.kind, hub: key, depth: 0,
         x: Math.round(hx + Math.cos(a + off) * d), y: Math.round(hy + Math.sin(a + off) * d),
       });
     });

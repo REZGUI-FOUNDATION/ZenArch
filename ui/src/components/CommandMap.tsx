@@ -1,6 +1,7 @@
 // The network map (#88, P1-050): ZenArch in the centre, each connected tool a node on the first ring, linked
 // only to the centre (AGENTS.md rule 14). Each session or agent is drawn as the ZenArch mark in its status
 // colour with a small badge (board decision 3: circles, never the arc, on small badges). Scroll to zoom, drag to move, +/- and fit; keys + - 0.
+// P1-076: an agent company is drawn as a tree; each tool hub has a +/- toggle that shows or hides what is under it.
 // P1-073: Shift+drag, right-drag or a two-finger twist turns the map; [ ] turn by 15 degrees; the compass or N goes back to north.
 import { Maximize2, Minus, Plus, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -10,6 +11,8 @@ import type { Key, Lang, T } from "../lib/i18n.ts";
 import { notConnected } from "../lib/catalog.ts";
 import type { CatalogEntry } from "../lib/catalog.ts";
 import { layout } from "../lib/map.ts";
+import { directLinks } from "../lib/direct.ts";
+import { isOpen } from "../lib/tree.ts";
 import { angleAt, norm, northAt, turnView, turnedBox } from "../lib/rotate.ts";
 import type { Box } from "../lib/rotate.ts";
 import { isLive } from "../lib/contact.ts";
@@ -18,6 +21,7 @@ import type { Kind, Row } from "../lib/rows.ts";
 import { Mark } from "./Mark.tsx";
 import type { Tint } from "./Mark.tsx";
 
+const NONE: ReadonlyMap<string, number> = new Map();
 const ADD = "+"; // the `tool` value while the add picker is open (no tool key is "+")
 const TINT: Record<Kind, Tint> = { needs: "torii", working: "moss", stuck: "ochre", idle: "stone" };
 const WORD: Record<Kind, Key> = { needs: "state.needs", working: "state.working", stuck: "state.stuck", idle: "state.idle" };
@@ -32,7 +36,8 @@ export function Badge({ kind }: { kind: Kind }) {
   }
 }
 
-export function CommandMap({ rows, catalog = [], contact, now, t, lang, onAssistant }: { rows: Row[]; catalog?: readonly CatalogEntry[]; contact: ReadonlyMap<string, number>; now: number; t: T; lang: Lang; onAssistant: () => void }) {
+/** `direct`: row key to the time the assistant last contacted that agent directly (P1-077; nothing feeds it yet). */
+export function CommandMap({ rows, catalog = [], contact, direct = NONE, now, t, lang, onAssistant }: { rows: Row[]; catalog?: readonly CatalogEntry[]; contact: ReadonlyMap<string, number>; direct?: ReadonlyMap<string, number>; now: number; t: T; lang: Lang; onAssistant: () => void }) {
   const faint = useMemo(() => notConnected(catalog, rows), [catalog, rows]);
   const m = useMemo(() => layout(rows, 30), [rows]);
   const [rot, setRot] = useState(0); // degrees, clockwise; 0 is north
@@ -40,6 +45,12 @@ export function CommandMap({ rows, catalog = [], contact, now, t, lang, onAssist
   const [vb, setVb] = useState<Box>();
   const view = vb ?? fit; // follows the data until the user moves the map
   const [tool, setTool] = useState<string>();
+  const [chosen, setChosen] = useState<ReadonlyMap<string, boolean>>(new Map()); // per hub, in memory only
+  const counts = new Map(m.hubs.map((h) => [h.key, h.count]));
+  const open = (key: string) => isOpen(key, counts.get(key) ?? 0, chosen);
+  const flip = (key: string) => setChosen(new Map(chosen).set(key, !open(key)));
+  const nodeAt = new Map(m.nodes.map((n) => [n.key, n]));
+  const shown = m.nodes.filter((n) => open(n.hub));
   const svg = useRef<SVGSVGElement>(null);
   const drag = useRef<{ x: number; y: number; vb: Box; moved: boolean; spin: boolean }>(undefined);
   const pts = useRef(new Map<number, [number, number]>()); // pointers down, for the two-finger twist
@@ -152,7 +163,7 @@ export function CommandMap({ rows, catalog = [], contact, now, t, lang, onAssist
             <radialGradient id="map-halo"><stop offset="0" stopColor="var(--torii)" stopOpacity=".22" /><stop offset="1" stopColor="var(--torii)" stopOpacity="0" /></radialGradient>
           </defs>
           <g transform={`rotate(${rot})`}>
-          {m.hubs.map((h) => (
+          {m.hubs.filter((h) => open(h.key)).map((h) => (
             <circle key={h.key} cx={h.x} cy={h.y} r={h.reach + 36} className="fill-sunken stroke-hairline" fillOpacity=".5" strokeDasharray="2 5" />
           ))}
           {m.hubs.map((h) => {
@@ -165,6 +176,15 @@ export function CommandMap({ rows, catalog = [], contact, now, t, lang, onAssist
               </g>
             );
           })}
+          {shown.map((n) => { // company tree links: thin, in the hub's colour, each agent to the one it reports to (or to its hub)
+            const h = m.hubs.find((x) => x.key === n.hub);
+            if (!h?.tree) return null;
+            const p = (n.parent === undefined ? undefined : nodeAt.get(n.parent)) ?? h;
+            return <line key={`t:${n.key}`} x1={p.x} y1={p.y} x2={n.x} y2={n.y} className={`stroke-${TINT[h.kind]}`} strokeOpacity=".55" strokeWidth="1" />;
+          })}
+          {directLinks(m, direct, now, open).map((d) => ( // straight on screen, yet still a route through ZenArch (rule 14)
+            <line key={`d:${d.key}`} x1="0" y1="0" x2={d.x} y2={d.y} className="stroke-torii map-flow" strokeWidth="2" strokeDasharray="6 4" role="img" aria-label={t("map.direct", { name: d.label })} />
+          ))}
           {m.hubs.map((h) => (
             <g key={h.key} transform={`translate(${h.x} ${h.y}) rotate(${-rot})`} className="cursor-pointer" role="button" tabIndex={0} aria-pressed={tool === h.key}
               aria-label={`${toolName(h.key)}: ${t(WORD[h.kind])}`} onClick={() => setTool(tool === h.key ? undefined : h.key)}
@@ -176,6 +196,20 @@ export function CommandMap({ rows, catalog = [], contact, now, t, lang, onAssist
               <text y="34" textAnchor="middle" fontSize="12" fontWeight="600" className="fill-ink">{toolName(h.key)}</text>
             </g>
           ))}
+          {m.hubs.map((h) => { // the +/- toggle above each hub; a closed hub shows how many it hides
+            const o = open(h.key);
+            const label = t(o ? "map.collapse" : "map.expand", { name: toolName(h.key), n: h.count });
+            return (
+              <g key={`x:${h.key}`} transform={`translate(${h.x} ${h.y}) rotate(${-rot}) translate(0 -31)`} className="cursor-pointer" role="button" tabIndex={0}
+                aria-expanded={o} aria-label={label} onClick={() => flip(h.key)}
+                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(h.key); } }}>
+                <title>{label}</title>
+                <circle r="7" className="fill-raised stroke-strong" strokeWidth="1" />
+                <path d={o ? "M-3.5 0H3.5" : "M-3.5 0H3.5M0-3.5V3.5"} className="stroke-ink" strokeWidth="1.4" strokeLinecap="round" />
+                {!o && <g transform="translate(17 0)"><rect x="-8" y="-6.5" width="16" height="13" rx="6.5" className="fill-sunken stroke-hairline" /><text y="3.5" textAnchor="middle" fontSize="9.5" fontWeight="700" className="fill-ink">{h.count}</text></g>}
+              </g>
+            );
+          })}
           {faint.length > 0 && (
             <g>
               <line x1="0" y1="0" x2={m.add.x} y2={m.add.y} className="stroke-stone" strokeOpacity=".7" strokeWidth=".9" strokeDasharray="2 4" role="img" aria-label={t("map.addTool")} />
@@ -188,7 +222,7 @@ export function CommandMap({ rows, catalog = [], contact, now, t, lang, onAssist
               </g>
             </g>
           )}
-          {m.nodes.map((n) => (
+          {shown.map((n) => (
             <g key={n.key} transform={`translate(${n.x} ${n.y}) rotate(${-rot})`}>
               <title>{`${n.label} · ${t(WORD[n.kind])}`}</title>
               {n.kind === "needs" && <circle r="16" fill="none" className="map-pulse stroke-torii" strokeWidth="1.5" />}
