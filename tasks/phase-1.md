@@ -80,3 +80,5 @@ The home map becomes the network map: ZenArch in the centre, every tool a node l
 | P1-051 | Live links: a link flows while its tool sent an event in the last minute, takes the tool's status colour, and stays still under reduced motion | feat | ✅ done | any | P1-050 | - |
 | P1-052 | Tools from the adapter catalog that are not connected appear faint, marked "install wizard, after 0.1" (the wizard's place) | feat | ✅ done | any | P1-050 | #209 |
 | P1-053 | Click a tool node: a small panel with status, last contact, sessions and how many need you | feat | ✅ done | any | P1-050 | - |
+| P1-073 | Turn the map like a street map (Shift+drag, right-drag, two-finger twist, keys [ and ]); a compass button and N go back to north; labels stay upright | feat | ✅ done | any | P1-050 | - |
+| P1-074 | One "+" add slot in the largest gap of the first ring replaces the faint catalog tools; it opens a picker of the tools not connected | feat | 🟢 ready | any | P1-052 | - |
