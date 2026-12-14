@@ -1,7 +1,7 @@
 // zenarch shortcut on|off (#169): a "ZenArch" icon that opens the cockpit with no window left open.
 // Windows: desktop + Start menu .lnk (PowerShell, WScript.Shell). Linux: .desktop in the menu and on the desktop.
 // macOS: ~/Applications/ZenArch.app (no icon yet [TO COMPLETE]). Per user only, no admin rights.
-// The icon runs `zenarch --no-wait`; the first `zenarch` adds it once (marker <home>/shortcut-added).
+// The icon runs `zenarch --no-wait` (on Windows through wscript.exe and assets/zenarch-launch.js, no window); the first `zenarch` adds it once (marker <home>/shortcut-added).
 import { execFileSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -20,15 +20,23 @@ export function iconFile(ext: "ico" | "png"): string {
   return path.join(assets, ext === "ico" ? "zenarch.ico" : "zenarch-256.png");
 }
 
-/** PowerShell that adds (on) or removes (off) both .lnk files. Pure. */
-export function windowsScript(on: boolean, node: string, bin: string, icon: string): string {
-  const lines = ["$ErrorActionPreference = 'Stop'", "foreach ($f in 'Desktop','Programs') {", "  $p = Join-Path ([Environment]::GetFolderPath($f)) 'ZenArch.lnk'"];
+/** The icon launcher run by wscript.exe on Windows (P1-019). */
+export const launcherScript = (): string => path.join(path.dirname(iconFile("ico")), "zenarch-launch.js");
+
+/**
+ * PowerShell that adds (on) or removes (off) both .lnk files. Pure.
+ * The icon runs wscript.exe (no console) with our launcher, which starts node hidden: node is a console
+ * program, so a .lnk on node.exe showed a console button on the taskbar for about a second (P1-019).
+ * Without wscript.exe (Windows Script Host turned off) it falls back to node.exe, minimized.
+ */
+export function windowsScript(on: boolean, node: string, bin: string, icon: string, launcher: string = launcherScript()): string {
+  const lines = ["$ErrorActionPreference = 'Stop'", "$w = Join-Path $env:SystemRoot 'System32\\wscript.exe'", "foreach ($f in 'Desktop','Programs') {", "  $p = Join-Path ([Environment]::GetFolderPath($f)) 'ZenArch.lnk'"];
   if (!on) lines.push("  if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p }");
   else {
     lines.push(
       "  $l = (New-Object -ComObject WScript.Shell).CreateShortcut($p)",
-      `  $l.TargetPath = ${ps(node)}`,
-      `  $l.Arguments = ${ps(`"${bin}" --no-wait`)}`,
+      `  if (Test-Path -LiteralPath $w) { $l.TargetPath = $w; $l.Arguments = ${ps(`//E:JScript "${launcher}" "${node}" "${bin}" --no-wait`)} }`,
+      `  else { $l.TargetPath = ${ps(node)}; $l.Arguments = ${ps(`"${bin}" --no-wait`)} }`,
       `  $l.IconLocation = ${ps(`${icon},0`)}`,
       "  $l.WindowStyle = 7",
       "  $l.Description = 'ZenArch'",
