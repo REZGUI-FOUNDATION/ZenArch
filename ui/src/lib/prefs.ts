@@ -36,6 +36,8 @@ export interface Prefs {
   voice: boolean;
   /** The assistant (main model) the user chose on first entry. Unset: not chosen yet. */
   assistant?: Assistant;
+  /** The one-time "development channels warning" notice of New chat was shown (#162). */
+  launchNoticeSeen?: boolean;
 }
 
 export const DEFAULT_PREFS: Prefs = { theme: "system", level: "seat", tabsOff: [], notify: false, sound: false, muted: [], pinned: [], voice: false };
@@ -67,6 +69,7 @@ export function parsePrefs(text: string | null): Prefs {
   if (lang) prefs.lang = lang;
   const assistant = pick(raw["assistant"], ["claude-channels", "local"]);
   if (assistant) prefs.assistant = assistant;
+  if (raw["launchNoticeSeen"] === true) prefs.launchNoticeSeen = true;
   return prefs;
 }
 

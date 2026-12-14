@@ -8,7 +8,7 @@
 </p>
 
 <h3 align="center">بوابة الإنسان إلى كل شيء.</h3>
-<p align="center"><b>كل وكيل ذكاء صناعي، وكل أداة، ويوماً ما كل آلة، ترفع تقاريرها إلى مكان واحد. والكلمة الأخيرة لك.</b></p>
+<p align="center"><b>مركز القيادة فوق كل وكلاء الذكاء الصناعي وأدواتك. شاشة واحدة، ومحادثة واحدة، وكل وكيل: Claude Code، والنماذج المحلية، وشركات الوكلاء. والقيادة لك. محلي أولاً، ومفتوح المصدر.</b></p>
 
 <p align="center"><a href="README.md">English</a> · <a href="ROADMAP.md">الخارطة (بالإنجليزية)</a> · <a href="CONTRIBUTING.md">المساهمة</a> · <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/discussions">النقاشات</a></p>
 

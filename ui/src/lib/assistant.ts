@@ -72,7 +72,7 @@ function failure(res: Response, body: string): string {
   return typeof e === "string" && e !== "" ? e.slice(0, 200) : `HTTP ${res.status}`;
 }
 
-async function call<V>(path: string, init: RequestInit, read: (v: unknown) => V | undefined, doFetch: typeof fetch): Promise<Result<V>> {
+export async function call<V>(path: string, init: RequestInit, read: (v: unknown) => V | undefined, doFetch: typeof fetch): Promise<Result<V>> {
   let res: Response;
   try {
     res = await doFetch(path, { credentials: "same-origin", cache: "no-store", ...init });
@@ -85,7 +85,7 @@ async function call<V>(path: string, init: RequestInit, read: (v: unknown) => V 
   return value === undefined ? { ok: false, error: "unexpected answer" } : { ok: true, value };
 }
 
-const post = (body: unknown): RequestInit => ({ method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+export const post = (body: unknown): RequestInit => ({ method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 
 export const getAssistant = (doFetch: typeof fetch = fetch) => call("/api/assistant", {}, parseSettings, doFetch);
 export const saveAssistant = (patch: AssistantPatch, doFetch: typeof fetch = fetch) => call("/api/assistant", post(patch), parseSettings, doFetch);
@@ -104,13 +104,15 @@ export function parseLocalConversation(v: unknown): LocalConversation | undefine
   return { enabled: o["enabled"], model: o["model"], messages: o["messages"] as ChatMessage[] };
 }
 
-export const getLocalChat = (doFetch: typeof fetch = fetch) => call("/api/chat/local", {}, parseLocalConversation, doFetch);
+/** `thread` is a local conversation id (newchat.ts); the default one keeps the plain address. */
+export const getLocalChat = (doFetch: typeof fetch = fetch, thread = "default") =>
+  call(thread === "default" ? "/api/chat/local" : `/api/chat/local?thread=${encodeURIComponent(thread)}`, {}, parseLocalConversation, doFetch);
 
 /** POST one message and read the NDJSON answer line by line; every event goes to `onEvent`. Never throws. */
-export async function sendLocal(text: string, onEvent: (e: LocalEvent) => void, doFetch: typeof fetch = fetch, signal?: AbortSignal, files: string[] = []): Promise<void> {
+export async function sendLocal(text: string, onEvent: (e: LocalEvent) => void, doFetch: typeof fetch = fetch, signal?: AbortSignal, files: string[] = [], thread = "default"): Promise<void> {
   let res: Response;
   try {
-    res = await doFetch("/api/chat/local", { ...post({ text, ...(files.length > 0 ? { files } : {}) }), credentials: "same-origin", ...(signal ? { signal } : {}) });
+    res = await doFetch("/api/chat/local", { ...post({ text, ...(files.length > 0 ? { files } : {}), ...(thread !== "default" ? { thread } : {}) }), credentials: "same-origin", ...(signal ? { signal } : {}) });
   } catch {
     return onEvent({ kind: "error", error: "offline" });
   }

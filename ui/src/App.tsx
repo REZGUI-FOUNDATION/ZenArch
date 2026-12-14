@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Agents } from "./components/Agents.tsx";
+import { ChooseAssistant } from "./components/ChooseAssistant.tsx";
 import { Command } from "./components/Command.tsx";
 import { JumpBox } from "./components/JumpBox.tsx";
 import { Quota } from "./components/Quota.tsx";
@@ -33,7 +34,10 @@ export function App() {
   const live = useLive();
   const now = useNow();
   const [prefs, setPrefs] = usePrefs();
-  useAssistantSync(prefs.assistant, (assistant) => setPrefs({ assistant }));
+  const assistantReady = useAssistantSync(prefs.assistant, (assistant) => setPrefs({ assistant }));
+  // A session just started from the first screen: the command tab selects it.
+  const [fresh, setFresh] = useState<string>();
+  const chosen = prefs.assistant !== undefined;
   const lang = prefs.lang ?? browserLang(navigator.languages);
   const t: T = (key, vars) => translate(lang, key, vars);
   const tabs = visibleTabs(prefs.level, prefs.tabsOff);
@@ -74,12 +78,16 @@ export function App() {
         {jump && <JumpBox tabs={tabs} rows={rows} t={t} onClose={() => setJump(false)} />}
         {help && <ShortcutsHelp t={t} onClose={() => setHelp(false)} />}
         <main className="mx-auto max-w-[1600px] px-4 sm:px-6">
+          {assistantReady && !chosen && tab !== "settings" && (
+            <ChooseAssistant t={t} noticeSeen={prefs.launchNoticeSeen === true} onNoticeSeen={() => setPrefs({ launchNoticeSeen: true })}
+              onPick={(assistant, session) => { setFresh(session); setPrefs({ assistant }); }} />
+          )}
           {tab === "settings" && <Settings prefs={prefs} set={setPrefs} t={t} onKeys={() => setHelp(true)} update={update} onUpdate={refreshUpdate} />}
-          {tab === "command" && s && <Command s={s} live={live} now={now} t={t} lang={lang} level={prefs.level} voice={prefs.voice && speechSupported(window as unknown as SpeechHost)} assistant={prefs.assistant} onAssistant={(assistant) => setPrefs({ assistant })} pins={pins} />}
-          {tab === "sessions" && s && <Sessions s={s} t={t} lang={lang} pins={pins} />}
-          {tab === "agents" && s && <Agents s={s} t={t} lang={lang} />}
-          {tab === "quota" && s && <Quota quota={s.quota} t={t} lang={lang} now={now} />}
-          {tab === "security" && <Security t={t} lang={lang} version={s?.to ?? ""} />}
+          {chosen && tab === "command" && s && <Command s={s} live={live} now={now} t={t} lang={lang} level={prefs.level} voice={prefs.voice && speechSupported(window as unknown as SpeechHost)} assistant={prefs.assistant} onAssistant={(assistant) => setPrefs({ assistant })} pins={pins} noticeSeen={prefs.launchNoticeSeen === true} onNoticeSeen={() => setPrefs({ launchNoticeSeen: true })} initialSession={fresh} />}
+          {chosen && tab === "sessions" && s && <Sessions s={s} t={t} lang={lang} pins={pins} />}
+          {chosen && tab === "agents" && s && <Agents s={s} t={t} lang={lang} />}
+          {chosen && tab === "quota" && s && <Quota quota={s.quota} t={t} lang={lang} now={now} />}
+          {chosen && tab === "security" && <Security t={t} lang={lang} version={s?.to ?? ""} />}
         </main>
       </div>
     </div>

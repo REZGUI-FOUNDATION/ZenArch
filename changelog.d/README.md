@@ -18,5 +18,5 @@ The release script turns it into `- Read Claude Code session status ... (#12, th
 ## Commands
 - `node scripts/changelog.mjs check`: validate every fragment (also run in CI).
 - `node scripts/changelog.mjs build --version 0.1.0`: show the new changelog section (dry run).
-- `node scripts/changelog.mjs build --version 0.1.0 --write`: write it into `CHANGELOG.md` and delete the fragments.
+- `node scripts/changelog.mjs build --version 0.1.0 --write`: write it into `CHANGELOG.md` and delete the fragments. If the newest section is already that version (built but not tagged yet), the new fragments are added to it instead of a second heading.
 - `node scripts/changelog.mjs stats [--since <tag>]`: "Release by the numbers" and contributors, from git.
