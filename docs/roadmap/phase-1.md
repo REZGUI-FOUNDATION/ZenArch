@@ -30,7 +30,7 @@ See all your agent work from one screen, read only: interactive agent sessions a
 | M1-1.10 | CLI, MCP and acceptance | `zenarch status`, read-only MCP server, demo data, acceptance test, PRIVACY.md | [#104](https://github.com/REZGUI-FOUNDATION/ZenArch/issues/104) closed | ✅ done | - |
 | M1-A | Release 0.1.0 | The package on npm, a tag and a GitHub Release, then a week of real use | Published after the maintainers' final yes; the exit week passes | 🔨 doing | P1-001 to P1-004 |
 | M1-B | One-click open | A desktop icon opens the cockpit signed in; it starts at login with no window | Live checks pass on Windows, Linux and macOS | 🔨 doing | P1-010 to P1-020 |
-| M1-C | Chat | The chat answers in your language and feels like a full chat app | The chosen design is built | 🔨 doing | P1-030 to P1-032 |
+| M1-C | Chat | The chat answers in your language and works like Claude's chat: same composer, model picker, features not built yet shown grey with their phase | P1-033 to P1-036 merged and checked live | 🔨 doing | P1-030 to P1-037 |
 
 ## Exit conditions
 From [ROADMAP.md](../../ROADMAP.md), phase 1.
@@ -44,5 +44,5 @@ From [ROADMAP.md](../../ROADMAP.md), phase 1.
 | CI green on Windows, macOS and Linux | `.github/workflows/checks.yml` | all |
 
 ## Decisions waiting for the maintainers
-- P1-002 the final yes to publish 0.1.0 · P1-031 the chat window design
+- P1-002 the final yes to publish 0.1.0
 - P1-020 a live check after a real Windows login

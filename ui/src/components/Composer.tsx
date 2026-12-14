@@ -20,6 +20,10 @@ interface Props {
   /** Id of the element that describes the box (hint or reason). */
   describedBy: string;
   leading?: ReactNode;
+  /** Buttons before send, on the bottom row of the box (mic, voice mode). */
+  trailing?: ReactNode;
+  /** The line under the box (project, model, mode). */
+  footer?: ReactNode;
   above?: ReactNode;
   /** Number of stored attachments: a message may be only files. */
   files?: number;
@@ -29,7 +33,7 @@ interface Props {
   onFiles?: (files: File[]) => void;
 }
 
-export function Composer({ t, value, onChange, onSend, capable, busy, label, describedBy, leading, above, files, blocked, onFiles }: Props) {
+export function Composer({ t, value, onChange, onSend, capable, busy, label, describedBy, leading, trailing, footer, above, files, blocked, onFiles }: Props) {
   const box = useRef<HTMLTextAreaElement>(null);
   useLayoutEffect(() => {
     const el = box.current;
@@ -51,24 +55,27 @@ export function Composer({ t, value, onChange, onSend, capable, busy, label, des
     <form onSubmit={(e) => { e.preventDefault(); void go(); }}>
       <div className={`flex flex-col rounded-2xl border bg-raised px-3 py-2 focus-within:border-ink ${capable ? "border-strong" : "border-dashed border-strong opacity-80"}`}>
         {above}
-        <div className="flex items-end gap-2">
-          {leading}
-          <textarea ref={box} rows={1} value={value} disabled={!capable} dir={textDir(value)} onChange={(e) => onChange(e.target.value)}
+        <textarea ref={box} rows={1} value={value} disabled={!capable} dir={textDir(value)} onChange={(e) => onChange(e.target.value)}
             onPaste={(e) => { const f = [...e.clipboardData.files]; if (f.length > 0 && onFiles) { e.preventDefault(); onFiles(f); } }}
             onKeyDown={(e) => {
               const a = keyAction({ key: e.key, shiftKey: e.shiftKey, isComposing: e.nativeEvent.isComposing, ctrlKey: e.ctrlKey, metaKey: e.metaKey });
               if (a === "send") { e.preventDefault(); void go(); } else if (e.key === "Escape") e.currentTarget.blur();
             }}
             aria-label={label} aria-describedby={describedBy} placeholder={t("cmdbar.placeholder")}
-            className="max-h-60 min-h-10 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-2 text-sm outline-none placeholder:text-stone disabled:cursor-not-allowed" />
-          {value.length >= CHAT_WARN && <span className={`mb-3 shrink-0 text-xs tabular-nums ${over ? "text-torii" : "text-stone"}`}>{t("cmdbar.count", { n: value.length, max: CHAT_MAX })}</span>}
+            className="max-h-60 min-h-10 w-full resize-none overflow-y-auto bg-transparent py-2 text-sm outline-none placeholder:text-stone disabled:cursor-not-allowed" />
+        <div className="flex items-center gap-1">
+          {leading}
+          <span className="flex-1" />
+          {value.length >= CHAT_WARN && <span className={`shrink-0 text-xs tabular-nums ${over ? "text-torii" : "text-stone"}`}>{t("cmdbar.count", { n: value.length, max: CHAT_MAX })}</span>}
+          {trailing}
           <button type="submit" disabled={!ok} aria-label={t(busy ? "chat.sending" : "cmdbar.send")} aria-busy={busy}
-            className="grid size-10 shrink-0 place-items-center rounded-full bg-ink text-paper outline-offset-2 transition-opacity hover:opacity-85 focus-visible:outline-2 disabled:cursor-not-allowed disabled:bg-ink/15 disabled:text-stone">
+            className="grid size-9 shrink-0 place-items-center rounded-full bg-ink text-paper outline-offset-2 transition-opacity hover:opacity-85 focus-visible:outline-2 disabled:cursor-not-allowed disabled:bg-ink/15 disabled:text-stone">
             {busy ? <Loader2 size={16} aria-hidden className="animate-spin motion-reduce:animate-none" /> : <ArrowUp size={16} aria-hidden />}
           </button>
         </div>
       </div>
-      {capable && <p id={describedBy} className="mt-1 hidden px-1 text-xs text-stone sm:block">{t("cmdbar.hint")}</p>}
+      {footer}
+      {capable && <p id={describedBy} className="sr-only">{t("cmdbar.hint")}</p>}
     </form>
   );
 }

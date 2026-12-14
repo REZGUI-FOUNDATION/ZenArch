@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import { CHAT_MAX, openFolder, parseConversation } from "../ui/src/lib/chat.ts";
-import { MAX_DRAFTS, canSend, draftKey, getDraft, isWaiting, keyAction, resetDrafts, setDraft, textDir } from "../ui/src/lib/composer.ts";
+import { MAX_DRAFTS, canSend, draftKey, getDraft, isWaiting, keyAction, projectName, resetDrafts, setDraft, textDir } from "../ui/src/lib/composer.ts";
 
 const fake = (): Storage & { data: Map<string, string> } => {
   const data = new Map<string, string>();
@@ -83,4 +83,11 @@ test("the conversation carries the session folder; open-folder posts JSON and re
   assert.deepEqual(await openFolder("s1", no), { ok: false, why: "no known folder" });
   const down = (async () => { throw new Error("x"); }) as unknown as typeof fetch;
   assert.deepEqual(await openFolder("s1", down), { ok: false });
+});
+
+test("projectName: the last folder of a Windows or POSIX path", () => {
+  assert.equal(projectName("D:\\REZGUI_FOUNDATION\\ZenArch"), "ZenArch");
+  assert.equal(projectName("/home/me/work/app/"), "app");
+  assert.equal(projectName(null), null);
+  assert.equal(projectName("/"), null);
 });

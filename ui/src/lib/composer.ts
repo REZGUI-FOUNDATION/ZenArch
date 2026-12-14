@@ -94,3 +94,9 @@ export function keyAction(e: KeyEvent): "send" | "newline" | "none" {
   if (e.ctrlKey || e.metaKey) return "send";
   return e.shiftKey ? "newline" : "send";
 }
+
+/** The project name under the box (P1-033): the last part of a folder path, Windows or POSIX. Pure. */
+export function projectName(cwd: string | null): string | null {
+  if (cwd === null) return null;
+  return cwd.split(/[\\/]+/).filter(Boolean).at(-1) ?? null;
+}

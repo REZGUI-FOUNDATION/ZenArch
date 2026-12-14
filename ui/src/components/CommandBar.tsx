@@ -17,6 +17,9 @@ import { ChatLog } from "./ChatLog.tsx";
 import type { Failed } from "./ChatLog.tsx";
 import { Composer } from "./Composer.tsx";
 import { AttachButton, MicButton } from "./ComposerButtons.tsx";
+import { ComposerFooter } from "./ComposerFooter.tsx";
+import { Soon } from "./Soon.tsx";
+import { AudioLines } from "lucide-react";
 
 interface Props { t: T; lang: Lang; session?: string; name?: string; chat: Chat; local: LocalChat; /** Who answers, from the assistant choice. */ target: "claude" | "local"; /** The row above the conversation (ChatTools). */ tools: ReactNode; /** The open local thread. */ thread: string; /** Dictation is on in Settings and the browser has it. */ voice: boolean }
 
@@ -84,7 +87,9 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
       )}
       <Composer t={t} value={text} onChange={edit} onSend={() => submit(text.trim())} capable={capable} busy={busy}
         files={ids.length} blocked={holding} onFiles={att.add}
-        leading={capable && (<><AttachButton t={t} onFiles={att.add} disabled={busy} />{voiceOn && <MicButton t={t} listening={mic.listening} onToggle={mic.listening ? mic.stop : mic.start} disabled={busy} />}</>)}
+        leading={<AttachButton t={t} onFiles={att.add} disabled={busy || !capable} />}
+        trailing={<>{capable && voiceOn && <MicButton t={t} listening={mic.listening} onToggle={mic.listening ? mic.stop : mic.start} disabled={busy} />}<Soon t={t} icon={<AudioLines size={18} aria-hidden />} label={t("voice.mode")} phase={9} round /></>}
+        footer={<ComposerFooter t={t} cwd={isLocal ? null : chat.cwd} model={isLocal ? local.model : t("chat.claude")} />}
         above={<>
           <ChipList t={t} chips={att.chips} onRemove={att.remove} />
           {note !== undefined && <p role="status" className="mb-2 text-xs text-torii">{t(note === "noImages" ? "attach.noImages" : "attach.pdfLocal")}</p>}
