@@ -90,7 +90,7 @@ function cli(argv) {
     return 0;
   }
   if (cmd === "stats") {
-    for (const [p, c] of Object.entries(stats(rows))) console.log(`${p}: ${STATUSES.map((s) => `${s} ${c[s]}`).join(", ")}`);
+    for (const [p, c] of Object.entries(stats(rows)).sort((a, b) => Number(a[0].slice(1)) - Number(b[0].slice(1)))) console.log(`${p}: ${STATUSES.map((s) => `${s} ${c[s]}`).join(", ")}`);
     return 0;
   }
   if (cmd === "list" && STATUSES.includes(rest[0])) {

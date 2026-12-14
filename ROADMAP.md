@@ -103,6 +103,9 @@ ZenArch aims to cover at least the core features of the two dashboards that insp
 12. **Nothing hidden** *(13/12)*. Every idea we plan is on this map, so that nobody has to start over elsewhere: build it here, as a plugin, credited by name.
 
 ## For contributors
+
+Every task of every phase, with its status (done, doing, ready, design, blocked, waiting for the maintainers), is on the public [task board](tasks/README.md). Take the next one with `node scripts/tasks.mjs next`.
+
 Where each kind of help goes, by version:
 
 | You want to... | Before 0.1 | Today (0.1.x) | From 1.0 |
