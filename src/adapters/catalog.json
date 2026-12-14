@@ -1,0 +1,7 @@
+[
+  { "id": "claude-code", "name": "Claude Code", "role": "interactive agent session", "source": "session", "status": "adapter", "phase": 1, "url": "https://anthropic.com/claude-code" },
+  { "id": "paperclip", "name": "Paperclip", "role": "agent company", "source": "agents:paperclip", "status": "adapter", "phase": 1, "url": "https://paperclip.ing" },
+  { "id": "gemini-cli", "name": "Gemini CLI", "role": "interactive agent session", "source": "gemini-cli", "status": "planned", "phase": 5, "url": "https://geminicli.com" },
+  { "id": "opencode", "name": "OpenCode", "role": "interactive agent session", "source": "opencode", "status": "planned", "phase": 5, "url": "https://opencode.ai" },
+  { "id": "codex-cli", "name": "Codex CLI", "role": "interactive agent session", "source": "codex-cli", "status": "planned", "phase": 5, "url": "https://developers.openai.com/codex/cli" }
+]
