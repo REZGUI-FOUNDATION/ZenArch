@@ -40,5 +40,5 @@ Phase 1 (parts 1.1 to 1.10) is built. This file holds the 0.1.0 release steps an
 | P1-036 | Footer shows the git branch of the session's folder (read only) | feat | 🟢 ready | any | P1-033 | - |
 | P1-037 | Follow Claude's chat: at each tech watch, compare its composer with ours and add a row for each change | chore | 🟢 ready | day | P1-033 | - |
 | P1-039 | A new Claude chat starts with the model and effort picked under the box (`--model`, `--effort`, allow-listed) | feat | ✅ done | any | P1-034 | - |
-| P1-040 | Model menu like the reference chat: "Model" button, source then model then effort in nested lists, local gateway models too | feat | 🟢 ready | any | P1-039 | - |
-| P1-041 | The working folder, the chat list and New chat move under the box (one place), the row above the chat goes | feat | 🟢 ready | any | P1-040 | - |
+| P1-040 | Model menu like the reference chat: "Model" button, source then model then effort in nested lists, local gateway models too | feat | ✅ done | any | P1-039 | - |
+| P1-041 | The working folder, the chat list and New chat move under the box (one place), the row above the chat goes | feat | ✅ done | any | P1-040 | - |
