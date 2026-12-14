@@ -18,6 +18,7 @@ import type { Kind, Row } from "../lib/rows.ts";
 import { Mark } from "./Mark.tsx";
 import type { Tint } from "./Mark.tsx";
 
+const ADD = "+"; // the `tool` value while the add picker is open (no tool key is "+")
 const TINT: Record<Kind, Tint> = { needs: "torii", working: "moss", stuck: "ochre", idle: "stone" };
 const WORD: Record<Kind, Key> = { needs: "state.needs", working: "state.working", stuck: "state.stuck", idle: "state.idle" };
 
@@ -33,7 +34,7 @@ export function Badge({ kind }: { kind: Kind }) {
 
 export function CommandMap({ rows, catalog = [], contact, now, t, lang, onAssistant }: { rows: Row[]; catalog?: readonly CatalogEntry[]; contact: ReadonlyMap<string, number>; now: number; t: T; lang: Lang; onAssistant: () => void }) {
   const faint = useMemo(() => notConnected(catalog, rows), [catalog, rows]);
-  const m = useMemo(() => layout(rows, 30, faint.map((e) => e.id)), [rows, faint]);
+  const m = useMemo(() => layout(rows, 30), [rows]);
   const [rot, setRot] = useState(0); // degrees, clockwise; 0 is north
   const fit = turnedBox(m.box, rot);
   const [vb, setVb] = useState<Box>();
@@ -131,7 +132,8 @@ export function CommandMap({ rows, catalog = [], contact, now, t, lang, onAssist
     e.preventDefault();
   };
   const panel = m.hubs.find((h) => h.key === tool);
-  const ghost = faint.find((e) => e.id === tool);
+  const adding = tool === ADD && faint.length > 0;
+  const pickAdd = () => setTool(tool === ADD ? undefined : ADD);
   const ghostState = (e: CatalogEntry) => (e.status === "planned" ? t("map.ghostPlanned", { n: e.phase }) : t("map.ghostNotConnected"));
   const mine = rows.filter((r) => r.tool === tool);
   const at = tool === undefined ? undefined : contact.get(tool);
@@ -174,22 +176,18 @@ export function CommandMap({ rows, catalog = [], contact, now, t, lang, onAssist
               <text y="34" textAnchor="middle" fontSize="12" fontWeight="600" className="fill-ink">{toolName(h.key)}</text>
             </g>
           ))}
-          {m.ghosts.map((g) => {
-            const e = faint.find((x) => x.id === g.key);
-            if (!e) return null;
-            const pick = () => setTool(tool === e.id ? undefined : e.id);
-            return (
-              <g key={`g:${e.id}`} transform={`translate(${g.x} ${g.y}) rotate(${-rot})`} opacity=".85" className="cursor-pointer" role="button" tabIndex={0} aria-pressed={tool === e.id}
-                aria-label={`${e.name}: ${ghostState(e)}`} onClick={pick}
-                onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pick(); } else if (ev.key === "Escape") setTool(undefined); }}>
-                <title>{`${e.name} · ${ghostState(e)}`}</title>
-                <rect x="-17" y="-17" width="34" height="34" rx="9" fill="none" className="stroke-stone" strokeWidth="1.4" strokeDasharray="4 3" />
-                <g transform="translate(-9 -10)"><Mark size={18} tint="stone" /></g>
-                <text y="36" textAnchor="middle" fontSize="16" fontWeight="600" className="fill-stone">{e.name}</text>
-                <text y="54" textAnchor="middle" fontSize="13" className="fill-stone">{ghostState(e)}</text>
+          {faint.length > 0 && (
+            <g>
+              <line x1="0" y1="0" x2={m.add.x} y2={m.add.y} className="stroke-stone" strokeOpacity=".7" strokeWidth=".9" strokeDasharray="2 4" role="img" aria-label={t("map.addTool")} />
+              <g transform={`translate(${m.add.x} ${m.add.y}) rotate(${-rot})`} className="cursor-pointer" role="button" tabIndex={0} aria-pressed={adding}
+                aria-label={t("map.addTool")} onClick={pickAdd}
+                onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pickAdd(); } else if (ev.key === "Escape") setTool(undefined); }}>
+                <title>{t("map.addTool")}</title>
+                <rect x="-15" y="-15" width="30" height="30" rx="7" className="fill-raised stroke-stone" strokeWidth="1.2" strokeDasharray="4 3" />
+                <path d="M-6 0H6M0-6V6" className="stroke-stone" strokeWidth="1.6" strokeLinecap="round" />
               </g>
-            );
-          })}
+            </g>
+          )}
           {m.nodes.map((n) => (
             <g key={n.key} transform={`translate(${n.x} ${n.y}) rotate(${-rot})`}>
               <title>{`${n.label} · ${t(WORD[n.kind])}`}</title>
@@ -231,14 +229,22 @@ export function CommandMap({ rows, catalog = [], contact, now, t, lang, onAssist
             <dt className="text-stone">{t("map.panelNeeds")}</dt><dd className={mine.some((r) => r.kind === "needs") ? "font-semibold text-torii" : ""}>{mine.filter((r) => r.kind === "needs").length}</dd>
           </dl>
         )}
-        {ghost && (
-          <dl className="absolute bottom-3 start-3 grid min-w-52 grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-lg border border-dashed border-hairline bg-raised p-3 text-xs shadow-sm" aria-label={ghost.name}>
-            <dt className="col-span-2 flex items-center justify-between gap-3 text-sm font-semibold text-ink">{ghost.name}
-              <button type="button" className="text-stone hover:text-ink" onClick={() => setTool(undefined)} aria-label={t("map.panelClose")}><X size={14} aria-hidden /></button></dt>
-            <dt className="text-stone">{t("map.ghostRole")}</dt><dd>{ghost.role}</dd>
-            <dt className="text-stone">{t("map.panelStatus")}</dt><dd>{ghostState(ghost)}</dd>
-            <dd className="col-span-2"><a className="underline hover:text-torii" href={ghost.url} target="_blank" rel="noopener noreferrer">{t("map.ghostLink")}</a></dd>
-          </dl>
+        {adding && (
+          <section className="absolute bottom-3 start-3 max-h-[85%] w-72 overflow-y-auto rounded-lg border border-dashed border-hairline bg-raised p-3 text-xs shadow-sm" aria-label={t("map.addTool")}>
+            <h3 className="flex items-center justify-between gap-3 text-sm font-semibold text-ink">{t("map.addTool")}
+              <button type="button" className="text-stone hover:text-ink" onClick={() => setTool(undefined)} aria-label={t("map.panelClose")}><X size={14} aria-hidden /></button></h3>
+            <p className="mt-1 text-stone">{t("map.addNote")}</p>
+            <ul>
+              {faint.map((e) => (
+                <li key={e.id} className="mt-2 border-t border-hairline pt-2">
+                  <p className="font-semibold text-ink">{e.name}</p>
+                  <p><span className="text-stone">{t("map.ghostRole")}: </span>{e.role}</p>
+                  <p><span className="text-stone">{t("map.panelStatus")}: </span>{ghostState(e)}</p>
+                  {/^https:\/\//.test(e.url) && <a className="underline hover:text-torii" href={e.url} target="_blank" rel="noopener noreferrer">{t("map.ghostLink")}</a>}
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
         {m.more > 0 && <p className="absolute start-3 top-3 rounded-full border border-hairline bg-raised px-2 py-0.5 text-xs text-stone">{t("map.more", { n: m.more })}</p>}
       </div>
@@ -246,7 +252,7 @@ export function CommandMap({ rows, catalog = [], contact, now, t, lang, onAssist
         {(["needs", "working", "stuck", "idle"] as const).map((k) => (
           <span key={k} className="flex items-center gap-1.5"><svg viewBox="-7 -7 14 14" width="12" height="12" aria-hidden><Badge kind={k} /></svg>{t(WORD[k])}</span>
         ))}
-        {faint.length > 0 && <span className="flex items-center gap-1.5"><svg viewBox="-9 -9 18 18" width="14" height="14" aria-hidden><rect x="-7" y="-7" width="14" height="14" rx="3" fill="none" className="stroke-stone" strokeWidth="1.2" strokeDasharray="3 2" /></svg>{t("map.ghostLegend")}</span>}
+        {faint.length > 0 && <span className="flex items-center gap-1.5"><svg viewBox="-9 -9 18 18" width="14" height="14" aria-hidden><rect x="-7" y="-7" width="14" height="14" rx="3" fill="none" className="stroke-stone" strokeWidth="1.2" strokeDasharray="3 2" /><path d="M-3.5 0H3.5M0-3.5V3.5" className="stroke-stone" strokeWidth="1.2" /></svg>{t("map.addLegend")}</span>}
         <span className="flex items-center gap-1.5"><svg viewBox="0 0 22 6" width="22" height="6" aria-hidden><line x1="1" y1="3" x2="21" y2="3" className="stroke-stone" strokeWidth="1.4" strokeDasharray="5 4" /></svg>{t("map.live")}</span>
         <span>{t("map.legendNote")}</span>
       </footer>

@@ -7,12 +7,14 @@ import type { Kind, Row } from "./rows.ts";
 /** A tool node: its status is the loudest of its rows; `needs` counts the rows that wait for the human. */
 export interface MapHub { key: string; label: string; x: number; y: number; kind: Kind; needs: number; count: number; reach: number }
 export interface MapNode { key: string; label: string; kind: Kind; hub: string; x: number; y: number }
-/** A faint node for a catalog tool that is not connected (P1-052): placed, never linked to anything. */
-export interface MapGhost { key: string; x: number; y: number }
+/** The "+" add slot (P1-074): where a new tool would go. Its dashed line to the centre is not a route (rule 14). */
+export interface MapAdd { x: number; y: number }
 export interface MapLayout {
   hubs: MapHub[];
   nodes: MapNode[];
-  ghosts: MapGhost[];
+  add: MapAdd;
+  /** The first ring: the ellipse the hubs and the add slot sit on. */
+  ring: { rx: number; ry: number };
   /** Rows left off the map to keep it readable (the quietest ones). */
   more: number;
   /** The box that holds everything, for "fit". */
@@ -25,9 +27,12 @@ const ringOf = (i: number) => 92 + i * 60; // distance of ring i from its hub
 const fits = (i: number) => Math.floor((SPREAD * ringOf(i)) / GAP) + 1;
 const PAD = 70; // room for labels around the box
 
+/** The angle of a point on the hub ellipse (rx, ry), as used to place the hubs. */
+export const ringAngle = (x: number, y: number, rx: number, ry: number) => Math.atan2(y / ry, x / rx);
+
 const byKey = (a: { key: string }, b: { key: string }) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
 
-export function layout(rows: readonly Row[], max = 30, ghostKeys: readonly string[] = []): MapLayout {
+export function layout(rows: readonly Row[], max = 30): MapLayout {
   // Keep the loudest rows: needs you, stuck, working, then idle; the cut only ever drops the quietest.
   const rank: Record<Kind, number> = { needs: 0, stuck: 1, working: 2, idle: 3 };
   const kept = [...rows].sort((a, b) => rank[a.kind] - rank[b.kind] || byKey(a, b)).slice(0, Math.max(0, max));
@@ -64,17 +69,19 @@ export function layout(rows: readonly Row[], max = 30, ghostKeys: readonly strin
       });
     });
   });
-  // Faint nodes sit on the outer part of the first ring: an ellipse past the hubs and their fans, evenly spread.
-  const reach = Math.max(0, ...hubs.map((h) => h.reach));
-  const gx = rx + reach + 70;
-  const gy = ry + reach + 70;
-  const ghosts: MapGhost[] = [...ghostKeys].sort().map((key, i, all) => {
-    const a = -Math.PI / 2 + Math.PI / all.length + (2 * Math.PI * i) / all.length;
-    return { key, x: Math.round(Math.cos(a) * gx), y: Math.round(Math.sin(a) * gy) };
+  // The add slot sits on the first ring, in the middle of the widest gap between hubs (straight up with no hub).
+  // It comes from the data alone, so it moves to the new widest gap when a tool connects.
+  const angles = hubs.map((h) => ringAngle(h.x, h.y, rx, ry)).sort((p, q) => p - q);
+  let mid = -Math.PI / 2;
+  let widest = -1;
+  angles.forEach((a, i) => {
+    const gap = (angles[i + 1] ?? (angles[0] ?? 0) + 2 * Math.PI) - a;
+    if (gap > widest + 1e-3) { widest = gap; mid = a + gap / 2; }
   });
-  const xs = [0, ...hubs.map((h) => h.x), ...nodes.map((n) => n.x), ...ghosts.map((g) => g.x)];
-  const ys = [0, ...hubs.map((h) => h.y), ...nodes.map((n) => n.y), ...ghosts.map((g) => g.y)];
+  const add: MapAdd = { x: Math.round(Math.cos(mid) * rx), y: Math.round(Math.sin(mid) * ry) };
+  const xs = [0, add.x, ...hubs.map((h) => h.x), ...nodes.map((n) => n.x)];
+  const ys = [0, add.y, ...hubs.map((h) => h.y), ...nodes.map((n) => n.y)];
   const x = Math.min(...xs) - PAD;
   const y = Math.min(...ys) - PAD;
-  return { hubs, nodes, ghosts, more: rows.length - kept.length, box: { x, y, w: Math.max(...xs) + PAD - x, h: Math.max(...ys) + PAD - y } };
+  return { hubs, nodes, add, ring: { rx, ry }, more: rows.length - kept.length, box: { x, y, w: Math.max(...xs) + PAD - x, h: Math.max(...ys) + PAD - y } };
 }
