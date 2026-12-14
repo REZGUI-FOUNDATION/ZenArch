@@ -8,6 +8,7 @@ import { hasEvents } from "./doctor.ts";
 import { version, type Io } from "./main.ts";
 import { openBrowser } from "./open.ts";
 import { say } from "./say.ts";
+import { showStartError } from "./start-error.ts";
 
 const USAGE = "Usage: zenarch [serve] [--port <n>] [--no-paperclip] [--open | --no-open]";
 
@@ -50,10 +51,19 @@ export async function runServe(args: string[], io: Io): Promise<number> {
     }
   }
   if (chosen === undefined) {
-    io.err(port === undefined ? say("portsBusy") : say("portBusy", String(port)));
+    const why = port === undefined ? say("portsBusy") : say("portBusy", String(port));
+    io.err(why);
+    if (open) showStartError(home, why);
     return 1;
   }
-  const running = await serve({ home, port: chosen, paperclip, currentVersion: version(), token });
+  let running: Awaited<ReturnType<typeof serve>>;
+  try {
+    running = await serve({ home, port: chosen, paperclip, currentVersion: version(), token });
+  } catch (e) {
+    // Started from the icon or at login: no terminal shows this, so the browser does (#169).
+    if (open) showStartError(home, (e as Error).message);
+    throw e;
+  }
   const server = running.server;
   writeServerFile(home, { pid: process.pid, port: server.port, token: server.token, version: version() });
   if (port === undefined && server.port !== 3700) io.out(`Port 3700 is busy (another program), so ZenArch uses ${server.port}.`);
