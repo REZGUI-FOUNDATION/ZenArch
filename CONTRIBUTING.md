@@ -3,6 +3,8 @@
 Thank you for helping. ZenArch is built in the open: the tool is yours. **The core is MIT and free, forever.**
 
 ## Before you start
+
+**Looking for something to do?** The [task board](tasks/README.md) lists every task with its status; `node scripts/tasks.mjs next` prints the next ready one.
 - Read the [README](README.md) principles and the [roadmap](ROADMAP.md).
 - For anything bigger than a typo, **open an issue first** so we can agree on the approach before you spend time.
 - Keep the core light: no Postgres, Redis or Docker in the core; no Next.js server, no Electron, no `better-sqlite3` or `node-pty`, no Python core. A heavy idea is welcome; we will look for a light way to build it, or make it an optional add-on.
