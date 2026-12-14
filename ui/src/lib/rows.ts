@@ -23,6 +23,8 @@ export interface Row {
   group?: string;
   /** The tool this row comes from, a node on the first ring of the network map: SESSION_TOOL, or `agents:<source>`. */
   tool: string;
+  /** Agents only: the row key of the agent it reports to, as the orchestrator gave it (never guessed). Absent for a top agent. */
+  reportsTo?: string;
 }
 
 /** Tool key of live interactive agent sessions (the role; the screen names it through i18n). */
@@ -46,6 +48,7 @@ export function toRows(s: Sitrep): Row[] {
     for (const a of c.agents) {
       if (a.ended) continue;
       const row: Row = { key: `a:${c.source}:${c.company}:${a.agent}`, name: a.name, where: c.companyName ?? c.company, group: c.companyName ?? c.company, tool: COMPANY_TOOL + c.source, kind: a.needsYou ? "needs" : a.state, paused: a.paused };
+      if (a.reportsTo) row.reportsTo = `a:${c.source}:${c.company}:${a.reportsTo}`;
       if (a.state === "stuck" && a.error !== undefined) row.note = a.error;
       rows.push(row);
     }

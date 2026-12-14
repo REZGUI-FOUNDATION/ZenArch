@@ -82,3 +82,5 @@ The home map becomes the network map: ZenArch in the centre, every tool a node l
 | P1-053 | Click a tool node: a small panel with status, last contact, sessions and how many need you | feat | ✅ done | any | P1-050 | - |
 | P1-073 | Turn the map like a street map (Shift+drag, right-drag, two-finger twist, keys [ and ]); a compass button and N go back to north; labels stay upright | feat | ✅ done | any | P1-050 | - |
 | P1-074 | One "+" add slot in the largest gap of the first ring replaces the faint catalog tools; it opens a picker of the tools not connected | feat | 🟢 ready | any | P1-052 | - |
+| P1-075 | Carry reportsTo from the agent-company adapter to the UI rows (data for the company tree) | feat | ✅ done | any | - | - |
+| P1-076 | Draw each company as a tree with +/− collapse per directly linked node, and a red animated link when the assistant contacts a deep agent directly | feat | 🟢 ready | any | P1-075 | - |
