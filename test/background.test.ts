@@ -15,8 +15,10 @@ beforeEach(() => {
   saved = process.env["ZENARCH_HOME"];
   home = mkdtempSync(path.join(tmpdir(), "zen-bg-"));
   process.env["ZENARCH_HOME"] = home;
+  process.env["ZENARCH_LANG"] = "en";
 });
 afterEach(() => {
+  delete process.env["ZENARCH_LANG"];
   if (saved === undefined) delete process.env["ZENARCH_HOME"];
   else process.env["ZENARCH_HOME"] = saved;
 });
