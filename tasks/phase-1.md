@@ -48,7 +48,7 @@ Phase 1 (parts 1.1 to 1.10) is built. This file holds the 0.1.0 release steps an
 | P1-044 | "Needs you" shows the whole ZenArch mark, never the arc alone (board 14/12/2026) | bug | ✅ done | any | - | - |
 | P1-045 | Usage line under the box from the session's own status line: 5h and 7d limits, model, effort, context used, cache warm or cold | feat | ✅ done | any | P1-033 | - |
 | P1-046 | Permission mode for new chats in the footer and the + menu, allow-listed (never bypass or skip permissions, rule 4) | feat | ✅ done | any | P1-039 | - |
-| P1-047 | A new chat starts quietly: its terminal opens minimized, nothing to type, the chat appears in the cockpit | feat | ⛔ blocked | any | P1-039 | Claude Code asks to confirm the development channel at every start; a minimized window hides it. Code kept (`QUIET_START`), off until the channel no longer needs the flag [TO VERIFY] |
+| P1-047 | A new chat starts quietly: its terminal opens minimized, nothing to type, the chat appears in the cockpit | feat | 🟢 ready | any | P1-071 | The plugin channel (`--channels plugin:zenarch@zenarch-local`, allowed by managed settings) starts with no confirmation: tried live 14/12/2026. `QUIET_START` follows the plugin check |
 | P1-048 | The chat box is always on: with no open chat, the first message starts a new Claude chat in the last folder and is sent when it is ready | feat | ✅ done | any | P1-043 | - |
 | P1-049 | Godmode: Bypass permissions in the permission menu, after a warning, audited (board amendment to rule 4, 14/12/2026) | feat | ✅ done | board | P1-046 | - |
 
@@ -66,6 +66,9 @@ Phase 1 (parts 1.1 to 1.10) is built. This file holds the 0.1.0 release steps an
 | P1-067 | Release notes say plainly that macOS and Linux were not tried live yet (P1-017, P1-018) | docs | 🟢 ready | any | - | #111 |
 | P1-068 | Flaky CI tests on Node 24: local model routes (ubuntu) and cockpit-to-channel (macOS) failed once on #197 and passed on rerun | bug | 🟢 ready | any | - | #197 |
 | P1-069 | Reserve the ZenArch names the board chooses (npm org, other registries) before or with the release | chore | 🙋 board | board | - | #111 |
+| P1-070 | The chat reply works when ZenArch runs as a Claude Code plugin: the instructions name no fixed tool prefix, and `setup` also allows `mcp__plugin_zenarch_zenarch__zenarch_reply` | bug | 🟢 ready | any | - | Live test 14/12/2026: the message arrived, the answer stayed in the terminal |
+| P1-071 | A new chat launches with `--channels plugin:zenarch@zenarch-local` when the plugin is installed, allowed by managed settings and not shadowed by a hand-registered `zenarch` server; else the old development flag | feat | 🟢 ready | any | P1-070 | Claude Code suppresses a plugin server that duplicates a manual one (debug log 14/12/2026) |
+| P1-072 | Installer: add the local marketplace and the `zenarch` plugin, then allow its channel in managed settings with one admin prompt; merge into an existing managed-settings.json, never overwrite it; remove a hand-registered `zenarch` server after a backup | feat | 🟢 ready | any | P1-071 | Board OK for one admin question (14/12/2026) |
 
 ## Network map (board 14/12/2026)
 
