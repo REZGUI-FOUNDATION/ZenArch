@@ -6,6 +6,7 @@
 # ZENARCH_PACKAGE=<file, URL or npm spec> installs that instead (for testing a local `npm pack` output).
 # At the end it starts ZenArch: the desktop icon, autostart at login, and the cockpit opens in your browser (P1-060).
 # ZENARCH_NO_START=1 skips that last step (CI and tests).
+# The screen shows the ZenArch mark and one line per step (P1-062); NO_COLOR=1 turns colour off.
 # Read it before you run it: it is short on purpose.
 set -eu
 
@@ -29,33 +30,69 @@ command -v npm >/dev/null 2>&1 || need_node "npm was not found."
 MAJOR="$(node -p 'process.versions.node.split(".")[0]')"
 [ "$MAJOR" -ge 24 ] 2>/dev/null || need_node "You have Node.js $(node -v)."
 
+# Branded screen (P1-062): the ZenArch mark, brand colours, one line per step with a tick.
+# Colour only on a terminal; NO_COLOR turns it off. Unicode only in a UTF-8 locale, else plain ASCII.
+T="" I="" D="" R="" LIVE=""
+if [ -t 1 ]; then LIVE=1; fi
+if [ -n "$LIVE" ] && [ -z "${NO_COLOR:-}" ] && [ "${TERM:-dumb}" != "dumb" ]; then
+  case "${COLORTERM:-}" in
+    truecolor|24bit) T='\033[38;2;255;107;74m' I='\033[38;2;246;244;239m' D='\033[38;2;138;143;152m' ;;
+    *) T='\033[38;5;209m' I='\033[38;5;255m' D='\033[38;5;245m' ;;
+  esac
+  R='\033[0m'
+fi
+case "${LC_ALL:-${LC_CTYPE:-${LANG:-}}}" in
+  *UTF-8*|*utf-8*|*UTF8*|*utf8*) ARC1='▄▄▄▄▄' ARC2L='▄▀' ARC2R='▀▄' DOT='●' TICK='✓' WAIT='○' ;;
+  *) ARC1='_____' ARC2L=' /' ARC2R='\ ' DOT='o' TICK='+' WAIT='.' ;;
+esac
+show_mark() {
+  printf '\n%b      %s%b\n' "$T" "$ARC1" "$R"
+  printf '%b    %s     %s%b    %bZenArch%b\n' "$T" "$ARC2L" "$ARC2R" "$R" "$I" "$R"
+  printf '%b    %s   %s   %s%b    %bthe human gateway to everything%b\n\n' "$I" "$DOT" "$DOT" "$DOT" "$R" "$D" "$R"
+}
+# A step shows a dim circle while it runs; done writes over it with a tick.
+step() { if [ -n "$LIVE" ]; then printf '%b  %s %s%b' "$D" "$WAIT" "$1" "$R"; fi; }
+done_step() {
+  if [ -n "$LIVE" ]; then printf '\r'; fi
+  printf '%b  %s %b%s%b  %s%b\n' "$T" "$TICK" "$I" "$1" "$D" "${2:-}" "$R"
+}
+fail_step() {
+  if [ -n "$LIVE" ]; then printf '\r'; fi
+  printf '%b  x %s%b\n  %s\n' "$T" "$1" "$R" "$2"
+}
+
+show_mark
+done_step "Node.js" "$(node -v)"
+
 if [ -n "${ZENARCH_PACKAGE:-}" ]; then
   SOURCE="$ZENARCH_PACKAGE"
 elif npm view zenarch version >/dev/null 2>&1; then
   SOURCE="zenarch"
 else
-  echo "zenarch is not on npm yet: installing the GitHub Release package v${VERSION}."
+  printf '%b  zenarch is not on npm yet: installing the GitHub Release package.%b\n' "$D" "$R"
   SOURCE="$TARBALL"
 fi
 
-echo "Running: npm install -g $SOURCE"
-if ! npm install -g "$SOURCE"; then
-  echo ""
-  echo "The install failed. If the error says EACCES (permission denied), your npm global folder needs admin rights."
+step "ZenArch"
+if ! OUT="$(npm install -g "$SOURCE" --no-fund --no-audit --loglevel=error 2>&1)"; then
+  fail_step "ZenArch" "The install failed. npm said:"
+  printf '%s\n\n' "$OUT"
+  echo "If the error says EACCES (permission denied), your npm global folder needs admin rights."
   echo "Use a Node version manager (nvm or fnm) instead of sudo, then run this installer again."
   exit 1
 fi
+done_step "ZenArch $(zenarch --version 2>/dev/null || echo "$VERSION")" "npm install -g $SOURCE"
 
-echo ""
-echo "ZenArch $(zenarch --version 2>/dev/null || echo "$VERSION") is installed."
 if [ -n "${ZENARCH_NO_START:-}" ]; then
-  echo "  Start it with:           zenarch"
-  echo "  Watch Claude Code:       zenarch setup"
+  printf '\n%b  Ready. Start it with: zenarch%b\n' "$I" "$R"
   exit 0
 fi
 # First run: adds the desktop icon and autostart at login, then opens the cockpit (nothing to type).
-if ! zenarch; then
-  echo "ZenArch did not start: run zenarch doctor to see why."
+step "Starting"
+if ! OUT="$(zenarch 2>&1)"; then
+  fail_step "Starting" "ZenArch did not start. Run zenarch doctor to see why."
+  printf '%s\n' "$OUT"
   exit 1
 fi
-echo "  Next time: the ZenArch icon in your apps menu. Watch Claude Code: zenarch setup"
+done_step "Open in your browser" "icon and autostart at login"
+printf '\n%b  Ready. Next time, open ZenArch from its icon in your apps menu.%b\n' "$I" "$R"
