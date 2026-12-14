@@ -7,7 +7,7 @@ export function openBrowser(url: string): void {
     : process.platform === "darwin" ? ["open", [url]]
     : ["xdg-open", [url]];
   try {
-    const child = spawn(cmd, args as string[], { stdio: "ignore", detached: true, windowsVerbatimArguments: process.platform === "win32" });
+    const child = spawn(cmd, args as string[], { stdio: "ignore", detached: true, windowsHide: true, windowsVerbatimArguments: process.platform === "win32" });
     child.on("error", () => undefined);
     child.unref();
   } catch {

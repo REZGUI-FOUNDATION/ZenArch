@@ -24,7 +24,7 @@ export function autostartFile(platform: Platform, env: Record<string, string | u
 }
 
 const xml = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const desktopArg = (s: string): string => `"${s.replace(/[\\"`$]/g, "\\$&").replace(/%/g, "%%")}"`;
+export const desktopArg = (s: string): string => `"${s.replace(/[\\"`$]/g, "\\$&").replace(/%/g, "%%")}"`;
 
 /** File content that runs `<node> <bin> serve` at login. Pure. */
 export function autostartContent(platform: Platform, node: string, bin: string): string {

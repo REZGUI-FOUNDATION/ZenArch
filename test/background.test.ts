@@ -30,7 +30,7 @@ function io(): { out: string[]; err: string[]; io: { out(s: string): void; err(s
 }
 
 function deps(over: Partial<StartDeps>, opened: string[]): StartDeps {
-  return { find: async () => undefined, spawnServer: () => ({ exited: () => false }), open: (u) => void opened.push(u), waitMs: 2000, ...over };
+  return { find: async () => undefined, spawnServer: () => ({ exited: () => false }), open: (u) => void opened.push(u), firstRun: () => false, waitMs: 2000, ...over };
 }
 
 test("a running server is reused: no spawn, browser opened, one short line", async () => {
