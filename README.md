@@ -133,6 +133,8 @@ ZENARCH_CHAT=1 claude --dangerously-load-development-channels server:zenarch
 ```
 On Windows PowerShell: `$env:ZENARCH_CHAT = '1'; claude --dangerously-load-development-channels server:zenarch`. This uses Claude Code **channels, a research preview**; Claude Code shows a warning about development channels. Your own interactive Claude Code, no API key. Details: [docs/chat.md](docs/chat.md).
 
+Or press **New chat** in the chat bar: ZenArch opens that terminal for you, in a folder you pick, and selects the new session when it is chat ready. The first screen asks which assistant you use (Claude Code or a local model).
+
 Chat like a modern chat app: Markdown replies with code copy, file and image attachments, optional voice dictation (off by default, uses your browser's speech service), and open the session's folder from the chat header.
 
 **Or chat with a free local model.** ZenArch works with Claude Code (via channels) and with free local models through your own OpenAI-compatible gateway on this computer (for example FreeLLMAPI, OmniRoute, Ollama or LM Studio; none is official). Pick "Local model" on the welcome card or in Settings, enter the loopback address, test it and choose a model. Off by default; loopback addresses only; the key stays in your ZenArch folder. Details: [docs/local-model.md](docs/local-model.md).

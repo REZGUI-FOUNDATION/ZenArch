@@ -13,7 +13,16 @@ ZenArch never runs `claude -p` or the Agent SDK. The session is your own interac
 - A terminal session. The flag works only in an interactive session. Desktop app sessions stay read only, and the cockpit says why.
 - `zenarch serve` (or `zenarch demo`) running, to use the cockpit.
 
-## Start a chat-ready session
+## First screen: choose your assistant
+On first entry, before anything else, the cockpit asks which assistant you work with: **Claude Code (via channels)** or a **local model gateway** (endpoint, key, Test connection, model; see [local-model.md](local-model.md)). It asks whenever no choice is saved yet in `assistant.json`, even when the home already has sessions. Change it later in Settings or with the assistant switch in the chat bar.
+
+## New chat from the cockpit
+The chat bar has **New chat** next to the **Chats** picker.
+- **Local model:** New chat starts a new conversation thread. Chats lists your earlier threads.
+- **Claude Code:** New chat opens a dialog. Pick the working folder (the last one you used is the default; **Choose folder...** opens your system's folder dialog, so the browser never sends a path), then **Open terminal**. ZenArch opens a visible terminal in that folder running your own interactive `claude --dangerously-load-development-channels server:zenarch` with `ZENARCH_CHAT=1`: Windows Terminal if present, else PowerShell on Windows; Terminal on macOS; `x-terminal-emulator` (or gnome-terminal, konsole, xterm) on Linux. With no terminal found, the dialog shows the command to copy. Accept the development-channels warning in the terminal once. The cockpit waits for the new session to be "chat ready" and selects it.
+- The launch is `POST /api/chat/launch` (folder index only), the folder dialog is `POST /api/chat/pick-folder`: start token, loopback Host and same-origin Origin checked, at most one launch per 5 s, each one audited (`chat.launch`, `chat.pick-folder`, no path). Never `claude -p`, never `--dangerously-skip-permissions`. Folders you picked are kept in `launch.json` in the ZenArch home (at most 8).
+
+## Start a chat-ready session by hand
 PowerShell:
 ```
 $env:ZENARCH_CHAT = '1'; claude --dangerously-load-development-channels server:zenarch
@@ -25,7 +34,7 @@ ZENARCH_CHAT=1 claude --dangerously-load-development-channels server:zenarch
 Claude Code shows "WARNING: Loading development channels". Choose "I am using this for local development". The flag has that name because ZenArch is not on the approved channel list; ZenArch is local code that you run yourself.
 
 ## How to chat
-1. Open the cockpit. In "Sessions and agents", pick the session with the "chat ready" tag.
+1. Open the cockpit. Press **New chat**, or pick a session with the "chat ready" tag in "Sessions and agents" or in **Chats**.
 2. Type in the command bar and press Enter.
 3. Claude's reply appears above the bar. A test reply came back in about 12 s.
 
