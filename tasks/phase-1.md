@@ -64,7 +64,7 @@ Phase 1 (parts 1.1 to 1.10) is built. This file holds the 0.1.0 release steps an
 | P1-065 | `zenarch uninstall`: one command turns autostart off, removes the icon and our Claude Code hooks (backup first); the data folder stays | feat | 🟢 ready | any | - | #111 |
 | P1-066 | Clean-PC test of the installers in Windows Sandbox with no Node.js: one line gives a running cockpit | test | 🟢 ready | day | P1-061 | #111 |
 | P1-067 | Release notes say plainly that macOS and Linux were not tried live yet (P1-017, P1-018) | docs | 🟢 ready | any | - | #111 |
-| P1-068 | Flaky CI tests on Node 24: local model routes (ubuntu) and cockpit-to-channel (macOS) failed once on #197 and passed on rerun | bug | 🟢 ready | any | - | #197 |
+| P1-068 | Flaky CI tests on Node 24: local model routes (ubuntu) and cockpit-to-channel (macOS) failed once on #197 and passed on rerun | bug | ✅ done | any | - | #197 |
 | P1-069 | Reserve the ZenArch names the board chooses (npm org, other registries) before or with the release | chore | 🙋 board | board | - | #111 |
 | P1-070 | The chat reply works when ZenArch runs as a Claude Code plugin: the instructions name no fixed tool prefix, and `setup` also allows `mcp__plugin_zenarch_zenarch__zenarch_reply` | bug | ✅ done | any | - | Live test 14/12/2026: the message arrived, the answer stayed in the terminal |
 | P1-071 | A new chat launches with `--channels plugin:zenarch@zenarch-local` when the plugin is installed, allowed by managed settings and not shadowed by a hand-registered `zenarch` server; else the old development flag | feat | ✅ done | any | P1-070 | Claude Code suppresses a plugin server that duplicates a manual one (debug log 14/12/2026) |
