@@ -30,6 +30,7 @@ ZenArch, the human gateway to everything, is a light, universal local web app (N
 11. **Only publish numbers a script can regenerate.** No hand-typed counts in README, docs or release notes.
 12. **Small files.** Target 600 lines per file, 800 lines maximum (CI enforces it).
 13. **Status comes from signals, never from the screen.** Read agent status only from hooks and OSC 7501. Never parse terminal screen text.
+14. **Everything goes through ZenArch** (board 14/12/2026). A plugin never calls another plugin directly. Every request between plugins passes the event bus, the policy engine and the audit log, so the map draws only links that really exist.
 
 ## Intent: what we want, and what we refuse
 Use this list to say "no" early, before any code is written. A refused item stays refused even if it is well made; to change the list, open an issue for the maintainers.
