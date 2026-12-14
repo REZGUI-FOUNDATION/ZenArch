@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { layout } from "../ui/src/lib/map.ts";
+import { layout, ringAngle } from "../ui/src/lib/map.ts";
 import type { Row } from "../ui/src/lib/rows.ts";
 
 const row = (key: string, kind: Row["kind"], group?: string): Row => ({ key, name: key, id: key.slice(2, 6), kind, paused: false, tool: key.startsWith("s:") ? "session" : "agents:paperclip", ...(group ? { group } : {}) });
@@ -45,4 +45,35 @@ test("map: nothing to show is an empty map around the centre", () => {
   const m = layout([]);
   assert.deepEqual([m.hubs, m.nodes, m.more], [[], [], 0]);
   assert.ok(m.box.w > 0 && m.box.h > 0);
+});
+
+// The add slot sits in the middle of the widest gap between hubs: its distance to the nearest hub is half that gap.
+const slotInWidestGap = (m: ReturnType<typeof layout>) => {
+  const { rx, ry } = m.ring;
+  const hubs = m.hubs.map((h) => ringAngle(h.x, h.y, rx, ry)).sort((p, q) => p - q);
+  const gaps = hubs.map((a, i) => (hubs[i + 1] ?? (hubs[0] ?? 0) + 2 * Math.PI) - a);
+  const at = ringAngle(m.add.x, m.add.y, rx, ry);
+  const nearest = Math.min(...hubs.map((a) => Math.abs(Math.atan2(Math.sin(at - a), Math.cos(at - a)))));
+  assert.ok(Math.abs(nearest - Math.max(...gaps) / 2) < 0.01, `slot ${at} hubs ${hubs.join(",")}`);
+  assert.ok(m.add.x > m.box.x && m.add.x < m.box.x + m.box.w && m.add.y > m.box.y && m.add.y < m.box.y + m.box.h);
+};
+
+test("map: with no tool the add slot points straight up from the centre", () => {
+  const m = layout([]);
+  assert.equal(m.add.x, 0);
+  assert.ok(m.add.y < 0);
+});
+
+test("map: the add slot takes the widest gap and moves when a tool connects", () => {
+  const one = layout([row("s:aaaa1", "idle")]);
+  slotInWidestGap(one);
+  assert.ok(one.add.y > 0, "one hub at the top: the slot goes to the bottom");
+  const two = layout(rows);
+  slotInWidestGap(two);
+  const more = layout([...rows, { ...row("s:x", "idle"), key: "x:1", tool: "agents:other" }]);
+  slotInWidestGap(more);
+  assert.equal(more.hubs.length, 3, "the new tool takes its own place on the ring");
+  assert.notDeepEqual(more.add, two.add, "the slot moved to the new widest gap");
+  for (const h of more.hubs) assert.notDeepEqual([h.x, h.y], [more.add.x, more.add.y]);
+  assert.deepEqual(layout([...rows].reverse()).add, two.add, "same data, same slot");
 });

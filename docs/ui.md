@@ -59,6 +59,8 @@ The first screen is the command screen. Its spirit is "the human talks to the le
 - **Badges** (board decision 3, 13/12/2026): circles, never the arc, on small badges. Needs you = filled `torii` circle with a thin ring; Working = filled `moss` dot; Stuck = `ochre` triangle; Idle = hollow `stone` circle. The arc stays in the big marks, tiles, chips and the Needs you headings.
 - The layout is pure and deterministic (`ui/src/lib/map.ts`): the same rows give the same picture in any order. At most 30 nodes are drawn; the quietest idle ones are folded into "+N idle not drawn".
 - Scroll to zoom at the pointer, drag to move, the +, - and fit buttons, or the keys + - 0. The view follows the data until the user moves it.
+- Shift+drag, right-drag or a two-finger twist turns the map; [ and ] turn by 15 degrees; the compass button or N goes back to north. Labels stay upright (`ui/src/lib/rotate.ts`).
+- Tools from the adapter catalog that are not connected are not drawn. One "+" add slot sits in the widest gap of the first ring, on a thin dashed stone line that is not a route (rule 14). It opens a picker with each tool's role, status and official page; installing comes with the install wizard, after 0.1.
 - Headquarters has the map, the rows, Needs you, Activity and the other sections as panels.
 
 Earlier notes on layout A, still true:
