@@ -8,7 +8,8 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { ensureHome, zenarchHome } from "../core/paths.ts";
 import { findRunning, readServerFile, removeServerFile, startUrlFor, type ServerInfo } from "../server/server-file.ts";
 import { cliBin, writeAutostart } from "./autostart.ts";
-import type { Io } from "./main.ts";
+import { banner, glyphs, tickLine, type Depth, type Glyphs } from "./banner.ts";
+import { version, type Io } from "./main.ts";
 import { openBrowser } from "./open.ts";
 import { say } from "./say.ts";
 import { applyShortcut, shortcutOnFirstRun } from "./shortcut.ts";
@@ -24,6 +25,20 @@ export interface StartDeps {
   /** Adds the desktop icon on the first interactive run; true if added now. */
   firstRun(home: string): boolean;
   waitMs: number;
+  /** The branded screen (P1-063): set only when stdout is a terminal. */
+  screen?: () => Screen | undefined;
+}
+
+export interface Screen {
+  depth: Depth;
+  glyphs: Glyphs;
+  version: string;
+}
+
+/** A terminal gets the mark; a pipe, the icon (wscript, no console) and autostart get nothing. */
+function terminalScreen(): Screen | undefined {
+  if (process.stdout.isTTY !== true) return undefined;
+  return { depth: process.stdout.getColorDepth() as Depth, glyphs: glyphs(process.platform, process.env), version: version() };
 }
 
 export function logFile(home: string): string {
@@ -61,7 +76,7 @@ function firstRunSetup(on: boolean): void {
   applyShortcut(on);
 }
 
-const realDeps: StartDeps = { find: (home) => findRunning(home), spawnServer: spawnDetached, open: openBrowser, firstRun: (home) => shortcutOnFirstRun(home, firstRunSetup), waitMs: 20_000 };
+const realDeps: StartDeps = { find: (home) => findRunning(home), spawnServer: spawnDetached, open: openBrowser, firstRun: (home) => shortcutOnFirstRun(home, firstRunSetup), waitMs: 20_000, screen: terminalScreen };
 
 /** Reuses the running server or starts one in the background, opens the browser, and returns. */
 export async function runStart(args: string[], io: Io, deps: StartDeps = realDeps): Promise<number> {
@@ -84,6 +99,10 @@ export async function runStart(args: string[], io: Io, deps: StartDeps = realDep
     }
   }
   const home = ensureHome(zenarchHome());
+  // Never from the icon or autostart (--no-wait): they keep no window.
+  const screen = wait ? deps.screen?.() : undefined;
+  if (screen) io.out(banner(screen.version, screen.depth, screen.glyphs));
+  const line = (s: string): string => (screen ? tickLine(s, screen.depth, screen.glyphs) : s);
   let info = port === undefined ? await deps.find(home) : undefined;
   if (info === undefined && !wait) {
     // The desktop icon: the server opens the browser itself, so the launcher can exit now.
@@ -104,8 +123,8 @@ export async function runStart(args: string[], io: Io, deps: StartDeps = realDep
   }
   const url = startUrlFor(info.port, info.token);
   if (open) deps.open(url);
-  if (open && wait && deps.firstRun(home)) io.out(say("iconAdded"));
-  io.out(open ? say("open") : say("running", String(info.port)));
+  if (open && wait && deps.firstRun(home)) io.out(line(say("iconAdded")));
+  io.out(line(open ? say("open") : say("running", String(info.port))));
   if (verbose) io.out(`  ${url}\n  Log: ${logFile(home)}\n  Stop: zenarch stop`);
   return 0;
 }
