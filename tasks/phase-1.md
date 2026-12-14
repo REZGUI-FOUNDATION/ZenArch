@@ -51,3 +51,14 @@ Phase 1 (parts 1.1 to 1.10) is built. This file holds the 0.1.0 release steps an
 | P1-047 | A new chat starts quietly: its terminal opens minimized, nothing to type, the chat appears in the cockpit | feat | ⛔ blocked | any | P1-039 | Claude Code asks to confirm the development channel at every start; a minimized window hides it. Code kept (`QUIET_START`), off until the channel no longer needs the flag [TO VERIFY] |
 | P1-048 | The chat box is always on: with no open chat, the first message starts a new Claude chat in the last folder and is sent when it is ready | feat | ✅ done | any | P1-043 | - |
 | P1-049 | Godmode: Bypass permissions in the permission menu, after a warning, audited (board amendment to rule 4, 14/12/2026) | feat | ✅ done | board | P1-046 | - |
+
+## Network map (board 14/12/2026)
+
+The home map becomes the network map: ZenArch in the centre, every tool a node linked only to it (AGENTS.md rule 14).
+
+| ID | Task | Type | Status | Lane | Needs | Link |
+|---|---|---|---|---|---|---|
+| P1-050 | Map centre is ZenArch (opens the assistant); each connected tool is a node on the first ring, its sessions and agents grouped around it; links only to the centre | feat | 🟢 ready | any | - | - |
+| P1-051 | Live links: a link flows while its tool sent an event in the last minute, takes the tool's status colour, and stays still under reduced motion | feat | 🟢 ready | any | P1-050 | - |
+| P1-052 | Tools from the adapter catalog that are not connected appear faint, marked "install wizard, after 0.1" (the wizard's place) | feat | 🟢 ready | any | P1-050 | - |
+| P1-053 | Click a tool node: a small panel with status, last contact, sessions and how many need you | feat | 🟢 ready | any | P1-050 | - |
