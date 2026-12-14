@@ -4,6 +4,8 @@
 # It checks for Node.js 24 or newer and stops with the exact command to get it if missing (it never installs Node).
 # Then it runs `npm install -g zenarch`, or installs the GitHub Release package if zenarch is not on npm yet.
 # ZENARCH_PACKAGE=<file, URL or npm spec> installs that instead (for testing a local `npm pack` output).
+# At the end it starts ZenArch: the desktop icon, autostart at login, and the cockpit opens in your browser (P1-060).
+# ZENARCH_NO_START=1 skips that last step (CI and tests).
 # Read it before you run it: it is short on purpose.
 set -eu
 
@@ -46,6 +48,14 @@ fi
 
 echo ""
 echo "ZenArch $(zenarch --version 2>/dev/null || echo "$VERSION") is installed."
-echo "  See it with demo data:   zenarch demo"
-echo "  Check your setup:        zenarch doctor"
-echo "  Watch Claude Code:       zenarch setup   (then: zenarch)"
+if [ -n "${ZENARCH_NO_START:-}" ]; then
+  echo "  Start it with:           zenarch"
+  echo "  Watch Claude Code:       zenarch setup"
+  exit 0
+fi
+# First run: adds the desktop icon and autostart at login, then opens the cockpit (nothing to type).
+if ! zenarch; then
+  echo "ZenArch did not start: run zenarch doctor to see why."
+  exit 1
+fi
+echo "  Next time: the ZenArch icon in your apps menu. Watch Claude Code: zenarch setup"
