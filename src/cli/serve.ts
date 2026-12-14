@@ -3,6 +3,7 @@
 // `zenarch` with no command runs this with --open (#111).
 import { ensureHome, zenarchHome } from "../core/paths.ts";
 import { serve, TOKEN_ENV } from "../server/serve.ts";
+import { candidatePorts, findRunning, portFree, removeServerFile, stableToken, startUrlFor, writeServerFile } from "../server/server-file.ts";
 import { hasEvents } from "./doctor.ts";
 import { version, type Io } from "./main.ts";
 import { openBrowser } from "./open.ts";
@@ -30,15 +31,41 @@ export async function runServe(args: string[], io: Io): Promise<number> {
     return 2;
   }
   const home = ensureHome(zenarchHome());
-  const token = process.env[TOKEN_ENV];
-  const running = await serve({ home, ...(port === undefined ? {} : { port }), paperclip, currentVersion: version(), ...(token !== undefined && /^[\w-]{32,}$/.test(token) ? { token } : {}) });
-  io.out(`ZenArch is running (read only). Open this once:\n  ${running.server.startUrl}\nPress Ctrl+C to stop.`);
+  // One step (#166): if ZenArch already runs, open it signed in instead of failing on the port.
+  const live = port === undefined ? await findRunning(home) : undefined;
+  if (live !== undefined) {
+    const url = startUrlFor(live.port, live.token);
+    io.out(`ZenArch is already running on port ${live.port}.${open ? " Opening it in your browser." : ""}\n  ${url}`);
+    if (open) openBrowser(url);
+    return 0;
+  }
+  const restartToken = process.env[TOKEN_ENV];
+  const token = restartToken !== undefined && /^[\w-]{32,}$/.test(restartToken) ? restartToken : stableToken(home);
+  let chosen: number | undefined;
+  for (const p of port === undefined ? candidatePorts() : [port]) {
+    if (p === 0 || (await portFree(p))) {
+      chosen = p;
+      break;
+    }
+  }
+  if (chosen === undefined) {
+    io.err(port === undefined ? "Ports 3700-3719 are all busy. Free one, or run: zenarch --port <n>" : `Port ${port} is busy. Run zenarch without --port to pick a free one.`);
+    return 1;
+  }
+  const running = await serve({ home, port: chosen, paperclip, currentVersion: version(), token });
+  const server = running.server;
+  writeServerFile(home, { pid: process.pid, port: server.port, token: server.token, version: version() });
+  if (port === undefined && server.port !== 3700) io.out(`Port 3700 is busy (another program), so ZenArch uses ${server.port}.`);
+  io.out(`ZenArch is running (read only). Open this once:\n  ${server.startUrl}\nPress Ctrl+C to stop.`);
   if (!hasEvents(home)) {
     io.out(`\nNo agent data yet in ${home}.\n  See it with fake data:      zenarch demo\n  Connect Claude Code:        zenarch setup`);
   }
   if (open) openBrowser(running.server.startUrl);
   return new Promise<number>((resolve) => {
-    const stop = (): void => void running.stop().then(() => resolve(0));
+    const stop = (): void => {
+      removeServerFile(home, process.pid);
+      void running.stop().then(() => resolve(0));
+    };
     process.once("SIGINT", stop);
     process.once("SIGTERM", stop);
   });
