@@ -30,7 +30,8 @@ export const desktopArg = (s: string): string => `"${s.replace(/[\\"`$]/g, "\\$&
 export function autostartContent(platform: Platform, node: string, bin: string): string {
   if (platform === "win32") {
     const q = (s: string): string => `"${s.replace(/%/g, "%%")}"`;
-    return `@echo off\r\nstart "" /min ${q(node)} ${q(bin)} serve\r\n`;
+    // The launcher starts the server detached with no window and exits, so no console stays (#169).
+    return `@echo off\r\nstart "" /min ${q(node)} ${q(bin)} --no-open --no-wait\r\n`;
   }
   if (platform === "darwin") {
     const args = [node, bin, "serve"].map((a) => `    <string>${xml(a)}</string>`).join("\n");
@@ -48,6 +49,15 @@ export function cliBin(): string {
 
 function currentPlatform(): Platform {
   return process.platform === "win32" || process.platform === "darwin" ? process.platform : "linux";
+}
+
+/** Writes the autostart file for this user (on by default since 14/12/2026, #169). Returns its path; throws on failure. */
+export function writeAutostart(): string {
+  const platform = currentPlatform();
+  const file = autostartFile(platform, process.env, homedir());
+  mkdirSync(path.dirname(file), { recursive: true });
+  writeFileSync(file, autostartContent(platform, process.execPath, cliBin()));
+  return file;
 }
 
 export function runAutostart(args: string[], io: Io): number {
@@ -72,8 +82,7 @@ export function runAutostart(args: string[], io: Io): number {
       return 0;
     }
     try {
-      mkdirSync(path.dirname(file), { recursive: true });
-      writeFileSync(file, content);
+      writeAutostart();
     } catch (e) {
       io.err(`Cannot write ${file}: ${(e as Error).message}`);
       return 1;

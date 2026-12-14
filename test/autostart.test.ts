@@ -8,11 +8,11 @@ import { autostartContent, autostartFile } from "../src/cli/autostart.ts";
 import { main } from "../src/cli/main.ts";
 
 describe("autostart paths and content (pure)", () => {
-  test("Windows: .cmd in the Startup folder that starts the server minimized", () => {
+  test("Windows: .cmd in the Startup folder that starts the server with no window left", () => {
     const file = autostartFile("win32", { APPDATA: "C:\\Users\\a\\AppData\\Roaming" }, "C:\\Users\\a");
     assert.ok(file.endsWith("Microsoft\\Windows\\Start Menu\\Programs\\Startup\\ZenArch.cmd"), file);
     const c = autostartContent("win32", "C:\\Program Files\\nodejs\\node.exe", "C:\\z\\cli\\zenarch.js");
-    assert.equal(c, '@echo off\r\nstart "" /min "C:\\Program Files\\nodejs\\node.exe" "C:\\z\\cli\\zenarch.js" serve\r\n');
+    assert.equal(c, '@echo off\r\nstart "" /min "C:\\Program Files\\nodejs\\node.exe" "C:\\z\\cli\\zenarch.js" --no-open --no-wait\r\n');
   });
   test("macOS: LaunchAgents plist with RunAtLoad", () => {
     assert.equal(autostartFile("darwin", {}, "/Users/a"), "/Users/a/Library/LaunchAgents/io.github.rezgui-foundation.zenarch.plist");
@@ -58,7 +58,7 @@ describe("zenarch autostart", () => {
     assert.ok(dry.out.includes(f));
     assert.equal(existsSync(f), false);
     assert.equal((await run("on", "--yes")).code, 0);
-    assert.match(readFileSync(f, "utf8"), /serve/);
+    assert.match(readFileSync(f, "utf8"), process.platform === "win32" ? /--no-wait/ : /serve/);
     assert.match((await run("status")).out, /Autostart: on/);
     assert.match((await run("off")).out, /Nothing deleted/);
     assert.equal(existsSync(f), true);

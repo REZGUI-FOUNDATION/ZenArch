@@ -7,11 +7,11 @@ import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { ensureHome, zenarchHome } from "../core/paths.ts";
 import { findRunning, readServerFile, removeServerFile, startUrlFor, type ServerInfo } from "../server/server-file.ts";
-import { cliBin } from "./autostart.ts";
+import { cliBin, writeAutostart } from "./autostart.ts";
 import type { Io } from "./main.ts";
 import { openBrowser } from "./open.ts";
 import { say } from "./say.ts";
-import { shortcutOnFirstRun } from "./shortcut.ts";
+import { applyShortcut, shortcutOnFirstRun } from "./shortcut.ts";
 
 const USAGE = "Usage: zenarch [--port <n>] [--no-paperclip] [--no-open] [--no-wait] [--verbose]";
 const LOG_LIMIT = 1024 * 1024;
@@ -51,7 +51,17 @@ function spawnDetached(home: string, args: string[]): { exited: () => boolean } 
   return { exited: () => exited };
 }
 
-const realDeps: StartDeps = { find: (home) => findRunning(home), spawnServer: spawnDetached, open: openBrowser, firstRun: (home) => shortcutOnFirstRun(home), waitMs: 20_000 };
+/** First run: autostart at login (board default, 14/12/2026) and the desktop icon. */
+function firstRunSetup(on: boolean): void {
+  try {
+    writeAutostart();
+  } catch {
+    // No autostart folder: the icon still works.
+  }
+  applyShortcut(on);
+}
+
+const realDeps: StartDeps = { find: (home) => findRunning(home), spawnServer: spawnDetached, open: openBrowser, firstRun: (home) => shortcutOnFirstRun(home, firstRunSetup), waitMs: 20_000 };
 
 /** Reuses the running server or starts one in the background, opens the browser, and returns. */
 export async function runStart(args: string[], io: Io, deps: StartDeps = realDeps): Promise<number> {
