@@ -67,6 +67,11 @@
   .map-pulse { animation: map-pulse 2.4s ease-out infinite; transform-box: fill-box; transform-origin: center; }
   .map-flow { animation: map-flow 1.2s linear infinite; }
   .drawer { animation: drawer-in 220ms cubic-bezier(0.23, 1, 0.32, 1); }
+  /* P1-078: nodes fade in when a hub opens (opacity only, kept under reduced motion); the +/- toggle gives under the press. */
+  .map-in { animation: map-in 180ms cubic-bezier(0.23, 1, 0.32, 1); }
+  .map-press { transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1); transform-box: fill-box; transform-origin: center; }
+  [role="button"]:active > .map-press { transform: scale(0.88); }
+  @keyframes map-in { from { opacity: 0; } }
   @keyframes map-flow { to { stroke-dashoffset: -18; } }
   @keyframes map-breathe { 50% { opacity: 0.6; } }
   @keyframes map-pulse { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(1.7); } }

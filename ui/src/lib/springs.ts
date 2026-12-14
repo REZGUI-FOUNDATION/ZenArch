@@ -1,4 +1,4 @@
-// The elastic network map (P1-078, part 1 of 2: the simulation; the map uses it in part 2): every link is a spring and every node is tied to its layout spot by a
+// The elastic network map (P1-078; the map drives it from components/useElastic.ts): every link is a spring and every node is tied to its layout spot by a
 // softer one, like rubber strings tied to balls. Dragging a node pulls its links; the linked nodes follow,
 // then everything settles back to the layout. Our own small spring and damping simulation. Pure, no DOM:
 // the map runs `step` on requestAnimationFrame only while `settled` is false, so an idle map costs no CPU.
@@ -10,8 +10,8 @@ export interface Point { key: string; x: number; y: number; fixed?: boolean }
 
 /** Stiffness of a link, of the tie to the layout spot, and the damping, per second. */
 export const LINK = 90;
-export const HOME = 30;
-export const DAMP = 7;
+export const HOME = 40; // with DAMP, a light bounce that settles fast (a crisp dashboard, not a toy)
+export const DAMP = 9;
 /** Under this total motion (map units) the map is at rest and the loop stops. */
 export const REST = 0.5;
 
