@@ -38,9 +38,18 @@ ZenArch (تُنطق «زِن-آرك») حزام لا نموذج: تطبيق وي
 - **Windows (PowerShell):** `irm https://rezgui-foundation.github.io/ZenArch/install.ps1 | iex`
 - **أي نظام فيه Node.js 24 أو أحدث:** `npm install -g zenarch`
 
-المثبّتان يفحصان Node.js فقط ثم يشغّلان npm؛ إن غاب Node.js 24 طبعا الأمر الذي يجلبه (`winget install OpenJS.NodeJS` أو `brew install node` أو nvm أو fnm) وتوقفا.
+المثبّتان يفحصان Node.js ثم يشغّلان npm، ثم يشغّلان ZenArch: أيقونة على سطح المكتب، والتشغيل عند الدخول إلى الجهاز، وتُفتح القمرة في متصفحك (`ZENARCH_NO_START=1` يتخطى ذلك). على Windows بلا Node.js أصلاً، يسأل المثبّت مرة واحدة (Y/n) ويثبّت Node.js LTS عبر winget ثم يكمل. وإلا، إن غاب Node.js 24 طبعا الأمر الذي يجلبه (`winget install OpenJS.NodeJS` أو `brew install node` أو nvm أو fnm) وتوقفا.
 
-بعد التثبيت: `zenarch demo` (بيانات وهمية)، و`zenarch doctor` (فحص في شاشة واحدة)، و`zenarch setup` (ربط Claude Code: يعرض التغيير، ويكتبه مع `--yes` بعد نسخة احتياطية)، و`zenarch` (يشغّل القمرة على `http://127.0.0.1:3700` ويفتح المتصفح).
+بعد التثبيت: `zenarch demo` (بيانات وهمية)، و`zenarch doctor` (فحص في شاشة واحدة)، و`zenarch setup` (ربط Claude Code: يعرض التغيير، ويكتبه مع `--yes` بعد نسخة احتياطية)، و`zenarch` (يشغّل ZenArch في الخلفية ويفتح القمرة على `http://127.0.0.1:3700`).
+
+### الفتح والإيقاف والأيقونة والتشغيل عند الدخول
+- `zenarch` يشغّل الخادم في الخلفية ويعود فوراً، فلا تحتاج إلى إبقاء طرفية مفتوحة. `--no-open` لا يفتح المتصفح، و`--verbose` يطبع العنوان وملف السجل وطريقة الإيقاف. أما `zenarch serve` فيُبقي الخادم في الطرفية.
+- `zenarch stop` يوقف الخادم العامل في الخلفية.
+- أول `zenarch` يضيف أيقونة ZenArch ويفعّل التشغيل عند الدخول إلى الجهاز. الأيقونة تفتح القمرة دون أن تترك نافذة مفتوحة. على Windows: سطح المكتب وقائمة ابدأ. على Linux: مدخل `.desktop` في القائمة وعلى سطح المكتب. على macOS: `~/Applications/ZenArch.app` (بلا أيقونة العلامة بعد، P1-016).
+- `zenarch shortcut on` أو `off` يضيف الأيقونة أو يزيلها. `zenarch autostart off --yes` يوقف التشغيل عند الدخول (`on --yes` يعيده، و`status` يعرض حالته). لكل مستخدم وحده، بلا صلاحيات مدير.
+- مخرجات الخادم في `~/.zenarch/logs/server.log`. إن لم يشتغل ZenArch، تذكر الرسالة هذا الملف.
+- الرسائل قصيرة وبالإنجليزية. `ZENARCH_LANG=ar` يعرضها بالعربية.
+- جُرّب حياً على Windows فقط. لم يُفحص على macOS وLinux حياً بعد (P1-017، P1-018).
 
 ### المحادثة مع Claude من القمرة
 اكتب في شريط الأوامر في القمرة، فتجيبك هناك جلسة Claude Code شغّلتها في الطرفية. شغّل `zenarch setup --yes` مرة واحدة (يسمح أيضاً بأداة الرد في المحادثة `mcp__zenarch__zenarch_reply` وحدها)، وسجّل خادم MCP مرة واحدة، ثم شغّل الجلسة:
@@ -67,8 +76,8 @@ ZENARCH_CHAT=1 claude --dangerously-load-development-channels server:zenarch
 
 ### إزالة التثبيت
 ```
-zenarch autostart off --yes     # فقط إن فعّلت التشغيل عند الدخول
-zenarch setup --remove --yes    # يزيل خطافاتنا ويعيد لك شريط الحالة الخاص بك (بنسخة احتياطية أولا)
+zenarch uninstall --yes   # يوقف التشغيل عند الدخول، ويزيل الأيقونة وخطافاتنا في Claude Code (بنسخة احتياطية أولا)؛ دون --yes يعرض الخطة فقط
+zenarch stop
 npm uninstall -g zenarch
 ```
 مجلد بياناتك `~/.zenarch` يبقى حتى تحذفه أنت بنفسك.

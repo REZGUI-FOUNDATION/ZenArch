@@ -22,7 +22,7 @@ Phase 1 (parts 1.1 to 1.10) is built. This file holds the 0.1.0 release steps an
 | P1-012 | Desktop and Start menu icon, `zenarch shortcut on/off` | feat | ✅ done | any | - | #172 |
 | P1-013 | Autostart at login on by default, no console window on Windows | feat | ✅ done | any | - | #174 |
 | P1-014 | A failed start from the icon shows the reason in the browser | bug | ✅ done | any | - | #175 |
-| P1-015 | Docs for the one-click open (README, README.ar, docs) | docs | 🟢 ready | any | P1-012 | #181 |
+| P1-015 | Docs for the one-click open (README, README.ar, docs) | docs | ✅ done | any | P1-012 | #181 |
 | P1-016 | macOS: brand icon for ZenArch.app (.icns) | feat | 🟢 ready | any | P1-012 | #182 |
 | P1-017 | Live check of the Linux .desktop icon and autostart | test | 🟢 ready | day | P1-012 | #172 |
 | P1-018 | Live check of the macOS app and autostart | test | 🟢 ready | day | P1-016 | #172 |
