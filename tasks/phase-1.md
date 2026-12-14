@@ -24,8 +24,9 @@ Phase 1 (parts 1.1 to 1.10) is built. This file holds the 0.1.0 release steps an
 | P1-016 | macOS: brand icon for ZenArch.app (.icns) | feat | 🟢 ready | any | P1-012 | #182 |
 | P1-017 | Live check of the Linux .desktop icon and autostart | test | 🟢 ready | day | P1-012 | #172 |
 | P1-018 | Live check of the macOS app and autostart | test | 🟢 ready | day | P1-016 | #172 |
-| P1-019 | The icon start shows a taskbar button for about a second: hide it fully on Windows | bug | 🎨 design | day | P1-012 | #172 |
+| P1-019 | The icon start shows a taskbar button for about a second: hide it fully on Windows | bug | ✅ done | day | P1-012 | #172 |
 | P1-020 | Live check after a real Windows login: the cockpit answers, no window | test | 🙋 board | board | P1-013 | #174 |
+| P1-080 | Autostart at login shows a cmd window and a minimized node button for about a second on Windows (`start /min` in ZenArch.cmd, seen by a window check on 14/12/2026); start it through wscript.exe and the icon launcher like P1-019 | bug | 🟢 ready | any | P1-019 | #174 |
 
 ## Chat
 
