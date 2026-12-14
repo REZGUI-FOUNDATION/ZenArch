@@ -29,6 +29,7 @@ const SPREAD = (200 * Math.PI) / 180; // a hub's fan opens at most this wide, fa
 const ringOf = (i: number) => 92 + i * 60; // distance of ring i from its hub
 const fits = (i: number) => Math.floor((SPREAD * ringOf(i)) / GAP) + 1;
 const STEP = 78; // room between two levels of a company tree
+const TREE_GAP = 100; // room between two agents side by side in a tree (their full names fit)
 const PAD = 70; // room for labels around the box
 
 /** The angle of a point on the hub ellipse (rx, ry), as used to place the hubs. */
@@ -60,7 +61,7 @@ export function layout(rows: readonly Row[], max = 30): MapLayout {
     hubs.push(hub);
     if (hub.tree) { // an agent company grows as a tree away from the centre, each agent under the one it reports to
       const byRow = new Map(members.map((r) => [r.key, r]));
-      for (const s of treeSpots(members, GAP, STEP, ringOf(0))) {
+      for (const s of treeSpots(members, TREE_GAP, STEP, ringOf(0))) {
         const r = byRow.get(s.key);
         if (r === undefined) continue;
         const x = hx + Math.cos(a) * s.along - Math.sin(a) * s.across;
