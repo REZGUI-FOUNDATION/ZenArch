@@ -23,6 +23,9 @@ jobs:
       fail-fast: false
       matrix:
         # macOS on Intel: the arm64 pool (macos-latest) did not pick up our jobs three times (capacity, 11/12/2026).
+        # The label is valid: GitHub docs list macos-26-intel (x64, 4 CPU) for public repositories (checked 14/12/2026,
+        # docs.github.com/en/actions/reference/runners/github-hosted-runners). The cancelled jobs of 14/12 (#190, #191) had no runner
+        # assigned, most likely a capacity gap: every macos-26-intel job since 19:00 that day got a runner. The leg is not a required check.
         os: [ubuntu-latest, windows-latest, macos-26-intel]
         node: [24, 26]
     steps:

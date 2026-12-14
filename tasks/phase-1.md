@@ -40,7 +40,7 @@ Phase 1 (parts 1.1 to 1.10) is built. This file holds the 0.1.0 release steps an
 | P1-035 | Several saved local gateways (for example FreeLLMAPI and OmniRoute), each with its models in the picker | feat | 🟢 ready | any | P1-034 | - |
 | P1-036 | Footer shows the git branch of the session's folder (read only) | feat | 🟢 ready | any | P1-033 | - |
 | P1-037 | Follow Claude's chat: at each tech watch, compare its composer with ours and add a row for each change | chore | 🟢 ready | day | P1-033 | - |
-| P1-038 | CI: the macos-26-intel jobs were cancelled after 15-20 minutes without starting (no runner) on #190 and #191; check the runner label or drop the Intel leg | bug | 🟢 ready | any | - | #190 |
+| P1-038 | CI: the macos-26-intel jobs were cancelled after 15-20 minutes without starting (no runner) on #190 and #191; check the runner label or drop the Intel leg | bug | ✅ done | any | - | #190 |
 | P1-039 | A new Claude chat starts with the model and effort picked under the box (`--model`, `--effort`, allow-listed) | feat | ✅ done | any | P1-034 | - |
 | P1-040 | Model menu like the reference chat: "Model" button, source then model then effort in nested lists, local gateway models too | feat | ✅ done | any | P1-039 | - |
 | P1-041 | The working folder, the chat list and New chat move under the box (one place), the row above the chat goes | feat | ✅ done | any | P1-040 | - |
@@ -87,3 +87,4 @@ The home map becomes the network map: ZenArch in the centre, every tool a node l
 | P1-076 | Draw each company as a tree with +/− collapse per directly linked node, and a red animated link when the assistant contacts a deep agent directly | feat | ✅ done | any | P1-075 | - |
 | P1-077 | A real signal for the red direct link: record when the assistant contacts a specific agent (through the event bus, policy engine and audit log, rule 14) and feed it to the map as row key to time; the drawing is ready behind `directLinks` | feat | 🟢 ready | any | P1-076 | - |
 | P1-078 | Elastic map: drag a hub or an agent and its links pull like rubber strings; linked nodes follow and settle back (own spring simulation, runs only while something moves); static under reduced motion | feat | ✅ done | any | P1-076 | - |
+| P1-079 | Force-graph look: the centre drags too and the whole map follows; links are elastic curves that trail motion and settle; an open hub shows its agents as plain linked nodes (no circle), with a light push so nodes never overlap; no idle loop, static under reduced motion | feat | ✅ done | any | P1-078 | - |
