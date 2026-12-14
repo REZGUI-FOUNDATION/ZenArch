@@ -63,7 +63,7 @@ export function Command({ s, live, now, t, lang, level, voice, voiceOn, onVoiceO
   const closeBrief = useCallback(() => setBrief(false), []);
   const feed = useActivity(s.to);
   const contact = useMemo(() => lastContact(s, Array.isArray(feed) ? feed : undefined), [s, feed]);
-  const map = <CommandMap rows={rows} contact={contact} now={now} t={t} onAssistant={() => setBrief(true)} />;
+  const map = <CommandMap rows={rows} contact={contact} now={now} t={t} lang={lang} onAssistant={() => setBrief(true)} />;
   const drawer = brief && <AssistantDrawer s={s} rows={rows} t={t} lang={lang} onClose={closeBrief} />;
   const rowsPanel = (
     <section aria-labelledby="rows-title" className="rounded-xl border border-hairline bg-raised">
