@@ -1,6 +1,8 @@
 // The chat with a live Claude Code session (#115): the shapes of GET/POST /api/chat and the send call.
 // "in" is the board's message to Claude, "out" is Claude's reply. No DOM here; text is shown as text only.
 
+import { parseLine } from "./usage-line.ts";
+import type { SessionLine } from "./usage-line.ts";
 import { isUploadInfo } from "./attachments.ts";
 import type { UploadInfo } from "./attachments.ts";
 
@@ -43,11 +45,11 @@ export function parseLive(text: string): string[] | undefined {
 }
 
 /** The conversation of one session, oldest first, from the body of GET /api/chat?session=. */
-export function parseConversation(text: string): { live: boolean; cwd: string | null; messages: ChatMessage[] } | undefined {
+export function parseConversation(text: string): { live: boolean; cwd: string | null; line: SessionLine | undefined; messages: ChatMessage[] } | undefined {
   const v = json(text);
   if (!v || typeof v["live"] !== "boolean" || !Array.isArray(v["messages"]) || !v["messages"].every(isMessage)) return undefined;
   const cwd = typeof v["cwd"] === "string" && v["cwd"] !== "" ? v["cwd"] : null;
-  return { live: v["live"], cwd, messages: [...(v["messages"] as ChatMessage[])].sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0)) };
+  return { live: v["live"], cwd, line: parseLine(v["line"]), messages: [...(v["messages"] as ChatMessage[])].sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0)) };
 }
 
 export type SendResult = { ok: true; message: ChatMessage } | { ok: false; why?: string };

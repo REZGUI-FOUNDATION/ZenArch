@@ -22,3 +22,12 @@ export function childTimeoutMs(value?: string): number;
 
 /** Run the user's own command through Claude Code's shell with the given stdin; stdout bytes, empty on any failure or after the time limit (2 s by default). */
 export function runUserCommand(command: string | undefined, input: Uint8Array): Promise<Uint8Array>;
+
+/** The allow-listed fields of one session's status line (P1-045): model, effort, context and cache state. */
+export interface SessionLineFields { model?: string; effort?: string; contextPct?: number; contextSize?: number; cacheWarm?: boolean; cacheExpiresAt?: number }
+
+/** The session id and its allow-listed fields from a status line payload, or undefined. */
+export function extractSessionLine(text: string): { session: string; line: SessionLineFields } | undefined;
+
+/** Save { ts, ...line } to <home>/sensors/lines/<session>.json. */
+export function saveSessionLine(home: string, session: string, line: SessionLineFields, now?: Date): void;

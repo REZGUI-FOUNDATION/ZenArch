@@ -45,6 +45,6 @@ Phase 1 (parts 1.1 to 1.10) is built. This file holds the 0.1.0 release steps an
 | P1-042 | Two voice buttons like the reference chat: dictation (mic, asks once with the privacy notice, then works) and voice talk (grey, phase 9) | feat | ✅ done | any | P1-033 | - |
 | P1-043 | New chat in one click: in the + menu and as a button next to the folder under the box | feat | ✅ done | any | P1-041 | - |
 | P1-044 | "Needs you" shows the whole ZenArch mark, never the arc alone (board 14/12/2026) | bug | ✅ done | any | - | - |
-| P1-045 | Usage line under the box from the session's own status line: 5h and 7d limits, model, effort, context used, cache warm or cold | feat | 🟢 ready | any | P1-033 | - |
+| P1-045 | Usage line under the box from the session's own status line: 5h and 7d limits, model, effort, context used, cache warm or cold | feat | ✅ done | any | P1-033 | - |
 | P1-046 | Permission mode for new chats in the footer and the + menu, allow-listed (never bypass or skip permissions, rule 4) | feat | 🟢 ready | any | P1-039 | - |
 | P1-047 | A new chat starts quietly: its terminal opens minimized, nothing to type, the chat appears in the cockpit | feat | 🟢 ready | any | P1-039 | - |

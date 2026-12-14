@@ -57,6 +57,40 @@ export function saveRateLimits(home, limits, now = new Date()) {
   renameSync(temp, path.join(dir, "rate-limits.json"));
 }
 
+const SESSION_ID = /^[A-Za-z0-9_-]{1,128}$/;
+const EFFORTS = ["low", "medium", "high", "xhigh", "max"];
+const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : undefined);
+
+/**
+ * The few fields of a status line payload the cockpit shows under the chat box (P1-045), or undefined.
+ * Allow-list only (same docs page): model.display_name, effort.level, context_window.used_percentage and
+ * context_window_size, prompt_cache.warm and expires_at. Never paths, cost, prompts or names.
+ */
+export function extractSessionLine(text) {
+  try {
+    const p = JSON.parse(text);
+    if (!SESSION_ID.test(p?.session_id ?? "")) return undefined;
+    const model = typeof p.model?.display_name === "string" ? p.model.display_name.slice(0, 60) : undefined;
+    const effort = EFFORTS.includes(p.effort?.level) ? p.effort.level : undefined;
+    const used = num(p.context_window?.used_percentage);
+    const size = num(p.context_window?.context_window_size);
+    const warm = typeof p.prompt_cache?.warm === "boolean" ? p.prompt_cache.warm : undefined;
+    const expires = num(p.prompt_cache?.expires_at);
+    return { session: p.session_id, line: { model, effort, contextPct: used, contextSize: size, cacheWarm: warm, cacheExpiresAt: expires } };
+  } catch {
+    return undefined;
+  }
+}
+
+/** Save { ts, ...line } to <home>/sensors/lines/<session>.json (temp file, then rename). */
+export function saveSessionLine(home, session, line, now = new Date()) {
+  const dir = path.join(home, "sensors", "lines");
+  mkdirSync(dir, { recursive: true, mode: 0o700 });
+  const temp = path.join(dir, `${session}.${process.pid}.tmp`);
+  writeFileSync(temp, `${JSON.stringify({ ts: now.toISOString(), ...line })}\n`, { mode: 0o600 });
+  renameSync(temp, path.join(dir, `${session}.json`));
+}
+
 /** Git Bash for this Windows machine, or undefined. `exists` is injected so tests need no real install. */
 export function findGitBash(env = process.env, exists = isFile) {
   const fromEnv = env.CLAUDE_CODE_GIT_BASH_PATH?.trim();
@@ -156,14 +190,15 @@ function readStdin() {
 
 async function main() {
   const input = readStdin();
-  const limits = extractRateLimits(input.toString("utf8"));
-  if (limits !== undefined) {
-    try {
-      const home = dataHome();
-      if (home !== undefined) saveRateLimits(home, limits);
-    } catch {
-      // The user's line matters more than our copy of the numbers.
-    }
+  const text = input.toString("utf8");
+  const limits = extractRateLimits(text);
+  const line = extractSessionLine(text);
+  try {
+    const home = dataHome();
+    if (home !== undefined && limits !== undefined) saveRateLimits(home, limits);
+    if (home !== undefined && line !== undefined) saveSessionLine(home, line.session, line.line);
+  } catch {
+    // The user's line matters more than our copy of the numbers.
   }
   const out = await runUserCommand(process.env.ZENARCH_STATUSLINE_CMD, input);
   if (out.length > 0) process.stdout.write(out);

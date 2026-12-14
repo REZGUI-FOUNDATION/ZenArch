@@ -1,5 +1,6 @@
 // The command screen. Seat: layout A. Operations room: layout A, then the full sessions view and
 // the quota in detail. Headquarters: every section as a panel to drag, reorder and keep.
+import { UsageLine } from "./UsageLine.tsx";
 import { useCallback, useMemo, useState, useEffect } from "react";
 import { useChat } from "../hooks/useChat.ts";
 import { useLocalChat } from "../hooks/useLocalChat.ts";
@@ -52,7 +53,7 @@ export function Command({ s, live, now, t, lang, level, voice, voiceOn, onVoiceO
   const [newChat, setNewChat] = useState(0);
   const tools = <ChatTools newChat={newChat} t={t} target={target} localEnabled={local.enabled} onAssistant={onAssistant} session={selected} live={chat.live} names={names}
     onSession={setPicked} threads={threads} noticeSeen={noticeSeen} onNoticeSeen={onNoticeSeen} cwd={target === "local" ? null : chat.cwd} />;
-  const bar = <CommandBar t={t} lang={lang} chat={chat} local={local} voice={voice} voiceOn={voiceOn} onVoiceOn={onVoiceOn} onNewChat={() => setNewChat((n) => n + 1)} target={target} tools={tools} thread={threads.thread} onAssistant={onAssistant}
+  const bar = <CommandBar t={t} lang={lang} chat={chat} local={local} voice={voice} voiceOn={voiceOn} onVoiceOn={onVoiceOn} onNewChat={() => setNewChat((n) => n + 1)} target={target} tools={tools} usage={<UsageLine t={t} lang={lang} quota={s.quota} line={chat.line} now={now} />} thread={threads.thread} onAssistant={onAssistant}
     {...(selected !== undefined ? { session: selected } : {})} {...(name !== undefined ? { name } : {})} />;
   const top = <StatTiles counts={tally(rows)} oldest={oldestWait(s.needsYou.map((x) => x.waitingMs))} quota={s.quota} t={t} lang={lang} />;
   const welcome = isFirstRun(s) && <Welcome t={t} assistant={assistant} onPick={onAssistant} />;

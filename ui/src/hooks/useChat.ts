@@ -4,12 +4,15 @@
 import { useCallback, useEffect, useState } from "react";
 import type { ChatMessage } from "../lib/chat.ts";
 import { parseConversation, parseLive, POLL_MS } from "../lib/chat.ts";
+import type { SessionLine } from "../lib/usage-line.ts";
 
 export interface Chat {
   live: ReadonlySet<string>;
   messages: ChatMessage[];
   /** The working folder of the selected session, when its channel reports one. */
   cwd: string | null;
+  /** What the session's status line last said (P1-045). */
+  line: SessionLine | undefined;
   /** Read the conversation now (after a send). */
   refresh: () => void;
   /** Add a message the server just confirmed, without waiting for the next read. */
@@ -22,6 +25,7 @@ export function useChat(selected: string | undefined, signal: string): Chat {
   const [live, setLive] = useState<ReadonlySet<string>>(NONE);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [cwd, setCwd] = useState<string | null>(null);
+  const [line, setLine] = useState<SessionLine>();
   const [tick, setTick] = useState(0);
   const refresh = useCallback(() => setTick((n) => n + 1), []);
   const append = useCallback((m: ChatMessage) => setMessages((all) => (all.some((x) => x.id === m.id) ? all : [...all, m])), []);
@@ -39,7 +43,7 @@ export function useChat(selected: string | undefined, signal: string): Chat {
     }).catch(() => undefined);
     const readMessages = (id: string) => read(`/api/chat?session=${encodeURIComponent(id)}`).then((text) => {
       const c = text === undefined ? undefined : parseConversation(text);
-      if (alive && c) { setMessages(c.messages); setCwd(c.cwd); }
+      if (alive && c) { setMessages(c.messages); setCwd(c.cwd); setLine(c.line); }
     }).catch(() => undefined);
     const pass = () => {
       if (document.visibilityState !== "visible") return;
@@ -58,6 +62,6 @@ export function useChat(selected: string | undefined, signal: string): Chat {
     };
   }, [selected, capable, signal, tick]);
 
-  useEffect(() => { setMessages([]); setCwd(null); }, [selected]);
-  return { live, messages: capable ? messages : [], cwd: capable ? cwd : null, refresh, append };
+  useEffect(() => { setMessages([]); setCwd(null); setLine(undefined); }, [selected]);
+  return { live, messages: capable ? messages : [], cwd: capable ? cwd : null, line: capable ? line : undefined, refresh, append };
 }
