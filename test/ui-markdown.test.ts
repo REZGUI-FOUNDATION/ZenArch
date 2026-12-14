@@ -91,10 +91,15 @@ test("input over the limit is cut and a note follows", () => {
 test("hostile input parses fast", () => {
   const cases = ["*", "[", "_", "`", "~~", "**a ", "[a](", "](", "http://", "- ", "> ", "|"].map((s) => s.repeat(20000));
   cases.push("[a](b".repeat(8000), "*a ".repeat(13000), "- a\n  ".repeat(6000), "| a |\n".repeat(6000), "> ".repeat(15000) + "x");
+  // The budget catches super-linear parsing (seconds), not a busy CI runner: one cold sample on a shared
+  // macOS runner took 209-291 ms (P1-068), so take the best of up to three runs.
   for (const c of cases) {
-    const t0 = performance.now();
-    parseMarkdown(c);
-    const ms = performance.now() - t0;
+    let ms = Infinity;
+    for (let i = 0; i < 3 && ms >= 200; i++) {
+      const t0 = performance.now();
+      parseMarkdown(c);
+      ms = Math.min(ms, performance.now() - t0);
+    }
     assert.ok(ms < 200, `${c.slice(0, 8)} took ${Math.round(ms)} ms`);
   }
 });

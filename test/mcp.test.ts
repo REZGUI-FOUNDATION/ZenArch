@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { pbkdf2 } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -156,6 +157,23 @@ describe("channel mode (#115)", () => {
       await done;
       assert.equal(isLive(home, "s1"), false);
     } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
+
+  test("a message written right after the pump starts is still sent (P1-068)", async () => {
+    const home = mkdtempSync(path.join(tmpdir(), "zen-chan-"));
+    const sent: unknown[] = [];
+    // A busy thread pool (as on a loaded CI runner) delays any async first stat until after the write below.
+    const busy = Array.from({ length: 8 }, () => new Promise((res) => pbkdf2("x", "y", 100000, 32, "sha256", res)));
+    const stop = channelPump(home, "s2", "/w")((m) => void sent.push(m));
+    try {
+      appendInbox(home, "s2", "right away");
+      await Promise.all(busy);
+      for (let i = 0; i < 60 && sent.length === 0; i++) await new Promise((res) => setTimeout(res, 50));
+      assert.equal(sent.length, 1);
+    } finally {
+      stop();
       rmSync(home, { recursive: true, force: true });
     }
   });

@@ -1,6 +1,6 @@
 // Channel mode of `zenarch mcp` (#115): link this process to its Claude Code session, forward new
 // inbox lines to Claude as channel notifications, and offer the zenarch_reply tool.
-import { statSync, unwatchFile, watchFile } from "node:fs";
+import { statSync } from "node:fs";
 import type { ChatMessage } from "../core/chat.ts";
 import { appendOutbox, isValidSessionId, MAX_TEXT, readInboxFrom, removeLink, writeLink } from "../core/chat.ts";
 import { resolveInside } from "../core/paths.ts";
@@ -61,12 +61,14 @@ export function channelPump(home: string, sessionId: string, cwd: string = proce
       offset = nextOffset;
       for (const m of messages) send({ jsonrpc: "2.0", method: "notifications/claude/channel", params: { content: contentOf(home, sessionId, m), meta: { chat_id: sessionId } } });
     };
-    watchFile(inbox, { interval: 500 }, drain);
+    // Poll from our own offset, not fs.watchFile: its first stat is async, so a message written before it
+    // landed was taken as the baseline and never reported (P1-068). The read is a cheap stat when nothing is new.
+    const timer = setInterval(drain, 500);
     let stopped = false;
     const stop = (): void => {
       if (stopped) return;
       stopped = true;
-      unwatchFile(inbox, drain);
+      clearInterval(timer);
       process.off("SIGINT", onSignal);
       process.off("SIGTERM", onSignal);
       removeLink(home, sessionId);
