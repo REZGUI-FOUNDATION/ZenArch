@@ -7,7 +7,7 @@ Phase 1 (parts 1.1 to 1.10) is built. This file holds the 0.1.0 release steps an
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
 | P1-001 | Board test of the 0.1.0 package on Windows | test | ✅ done | board | - | #111 |
-| P1-002 | Final yes from the board to publish 0.1.0 | design | 🙋 board | board | P1-015 | #111 |
+| P1-002 | Final yes from the board to publish 0.1.0 | design | 🙋 board | board | P1-015, P1-019, P1-045, P1-046, P1-047, P1-048, P1-049, P1-050, P1-051 | #111 |
 | P1-003 | Publish to npm, tag v0.1.0, GitHub Release | chore | 🙋 board | board | P1-002 | #111 |
 | P1-004 | Seven days of real use (phase 1 exit condition), frictions filed as issues | test | 🙋 board | board | P1-003 | ROADMAP.md |
 
@@ -48,3 +48,13 @@ Phase 1 (parts 1.1 to 1.10) is built. This file holds the 0.1.0 release steps an
 | P1-045 | Usage line under the box from the session's own status line: 5h and 7d limits, model, effort, context used, cache warm or cold | feat | 🟢 ready | any | P1-033 | - |
 | P1-046 | Permission mode for new chats in the footer and the + menu, allow-listed (never bypass or skip permissions, rule 4) | feat | 🟢 ready | any | P1-039 | - |
 | P1-047 | A new chat starts quietly: its terminal opens minimized, nothing to type, the chat appears in the cockpit | feat | 🟢 ready | any | P1-039 | - |
+
+## Easy install (board 14/12/2026: install and launch must suit non-technical users, no manual steps)
+
+| ID | Task | Type | Status | Lane | Needs | Link |
+|---|---|---|---|---|---|---|
+| P1-048 | The installers start ZenArch at the end: desktop icon, autostart and the cockpit opens in the browser, nothing to type | feat | 🟢 ready | any | - | #111 |
+| P1-049 | Windows installer: Node.js 24 missing, ask once (Y/n), install it with winget, refresh PATH and go on; if winget is missing, the current message | feat | 🟢 ready | day | - | #111 |
+| P1-050 | Branded installer screen: the ZenArch mark drawn in the terminal, brand colours, one line per step with a tick, a short final line; our own design (board 14/12/2026) | feat | 🟢 ready | any | P1-048 | #111 |
+| P1-051 | The same branded banner when `zenarch` starts from a terminal; never from the icon or autostart, which keep no window | feat | 🟢 ready | any | P1-050 | #111 |
+| P1-052 | Connect Claude Code from the cockpit in one click: show the change, write it on click (`setup` and the MCP entry); the server is read only today, so the design comes first | feat | 🎨 design | any | P1-003 | - |
