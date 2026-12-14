@@ -43,6 +43,10 @@ const SAVED_KEY = "ZENARCH_STATUSLINE_CMD";
 /** The one tool the cockpit chat needs without a prompt: the reply tool, never a wildcard, never other tools.
  *  Rule form mcp__<server>__<tool> in permissions.allow (Claude Code permissions docs) [TO VERIFY page URL]. */
 export const REPLY_RULE = "mcp__zenarch__zenarch_reply";
+/** The same tool when ZenArch runs as the Claude Code plugin `zenarch` (prefix mcp__plugin_<plugin>_<server>__, seen live
+ *  in a session transcript, 14/12/2026). */
+export const PLUGIN_REPLY_RULE = "mcp__plugin_zenarch_zenarch__zenarch_reply";
+export const REPLY_RULES: readonly string[] = [REPLY_RULE, PLUGIN_REPLY_RULE];
 /** Events whose matcher the docs say is honoured (tool and permission events); the others ignore it. */
 const MATCHER_EVENTS = new Set(["PreToolUse", "PostToolUse", "PostToolUseFailure", "PermissionRequest"]);
 
@@ -150,21 +154,24 @@ function addReplyRule(next: Json, changes: string[]): void {
   const allow = p["allow"];
   if (allow !== undefined && !Array.isArray(allow)) throw new Error("settings permissions.allow is not a list; fix it by hand first");
   const list: unknown[] = Array.isArray(allow) ? allow : [];
-  if (list.includes(REPLY_RULE)) return;
-  list.push(REPLY_RULE);
+  const missing = REPLY_RULES.filter((r) => !list.includes(r));
+  if (missing.length === 0) return;
+  list.push(...missing);
   p["allow"] = list;
   next["permissions"] = p;
-  changes.push(`allow the cockpit chat reply tool (${REPLY_RULE}) without a prompt`);
+  changes.push(`allow the cockpit chat reply tool (${missing.join(", ")}) without a prompt`);
 }
 
 function removeReplyRule(next: Json, changes: string[]): void {
   const perms = next["permissions"];
-  if (!isObject(perms) || !Array.isArray(perms["allow"]) || !perms["allow"].includes(REPLY_RULE)) return;
-  const rest = perms["allow"].filter((r) => r !== REPLY_RULE);
+  if (!isObject(perms) || !Array.isArray(perms["allow"])) return;
+  const found = REPLY_RULES.filter((r) => (perms["allow"] as unknown[]).includes(r));
+  if (found.length === 0) return;
+  const rest = perms["allow"].filter((r) => !REPLY_RULES.includes(r as string));
   if (rest.length > 0) perms["allow"] = rest;
   else delete perms["allow"];
   if (Object.keys(perms).length === 0) delete next["permissions"];
-  changes.push(`remove the allow rule ${REPLY_RULE}`);
+  changes.push(`remove the allow rule ${found.join(", ")}`);
 }
 
 /** Build the settings without our hooks and status line, giving the user's status line back. */

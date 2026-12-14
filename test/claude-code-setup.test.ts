@@ -10,6 +10,7 @@ import {
   OBSERVED_EVENTS,
   defaultSensorPaths,
   isOurs,
+  PLUGIN_REPLY_RULE,
   REPLY_RULE,
   planInstall,
   planRemove,
@@ -213,7 +214,7 @@ describe("chat reply allow rule", () => {
   test("install adds only the reply rule, once, and keeps the user's rules", () => {
     const paths = { observe: "D:/z/src/sensors/observe.mjs", statusline: "D:/z/src/sensors/statusline.mjs" };
     const { next, changes } = planInstall({ permissions: { allow: ["Bash(git status)"], deny: ["Read(.env)"] } }, paths);
-    assert.deepEqual((next["permissions"] as { allow: string[] }).allow, ["Bash(git status)", REPLY_RULE]);
+    assert.deepEqual((next["permissions"] as { allow: string[] }).allow, ["Bash(git status)", REPLY_RULE, PLUGIN_REPLY_RULE]);
     assert.ok(changes.some((c) => c.includes(REPLY_RULE)));
     assert.ok(!JSON.stringify(next).includes("mcp__zenarch__*"));
     const again = planInstall(next, paths);
@@ -223,6 +224,12 @@ describe("chat reply allow rule", () => {
   test("remove takes only the reply rule out and drops empty containers", () => {
     assert.deepEqual(planRemove({ permissions: { allow: [REPLY_RULE, "Bash(ls)"] } }).next, { permissions: { allow: ["Bash(ls)"] } });
     assert.deepEqual(planRemove({ permissions: { allow: [REPLY_RULE] } }).next, {});
+    assert.deepEqual(planRemove({ permissions: { allow: [PLUGIN_REPLY_RULE, REPLY_RULE, "Bash(ls)"] } }).next, { permissions: { allow: ["Bash(ls)"] } });
+  });
+  test("install adds the plugin rule when only the hand-registered one is there", () => {
+    const paths = { observe: "D:/z/src/sensors/observe.mjs", statusline: "D:/z/src/sensors/statusline.mjs" };
+    const { next } = planInstall({ permissions: { allow: [REPLY_RULE] } }, paths);
+    assert.deepEqual((next["permissions"] as { allow: string[] }).allow, [REPLY_RULE, PLUGIN_REPLY_RULE]);
   });
   test("a malformed permissions value is refused, not overwritten", () => {
     assert.throws(() => planInstall({ permissions: { allow: "x" } }, { observe: "a/src/sensors/observe.mjs", statusline: "a/src/sensors/statusline.mjs" }));
