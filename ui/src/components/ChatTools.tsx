@@ -1,5 +1,5 @@
-// The tools row above the conversation (#162): the assistant switch (always there), the "Chats" picker and
-// "New chat". Local target: threads. Claude target: live chat-ready sessions, and New chat opens the launch dialog.
+// The tools row above the conversation (#162): the "Chats" picker and
+// "New chat" (who answers is picked under the box, P1-034). Local target: threads. Claude target: live chat-ready sessions, and New chat opens the launch dialog.
 import { Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Threads } from "../hooks/useThreads.ts";
@@ -34,10 +34,6 @@ export function ChatTools({ t, target, localEnabled, onAssistant, session, live,
   useEffect(() => {
     if (dialog === "setup" && localEnabled) { onAssistant("local"); setDialog(undefined); }
   }, [dialog, localEnabled, onAssistant]);
-  const pick = (v: "claude" | "local") => {
-    if (v === "local" && !localEnabled) setDialog("setup");
-    else onAssistant(v === "local" ? "local" : "claude-channels");
-  };
   const choices = isLocal
     ? threads.list.map((x) => ({ id: x.id, label: x.title === "" ? t("chat.newThread") : x.title }))
     : [...live].map((id) => ({ id, label: sessionName(id, names, null) ?? `${t("chat.newSession")} ${id.slice(0, 6)}` }));
@@ -45,15 +41,8 @@ export function ChatTools({ t, target, localEnabled, onAssistant, session, live,
     if (isLocal) threads.select(newThreadId());
     else setDialog("new");
   };
-  const mode = "min-h-10 rounded px-3 outline-offset-2 focus-visible:outline-2";
   return (
     <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-      <div role="group" aria-label={t("chat.assistant")} className="inline-flex rounded-md border border-strong bg-paper p-0.5 text-xs">
-        {(["claude", "local"] as const).map((v) => (
-          <button key={v} type="button" aria-pressed={target === v} onClick={() => pick(v)}
-            className={`${mode} ${target === v ? "bg-ink text-paper" : "text-stone hover:text-ink"}`}>{t(v === "claude" ? "local.claude" : "local.local")}</button>
-        ))}
-      </div>
       <ChatPicker t={t} value={isLocal ? threads.thread : session} choices={choices} onPick={isLocal ? threads.select : onSession}
         {...(isLocal ? { onOpen: threads.refresh } : {})} />
       <button type="button" onClick={newChat} className="flex min-h-10 items-center gap-1.5 rounded-md border border-strong px-3 text-sm hover:border-ink">
