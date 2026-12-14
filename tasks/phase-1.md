@@ -71,7 +71,7 @@ Phase 1 (parts 1.1 to 1.10) is built. This file holds the 0.1.0 release steps an
 | P1-069 | Reserve the ZenArch names the board chooses (npm org, other registries) before or with the release | chore | 🙋 board | board | - | #111 |
 | P1-070 | The chat reply works when ZenArch runs as a Claude Code plugin: the instructions name no fixed tool prefix, and `setup` also allows `mcp__plugin_zenarch_zenarch__zenarch_reply` | bug | ✅ done | any | - | Live test 14/12/2026: the message arrived, the answer stayed in the terminal |
 | P1-071 | A new chat launches with `--channels plugin:zenarch@zenarch-local` when the plugin is installed, allowed by managed settings and not shadowed by a hand-registered `zenarch` server; else the old development flag | feat | ✅ done | any | P1-070 | Claude Code suppresses a plugin server that duplicates a manual one (debug log 14/12/2026) |
-| P1-072 | Installer: add the local marketplace and the `zenarch` plugin, then allow its channel in managed settings with one admin prompt; merge into an existing managed-settings.json, never overwrite it; remove a hand-registered `zenarch` server after a backup | feat | 🟢 ready | any | P1-071 | Board OK for one admin question (14/12/2026) |
+| P1-072 | Installer: add the local marketplace and the `zenarch` plugin, then allow its channel in managed settings with one admin prompt; merge into an existing managed-settings.json, never overwrite it; remove a hand-registered `zenarch` server after a backup | feat | 🔨 doing | any | P1-071 | Board OK for one admin question (14/12/2026) |
 
 ## Network map (board 14/12/2026)
 
