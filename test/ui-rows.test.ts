@@ -14,7 +14,7 @@ const report: Sitrep = {
     { ...base, session: "dddddddd-4", project: "ask", state: "idle", ended: false, ask: { session: "dddddddd-4", reason: "permission", since: "2026-12-13T09:00:00.000Z", waitingMs: 1 } },
   ],
   agents: [{ company: "c1", companyName: "Lab", source: "paperclip", seenAt: "2026-12-13T09:59:00.000Z", pendingApprovals: 0, agents: [
-    { ...agent, agent: "a1", name: "Builder", state: "working" },
+    { ...agent, agent: "a1", name: "Builder", state: "working", reportsTo: "a3" },
     { ...agent, agent: "a2", name: "Gone", state: "idle", ended: true },
     { ...agent, agent: "a3", name: "Lead", state: "idle", paused: true },
   ] }],
@@ -40,4 +40,11 @@ test("rows: each row names its tool, the sessions tool or the agent adapter's so
   const rows = toRows(report);
   assert.deepEqual(rows.filter((r) => r.session !== undefined).map((r) => r.tool), ["session", "session", "session"]);
   assert.equal(rows.find((r) => r.name === "Builder")?.tool, "agents:paperclip");
+});
+
+test("rows: an agent keeps who it reports to as the parent row key; a top agent and sessions have none", () => {
+  const rows = toRows(report);
+  assert.equal(rows.find((r) => r.name === "Builder")?.reportsTo, "a:paperclip:c1:a3");
+  assert.equal(rows.find((r) => r.name === "Lead")?.reportsTo, undefined);
+  assert.ok(rows.filter((r) => r.tool === "session").every((r) => !("reportsTo" in r)));
 });

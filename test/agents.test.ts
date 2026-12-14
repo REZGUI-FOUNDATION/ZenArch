@@ -43,3 +43,9 @@ test("skips other record types and malformed data", () => {
   ]);
   assert.deepEqual(out, []);
 });
+
+test("reportsTo survives the fold; a row without it stays without it", () => {
+  const out = foldAgents([rec("2026-12-13T10:00:00.000Z", { company: "c1", agents: [{ ...row("a", "idle"), reportsTo: "boss" }, row("boss", "idle")], pendingApprovals: 0 })]);
+  assert.equal(out[0]!.agents[0]!.reportsTo, "boss");
+  assert.equal("reportsTo" in out[0]!.agents[1]!, false);
+});
