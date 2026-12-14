@@ -1,10 +1,11 @@
 // The network map (#88, P1-050): ZenArch in the centre, each connected tool a node on the first ring, linked
 // only to the centre (AGENTS.md rule 14). Each session or agent is drawn as the ZenArch mark in its status
 // colour with a small badge (board decision 3: circles, never the arc, on small badges). Scroll to zoom, drag to move, +/- and fit; keys + - 0.
-import { Maximize2, Minus, Plus } from "lucide-react";
+import { Maximize2, Minus, Plus, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
-import type { Key, T } from "../lib/i18n.ts";
+import { duration } from "../lib/format.ts";
+import type { Key, Lang, T } from "../lib/i18n.ts";
 import { layout } from "../lib/map.ts";
 import { isLive } from "../lib/contact.ts";
 import { COMPANY_TOOL, SESSION_TOOL } from "../lib/rows.ts";
@@ -26,11 +27,12 @@ export function Badge({ kind }: { kind: Kind }) {
   }
 }
 
-export function CommandMap({ rows, contact, now, t, onAssistant }: { rows: Row[]; contact: ReadonlyMap<string, number>; now: number; t: T; onAssistant: () => void }) {
+export function CommandMap({ rows, contact, now, t, lang, onAssistant }: { rows: Row[]; contact: ReadonlyMap<string, number>; now: number; t: T; lang: Lang; onAssistant: () => void }) {
   const m = useMemo(() => layout(rows), [rows]);
   const fit: Box = [m.box.x, m.box.y, m.box.w, m.box.h];
   const [vb, setVb] = useState<Box>();
   const view = vb ?? fit; // follows the data until the user moves the map
+  const [tool, setTool] = useState<string>();
   const svg = useRef<SVGSVGElement>(null);
   const drag = useRef<{ x: number; y: number; vb: Box; moved: boolean }>(undefined);
   const viewRef = useRef(view);
@@ -74,6 +76,9 @@ export function CommandMap({ rows, contact, now, t, onAssistant }: { rows: Row[]
     else return;
     e.preventDefault();
   };
+  const panel = m.hubs.find((h) => h.key === tool);
+  const mine = rows.filter((r) => r.tool === tool);
+  const at = tool === undefined ? undefined : contact.get(tool);
   const toolName = (key: string) => (key === SESSION_TOOL ? t("map.toolSessions") : key.slice(COMPANY_TOOL.length));
   const btn = "grid size-8 place-items-center rounded-md border border-hairline bg-raised text-stone hover:text-ink active:scale-[0.97]";
   return (
@@ -102,7 +107,9 @@ export function CommandMap({ rows, contact, now, t, onAssistant }: { rows: Row[]
             );
           })}
           {m.hubs.map((h) => (
-            <g key={h.key} transform={`translate(${h.x} ${h.y})`}>
+            <g key={h.key} transform={`translate(${h.x} ${h.y})`} className="cursor-pointer" role="button" tabIndex={0} aria-pressed={tool === h.key}
+              aria-label={`${toolName(h.key)}: ${t(WORD[h.kind])}`} onClick={() => setTool(tool === h.key ? undefined : h.key)}
+              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setTool(tool === h.key ? undefined : h.key); } else if (e.key === "Escape") setTool(undefined); }}>
               <title>{`${toolName(h.key)} · ${t(WORD[h.kind])}${isLive(contact.get(h.key), now) ? ` · ${t("map.live")}` : ""}`}</title>
               <rect x="-17" y="-17" width="34" height="34" rx="9" className={`fill-sunken stroke-${TINT[h.kind]}`} strokeWidth="1.6" />
               <circle r="4" className="fill-stone" />
@@ -135,6 +142,16 @@ export function CommandMap({ rows, contact, now, t, onAssistant }: { rows: Row[]
           <button type="button" className={btn} onClick={() => zoom(1.25)} aria-label={t("map.zoomOut")} title={t("map.zoomOut")}><Minus size={14} aria-hidden /></button>
           <button type="button" className={btn} onClick={() => setVb(undefined)} aria-label={t("map.fit")} title={t("map.fit")}><Maximize2 size={14} aria-hidden /></button>
         </div>
+        {panel && (
+          <dl className="absolute bottom-3 start-3 grid min-w-52 grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-lg border border-hairline bg-raised p-3 text-xs shadow-sm" aria-label={toolName(panel.key)}>
+            <dt className="col-span-2 flex items-center justify-between gap-3 text-sm font-semibold text-ink">{toolName(panel.key)}
+              <button type="button" className="text-stone hover:text-ink" onClick={() => setTool(undefined)} aria-label={t("map.panelClose")}><X size={14} aria-hidden /></button></dt>
+            <dt className="text-stone">{t("map.panelStatus")}</dt><dd className="flex items-center gap-1.5"><svg viewBox="-7 -7 14 14" width="12" height="12" aria-hidden><Badge kind={panel.kind} /></svg>{t(WORD[panel.kind])}</dd>
+            <dt className="text-stone">{t("map.panelContact")}</dt><dd>{at === undefined ? t("map.panelNone") : t("map.panelAgo", { d: duration(Math.max(0, now - at), lang) })}</dd>
+            <dt className="text-stone">{t("map.panelSessions")}</dt><dd>{mine.length}</dd>
+            <dt className="text-stone">{t("map.panelNeeds")}</dt><dd className={mine.some((r) => r.kind === "needs") ? "font-semibold text-torii" : ""}>{mine.filter((r) => r.kind === "needs").length}</dd>
+          </dl>
+        )}
         {m.more > 0 && <p className="absolute start-3 top-3 rounded-full border border-hairline bg-raised px-2 py-0.5 text-xs text-stone">{t("map.more", { n: m.more })}</p>}
       </div>
       <footer className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-hairline px-4 py-2 text-xs text-stone">
