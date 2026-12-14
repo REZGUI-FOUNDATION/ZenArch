@@ -1,0 +1,1 @@
+- The chat box is always on: with no open chat, the first message starts a new Claude chat and is sent when it is ready. Godmode (Bypass permissions) joins the permission menu after a warning (board amendment to rule 4). New chats open their terminal in front again, because Claude Code asks to confirm the development channel at each start. (thanks @reztahardz)

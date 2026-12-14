@@ -160,9 +160,8 @@ test("launch route: GET, 400 without a folder, pick, launch, audit without a pat
     assert.equal(o.terminal, "wt");
     assert.ok(!Number.isNaN(Date.parse(o.startedAt)));
     assert.equal(c.started.length, 1);
-    // Quiet start (P1-047): minimized through `start /min`, not wt, which has no minimized flag.
-    assert.equal(c.started[0]?.cmd, "cmd.exe");
-    assert.deepEqual(c.started[0]?.args.slice(0, 5), ["/d", "/c", "start", "", "/min"]);
+    // Quiet start is off (P1-047 blocked): the development channels confirmation must be visible.
+    assert.equal(c.started[0]?.cmd, "wt.exe");
     assert.equal(c.started[0]?.cwd, c.work);
     // 429 inside 5 s, fine after
     assert.equal((await c.post("/api/chat/launch", {})).status, 429);
@@ -196,7 +195,7 @@ test("launch route on macOS writes the 0700 script and runs open", async () => {
     assert.equal((await c.post("/api/chat/launch", {})).status, 200);
     const script = path.join(c.home, "launch", "zenarch-chat.command");
     assert.equal(c.started[0]?.cmd, "open");
-    assert.deepEqual(c.started[0]?.args, ["-g", "-a", "Terminal", script]);
+    assert.deepEqual(c.started[0]?.args, ["-a", "Terminal", script]);
     assert.ok(readFileSync(script, "utf8").includes("ZENARCH_CHAT=1 exec claude --dangerously-load-development-channels server:zenarch"));
     if (process.platform !== "win32") assert.equal(statSync(script).mode & 0o777, 0o700);
   }, { platform: "darwin", terminal: "terminal" });
@@ -235,9 +234,10 @@ test("model and effort: allow-listed words only, added after the channels flag",
   assert.equal(Buffer.from(enc, "base64").toString("utf16le"), `${WINDOWS_COMMAND} --model opus --effort low`);
 });
 
-test("permission mode: allow-listed, never bypass or dontAsk (P1-046)", () => {
+test("permission mode: allow-listed, godmode allowed, never dontAsk (P1-046, board 14/12/2026)", () => {
   assert.deepEqual(parseChoice(undefined, undefined, "plan"), { mode: "plan" });
-  for (const m of ["bypassPermissions", "dontAsk", "plan --dangerously-skip-permissions", 1]) assert.throws(() => parseChoice(undefined, undefined, m));
+  assert.equal(choiceFlags(parseChoice(undefined, undefined, "bypassPermissions")), " --permission-mode bypassPermissions");
+  for (const m of ["dontAsk", "plan --dangerously-skip-permissions", "bypassPermissions; rm -rf /", 1]) assert.throws(() => parseChoice(undefined, undefined, m));
   assert.equal(choiceFlags({ model: "opus", mode: "acceptEdits" }), " --model opus --permission-mode acceptEdits");
 });
 

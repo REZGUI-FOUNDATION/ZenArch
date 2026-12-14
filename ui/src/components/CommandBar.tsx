@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import type { Chat } from "../hooks/useChat.ts";
 import { useAttachments } from "../hooks/useAttachments.ts";
 import { useVoice } from "../hooks/useVoice.ts";
+import { useQuickStart } from "../hooks/useQuickStart.ts";
 import type { LocalChat } from "../hooks/useLocalChat.ts";
 import { localNote, readyIds } from "../lib/attachments.ts";
 import { CHAT_MAX, sendChat } from "../lib/chat.ts";
@@ -26,11 +27,14 @@ import { Soon } from "./Soon.tsx";
 import type { Assistant } from "../lib/prefs.ts";
 import { AudioLines } from "lucide-react";
 
-interface Props { t: T; lang: Lang; session?: string; name?: string; chat: Chat; local: LocalChat; /** Who answers, from the assistant choice. */ target: "claude" | "local"; /** The project menu under the box (ChatTools). */ tools: ReactNode; /** The usage line (UsageLine). */ usage: ReactNode; /** The open local thread. */ thread: string; /** The browser has speech recognition. */ voice: boolean; /** Dictation is on in Settings. */ voiceOn: boolean; onVoiceOn: () => void; onAssistant: (a: Assistant) => void; onNewChat: () => void }
+interface Props { t: T; lang: Lang; session?: string; name?: string; chat: Chat; local: LocalChat; /** Who answers, from the assistant choice. */ target: "claude" | "local"; /** The project menu under the box (ChatTools). */ tools: ReactNode; /** The usage line (UsageLine). */ usage: ReactNode; /** The open local thread. */ thread: string; /** The browser has speech recognition. */ voice: boolean; /** Dictation is on in Settings. */ voiceOn: boolean; onVoiceOn: () => void; onAssistant: (a: Assistant) => void; onNewChat: () => void; /** Select a Claude session (the one the first message started). */ onSession: (id: string) => void }
 
-export function CommandBar({ t, lang, session, name, chat, local, target, tools, usage, thread, voice, voiceOn, onVoiceOn, onAssistant, onNewChat }: Props) {
+export function CommandBar({ t, lang, session, name, chat, local, target, tools, usage, thread, voice, voiceOn, onVoiceOn, onAssistant, onNewChat, onSession }: Props) {
   const isLocal = local.enabled && target === "local";
   const capable = isLocal || (session !== undefined && chat.live.has(session));
+  // P1-048: with Claude as the target the box is always on; without an open chat, Enter starts one.
+  const quick = !isLocal && target === "claude" && !capable;
+  const qs = useQuickStart(onSession);
   const messages = isLocal ? local.messages : chat.messages;
   const key = draftKey(isLocal ? (thread === "default" ? "local" : { thread }) : { session: session ?? "" });
   const [text, setText] = useState(() => getDraft(key));
@@ -56,6 +60,15 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
   /** Send `body`; on failure it stays visible in a failed bubble with Retry and Edit. */
   const submit = async (raw: string): Promise<void> => {
     const body = raw === "" && ids.length > 0 ? t("attach.auto") : raw;
+    if (quick) {
+      if (busy || body === "" || body.length > CHAT_MAX) return;
+      mic.stop();
+      setBusy(true);
+      const ok = await qs.start(body);
+      setBusy(false);
+      if (ok) edit("");
+      return;
+    }
     if (!capable || busy || holding || body === "" || body.length > CHAT_MAX) return;
     mic.stop();
     setBusy(true);
@@ -92,10 +105,10 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
             failed={here} onRetry={() => void submit(here?.text ?? "")} onEdit={() => { if (here) { edit(here.text); setFailed(undefined); } }} />
         </section>
       )}
-      <Composer t={t} value={text} onChange={edit} onSend={() => submit(text.trim())} capable={capable} busy={busy}
+      <Composer t={t} value={text} onChange={edit} onSend={() => submit(text.trim())} capable={capable || quick} busy={busy}
         files={ids.length} blocked={holding} onFiles={att.add}
         leading={<AttachButton t={t} onFiles={att.add} disabled={busy || !capable} onNewChat={onNewChat} mode={mode} onMode={setMode} />}
-        trailing={<><Soon t={t} icon={<AudioLines size={18} aria-hidden />} label={t("voice.mode")} phase={9} round />{voice && <MicButton t={t} listening={mic.listening} onToggle={mic.listening ? mic.stop : mic.start} disabled={busy || !capable} on={voiceOn} onTurnOn={() => { onVoiceOn(); if (capable) mic.start(); }} />}</>}
+        trailing={<><Soon t={t} icon={<AudioLines size={18} aria-hidden />} label={t("voice.mode")} phase={9} round />{voice && <MicButton t={t} listening={mic.listening} onToggle={mic.listening ? mic.stop : mic.start} disabled={busy || !(capable || quick)} on={voiceOn} onTurnOn={() => { onVoiceOn(); if (capable || quick) mic.start(); }} />}</>}
         footer={<ComposerFooter t={t} project={tools} usage={usage} mode={<ModeMenu t={t} value={mode} onPick={setMode} />} picker={<ModelPicker t={t} target={target} localEnabled={local.enabled} model={local.model} onAssistant={onAssistant} />} />}
         above={<>
           <ChipList t={t} chips={att.chips} onRemove={att.remove} />
@@ -104,7 +117,13 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
           {mic.error !== undefined && <p role="alert" className="mb-2 text-xs text-torii">{t(mic.error)}</p>}
         </>}
         label={capable ? t("cmdbar.chatWith", { name: title }) : t("cmdbar.placeholder")} describedBy="cmdbar-note" />
-      {!capable && <p id="cmdbar-note" className="mt-1 px-1 text-xs text-stone">{reason}</p>}
+      {quick ? (
+        <p id="cmdbar-note" role="status" className={`mt-1 px-1 text-xs ${qs.state.step === "failed" ? "text-torii" : "text-stone"}`}>
+          {qs.state.step === "starting" ? t("quick.starting", { folder: qs.state.folder })
+            : qs.state.step === "failed" ? t("quick.failed", { why: qs.state.why === "noTerminal" ? t("launch.noTerminal") : qs.state.why === "timeout" ? t("launch.timeout") : qs.state.why })
+            : t("quick.hint")}
+        </p>
+      ) : !capable && <p id="cmdbar-note" className="mt-1 px-1 text-xs text-stone">{reason}</p>}
       {error !== undefined && <p role="alert" className="mt-1 px-1 text-xs text-torii">{error}</p>}
       {isLocal && local.error !== undefined && <p role="alert" className="mt-1 px-1 text-xs text-torii">{local.error === "offline" ? t("chat.offline") : t("chat.failed", { why: local.error })}</p>}
     </div>
