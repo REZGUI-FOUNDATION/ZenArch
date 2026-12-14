@@ -3,7 +3,7 @@ import { test } from "node:test";
 import type { Row } from "../ui/src/lib/rows.ts";
 import { oldestWait, tally } from "../ui/src/lib/tiles.ts";
 
-const row = (key: string, kind: Row["kind"]): Row => ({ key, name: key, kind, paused: false });
+const row = (key: string, kind: Row["kind"]): Row => ({ key, name: key, kind, paused: false, tool: "session" });
 
 test("tally counts rows by state, sessions and agents apart", () => {
   const t = tally([row("s:1", "working"), row("s:2", "working"), row("a:p:c:1", "working"), row("a:p:c:2", "stuck"), row("s:3", "needs"), row("s:4", "idle")]);

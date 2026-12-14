@@ -35,3 +35,9 @@ test("many idle rows fold into one line; a few stay", () => {
   assert.deepEqual(folded.shown.map((r) => r.kind), ["needs", "stuck", "working"]);
   assert.equal(folded.idle.length, 2);
 });
+
+test("rows: each row names its tool, the sessions tool or the agent adapter's source", () => {
+  const rows = toRows(report);
+  assert.deepEqual(rows.filter((r) => r.session !== undefined).map((r) => r.tool), ["session", "session", "session"]);
+  assert.equal(rows.find((r) => r.name === "Builder")?.tool, "agents:paperclip");
+});

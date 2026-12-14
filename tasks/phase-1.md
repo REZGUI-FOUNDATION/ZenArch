@@ -58,7 +58,7 @@ The home map becomes the network map: ZenArch in the centre, every tool a node l
 
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
-| P1-050 | Map centre is ZenArch (opens the assistant); each connected tool is a node on the first ring, its sessions and agents grouped around it; links only to the centre | feat | 🟢 ready | any | - | - |
+| P1-050 | Map centre is ZenArch (opens the assistant); each connected tool is a node on the first ring, its sessions and agents grouped around it; links only to the centre | feat | ✅ done | any | - | - |
 | P1-051 | Live links: a link flows while its tool sent an event in the last minute, takes the tool's status colour, and stays still under reduced motion | feat | 🟢 ready | any | P1-050 | - |
 | P1-052 | Tools from the adapter catalog that are not connected appear faint, marked "install wizard, after 0.1" (the wizard's place) | feat | 🟢 ready | any | P1-050 | - |
 | P1-053 | Click a tool node: a small panel with status, last contact, sessions and how many need you | feat | 🟢 ready | any | P1-050 | - |

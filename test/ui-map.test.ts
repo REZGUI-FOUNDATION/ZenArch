@@ -1,19 +1,20 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { layout, NO_HUB } from "../ui/src/lib/map.ts";
+import { layout } from "../ui/src/lib/map.ts";
 import type { Row } from "../ui/src/lib/rows.ts";
 
-const row = (key: string, kind: Row["kind"], group?: string): Row => ({ key, name: key, id: key.slice(2, 6), kind, paused: false, ...(group ? { group } : {}) });
+const row = (key: string, kind: Row["kind"], group?: string): Row => ({ key, name: key, id: key.slice(2, 6), kind, paused: false, tool: key.startsWith("s:") ? "session" : "agents:paperclip", ...(group ? { group } : {}) });
 const rows: Row[] = [
   row("s:aaaa1", "needs", "lab"), row("s:bbbb2", "idle", "lab"), row("a:p:c:cto", "stuck", "Paperclip"),
   row("a:p:c:ceo", "working", "Paperclip"), row("s:cccc3", "working"),
 ];
 
-test("map: one hub per project or company, rows without one share the empty hub", () => {
+test("map: one node per connected tool on the first ring, its rows grouped around it, status from its rows", () => {
   const m = layout(rows);
-  assert.deepEqual(m.hubs.map((h) => h.key).sort(), [NO_HUB, "Paperclip", "lab"].sort());
+  assert.deepEqual(m.hubs.map((h) => h.key).sort(), ["agents:paperclip", "session"]);
+  assert.deepEqual(m.hubs.map((h) => [h.key, h.kind, h.needs, h.count]).sort(), [["agents:paperclip", "stuck", 0, 2], ["session", "needs", 1, 3]]);
   assert.equal(m.nodes.length, 5);
-  assert.equal(m.nodes.find((n) => n.key === "a:p:c:cto")?.hub, "Paperclip");
+  assert.equal(m.nodes.find((n) => n.key === "a:p:c:cto")?.hub, "agents:paperclip");
   assert.equal(m.nodes.find((n) => n.key === "s:aaaa1")?.label, "aaaa", "a session under its project shows its short id");
   assert.equal(m.more, 0);
 });

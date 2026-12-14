@@ -4,8 +4,8 @@ import { filter, targets } from "../ui/src/lib/jump.ts";
 import type { Row } from "../ui/src/lib/rows.ts";
 
 const rows: Row[] = [
-  { key: "s:abcd1234-x", name: "ZenArch", where: "opus", id: "abcd1234", kind: "working", paused: false },
-  { key: "a:p:c:cto", name: "CTO agent", where: "Paperclip", kind: "stuck", paused: false },
+  { key: "s:abcd1234-x", name: "ZenArch", where: "opus", id: "abcd1234", kind: "working", paused: false, tool: "session" },
+  { key: "a:p:c:cto", name: "CTO agent", where: "Paperclip", kind: "stuck", paused: false, tool: "agents:p" },
 ];
 const list = targets([{ id: "command", label: "Command" }, { id: "quota", label: "Cost & quota" }], rows);
 
