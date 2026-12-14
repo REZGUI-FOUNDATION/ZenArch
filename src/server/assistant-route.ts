@@ -20,8 +20,13 @@ const MAX_HISTORY_CHARS = 24000;
 /** Board, 14/12/2026: answer in the language the human writes in, as Claude does. Sent first, never stored. */
 export const REPLY_LANGUAGE = "Reply in the same language as the user's latest message (for example Arabic to Arabic, English to English).";
 
-export function historyFor(home: string, thread: string = DEFAULT_THREAD): { role: "user" | "assistant"; content: string }[] {
-  const turns = readMessages(home, threadSession(thread), MAX_TURNS).map((m) => ({ role: m.dir === "in" ? ("user" as const) : ("assistant" as const), content: m.text }));
+/** The thread's last turns, oldest first. `last` is the id of the message being answered: it always goes last (P1-068). */
+export function historyFor(home: string, thread: string = DEFAULT_THREAD, last?: string): { role: "user" | "assistant"; content: string }[] {
+  const msgs = readMessages(home, threadSession(thread), MAX_TURNS);
+  // A message sent in the same millisecond as the previous reply sorts before it (inbox first, chat.ts).
+  const at = last === undefined ? -1 : msgs.findIndex((m) => m.dir === "in" && m.id === last);
+  if (at >= 0) msgs.push(...msgs.splice(at, 1));
+  const turns = msgs.map((m) => ({ role: m.dir === "in" ? ("user" as const) : ("assistant" as const), content: m.text }));
   let total = turns.reduce((n, t) => n + t.content.length, 0);
   while (turns.length > 1 && total > MAX_HISTORY_CHARS) total -= turns.shift()?.content.length ?? 0;
   return turns;
@@ -144,7 +149,7 @@ export function assistantRoute(home: string): Route {
       };
       line({ message: sent });
       try {
-        const full = await chatCompletion({ endpoint: s.endpoint, key, model: s.model, messages: [{ role: "system", content: REPLY_LANGUAGE }, ...historyFor(home, thread).slice(0, -1), { role: "user", content: attached.content }], onDelta: (delta) => line({ delta }), signal: abort.signal });
+        const full = await chatCompletion({ endpoint: s.endpoint, key, model: s.model, messages: [{ role: "system", content: REPLY_LANGUAGE }, ...historyFor(home, thread, id).slice(0, -1), { role: "user", content: attached.content }], onDelta: (delta) => line({ delta }), signal: abort.signal });
         line({ reply: appendOutbox(home, session, id, full) });
       } catch (e) {
         line({ error: message(e, key) });
