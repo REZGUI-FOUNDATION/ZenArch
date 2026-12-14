@@ -8,6 +8,7 @@ import { runDemo } from "./demo.ts";
 import { runDoctor } from "./doctor.ts";
 import { runServe } from "./serve.ts";
 import { runSetup } from "./setup.ts";
+import { runShortcut } from "./shortcut.ts";
 import { runStatus } from "./status.ts";
 import { runUpdate } from "./update.ts";
 
@@ -25,6 +26,7 @@ const COMMANDS: Record<string, Command> = {
   setup: { summary: "Connect Claude Code (shows the change; --yes writes it)", run: runSetup },
   doctor: { summary: "Check Node, data home, sensors, port and UI", run: runDoctor },
   mcp: { summary: "Read-only MCP server over stdio", run: runMcp },
+  shortcut: { summary: "Add or remove the ZenArch desktop icon: on or off", run: runShortcut },
   autostart: { summary: "Start ZenArch at login: on, off or status (--yes writes)", run: runAutostart },
   demo: { summary: "Serve fake demo data with a live writer", run: runDemo },
   update: { summary: "Check for a newer version (--yes installs)", run: runUpdate },

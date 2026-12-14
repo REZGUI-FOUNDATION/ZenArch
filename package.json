@@ -28,6 +28,7 @@
   },
   "files": [
     "dist/",
+    "assets/",
     "ui/dist/",
     "README.md",
     "README.ar.md",

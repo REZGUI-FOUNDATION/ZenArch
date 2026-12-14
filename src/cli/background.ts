@@ -11,8 +11,9 @@ import { cliBin } from "./autostart.ts";
 import type { Io } from "./main.ts";
 import { openBrowser } from "./open.ts";
 import { say } from "./say.ts";
+import { shortcutOnFirstRun } from "./shortcut.ts";
 
-const USAGE = "Usage: zenarch [--port <n>] [--no-paperclip] [--no-open] [--verbose]";
+const USAGE = "Usage: zenarch [--port <n>] [--no-paperclip] [--no-open] [--no-wait] [--verbose]";
 const LOG_LIMIT = 1024 * 1024;
 
 export interface StartDeps {
@@ -20,6 +21,8 @@ export interface StartDeps {
   /** Starts `zenarch serve <args>` detached; exited() turns true if it stops early. */
   spawnServer(home: string, args: string[]): { exited: () => boolean };
   open(url: string): void;
+  /** Adds the desktop icon on the first interactive run; true if added now. */
+  firstRun(home: string): boolean;
   waitMs: number;
 }
 
@@ -48,19 +51,21 @@ function spawnDetached(home: string, args: string[]): { exited: () => boolean } 
   return { exited: () => exited };
 }
 
-const realDeps: StartDeps = { find: (home) => findRunning(home), spawnServer: spawnDetached, open: openBrowser, waitMs: 20_000 };
+const realDeps: StartDeps = { find: (home) => findRunning(home), spawnServer: spawnDetached, open: openBrowser, firstRun: (home) => shortcutOnFirstRun(home), waitMs: 20_000 };
 
 /** Reuses the running server or starts one in the background, opens the browser, and returns. */
 export async function runStart(args: string[], io: Io, deps: StartDeps = realDeps): Promise<number> {
   const pass: string[] = [];
   let open = true;
   let verbose = false;
+  let wait = true;
   let port: string | undefined;
   for (let i = 0; i < args.length; i++) {
     const a = args[i]!;
     if (a === "--no-open") open = false;
     else if (a === "--open") open = true;
     else if (a === "--verbose") verbose = true;
+    else if (a === "--no-wait") wait = false;
     else if (a === "--no-paperclip") pass.push(a);
     else if (a === "--port" && /^\d{1,5}$/.test(args[i + 1] ?? "")) pass.push(a, (port = args[++i]!));
     else {
@@ -70,6 +75,11 @@ export async function runStart(args: string[], io: Io, deps: StartDeps = realDep
   }
   const home = ensureHome(zenarchHome());
   let info = port === undefined ? await deps.find(home) : undefined;
+  if (info === undefined && !wait) {
+    // The desktop icon: the server opens the browser itself, so the launcher can exit now.
+    deps.spawnServer(home, open ? [...pass, "--open"] : pass);
+    return 0;
+  }
   if (info === undefined) {
     const child = deps.spawnServer(home, pass);
     const end = Date.now() + deps.waitMs;
@@ -84,6 +94,7 @@ export async function runStart(args: string[], io: Io, deps: StartDeps = realDep
   }
   const url = startUrlFor(info.port, info.token);
   if (open) deps.open(url);
+  if (open && wait && deps.firstRun(home)) io.out(say("iconAdded"));
   io.out(open ? say("open") : say("running", String(info.port)));
   if (verbose) io.out(`  ${url}\n  Log: ${logFile(home)}\n  Stop: zenarch stop`);
   return 0;
