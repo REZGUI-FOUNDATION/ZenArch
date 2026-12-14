@@ -152,7 +152,7 @@ const en = {
   "tiles.oldest": "Oldest waits {d}",
   "tiles.quota": "Claude quota",
   "map.title": "Network map",
-  "map.help": "ZenArch in the centre, each connected tool linked to it, {n} sessions and agents around their tool. Scroll to zoom, drag to move, Shift+drag or right-drag to turn.",
+  "map.help": "ZenArch in the centre, each connected tool linked to it, {n} sessions and agents around their tool. Scroll to zoom, drag to move, drag a node to stretch its links, Shift+drag or right-drag to turn.",
   "map.assistant": "ZenArch",
   "map.open": "Open the briefing",
   "map.toolSessions": "Agent sessions",
