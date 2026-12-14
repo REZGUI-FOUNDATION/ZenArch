@@ -150,8 +150,8 @@ Chat like a modern chat app: Markdown replies with code copy, file and image att
 
 ### Uninstall
 ```
-zenarch autostart off --yes     # only if you turned autostart on
-zenarch setup --remove --yes    # removes our hooks and gives your own status line back (backup first)
+zenarch uninstall --yes   # autostart off, icon removed, our Claude Code hooks removed (backup first); without --yes it only shows the plan
+zenarch stop
 npm uninstall -g zenarch
 ```
 Your data folder `~/.zenarch` stays until you delete it yourself.
