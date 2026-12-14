@@ -1,5 +1,5 @@
-// Short terminal lines in the user's language (#169): Arabic when the system locale is Arabic, else English.
-// ZENARCH_LANG=ar|en overrides the system. One line each; details only with --verbose.
+// Short terminal lines (#169). English always, whatever the system language (board, 14/12/2026);
+// ZENARCH_LANG=ar chooses Arabic. One line each; details only with --verbose.
 export type Lang = "ar" | "en";
 
 type Line = (...a: string[]) => string;
@@ -18,12 +18,9 @@ const LINES = {
 } satisfies Record<string, Record<Lang, Line>>;
 export type LineKey = keyof typeof LINES;
 
-/** The language from ZENARCH_LANG, then LC_ALL, LC_MESSAGES, LANG, then the Intl locale. Pure with parameters. */
-export function systemLang(env: Record<string, string | undefined> = process.env, locale = Intl.DateTimeFormat().resolvedOptions().locale): Lang {
-  const forced = env["ZENARCH_LANG"]?.toLowerCase();
-  if (forced === "ar" || forced === "en") return forced;
-  const tag = env["LC_ALL"] || env["LC_MESSAGES"] || env["LANG"] || locale;
-  return /^ar([-_.]|$)/i.test(tag) ? "ar" : "en";
+/** English unless ZENARCH_LANG=ar. The system locale is not read. Pure with a parameter. */
+export function systemLang(env: Record<string, string | undefined> = process.env): Lang {
+  return env["ZENARCH_LANG"]?.toLowerCase() === "ar" ? "ar" : "en";
 }
 
 export function say(key: LineKey, ...args: string[]): string {

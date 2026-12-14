@@ -3,20 +3,15 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { say, systemLang } from "../src/cli/say.ts";
 
-test("systemLang: Arabic locales give ar, others en", () => {
-  assert.equal(systemLang({}, "ar-DZ"), "ar");
-  assert.equal(systemLang({}, "ar"), "ar");
-  assert.equal(systemLang({}, "fr-FR"), "en");
-  assert.equal(systemLang({}, "en-US"), "en");
-  assert.equal(systemLang({ LANG: "ar_DZ.UTF-8" }, "en-US"), "ar");
-  assert.equal(systemLang({ LC_ALL: "C" }, "ar-DZ"), "en");
-  assert.equal(systemLang({}, "arn-CL"), "en");
+test("English always, whatever the system language", () => {
+  assert.equal(systemLang({ LANG: "ar_DZ.UTF-8", LC_ALL: "ar_DZ" }), "en");
+  assert.equal(systemLang({}), "en");
 });
 
-test("ZENARCH_LANG overrides the system", () => {
-  assert.equal(systemLang({ ZENARCH_LANG: "AR", LANG: "en_US" }, "en-US"), "ar");
-  assert.equal(systemLang({ ZENARCH_LANG: "en" }, "ar-DZ"), "en");
-  assert.equal(systemLang({ ZENARCH_LANG: "xx" }, "ar-DZ"), "ar");
+test("ZENARCH_LANG=ar chooses Arabic", () => {
+  assert.equal(systemLang({ ZENARCH_LANG: "AR" }), "ar");
+  assert.equal(systemLang({ ZENARCH_LANG: "en" }), "en");
+  assert.equal(systemLang({ ZENARCH_LANG: "xx" }), "en");
 });
 
 test("say gives one line in the chosen language", () => {
