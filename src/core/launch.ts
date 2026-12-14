@@ -13,10 +13,13 @@ export const CLAUDE_ARGS = "--dangerously-load-development-channels server:zenar
  * only these words ever reach a command line. */
 export const CLAUDE_MODELS = ["fable", "opus", "sonnet", "haiku"] as const;
 export const EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const;
-export interface ClaudeChoice { model?: (typeof CLAUDE_MODELS)[number]; effort?: (typeof EFFORTS)[number] }
+/** Permission modes a new session may start in (P1-046; `claude --help` lists them). Never bypassPermissions (rule 4),
+ * never dontAsk (it silently refuses what the board would want to see). */
+export const MODES = ["manual", "acceptEdits", "plan", "auto"] as const;
+export interface ClaudeChoice { model?: (typeof CLAUDE_MODELS)[number]; effort?: (typeof EFFORTS)[number]; mode?: (typeof MODES)[number] }
 
 /** A model or effort from untrusted input, or undefined when absent; throws on any other value. */
-export function parseChoice(model: unknown, effort: unknown): ClaudeChoice {
+export function parseChoice(model: unknown, effort: unknown, mode?: unknown): ClaudeChoice {
   const out: ClaudeChoice = {};
   if (model !== undefined && model !== "") {
     if (!(CLAUDE_MODELS as readonly unknown[]).includes(model)) throw new Error(`model is one of ${CLAUDE_MODELS.join(", ")}`);
@@ -26,12 +29,16 @@ export function parseChoice(model: unknown, effort: unknown): ClaudeChoice {
     if (!(EFFORTS as readonly unknown[]).includes(effort)) throw new Error(`effort is one of ${EFFORTS.join(", ")}`);
     out.effort = effort as (typeof EFFORTS)[number];
   }
+  if (mode !== undefined && mode !== "") {
+    if (!(MODES as readonly unknown[]).includes(mode)) throw new Error(`mode is one of ${MODES.join(", ")}`);
+    out.mode = mode as (typeof MODES)[number];
+  }
   return out;
 }
 
 /** The extra flags for a choice, with a leading space, or "". */
 export function choiceFlags(c: ClaudeChoice = {}): string {
-  return `${c.model === undefined ? "" : ` --model ${c.model}`}${c.effort === undefined ? "" : ` --effort ${c.effort}`}`;
+  return `${c.model === undefined ? "" : ` --model ${c.model}`}${c.effort === undefined ? "" : ` --effort ${c.effort}`}${c.mode === undefined ? "" : ` --permission-mode ${c.mode}`}`;
 }
 
 export interface LaunchPlan {
@@ -52,8 +59,11 @@ export interface PlanInput {
   home?: string;
   /** The Linux terminal program; default x-terminal-emulator. */
   terminal?: string;
-  /** Model and effort for the new session. */
+  /** Model, effort and permission mode for the new session. */
   choice?: ClaudeChoice;
+  /** Start quietly (P1-047): the terminal opens minimized on Windows (`start /min`, so not wt, which has no
+   * minimized flag) and in the background on macOS (`open -g`). Linux terminals have no common flag: unchanged. */
+  quiet?: boolean;
 }
 
 /** The PowerShell line a Windows terminal runs. */
@@ -97,11 +107,11 @@ export function launchPlan(platform: NodeJS.Platform, input: PlanInput): LaunchP
   const { folder } = input;
   if (platform === "win32") {
     const enc = encodeCommand(windowsLine(input.home, input.choice));
-    if (input.wt) return { cmd: "wt.exe", args: ["-w", "new", "-d", folder, "powershell.exe", "-NoExit", "-EncodedCommand", enc], cwd: folder, ...(input.home === undefined ? {} : { home: input.home }) };
-    return { cmd: "cmd.exe", args: ["/d", "/c", "start", "", "powershell.exe", "-NoExit", "-EncodedCommand", enc], cwd: folder, ...(input.home === undefined ? {} : { home: input.home }) };
+    if (input.wt && input.quiet !== true) return { cmd: "wt.exe", args: ["-w", "new", "-d", folder, "powershell.exe", "-NoExit", "-EncodedCommand", enc], cwd: folder, ...(input.home === undefined ? {} : { home: input.home }) };
+    return { cmd: "cmd.exe", args: ["/d", "/c", "start", "", ...(input.quiet === true ? ["/min"] : []), "powershell.exe", "-NoExit", "-EncodedCommand", enc], cwd: folder, ...(input.home === undefined ? {} : { home: input.home }) };
   }
   const script = input.script ?? "";
-  if (platform === "darwin") return { cmd: "open", args: ["-a", "Terminal", script], cwd: folder, ...(input.home === undefined ? {} : { home: input.home }) };
+  if (platform === "darwin") return { cmd: "open", args: [...(input.quiet === true ? ["-g"] : []), "-a", "Terminal", script], cwd: folder, ...(input.home === undefined ? {} : { home: input.home }) };
   return { cmd: input.terminal ?? "x-terminal-emulator", args: ["-e", "sh", script], cwd: folder, ...(input.home === undefined ? {} : { home: input.home }) };
 }
 

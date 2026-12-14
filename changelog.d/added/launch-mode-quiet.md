@@ -1,0 +1,1 @@
+- New chats start in the permission mode picked under the box or in the + menu (allow-listed; bypass is never offered), and start quietly: the terminal opens minimized on Windows and in the background on macOS. (thanks @reztahardz)
