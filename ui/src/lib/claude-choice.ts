@@ -4,7 +4,10 @@ export const CLAUDE_MODELS = ["fable", "opus", "sonnet", "haiku"] as const;
 export const EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const;
 export type ClaudeModel = (typeof CLAUDE_MODELS)[number];
 export type Effort = (typeof EFFORTS)[number];
-export interface ClaudeChoice { model?: ClaudeModel; effort?: Effort }
+/** Permission modes (P1-046), the same allow-list as the server. Never bypass. */
+export const MODES = ["manual", "acceptEdits", "plan", "auto"] as const;
+export type Mode = (typeof MODES)[number];
+export interface ClaudeChoice { model?: ClaudeModel; effort?: Effort; mode?: Mode }
 
 const KEY = "zenarch:claude-choice";
 
@@ -20,6 +23,7 @@ export function parseChoice(raw: string | null): ClaudeChoice {
   const out: ClaudeChoice = {};
   if ((CLAUDE_MODELS as readonly unknown[]).includes(o["model"])) out.model = o["model"] as ClaudeModel;
   if ((EFFORTS as readonly unknown[]).includes(o["effort"])) out.effort = o["effort"] as Effort;
+  if ((MODES as readonly unknown[]).includes(o["mode"])) out.mode = o["mode"] as Mode;
   return out;
 }
 
@@ -31,9 +35,23 @@ export function readChoice(): ClaudeChoice {
   }
 }
 
+/** Save the model and effort; the stored permission mode stays unless `c` names one (the two menus save apart). */
 export function saveChoice(c: ClaudeChoice): void {
+  const prev = readChoice().mode;
+  const out: ClaudeChoice = { ...c };
+  if (!("mode" in c) && prev !== undefined) out.mode = prev;
   try {
-    localStorage.setItem(KEY, JSON.stringify(c));
+    localStorage.setItem(KEY, JSON.stringify(out));
+  } catch {
+    // private mode: the choice lasts for this page only
+  }
+}
+
+/** Save the permission mode alone; undefined means Claude Code's own default. */
+export function saveMode(m: Mode | undefined): void {
+  const { mode: _old, ...rest } = readChoice();
+  try {
+    localStorage.setItem(KEY, JSON.stringify(m === undefined ? rest : { ...rest, mode: m }));
   } catch {
     // private mode: the choice lasts for this page only
   }

@@ -120,7 +120,7 @@ export function launchRoute(home: string, overrides: Partial<LaunchDeps> = {}): 
     const folder = folders[index] as string;
     let choice;
     try {
-      choice = parseChoice(b["model"], b["effort"]);
+      choice = parseChoice(b["model"], b["effort"], b["mode"]);
     } catch (e) {
       return reply(res, 400, { error: (e as Error).message });
     }
@@ -133,13 +133,13 @@ export function launchRoute(home: string, overrides: Partial<LaunchDeps> = {}): 
     }
     try {
       const script = deps.platform === "win32" ? undefined : writeScript(home, folder, true, choice);
-      const plan = launchPlan(deps.platform, { wt: terminal === "wt", folder, home, choice, ...(script === undefined ? {} : { script }), terminal });
+      const plan = launchPlan(deps.platform, { wt: terminal === "wt", quiet: true, folder, home, choice, ...(script === undefined ? {} : { script }), terminal });
       await deps.start(plan);
     } catch {
       return reply(res, 500, { error: "the terminal could not be started" });
     }
     saveFolder(home, folder);
-    log("chat.launch", { terminal, model: choice.model ?? null, effort: choice.effort ?? null });
+    log("chat.launch", { terminal, model: choice.model ?? null, effort: choice.effort ?? null, mode: choice.mode ?? null, quiet: true });
     return reply(res, 200, { ok: true, terminal, startedAt: new Date(deps.now()).toISOString() });
   };
 }
