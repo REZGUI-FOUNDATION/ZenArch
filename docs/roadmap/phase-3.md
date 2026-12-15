@@ -1,6 +1,6 @@
 # Phase 3: Orders and tasks
 
-**State:** not started; its tasks are coarse until phase 2 ends. **Release:** 0.3.0. **Tasks:** [tasks/later.md](../../tasks/later.md). Levels and statuses: [README.md](README.md).
+**State:** design notes started by the phase 3 cloud run (15/12/2026); see [docs/design/](../design/). **Release:** 0.3.0. **Tasks:** [tasks/later.md](../../tasks/later.md). Levels and statuses: [README.md](README.md).
 
 ## Goal
 You give a goal in plain words. ZenArch turns it into a brief, hands it to a delegated lead, and calls you only for exceptions. The result comes back as a short summary and a Markdown report, with evidence.
@@ -17,13 +17,13 @@ You give a goal in plain words. ZenArch turns it into a brief, hands it to a del
 
 | ID | Milestone | What you get | Done when | Status | Tasks |
 |---|---|---|---|---|---|
-| M3-A | Tasks tab | Kanban and recurring tasks with a calendar | A recurring task runs 7 days unattended | 🎨 design | P3-001 |
+| M3-A | Tasks tab | Kanban and recurring tasks with a calendar | A recurring task runs 7 days unattended | 🔨 doing | P3-001, P3-013 to P3-022 |
 | M3-B | Agent register | Every agent with its heartbeat and its queue | Agents appear, go quiet and come back in tests | 🎨 design | P3-002 |
 | M3-C | Delegation | A goal goes to a lead and returns a summary and a report | 5 real tasks go from goal to report without opening another tool | 🎨 design | P3-003 |
 | M3-D | Actions through policy | CLI and MCP actions, each through the policy engine | An unauthorised action is refused in a test | 🎨 design | P3-004 |
 | M3-E | Resource locks | No two agents on one file | A second agent on a locked file waits or is refused (test) | 🎨 design | P3-005 |
 | M3-F | Human as executor | A task step can be yours, with its own card | A task waits for your step and goes on after it | 🎨 design | P3-006 |
-| M3-G | Control state | What ZenArch decided is kept apart from the rebuildable index | Rebuilding the index loses no decision (test) | 🎨 design | P3-007 |
+| M3-G | Control state | What ZenArch decided is kept apart from the rebuildable index | Rebuilding the index loses no decision (test) | 🔨 doing | P3-007, P3-010 to P3-012 |
 | M3-H | Receipts and evidence | Each result shows its effect and its undo; "done" needs evidence | A "done" with no diff, test result or file paths is refused | 🎨 design | P3-008 |
 | M3-I | Concurrency cap | A safe default number of parallel leads for a weak laptop | Measured on a dual-core 8 GB laptop [TO VERIFY], adjustable in Settings | 🎨 design | P3-009 |
 
