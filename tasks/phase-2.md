@@ -112,7 +112,7 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
 | P2-090 | Five attention levels, quiet hours and "why now?" (board approves) | design | ✅ done | board | - | [design](../docs/design/P2-decisions.md) |
-| P2-091 | Core: the attention level of each alert (pure) | feat | 🟢 ready | any | P2-090 | [design](../docs/design/P2-decisions.md) |
+| P2-091 | Core: the attention level of each alert (pure) | feat | ✅ done | any | P2-090 | [design](../docs/design/P2-decisions.md) |
 | P2-092 | Settings: quiet hours | feat | 🟢 ready | any | P2-091 | [design](../docs/design/P2-decisions.md) |
 | P2-093 | UI: "why now?" on every alert | feat | 🟢 ready | any | P2-091 | [design](../docs/design/P2-decisions.md) |
 | P2-094 | Test: quiet hours hold back alerts below the chosen level | test | 🟢 ready | any | P2-092 | [design](../docs/design/P2-decisions.md) |
