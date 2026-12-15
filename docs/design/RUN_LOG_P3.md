@@ -24,4 +24,5 @@ One line per task taken by the unattended cloud run (board brief of 15/12/2026).
 | P3-045 | #364 | merged | `src/sensors/locks.mjs`: zero-dependency lock files with a 10-minute lease; a complete temp file is linked in so two takers cannot both win; a race test with 8 processes |
 | P3-046, P3-047, P3-050 | #365 | merged | `src/sensors/lock.mjs` PreToolUse and SessionEnd hook, fails open; milestone M3-E test; `docs/locks.md`; not installed (Q7) |
 | P3-027 | #367 | merged | `GET /api/agents` and MCP read tool `zenarch_agents`: register rows with heartbeat and queue length, project name only |
-| P3-028 | (this PR) | open | Agents tab rows: heartbeat word and dot, queue column; seen in `zenarch demo` in English and Arabic (demo agents have no heartbeat time, so the dots were not seen) |
+| P3-028 | #370 | merged | Agents tab rows: heartbeat word and dot, queue column; seen in `zenarch demo` in English and Arabic (demo agents have no heartbeat time, so the dots were not seen) |
+| P3-029 | (this PR) | open | `docs/agent-register.md` |
