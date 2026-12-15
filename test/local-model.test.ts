@@ -21,7 +21,7 @@ test("defaults: off, no choice, no key", () => {
   const home = tmp();
   try {
     assert.deepEqual(readSettings(home), { local: { enabled: false, endpoint: "", model: "", images: false }, gateways: [] });
-    assert.deepEqual(publicSettings(home), { local: { enabled: false, endpoint: "", model: "", images: false, keySet: false } });
+    assert.deepEqual(publicSettings(home), { local: { enabled: false, endpoint: "", model: "", images: false, keySet: false }, gateways: [] });
   } finally {
     rmSync(home, { recursive: true, force: true });
   }
@@ -32,7 +32,7 @@ test("the key is saved apart, never in the public view, and can be removed", () 
   try {
     const key = ["fake", "local", "SECRET", "value"].join("-"); // built from parts so secret scanners see no literal
     const pub = saveSettings(home, { choice: "local", endpoint: "http://127.0.0.1:31415", model: "m1", enabled: true, key });
-    assert.deepEqual(pub, { choice: "local", local: { enabled: true, endpoint: "http://127.0.0.1:31415/v1", model: "m1", images: false, keySet: true } });
+    assert.deepEqual(pub, { choice: "local", local: { enabled: true, endpoint: "http://127.0.0.1:31415/v1", model: "m1", images: false, keySet: true }, gateways: [{ id: "default", name: "127.0.0.1:31415", endpoint: "http://127.0.0.1:31415/v1", images: false, keySet: true }], active: "default" });
     assert.ok(!JSON.stringify(pub).includes("SECRET"));
     assert.ok(!readFileSync(path.join(home, "assistant.json"), "utf8").includes("SECRET"));
     assert.equal(readKey(home), key);
