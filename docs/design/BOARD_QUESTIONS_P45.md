@@ -17,3 +17,19 @@ Design: [P4-002](P4-002-plugin-check.md). The check reads the SPDX id in the plu
 - C. Show the license, never warn or fail.
 
 Your answer:
+
+## Q3. How sensitive may data be when it goes to a local model gateway or the chat channel? (P4-031)
+Design: [P4-004](P4-004-sensitivity.md). S3 (secrets) never goes to any model; that is fixed. This is about S2 (file contents, uploads, chat text).
+- **A. S2 may go to the local model gateway and to the user's own Claude Code session; the gate holds S2 for every other destination.** (Recommended: both stay on this PC, and the user chose them.)
+- B. S2 is held for every model; only S0 and S1 go.
+- C. Ask once per destination, then remember the answer.
+
+Your answer:
+
+## Q4. What is the default autonomy before the user sets any rule? (P4-036)
+Design: [P4-005](P4-005-autonomy.md). Security settings, autonomy changes and publishing are at least "ask" whatever the answer.
+- **A. `read` allowed; `edit-project-files` allowed in projects the user marked as trusted; everything else asks.** (Recommended: matches how people use Claude Code today.)
+- B. Everything but `read` asks.
+- C. Follow the agent tool's own permission mode and only add the floors.
+
+Your answer:
