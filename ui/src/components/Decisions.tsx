@@ -4,7 +4,7 @@
 // Escape goes back.
 import { useEffect, useState } from "react";
 import { useNow } from "../hooks/useNow.ts";
-import { answerDecision, effectOf, MESSAGE_MAX, project, secondsLeft } from "../lib/decisions.ts";
+import { answerDecision, canAlways, effectOf, MESSAGE_MAX, project, secondsLeft } from "../lib/decisions.ts";
 import type { Decision } from "../lib/decisions.ts";
 import type { T } from "../lib/i18n.ts";
 import { RiskMark } from "./RiskMark.tsx";
@@ -20,10 +20,10 @@ export function DecisionCard({ d, t, now, order }: { d: Decision; t: T; now: num
   const left = secondsLeft(d, now);
   const name = project(d.cwd);
   const effect = effectOf(d.tool);
-  const answer = async (behavior: "allow" | "deny", message?: string) => {
+  const answer = async (behavior: "allow" | "deny", message?: string, always = false) => {
     setBusy(true);
     setWhy(undefined);
-    const r = await answerDecision(d.id, behavior, message?.trim() || undefined);
+    const r = await answerDecision(d.id, behavior, message?.trim() || undefined, fetch, always);
     // On success the stream removes the card; on a refusal say why and let the agent's own prompt decide.
     if (!r.ok) {
       setWhy(r.why);
@@ -53,6 +53,7 @@ export function DecisionCard({ d, t, now, order }: { d: Decision; t: T; now: num
         <div className="mt-3 flex gap-2">
           <button type="button" disabled={busy || left === 0} onClick={() => void answer("allow")} className={`${button} bg-ink text-paper`} aria-keyshortcuts={order ? "A" : undefined}>{t("decision.allow")}</button>
           <button type="button" disabled={busy || left === 0} onClick={() => setNote("")} className={`${button} border border-strong`} aria-keyshortcuts={order ? "D" : undefined}>{t("decision.deny")}</button>
+          {canAlways(d) && <button type="button" disabled={busy || left === 0} onClick={() => void answer("allow", undefined, true)} title={t("decision.alwaysHint")} className={`${button} ms-auto text-stone hover:text-ink`}>{t("decision.always")}</button>}
         </div>
       ) : (
         <form className="mt-3 flex flex-col gap-2" onSubmit={(e) => { e.preventDefault(); void answer("deny", note); }}>

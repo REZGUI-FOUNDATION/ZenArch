@@ -108,6 +108,8 @@ export const ar: Record<Key, string> = {
   "decision.left": "بقي {s} ث",
   "decision.over": "انتهى الوقت: أجب في الجلسة",
   "decision.allow": "اسمح",
+  "decision.always": "اسمح دائمًا هنا",
+  "decision.alwaysHint": "اسمح الآن، ومن الآن فصاعدًا اسمح بهذا الأمر نفسه في هذا المشروع دون سؤال (الوضع العادي). تجده في الإعدادات مع زر الحذف.",
   "decision.from": "طلبته الجلسة في {project}",
   "decision.fromSession": "طلبته جلسة",
   "decision.mode": "الوضع: {mode}",
