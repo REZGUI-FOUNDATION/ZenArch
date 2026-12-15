@@ -22,13 +22,13 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 |---|---|---|---|---|---|---|
 | P4-001 | Third-party plugins in a separate process under Node's permission model | design | ✅ done | any | - | [design](../docs/design/P4-001-plugin-isolation.md) |
 | P4-002 | Plugin check: security, license, sha256 manifest, pinned versions, one-command rollback | design | ✅ done | any | - | [design](../docs/design/P4-002-plugin-check.md) |
-| P4-003 | Audit verification command and a tampered-line test | design | 🎨 design | any | - | - |
-| P4-004 | Sensitivity levels enforced before any send | design | 🎨 design | any | - | - |
-| P4-005 | Autonomy per agent, project and kind of action | design | 🎨 design | any | - | - |
-| P4-006 | Budgets and the post-write secret check | design | 🎨 design | any | - | - |
-| P4-007 | Backup, restore and "forget this" | design | 🎨 design | any | - | - |
-| P4-008 | Chaos and recovery tests: network cut, killed session, corrupt index | design | 🎨 design | any | - | - |
-| P4-009 | Security review with no critical or high finding | test | 🎨 design | board | - | - |
+| P4-003 | Audit verification command and a tampered-line test | design | ✅ done | any | - | [design](../docs/design/P4-003-audit-verify.md) |
+| P4-004 | Sensitivity levels enforced before any send | design | ✅ done | any | - | [design](../docs/design/P4-004-sensitivity.md) |
+| P4-005 | Autonomy per agent, project and kind of action | design | ✅ done | any | - | [design](../docs/design/P4-005-autonomy.md) |
+| P4-006 | Budgets and the post-write secret check | design | ✅ done | any | - | [design](../docs/design/P4-006-budgets-secret-check.md) |
+| P4-007 | Backup, restore and "forget this" | design | ✅ done | any | - | [design](../docs/design/P4-007-backup-forget.md) |
+| P4-008 | Chaos and recovery tests: network cut, killed session, corrupt index | design | ✅ done | any | - | [design](../docs/design/P4-008-chaos.md) |
+| P4-009 | Security review with no critical or high finding | test | ✅ done | board | - | [design](../docs/design/P4-009-security-review.md) |
 | P4-010 | Core: Node permission flags from a plugin manifest and its two folders (pure) | feat | 🟢 ready | any | P4-001 | - |
 | P4-011 | Core: child shim for an isolated plugin: `on`, `emit`, `onDispose` over IPC; refuses `provides` and `requires` | feat | 🟢 ready | any | P4-010 | - |
 | P4-012 | Core: plugin host: fork with the flags, memory cap and a short env; relay through the bus; dispose, then kill | feat | 🟢 ready | any | P4-011 | - |
@@ -43,6 +43,42 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P4-021 | Loader: refuse a plugin whose tree hash differs from its lock line (milestone M4-B) | feat | 🟢 ready | any | P4-020 | - |
 | P4-022 | `zenarch plugins rollback`: one previous copy kept per plugin | feat | 🟢 ready | any | P4-020 | - |
 | P4-023 | Docs: the plugin check, accept and rollback | docs | 🟢 ready | any | P4-021 | - |
+| P4-024 | CLI: `zenarch audit verify` (count and head, or the first broken day file and line; `--json`; exit 0, 1 or 2) | feat | 🟢 ready | any | P4-003 | - |
+| P4-025 | Test: an edited, deleted, swapped or torn audit line is detected through the command (milestone M4-C) | test | 🟢 ready | any | P4-024 | - |
+| P4-026 | `zenarch audit verify --head <seq>:<hash>`: detect lines cut from the end | feat | 🟢 ready | any | P4-024 | - |
+| P4-027 | Docs: `docs/audit.md`, what the chain proves and what it does not | docs | 🟢 ready | any | P4-026 | - |
+| P4-028 | Core: sensitivity labels S0 to S3 and the pure send gate (level against the destination's ceiling) | feat | 🟢 ready | any | P4-004 | - |
+| P4-029 | Core: labels from rules: a secret-scanner hit is S3, uploads and file contents S2 | feat | 🟢 ready | any | P4-028 | - |
+| P4-030 | Local model chat through the gate: a held item is replaced and audited (milestone M4-D) | feat | 🟢 ready | any | P4-029 | - |
+| P4-031 | Default ceilings for S2 data per destination (board question Q3) | feat | 🙋 board | any | P4-028 | [Q3](../docs/design/BOARD_QUESTIONS_P45.md) |
+| P4-032 | MCP tools and the chat channel through the gate | feat | 🟢 ready | any | P4-030 | - |
+| P4-033 | Core: autonomy rules and their pure resolution (most specific wins, strictest on a tie, fixed floors) | feat | 🟢 ready | any | P4-005 | - |
+| P4-034 | Core: autonomy rules in the control state; a change from any source but the human is refused and audited (milestone M4-E) | feat | 🟢 ready | any | P4-033 | - |
+| P4-035 | Policy engine reads the autonomy rule of each request | feat | 🟢 ready | any | P4-034, P2-032 | - |
+| P4-036 | Default autonomy table (board question Q4) | feat | 🙋 board | any | P4-034 | [Q4](../docs/design/BOARD_QUESTIONS_P45.md) |
+| P4-037 | Server: autonomy rules read route and confirmed write route | feat | 🟢 ready | any | P4-034 | - |
+| P4-038 | Docs: autonomy per agent, project and kind of action | docs | 🟢 ready | any | P4-034 | - |
+| P4-039 | Core: budget rules and the pure over-budget check (warn, stop) | feat | 🟢 ready | any | P4-006 | - |
+| P4-040 | Core: counters per session from the journal (tool calls, minutes) | feat | 🟢 ready | any | P4-039 | - |
+| P4-041 | Policy engine denies the next request of a session over a stop budget, audited (milestone M4-F) | feat | 🟢 ready | any | P4-040, P2-032 | - |
+| P4-042 | Default budgets (board question Q5) | feat | 🙋 board | any | P4-039 | [Q5](../docs/design/BOARD_QUESTIONS_P45.md) |
+| P4-043 | Sensor: post-write secret check on file-writing tools, path and rule only, never the secret | feat | 🟢 ready | any | P4-006 | - |
+| P4-044 | A written secret shows in "needs you" and in the audit (milestone M4-F) | feat | 🟢 ready | any | P4-043 | - |
+| P4-045 | Docs: budgets and the post-write secret check | docs | 🟢 ready | any | P4-044 | - |
+| P4-046 | Core: backup of the data home to a folder with a sha256 list, index left out | feat | 🟢 ready | any | P4-007 | - |
+| P4-047 | Core: restore: check every hash, keep the current home aside, refuse while running (milestone M4-G) | feat | 🟢 ready | any | P4-046 | - |
+| P4-048 | CLI: `zenarch backup` and `zenarch restore --yes` | feat | 🟢 ready | any | P4-047 | - |
+| P4-049 | Core: forget a session: journal lines, uploads and decision files removed, index rebuilt, audited (milestone M4-G) | feat | 🟢 ready | any | P4-007 | - |
+| P4-050 | CLI and server: "forget this session", confirmed by the human | feat | 🟢 ready | any | P4-049 | - |
+| P4-051 | Docs: backup, restore and forget | docs | 🟢 ready | any | P4-050 | - |
+| P4-052 | Test: a corrupt or deleted index is rebuilt from the journal | test | 🟢 ready | any | P4-008 | - |
+| P4-053 | Test: a torn journal line is skipped and the next lines are read | test | 🟢 ready | any | P4-008 | - |
+| P4-054 | Test: an agent company gateway cut mid-poll shows unreachable, then recovers | test | 🟢 ready | any | P4-008 | - |
+| P4-055 | Test: a session killed without its end hook turns idle, never "working" forever | test | 🟢 ready | any | P4-008 | - |
+| P4-056 | Test: force-stopping ZenArch leaves a launched agent tool running (milestone M4-H) | test | 🟢 ready | any | P4-008 | - |
+| P4-057 | Docs: threat model of the core | docs | 🟢 ready | any | P4-009 | - |
+| P4-058 | Internal review by checklist (server, files, sensors, plugins, dependencies); findings filed as issues | research | 🟢 ready | any | P4-057 | - |
+| P4-059 | Outside security review with no critical or high finding (board question Q6) | test | 🙋 board | board | P4-058 | [Q6](../docs/design/BOARD_QUESTIONS_P45.md) |
 
 ## Phase 5: Wider command
 
