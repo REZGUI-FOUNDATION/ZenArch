@@ -1,0 +1,1 @@
+The server writes an allow or deny answer (with an optional message on deny) for a pending permission request at `/api/decisions/answer`, through the same write checks as the other routes (thanks @reztahardz)

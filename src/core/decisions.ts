@@ -1,7 +1,10 @@
 // Pending permission requests (P2-002, #177). The decision hook (src/sensors/decide.mjs) writes one
 // redacted file per request to <home>/decisions/pending/<id>.json. This reads them, read only: a file that
 // does not parse, has the wrong shape, has expired or already has an answer is left out, never repaired.
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+// writeAnswer() (P2-003) is the one write: the answer file the hook waits for.
+import { randomBytes } from "node:crypto";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import path from "node:path";
 import { resolveInside } from "./paths.ts";
 
 export interface PendingDecision {
@@ -67,4 +70,38 @@ export function listPending(home: string, now: Date = new Date()): PendingDecisi
     }
   }
   return out.sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts) || a.id.localeCompare(b.id));
+}
+
+export type Behavior = "allow" | "deny";
+export type AnswerResult = "ok" | "unknown" | "expired" | "answered";
+
+/** The longest message to the agent; decide.mjs cuts at the same length. */
+export const MAX_MESSAGE = 500;
+
+/**
+ * Write the answer the hook waits for: <home>/decisions/answers/<id>.json, temp file + rename, owner-only.
+ * Only for a request that is still pending, not expired and not answered yet. A message goes with a deny only.
+ * The hook reads `behavior` and `message` and nothing else; it never receives a permission rule from here.
+ */
+export function writeAnswer(home: string, id: string, behavior: Behavior, message: string | undefined, now: Date = new Date()): AnswerResult {
+  if (!ID.test(id)) return "unknown";
+  const pending = resolveInside(home, `decisions/pending/${id}.json`);
+  const answer = resolveInside(home, `decisions/answers/${id}.json`);
+  let record: PendingDecision | undefined;
+  try {
+    record = parsePending(readFileSync(pending, "utf8"), id);
+  } catch {
+    return "unknown";
+  }
+  if (record === undefined) return "unknown";
+  if (existsSync(answer)) return "answered";
+  if (Date.parse(record.expires) <= now.getTime()) return "expired";
+  const body: { v: 1; ts: string; behavior: Behavior; message?: string } = { v: 1, ts: now.toISOString(), behavior };
+  const text = message?.trim().slice(0, MAX_MESSAGE);
+  if (behavior === "deny" && text) body.message = text;
+  mkdirSync(path.dirname(answer), { recursive: true, mode: 0o700 });
+  const temp = `${answer}.${process.pid}.${randomBytes(4).toString("hex")}.tmp`;
+  writeFileSync(temp, `${JSON.stringify(body)}\n`, { mode: 0o600 });
+  renameSync(temp, answer);
+  return "ok";
 }
