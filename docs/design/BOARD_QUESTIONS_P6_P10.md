@@ -60,7 +60,7 @@ Phase 3 allows one level only (P3-031). The exit condition of phase 7 asks for t
 - B. Three levels; the autonomy rules decide from the start.
 - C. Every delegation below the first level asks.
 
-Your answer:
+Your answer: A. A depth limit of three levels, fixed in the core; the first delegation below the first level asks the human once per task (L2), then the autonomy rules decide (board 15/12/2026, by its standing answer)
 
 ## Q8. Who reviews work before "done"? (P7-022)
 The done gate already refuses "done" with no proof (P3-059). A review adds a second look.
