@@ -72,3 +72,11 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | P5-019 | [#359](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/359) | merged | Cost column, labelled an estimate |
 | P5-031 | [#360](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/360) | merged | Installer checked with Node.js hidden (Ubuntu, macOS) |
 | P5-032 | [#361](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/361) | merged | Windows installer checked with Node.js hidden (one fix commit: reset LASTEXITCODE) |
+| P5-033 | [#362](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/362) | merged | Clean Linux container to a running zenarch doctor |
+| fix #356 | [#357](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/357) | merged | Chat link file written atomically (race seen on #355) |
+| P5-021 | - | blocked | Needs a recorded, redacted fixture from a real OpenClaw gateway (P5-001); none could run in the phase 4/5 cloud run |
+| P5-022 | - | blocked | Waits for P5-021 |
+| P5-023 | - | blocked | Waits for P5-022 |
+| P5-025 | - | blocked | Waits for P5-023 |
+| P5-041 | - | blocked | Needs a human volunteer, not an agent |
+| P5-047 | - | blocked | Waits for P5-044 (file claims, which wait for P2-032) |
