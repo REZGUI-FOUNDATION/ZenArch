@@ -66,7 +66,7 @@ Rows are coarse: they are split again when phase 6 ends. A build row stays `desi
 | P7-062 | Core: operation records in the control state: steps, checkpoints, the compensation of each step (pure fold) | feat | ✅ done | any | P7-060, P3-010 | - |
 | P7-063 | Core: after a failed step, the compensations in reverse order as actions at their own risk level (board Q10) | feat | ✅ done | any | P7-062, P7-067, P3-040, P3-060 | [Q10](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 | P7-064 | Core: the context bridge pack from the brief, the receipts and the report, labelled and passed through the send gate | feat | ✅ done | any | P7-061, P2-064, P4-028 | - |
-| P7-065 | Test: a failed step is undone with fake steps, each compensation approved first (milestone M7-D) | test | 🟢 ready | any | P7-063 | - |
+| P7-065 | Test: a failed step is undone with fake steps, each compensation approved first (milestone M7-D) | test | ✅ done | any | P7-063 | - |
 | P7-066 | Docs: `docs/linked-operations.md` and the context bridge | docs | 🟢 ready | any | P7-065, P7-064 | - |
 | P7-067 | Core: the compensation of one step (git from the checkpoint and the receipt, a given action, or none) and the next one to propose, in reverse order (pure) | feat | ✅ done | any | P7-062, P3-060 | - |
 | P7-068 | UI: an operation, step by step: checkpoint, receipt, effect, and the compensation card | feat | 🟢 ready | any | P7-063 | - |
