@@ -6,15 +6,28 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
-| P3-001 | Tasks tab: Kanban and recurring tasks with a calendar | design | 🎨 design | any | - | - |
+| P3-001 | Tasks tab: Kanban and recurring tasks with a calendar | design | ✅ done | any | - | [design](../docs/design/P3-001-tasks-tab.md) |
 | P3-002 | Agent register, heartbeat and queue | design | 🎨 design | any | - | - |
 | P3-003 | One-level delegation that returns a summary and a Markdown report | design | 🎨 design | any | - | - |
 | P3-004 | CLI and MCP actions through the policy engine | design | 🎨 design | any | - | - |
 | P3-005 | Resource locks: no two agents on one file | design | 🎨 design | any | - | - |
 | P3-006 | The human as an executor inside a task | design | 🎨 design | any | - | - |
-| P3-007 | Control state kept apart from the rebuildable index | design | 🎨 design | any | - | - |
+| P3-007 | Control state kept apart from the rebuildable index | design | ✅ done | any | - | [design](../docs/design/P3-007-control-state.md) |
 | P3-008 | Receipts with effect and undo; "done" refused without evidence | design | 🎨 design | any | - | - |
 | P3-009 | Default cap on concurrent delegated leads, measured on a dual-core 8 GB laptop | research | 🎨 design | day | - | - |
+| P3-010 | Core: control store `src/core/control.ts`: `<home>/control/` owner-only; JSON documents with temp file + rename; JSONL record logs with seq, ts, source and op; a torn last line skipped and reported; fixed names only | feat | 🟢 ready | any | P3-007 | - |
+| P3-011 | Test: deleting and rebuilding the index loses no control record (milestone M3-G) | test | 🟢 ready | any | P3-010 | - |
+| P3-012 | Docs: `docs/control-state.md`, and ENTITY-MODEL section 7 marked built | docs | 🟢 ready | any | P3-011 | - |
+| P3-013 | Core: task records in `control/tasks.jsonl` and their pure fold (create, edit, move, archive; seven statuses; source on each change) | feat | 🟢 ready | any | P3-010 | - |
+| P3-014 | Core: recurrence rule (day, week or month at a local time; days 29 to 31 refused) and a pure `nextRun`, with daylight-saving tests | feat | 🟢 ready | any | P3-001 | - |
+| P3-015 | Core: recurring scheduler: a minute tick creates each due task once, audited; runs missed while off are skipped and counted in one audit line | feat | 🟢 ready | any | P3-013, P3-014 | - |
+| P3-016 | Test: a daily and a weekly task run 7 simulated days with a restart in the middle, no duplicate (milestone M3-A) | test | 🟢 ready | any | P3-015 | - |
+| P3-017 | Scheduler: what to do with runs missed while ZenArch was off (board question Q2) | feat | 🙋 board | any | P3-015 | [Q2](../docs/design/BOARD_QUESTIONS_P3.md) |
+| P3-018 | Server: `/api/tasks` read route and write routes (create, edit, move, archive), same-origin JSON, every write audited | feat | 🟢 ready | any | P3-013 | - |
+| P3-019 | UI: Tasks tab with the Kanban (board question Q3) | feat | 🙋 board | any | P3-018 | [Q3](../docs/design/BOARD_QUESTIONS_P3.md) |
+| P3-020 | UI: calendar of recurring tasks (board question Q3) | feat | 🙋 board | any | P3-018, P3-014 | [Q3](../docs/design/BOARD_QUESTIONS_P3.md) |
+| P3-021 | Live check: a recurring task runs 7 days on the board PC (milestone M3-A) | test | 🟢 ready | day | P3-016, P3-019 | - |
+| P3-022 | Docs: `docs/tasks.md` (statuses, recurring rules, what the scheduler does and does not) | docs | 🟢 ready | any | P3-018 | - |
 
 ## Phase 4: Hardening
 
