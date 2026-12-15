@@ -1,6 +1,7 @@
 // The policy settings as the policy hook reads them, with no server (P2-034, contract
 // docs/design/P2-030-policy-engine.md). Four documents of the control state: policy.json (state, start of the
-// watch, whether godmode sessions get the godmode rules), autonomy.json, deny.json and approvals.json.
+// watch, whether godmode sessions get the godmode rules), autonomy.json, deny.json, approvals.json and
+// halt.json (the emergency stop, P2-051).
 // Zero dependencies. A missing file means its default; a damaged one is named in `damaged` and never widens
 // what an agent may do: a damaged policy.json turns godmode off, damaged rules or approvals are ignored.
 import { readFileSync } from "node:fs";
@@ -17,6 +18,18 @@ export function parsePolicy(value) {
   if (since !== undefined && (typeof since !== "string" || Number.isNaN(Date.parse(since)))) return undefined;
   if (typeof godmode !== "boolean") return undefined;
   return { v: 1, state, since, godmode };
+}
+
+/** The reason every action gets while ZenArch is stopped (P2-051). */
+export const HALT_MESSAGE = "The human stopped everything in ZenArch. Wait until they resume.";
+
+/** The stop document from parsed JSON; undefined when it is not one. Pure. */
+export function parseHalt(value) {
+  if (value === null || typeof value !== "object" || value.v !== 1 || typeof value.halted !== "boolean") return undefined;
+  const out = { halted: value.halted };
+  if (typeof value.since === "string") out.since = value.since;
+  if (typeof value.by === "string") out.by = value.by;
+  return out;
 }
 
 /** The engine's mode for a session: godmode only when the agent tool runs in bypassPermissions and the human left godmode on. Pure. */
@@ -59,5 +72,7 @@ export function loadPolicySettings(data) {
   const autonomy = read("autonomy", (v) => list(v, "rules"), []) ?? [];
   const approvals = read("approvals", (v) => list(v, "approvals"), []) ?? [];
   const deny = read("deny", (v) => list(v, "entries"), []);
-  return { policy, settings: { autonomy, approvals, deny: deny ?? [] }, damaged };
+  // A damaged stop file reads as stopped: it fails safe.
+  const halted = read("halt", parseHalt, { halted: false })?.halted ?? true;
+  return { policy, settings: { autonomy, approvals, deny: deny ?? [], halted }, damaged };
 }
