@@ -10,6 +10,7 @@ import { setLeadCap } from "../src/core/limits.ts";
 import { requestAction } from "../src/core/request-action.ts";
 import { createTask, readTasks } from "../src/core/tasks.ts";
 import { changeTeam } from "../src/core/teams.ts";
+import { approveTree } from "../src/core/tree-approvals.ts";
 
 // P7-004: a lead asks for a child task through requestAction; the policy engine, then the delegation checks.
 const human = { kind: "human" as const };
@@ -23,6 +24,7 @@ function setup(): { home: string; root: string } {
   startDelegation(home, human, { task: root, lead: "session:l1", via: "launch" }, at);
   saveAutonomy(home, human, [{ kind: "call-mcp-tool", decision: "allow" }], at);
   setLeadCap(home, human, 4);
+  approveTree(home, human, root, at);
   return { home, root };
 }
 const ask = (home: string, from: string, parent: string, lead: string) =>
