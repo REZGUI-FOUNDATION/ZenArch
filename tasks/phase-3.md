@@ -43,7 +43,7 @@ The tasks of phase 3, one pull request each. What the phase delivers and its mil
 | P3-037 | Live check: 5 real tasks from goal to report without another tool (milestone M3-C) | test | 🟢 ready | day | P3-034, P3-019 | - |
 | P3-038 | Docs: `docs/delegation.md` (brief, hand-off, one level, report) | docs | 🟢 ready | any | P3-034 | - |
 | P3-039 | Core: action envelope and the closed list of phase 3 action kinds, each with its pure parameter check | feat | ✅ done | any | P3-004 | - |
-| P3-040 | Core: `requestAction`: parameters, then the bus, the policy engine and the audit log, then the core handler; refused actions write only their audit line | feat | 🟢 ready | any | P3-039, P2-032 | - |
+| P3-040 | Core: `requestAction`: parameters, then the bus, the policy engine and the audit log, then the core handler; refused actions write only their audit line | feat | ✅ done | any | P3-039, P2-032 | - |
 | P3-041 | CLI: `zenarch task add`, `move`, `list` as callers of `requestAction`, with the source `agent` (board 15/12/2026, Q6) | feat | 🟢 ready | any | P3-040 | [Q6](../docs/design/BOARD_QUESTIONS_P3.md) |
 | P3-042 | MCP: write tools listed only in channel mode, each one a `requestAction` with the agent source | feat | 🟢 ready | any | P3-040 | - |
 | P3-043 | Test: an action the policy denies is refused and writes only its audit line (milestone M3-D) | test | 🟢 ready | any | P3-040 | - |

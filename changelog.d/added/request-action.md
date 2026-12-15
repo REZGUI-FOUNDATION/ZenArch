@@ -1,0 +1,1 @@
+Every action now takes one path down: its parameters are checked, it goes on the event bus, the policy engine decides, the audit log takes one line, and only an allowed action runs; a refused action writes only its audit line (thanks @reztahardz)
