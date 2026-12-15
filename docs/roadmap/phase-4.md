@@ -1,6 +1,6 @@
 # Phase 4: Hardening
 
-**State:** not started; its tasks are coarse until phase 3 ends. **Release:** 0.4.0. **Tasks:** [tasks/later.md](../../tasks/later.md). Levels and statuses: [README.md](README.md).
+**State:** not started; its tasks are coarse until phase 3 ends. **Release:** 0.4.0. **Tasks:** [tasks/phase-4.md](../../tasks/phase-4.md). Levels and statuses: [README.md](README.md).
 
 ## Goal
 ZenArch is safe to trust with more autonomy: third-party plugins run isolated, the audit proves itself, autonomy is set per agent and per kind of action, and a failure on either side never takes the other down.

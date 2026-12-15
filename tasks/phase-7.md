@@ -1,0 +1,69 @@
+# Phase 7: Chain of command and orchestra (after 1.0)
+
+Multi-level delegation with teams, an independent review gate, a Models tab with an orchestra lead and model-free evals, and linked operations with checkpoints and compensation. Scope and exit condition: [ROADMAP.md](../ROADMAP.md), phase 7. Milestones: [docs/roadmap/phase-7.md](../docs/roadmap/phase-7.md). Rules and columns: [README.md](README.md). Board questions: [BOARD_QUESTIONS_P6_P10.md](../docs/design/BOARD_QUESTIONS_P6_P10.md).
+
+Exit condition: a task goes down three levels and comes back with a correct report.
+
+Rows are coarse: they are split again when phase 6 ends. A build row stays `design` until its design row is done. Rules that bind this phase: ZenArch itself never leads and never judges with a model (intent list: no built-in models); every delegation, routed request and compensation is an action through the policy engine (rule 14); model gateways stay on loopback unless the board amends rule 4; undo is honest: ZenArch shows the native undo of each tool and runs nothing the human did not approve.
+
+## A. Multi-level delegation (M7-A)
+
+| ID | Task | Type | Status | Lane | Needs | Link |
+|---|---|---|---|---|---|---|
+| P7-001 | Multi-level delegation: depth limit, who may delegate further, how briefs go down and reports come up, locks and the lead cap at each level | design | ✅ done | any | - | [design](../docs/design/P7-001-multi-level-delegation.md) |
+| P7-002 | Teams with a lead: the team record, members from the agent register, one lead per team | design | ✅ done | any | - | [design](../docs/design/P7-002-teams.md) |
+| P7-003 | Core: delegation records with a parent and a depth; a delegation past the depth limit refused and audited (pure) | feat | 🟢 ready | any | P7-001, P3-031 | - |
+| P7-004 | Core: a lead may delegate one level down when the board's rule allows it (Q7), through the policy engine | feat | 🟢 ready | any | P7-003, P7-005, P7-011, P2-032 | [Q7](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P7-005 | Core: teams in the control state (create, members, lead), human source only, audited | feat | 🟢 ready | any | P7-002, P3-023, P3-025 | - |
+| P7-006 | Core: reports roll up: each level's report joins its parent's with links, receipts kept per level | feat | 🟢 ready | any | P7-003, P3-034, P3-057 | - |
+| P7-007 | Dispatcher: the lead cap counts the leads of every level; extra work stays queued | feat | 🟢 ready | any | P7-003, P3-064 | - |
+| P7-008 | UI: the delegation tree of a task, level by level, with the state of each level | feat | 🟢 ready | any | P7-006 | - |
+| P7-009 | Test: a fake task goes down three levels and comes back with a report that links the receipt of every level (milestone M7-A) | test | 🟢 ready | any | P7-004, P7-006, P7-007 | - |
+| P7-010 | Docs: `docs/delegation.md` for several levels and teams | docs | 🟢 ready | any | P7-009, P3-038 | - |
+| P7-011 | Core: the brief of a lower level: the parent task, "level N of 3", and whether it may delegate again (pure) | feat | 🟢 ready | any | P7-003 | - |
+| P7-012 | Server: `GET /api/teams` and the human write route, audited `team.change` | feat | 🟢 ready | any | P7-005 | - |
+| P7-013 | UI: teams in the Agents tab, lead first, members with their heartbeat (read only) | feat | 🟢 ready | any | P7-012 | - |
+
+## B. Review gate (M7-B)
+
+| ID | Task | Type | Status | Lane | Needs | Link |
+|---|---|---|---|---|---|---|
+| P7-020 | Review gate: what an independent review is (a session that did not do the work, or the human), the checks without a model, when "done" waits | design | 🟢 ready | any | - | [Q8](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P7-021 | Core: model-free checks of a receipt: a test ran and passed, a diff exists, changed paths stay in the task's folder (pure, table driven) | feat | 🎨 design | any | P7-020, P3-058 | - |
+| P7-022 | Core: the review step: a reviewer other than the doer is assigned as the board picks (Q8), its verdict kept in the receipt | feat | 🙋 board | any | P7-020, P3-059 | [Q8](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P7-023 | Core: "send back": a failed review returns the task to its lead with the reasons, audited | feat | 🎨 design | any | P7-022 | - |
+| P7-024 | UI: the review panel: the checks, the reviewer's verdict, and the claim and the proof apart | feat | 🎨 design | any | P7-022, P3-062 | - |
+| P7-025 | Test: a weak result (no test run, or a file outside the folder) is sent back (milestone M7-B) | test | 🎨 design | any | P7-021, P7-023 | - |
+| P7-026 | Docs: `docs/review-gate.md` (what is checked, who reviews, what "done" means now) | docs | 🎨 design | any | P7-025 | - |
+
+## C. Models tab (M7-C)
+
+| ID | Task | Type | Status | Lane | Needs | Link |
+|---|---|---|---|---|---|---|
+| P7-040 | Models tab and the orchestra lead: what it lists, what may be routed where, by rules the human writes | design | 🟢 ready | any | - | [Q9](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P7-041 | Model-free evals: a set of tasks with checks by rules (tests, expected files), run on demand, results in the journal | design | 🟢 ready | any | - | - |
+| P7-042 | Core: the model list from signals: each session's model as its tool reports it, each saved gateway's models, or "not recorded" with the reason | feat | 🎨 design | any | P7-040, P1-095 | - |
+| P7-043 | UI: Models tab, read only | feat | 🎨 design | any | P7-042 | - |
+| P7-044 | Core: routing rules (a kind of task to a target), human source only, audited; each routed request passes the policy engine (board Q9) | feat | 🙋 board | any | P7-040, P2-032 | [Q9](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P7-045 | Core: the eval runner: a task, its checks, its result; never a model as the judge | feat | 🎨 design | any | P7-041, P7-021 | - |
+| P7-046 | Test: work routed by a rule and checked by an eval (milestone M7-C) | test | 🎨 design | any | P7-044, P7-045 | - |
+| P7-047 | Docs: `docs/models.md` (the tab, routing rules, evals, what never changes in the agent tools' settings) | docs | 🎨 design | any | P7-046 | - |
+
+## D. Linked operations (M7-D)
+
+| ID | Task | Type | Status | Lane | Needs | Link |
+|---|---|---|---|---|---|---|
+| P7-060 | Linked operations: steps with checkpoints, a compensation per step, what can be undone and what can only be shown | design | 🟢 ready | any | - | [Q10](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P7-061 | Context bridge: what moves between models and sessions (brief, hand-over brief, receipts), and the send gate on the way | design | 🟢 ready | any | - | - |
+| P7-062 | Core: operation records in the control state: steps, checkpoints, the compensation of each step (pure fold) | feat | 🎨 design | any | P7-060, P3-010 | - |
+| P7-063 | Core: after a failed step, the compensations in reverse order as actions at their own risk level (board Q10) | feat | 🙋 board | any | P7-062, P3-040, P3-060 | [Q10](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P7-064 | Core: the context bridge pack from the brief, the receipts and the report, labelled and passed through the send gate | feat | 🎨 design | any | P7-061, P2-064, P4-028 | - |
+| P7-065 | Test: a failed step is undone with fake steps, each compensation approved first (milestone M7-D) | test | 🎨 design | any | P7-063 | - |
+| P7-066 | Docs: `docs/linked-operations.md` and the context bridge | docs | 🎨 design | any | P7-065, P7-064 | - |
+
+## E. Phase exit (M7-E)
+
+| ID | Task | Type | Status | Lane | Needs | Link |
+|---|---|---|---|---|---|---|
+| P7-080 | A real task goes down three levels and comes back with a correct report (exit condition) | test | 🙋 board | board | P7-009, P7-025 | - |
+| P7-081 | Release of phase 7: changelog, notes, package (version number: board) | chore | 🙋 board | board | P7-080 | - |

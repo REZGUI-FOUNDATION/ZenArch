@@ -1,6 +1,6 @@
 # P5-003: bridges and the `/connect` gateway
 
-Task [P5-003](../../tasks/later.md), milestone M5-C. Status: design, written 15/12/2026 by the phase 5 cloud run.
+Task [P5-003](../../tasks/phase-5.md), milestone M5-C. Status: design, written 15/12/2026 by the phase 5 cloud run.
 
 ## Problem
 Every tool needs its own adapter today. Many small tools (scripts, bots, home-made agents) could report their state themselves if ZenArch gave them one simple door. The door must keep the hard rules: status from signals the tool sends, never from its screen (rule 13); loopback only (rule 6); every message through the event bus, the policy engine and the audit log (rule 14).
@@ -30,4 +30,4 @@ New entity "connection" (id, name, kind, created, revoked?) in the control state
 Pairing needs the human's confirm; a revoked token is refused; a bad event is refused with a reason; secrets in `message` are redacted; three missed heartbeats show "quiet"; the stdio bridge drops non-event lines; the REST bridge refuses a non-loopback URL and a redirect.
 
 ## Split
-Rows P5-010 to P5-016 in [tasks/later.md](../../tasks/later.md). Pairing confirm: board question Q7. Remote REST hosts: Q8.
+Rows P5-010 to P5-016 in [tasks/phase-5.md](../../tasks/phase-5.md). Pairing confirm: board question Q7. Remote REST hosts: Q8.

@@ -1,6 +1,6 @@
 # P3-001: Tasks tab, Kanban and recurring tasks with a calendar
 
-Task [P3-001](../../tasks/later.md), milestone M3-A. Status: design, written 15/12/2026 by the phase 3 cloud run.
+Task [P3-001](../../tasks/phase-3.md), milestone M3-A. Status: design, written 15/12/2026 by the phase 3 cloud run.
 
 ## Problem
 Phase 3 turns a goal in plain words into work done by a delegated lead (P3-003). The human needs one place to see that work: what waits, what runs, what is done, and what comes back every day or week. The sidebar already shows **Tasks, Phase 3** as a placeholder. The milestone asks that a recurring task runs 7 days unattended.
@@ -40,4 +40,4 @@ Phase 3 turns a goal in plain words into work done by a delegated lead (P3-003).
 - **Q3**: the layout of the Tasks tab (columns and where the calendar sits).
 
 ## Split
-Rows P3-013 to P3-022 in [tasks/later.md](../../tasks/later.md).
+Rows P3-013 to P3-022 in [tasks/phase-3.md](../../tasks/phase-3.md).

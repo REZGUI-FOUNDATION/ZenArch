@@ -84,4 +84,4 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | bookkeeping | [#363](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/363) | merged | Blocked rows set with reasons |
 | P5-001 (Q13) | [#369](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/369) | merged | Design note updated from a real gateway; board answered Q13 (A), P5-022 to P5-025 ready |
 | P4-015 | [#386](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/386) | merged | Third-party plugins run isolated; bundled stay in-process |
-| P4-019 | (this PR) | done | A missing plugin license fails; one outside the usual list warns |
+| P4-019 | #389 | done | A missing plugin license fails; one outside the usual list warns |

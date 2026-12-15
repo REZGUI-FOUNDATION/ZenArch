@@ -1,6 +1,6 @@
 # P3-008: receipts with effect and undo; "done" refused without evidence
 
-Task [P3-008](../../tasks/later.md), milestone M3-H. Status: design, written 15/12/2026 by the phase 3 cloud run.
+Task [P3-008](../../tasks/phase-3.md), milestone M3-H. Status: design, written 15/12/2026 by the phase 3 cloud run.
 
 ## Problem
 A lead can say "done" when it is not. The roadmap exit condition: a "done" card is refused without concrete evidence (a diff, a test result or the changed file paths), and the agent's claim is shown apart from the proven result. ENTITY-MODEL, section 9: every finished action leaves a receipt with who asked, what ran, the evidence, the effect, and whether and how it can be undone.
@@ -40,4 +40,4 @@ A lead can say "done" when it is not. The roadmap exit condition: a "done" card 
 - **Q8**: may the human close a task without evidence.
 
 ## Split
-Rows P3-057 to P3-063 in [tasks/later.md](../../tasks/later.md).
+Rows P3-057 to P3-063 in [tasks/phase-3.md](../../tasks/phase-3.md).

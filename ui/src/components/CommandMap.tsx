@@ -23,7 +23,8 @@ import type { Glow } from "../lib/glow.ts";
 import type { QuotaCell } from "../lib/api.ts";
 import { directLinks } from "../lib/direct.ts";
 import { isOpen } from "../lib/tree.ts";
-import { angleAt, norm, northAt, turnView, turnedBox } from "../lib/rotate.ts";
+import { angleAt, norm, northAt, turn, turnView, turnedBox } from "../lib/rotate.ts";
+import { grow, keepLabels, labelY, textBox, unitsPerPixel } from "../lib/legible.ts";
 import type { Box } from "../lib/rotate.ts";
 import { isLive } from "../lib/contact.ts";
 import { COMPANY_TOOL, SESSION_TOOL } from "../lib/rows.ts";
@@ -89,6 +90,28 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
   const rotRef = useRef(rot);
   rotRef.current = rot;
   const anim = useRef(0);
+  const [px, setPx] = useState<[number, number]>([0, 0]); // the panel size in pixels, for the glyph scale (P1-083)
+  useEffect(() => {
+    const box = svg.current;
+    if (!box || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => setPx([box.clientWidth, box.clientHeight]));
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, []);
+  const { glyph: g, text: gt } = grow(unitsPerPixel(view, px[0], px[1])); // nodes and names keep a readable size at the fit zoom
+  const sc = `scale(${g})`;
+  const RANK: Record<Kind, number> = { needs: 2, stuck: 3, working: 4, idle: 5 };
+  // Each glyph's bottom and the gap to its name's baseline, in units at scale 1: hub, container, folder, row.
+  const foot = (n?: { holds?: number; folder?: true }): [number, number] => (n === undefined ? [17, 17] : n.folder ? [6.5, 18.5] : n.holds !== undefined ? [14, 15] : [17, 14]);
+  const on = (x: number, y: number) => turn(x, y, rot); // labels stay upright, so overlaps are judged on screen axes
+  const named = keepLabels([
+    ...[...m.hubs, ...shown].map((n) => { const [x, y] = on(n.x, n.y); return { key: `g:${n.key}`, x, y, w: 28 * g, h: 28 * g, rank: 0, solid: true as const }; }),
+    ...m.hubs.map((h) => { const [x, y] = on(h.x, h.y); return { ...textBox(h.key, x, y + labelY(...foot(), g, gt), h.key === SESSION_TOOL ? t("map.toolSessions") : h.label.slice(COMPANY_TOOL.length), 12 * gt, 0), solid: true }; }), // a tool name always shows
+    ...shown.map((n) => { const [x, y] = on(n.x, n.y); return textBox(n.key, x, y + labelY(...foot(n), g, gt), clip(n.label, 20), 11.5 * gt, n.holds === undefined ? RANK[n.kind] : 1); }),
+  ]);
+  // A name under its glyph, outside the glyph's scale so it can grow a little more (P1-083).
+  const name = (key: string, text: string, at: [number, number], size: number, cls: string) =>
+    named.has(key) ? <text y={labelY(...at, g, gt)} textAnchor="middle" fontSize={size * gt} className={cls}>{text}</text> : null;
   const dragged = useRef(false); // the last press moved something, so its click is not a click
   const tap = (f: () => void) => () => { if (!dragged.current) f(); };
   const c = el.end(CENTRE, { x: 0, y: 0 });
@@ -203,7 +226,7 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
     const o = open(key);
     const label = t(o ? "map.collapse" : "map.expand", { name, n });
     return (
-      <g key={`x:${key}`} transform={`translate(${x} ${y}) rotate(${-rot}) translate(0 ${dy})`} className="cursor-pointer" role="button" tabIndex={0}
+      <g key={`x:${key}`} transform={`translate(${x} ${y}) rotate(${-rot}) translate(0 ${dy * g}) ${sc}`} className="cursor-pointer" role="button" tabIndex={0}
         aria-expanded={o} aria-label={label} onClick={() => flip(key)}
         onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(key); } }}>
         <title>{label}</title>
@@ -254,10 +277,12 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
               aria-label={`${toolName(h.key)}: ${t(WORD[h.kind])}`} onClick={tap(() => setTool(tool === h.key ? undefined : h.key))}
               onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setTool(tool === h.key ? undefined : h.key); } else if (e.key === "Escape") setTool(undefined); }}>
               <title>{`${toolName(h.key)} · ${t(WORD[h.kind])}${isLive(contact.get(h.key), now) ? ` · ${t("map.live")}` : ""}`}</title>
+              <g transform={sc}>
               <rect x="-17" y="-17" width="34" height="34" rx="9" className={`fill-sunken stroke-${TINT[h.kind]}`} strokeWidth="1.6" />
               <circle r="4" className="fill-stone" />
               <g transform="translate(15 -15)"><circle r="6.5" className="fill-raised stroke-hairline" /><Badge kind={h.kind} /></g>
-              <text y="34" textAnchor="middle" fontSize="12" fontWeight="600" className="fill-ink">{(h.key === SESSION_TOOL ? t("map.toolSessions") : h.label.slice(COMPANY_TOOL.length))}</text>
+              </g>
+              {name(h.key, toolName(h.key), foot(), 12, "fill-ink font-semibold")}
             </g>
           ))}
           {m.hubs.map((h) => toggle(h.key, toolName(h.key), h.count, h.x, h.y, -31))}
@@ -276,30 +301,36 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
           {shown.map((n) => n.holds !== undefined && !n.folder ? ( // a container (an agent company): a small square with three dots, its name under it
             <g key={n.key} transform={`translate(${n.x} ${n.y}) rotate(${-rot})`} className="map-in cursor-grab" onPointerDown={grab(n.key)}>
               <title>{`${n.label} · ${t(WORD[n.kind])}`}</title>
+              <g transform={sc}>
               <rect x="-14" y="-14" width="28" height="28" rx="7" className={`fill-sunken stroke-${TINT[n.kind]}`} strokeWidth="1.4" />
               {[-6, 0, 6].map((dx) => <circle key={dx} cx={dx} r="2.2" className="fill-stone" />)}
               <g transform="translate(14 -14)"><circle r="6.5" className="fill-raised stroke-hairline" /><Badge kind={n.kind} /></g>
-              <text y="29" textAnchor="middle" fontSize="11.5" fontWeight="600" className="fill-ink">{clip(n.label, 20)}</text>
+              </g>
+              {name(n.key, clip(n.label, 20), foot(n), 11.5, "fill-ink font-semibold")}
             </g>
           ) : n.folder ? ( // a project folder: a small folder shape in its loudest session's colour, its name under it
             <g key={n.key} transform={`translate(${n.x} ${n.y}) rotate(${-rot})`} className="map-in cursor-grab" onPointerDown={grab(n.key)}>
               <title>{`${t("map.folder", { name: n.path ?? n.label })} · ${t(WORD[n.kind])}`}</title>
+              <g transform={sc}>
               <path d="M-14-10h9l3 3.5h16v16.5h-28Z" strokeLinejoin="round" className={`fill-raised stroke-${TINT[n.kind]}`} strokeWidth="1.4" />
               <g transform="translate(14 -10)"><circle r="6.5" className="fill-raised stroke-hairline" /><Badge kind={n.kind} /></g>
-              <text y="25" textAnchor="middle" fontSize="11.5" fontWeight="600" className="fill-ink">{clip(n.label, 18)}</text>
+              </g>
+              {name(n.key, clip(n.label, 18), foot(n), 11.5, "fill-ink font-semibold")}
             </g>
           ) : (
             <g key={n.key} transform={`translate(${n.x} ${n.y}) rotate(${-rot})`} className="map-in cursor-grab" onPointerDown={grab(n.key)}>
               <title>{`${n.label} · ${t(WORD[n.kind])}`}</title>
+              <g transform={sc}>
               {n.kind === "needs" && <circle r="16" fill="none" className="map-pulse stroke-torii" strokeWidth="1.5" />}
               <circle r="17" className={`fill-raised stroke-${TINT[n.kind]}`} strokeOpacity=".5" />
               <g transform="translate(-11 -12)" className={n.kind === "working" ? "map-breathe" : undefined}><Mark size={22} tint={TINT[n.kind]} /></g>
               <g transform="translate(13 -12)"><circle r="6.5" className="fill-raised stroke-hairline" /><Badge kind={n.kind} /></g>
-              <text y="31" textAnchor="middle" fontSize="11.5" className="fill-stone">{n.label}</text>
+              </g>
+              {name(n.key, n.label, foot(n), 11.5, "fill-stone")}
             </g>
           ))}
           {shown.map((n) => (n.holds === undefined ? null : toggle(n.key, n.label, n.holds, n.x, n.y, -26)))}
-          <g transform={`translate(${c.x} ${c.y}) rotate(${-rot})`} className="cursor-pointer" role="button" tabIndex={0} aria-label={`${t("map.assistant")}: ${t("map.open")} · ${glowWord}`}
+          <g transform={`translate(${c.x} ${c.y}) rotate(${-rot}) scale(${Math.min(g, 1.6)})`} className="cursor-pointer" role="button" tabIndex={0} aria-label={`${t("map.assistant")}: ${t("map.open")} · ${glowWord}`}
             onPointerDown={grab(CENTRE)} onClick={tap(onAssistant)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onAssistant(); } }}>
             <title>{`${t("map.assistant")} · ${glowWord}`}</title>
             {(Object.keys(GLOW) as Glow[]).map((g) => ( // one layer per state, crossfaded by opacity only (composite-only, no layout)

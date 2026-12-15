@@ -1,6 +1,6 @@
 # P3-005: resource locks, no two agents on one file
 
-Task [P3-005](../../tasks/later.md), milestone M3-E. Status: design, written 15/12/2026 by the phase 3 cloud run.
+Task [P3-005](../../tasks/phase-3.md), milestone M3-E. Status: design, written 15/12/2026 by the phase 3 cloud run.
 
 ## Problem
 With several leads at work (P3-003, P3-009), two sessions can edit the same file and overwrite each other. ENTITY-MODEL, section 6: a resource can be locked for one holder for a limited time, then handed over safely. The milestone: a second agent on a locked file waits or is refused (test).
@@ -40,4 +40,4 @@ With several leads at work (P3-003, P3-009), two sessions can edit the same file
 - **Q7**: is the lock hook installed and on by default.
 
 ## Split
-Rows P3-045 to P3-050 in [tasks/later.md](../../tasks/later.md).
+Rows P3-045 to P3-050 in [tasks/phase-3.md](../../tasks/phase-3.md).

@@ -24,11 +24,16 @@ An agent's queue is its tasks that are `ready`, not archived, and assigned to it
 
 ## Where to see it
 - **Agents tab.** Each agent row shows the queue length, and the heartbeat word and shape before the time of the last heartbeat.
-- **`GET /api/agents`** on the local server: `{ agents: [{ id, kind, tool, name, project?, container?, lastSignal?, ended, heartbeat, queue }] }`. Read only.
+- **`GET /api/agents`** on the local server: `{ agents: [{ id, kind, tool, name, project?, container?, lastSignal?, ended, heartbeat, queue, mayLead }] }`. Read only.
 - **MCP read tool `zenarch_agents`:** the same view for an agent session (see [mcp.md](mcp.md)).
 
+## Who may lead
+No agent may take delegated work until you mark it "may lead" (board, 15/12/2026). Only you set or clear a mark:
+- `POST /api/agents/lead` with `{ id, may }`, where `id` is a register id. Each change is audited as `agent.lead.mark` or `agent.lead.unmark`.
+- The marks live in `<home>/control/leads.json`. A missing or broken file means no agent may lead.
+- Each register row says `mayLead: true` or `false`.
+
 ## Not built yet
-- The "may lead" marks that let an agent take delegated work (row P3-025) wait for board question Q4.
 - Handing a task to a lead (rows P3-032 to P3-035) waits for the policy engine (P2-032).
 
 Code: `src/core/register.ts` (pure), `src/server/agents-route.ts`, `ui/src/components/Agents.tsx`.

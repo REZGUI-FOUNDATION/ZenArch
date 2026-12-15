@@ -1,6 +1,6 @@
 # P3-003: one-level delegation that returns a summary and a Markdown report
 
-Task [P3-003](../../tasks/later.md), milestone M3-C. Status: design, written 15/12/2026 by the phase 3 cloud run.
+Task [P3-003](../../tasks/phase-3.md), milestone M3-C. Status: design, written 15/12/2026 by the phase 3 cloud run.
 
 ## Problem
 The phase 3 goal: you give a goal in plain words; ZenArch hands it to a delegated lead and calls you only for exceptions; the result comes back as a short summary and a Markdown report, with evidence. ZenArch is a harness, not a model (AGENTS.md, refused list): it never understands the goal itself. Board decision of 14/12/2026: the lead the user picks rewrites each order for its target and attaches the skills it needs, in a format that target accepts.
@@ -43,4 +43,4 @@ The phase 3 goal: you give a goal in plain words; ZenArch hands it to a delegate
 - **Q5**: how a task reaches its lead by default.
 
 ## Split
-Rows P3-030 to P3-038 in [tasks/later.md](../../tasks/later.md).
+Rows P3-030 to P3-038 in [tasks/phase-3.md](../../tasks/phase-3.md).

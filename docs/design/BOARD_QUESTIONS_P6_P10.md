@@ -1,0 +1,128 @@
+# Board questions: phases 6 to 10
+
+Choices the task files of phases 6 to 10 cannot make alone: anything that widens the server beyond `127.0.0.1`, sends data off the PC, stores a token, or touches the physical world. Each has lettered options and a recommendation. Write your letter (or your own answer) on the `Your answer:` line; the rows marked `board` in `tasks/phase-6.md` to `tasks/phase-10.md` wait for it. Design rows go on without an answer: a design note may sharpen the options.
+
+## Phase 6: Field communications
+
+## Q1. How does the phone reach the cockpit? (P6-003)
+Rule 6: the server binds `127.0.0.1`; a wider binding must require authentication and be off by default. ROADMAP.md names two ways: the agent tool's native remote control, or a private network the user chooses.
+- **A. A private network the user already runs (for example a VPN or a mesh network of their choice).** ZenArch adds a second listener only on the address the user picks, off by default, and a phone must be paired from the PC screen before it can sign in. (Recommended: no third party in the path that ZenArch adds, and the user keeps the choice.)
+- B. Only the agent tool's native remote control. ZenArch adds no listener; decisions of other tools stay on the PC.
+- C. A public tunnel service the user sets up. Not recommended: the cockpit becomes reachable from the internet.
+
+Your answer: A. A private network the user already runs; a second listener on the address the user picks, off by default, a phone paired from the PC screen (board 15/12/2026, by its standing answer)
+
+## Q2. What may a phone push carry? (P6-007)
+A web push passes through the browser maker's push service, so it leaves the PC (rule 5). Push and the service worker may need a secure context (HTTPS) on a private-network address [TO VERIFY] in P6-002.
+- **A. No content: "ZenArch needs you" and a count, opt-in per phone.** The card itself is read only in the cockpit. (Recommended: nothing about the work leaves the PC.)
+- B. The card title, limited to S0 by the send gate, opt-in per phone.
+- C. No push; the phone shows what is waiting only while the page is open.
+
+Your answer:
+
+## Q3. May an official channel plugin store a bot token? (P6-023)
+Rule 4 forbids code that asks for or stores API keys or tokens; the board amended it on 13/12/2026 for a loopback model gateway only. A Telegram bot needs a token, and its messages pass Telegram's servers.
+- **A. A new amendment for chat channel tokens: opt-in, the token kept owner-only in the ZenArch home like the local gateway key, never logged or sent to the browser; the plugin runs isolated; the send gate lets only S0 and S1 out by default.** (Recommended: the roadmap names Telegram as the first channel, with the same limits as the 13/12 amendment.)
+- B. Channel plugins stay community plugins outside this repository; the core ships only the channel contract (P6-022) and a fake channel for tests.
+- C. No chat channel in phase 6; the phone web UI only.
+
+Your answer:
+
+## Q4. Who may reach an incoming webhook? (P6-042)
+An incoming webhook is an event: it never acts by itself (ENTITY-MODEL section 3).
+- **A. Loopback, and the private-network listener of Q1 when it is on; one token per hook; off until the human adds a hook.** (Recommended: same reach as the cockpit, nothing new on the internet.)
+- B. Also a public tunnel the user sets up, with the per-hook token.
+- C. Loopback only.
+
+Your answer:
+
+## Q5. May ZenArch send outgoing webhooks? (P6-043)
+An outgoing webhook sends data off the PC: it is an action through the policy engine and the send gate.
+- **A. Yes, to destinations the human adds one by one; every send is L2 until an autonomy rule allows it; the send gate ceiling is S1.** (Recommended: useful for chat tools that only take webhooks, and each destination is the human's choice.)
+- B. Yes, but every send asks, whatever the autonomy rules say.
+- C. No outgoing webhooks in the official bundle.
+
+Your answer:
+
+## Q6. Who sorts a capture into a project? (P6-065)
+ZenArch ships no model (intent list: no built-in models). A capture is S2 by default (P4-029).
+- **A. The human picks the project; ZenArch suggests one by plain rules (the project open last, a rule per link domain or folder).** (Recommended: no model, no data sent.)
+- B. The lead session sorts it, as a task through the policy engine.
+- C. The local model gateway suggests a project, when the user turned it on.
+
+Your answer:
+
+## Phase 7: Chain of command and orchestra
+
+## Q7. May a lead delegate further down without asking? (P7-004)
+Phase 3 allows one level only (P3-031). The exit condition of phase 7 asks for three levels. Each lead counts against the lead cap (P3-064).
+- **A. A depth limit of three levels, fixed in the core; the first delegation below the first level asks the human once per task (L2), then the autonomy rules decide.** (Recommended: the human sees the tree grow once, and the cap still holds.)
+- B. Three levels; the autonomy rules decide from the start.
+- C. Every delegation below the first level asks.
+
+Your answer: A. A depth limit of three levels, fixed in the core; the first delegation below the first level asks the human once per task (L2), then the autonomy rules decide (board 15/12/2026, by its standing answer)
+
+## Q8. Who reviews work before "done"? (P7-022)
+The done gate already refuses "done" with no proof (P3-059). A review adds a second look.
+- **A. The model-free checks always run; then a session that did not do the work reviews, and the human sees both verdicts.** (Recommended: independent, and no model inside ZenArch.)
+- B. The model-free checks only.
+- C. The human reviews every task.
+
+Your answer:
+
+## Q9. Where may the orchestra lead route work? (P7-044)
+Rule 4 and its amendment of 13/12/2026 allow model gateways on loopback only, and never change the agent tools' settings.
+- **A. To the user's interactive agent sessions and to the saved loopback gateways only; remote gateways stay community plugins.** (Recommended: no new key and no new host.)
+- B. Also remote gateways with the user's own key, after a new amendment to rule 4.
+- C. No routing: the Models tab only shows.
+
+Your answer:
+
+## Q10. May ZenArch run a compensation step by itself? (P7-063)
+Today the undo line is shown, never run (P3-060).
+- **A. Never by itself: after a failed step, each compensation is proposed as an action card at its own risk level, in reverse order.** (Recommended: same rule as the undo line.)
+- B. By itself for L0 and L1 compensations; the rest asks.
+- C. Never run; only shown.
+
+Your answer:
+
+## Phase 8: Headquarters and marketplace
+
+## Q11. Where do the Second Brain notes live? (P8-003)
+- **A. In a folder the user picks (for example an existing Obsidian vault); ZenArch writes only in its own subfolder and reads the rest only when asked.** (Recommended: the user's notes stay theirs, in a format they can open elsewhere.)
+- B. Inside the ZenArch home only.
+- C. Both: the ZenArch home by default, a vault folder as an option.
+
+Your answer:
+
+## Q12. What may "self-learning" do? (P8-007)
+ZenArch ships no model (intent list). Learning here means rules over the journal and the audit.
+- **A. Propose only: a card such as "you always allow this here: make it a rule?"; nothing changes until the human accepts, and every accepted change has one-click undo.** (Recommended: the system never grants itself a permission, phase 4 exit condition.)
+- B. The lead session writes memory notes through actions; proposals as in A.
+- C. No self-learning in phase 8.
+
+Your answer:
+
+## Q13. How does the Radar look for new tools? (P8-022)
+The Radar fetches from the internet, so it leaves the PC (rule 5), even if it sends nothing about the user.
+- **A. Off by default; the human starts a scan; only the sources on a list the human edits; nothing about the user is sent.** (Recommended.)
+- B. A scheduled scan once a week, same source list, opt-in.
+- C. No Radar in the official bundle; a community plugin.
+
+Your answer:
+
+## Q14. Where does the plugin registry live? (P8-043)
+Popularity may use voluntary signals only (ROADMAP.md, plugin adoption path), so the registry cannot count installs silently.
+- **A. An index file in a public Git repository of the project, read on demand; entries added by pull request; no account and no tracking.** (Recommended: no server to run, reviewable history.)
+- B. A hosted registry service.
+- C. The npm registry search, with a keyword.
+
+Your answer:
+
+## Q15. May a plugin add its own cards to the screen? (P8-046)
+The page has a strict Content Security Policy today.
+- **A. Yes, as declarative cards (a fixed set of elements in JSON) that the core draws; no plugin script runs in the page.** (Recommended.)
+- B. Yes, in a sandboxed frame per plugin.
+- C. No plugin cards.
+
+Your answer:
