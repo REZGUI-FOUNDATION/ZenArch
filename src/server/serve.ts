@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createClaudeCodePlugin } from "../adapters/claude-code/plugin.ts";
 import { createPaperclipPlugin } from "../adapters/paperclip/plugin.ts";
+import { startDecisionCleaner } from "../core/decisions-clean.ts";
 import { EventBus } from "../core/events.ts";
 import { Registry } from "../core/registry.ts";
 import { startServer } from "./http.ts";
@@ -59,6 +60,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
     await registry.enable("paperclip");
   }
   const stream = createStream(options.home);
+  const cleaner = startDecisionCleaner(options.home);
   const port = options.port;
   const activity: Activity = { inFlight: 0, lastEnd: 0 };
   const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), decisionsRoute(options.home), catalogRoute()];
@@ -91,6 +93,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
     server,
     async stop() {
       checker?.stop();
+      cleaner.stop();
       stream.close();
       await server.close();
       for (const name of ["paperclip", "claude-code"]) if (registry.state(name) === "enabled") await registry.disable(name);
