@@ -26,26 +26,34 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
-| P2-020 | Define L0-L4 for agent actions, with examples (a short proposal for the board) | design | 🙋 board | board | - | - |
-| P2-021 | Core: classify a tool request into L0-L4 (pure, table driven) | feat | 🎨 design | any | P2-020 | - |
-| P2-022 | Test fixtures: classification of common tools (shell, edit, write, web fetch, MCP tools) | test | 🎨 design | any | P2-021 | - |
-| P2-023 | Card shows the risk level with its shape and word, not colour alone | feat | 🎨 design | any | P2-021, P2-007 | - |
+| P2-020 | Define L0-L4 for agent actions, with examples (board 15/12/2026) | design | ✅ done | board | - | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-021 | Core: classify a tool request into L0-L4 (pure, table driven) | feat | 🟢 ready | any | P2-020 | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-022 | Test fixtures: classification of common tools (shell, edit, write, web fetch, MCP tools) | test | 🟢 ready | any | P2-021 | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-023 | Card shows the risk level with its shape and word, not colour alone | feat | 🟢 ready | any | P2-021, P2-007 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-024 | Card shows the effect (what changes) and the source (who asked) of each command | feat | ✅ done | any | P2-007 | - |
 
 ## C. Policy engine and modes
 
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
-| P2-030 | Policy engine contract: request in, allow / deny / ask out, with reason and source (in docs/ENTITY-MODEL.md) | design | 🎨 design | any | - | - |
-| P2-031 | Fixed deny list v1: the cases and their tests (board approves the list) | design | 🙋 board | board | P2-030 | - |
-| P2-032 | Core: policy engine module with the fixed deny list; it cannot be replaced by a plugin | feat | 🎨 design | any | P2-030, P2-031 | - |
-| P2-033 | `normal` and `godmode`: what each mode allows without asking (board approves) | design | 🙋 board | board | P2-020, P2-030 | - |
-| P2-034 | Core: modes in settings and in the policy engine | feat | 🎨 design | any | P2-032, P2-033 | - |
-| P2-035 | Test: every deny-list case refused in both modes (exit condition) | test | 🎨 design | any | P2-034 | - |
-| P2-036 | The decision hook asks the policy engine first: deny-list cases refused at once, mode rules applied | feat | 🎨 design | any | P2-034, P2-003 | - |
-| P2-037 | Audit: every policy decision with its rule, mode and source | feat | 🎨 design | any | P2-032 | - |
-| P2-038 | UI: mode switch in the godmode bar, with a clear word for the current mode | feat | 🎨 design | any | P2-034 | - |
-| P2-039 | Docs: `docs/policy.md` (modes, deny list, what never changes) | docs | 🎨 design | any | P2-034 | - |
+| P2-030 | Policy engine contract: request in, allow / deny / ask out, with rule and reason | design | ✅ done | any | - | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-031 | Fixed deny list v1: six cases D1 to D6 (board 15/12/2026) | design | ✅ done | board | P2-030 | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-032 | Core: policy engine module (pure) with the fixed deny list D1 to D6; it cannot be replaced by a plugin | feat | 🟢 ready | any | P2-021, P2-030, P2-031 | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-033 | `normal` and `godmode`: what each mode allows without asking (board 15/12/2026) | design | ✅ done | board | P2-020, P2-030 | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-034 | Core: modes in settings and in the policy engine | feat | 🟢 ready | any | P2-032, P2-033 | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-035 | Test: every deny-list case refused in both modes (exit condition) | test | 🟢 ready | any | P2-034 | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-036 | The decision hook asks the policy engine first: allow when the engine allows, else the card | feat | 🟢 ready | any | P2-034, P2-003 | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-037 | Audit: every policy decision with its rule, mode and source; the server moves the hook's inbox lines to the audit log | feat | 🟢 ready | any | P2-032 | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-038 | UI: mode switch in the godmode bar, with a clear word for the current mode | feat | 🟢 ready | any | P2-034 | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-039 | Docs: `docs/policy.md` (modes, deny list, what never changes) | docs | 🟢 ready | any | P2-034 | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-110 | Sensor: `policy.mjs`, a `PreToolUse` hook that prints only `deny` or `ask`, works with no server, and stays in the hook speed budget | feat | 🟢 ready | any | P2-034 | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-111 | Core: splits compound shell commands (Bash and PowerShell) into parts for the classifier; what cannot be split is L2 or higher | feat | 🟢 ready | any | P2-020 | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-112 | Core: personal deny list in `control/deny.json`, human source only, audited, empty at start | feat | 🟢 ready | any | P2-032 | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-113 | Core and card: "always allow" for the same command in the same project, never for L3, human source only | feat | 🟢 ready | any | P2-032, P2-007 | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-114 | UI: Settings lists for the personal deny list and the remembered approvals, with remove | feat | 🟢 ready | any | P2-112, P2-113 | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-115 | Core and UI: the three days of watching: fixed list enforced, asks only counted, then the human turns the policy on | feat | 🟢 ready | any | P2-110, P2-037 | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-116 | Setup: `zenarch setup` adds the policy hook with `onFailure: "block"` and the `permissions.deny` rules of D1 and D2 | feat | 🟢 ready | any | P2-110, P2-035 | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-117 | Live check on a real PC: deny and ask in both modes, and the time the hook adds to each call | test | 🙋 board | board | P2-115, P2-116 | [design](../docs/design/P2-030-policy-engine.md) |
 
 ## D. Needs-you tab
 
