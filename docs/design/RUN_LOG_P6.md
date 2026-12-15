@@ -20,4 +20,6 @@ One line per task of the phase 6 cloud run (`phase-6` in [tasks/runs.md](../../t
 | P6-025 | [#486](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/486) | merged | Bots lead mark in bots-lead.json: one agent, needs a may-lead mark, human only, audited; 3 tests |
 | P6-029 | [#492](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/492) | merged | Notice text and 6-letter decision references, titles through the send gate (pure); 4 tests |
 | P6-028 | [#501](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/501) | merged | Paired chats in chats.json: pair by a code shown on the PC, chat id kept as sha256, human revoke, unpaired drops audited once per hour; 3 tests |
-| P6-048 | [TO COMPLETE] | open | Connection kind webhook (human adds it; not for /connect/events, not by self-pairing) and the pure redact, label and cut of a body; 5 tests |
+| P6-048 | [#512](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/512) | merged | Connection kind webhook (human adds it; not for /connect/events, not by self-pairing) and the pure redact, label and cut of a body; 5 tests |
+| P6-042 | - | waiting | Needs /connect/hook in WRITE_PATHS of guard.ts, which open PR #505 of another run changes on the same line; taken after it merges |
+| P6-070 | [TO COMPLETE] | open | Capture store in captures/<id>/: photo, screenshot, voice, link; first-byte checks, size limits, S2 or S3; 4 tests |
