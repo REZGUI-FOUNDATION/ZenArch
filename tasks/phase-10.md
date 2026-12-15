@@ -35,25 +35,27 @@ Rows are coarse: they are split again when phase 9 ends. A build row stays `desi
 
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
-| P10-040 | Many humans: identities, roles (owner, approver, viewer), multi-approval, sign-in; the identity and connection manager keeps who and how, never a password | design | 🟢 ready | any | - | [Q23](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P10-041 | Core: human identities and roles in the control state, owner source only, audited | feat | 🎨 design | any | P10-040, P3-010 | - |
-| P10-042 | Server: sign-in per human on the wider listener; the audit source names the human | feat | 🎨 design | any | P10-041, P6-003 | - |
-| P10-043 | Policy: multi-approval rules (how many approvers for a level or a kind of action), defaults as the board picks (Q23) | feat | 🙋 board | any | P10-041, P2-032 | [Q23](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P10-044 | Card: the approvals so far and who still has to approve | feat | 🎨 design | any | P10-043, P2-007 | - |
-| P10-045 | Identity and connection manager: each connection with its tool, account name, sign-in kind and where its credential lives (the OS store or the tool), never the credential | feat | 🎨 design | any | P10-040, P5-011 | - |
-| P10-046 | Test: two people approve one action; one approval alone is not enough; a viewer cannot approve (milestone M10-C) | test | 🎨 design | any | P10-042, P10-044 | - |
-| P10-047 | Docs: `docs/many-humans.md` (roles, multi-approval, the connection manager) | docs | 🎨 design | any | P10-046, P10-045 | - |
+| P10-040 | Many humans: identities, roles (owner, approver, viewer), multi-approval, sign-in; the identity and connection manager keeps who and how, never a password | design | ✅ done | any | - | [design](../docs/design/P10-040-many-humans.md) |
+| P10-041 | Core: human identities and roles in the control state, owner source only, audited | feat | 🟢 ready | any | P10-040, P3-010 | - |
+| P10-042 | Server: sign-in per human on the wider listener; the audit source names the human | feat | 🟢 ready | any | P10-041, P6-003 | - |
+| P10-043 | Policy: multi-approval rules (how many approvers for a level or a kind of action), defaults as the board picks (Q23) | feat | 🟢 ready | any | P10-048, P2-032 | [Q23](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P10-044 | Card: the approvals so far and who still has to approve | feat | 🟢 ready | any | P10-043, P2-007 | - |
+| P10-045 | Identity and connection manager: each connection with its tool, account name, sign-in kind and where its credential lives (the OS store or the tool), never the credential | feat | 🟢 ready | any | P10-040, P5-011 | - |
+| P10-046 | Test: two people approve one action; one approval alone is not enough; a viewer cannot approve (milestone M10-C) | test | 🟢 ready | any | P10-042, P10-044 | - |
+| P10-047 | Docs: `docs/many-humans.md` (roles, multi-approval, the connection manager) | docs | 🟢 ready | any | P10-046, P10-045 | - |
+| P10-048 | Core: the multi-approval tally (pure): how many approvers a level or kind needs, distinct humans only, a deny ends it | feat | 🟢 ready | any | P10-041 | [design](../docs/design/P10-040-many-humans.md) |
 
 ## D. Edge nodes (M10-D)
 
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
-| P10-060 | Edge nodes: a node on another machine reports to the cockpit (data plane); policy and audit stay in the cockpit (control plane); pairing, transport, what a cut-off node does | design | 🟢 ready | any | - | [Q24](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P10-061 | Node: a report-only mode of `zenarch` that forwards its events to a paired cockpit through the `/connect` routes | feat | 🎨 design | any | P10-060, P5-013 | - |
+| P10-060 | Edge nodes: a node on another machine reports to the cockpit (data plane); policy and audit stay in the cockpit (control plane); pairing, transport, what a cut-off node does | design | ✅ done | any | - | [design](../docs/design/P10-060-edge-nodes.md) |
+| P10-061 | Node: a report-only mode of `zenarch` that forwards its events to a paired cockpit through the `/connect` routes | feat | 🟢 ready | any | P10-060, P10-066, P5-013 | - |
 | P10-062 | Commands to a node, after the cockpit's policy engine, signed and audited on both sides (board Q24) | feat | 🙋 board | any | P10-061, P2-032 | [Q24](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P10-063 | UI: each node on the network map, linked only to the centre | feat | 🎨 design | any | P10-061, P1-050 | - |
-| P10-064 | Test: a second process as a remote node reports to the cockpit; an unsigned command is refused (milestone M10-D) | test | 🎨 design | any | P10-061 | - |
-| P10-065 | Docs: `docs/edge-nodes.md` | docs | 🎨 design | any | P10-064 | - |
+| P10-063 | UI: each node on the network map, linked only to the centre | feat | 🟢 ready | any | P10-061, P1-050 | - |
+| P10-064 | Test: a second process as a remote node reports to the cockpit; an unsigned command is refused (milestone M10-D) | test | 🟢 ready | any | P10-061 | - |
+| P10-065 | Docs: `docs/edge-nodes.md` | docs | 🟢 ready | any | P10-064 | - |
+| P10-066 | Core: connection kind `node` and the pure forward queue of a node (order, cap, count of dropped events) | feat | 🟢 ready | any | P10-060, P5-011 | [design](../docs/design/P10-060-edge-nodes.md) |
 
 ## E. Phase exit (M10-E)
 
