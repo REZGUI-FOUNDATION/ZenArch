@@ -48,11 +48,17 @@ export class PairingCodes {
   #hash: string | undefined;
   #expires = 0;
   #tries = 0;
+  readonly #what: string;
+
+  /** `what` names the audit actions (`phone.refused`, `chat.refused`). */
+  constructor(what = "phone") {
+    this.#what = what;
+  }
 
   /** A new 8-digit code for the human, replacing any older one. */
   create(home: string, source: Source, now: Date = new Date()): { code: string; expires: string } {
     if (source.kind !== "human") {
-      audit(home, source.kind, "phone.refused", { action: "pair-code", reason: "only the human shows a pairing code" }, now);
+      audit(home, source.kind, `${this.#what}.refused`, { action: "pair-code", reason: "only the human shows a pairing code" }, now);
       throw new Error(`only the human may show a pairing code, not ${source.kind}`);
     }
     const code = String(randomInt(0, 100_000_000)).padStart(8, "0");

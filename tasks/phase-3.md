@@ -39,7 +39,7 @@ The tasks of phase 3, one pull request each. What the phase delivers and its mil
 | P3-033 | Server: hand a task to a new session in a visible terminal (launch flow, brief as the first message), through the policy engine | feat | ✅ done | any | P3-030, P3-031, P2-032 | - |
 | P3-034 | MCP: `zenarch_report_task` in channel mode, accepted only from the assigned session; report saved in `reports/`, task to review | feat | 🟢 ready | any | P3-031, P2-032 | - |
 | P3-035 | MCP: `zenarch_ask_human`: the task waits, the question shows in Needs you, the answer goes back on the channel | feat | 🟢 ready | any | P3-034 | - |
-| P3-036 | Default hand-off: a new session in a visible terminal; a live marked session only when the human picks it (board 15/12/2026, Q5) | feat | 🟢 ready | any | P3-032, P3-033 | [Q5](../docs/design/BOARD_QUESTIONS_P3.md) |
+| P3-036 | Default hand-off: a new session in a visible terminal; a live marked session only when the human picks it (board 15/12/2026, Q5) | feat | ✅ done | any | P3-032, P3-033 | [Q5](../docs/design/BOARD_QUESTIONS_P3.md) |
 | P3-037 | Live check: 5 real tasks from goal to report without another tool (milestone M3-C) | test | 🟢 ready | day | P3-034, P3-019 | - |
 | P3-038 | Docs: `docs/delegation.md` (brief, hand-off, one level, report) | docs | 🟢 ready | any | P3-034 | - |
 | P3-039 | Core: action envelope and the closed list of phase 3 action kinds, each with its pure parameter check | feat | ✅ done | any | P3-004 | - |
@@ -65,7 +65,7 @@ The tasks of phase 3, one pull request each. What the phase delivers and its mil
 | P3-059 | Core: the done gate: a move to done without a proof item is refused and audited (milestone M3-H) | feat | ✅ done | any | P3-057, P3-013 | - |
 | P3-060 | Core: the undo line of each effect (file edits: the git command to show; other effects: none), shown, never run | feat | ✅ done | any | P3-057 | - |
 | P3-061 | The human may close a task without evidence; the card keeps the label "closed by you, no evidence" (board 15/12/2026, Q8) | feat | ✅ done | any | P3-059 | [Q8](../docs/design/BOARD_QUESTIONS_P3.md) |
-| P3-062 | UI: receipt panel: the claim, then the proof, then the effect and the undo | feat | 🟢 ready | any | P3-059, P3-060 | - |
+| P3-062 | UI: receipt panel: the claim, then the proof, then the effect and the undo | feat | ✅ done | any | P3-059, P3-060 | - |
 | P3-063 | Docs: `docs/receipts.md` (claim and proof, the done gate, honest undo) | docs | ✅ done | any | P3-059 | - |
 | P3-064 | Core: the lead cap in the control document `limits.json` (1 until board question Q9), human source only; the dispatcher keeps the rest queued | feat | ✅ done | any | P3-009, P3-010, P3-026 | - |
 | P3-065 | Script: `scripts/measure-leads.mjs` prints memory and CPU of ZenArch and each interactive session, once a second | chore | ✅ done | any | P3-009 | - |

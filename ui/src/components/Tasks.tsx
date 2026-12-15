@@ -5,11 +5,13 @@ import { useCallback, useEffect, useState } from "react";
 import type { Lang, T } from "../lib/i18n.ts";
 import { COLUMNS, columnsOf, fetchTasks, folderName, moveTask } from "../lib/tasks.ts";
 import type { TaskCard, TaskStatus } from "../lib/tasks.ts";
+import { ReceiptPanel } from "./ReceiptPanel.tsx";
 import { TaskCalendar } from "./TaskCalendar.tsx";
 
 const MOVES: TaskStatus[] = [...COLUMNS, "cancelled"];
 
-function Card({ task, t, onMove }: { task: TaskCard; t: T; onMove: (status: TaskStatus) => void }) {
+function Card({ task, t, lang, onMove }: { task: TaskCard; t: T; lang: Lang; onMove: (status: TaskStatus) => void }) {
+  const [open, setOpen] = useState(false);
   return (
     <li className="rounded-md border border-hairline bg-paper p-3 text-sm">
       <p className="font-semibold break-words"><bdi>{task.title}</bdi></p>
@@ -20,6 +22,12 @@ function Card({ task, t, onMove }: { task: TaskCard; t: T; onMove: (status: Task
         {task.recurring !== undefined && <span>{t("tasks.recurring")}</span>}
       </p>
       {task.noEvidence === true && <p className="mt-1 text-xs">{t("tasks.noEvidence")}</p>}
+      {(task.status === "review" || task.status === "done") && (
+        <details className="mt-2 text-xs" onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
+          <summary className="cursor-pointer text-stone">{t("receipt.title")}</summary>
+          {open && <ReceiptPanel task={task.id} t={t} lang={lang} />}
+        </details>
+      )}
       <label className="mt-2 flex flex-col gap-1 text-xs text-stone">
         {t("tasks.move")}
         <select value={task.status} onChange={(e) => onMove(e.target.value as TaskStatus)} className="w-full min-w-0 rounded border border-strong bg-paper px-1 py-0.5 text-xs text-ink">
@@ -58,7 +66,7 @@ export function Tasks({ t, lang, version }: { t: T; lang: Lang; version: string 
           <section key={c} aria-labelledby={`col-${c}`} className="rounded-md bg-sunken p-3">
             <h2 id={`col-${c}`} className="flex items-baseline gap-2 text-sm font-semibold">{t(`tasks.col.${c}`)}<span className="font-normal text-stone">{cols[c].length}</span></h2>
             <ul className="mt-2 flex flex-col gap-2">
-              {cols[c].map((task) => <Card key={task.id} task={task} t={t} onMove={(s) => void move(task.id, s)} />)}
+              {cols[c].map((task) => <Card key={task.id} task={task} t={t} lang={lang} onMove={(s) => void move(task.id, s)} />)}
             </ul>
           </section>
         ))}

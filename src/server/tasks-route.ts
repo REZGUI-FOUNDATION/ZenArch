@@ -5,6 +5,7 @@
 import { AuditLog } from "../core/audit.ts";
 import type { Source } from "../core/control.ts";
 import { readFolders } from "../core/launch.ts";
+import { readReceipts } from "../core/receipts.ts";
 import { archiveTemplate, createTemplate, readTemplates, runsBetween } from "../core/recurring.ts";
 import { answerStep, archiveTask, createTask, editTask, moveTask, openStep, readTasks } from "../core/tasks.ts";
 import type { Task } from "../core/tasks.ts";
@@ -12,7 +13,7 @@ import type { Route } from "./http.ts";
 import { readJsonWrite, reply } from "./write.ts";
 
 const HUMAN: Source = { kind: "human" };
-export const TASK_PATHS = ["/api/tasks", "/api/tasks/edit", "/api/tasks/move", "/api/tasks/archive", "/api/tasks/recurring", "/api/tasks/recurring/archive", "/api/tasks/step", "/api/tasks/step/answer", "/api/tasks/calendar"] as const;
+export const TASK_PATHS = ["/api/tasks", "/api/tasks/edit", "/api/tasks/move", "/api/tasks/archive", "/api/tasks/recurring", "/api/tasks/recurring/archive", "/api/tasks/step", "/api/tasks/step/answer", "/api/tasks/calendar", "/api/tasks/receipts"] as const;
 
 function asObject(body: unknown): Record<string, unknown> {
   return typeof body === "object" && body !== null && !Array.isArray(body) ? (body as Record<string, unknown>) : {};
@@ -41,6 +42,13 @@ export function tasksRoute(home: string): Route {
       const read = readTasks(home);
       const archived = url.searchParams.get("archived") === "1";
       return reply(res, 200, { tasks: read.tasks.filter((t) => archived || !t.archived), recurring: readTemplates(home).filter((t) => !t.archived), problems: read.problems.length });
+    }
+    if (p === "/api/tasks/receipts") {
+      // The receipts of one task (P3-062), oldest first: the lead's claim and ZenArch's proof, kept apart. Read only.
+      if (req.method !== "GET" && req.method !== "HEAD") return reply(res, 405, { error: "GET only" });
+      const task = url.searchParams.get("task") ?? "";
+      if (!/^t-[0-9a-f]{8}$/.test(task)) return reply(res, 400, { error: "task is a task id" });
+      return reply(res, 200, { receipts: readReceipts(home).receipts.filter((r) => r.task === task) });
     }
     if (p === "/api/tasks/calendar") {
       // The coming runs of the recurring tasks between two instants (P3-020); read only, nothing stored.

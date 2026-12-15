@@ -71,7 +71,8 @@ const PARAMS: Record<ActionKind, (p: Record<string, unknown>) => Check> = {
   "task.handoff": (p) => {
     const bad = onlyFields(p, ["to", "session"]);
     if (bad !== undefined) return { error: bad };
-    if (p["to"] === "new") return p["session"] === undefined ? { params: { to: "new" } } : { error: "a new session takes no session id" };
+    // The default is a new session (board answer Q5).
+    if (p["to"] === undefined || p["to"] === "new") return p["session"] === undefined ? { params: { to: "new" } } : { error: "a new session takes no session id" };
     if (p["to"] !== "live") return { error: "the hand-off goes to a new session or a live one" };
     const s = text(p["session"], MAX_SESSION, "the session id", true);
     return s === undefined ? { params: { to: "live", session: p["session"] } } : { error: s };
