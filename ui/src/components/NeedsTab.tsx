@@ -2,6 +2,7 @@
 // sessions, oldest first, and a pane with the selected one. Requests are answered in the pane; other asks are
 // answered in their session. The pane shows the risk, then the card with the effect, the source, Allow and Deny. Right to left mirrors the two panes (the grid follows the page direction).
 // The risk mark has its place but no value: the policy engine brings it (P2-021, P2-023); nothing is invented.
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useNow } from "../hooks/useNow.ts";
 import type { Sitrep } from "../lib/api.ts";
@@ -71,7 +72,7 @@ export function NeedsTab({ s, live, t, lang, pins }: { s: Sitrep; live: LiveStat
   }
   return (
     <section aria-labelledby="inbox-title" className="grid items-start gap-4 py-4 lg:grid-cols-[minmax(16rem,24rem)_minmax(0,1fr)]">
-      <div className="rounded-xl border border-hairline bg-raised">
+      <div className="hidden rounded-xl border border-hairline bg-raised lg:block">
         <h2 id="inbox-title" className="flex items-center gap-2 border-b border-hairline px-4 py-3 font-semibold">
           <Shape kind="needs" />{t("needs.title")}<span aria-live="polite" className="ms-auto text-xs font-normal text-stone">{t("needs.waitingN", { n: list.length })}</span>
         </h2>
@@ -95,6 +96,14 @@ export function NeedsTab({ s, live, t, lang, pins }: { s: Sitrep; live: LiveStat
       </div>
       {picked && (
         <div aria-label={t("inbox.pane")} role="region" className="flex flex-col gap-3 rounded-xl border border-hairline bg-raised p-4">
+          {/* Phone (P2-044): one card at a time, its place in the list, previous and next. The arrows follow the reading direction. */}
+          <nav aria-label={t("inbox.list")} className="flex items-center gap-2 lg:hidden">
+            <span aria-live="polite" className="text-sm font-semibold tabular-nums">{t("inbox.position", { i: list.findIndex((e) => e.key === cur) + 1, n: list.length })}</span>
+            <button type="button" onClick={() => setSel(stepFrom(list, cur, -1))} disabled={list[0]?.key === cur} aria-label={t("inbox.prev")}
+              className="ms-auto grid size-11 place-items-center rounded-md border border-hairline text-stone active:scale-[0.97] disabled:opacity-40"><ChevronLeft size={18} className="rtl:rotate-180" aria-hidden /></button>
+            <button type="button" onClick={() => setSel(stepFrom(list, cur, 1))} disabled={list[list.length - 1]?.key === cur}
+              className="flex min-h-11 items-center gap-1 rounded-md border border-strong px-3 text-sm font-medium active:scale-[0.97] disabled:opacity-40">{t("inbox.next")}<ChevronRight size={18} className="rtl:rotate-180" aria-hidden /></button>
+          </nav>
           {picked.type === "decision" ? (
             <>
               <p className="flex items-center gap-2 text-sm"><span className="text-stone">{t("inbox.risk")}</span><RiskMark t={t} wide /></p>

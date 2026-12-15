@@ -9,7 +9,7 @@ import type { Decision } from "../lib/decisions.ts";
 import type { T } from "../lib/i18n.ts";
 import { Shape } from "./Status.tsx";
 
-const button = "min-h-9 rounded-md px-3 text-sm font-medium focus-visible:outline-2 transition-transform duration-150 active:scale-[0.97] disabled:opacity-50";
+const button = "min-h-11 lg:min-h-9 rounded-md px-3 text-sm font-medium focus-visible:outline-2 transition-transform duration-150 active:scale-[0.97] disabled:opacity-50";
 
 /** `order`: a key press from the Needs-you tab (P2-043); `n` changes on each press, so the same key works twice. */
 export function DecisionCard({ d, t, now, order }: { d: Decision; t: T; now: number; order?: { what: "allow" | "deny"; n: number } | undefined }) {
