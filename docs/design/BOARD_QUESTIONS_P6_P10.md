@@ -50,7 +50,7 @@ ZenArch ships no model (intent list: no built-in models). A capture is S2 by def
 - B. The lead session sorts it, as a task through the policy engine.
 - C. The local model gateway suggests a project, when the user turned it on.
 
-Your answer:
+Your answer: A. The human picks the project; ZenArch suggests one by plain rules (board 15/12/2026, by its standing answer)
 
 ## Phase 7: Chain of command and orchestra
 
@@ -126,6 +126,14 @@ The page has a strict Content Security Policy today.
 - C. No plugin cards.
 
 Your answer: A. Yes, as declarative cards (a fixed set of elements in JSON) that the core draws; no plugin script runs in the page (board 15/12/2026, by its standing answer)
+
+## Q26. Which ready-made profiles ship first? (P8-064)
+Written by the phase 8 run on 15/12/2026, after Q16 to Q25 were taken. A profile never lowers a floor, never touches the deny lists and holds no secret ([P8-060](P8-060-profiles.md)).
+- **A. Three: "Careful" (everything asks; the wizard offers it first), "Solo developer" (file edits in trusted projects run alone), "Agent company" (adds the agent company view, everything else asks).** (Recommended: each one is small, tested, and safe by default.)
+- B. A. plus a "Home observer" profile now, read only, ahead of phase 9.
+- C. No ready-made profile; users write their own.
+
+Your answer: A. Three: Careful, Solo developer, Agent company (board 15/12/2026, by its standing answer)
 
 ## Phase 9: Life, business and the physical world
 
