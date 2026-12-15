@@ -7,6 +7,7 @@
 // rule, godmode), deny when it refuses, else the card.
 // Docs (read 14/12/2026): https://code.claude.com/docs/en/hooks , "PermissionRequest input" and
 // "PermissionRequest decision control" (exit code 2 is not a decision here; default timeout 600 s).
+// P2-119 (#331): an answer counts only with the server's mac (answer-mac.mjs); a refused one is one journal line.
 // [TO VERIFY] that exit 0 with no output falls through to the native prompt on this event (the page says
 // so for PreToolUse), and whether the native prompt shows while the hook is still waiting.
 
@@ -15,6 +16,8 @@ import { randomUUID } from "node:crypto";
 import { homedir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { appendLine } from "./append-line.mjs";
+import { macMatches, readKey } from "./answer-mac.mjs";
 import { redactDeep } from "./secrets.mjs";
 import { dataHome, truncateStrings } from "./observe.mjs";
 import { evaluate } from "./policy-engine.mjs";
@@ -73,6 +76,26 @@ export function hookOutput(text) {
     if (typeof answer.message === "string" && answer.message.trim()) decision.message = answer.message.trim().slice(0, MAX_MESSAGE);
   } else return undefined;
   return { hookSpecificOutput: { hookEventName: "PermissionRequest", decision } };
+}
+
+/**
+ * The hook output for an answer file, only when its mac matches the key (P2-119); else `{ reason }`:
+ * `no-key`, `malformed` or `bad-mac`. The hook then prints nothing, as for any other failure.
+ */
+export function verifiedOutput(text, id, key) {
+  if (key === undefined) return { reason: "no-key" };
+  const output = hookOutput(text);
+  if (output === undefined) return { reason: "malformed" };
+  const answer = JSON.parse(text);
+  return macMatches(key, id, answer.behavior, answer.message, answer.mac) ? { output } : { reason: "bad-mac" };
+}
+
+/** One journal line for an answer the hook refused: the id and the reason, never the file's content. */
+export function logRefused(home, id, reason, now = new Date()) {
+  const dir = path.join(home, "events");
+  mkdirSync(dir, { recursive: true, mode: 0o700 });
+  const entry = { v: 1, id: randomUUID(), ts: now.toISOString(), type: "decision.refused", source: "decide", data: { request: id, reason } };
+  appendLine(path.join(dir, `${entry.ts.slice(0, 10)}.jsonl`), `${JSON.stringify(entry)}\n`);
 }
 
 /**
@@ -146,7 +169,11 @@ function main() {
     const deadline = Date.now() + wait;
     const tick = () => {
       try {
-        if (existsSync(answer)) return done(hookOutput(readFileSync(answer, "utf8")));
+        if (existsSync(answer)) {
+          const result = verifiedOutput(readFileSync(answer, "utf8"), id, readKey(home));
+          if (result.reason !== undefined) logRefused(home, id, result.reason);
+          return done(result.output);
+        }
       } catch {
         return done(undefined);
       }

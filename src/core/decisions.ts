@@ -1,10 +1,12 @@
 // Pending permission requests (P2-002, #177). The decision hook (src/sensors/decide.mjs) writes one
 // redacted file per request to <home>/decisions/pending/<id>.json. This reads them, read only: a file that
 // does not parse, has the wrong shape, has expired or already has an answer is left out, never repaired.
-// writeAnswer() (P2-003) is the one write: the answer file the hook waits for.
+// writeAnswer() (P2-003) is the one write: the answer file the hook waits for, signed with the key of
+// decisions/answer.key (P2-119); the server makes a new key at each start.
 import { randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { answerMac, newKey, readKey } from "../sensors/answer-mac.mjs";
 import { resolveInside } from "./paths.ts";
 
 export interface PendingDecision {
@@ -97,10 +99,11 @@ export function writeAnswer(home: string, id: string, behavior: Behavior, messag
   if (record === undefined) return "unknown";
   if (existsSync(answer)) return "answered";
   if (Date.parse(record.expires) <= now.getTime()) return "expired";
-  const body: { v: 1; ts: string; behavior: Behavior; message?: string } = { v: 1, ts: now.toISOString(), behavior };
+  const body: { v: 1; ts: string; behavior: Behavior; message?: string; mac?: string } = { v: 1, ts: now.toISOString(), behavior };
   const text = message?.trim().slice(0, MAX_MESSAGE);
   if (behavior === "deny" && text) body.message = text;
   beforeWrite?.(record);
+  body.mac = answerMac(readKey(home) ?? newKey(home), id, behavior, body.message);
   mkdirSync(path.dirname(answer), { recursive: true, mode: 0o700 });
   const temp = `${answer}.${process.pid}.${randomBytes(4).toString("hex")}.tmp`;
   writeFileSync(temp, `${JSON.stringify(body)}\n`, { mode: 0o600 });

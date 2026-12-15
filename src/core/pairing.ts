@@ -5,7 +5,7 @@
 import { randomInt, randomUUID } from "node:crypto";
 
 import { AuditLog } from "./audit.ts";
-import { addConnection, CONNECTION_KINDS, type Connection } from "./connections.ts";
+import { addConnection, CONNECTION_KINDS, type Connection, WEBHOOK_KIND } from "./connections.ts";
 
 export interface PendingPairing { id: string; name: string; kind: (typeof CONNECTION_KINDS)[number]; code: string; created: string; expires: string }
 export type Claim = { state: "waiting" } | { state: "paired"; connection: Connection; token: string } | { state: "gone" };
@@ -34,7 +34,7 @@ export class PairingBook {
   request(name: unknown, kind: unknown): PendingPairing {
     this.#sweep();
     const n = typeof name === "string" ? name.trim() : "";
-    if (n.length < 1 || n.length > 80 || !CONNECTION_KINDS.includes(kind as never)) throw new Error("a pairing needs a name (1 to 80 characters) and a known kind");
+    if (n.length < 1 || n.length > 80 || !CONNECTION_KINDS.includes(kind as never) || kind === WEBHOOK_KIND) throw new Error("a pairing needs a name (1 to 80 characters) and a known kind");
     if (this.pending().length >= MAX_PENDING) throw new Error("too many pairings wait for the human");
     const at = this.#clock();
     const entry: Entry = { id: randomUUID(), name: n, kind: kind as Entry["kind"], code: String(randomInt(0, 1_000_000)).padStart(6, "0"), created: new Date(at).toISOString(), expires: new Date(at + PAIR_TTL_MS).toISOString(), at };
