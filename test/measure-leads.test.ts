@@ -24,3 +24,9 @@ test("Windows rows from Get-Process CSV", () => {
   assert.equal(rows[0]!.rssMB, 100);
   assert.deepEqual(classify(rows).sessions.map((r) => r.pid), [7]);
 });
+
+test("a session name with regular expression signs is taken literally", () => {
+  const rows = parsePs(["  201  1024  0.0 /opt/bin/c++ --x", "  202  1024  0.0 /opt/bin/cxx", "  203  1024  0.0 node app.js"].join("\n"));
+  assert.deepEqual(classify(rows, "c++").sessions.map((r) => r.pid), [201]);
+  assert.deepEqual(classify(rows, "(.*").sessions, [], "no throw, no match");
+});

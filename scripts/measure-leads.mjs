@@ -33,9 +33,16 @@ export function parseWinCsv(text) {
 
 /** Split rows into the ZenArch server and the interactive sessions. `name` is the session program's name. Pure. */
 export function classify(rows, name = "claude") {
-  const base = (args) => path.basename(args.split(/\s+/)[0] ?? "").replace(/\.(exe|cmd)$/i, "").toLowerCase();
+  // A word is a session program when its last path part, without .exe or .cmd, is the name. No regular
+  // expression is built from the name, so any --session-name is safe.
+  const want = name.toLowerCase();
+  const base = (word) => word.split(/[\\/]/).pop().replace(/\.(exe|cmd)$/i, "").toLowerCase();
+  const words = (args) => args.split(/\s+/).filter((w) => w !== "");
   const zenarch = rows.filter((r) => /zenarch/i.test(r.args) && /\b(serve|demo)\b/.test(r.args) && !/measure-leads/.test(r.args));
-  const sessions = rows.filter((r) => base(r.args) === name.toLowerCase() || new RegExp(`[\\\\/]${name}(\\.exe)?(\\s|$)`, "i").test(r.args));
+  const sessions = rows.filter((r) => {
+    const ws = words(r.args);
+    return ws.length > 0 && (base(ws[0]) === want || ws.some((w) => /[\\/]/.test(w) && base(w) === want));
+  });
   return { zenarch, sessions };
 }
 
