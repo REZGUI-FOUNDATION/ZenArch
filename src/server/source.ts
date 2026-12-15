@@ -40,8 +40,9 @@ export function readSessionLine(home: string, session: string): unknown {
   }
 }
 
-/** The situation report for the last 24 hours, as the server shows it. */
-export function currentSitrep(home: string, now: Date = new Date()): Sitrep {
+/** The situation report for the last 24 hours, as the server shows it. `paths`: add each session's full folder path,
+ * only for the local UI (the page and its live stream on 127.0.0.1); the MCP tools, the CLI and the copied report leave it out. */
+export function currentSitrep(home: string, now: Date = new Date(), paths = false): Sitrep {
   const { from, to } = sitrepWindow(now);
-  return buildSitrep(recordsSince(home, from, to), { from, to, rateLimits: readRateLimits(home) });
+  return buildSitrep(recordsSince(home, from, to), { from, to, rateLimits: readRateLimits(home), paths });
 }

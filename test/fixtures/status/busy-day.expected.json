@@ -10,6 +10,7 @@
     "toolCalls": 51,
     "toolFailures": 2,
     "project": "p4",
+    "cwd": "/work/p4",
     "model": "claude-sonnet-5-5"
   },
   {
@@ -23,6 +24,7 @@
     "toolCalls": 1,
     "toolFailures": 0,
     "project": "p2",
+    "cwd": "/work/p2",
     "model": "claude-opus-5-5"
   },
   {
@@ -36,6 +38,7 @@
     "toolCalls": 0,
     "toolFailures": 0,
     "project": "p1",
+    "cwd": "/work/p1",
     "model": "claude-opus-5-5"
   },
   {
@@ -49,6 +52,7 @@
     "toolCalls": 14,
     "toolFailures": 0,
     "project": "p1",
+    "cwd": "/work/p1",
     "model": "claude-opus-5-5"
   },
   {
@@ -61,6 +65,7 @@
     "prompts": 0,
     "toolCalls": 0,
     "toolFailures": 0,
-    "project": "p1"
+    "project": "p1",
+    "cwd": "/work/p1"
   }
 ]

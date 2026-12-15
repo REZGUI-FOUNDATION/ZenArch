@@ -32,8 +32,11 @@ export interface NeedsYou {
 
 export interface SessionRow {
   session: string;
-  /** Last path segment of the working directory only, never the full path. */
+  /** Last path segment of the working directory. */
   project?: string;
+  /** The full working directory (board 15/12/2026, P1-092): only for the local UI on 127.0.0.1, never sent anywhere
+   * else; the situation report leaves it out unless asked (`buildSitrep` with `paths`). */
+  cwd?: string;
   model?: string;
   state: SessionState;
   stuckReason?: "error" | "silent" | "failures";
@@ -242,6 +245,7 @@ export function foldStatus(records: Iterable<JournalRecord>, now: Date, options:
     row.lastEvent = typeof data.hook_event_name === "string" ? data.hook_event_name : record.type;
     const project = projectOf(data.cwd);
     if (project !== undefined) row.project = project;
+    if (typeof data.cwd === "string" && data.cwd !== "") row.cwd = data.cwd;
     const model = modelOf(data.model);
     if (model !== undefined) row.model = model;
     applyRecord(row, record.type.slice("hook.".length), record.ts, data, opts, streaks);

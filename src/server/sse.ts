@@ -64,7 +64,7 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   const clients = new Set<ServerResponse>();
   let seq = 0;
-  const message = (): string => `id: ${++seq}\nevent: sitrep\ndata: ${JSON.stringify(currentSitrep(home))}\n\n`;
+  const message = (): string => `id: ${++seq}\nevent: sitrep\ndata: ${JSON.stringify(currentSitrep(home, new Date(), true))}\n\n`;
   const coalescer = new Coalescer(() => {
     if (clients.size === 0) return;
     const text = message();
