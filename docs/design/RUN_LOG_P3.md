@@ -20,4 +20,5 @@ One line per task taken by the unattended cloud run (board brief of 15/12/2026).
 | P3-004, P3-005, P3-006 | #299 | merged | Design notes; rows P3-039 to P3-056; board questions Q6 and Q7 |
 | P3-008, P3-009 | #301 | merged | Design notes; rows P3-057 to P3-068; board questions Q8 and Q9; every phase 3 design row is now done |
 | P3-023, P3-024, P3-026 | #303 | merged | `src/core/register.ts`: one pure register of sessions and company agents, heartbeat from the last signal, queue from the task fold |
-| P3-030, P3-031 | (this PR) | open | `src/core/brief.ts` (pure brief, goal quoted line by line) and `src/core/delegations.ts` (control log `delegations`, one level: a running lead cannot delegate again) |
+| P3-030, P3-031 | #305 | merged (main had moved; merged origin/main, AGENTS.md conflict resolved by hand) | `src/core/brief.ts` (pure brief, goal quoted line by line) and `src/core/delegations.ts` (control log `delegations`, one level: a running lead cannot delegate again) |
+| P3-045 | (this PR) | open | `src/sensors/locks.mjs`: zero-dependency lock files with a 10-minute lease; a complete temp file is linked in so two takers cannot both win; a race test with 8 processes |
