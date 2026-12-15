@@ -101,7 +101,7 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P4-020 | Core: plugin lock file and `zenarch plugins check` / `accept`, audited | feat | ✅ done | any | P4-018 | - |
 | P4-021 | Loader: refuse a plugin whose tree hash differs from its lock line (milestone M4-B) | feat | ✅ done | any | P4-020 | - |
 | P4-022 | `zenarch plugins rollback`: one previous copy kept per plugin | feat | ✅ done | any | P4-020 | - |
-| P4-023 | Docs: the plugin check, accept and rollback | docs | 🟢 ready | any | P4-021 | - |
+| P4-023 | Docs: the plugin check, accept and rollback | docs | ✅ done | any | P4-021 | - |
 | P4-024 | CLI: `zenarch audit verify` (count and head, or the first broken day file and line; `--json`; exit 0, 1 or 2) | feat | ✅ done | any | P4-003 | - |
 | P4-025 | Test: an edited, deleted, swapped or torn audit line is detected through the command (milestone M4-C) | test | ✅ done | any | P4-024 | - |
 | P4-026 | `zenarch audit verify --head <seq>:<hash>`: detect lines cut from the end | feat | ✅ done | any | P4-024 | - |
