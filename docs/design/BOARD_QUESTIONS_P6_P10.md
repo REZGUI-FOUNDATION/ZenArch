@@ -18,7 +18,7 @@ A web push passes through the browser maker's push service, so it leaves the PC 
 - B. The card title, limited to S0 by the send gate, opt-in per phone.
 - C. No push; the phone shows what is waiting only while the page is open.
 
-Your answer:
+Your answer: A. No content, only "ZenArch needs you" and a count, opt-in per phone (board 15/12/2026)
 
 ## Q3. May an official channel plugin store a bot token? (P6-023)
 Rule 4 forbids code that asks for or stores API keys or tokens; the board amended it on 13/12/2026 for a loopback model gateway only. A Telegram bot needs a token, and its messages pass Telegram's servers.
@@ -26,7 +26,7 @@ Rule 4 forbids code that asks for or stores API keys or tokens; the board amende
 - B. Channel plugins stay community plugins outside this repository; the core ships only the channel contract (P6-022) and a fake channel for tests.
 - C. No chat channel in phase 6; the phone web UI only.
 
-Your answer:
+Your answer: A. Rule 4 amended for chat channel tokens, with the limits above (board 15/12/2026; AGENTS.md rule 4)
 
 ## Q4. Who may reach an incoming webhook? (P6-042)
 An incoming webhook is an event: it never acts by itself (ENTITY-MODEL section 3).
@@ -42,7 +42,7 @@ An outgoing webhook sends data off the PC: it is an action through the policy en
 - B. Yes, but every send asks, whatever the autonomy rules say.
 - C. No outgoing webhooks in the official bundle.
 
-Your answer:
+Your answer: A. Only to destinations the human adds one by one, L2 until an autonomy rule allows it, send gate ceiling S1 (board 15/12/2026)
 
 ## Q6. Who sorts a capture into a project? (P6-065)
 ZenArch ships no model (intent list: no built-in models). A capture is S2 by default (P4-029).
@@ -68,7 +68,7 @@ The done gate already refuses "done" with no proof (P3-059). A review adds a sec
 - B. The model-free checks only.
 - C. The human reviews every task.
 
-Your answer:
+Your answer: A. The model-free checks always run; then a session that did not do the work reviews, and the human sees both verdicts (board 15/12/2026, by its standing answer)
 
 ## Q9. Where may the orchestra lead route work? (P7-044)
 Rule 4 and its amendment of 13/12/2026 allow model gateways on loopback only, and never change the agent tools' settings.
@@ -76,7 +76,7 @@ Rule 4 and its amendment of 13/12/2026 allow model gateways on loopback only, an
 - B. Also remote gateways with the user's own key, after a new amendment to rule 4.
 - C. No routing: the Models tab only shows.
 
-Your answer:
+Your answer: A. To the user's interactive agent sessions and to the saved loopback gateways only; remote gateways stay community plugins (board 15/12/2026, by its standing answer)
 
 ## Q10. May ZenArch run a compensation step by itself? (P7-063)
 Today the undo line is shown, never run (P3-060).
@@ -84,7 +84,7 @@ Today the undo line is shown, never run (P3-060).
 - B. By itself for L0 and L1 compensations; the rest asks.
 - C. Never run; only shown.
 
-Your answer:
+Your answer: A. Never by itself: after a failed step, each compensation is proposed as an action card at its own risk level, in reverse order (board 15/12/2026, by its standing answer)
 
 ## Phase 8: Headquarters and marketplace
 
@@ -93,7 +93,7 @@ Your answer:
 - B. Inside the ZenArch home only.
 - C. Both: the ZenArch home by default, a vault folder as an option.
 
-Your answer:
+Your answer: A. A folder the user picks; ZenArch writes only in its own subfolder (board 15/12/2026, by its standing answer)
 
 ## Q12. What may "self-learning" do? (P8-007)
 ZenArch ships no model (intent list). Learning here means rules over the journal and the audit.
@@ -165,5 +165,45 @@ The REST bridge of phase 5 polls loopback only (Q8 of phases 4 and 5).
 - **A. Loopback, and one hub on the local network that the user names (for example a home hub); no vendor cloud account.** (Recommended: the home stays local.)
 - B. Also the vendor's cloud service with the user's own token, after an amendment to rule 4.
 - C. Loopback only.
+
+Your answer:
+
+## Phase 10: Scale
+
+## Q21. How do two devices sync? (P10-005)
+Only ciphertext may leave a device (rule 5).
+- **A. Directly between the devices, over the private network of Q1; no relay.** (Recommended: no service to run, nothing stored elsewhere.)
+- B. Through a relay the user hosts, which sees only ciphertext.
+- C. Through a relay run by the project. Not recommended: a service to run, and metadata in one place.
+
+Your answer:
+
+## Q22. Should the single-file binary be signed? (P10-023)
+Signing on Windows and macOS needs certificates and developer accounts [TO VERIFY] their cost and terms.
+- **A. Sign and notarise with project accounts the board opens; checksums published as well.** (Recommended: fewer warnings for non-technical users.)
+- B. Unsigned, with published checksums and the warnings explained.
+- C. No binary; npm and the installers only.
+
+Your answer:
+
+## Q23. What does multi-approval require by default? (P10-043)
+- **A. When more than one human has the approver role, L3 needs two approvers and L2 one; the owner may raise this per kind of action, never below one.** (Recommended.)
+- B. One approver always, until the owner sets a rule.
+- C. Two approvers for every L2 and L3 action.
+
+Your answer:
+
+## Q24. May the cockpit send commands to an edge node? (P10-062)
+- **A. Not in phase 10: edge nodes report only; commands come later, after a design of their own.** (Recommended: the control plane stays in one place while the data plane is proven.)
+- B. Yes, signed, after the cockpit's policy engine, audited on both sides.
+- C. Yes, and the node also checks its own local policy.
+
+Your answer:
+
+## Q25. What is the enterprise edition? (no rows yet)
+ROADMAP.md: the core stays MIT; paid offers, if any, are optional services or add-ons, never a locked core. [TO COMPLETE] by the board.
+- **A. Decide after many humans (M10-C) is built; no rows until then.** (Recommended: the needs will be clearer.)
+- B. Services only (support, hosting); no enterprise code in this repository.
+- C. A separate add-on package in another repository.
 
 Your answer:

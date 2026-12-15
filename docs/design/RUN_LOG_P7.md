@@ -2,8 +2,10 @@
 
 One line per task taken by the unattended cloud run `phase-7` (board brief of 15/12/2026). State: merged, open (with the reason) or skipped.
 
-`tasks/runs.md` on `main` does not name this run yet (PR #395 adds it), so `node scripts/tasks.mjs next --run phase-7` does not work yet; the run follows the order of its brief until then.
+The run takes its rows with `node scripts/tasks.mjs next --run phase-7` (PR #395 added the run to `tasks/runs.md`). P7-080 and P7-081 stay with the board.
 
 | Task | PR | State | Result |
 |---|---|---|---|
-| P7-001, P7-002 | (this PR) | open | Design notes for multi-level delegation and teams; rows P7-011 to P7-013; board question Q7 answered A by the standing answer |
+| P7-001, P7-002 | #398 | merged | Design notes for multi-level delegation and teams; rows P7-011 to P7-013; board question Q7 answered A by the standing answer |
+| P7-020 | #404 | merged | Design note for the review gate: model-free checks, an independent reviewer, "done" waits only when the human turns the gate on; rows P7-027 and P7-028; Q8 answered A by the standing answer |
+| P7-040, P7-041, P7-060, P7-061 | (this PR) | open | Design notes for the Models tab and routing, model-free evals, linked operations and the context bridge; rows P7-048 to P7-050 and P7-067 to P7-069; Q9 and Q10 answered A by the standing answer |

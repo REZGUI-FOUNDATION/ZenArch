@@ -1,8 +1,8 @@
 // The plugin check report (task P4-018, design docs/design/P4-002-plugin-check.md). Read only, no network.
 // One line per item, each pass, warn or fail: the manifest, the tree hash against the lock, pinned
 // dependency versions, install scripts, the license, secrets in text files, and the declared permissions.
-// A report with any "fail" line must not be accepted or loaded. The allowed licenses wait for the board (Q2),
-// so the license line is only a warning for now.
+// A report with any "fail" line must not be accepted or loaded. License (board 15/12/2026, Q2): a missing
+// license fails; one outside the usual permissive list is a warning, so the choice stays the user's.
 
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -19,6 +19,8 @@ export interface CheckReport { name?: string; version?: string; treeHash?: strin
 const EXACT = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$/;
 const INSTALL_SCRIPTS = ["preinstall", "install", "postinstall", "prepare"];
 const MAX_SCAN = 1024 * 1024;
+/** SPDX ids that pass without a warning (board 15/12/2026, Q2). */
+export const USUAL_LICENSES: readonly string[] = ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "0BSD"];
 
 /** Dependencies whose version is not exact, as "name@spec". Pure. */
 export function unpinned(pkg: Record<string, unknown>): string[] {
@@ -83,8 +85,10 @@ export function checkPlugin(dir: string, lockedHash?: string): CheckReport {
   add("pins", loose.length > 0 ? "fail" : "pass", loose.length > 0 ? `not exact: ${loose.join(", ")}` : "every dependency is an exact version");
   const scripts = installScripts(pkg);
   add("install scripts", scripts.length > 0 ? "fail" : "pass", scripts.length > 0 ? `refused: ${scripts.join(", ")}` : "none");
-  const license = typeof pkg["license"] === "string" ? pkg["license"] : "";
-  add("license", "warn", license ? `${license} (the allowed list waits for the board, Q2)` : "missing");
+  const license = typeof pkg["license"] === "string" ? pkg["license"].trim() : "";
+  if (license === "") add("license", "fail", "missing");
+  else if (USUAL_LICENSES.includes(license)) add("license", "pass", license);
+  else add("license", "warn", `${license} is outside the usual list (${USUAL_LICENSES.join(", ")}); read it before you accept`);
   const secrets = secretFiles(dir, files);
   add("secrets", secrets.length > 0 ? "fail" : "pass", secrets.length > 0 ? `found in ${secrets.join("; ")}` : "none found");
   report.ok = lines.every((l) => l.result !== "fail");

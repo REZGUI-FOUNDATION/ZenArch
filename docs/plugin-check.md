@@ -15,7 +15,7 @@ One line per item, `ok`, `warn` or `FAIL`. Exit 1 when any line fails. `--json` 
 | pins | a dependency version is not exact: `^1.2.3`, `~1`, `*`, `latest`, a git or URL source |
 | install scripts | `preinstall`, `install`, `postinstall` or `prepare` is declared |
 | secrets | a text file holds a key or token (the report names the file and the kind, never the secret) |
-| license | never yet: it is a warning until the board picks the allowed list ([Q2](design/BOARD_QUESTIONS_P45.md)) |
+| license | the `license` field of `package.json` is missing. A license outside MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC and 0BSD is a warning: read it before you accept (board 15/12/2026, [Q2](design/BOARD_QUESTIONS_P45.md)) |
 | permissions | never: the declared permissions are listed so you know what you accept; asking to start programs is a warning |
 
 The tree is a sha256 over every file of the folder (only `.git/` is skipped). A link inside the folder is refused, never followed.
