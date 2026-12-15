@@ -46,7 +46,7 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P4-011 | Core: child shim for an isolated plugin: `on`, `emit`, `onDispose` over IPC; refuses `provides` and `requires` | feat | ✅ done | any | P4-010 | - |
 | P4-012 | Core: plugin host: fork with the flags, memory cap and a short env; relay through the bus; dispose, then kill | feat | ✅ done | any | P4-011 | - |
 | P4-013 | Core: `crashed` plugin state, at most 3 restarts with a growing wait, audited | feat | ✅ done | any | P4-012 | - |
-| P4-014 | Test: an undeclared plugin write is refused, a declared one works (milestone M4-A) | test | 🟢 ready | any | P4-012 | - |
+| P4-014 | Test: an undeclared plugin write is refused, a declared one works (milestone M4-A) | test | ✅ done | any | P4-012 | - |
 | P4-015 | Loader: which plugins run isolated by default (board question Q1) | feat | 🙋 board | any | P4-012 | [Q1](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P4-016 | Docs: plugin isolation, what it stops and what it does not | docs | 🟢 ready | any | P4-012 | - |
 | P4-017 | Core: tree hash of a plugin folder (pure; symlinks refused) | feat | 🟢 ready | any | P4-002 | - |
