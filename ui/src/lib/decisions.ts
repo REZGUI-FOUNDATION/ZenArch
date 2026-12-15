@@ -80,6 +80,9 @@ export function effectOf(tool: string): { key: EffectKey; vars: Record<string, s
   return { key: "effect.other", vars: { tool } };
 }
 
+/** "Always allow" (P2-113) is offered only for a known level below L3 and a known project folder. */
+export const canAlways = (d: Decision): boolean => d.cwd !== undefined && d.risk !== undefined && riskStep(d.risk) < 3 && d.input !== "";
+
 /** Whole seconds until the hook gives up and the native prompt takes over (0 when past). */
 export function secondsLeft(d: Decision, now: number): number {
   const ms = Date.parse(d.expires) - now;
@@ -95,13 +98,13 @@ export function project(cwd: string | undefined): string | undefined {
 export type AnswerResult = { ok: true } | { ok: false; why: string };
 
 /** POST /api/decisions/answer. The server refuses an expired or already answered request. */
-export async function answerDecision(id: string, behavior: "allow" | "deny", message?: string, doFetch: typeof fetch = fetch): Promise<AnswerResult> {
+export async function answerDecision(id: string, behavior: "allow" | "deny", message?: string, doFetch: typeof fetch = fetch, always = false): Promise<AnswerResult> {
   try {
     const res = await doFetch("/api/decisions/answer", {
       method: "POST",
       credentials: "same-origin",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ id, behavior, ...(message ? { message } : {}) }),
+      body: JSON.stringify({ id, behavior, ...(message ? { message } : {}), ...(always ? { always: true } : {}) }),
     });
     if (res.ok) return { ok: true };
     const body = await res.text().catch(() => "");

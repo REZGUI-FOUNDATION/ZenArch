@@ -43,13 +43,13 @@ Rows are coarse: they are split again when phase 7 ends. A build row stays `desi
 | P8-041 | Plugin SDK v1 drawn from the real adapters, the contract's versioning, and the slot for generated UI cards | design | ✅ done | any | - | [design](../docs/design/P8-041-sdk.md) |
 | P8-042 | Core: registry index reader with the four sectors (pure parse and check) | feat | ✅ done | any | P8-040 | [design](../docs/design/P8-040-registry.md) |
 | P8-043 | Install from the registry: fetch, plugin check, lock, the human accepts, rollback copy kept (board Q14) | feat | 🟢 ready | any | P8-042, P4-018, P4-020, P4-022, P8-050, P8-026, P3-040 | [design](../docs/design/P8-040-registry.md), [Q14](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P8-044 | The adoption path badges (community, checked, recommended, official) read from the index; no telemetry | feat | 🟢 ready | any | P8-042 | [design](../docs/design/P8-040-registry.md) |
+| P8-044 | The adoption path badges (community, checked, recommended, official) read from the index; no telemetry | feat | ✅ done | any | P8-042 | [design](../docs/design/P8-040-registry.md) |
 | P8-045 | SDK: types and helpers of the plugin contract, versioned, built from the adapter template | feat | 🟢 ready | any | P8-041, P5-038 | [design](../docs/design/P8-041-sdk.md) |
 | P8-046 | UI cards from plugins: a declarative card format drawn by the core, no plugin script in the page (board Q15) | feat | 🟢 ready | any | P8-041 | [design](../docs/design/P8-041-sdk.md), [Q15](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 | P8-047 | UI: registry view: search by sector and badge, permissions shown before install | feat | 🟢 ready | any | P8-042 | [design](../docs/design/P8-040-registry.md) |
 | P8-048 | Test: a community plugin from a fixture registry installed by a user and rolled back (milestone M8-C) | test | 🟢 ready | any | P8-043, P8-047 | [design](../docs/design/P8-040-registry.md) |
 | P8-049 | Docs: `docs/registry.md` and `docs/sdk.md` | docs | 🟢 ready | any | P8-048, P8-045 | [design](../docs/design/P8-040-registry.md), [design](../docs/design/P8-041-sdk.md) |
-| P8-050 | Core: a small tar reader for registry packages (gzip from `node:zlib`), refusing links, absolute paths and `..` | feat | 🟢 ready | any | P8-040 | [design](../docs/design/P8-040-registry.md) |
+| P8-050 | Core: a small tar reader for registry packages (gzip from `node:zlib`), refusing links, absolute paths and `..` | feat | ✅ done | any | P8-040 | [design](../docs/design/P8-040-registry.md) |
 | P8-051 | UI: draw a checked plugin card; its action element sends through `requestAction` | feat | 🟢 ready | any | P8-046, P3-040 | [design](../docs/design/P8-041-sdk.md) |
 
 ## D. Profiles and onboarding (M8-D)
@@ -58,7 +58,7 @@ Rows are coarse: they are split again when phase 7 ends. A build row stays `desi
 |---|---|---|---|---|---|---|
 | P8-060 | Profiles and domain packs: what a profile holds (tabs, plugins, autonomy within the floors, attention levels, advanced modes), never a secret | design | ✅ done | any | - | [design](../docs/design/P8-060-profiles.md) |
 | P8-061 | Onboarding wizard for a non-developer: its questions, the profile pick, the first tools through the install wizard | design | ✅ done | any | - | [design](../docs/design/P8-061-onboarding.md) |
-| P8-062 | Core: profile format and its check; a profile never lowers a fixed floor or touches the deny list | feat | 🟢 ready | any | P8-060, P4-033 | [design](../docs/design/P8-060-profiles.md) |
+| P8-062 | Core: profile format and its check; a profile never lowers a fixed floor or touches the deny list | feat | ✅ done | any | P8-060, P4-033 | [design](../docs/design/P8-060-profiles.md) |
 | P8-063 | Core: the diff of a profile as a list of shown changes, and the undo snapshot (pure) | feat | 🟢 ready | any | P8-062 | [design](../docs/design/P8-060-profiles.md) |
 | P8-064 | Ready-made profiles and domain packs: "Careful", "Solo developer" and "Agent company" (board Q26) | feat | 🟢 ready | any | P8-062 | [design](../docs/design/P8-060-profiles.md), [Q26](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 | P8-065 | UI: onboarding wizard, built on the install wizard | feat | 🟢 ready | any | P8-061, P8-068, P8-069, P5-037 | [design](../docs/design/P8-061-onboarding.md) |

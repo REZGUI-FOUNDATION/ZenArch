@@ -2,14 +2,15 @@
 // report, with a heartbeat read from the last signal only (rule 13). Pure: nothing is stored or called
 // here. Taking delegated work needs a human mark (P3-025); queues come from the task fold (queueFor, P3-026).
 import type { CompanyAgents } from "./agents.ts";
+import type { BotProfile } from "./bot-profile.ts";
 import type { SessionRow } from "./status.ts";
 import type { Task } from "./tasks.ts";
 
 export interface RegisterRow {
-  /** `session:<id>` for an interactive session, `agent:<company>/<agent>` for an agent-company agent. */
+  /** `session:<id>` for an interactive session, `agent:<company>/<agent>` for an agent-company agent, `bot:<id>` for a bot (P6-062). */
   id: string;
-  kind: "session" | "company-agent";
-  /** The journal source that reported it (the adapter id). */
+  kind: "session" | "company-agent" | "bot";
+  /** The journal source that reported it (the adapter id); for a bot, its channel. */
   tool: string;
   name: string;
   /** The agent company, for a company agent. */
@@ -29,8 +30,9 @@ export type Heartbeat = "live" | "quiet" | "gone";
 export const LIVE_MS = 2 * 60_000;
 export const QUIET_MS = 15 * 60_000;
 
-/** One row per session and per company agent, in the order the adapters gave them. Pure. */
-export function buildRegister(sessions: readonly SessionRow[], companies: readonly CompanyAgents[]): RegisterRow[] {
+/** One row per session, per company agent and per bot, in the order given. A bot's last signal is its
+ *  channel's (`signals`, from bots.ts channelSignals). Pure. */
+export function buildRegister(sessions: readonly SessionRow[], companies: readonly CompanyAgents[], bots: readonly BotProfile[] = [], signals: ReadonlyMap<string, string> = new Map()): RegisterRow[] {
   const rows: RegisterRow[] = sessions.map((s) => ({
     id: `session:${s.session}`,
     kind: "session",
@@ -52,6 +54,10 @@ export function buildRegister(sessions: readonly SessionRow[], companies: readon
         ended: a.ended,
       });
     }
+  }
+  for (const b of bots) {
+    const last = signals.get(b.channel);
+    rows.push({ id: `bot:${b.id}`, kind: "bot", tool: b.channel, name: b.name, ...(last === undefined ? {} : { lastSignal: last }), ended: false });
   }
   return rows;
 }

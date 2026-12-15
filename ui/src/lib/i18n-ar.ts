@@ -2,11 +2,13 @@
 import type { Key } from "./i18n.ts";
 import { attentionAr } from "./i18n-attention.ts";
 import { inboxAr } from "./i18n-inbox.ts";
+import { policyAr } from "./i18n-policy.ts";
 import { reviewAr } from "./i18n-review.ts";
 import { wizardAr } from "./i18n-wizard.ts";
 
 export const ar: Record<Key, string> = {
-  ...inboxAr, ...reviewAr,
+  ...inboxAr,
+  ...policyAr, ...reviewAr,
   ...wizardAr,
   ...attentionAr,
   "tab.command": "القيادة",
@@ -108,6 +110,8 @@ export const ar: Record<Key, string> = {
   "decision.left": "بقي {s} ث",
   "decision.over": "انتهى الوقت: أجب في الجلسة",
   "decision.allow": "اسمح",
+  "decision.always": "اسمح دائمًا هنا",
+  "decision.alwaysHint": "اسمح الآن، ومن الآن فصاعدًا اسمح بهذا الأمر نفسه في هذا المشروع دون سؤال (الوضع العادي). تجده في الإعدادات مع زر الحذف.",
   "decision.from": "طلبته الجلسة في {project}",
   "decision.fromSession": "طلبته جلسة",
   "decision.mode": "الوضع: {mode}",

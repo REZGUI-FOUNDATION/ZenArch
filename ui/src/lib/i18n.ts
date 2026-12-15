@@ -4,13 +4,15 @@
 import { ar } from "./i18n-ar.ts";
 import { attentionEn } from "./i18n-attention.ts";
 import { inboxEn } from "./i18n-inbox.ts";
+import { policyEn } from "./i18n-policy.ts";
 import { reviewEn } from "./i18n-review.ts";
 import { wizardEn } from "./i18n-wizard.ts";
 
 export type Lang = "en" | "ar";
 
 const en = {
-  ...inboxEn, ...reviewEn,
+  ...inboxEn,
+  ...policyEn, ...reviewEn,
   ...wizardEn,
   ...attentionEn,
   "tab.command": "Command",
@@ -112,6 +114,8 @@ const en = {
   "decision.left": "{s} s left",
   "decision.over": "Time is up: answer in the session",
   "decision.allow": "Allow",
+  "decision.always": "Always allow here",
+  "decision.alwaysHint": "Allow now, and from now on allow this exact command in this project without asking (normal mode). Settings lists it, with remove.",
   "decision.from": "Asked by the session in {project}",
   "decision.fromSession": "Asked by a session",
   "decision.mode": "mode: {mode}",

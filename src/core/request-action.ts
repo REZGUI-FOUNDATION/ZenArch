@@ -10,11 +10,13 @@ import type { ActionEnvelope, ActionKind } from "./actions.ts";
 import { AuditLog } from "./audit.ts";
 import { readTrustedProjects } from "./autonomy-store.ts";
 import type { Source } from "./control.ts";
+import { delegateChild } from "./delegate.ts";
 import { defineEvent, EventBus } from "./events.ts";
 import { handoffHandler } from "./handoff.ts";
 import { askHandler } from "./ask.ts";
 import { reportHandler } from "./report.ts";
 import { createTask, editTask, moveTask, readTasks } from "./tasks.ts";
+import { rootOf, treeApproved } from "./tree-approvals.ts";
 import { releaseLock, takeLock } from "../sensors/locks.mjs";
 import { evaluate } from "../sensors/policy-engine.mjs";
 import type { PolicyDecision } from "../sensors/policy-engine.mjs";
@@ -48,6 +50,7 @@ export const HANDLERS: Partial<Record<ActionKind, Handler>> = {
   "task.handoff": handoffHandler,
   "task.report": reportHandler,
   "task.ask": askHandler,
+  "task.delegate": delegateChild,
   "lock.take": (home, a, now) => {
     const got = takeLock(home, a.target, holder(a.source), now);
     if (!got.ok) throw new Error("another session holds this file");
@@ -110,6 +113,10 @@ export async function requestAction(input: unknown, ctx: ActionContext): Promise
     verdict = refusal !== undefined ? { decision: "deny", rule: "guard", why: `Refused: ${String(refusal.refuse).slice(0, 300)}.` } : decide(home, env);
   } catch {
     verdict = { decision: "deny", rule: "error", why: "Refused: the policy check failed." };
+  }
+  // Board Q7: an agent's first child task in a tree asks the human, whatever the autonomy rules say (P7-014).
+  if (verdict.decision === "allow" && env.kind === "task.delegate" && env.source.kind !== "human" && !treeApproved(home, rootOf(home, env.target))) {
+    verdict = { decision: "ask", rule: "tree", why: "The first child task of this tree waits for the human to approve the tree." };
   }
   if (verdict.decision === "ask" && env.source.kind === "human") verdict = { ...verdict, decision: "allow", why: `${verdict.why} The human asked for it.` };
 

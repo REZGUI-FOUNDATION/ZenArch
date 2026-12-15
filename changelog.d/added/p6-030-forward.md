@@ -1,0 +1,1 @@
+Forward free-text chat messages to the bots lead: off by default, only the human turns it on, the message reaches the live lead session marked as untrusted text after the send gate, and each forward is audited without its text (thanks @reztahardz)

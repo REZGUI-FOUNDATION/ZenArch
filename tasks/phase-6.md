@@ -40,7 +40,7 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 | P6-027 | Docs: `docs/channels.md` (the contract, what leaves the PC, the bots lead) | docs | 🎨 design | any | P6-026 | - |
 | P6-028 | Core: paired chats in the control document `chats.json` (pair by a code shown on the PC, list, revoke), human source only, audited; an unpaired chat's message dropped and audited | feat | ✅ done | any | P6-020 | [design](../docs/design/P6-020-chat-channel.md) |
 | P6-029 | Core: the notice text and the 6-letter decision references, the title passed through the send gate (pure) | feat | ✅ done | any | P6-020 | [design](../docs/design/P6-020-chat-channel.md) |
-| P6-030 | Core: forward free-text chat messages to the bots lead, off by default, through the hand-off path of a live lead | feat | 🟢 ready | any | P6-021, P6-022, P3-032 | [design](../docs/design/P6-021-bots-lead.md) |
+| P6-030 | Core: forward free-text chat messages to the bots lead, off by default, through the hand-off path of a live lead | feat | ✅ done | any | P6-021, P6-022, P3-032 | [design](../docs/design/P6-021-bots-lead.md) |
 
 ## C. One inbox (M6-C)
 
@@ -50,7 +50,7 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 | P6-041 | One inbox: which items (decisions, human steps, channel messages, webhooks, captures), their order, and read state in the control state | design | ✅ done | any | - | [design](../docs/design/P6-041-inbox.md) |
 | P6-042 | Server: incoming webhook route, a token per hook, body and rate limits, secret redaction; reach beyond loopback as the board picks (Q4) | feat | ✅ done | any | P6-040, P6-048, P5-013 | [design](../docs/design/P6-040-webhooks.md) |
 | P6-043 | Core: outgoing webhooks as actions through the policy engine and the send gate, audited (board Q5) | feat | ✅ done | any | P6-040, P3-040, P4-028 | [design](../docs/design/P6-040-webhooks.md) |
-| P6-044 | Core: the inbox fold: one list from Needs you, human steps, channel messages and webhooks, read state in the control state (pure) | feat | 🟢 ready | any | P6-041, P2-041, P3-053 | [design](../docs/design/P6-041-inbox.md) |
+| P6-044 | Core: the inbox fold: one list from Needs you, human steps, channel messages and webhooks, read state in the control state (pure) | feat | ✅ done | any | P6-041, P2-041, P3-053 | [design](../docs/design/P6-041-inbox.md) |
 | P6-045 | UI: the inbox view, with a filter by channel | feat | 🟢 ready | any | P6-044, P6-049 | [design](../docs/design/P6-041-inbox.md) |
 | P6-046 | Test: one item from each channel lands once in the inbox (milestone M6-C) | test | 🎨 design | any | P6-044, P6-024, P6-042 | - |
 | P6-047 | Docs: `docs/webhooks.md` and the inbox | docs | 🎨 design | any | P6-046 | - |
@@ -63,7 +63,7 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 |---|---|---|---|---|---|---|
 | P6-060 | Bot profile format v1: name, channel, owner, capabilities, autonomy, risk ceiling; versioned like the plugin contract | design | ✅ done | any | - | [design](../docs/design/P6-060-bot-profile.md) |
 | P6-061 | Universal capture: photo, link, voice file, screenshot; where it is stored; its sensitivity label; who sorts it into a project | design | ✅ done | any | - | [design](../docs/design/P6-061-capture.md) |
-| P6-062 | Core: bot profiles in the control state, checked and audited; bots join the agent register | feat | 🟢 ready | any | P6-060, P6-069, P3-023 | [design](../docs/design/P6-060-bot-profile.md) |
+| P6-062 | Core: bot profiles in the control state, checked and audited; bots join the agent register | feat | ✅ done | any | P6-060, P6-069, P3-023 | [design](../docs/design/P6-060-bot-profile.md) |
 | P6-063 | UI: the bots registry in the Agents tab | feat | 🟢 ready | any | P6-062 | [design](../docs/design/P6-060-bot-profile.md) |
 | P6-064 | Server: capture upload route (photo, screenshot, voice file, link), size limits, label S2, kept in the data home | feat | 🟢 ready | any | P6-061, P6-070, P4-029 | [design](../docs/design/P6-061-capture.md) |
 | P6-065 | Core: sort a capture into a project by the rule the board picks (Q6) | feat | 🟢 ready | any | P6-064 | [design](../docs/design/P6-061-capture.md) |

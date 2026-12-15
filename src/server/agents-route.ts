@@ -12,6 +12,8 @@ import type { Heartbeat, RegisterRow } from "../core/register.ts";
 import { sitrepWindow } from "../core/sitrep.ts";
 import { foldStatus } from "../core/status.ts";
 import { readTasks } from "../core/tasks.ts";
+import type { BotProfile } from "../core/bot-profile.ts";
+import { channelSignals, listBots } from "../core/bots.ts";
 import type { Route } from "./http.ts";
 import { recordsSince } from "./source.ts";
 import { readJsonWrite, reply } from "./write.ts";
@@ -24,10 +26,19 @@ export interface RegisterViewRow extends RegisterRow {
   mayLead: boolean;
 }
 
+/** The bot profiles; a damaged file shows no bots rather than breaking the register. */
+function botsOrNone(home: string): BotProfile[] {
+  try {
+    return listBots(home);
+  } catch {
+    return [];
+  }
+}
+
 export function registerView(home: string, now: Date = new Date()): { agents: RegisterViewRow[] } {
   const { from, to } = sitrepWindow(now);
   const records = recordsSince(home, from, to);
-  const rows = buildRegister(foldStatus(records, to), foldAgents(records));
+  const rows = buildRegister(foldStatus(records, to), foldAgents(records), botsOrNone(home), channelSignals(records));
   const tasks = readTasks(home).tasks;
   const leads = readLeads(home);
   return { agents: rows.map((r) => ({ ...r, heartbeat: heartbeat(r, to), queue: queueFor(tasks, r.id).length, mayLead: Object.hasOwn(leads, r.id) })) };

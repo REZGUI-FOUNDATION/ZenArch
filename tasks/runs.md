@@ -10,7 +10,7 @@ One row per unattended run (since 15/12/2026). How it works: [README.md](README.
 | `policy-2` | Around the policy engine: the answer proof (#331), the card, the personal and remembered lists | `docs/design/RUN_LOG_P2_POLICY_2.md` | P2-118, P2-119, P2-122, P2-023, P2-112 to P2-114 |
 | `needs-you` | Network map, Needs-you, situation report; then the mode switch, the policy docs and the stop button | `claude/dazzling-mendel-dkn782` | P1-083, P1-084, P1-086, P2-041 to P2-044, P2-072, P2-038, P2-039, P2-053 |
 | `alerts` | Attention manager, then the open security findings #332 and #333 | `docs/design/RUN_LOG_P2_ALERTS.md` | P2-091 to P2-094, P2-120, P2-121 |
-| `lead-review` | The brief and the lead, Daily Review, then the design of P1-064 | `docs/design/RUN_LOG_P2_LEAD.md` | P2-061, P2-062, P2-064, P2-065, P2-081 to P2-083, P1-064 |
+| `lead-review` | The brief and the lead, Daily Review, then connecting Claude Code in one click | `docs/design/RUN_LOG_P2_LEAD.md` | P2-061, P2-062, P2-064, P2-065, P2-081 to P2-083, P1-064, P1-102 to P1-105 |
 | `phase-6` | Phase 6 | `docs/design/RUN_LOG_P6.md` | P6-001 to P6-081 |
 | `phase-7` | Phase 7 | `docs/design/RUN_LOG_P7.md` | P7-001 to P7-081 |
 | `phase-8` | Phase 8 | `docs/design/RUN_LOG_P8.md` | P8-001 to P8-081 |
