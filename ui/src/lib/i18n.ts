@@ -112,6 +112,8 @@ const en = {
   "decision.left": "{s} s left",
   "decision.over": "Time is up: answer in the session",
   "decision.allow": "Allow",
+  "decision.always": "Always allow here",
+  "decision.alwaysHint": "Allow now, and from now on allow this exact command in this project without asking (normal mode). Settings lists it, with remove.",
   "decision.from": "Asked by the session in {project}",
   "decision.fromSession": "Asked by a session",
   "decision.mode": "mode: {mode}",
