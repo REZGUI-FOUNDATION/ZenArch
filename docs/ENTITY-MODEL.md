@@ -27,7 +27,7 @@ A family is a **role**, never a product. Products appear only as examples.
 | Providers and gateways | Models and the routers in front of them | `adapter-provider` | Phase 5 and 7 |
 | Bots and channels | Chat bots, mail, webhooks | `adapter-bot` | Phase 6 |
 | Your computer | Files, git, logs, schedules | sensor plugins | Sensors *built* |
-| **Devices and places** | Home, cameras, energy, network, vehicles, machines | a new kind, added when the first such plugin exists | **Phase 9** |
+| **Devices and places** | Home, cameras, energy, network, vehicles, machines | `adapter-device` | **Phase 9**: observe only *built* (`src/core/devices.ts`) |
 
 **Devices and places are first-class in the design today**, even though their plugins come later: nothing in the core may assume that a resource is an AI agent. A plugin may group families under four sectors (intelligence, digital, infrastructure and data, physical) in the registry; the screen itself never grows one tab per sector.
 

@@ -62,7 +62,7 @@ Rows are coarse: they are split again when phase 8 ends. A build row stays `desi
 |---|---|---|---|---|---|---|
 | P9-060 | Safety model for devices and places: observe first, L3 with approval, safety-critical control left to the device (L4), digital twin, desired against actual state, failing safe | design | ✅ done | any | - | [design](../docs/design/P9-060-device-safety.md) |
 | P9-061 | The device plugin family: manifest kind, capabilities, connections (examples: a home hub such as Home Assistant, MQTT, Matter), read only first | design | ✅ done | any | - | [design](../docs/design/P9-061-device-family.md) |
-| P9-062 | Core: the `device` resource and its events in the entity model, observe only | feat | 🟢 ready | any | P9-061 | - |
+| P9-062 | Core: the `device` resource and its events in the entity model, observe only | feat | ✅ done | any | P9-061 | - |
 | P9-063 | Policy: the deny list grows with safety-critical device control as the board fixes it (Q19); it is never a plugin | feat | 🟢 ready | any | P9-060, P9-072, P2-032 | [Q19](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 | P9-064 | Plugin: home hub adapter, read only, isolated, network reach as the board picks (Q20) | feat | 🙋 board | any | P9-061, P4-015 | [Q20](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 | P9-065 | Core: desired and actual state per device (pure fold), and a read-only digital twin of a place | feat | 🟢 ready | any | P9-062 | - |
