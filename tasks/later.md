@@ -83,7 +83,7 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P4-014 | Test: an undeclared plugin write is refused, a declared one works (milestone M4-A) | test | ✅ done | any | P4-012 | - |
 | P4-015 | Loader: which plugins run isolated by default (board question Q1) | feat | 🙋 board | any | P4-012 | [Q1](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P4-016 | Docs: plugin isolation, what it stops and what it does not | docs | ✅ done | any | P4-012 | - |
-| P4-017 | Core: tree hash of a plugin folder (pure; symlinks refused) | feat | 🟢 ready | any | P4-002 | - |
+| P4-017 | Core: tree hash of a plugin folder (pure; symlinks refused) | feat | ✅ done | any | P4-002 | - |
 | P4-018 | Core: plugin check report: manifest, pinned versions, install scripts, secrets, permissions | feat | 🟢 ready | any | P4-017 | - |
 | P4-019 | Plugin check: allowed licenses (board question Q2) | feat | 🙋 board | any | P4-018 | [Q2](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P4-020 | Core: plugin lock file and `zenarch plugins check` / `accept`, audited | feat | 🟢 ready | any | P4-018 | - |
