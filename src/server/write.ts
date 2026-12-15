@@ -3,6 +3,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { fetchSiteAllowed, originAllowed } from "./guard.ts";
 import { send } from "./http.ts";
+import { phoneOf } from "./phone-request.ts";
 
 export const MAX_BODY = 16 * 1024;
 export const JSON_TYPE = "application/json; charset=utf-8";
@@ -41,7 +42,9 @@ export function sameOriginWrite(req: IncomingMessage, res: ServerResponse): bool
   const site = req.headers["sec-fetch-site"];
   const siteValue = Array.isArray(site) ? site[0] : site;
   const port = Number(req.headers.host?.split(":").pop());
-  if (origin === undefined || !originAllowed(origin, port) || !fetchSiteAllowed(siteValue) || (siteValue !== undefined && siteValue !== "same-origin")) {
+  // On the phone listener (P6-013) its own guard already matched a present Origin to the listener's origin.
+  const known = phoneOf.has(req) || (origin !== undefined && originAllowed(origin, port));
+  if (origin === undefined || !known || !fetchSiteAllowed(siteValue) || (siteValue !== undefined && siteValue !== "same-origin")) {
     reply(res, 403, { error: "same-origin requests only" });
     return false;
   }
