@@ -12,6 +12,16 @@ Facts read 15/12/2026 from the project's docs on GitHub (docs.openclaw.ai was no
 - Reads: `sessions.list` (rows carry `hasActiveRun` and `activeRunIds`), `sessions.describe`, `sessions.subscribe`; events `sessions.changed`, `session.message`, `presence` ([rpc-session-control.md](https://github.com/openclaw/openclaw/blob/main/docs/gateway/protocol/rpc-session-control.md), [rpc-bootstrap-and-events.md](https://github.com/openclaw/openclaw/blob/main/docs/gateway/protocol/rpc-bootstrap-and-events.md)). `agents.list` exists; its shape [TO VERIFY].
 - Auth: a shared secret in `connect.params.auth.token` or `auth.password`; `gateway.auth.mode: "none"` skips it ([auth.md](https://github.com/openclaw/openclaw/blob/main/docs/gateway/protocol/auth.md)). The default bind and port of the gateway [TO VERIFY]; the Control UI is shown at `http://127.0.0.1:18789` ([configuration.md](https://github.com/openclaw/openclaw/blob/main/docs/gateway/configuration.md)).
 
+### Checked on a real gateway (15/12/2026)
+OpenClaw 2026.12.12 from npm, run on loopback with `openclaw gateway --dev --bind loopback --auth none`, read with `scripts/openclaw-fixture.mjs` (P5-021). The protocol docs cited below are the copies shipped in that package, under `docs/gateway/protocol/`.
+- Engines: Node `>=24.16.0 <25 || >=26.1.0`. `--bind` defaults to loopback; `--dev` uses port 19001.
+- At start the gateway tried to reach `telemetry.openclaw.ai`; the cloud run's network blocked it. ZenArch never starts the gateway, but the setup doc (P5-025) must say so.
+- Handshake: the gateway first sends the event `connect.challenge` with `{nonce, ts}`. `connect.params.client.mode` must be one of `webchat`, `cli`, `ui`, `backend`, `node`, `worker`, `probe`, `test`; the docs example `"operator"` is refused with `INVALID_REQUEST`.
+- **A device identity is required even with auth `none`**: without one the answer is `NOT_PAIRED` (`DEVICE_IDENTITY_REQUIRED`). The client sends an Ed25519 public key and signs the challenge (payload v3, see `auth.md`). On direct loopback the pairing is approved without a prompt, and `hello-ok.auth.deviceToken` carries a token for that device. So reading OpenClaw means ZenArch keeps a private key, and maybe the token: board question Q13.
+- `handshake.md` lets a "trusted local backend client" (`client.id: "gateway-client"`, mode `backend`) skip the device on loopback, but only with the shared gateway token, and it is "reserved for internal control-plane RPCs". ZenArch is not that client.
+- `sessions.list` rows carry `key`, `sessionId`, `label`, `displayName`, `agentId`, `kind`, `hasActiveRun`, `activeRunIds`, `updatedAt`, `archived`, `abortedLastRun`, `permissionModePending` and more; no error field was seen (no run failed in the test). `agents.list` gives `{defaultId, agents: [{id, name, identity, workspace, model}]}`.
+- Events seen: `sessions.changed` (reasons `create`, `send`, `participants`, `agent.input.settled`), `session.message`, `chat`. `sessions.subscribe` answers `{subscribed: true}`.
+
 Other candidates were not surveyed in depth; [docs/comparison.md](../comparison.md) lists the projects we know.
 
 ## Options
@@ -34,4 +44,4 @@ Read only: the client sends only `connect` and the read methods on its list; any
 Normalizer on the fixture; the client refuses a non-loopback URL and a non-read method; the plugin journals only on change and shows an outage, then recovery, against a loopback fake.
 
 ## Split
-Rows P5-021 to P5-025 in [tasks/later.md](../../tasks/later.md). Shared secret: board question Q10.
+Rows P5-021 to P5-025 in [tasks/later.md](../../tasks/later.md). Shared secret: board question Q10. Device key and token: board question Q13.

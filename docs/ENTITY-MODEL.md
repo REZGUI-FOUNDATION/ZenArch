@@ -43,11 +43,11 @@ The same agent may edit a file freely and still need you to publish a site. The 
 |---|---|---|
 | L0 | Read only | read a status, a log |
 | L1 | Allowed in advance by your settings | edit files in a project you trust |
-| L2 | Needs your approval each time | push, publish, send a message, spend money |
-| L3 | High real-world effect: approval plus a shown effect | open a door, move a device, place a trade |
+| L2 | Needs your approval each time | push, publish, send a message |
+| L3 | High real-world effect: approval plus a shown effect | spend money, change permissions or hooks, open a door, move a device, place a trade |
 | L4 | Never from a model | anything on the fixed deny list; safety-critical control stays with the device's own safety system |
 
-The approval card shows **what will change** before you decide (the effect), and keeps the suggestion apart from the execution. Classification starts in phase 2; the full ladder lands in phase 4. **L4 is the deny list, and it is never a plugin.**
+The approval card shows **what will change** before you decide (the effect), and keeps the suggestion apart from the execution. Classification starts in phase 2; the full ladder lands in phase 4. **L4 is the deny list, and it is never a plugin.** The contract: [design/P2-030-policy-engine.md](design/P2-030-policy-engine.md).
 
 ## 5. Resources are linked
 A light graph, kept as one table of links in the SQLite index: company → project → session, agent, repository, server, later device. It lets one order cover "project A, its agents and its server". Seed in phase 1 (projects), used by orders in phase 3, drawn as a graph with the Second Brain in phase 8.
