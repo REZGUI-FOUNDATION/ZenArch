@@ -65,7 +65,7 @@ Rows are coarse: they are split again when phase 6 ends. A build row stays `desi
 | P7-064 | Core: the context bridge pack from the brief, the receipts and the report, labelled and passed through the send gate | feat | 🟢 ready | any | P7-061, P2-064, P4-028 | - |
 | P7-065 | Test: a failed step is undone with fake steps, each compensation approved first (milestone M7-D) | test | 🟢 ready | any | P7-063 | - |
 | P7-066 | Docs: `docs/linked-operations.md` and the context bridge | docs | 🟢 ready | any | P7-065, P7-064 | - |
-| P7-067 | Core: the compensation of one step (git from the checkpoint and the receipt, a given action, or none) and the next one to propose, in reverse order (pure) | feat | 🟢 ready | any | P7-062, P3-060 | - |
+| P7-067 | Core: the compensation of one step (git from the checkpoint and the receipt, a given action, or none) and the next one to propose, in reverse order (pure) | feat | ✅ done | any | P7-062, P3-060 | - |
 | P7-068 | UI: an operation, step by step: checkpoint, receipt, effect, and the compensation card | feat | 🟢 ready | any | P7-063 | - |
 | P7-069 | Core: the context pack in the hand-off and in the hand-over brief | feat | 🟢 ready | any | P7-064, P2-064 | - |
 
