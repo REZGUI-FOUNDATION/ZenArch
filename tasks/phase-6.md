@@ -61,15 +61,16 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
-| P6-060 | Bot profile format v1: name, channel, owner, capabilities, autonomy, risk ceiling; versioned like the plugin contract | design | 🟢 ready | any | - | - |
+| P6-060 | Bot profile format v1: name, channel, owner, capabilities, autonomy, risk ceiling; versioned like the plugin contract | design | ✅ done | any | - | [design](../docs/design/P6-060-bot-profile.md) |
 | P6-061 | Universal capture: photo, link, voice file, screenshot; where it is stored; its sensitivity label; who sorts it into a project | design | 🟢 ready | any | - | [Q6](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P6-062 | Core: bot profiles in the control state, checked and audited; bots join the agent register | feat | 🎨 design | any | P6-060, P3-023 | - |
-| P6-063 | UI: the bots registry in the Agents tab | feat | 🎨 design | any | P6-062 | - |
+| P6-062 | Core: bot profiles in the control state, checked and audited; bots join the agent register | feat | 🟢 ready | any | P6-060, P6-069, P3-023 | [design](../docs/design/P6-060-bot-profile.md) |
+| P6-063 | UI: the bots registry in the Agents tab | feat | 🟢 ready | any | P6-062 | [design](../docs/design/P6-060-bot-profile.md) |
 | P6-064 | Server: capture upload route (photo, screenshot, voice file, link), size limits, label S2, kept in the data home | feat | 🎨 design | any | P6-061, P4-029 | - |
 | P6-065 | Core: sort a capture into a project by the rule the board picks (Q6) | feat | 🙋 board | any | P6-064 | [Q6](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 | P6-066 | UI: a capture button on the phone layout, with the project chosen or suggested | feat | 🎨 design | any | P6-064, P6-005 | - |
 | P6-067 | Test: a capture reaches the right project (milestone M6-D) | test | 🎨 design | any | P6-065 | - |
 | P6-068 | Docs: `docs/capture.md` and the bot profile format | docs | 🎨 design | any | P6-067 | - |
+| P6-069 | Core: the pure check of a bot profile, format v1 (fields, capabilities from the action kinds, ceiling L0 to L2, a higher format refused) | feat | 🟢 ready | any | P6-060 | [design](../docs/design/P6-060-bot-profile.md) |
 
 ## E. Phase exit (M6-E)
 
