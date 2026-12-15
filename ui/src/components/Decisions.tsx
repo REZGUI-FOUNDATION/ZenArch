@@ -11,7 +11,7 @@ import { Shape } from "./Status.tsx";
 
 const button = "min-h-9 rounded-md px-3 text-sm font-medium focus-visible:outline-2 transition-transform duration-150 active:scale-[0.97] disabled:opacity-50";
 
-function Card({ d, t, now }: { d: Decision; t: T; now: number }) {
+export function DecisionCard({ d, t, now }: { d: Decision; t: T; now: number }) {
   const [busy, setBusy] = useState(false);
   const [why, setWhy] = useState<string | undefined>();
   const [note, setNote] = useState<string | undefined>();
@@ -70,5 +70,5 @@ function Card({ d, t, now }: { d: Decision; t: T; now: number }) {
 /** The cards, oldest first; the clock ticks every second only while one is shown. */
 export function Decisions({ list, t }: { list: Decision[]; t: T }) {
   const now = useNow(1000);
-  return <>{list.map((d) => <Card key={d.id} d={d} t={t} now={now} />)}</>;
+  return <>{list.map((d) => <DecisionCard key={d.id} d={d} t={t} now={now} />)}</>;
 }

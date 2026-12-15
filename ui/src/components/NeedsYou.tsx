@@ -16,14 +16,17 @@ const REASON: Record<Exclude<Ask["reason"], "approvals">, Key> = {
   permission: "reason.permission", elicitation: "reason.elicitation", input: "reason.input", "idle-prompt": "reason.idle-prompt", approval: "reason.approval",
 };
 
-function Card({ ask, t, lang, live, now, pins }: { ask: Ask; t: T; lang: Lang; live: LiveState; now: number; pins: Pins }) {
+/** The words for why an ask waits. */
+export const reasonText = (ask: Ask, t: T) => (ask.reason === "approvals" ? (ask.n === 1 ? t("reason.approvalsOne") : t("reason.approvals", { n: ask.n ?? 0 })) : t(REASON[ask.reason]));
+
+export function AskCard({ ask, t, lang, live, now, pins }: { ask: Ask; t: T; lang: Lang; live: LiveState; now: number; pins: Pins }) {
   const w = ask.item ? waited(ask.item, live, now) : undefined;
   const d = w ? duration(w.ms, lang) : undefined;
   return (
     <li className="rounded-lg border border-hairline border-s-2 border-s-torii bg-paper p-4">
       <p className="flex items-center gap-2 font-semibold">
         <Shape kind="needs" />
-        {ask.reason === "approvals" ? (ask.n === 1 ? t("reason.approvalsOne") : t("reason.approvals", { n: ask.n ?? 0 })) : t(REASON[ask.reason])}
+        {reasonText(ask, t)}
         {ask.tool !== undefined && <span className="font-normal text-stone">{t("needs.tool", { tool: ask.tool })}</span>}
         {ask.item && <span className="ms-auto"><SessionTools session={ask.item.session} pins={pins} t={t} /></span>}
       </p>
@@ -58,7 +61,7 @@ export function NeedsYou({ asks, t, lang, live, now, pins }: { asks: Ask[]; t: T
       ) : (
         <ol className="flex flex-col gap-3">
           <Decisions list={decisions} t={t} />
-          {list.map((ask) => <Card key={ask.key} ask={ask} t={t} lang={lang} live={live} now={now} pins={pins} />)}
+          {list.map((ask) => <AskCard key={ask.key} ask={ask} t={t} lang={lang} live={live} now={now} pins={pins} />)}
         </ol>
       )}
       {muted.length > 0 && (

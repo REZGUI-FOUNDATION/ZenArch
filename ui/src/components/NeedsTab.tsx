@@ -1,0 +1,96 @@
+// The Needs-you tab (P2-041, board decision 1 of 15/12/2026): one list of permission requests and waiting
+// sessions, oldest first, and a pane with the selected one. Requests are answered in the pane; other asks are
+// answered in their session. The pane shows the risk, then the card with the effect, the source, Allow and Deny. Right to left mirrors the two panes (the grid follows the page direction).
+// The risk mark has its place but no value: the policy engine brings it (P2-021, P2-023); nothing is invented.
+import { useEffect, useRef, useState } from "react";
+import { useNow } from "../hooks/useNow.ts";
+import type { Sitrep } from "../lib/api.ts";
+import { project } from "../lib/decisions.ts";
+import { duration } from "../lib/format.ts";
+import type { Lang, T } from "../lib/i18n.ts";
+import { follow, inbox } from "../lib/inbox.ts";
+import type { Entry } from "../lib/inbox.ts";
+import { toAsks, withoutCarded } from "../lib/needs.ts";
+import { splitMuted } from "../lib/pins.ts";
+import type { Pins } from "../lib/pins.ts";
+import { waited } from "../lib/stream.ts";
+import type { LiveState } from "../lib/stream.ts";
+import { DecisionCard } from "./Decisions.tsx";
+import { AskCard, reasonText } from "./NeedsYou.tsx";
+import { Shape } from "./Status.tsx";
+
+/** The risk mark's place (board decision 1). Empty until the policy engine sets a level: said in words, never guessed. */
+export function RiskMark({ t, wide = false }: { t: T; wide?: boolean }) {
+  return (
+    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-dashed border-hairline px-1.5 text-[11px] text-stone" title={t("inbox.riskNone")}>
+      <span aria-hidden>?</span>{wide ? t("inbox.riskNone") : <span className="sr-only">{t("inbox.riskNone")}</span>}
+    </span>
+  );
+}
+
+const titleOf = (e: Entry, t: T) => (e.type === "decision" ? t("decision.title", { tool: e.d.tool }) : reasonText(e.ask, t));
+const whoOf = (e: Entry, t: T) => (e.type === "decision" ? (project(e.d.cwd) ?? t("decision.fromSession")) : e.ask.who);
+
+export function NeedsTab({ s, live, t, lang, pins }: { s: Sitrep; live: LiveState; t: T; lang: Lang; pins: Pins }) {
+  const now = useNow(1000);
+  const decisions = live.decisions ?? [];
+  const asks = splitMuted(withoutCarded(toAsks(s), decisions), pins.muted).shown;
+  const list = inbox(decisions, asks, now, (a) => (a.item ? waited(a.item, live, now).ms : undefined));
+  const [sel, setSel] = useState<string>();
+  const before = useRef<Entry[]>([]);
+  const cur = follow(before.current, list, sel);
+  useEffect(() => {
+    before.current = list;
+    if (cur !== sel) setSel(cur);
+  });
+  const picked = list.find((e) => e.key === cur);
+  if (list.length === 0) {
+    return (
+      <section aria-labelledby="inbox-title" className="py-6">
+        <h2 id="inbox-title" className="sr-only">{t("needs.title")}</h2>
+        <div className="rounded-xl border border-dashed border-hairline bg-raised p-6 text-sm"><p>{t("needs.empty")}</p><p className="mt-1 text-stone">{t("needs.emptyHint")}</p></div>
+      </section>
+    );
+  }
+  return (
+    <section aria-labelledby="inbox-title" className="grid items-start gap-4 py-4 lg:grid-cols-[minmax(16rem,24rem)_minmax(0,1fr)]">
+      <div className="rounded-xl border border-hairline bg-raised">
+        <h2 id="inbox-title" className="flex items-center gap-2 border-b border-hairline px-4 py-3 font-semibold">
+          <Shape kind="needs" />{t("needs.title")}<span aria-live="polite" className="ms-auto text-xs font-normal text-stone">{t("needs.waitingN", { n: list.length })}</span>
+        </h2>
+        <ul aria-label={t("inbox.list")} className="flex flex-col divide-y divide-hairline">
+          {list.map((e) => {
+            const on = e.key === cur;
+            return (
+              <li key={e.key}>
+                <button type="button" aria-current={on ? "true" : undefined} onClick={() => setSel(e.key)}
+                  className={`flex w-full flex-col gap-1 px-4 py-2.5 text-start text-sm transition-colors ${on ? "bg-sunken shadow-[inset_2px_0_0_var(--torii)] rtl:shadow-[inset_-2px_0_0_var(--torii)]" : "hover:bg-sunken"}`}>
+                  <span className="flex w-full items-center gap-2 font-medium"><Shape kind="needs" /><span className="truncate">{titleOf(e, t)}</span>{e.type === "decision" && <span className="ms-auto"><RiskMark t={t} /></span>}</span>
+                  <span className="flex w-full items-baseline gap-2 text-xs text-stone">
+                    <bdi className="truncate">{whoOf(e, t)}</bdi>
+                    <span className="ms-auto shrink-0 tabular-nums">{e.waitMs === undefined ? t("inbox.waitUnknown") : t("needs.waiting", { d: duration(e.waitMs, lang) })}</span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      {picked && (
+        <div aria-label={t("inbox.pane")} role="region" className="flex flex-col gap-3 rounded-xl border border-hairline bg-raised p-4">
+          {picked.type === "decision" ? (
+            <>
+              <p className="flex items-center gap-2 text-sm"><span className="text-stone">{t("inbox.risk")}</span><RiskMark t={t} wide /></p>
+              <ul><DecisionCard key={picked.key} d={picked.d} t={t} now={now} /></ul>
+            </>
+          ) : (
+            <>
+              <ul><AskCard ask={picked.ask} t={t} lang={lang} live={live} now={now} pins={pins} /></ul>
+              <p className="text-xs text-stone">{t("inbox.answerThere")}</p>
+            </>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
