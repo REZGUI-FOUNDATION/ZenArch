@@ -54,7 +54,7 @@ Rows are coarse: they are split again when phase 8 ends. A build row stays `desi
 | P9-044 | Card: the page or app, the action and its effect before approval | feat | 🟢 ready | any | P9-042, P9-047, P2-024 | - |
 | P9-045 | Test: every browser and computer action in a fixture passes a card at its risk level (milestone M9-C) | test | 🟢 ready | any | P9-043, P9-044 | - |
 | P9-046 | Docs: `docs/computer-control.md` (what ZenArch sees, what it never does) | docs | 🟢 ready | any | P9-045 | - |
-| P9-047 | Core: the host list in the control document `computer.json` (payments, account security), human source only, audited `computer.change` | feat | 🟢 ready | any | P9-040, P3-025 | [design](../docs/design/P9-040-computer-control.md) |
+| P9-047 | Core: the host list in the control document `computer.json` (payments, account security), human source only, audited `computer.change` | feat | ✅ done | any | P9-040, P3-025 | [design](../docs/design/P9-040-computer-control.md) |
 
 ## D. Devices and places (M9-D)
 
