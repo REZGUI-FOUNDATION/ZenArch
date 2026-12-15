@@ -1,8 +1,10 @@
 // Permission requests answered from the cockpit (P2-007, #177): one card per request, with the tool, the
 // short input, the session, the project and the time left before the agent's own prompt takes over.
+// Deny opens a short note to the agent (P2-008): Enter sends it (empty is fine), Shift+Enter is a new line,
+// Escape goes back.
 import { useState } from "react";
 import { useNow } from "../hooks/useNow.ts";
-import { answerDecision, project, secondsLeft } from "../lib/decisions.ts";
+import { answerDecision, MESSAGE_MAX, project, secondsLeft } from "../lib/decisions.ts";
 import type { Decision } from "../lib/decisions.ts";
 import type { T } from "../lib/i18n.ts";
 import { Shape } from "./Status.tsx";
@@ -12,12 +14,13 @@ const button = "min-h-9 rounded-md px-3 text-sm font-medium focus-visible:outlin
 function Card({ d, t, now }: { d: Decision; t: T; now: number }) {
   const [busy, setBusy] = useState(false);
   const [why, setWhy] = useState<string | undefined>();
+  const [note, setNote] = useState<string | undefined>();
   const left = secondsLeft(d, now);
   const name = project(d.cwd);
-  const answer = async (behavior: "allow" | "deny") => {
+  const answer = async (behavior: "allow" | "deny", message?: string) => {
     setBusy(true);
     setWhy(undefined);
-    const r = await answerDecision(d.id, behavior);
+    const r = await answerDecision(d.id, behavior, message?.trim() || undefined);
     // On success the stream removes the card; on a refusal say why and let the agent's own prompt decide.
     if (!r.ok) {
       setWhy(r.why);
@@ -36,10 +39,26 @@ function Card({ d, t, now }: { d: Decision; t: T; now: number }) {
         {name !== undefined && <bdi>{name}</bdi>}
         {d.session !== undefined && <bdi className="font-mono text-xs text-stone">{d.session.slice(0, 8)}</bdi>}
       </p>
-      <div className="mt-3 flex gap-2">
-        <button type="button" disabled={busy || left === 0} onClick={() => void answer("allow")} className={`${button} bg-ink text-paper`}>{t("decision.allow")}</button>
-        <button type="button" disabled={busy || left === 0} onClick={() => void answer("deny")} className={`${button} border border-strong`}>{t("decision.deny")}</button>
-      </div>
+      {note === undefined ? (
+        <div className="mt-3 flex gap-2">
+          <button type="button" disabled={busy || left === 0} onClick={() => void answer("allow")} className={`${button} bg-ink text-paper`}>{t("decision.allow")}</button>
+          <button type="button" disabled={busy || left === 0} onClick={() => setNote("")} className={`${button} border border-strong`}>{t("decision.deny")}</button>
+        </div>
+      ) : (
+        <form className="mt-3 flex flex-col gap-2" onSubmit={(e) => { e.preventDefault(); void answer("deny", note); }}>
+          <label className="text-xs text-stone" htmlFor={`note-${d.id}`}>{t("decision.note")}</label>
+          <textarea id={`note-${d.id}`} autoFocus rows={2} value={note} maxLength={MESSAGE_MAX} disabled={busy} onChange={(e) => setNote(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") setNote(undefined);
+              else if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); }
+            }}
+            className="resize-none rounded-md border border-strong bg-paper px-2 py-1.5 text-sm focus-visible:outline-2" />
+          <div className="flex gap-2">
+            <button type="submit" disabled={busy || left === 0} className={`${button} bg-ink text-paper`}>{t("decision.sendDeny")}</button>
+            <button type="button" disabled={busy} onClick={() => setNote(undefined)} className={`${button} text-stone hover:text-ink`}>{t("decision.back")}</button>
+          </div>
+        </form>
+      )}
       {why !== undefined && <p role="alert" className="mt-2 text-xs text-torii">{t("decision.failed", { why })}</p>}
     </li>
   );

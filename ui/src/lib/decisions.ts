@@ -13,6 +13,8 @@ export interface Decision {
 }
 
 const SHORT = 160;
+/** The server and the hook cut a deny message at this length. */
+export const MESSAGE_MAX = 500;
 
 /** The one line a person needs to judge the request: command, file path, address or pattern, else compact JSON. */
 export function shortInput(input: unknown): string {
