@@ -68,3 +68,4 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | P5-042 | [#353](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/353) | merged | Acceptance: multi-step task with a fake agent |
 | P5-043 | [#354](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/354) | merged | Acceptance: resume after the server is killed |
 | P5-046 | [#355](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/355) | merged | Prompt injection marks, no model (one re-run: unrelated chat race, fixed in #357) |
+| P5-016 | [#358](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/358) | merged | Connected tools screen |

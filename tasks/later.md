@@ -160,7 +160,7 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P5-016 | UI: connection screen (name, kind, state, last event, last beat, revoke) | feat | ✅ done | any | P5-013 | - |
 | P5-017 | Sensor: the status line saves its cost object next to `rate_limits` (fields read from the official docs) | feat | ✅ done | any | P5-004 | - |
 | P5-018 | Core: `costCells` fold: value, unit, source, kind, or "not recorded" with a reason (pure) | feat | ✅ done | any | P5-017 | - |
-| P5-019 | UI and report: a cost column per agent, labelled API-equivalent where it is | feat | 🟢 ready | any | P5-018 | - |
+| P5-019 | UI and report: a cost column per agent, labelled API-equivalent where it is | feat | ✅ done | any | P5-018 | - |
 | P5-020 | Price table estimates (board question Q9) | feat | 🙋 board | board | P5-018 | [Q9](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P5-021 | OpenClaw adapter: normalizer and redacted fixture (pure) | feat | 🟢 ready | any | P5-001 | - |
 | P5-022 | OpenClaw adapter: loopback WebSocket client with a read-only method list | feat | 🟢 ready | any | P5-021 | - |

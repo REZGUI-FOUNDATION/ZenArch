@@ -31,6 +31,7 @@ export interface SitrepSession {
   filesChanged: string[];
   blocker?: string;
   ask?: NeedsYouItem;
+  cost?: { recorded: true; value: number; unit: "USD"; kind: "estimate"; source: string } | { recorded: false; reason: string };
 }
 
 export interface AgentRow {

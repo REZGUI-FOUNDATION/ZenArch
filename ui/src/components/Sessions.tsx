@@ -33,7 +33,7 @@ export function Sessions({ s, t, lang, pins }: { s: Sitrep; t: T; lang: Lang; pi
       <div className="mt-4 overflow-x-auto rounded-lg border border-hairline">
         <table className="w-full text-sm">
           <thead className="border-b border-hairline bg-raised">
-            <tr>{(["col.status", "col.project", "col.session", "col.model", "col.prompts", "col.tools", "col.failed", "col.files", "col.blocker"] as Key[]).map((k) => <th key={k} scope="col" className={`${th} ${NUM.has(k) ? "text-end" : "text-start"}`}>{t(k)}</th>)}<th scope="col" className={th}><span className="sr-only">{t("pins.title")}</span></th></tr>
+            <tr>{(["col.status", "col.project", "col.session", "col.model", "col.prompts", "col.tools", "col.failed", "col.files", "col.blocker", "col.cost"] as Key[]).map((k) => <th key={k} scope="col" className={`${th} ${NUM.has(k) ? "text-end" : "text-start"}`}>{t(k)}</th>)}<th scope="col" className={th}><span className="sr-only">{t("pins.title")}</span></th></tr>
           </thead>
           <tbody className="divide-y divide-hairline">
             {list.map((x) => {
@@ -49,6 +49,7 @@ export function Sessions({ s, t, lang, pins }: { s: Sitrep; t: T; lang: Lang; pi
                   <td className={`${td} text-end tabular-nums`}>{n(x.toolFailures)}</td>
                   <td className={`${td} max-w-64 font-mono text-xs`}><bdi className="line-clamp-2">{x.filesChanged.join(", ")}</bdi></td>
                   <td className={`${td} max-w-64 text-stone`}><bdi>{x.blocker === undefined ? "" : blockerText(x.blocker, t)}</bdi></td>
+                  <td className={`${td} tabular-nums text-stone`} title={x.cost === undefined ? undefined : x.cost.recorded ? t("cost.estimateNote") : x.cost.reason}>{x.cost?.recorded === true ? t("cost.estimate", { value: x.cost.value.toFixed(2) }) : t("notRecorded")}</td>
                   <td className={td}><SessionTools session={x.session} pins={pins} t={t} /></td>
                 </tr>
               );

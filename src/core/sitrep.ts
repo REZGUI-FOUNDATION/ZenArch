@@ -4,6 +4,7 @@
 // the state comes from folding ALL records up to `to`. It never invents a number.
 
 import { foldAgents } from "./agents.ts";
+import type { CostCell } from "./cost.ts";
 import type { PendingDecision } from "./decisions.ts";
 import { activeAutoRuns } from "./autorun.ts";
 import type { AutoRun } from "./autorun.ts";
@@ -36,6 +37,8 @@ export interface SitrepSession {
   filesChanged: string[];
   blocker?: string;
   ask?: NeedsYouItem;
+  /** Cost of the session (P5-019): Claude Code's own list-price estimate, or "not recorded" with the reason. */
+  cost?: CostCell;
 }
 
 export interface Sitrep {
@@ -147,7 +150,7 @@ export function sitrepWindow(now: Date, lastReportTo?: Date): { from: Date; to: 
   return { from: new Date(from), to: new Date(now.getTime()) };
 }
 
-export function buildSitrep(records: Iterable<JournalRecord>, input: { from: Date; to: Date; rateLimits?: unknown; options?: Partial<StatusOptions>; paths?: boolean; decisions?: readonly PendingDecision[] }): Sitrep {
+export function buildSitrep(records: Iterable<JournalRecord>, input: { from: Date; to: Date; rateLimits?: unknown; options?: Partial<StatusOptions>; paths?: boolean; decisions?: readonly PendingDecision[]; costOf?: (session: string) => CostCell }): Sitrep {
   const { from, to } = input;
   const fromMs = from.getTime();
   const toMs = to.getTime();
@@ -195,6 +198,7 @@ export function buildSitrep(records: Iterable<JournalRecord>, input: { from: Dat
     if (blocker !== undefined) s.blocker = blocker;
     const ask = needsYouItem(row, to);
     if (ask) s.ask = ask;
+    if (input.costOf !== undefined) s.cost = input.costOf(row.session);
     return s;
   });
   const report: Sitrep = { from: from.toISOString(), to: to.toISOString(), sessions, needsYou: needsYouList(rows, to), agents: foldAgents(upToEnd), autoRuns: activeAutoRuns(upToEnd, to), contacts: directContacts(upToEnd, from, to), quota: quotaCell(input.rateLimits) };
@@ -231,6 +235,7 @@ function sessionLine(s: SitrepSession): string {
   const parts = [`${s.prompts} prompts`, `${s.toolCalls} tool calls${failed}`];
   if (s.filesChanged.length > 0) parts.push(`files: ${s.filesChanged.join(", ")}`);
   if (s.blocker !== undefined) parts.push(`blocker: ${s.blocker}`);
+  if (s.cost?.recorded === true) parts.push(`cost about $${s.cost.value.toFixed(2)} (estimate at list price, not a bill)`);
   return `${head}, ${parts.join(", ")}`;
 }
 
