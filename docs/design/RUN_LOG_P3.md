@@ -45,4 +45,6 @@ One line per task taken by the unattended cloud run (board brief of 15/12/2026).
 | P3-049 | #439 | merged | Sessions tab: locked files per session, with a Release button (asks first); `GET /api/locks` sends names only, `POST /api/locks/release` is audited as `lock.release`; milestone M3-E done |
 | P3-053 | #448 | merged | Needs you: each open human step is a "Your step" card with Done (note) and Can't do (reason); only the local UI gets the steps; the live stream also follows the control folder |
 | P3-056 | #454 | merged | `docs/human-executor.md`: a human step, who opens one, the "Your step" card, the answer, what is kept and who sees it, what is not built yet |
-| P3-062 | (this PR) | open | Tasks tab: a Receipts fold on cards in review or done: the claim, then the proof, then the effect and the undo line (`GET /api/tasks/receipts`); milestone M3-H done |
+| P3-062 | #498 | merged | Tasks tab: a Receipts fold on cards in review or done: the claim, then the proof, then the effect and the undo line (`GET /api/tasks/receipts`); milestone M3-H done |
+| P3-021, P3-066, P3-067 | - | blocked | Need the board PC or a dual-core 8 GB laptop: the 7-day recurring run (M3-A), the lead measurements, then the default lead cap from them (Q9) |
+| P3-037 | - | blocked | Live check of 5 real tasks (M3-C) on the board PC; waits for the `orders` run (P3-032 to P3-036) |

@@ -51,7 +51,7 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | P2-112 | Core: personal deny list in `control/deny.json`, human source only, audited, empty at start | feat | 🟢 ready | any | P2-032 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-113 | Core and card: "always allow" for the same command in the same project, never for L3, human source only | feat | 🟢 ready | any | P2-032, P2-007 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-114 | UI: Settings lists for the personal deny list and the remembered approvals, with remove | feat | 🟢 ready | any | P2-112, P2-113 | [design](../docs/design/P2-030-policy-engine.md) |
-| P2-115 | Core and UI: the three days of watching: fixed list enforced, asks only counted, then the human turns the policy on | feat | 🟢 ready | any | P2-110, P2-037 | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-115 | Core and UI: the three days of watching: fixed list enforced, asks only counted, then the human turns the policy on | feat | ✅ done | any | P2-110, P2-037 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-116 | Setup: `zenarch setup --policy` (off by default until the live check P2-117) adds the policy hook with `onFailure: "block"` and the `permissions.deny` rules of D1 and D2 | feat | 🟢 ready | any | P2-110, P2-035 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-117 | Live check on a real PC: deny and ask in both modes, and the time the hook adds to each call | test | 🙋 board | board | P2-115, P2-116, P2-118, P2-119 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-118 | How the decision hook knows an answer came from the server and not from an agent (#331); must be settled before the hooks are installed | design | ✅ done | any | P2-030 | [design](../docs/design/P2-118-answer-proof.md) |
@@ -117,7 +117,7 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | P2-091 | Core: the attention level of each alert (pure) | feat | ✅ done | any | P2-090 | [design](../docs/design/P2-decisions.md) |
 | P2-092 | Settings: quiet hours | feat | ✅ done | any | P2-091 | [design](../docs/design/P2-decisions.md) |
 | P2-093 | UI: "why now?" on every alert | feat | ✅ done | any | P2-091 | [design](../docs/design/P2-decisions.md) |
-| P2-094 | Test: quiet hours hold back alerts below the chosen level | test | 🟢 ready | any | P2-092 | [design](../docs/design/P2-decisions.md) |
+| P2-094 | Test: quiet hours hold back alerts below the chosen level | test | ✅ done | any | P2-092 | [design](../docs/design/P2-decisions.md) |
 
 ## J. Phase exit and release
 

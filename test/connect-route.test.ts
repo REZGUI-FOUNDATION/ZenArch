@@ -37,6 +37,8 @@ describe("the connect door (P5-013)", () => {
       assert.equal(await post(s.port, "/connect/events", { "x-zenarch-token": "server-token", "content-type": "application/json" }, ev), 401, "the server token is not a connection token");
       assert.equal(await post(s.port, "/api/tasks", { "x-zenarch-token": token, "content-type": "application/json" }, "{}"), 401, "a connection token works nowhere else");
       assert.equal(await post(s.port, "/connect/other", tool, ev), 405, "POST only on the two paths");
+      const hook = addConnection(home, { kind: "human" }, { name: "builds", kind: "webhook" }).token;
+      assert.equal(await post(s.port, "/connect/events", { ...tool, "x-zenarch-connection": hook }, ev), 401, "a webhook token is not a bridge token (P6-048)");
       revokeConnection(home, { kind: "human" }, connection.id);
       assert.equal(await post(s.port, "/connect/events", tool, ev), 401);
     } finally {
