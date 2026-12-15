@@ -1,1 +1,0 @@
-Terminal messages are now one short line in your language (Arabic when the system locale is Arabic, else English; `ZENARCH_LANG=ar|en` to choose), including the busy-port and stop messages (thanks @reztahardz)

@@ -1,1 +1,0 @@
-- Chat box: dictation and voice talk are two buttons like the reference chat (dictation asks once, then works), New chat sits in the + menu and next to the folder, and "Needs you" shows the whole ZenArch mark. (thanks @reztahardz)

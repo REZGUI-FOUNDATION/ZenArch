@@ -7,7 +7,7 @@ This file is generated: do not edit it by hand. Add a fragment in [changelog.d/]
 ## [Unreleased]
 Pending entries are the fragments in [changelog.d/](changelog.d/).
 
-## [0.1.0] - 2026-12-13
+## [0.1.0] - 2026-12-15
 
 ### Added
 - The phase-1 acceptance test (`npm run acceptance`): on demo data it checks token then cookie, the first report (a session waits for you, one is stuck, one approval is pending), a new record on screen in under 2 s with the measured time printed, and the CLI and MCP agreeing with the stream; `npm run measure:memory` prints the idle memory of the core as one line (issue #67, #104) (thanks @reztahardz)
@@ -97,6 +97,45 @@ Pending entries are the fragments in [changelog.d/](changelog.d/).
 - English and Arabic words for the UI, honest durations and Latin digits (thanks @reztahardz)
 - `zenarch update` checks the npm registry for a newer version only when you run it (`--yes` installs it, `--status` and `--auto on|notify|off` show and set the check mode, off by default), see PRIVACY.md (thanks @reztahardz)
 - The cockpit shows a first-run welcome card that asks you to choose your assistant (Claude Code session via channels), with the demo and setup commands to copy, and a keyboard shortcuts list opened with `?` or from Settings. (thanks @reztahardz)
+- Add a read-only adapter catalog and GET /api/catalog: the tools ZenArch has an adapter for or plans one for (thanks @reztahardz)
+- A calm blue `auto` colour and the rule for it: the map glows blue only while a real signal says the assistant runs tasks on its own (thanks @reztahardz)
+- The map glows blue while an auto run is active: `zenarch run start` and `zenarch run end` record it through the event bus, the audit log and the journal, and the situation report lists it (thanks @reztahardz)
+- `zenarch` now starts ZenArch in the background and returns at once, so no terminal has to stay open; `zenarch stop` stops it and the server log is in `~/.zenarch/logs/` (thanks @reztahardz)
+- The chat box is always on: with no open chat, the first message starts a new Claude chat and is sent when it is ready. Godmode (Bypass permissions) joins the permission menu after a warning (board amendment to rule 4). New chats open their terminal in front again, because Claude Code asks to confirm the development channel at each start. (thanks @reztahardz)
+- The installers set up the Claude Code chat channel: plugin installed and channel allowed in managed settings with one admin prompt, merged with a backup (thanks @reztahardz)
+- `zenarch channel`: installs the Claude Code channel plugin from a local marketplace and removes a shadowing hand-registered server after a backup (thanks @reztahardz)
+- Document New chat, the first-run assistant screen and the terminal launch in docs/chat.md, README and PRIVACY (thanks @reztahardz)
+- Open a new chat-ready Claude Code session from the cockpit in a visible terminal (folder picked with the OS dialog, audited, never a path from the browser) and keep several local model chat threads (thanks @reztahardz)
+- Choose your assistant on the first screen, then start a new chat from the chat bar: new local model conversations, a Chats picker, and a New chat dialog that opens a Claude Code terminal in a folder you pick (thanks @reztahardz)
+- Decision hook sensor (part 1 of the phase 2 decision hook): a Claude Code `PermissionRequest` hook that waits a short time for an allow or deny from ZenArch and otherwise leaves the native prompt alone; not installed yet (thanks @reztahardz)
+- A ZenArch icon on the desktop and in the apps menu opens the cockpit with no window left open; the first `zenarch` adds it once, and `zenarch shortcut on|off` adds or removes it (thanks @reztahardz)
+- The map draws the red direct link for a minute after a cockpit chat message to a session; the contact is recorded through the event bus, the audit log and the journal (thanks @reztahardz)
+- The footer under the chat box shows the git branch of the chat's folder, read from its .git files (thanks @reztahardz)
+- The installers show the ZenArch mark in brand colours and one line per step with a tick (thanks @reztahardz)
+- Windows installer: with no Node.js, it asks once and installs Node.js LTS with winget, then goes on (thanks @reztahardz)
+- The installers start ZenArch at the end: the desktop icon, autostart at login and the cockpit in your browser, nothing to type (thanks @reztahardz)
+- New chats start in the permission mode picked under the box or in the + menu (allow-listed; bypass is never offered), and start quietly: the terminal opens minimized on Windows and in the background on macOS. (thanks @reztahardz)
+- A new Claude chat from the cockpit can start with a chosen model and effort level (thanks @reztahardz)
+- On macOS, ZenArch.app now shows the ZenArch icon: `zenarch shortcut on` writes ZenArch.icns from the brand PNG with our own small writer (thanks @reztahardz)
+- The network map centre glows in the overall state (needs you, stuck, working or idle), with the word in its title and the legend (thanks @reztahardz)
+- Draw each agent company on the network map as a tree that follows who reports to whom, with a +/− toggle above each tool to show or hide what is under it (thanks @reztahardz)
+- Make the network map elastic: drag a tool or an agent and its links stretch like rubber, then everything settles back; no animation under reduced motion and no work at rest (thanks @reztahardz)
+- Show catalog tools that are not connected as faint dashed nodes on the network map, with a small panel and a link to the tool's page (thanks @reztahardz)
+- Turn the network map like a street map (Shift+drag, right-drag, a two-finger twist or the [ and ] keys), with a compass button and the N key to go back to north; labels stay upright (thanks @reztahardz)
+- Sessions on the network map are grouped by project folder when they come from two or more folders (thanks @reztahardz)
+- Pick who answers under the chat box, like a model menu: the Claude session or any model of your local gateway, in one click; the switch above the chat is gone (thanks @reztahardz)
+- Network map: a link to a tool flows while that tool sent a signal in the last minute, in the tool's status colour, and stays still under reduced motion (thanks @reztahardz)
+- Network map: click or press Enter on a tool to see its status, last contact, sessions and agents, and how many need you (thanks @reztahardz)
+- The agent rows the UI receives now keep who each agent reports to, the data for drawing each company as a tree (thanks @reztahardz)
+- The detailed roadmap covers every phase: milestones for phases 1, 3, 4 and 5 and for phases 6 to 10, linked from ROADMAP.md and AGENTS.md (thanks @reztahardz)
+- A detailed roadmap in docs/roadmap/: milestones per phase, each with what you get, when it is done and a status derived from the task board (thanks @reztahardz)
+- Maintainers: `scripts/sandbox/run.ps1` tests the Windows installer on a clean PC in Windows Sandbox (thanks @reztahardz)
+- The local model settings can keep several saved gateways, each with its own owner-only key file; an existing single gateway is kept as the first one (thanks @reztahardz)
+- A public task board in `tasks/`: every task of every phase with its status, and `node scripts/tasks.mjs next` to pick the next one (thanks @reztahardz)
+- `zenarch` started from a terminal shows the ZenArch mark and tick lines; the icon and autostart stay silent (thanks @reztahardz)
+- `zenarch uninstall`: one command turns autostart off, removes the icon and our Claude Code hooks (backup first); your data stays (thanks @reztahardz)
+- Usage line under the chat box, read from the session's own status line: 5h and 7d limits, model, effort, context used and cache warm or cold. (thanks @reztahardz)
+- Chat box: dictation and voice talk are two buttons like the reference chat (dictation asks once, then works), New chat sits in the + menu and next to the folder, and "Needs you" shows the whole ZenArch mark. (thanks @reztahardz)
 
 ### Changed
 - CI installs the packed tarball through install.sh and install.ps1 on three systems (thanks @reztahardz)
@@ -114,6 +153,29 @@ Pending entries are the fragments in [changelog.d/](changelog.d/).
 - The UI reference now records how to build the UI, the drag and drop without a library, the tabs of each level and the motion rules (thanks @reztahardz)
 - Phone layout: Needs you comes first, a shorter map, a full-width level switch and rows without ids (thanks @reztahardz)
 - UI reference updated for the command screen redesign: map, assistant briefing, badges, activity, jump box, bell, phone (thanks @reztahardz)
+- ZenArch starts at login by default (the first `zenarch` turns it on; `zenarch autostart off --yes` turns it off), and on Windows the login start leaves no console window open (thanks @reztahardz)
+- The default level and the calm line under the page title now read "Central Command"; faint map tools are larger and closer (thanks @reztahardz)
+- The local model chat answers in the language you write in, Arabic to Arabic and English to English (thanks @reztahardz)
+- The chat box now looks and works like a full chat app: a + menu, the microphone and send inside the box, and a line under it with the project, Local, the branch, who answers and the permission mode; features not built yet stay grey with their phase (thanks @reztahardz)
+- Terminal messages are in English whatever the system language; set `ZENARCH_LANG=ar` for Arabic (thanks @reztahardz)
+- Task board: a row for the macOS Intel CI jobs that never start (thanks @reztahardz)
+- The network map shows one "+" add slot in the widest gap of the ring instead of faint floating tools; it opens a picker of the tools not connected yet, with their role, status and official page (thanks @reztahardz)
+- Network map: a dragged centre stays where it is dropped, and a change of state no longer moves nodes (thanks @reztahardz)
+- Each agent company now has its own hub on the network map, with the company name above its top agent, so two companies never mix (thanks @reztahardz)
+- Network map: a folder node's title shows its full path, and two folders with the same name stay two nodes; the path stays on the local page only (thanks @reztahardz)
+- The network map is a living force graph: drag the ZenArch centre or any node and the map follows, links bend like elastic strings and settle, and an open tool shows its agents as plain linked nodes without the circle (thanks @reztahardz)
+- Network map: the centre glow is a tight ring along the edge of the centre circle, not a wide halo (thanks @reztahardz)
+- Network map: many small nodes sit in a sunflower spiral around their parent (folders, sessions, containers, agents), and the demo shows more sessions and a second company (thanks @reztahardz)
+- Network map: one node per tool, its containers (agent companies, project folders) branch from it with their name, each with its own +/- toggle (thanks @reztahardz)
+- The chat footer works like a full chat app: a Model menu with Claude models and effort levels or the local gateway models in nested lists, and one project menu under the box for the folder, the chats and New chat (thanks @reztahardz)
+- The home map is now the network map: ZenArch in the centre, each connected tool a node linked only to the centre, its sessions and agents grouped around it, with the count of items that need you on the link (thanks @reztahardz)
+- Known limit of this release: the one-line installers, the package and the acceptance test run in CI on Windows, macOS and Linux, but the desktop icon, autostart at login and the one-click open were tried live on Windows only; macOS and Linux are not tried live yet (P1-017, P1-018) (thanks @reztahardz)
+- README and README.ar: how ZenArch opens in the background, `zenarch stop`, the icon, autostart at login, the log file and `ZENARCH_LANG=ar` (thanks @reztahardz)
+- A new chat from the cockpit starts minimized with no prompt when the ZenArch channel plugin is installed and allowed by managed settings (`--channels plugin:zenarch@zenarch-local`); otherwise it keeps the development flag in a visible terminal (thanks @reztahardz)
+- README (English and Arabic) opens with the board's one-line description of ZenArch (thanks @reztahardz)
+- Roadmap: the network map on the home page, the install wizard after 0.1, and the rule that everything goes through ZenArch (thanks @reztahardz)
+- Terminal messages are now one short line in your language (Arabic when the system locale is Arabic, else English; `ZENARCH_LANG=ar|en` to choose), including the busy-port and stop messages (thanks @reztahardz)
+- Task board: several saved local gateways (P1-035) split into five small tasks (thanks @reztahardz)
 
 ### Fixed
 - The Needs you card and the Agents tab say "1 approval waits", not "1 approvals wait" (thanks @reztahardz)
@@ -123,14 +185,21 @@ Pending entries are the fragments in [changelog.d/](changelog.d/).
 - On Windows the statusLine wrapper now runs your saved status line command with Git Bash (or PowerShell when Git Bash is missing), like Claude Code, instead of cmd.exe (thanks @reztahardz)
 - The statusline wrapper test no longer fails on a slow Windows runner: tests that check the user's output give the command more time, and the hanging-command test still checks the real 2 s limit (thanks @reztahardz)
 - The welcome card shows the full chat setup: register ZenArch with Claude Code once, then the start line with ZENARCH_CHAT=1 (PowerShell form on Windows) (thanks @reztahardz)
+- Autostart at login on Windows starts ZenArch through a Startup shortcut and the icon launcher: no cmd or node window flashes (thanks @reztahardz)
+- Task board: the saved-gateways core task is now P1-099, as P1-094 was taken by another task merged at the same time (thanks @reztahardz)
+- A cockpit message sent right after a Claude Code session links up is no longer missed, and the local model always sees the previous reply before the new message (thanks @reztahardz)
+- The ZenArch icon on Windows opens the cockpit with no console window or taskbar button; run `zenarch shortcut on` once to update an icon made before (thanks @reztahardz)
+- When the ZenArch icon cannot start the server (for example, every port is busy), the browser shows a short page with the reason instead of nothing happening (thanks @reztahardz)
+- The "Needs you" tile, the header and the Needs you panel now show the same number, company approvals included (thanks @reztahardz)
+- `zenarch` opens the cockpit signed in: it reuses a running server, picks a free port when 3700 is busy, and the sign-in lasts across restarts (#166). (thanks @reztahardz)
+- The cockpit chat reply also works when ZenArch runs as a Claude Code plugin: the channel instructions name both tool names, and `zenarch setup` allows both reply rules (thanks @reztahardz)
+- The statusline timeout test no longer fails on a busy slow PC: its time limit is half the 60 s hang instead of 8 s (thanks @reztahardz)
+- `zenarch demo` no longer leaves a 404 in the browser console: with updates off for the server, `/api/update` answers "disabled" (thanks @reztahardz)
+- On a phone, the chat bar is solid, so the Claude / local model picker no longer overlaps the cards while scrolling (thanks @reztahardz)
 
 ### Security
 - The local server starts with pure security checks: loopback Host only, Origin and Sec-Fetch-Site checks, a constant-time token check, the token cookie, and a strict CSP (part 1.8, #61). (thanks @reztahardz)
 - The local server can serve the UI build safely: no directory listing, and no way out of the root through encoded paths, hidden files or links (part 1.8, #61). (thanks @reztahardz)
-
-### Fixed
-- `zenarch demo` no longer leaves a 404 in the browser console: with updates off for the server, `/api/update` answers "disabled" (thanks @reztahardz)
-- On a phone, the chat bar is solid, so the Claude / local model picker no longer overlaps the cards while scrolling (thanks @reztahardz)
 
 ## [0.0.1] - 2026-12-11
 

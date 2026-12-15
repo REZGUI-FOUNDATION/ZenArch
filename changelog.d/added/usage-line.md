@@ -1,1 +1,0 @@
-- Usage line under the chat box, read from the session's own status line: 5h and 7d limits, model, effort, context used and cache warm or cold. (thanks @reztahardz)

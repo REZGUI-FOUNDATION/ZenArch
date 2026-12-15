@@ -1,1 +1,0 @@
-The chat box now looks and works like a full chat app: a + menu, the microphone and send inside the box, and a line under it with the project, Local, the branch, who answers and the permission mode; features not built yet stay grey with their phase (thanks @reztahardz)

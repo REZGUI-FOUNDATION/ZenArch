@@ -80,7 +80,7 @@ function build() {
     console.log(`Dry run. This section would be added to CHANGELOG.md (use --write to apply):\n\n${section}`);
     return;
   }
-  const text = readFileSync(CHANGELOG, "utf8");
+  const text = readFileSync(CHANGELOG, "utf8").replace(/\r\n/g, "\n"); // a CRLF checkout (Windows autocrlf) must still find the headings
   const start = text.indexOf("## [Unreleased]");
   if (start < 0) { console.error("error: CHANGELOG.md has no '## [Unreleased]' heading"); process.exit(1); }
   const next = text.indexOf("\n## [", start + 1);

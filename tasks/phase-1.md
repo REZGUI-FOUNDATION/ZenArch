@@ -7,7 +7,7 @@ Phase 1 (parts 1.1 to 1.10) is built. This file holds the 0.1.0 release steps an
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
 | P1-001 | Board test of the 0.1.0 package on Windows | test | ✅ done | board | - | #111 |
-| P1-002 | Final yes from the board to publish 0.1.0 | design | 🙋 board | board | P1-015, P1-019, P1-045, P1-046, P1-047, P1-060, P1-061, P1-062, P1-063, P1-065, P1-066, P1-067, P1-068, P1-069 | #111 |
+| P1-002 | Final yes from the board to publish 0.1.0 (given 15/12/2026, answer 6a; released without P1-066 and P1-020, answers 1b and 2c) | design | ✅ done | board | P1-015, P1-019, P1-045, P1-046, P1-047, P1-060, P1-061, P1-062, P1-063, P1-065, P1-067, P1-068 | #111 |
 | P1-003 | Publish to npm, tag v0.1.0, GitHub Release | chore | 🙋 board | board | P1-002 | #111 |
 | P1-004 | Seven days of real use (phase 1 exit condition), frictions filed as issues | test | 🙋 board | board | P1-003 | ROADMAP.md |
 | P1-081 | The "Needs you" tile showed 0 while a company approval waited (the header said 1): the tile counted only rows; header, tile and the Needs you panel now share one count | bug | ✅ done | any | - | - |
@@ -27,7 +27,7 @@ Phase 1 (parts 1.1 to 1.10) is built. This file holds the 0.1.0 release steps an
 | P1-017 | Live check of the Linux .desktop icon and autostart | test | 🟢 ready | day | P1-012 | #172 |
 | P1-018 | Live check of the macOS app and autostart | test | 🟢 ready | day | P1-016 | #172 |
 | P1-019 | The icon start shows a taskbar button for about a second: hide it fully on Windows | bug | ✅ done | day | P1-012 | #172 |
-| P1-020 | Live check after a real Windows login: the cockpit answers, no window | test | 🙋 board | board | P1-013 | #174 |
+| P1-020 | Live check after a real Windows login: the cockpit answers, no window (board 15/12/2026: 0.1.0 released without it) | test | 🙋 board | board | P1-013 | #174 |
 | P1-080 | Autostart at login shows a cmd window and a minimized node button for about a second on Windows (`start /min` in ZenArch.cmd, seen by a window check on 14/12/2026); start it through wscript.exe and the icon launcher like P1-019 | bug | ✅ done | any | P1-019 | #174 |
 
 ## Chat
@@ -70,7 +70,7 @@ Phase 1 (parts 1.1 to 1.10) is built. This file holds the 0.1.0 release steps an
 | P1-063 | The same branded banner when `zenarch` starts from a terminal; never from the icon or autostart, which keep no window | feat | ✅ done | any | P1-062 | #111 |
 | P1-064 | Connect Claude Code from the cockpit in one click: show the change, write it on click (`setup` and the MCP entry); the server is read only today, so the design comes first | feat | 🎨 design | any | P1-003 | - |
 | P1-065 | `zenarch uninstall`: one command turns autostart off, removes the icon and our Claude Code hooks (backup first); the data folder stays | feat | ✅ done | any | - | #111 |
-| P1-066 | Clean-PC test of the installers in Windows Sandbox with no Node.js: one line gives a running cockpit | test | 🙋 board | day | P1-061 | Script ready: `scripts/sandbox/run.ps1`; Windows Sandbox is off on the build PC (an admin turns on Containers-DisposableClientVM, restart), then run it and read `scripts/sandbox/out/result.txt` |
+| P1-066 | Clean-PC test of the installers in Windows Sandbox with no Node.js: one line gives a running cockpit (board 15/12/2026: 0.1.0 released without it) | test | 🙋 board | day | P1-061 | Script ready: `scripts/sandbox/run.ps1`; Windows Sandbox is off on the build PC (an admin turns on Containers-DisposableClientVM, restart), then run it and read `scripts/sandbox/out/result.txt` |
 | P1-067 | Release notes say plainly that macOS and Linux were not tried live yet (P1-017, P1-018) | docs | ✅ done | any | - | #111 |
 | P1-068 | Flaky CI tests on Node 24: local model routes (ubuntu) and cockpit-to-channel (macOS) failed once on #197 and passed on rerun | bug | ✅ done | any | - | #197 |
 | P1-069 | Reserve the ZenArch names the board chooses (npm org, other registries) before or with the release | chore | 🙋 board | board | - | #111 |

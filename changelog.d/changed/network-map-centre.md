@@ -1,1 +1,0 @@
-The home map is now the network map: ZenArch in the centre, each connected tool a node linked only to the centre, its sessions and agents grouped around it, with the count of items that need you on the link (thanks @reztahardz)
