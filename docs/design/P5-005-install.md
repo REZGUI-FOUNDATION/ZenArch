@@ -4,7 +4,7 @@ Task [P5-005](../../tasks/phase-5.md), milestone M5-E. Status: design, written 1
 
 ## What exists
 - `site/install.sh` and `site/install.ps1` check Node.js, run npm and start ZenArch ([README.md](../../README.md), "Install").
-- The `package` job in `.github/workflows/test.yml` packs the tarball, installs it with those scripts on Ubuntu, Windows and macOS, and runs `zenarch --version`, `zenarch doctor` and `zenarch status`.
+- The `package` job in `.github/workflows/platforms.yml` packs the tarball, installs it with those scripts on Ubuntu, Windows and macOS, and runs `zenarch --version`, `zenarch doctor` and `zenarch status`.
 - Gap: the CI runners already have Node.js. "Clean" is not tested: a machine with no Node.js, and the Windows path that installs Node.js with winget.
 
 ## Part A: two commands on a clean machine

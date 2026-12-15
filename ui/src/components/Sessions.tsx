@@ -6,6 +6,7 @@ import { count } from "../lib/format.ts";
 import type { Key, Lang, T } from "../lib/i18n.ts";
 import { pinFirst } from "../lib/pins.ts";
 import type { Pins } from "../lib/pins.ts";
+import { SessionLocks } from "./SessionLocks.tsx";
 import { SessionTools } from "./SessionTools.tsx";
 import { Status } from "./Status.tsx";
 
@@ -58,6 +59,7 @@ export function Sessions({ s, t, lang, pins }: { s: Sitrep; t: T; lang: Lang; pi
         </table>
         {list.length === 0 && <p className="p-4 text-sm text-stone">{t("rows.empty")}</p>}
       </div>
+      <SessionLocks t={t} lang={lang} sessions={s.sessions} version={s.to} />
     </section>
   );
 }

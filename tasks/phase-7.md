@@ -29,13 +29,13 @@ Rows are coarse: they are split again when phase 6 ends. A build row stays `desi
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
 | P7-020 | Review gate: what an independent review is (a session that did not do the work, or the human), the checks without a model, when "done" waits | design | ✅ done | any | - | [design](../docs/design/P7-020-review-gate.md) |
-| P7-021 | Core: model-free checks of a receipt: a test ran and passed, a diff exists, changed paths stay in the task's folder (pure, table driven) | feat | 🟢 ready | any | P7-020, P3-058 | - |
+| P7-021 | Core: model-free checks of a receipt: a test ran and passed, a diff exists, changed paths stay in the task's folder (pure, table driven) | feat | ✅ done | any | P7-020, P3-058 | - |
 | P7-022 | Core: the review step: a reviewer other than the doer is assigned as the board picks (Q8), its verdict kept in the receipt | feat | 🟢 ready | any | P7-020, P7-027, P3-059 | [Q8](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 | P7-023 | Core: "send back": a failed review returns the task to its lead with the reasons, audited | feat | 🟢 ready | any | P7-022 | - |
 | P7-024 | UI: the review panel: the checks, the reviewer's verdict, and the claim and the proof apart | feat | 🟢 ready | any | P7-022, P3-062 | - |
 | P7-025 | Test: a weak result (no test run, or a file outside the folder) is sent back (milestone M7-B) | test | 🟢 ready | any | P7-021, P7-023 | - |
 | P7-026 | Docs: `docs/review-gate.md` (what is checked, who reviews, what "done" means now) | docs | 🟢 ready | any | P7-025 | - |
-| P7-027 | Core: the review settings in the control document `review.json` (on or off, test commands, default reviewers), off by default, human source only, audited | feat | 🟢 ready | any | P7-020, P3-010 | - |
+| P7-027 | Core: the review settings in the control document `review.json` (on or off, test commands, default reviewers), off by default, human source only, audited | feat | ✅ done | any | P7-020, P3-010 | - |
 | P7-028 | MCP: `zenarch_review_task` in channel mode, accepted only from the assigned reviewer; the verdict to the review step | feat | 🟢 ready | any | P7-022, P3-034 | - |
 
 ## C. Models tab (M7-C)
@@ -44,10 +44,10 @@ Rows are coarse: they are split again when phase 6 ends. A build row stays `desi
 |---|---|---|---|---|---|---|
 | P7-040 | Models tab and the orchestra lead: what it lists, what may be routed where, by rules the human writes | design | ✅ done | any | - | [design](../docs/design/P7-040-models-tab.md) |
 | P7-041 | Model-free evals: a set of tasks with checks by rules (tests, expected files), run on demand, results in the journal | design | ✅ done | any | - | [design](../docs/design/P7-041-evals.md) |
-| P7-042 | Core: the model list from signals: each session's model as its tool reports it, each saved gateway's models, or "not recorded" with the reason | feat | 🟢 ready | any | P7-040, P1-095 | - |
+| P7-042 | Core: the model list from signals: each session's model as its tool reports it, each saved gateway's models, or "not recorded" with the reason | feat | ✅ done | any | P7-040, P1-095 | - |
 | P7-043 | UI: Models tab, read only | feat | 🟢 ready | any | P7-042, P7-048 | - |
 | P7-044 | Core: routing rules (a kind of task to a target), human source only, audited; each routed request passes the policy engine (board Q9) | feat | 🟢 ready | any | P7-040, P2-032 | [Q9](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P7-045 | Core: the eval runner: a task, its checks, its result; never a model as the judge | feat | 🟢 ready | any | P7-041, P7-021 | - |
+| P7-045 | Core: the eval runner: a task, its checks, its result; never a model as the judge | feat | ✅ done | any | P7-041, P7-021 | - |
 | P7-046 | Test: work routed by a rule and checked by an eval (milestone M7-C) | test | 🟢 ready | any | P7-044, P7-045, P7-049 | - |
 | P7-047 | Docs: `docs/models.md` (the tab, routing rules, evals, what never changes in the agent tools' settings) | docs | 🟢 ready | any | P7-046 | - |
 | P7-048 | Server: `GET /api/models` and `POST /api/models/refresh` (human, one saved gateway, loopback only, no key in the answer) | feat | 🟢 ready | any | P7-042 | - |

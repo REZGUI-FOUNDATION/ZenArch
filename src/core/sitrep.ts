@@ -13,6 +13,7 @@ import type { DirectContact } from "./contact.ts";
 import type { CompanyAgents } from "./agents.ts";
 import type { JournalRecord } from "./journal.ts";
 import { needsYouItem, needsYouList } from "./needs-you.ts";
+import type { HumanStepItem } from "./steps.ts";
 import { type SecretWritten, secretLine, secretsWritten } from "./secrets-written.ts";
 import { quotaWarning } from "./budgets.ts";
 import type { NeedsYouItem } from "./needs-you.ts";
@@ -58,6 +59,8 @@ export interface Sitrep {
   decisions?: SitrepDecision[];
   /** Files an agent wrote that hold a secret (P4-044), oldest first; absent when there are none. */
   secretsWritten?: SecretWritten[];
+  /** Open human steps of tasks (P3-053), oldest first; only in the local UI's report, absent when there are none. */
+  humanSteps?: HumanStepItem[];
   /** The 5-hour limit is over its budget (P4-042, warn at 80 % by default); absent otherwise. */
   quotaWarning?: string;
 }

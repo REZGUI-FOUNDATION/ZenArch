@@ -42,7 +42,7 @@ The tasks of phase 3, one pull request each. What the phase delivers and its mil
 | P3-036 | Default hand-off: a new session in a visible terminal; a live marked session only when the human picks it (board 15/12/2026, Q5) | feat | 🟢 ready | any | P3-032, P3-033 | [Q5](../docs/design/BOARD_QUESTIONS_P3.md) |
 | P3-037 | Live check: 5 real tasks from goal to report without another tool (milestone M3-C) | test | 🟢 ready | day | P3-034, P3-019 | - |
 | P3-038 | Docs: `docs/delegation.md` (brief, hand-off, one level, report) | docs | 🟢 ready | any | P3-034 | - |
-| P3-039 | Core: action envelope and the closed list of phase 3 action kinds, each with its pure parameter check | feat | 🟢 ready | any | P3-004 | - |
+| P3-039 | Core: action envelope and the closed list of phase 3 action kinds, each with its pure parameter check | feat | ✅ done | any | P3-004 | - |
 | P3-040 | Core: `requestAction`: parameters, then the bus, the policy engine and the audit log, then the core handler; refused actions write only their audit line | feat | 🟢 ready | any | P3-039, P2-032 | - |
 | P3-041 | CLI: `zenarch task add`, `move`, `list` as callers of `requestAction`, with the source `agent` (board 15/12/2026, Q6) | feat | 🟢 ready | any | P3-040 | [Q6](../docs/design/BOARD_QUESTIONS_P3.md) |
 | P3-042 | MCP: write tools listed only in channel mode, each one a `requestAction` with the agent source | feat | 🟢 ready | any | P3-040 | - |
@@ -52,14 +52,14 @@ The tasks of phase 3, one pull request each. What the phase delivers and its mil
 | P3-046 | Sensor: `lock.mjs` PreToolUse hook on the file-edit tools: take or renew, or deny when another session holds the file; fails open; within the hook speed budget | feat | ✅ done | any | P3-045 | - |
 | P3-047 | Test: a second session on a locked file is refused, then gets it after release or lease end (milestone M3-E) | test | ✅ done | any | P3-046 | - |
 | P3-048 | Setup: `zenarch setup` installs the lock hook, on by default (board 15/12/2026, Q7) | feat | ✅ done | any | P3-046 | [Q7](../docs/design/BOARD_QUESTIONS_P3.md) |
-| P3-049 | Server and UI: locks listed per session, and a human release, audited | feat | 🟢 ready | any | P3-045 | - |
+| P3-049 | Server and UI: locks listed per session, and a human release, audited | feat | ✅ done | any | P3-045 | - |
 | P3-050 | Docs: `docs/locks.md` (what is locked, lease, fail open) | docs | ✅ done | any | P3-047 | - |
 | P3-051 | Core: human steps in the task log (open, done, declined with a note); an open step puts the task in waiting | feat | ✅ done | any | P3-006, P3-013 | - |
 | P3-052 | Server: the human step answer route (done with a note, or can't do with a reason), human source only, audited | feat | ✅ done | any | P3-051 | - |
-| P3-053 | Needs you lists open human steps; UI card "Your step" with Done and Can't do | feat | 🟢 ready | any | P3-052 | - |
+| P3-053 | Needs you lists open human steps; UI card "Your step" with Done and Can't do | feat | ✅ done | any | P3-052 | - |
 | P3-054 | Delegation: after a human step the lead gets the note on the channel and the task goes on | feat | 🟢 ready | any | P3-052, P3-034 | - |
 | P3-055 | Test: a task waits for the human step and goes on after it; an agent-source close is refused (milestone M3-F) | test | ✅ done | any | P3-052 | - |
-| P3-056 | Docs: the human as an executor | docs | 🟢 ready | any | P3-053 | - |
+| P3-056 | Docs: the human as an executor | docs | ✅ done | any | P3-053 | - |
 | P3-057 | Core: receipts in `control/receipts.jsonl` and their pure fold; the claim and the proof kept in separate fields | feat | ✅ done | any | P3-008, P3-010 | - |
 | P3-058 | Core: proof from signals: the file edits and commands of the assigned session between hand-off and report, read from the journal | feat | ✅ done | any | P3-057, P3-031 | - |
 | P3-059 | Core: the done gate: a move to done without a proof item is refused and audited (milestone M3-H) | feat | ✅ done | any | P3-057, P3-013 | - |

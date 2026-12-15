@@ -50,7 +50,7 @@ ZenArch ships no model (intent list: no built-in models). A capture is S2 by def
 - B. The lead session sorts it, as a task through the policy engine.
 - C. The local model gateway suggests a project, when the user turned it on.
 
-Your answer:
+Your answer: A. The human picks the project; ZenArch suggests one by plain rules (board 15/12/2026, by its standing answer)
 
 ## Phase 7: Chain of command and orchestra
 
@@ -109,7 +109,7 @@ The Radar fetches from the internet, so it leaves the PC (rule 5), even if it se
 - B. A scheduled scan once a week, same source list, opt-in.
 - C. No Radar in the official bundle; a community plugin.
 
-Your answer:
+Your answer: A. Off by default; the human starts each scan; only the sources on the human's list; nothing about the user is sent (board 15/12/2026, by its standing answer)
 
 ## Q14. Where does the plugin registry live? (P8-043)
 Popularity may use voluntary signals only (ROADMAP.md, plugin adoption path), so the registry cannot count installs silently.
@@ -117,7 +117,7 @@ Popularity may use voluntary signals only (ROADMAP.md, plugin adoption path), so
 - B. A hosted registry service.
 - C. The npm registry search, with a keyword.
 
-Your answer:
+Your answer: A. An index file in a public Git repository of the project, read on demand, entries added by pull request, no account and no tracking; the repository's name stays with the board (board 15/12/2026, by its standing answer)
 
 ## Q15. May a plugin add its own cards to the screen? (P8-046)
 The page has a strict Content Security Policy today.
@@ -125,7 +125,15 @@ The page has a strict Content Security Policy today.
 - B. Yes, in a sandboxed frame per plugin.
 - C. No plugin cards.
 
-Your answer:
+Your answer: A. Yes, as declarative cards (a fixed set of elements in JSON) that the core draws; no plugin script runs in the page (board 15/12/2026, by its standing answer)
+
+## Q26. Which ready-made profiles ship first? (P8-064)
+Written by the phase 8 run on 15/12/2026, after Q16 to Q25 were taken. A profile never lowers a floor, never touches the deny lists and holds no secret ([P8-060](P8-060-profiles.md)).
+- **A. Three: "Careful" (everything asks; the wizard offers it first), "Solo developer" (file edits in trusted projects run alone), "Agent company" (adds the agent company view, everything else asks).** (Recommended: each one is small, tested, and safe by default.)
+- B. A. plus a "Home observer" profile now, read only, ahead of phase 9.
+- C. No ready-made profile; users write their own.
+
+Your answer: A. Three: Careful, Solo developer, Agent company (board 15/12/2026, by its standing answer)
 
 ## Phase 9: Life, business and the physical world
 
@@ -143,14 +151,14 @@ No built-in models in the core. Some browser speech services send audio to a ser
 - B. The browser's speech service, with a clear notice.
 - C. No voice in phase 9; type only.
 
-Your answer:
+Your answer: A. A local speech plugin the user installs, isolated, off by default; the browser's speech service only where it is shown to stay on the device (board 15/12/2026, by its standing answer)
 
 ## Q18. Which browser and computer actions are never allowed from a model? (P9-043)
 - **A. L4 (never): typing a password or payment details, changing account security settings, and every deny-list case. L3 (approval with the effect shown): payments, purchases, sending messages, submitting forms with personal data.** (Recommended.)
 - B. Everything except reading is L3.
 - C. Follow the connected tool's own rules only.
 
-Your answer:
+Your answer: A. L4 (never): typing a password or payment details, changing account security settings, and every deny-list case. L3 (approval with the effect shown): payments, purchases, sending messages, submitting forms with personal data (board 15/12/2026, by its standing answer)
 
 ## Q19. Which device control is safety-critical (L4)? (P9-063)
 The entity model leaves safety-critical control to the device's own safety system.
@@ -158,13 +166,15 @@ The entity model leaves safety-critical control to the device's own safety syste
 - B. All device actions are L4 in phase 9; observe only.
 - C. The user marks each device action as L3 or L4.
 
-Your answer:
+Your answer: A. L4: disabling, overriding or changing any safety function, any motion of a vehicle or machine, and anything the device's own safety system guards; L3 with approval: ordinary actions within the device's own limits (board 15/12/2026, by its standing answer)
 
 ## Q20. How far may a device plugin reach? (P9-064)
 The REST bridge of phase 5 polls loopback only (Q8 of phases 4 and 5).
 - **A. Loopback, and one hub on the local network that the user names (for example a home hub); no vendor cloud account.** (Recommended: the home stays local.)
 - B. Also the vendor's cloud service with the user's own token, after an amendment to rule 4.
 - C. Loopback only.
+
+Note (run `phase-9-10`, 15/12/2026): a home hub usually needs a token, which rule 4 forbids storing, so the standing answer does not cover this question; P9-064 waits. See [P9-061](P9-061-device-family.md).
 
 Your answer:
 

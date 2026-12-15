@@ -10,17 +10,18 @@ import type { Pins } from "../lib/pins.ts";
 import { waited } from "../lib/stream.ts";
 import type { LiveState } from "../lib/stream.ts";
 import { SessionTools } from "./SessionTools.tsx";
+import { StepAnswer } from "./StepAnswer.tsx";
 import { Shape } from "./Status.tsx";
 
 const REASON: Record<Exclude<Ask["reason"], "approvals">, Key> = {
-  permission: "reason.permission", elicitation: "reason.elicitation", input: "reason.input", "idle-prompt": "reason.idle-prompt", approval: "reason.approval",
+  permission: "reason.permission", elicitation: "reason.elicitation", input: "reason.input", "idle-prompt": "reason.idle-prompt", approval: "reason.approval", step: "reason.step",
 };
 
 /** The words for why an ask waits. */
 export const reasonText = (ask: Ask, t: T) => (ask.reason === "approvals" ? (ask.n === 1 ? t("reason.approvalsOne") : t("reason.approvals", { n: ask.n ?? 0 })) : t(REASON[ask.reason]));
 
 export function AskCard({ ask, t, lang, live, now, pins }: { ask: Ask; t: T; lang: Lang; live: LiveState; now: number; pins: Pins }) {
-  const w = ask.item ? waited(ask.item, live, now) : undefined;
+  const w = ask.item ? waited(ask.item, live, now) : ask.step ? { ms: ask.step.waitingMs, atLeast: false } : undefined;
   const d = w ? duration(w.ms, lang) : undefined;
   return (
     <li className="rounded-lg border border-hairline border-s-2 border-s-torii bg-paper p-4">
@@ -32,10 +33,11 @@ export function AskCard({ ask, t, lang, live, now, pins }: { ask: Ask; t: T; lan
       </p>
       <p className="mt-1 text-sm">
         <bdi>{ask.who}</bdi>
-        {ask.where !== undefined && <bdi className="ms-2 font-mono text-xs text-stone">{ask.where}</bdi>}
+        {ask.where !== undefined && <span className="ms-2 font-mono text-xs text-stone"><bdi>{ask.where}</bdi></span>}
       </p>
-      {ask.message !== undefined && <p className="mt-2 line-clamp-3 text-sm text-stone">{ask.message}</p>}
+      {ask.message !== undefined && <p className={`mt-2 text-sm ${ask.step ? "whitespace-pre-wrap break-words" : "line-clamp-3 text-stone"}`}><bdi>{ask.message}</bdi></p>}
       {w && d && <p className="mt-2 text-xs text-stone">{t("needs.waiting", { d: w.atLeast ? t("time.atLeast", { d }) : d })}</p>}
+      {ask.step && <StepAnswer key={ask.key} step={ask.step} t={t} />}
     </li>
   );
 }

@@ -5,13 +5,19 @@ name: codeql
 
 on:
   pull_request:
+    paths-ignore: ["**/*.md", "changelog.d/**", "docs/**"]
   push:
     branches: [main]
+    paths-ignore: ["**/*.md", "changelog.d/**", "docs/**"]
   schedule:
     - cron: "17 3 * * 1"
 
 permissions:
   contents: read
+
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   analyze:
