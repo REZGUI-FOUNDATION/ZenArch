@@ -1,0 +1,1 @@
+Every answer to a permission request is written to the hash-chained audit log first, with its source, the tool and the session (never the message text); if the audit cannot be written, no answer is sent (thanks @reztahardz)

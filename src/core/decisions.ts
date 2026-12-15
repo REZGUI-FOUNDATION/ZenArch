@@ -82,8 +82,9 @@ export const MAX_MESSAGE = 500;
  * Write the answer the hook waits for: <home>/decisions/answers/<id>.json, temp file + rename, owner-only.
  * Only for a request that is still pending, not expired and not answered yet. A message goes with a deny only.
  * The hook reads `behavior` and `message` and nothing else; it never receives a permission rule from here.
+ * `beforeWrite` (the audit, P2-005) runs once every check passed; if it throws, nothing is written.
  */
-export function writeAnswer(home: string, id: string, behavior: Behavior, message: string | undefined, now: Date = new Date()): AnswerResult {
+export function writeAnswer(home: string, id: string, behavior: Behavior, message: string | undefined, now: Date = new Date(), beforeWrite?: (record: PendingDecision) => void): AnswerResult {
   if (!ID.test(id)) return "unknown";
   const pending = resolveInside(home, `decisions/pending/${id}.json`);
   const answer = resolveInside(home, `decisions/answers/${id}.json`);
@@ -99,6 +100,7 @@ export function writeAnswer(home: string, id: string, behavior: Behavior, messag
   const body: { v: 1; ts: string; behavior: Behavior; message?: string } = { v: 1, ts: now.toISOString(), behavior };
   const text = message?.trim().slice(0, MAX_MESSAGE);
   if (behavior === "deny" && text) body.message = text;
+  beforeWrite?.(record);
   mkdirSync(path.dirname(answer), { recursive: true, mode: 0o700 });
   const temp = `${answer}.${process.pid}.${randomBytes(4).toString("hex")}.tmp`;
   writeFileSync(temp, `${JSON.stringify(body)}\n`, { mode: 0o600 });

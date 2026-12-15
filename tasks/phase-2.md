@@ -12,7 +12,7 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | P2-002 | Server: list pending requests (read only, expired ones hidden) | feat | ✅ done | any | P2-001 | #177 |
 | P2-003 | Server: write an answer (allow or deny + message) through the write-route checks, temp file + rename | feat | ✅ done | any | P2-002 | #177 |
 | P2-004 | Live stream: an event when a request appears or is answered | feat | 🟢 ready | any | P2-002 | #177 |
-| P2-005 | Audit: every answer in the hash-chained audit log with its source | feat | 🟢 ready | any | P2-003 | #177 |
+| P2-005 | Audit: every answer in the hash-chained audit log with its source | feat | ✅ done | any | P2-003 | #177 |
 | P2-006 | Clean expired pending and answer files at server start and every minute | chore | 🟢 ready | any | P2-002 | #177 |
 | P2-007 | UI: the decision card (tool, short input, session, project, time left) with Allow and Deny | feat | 🟢 ready | any | P2-003, P2-004 | #177 |
 | P2-008 | UI: deny with an optional message to the agent | feat | 🟢 ready | any | P2-007 | #177 |
