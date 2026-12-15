@@ -37,3 +37,4 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | P4-044 | [#319](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/319) | merged | Written secrets in needs you; audit part split to P4-060 |
 | P4-060 | [#320](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/320) | merged | Each written secret audited once |
 | P4-045 | [#321](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/321) | merged | docs/budgets.md |
+| P4-046 | [#322](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/322) | merged | Backup to a folder with a sha256 list |
