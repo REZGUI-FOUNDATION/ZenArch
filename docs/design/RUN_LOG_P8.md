@@ -16,3 +16,4 @@ One line per task of the phase 8 cloud run (`phase-8` in [tasks/runs.md](../../t
 | P8-012 | [#532](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/532) | merged | Memory folder set by the human only, notes written only under ZenArch/, never over a human edit; 5 tests |
 | P8-007 | [#540](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/540) | merged | Proposals R1 to R3 by plain rules, per kind and project, with the never-list; the control log `proposals` (dismiss, accept with its inverse, undo); 7 tests |
 | P8-042 | [#546](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/546) | merged | Registry index reader: strict entries, four sectors, the badges; a bad entry is refused with its reason, the others load; 5 tests |
+| P8-026 | [#550](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/550) | merged | `fetchListed`: host list checked before each request and redirect, HTTPS only (loopback HTTP), size, time and redirect caps, no cookie; 4 tests |
