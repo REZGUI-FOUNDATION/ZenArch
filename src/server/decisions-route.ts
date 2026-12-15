@@ -1,6 +1,9 @@
 // The decision routes (#177). GET /api/decisions (P2-002): the permission requests that wait for the human,
 // read only. POST /api/decisions/answer (P2-003): allow or deny one of them, through the shared write
 // checks (token, same origin, JSON, 16 KiB). The body names a pending request id, never a file path.
+// Every answer is in the hash-chained audit log first (P2-005): when the audit cannot be written, the answer
+// is not written either, and the hook falls back to the native prompt.
+import { AuditLog } from "../core/audit.ts";
 import { listPending, MAX_MESSAGE, writeAnswer } from "../core/decisions.ts";
 import { send } from "./http.ts";
 import type { Route } from "./http.ts";
@@ -10,7 +13,11 @@ export const ANSWER_PATH = "/api/decisions/answer";
 
 const STATUS = { ok: 200, unknown: 404, expired: 410, answered: 409 } as const;
 
+/** Where an answer came from: today only the cockpit card (the phone is phase 6). */
+export const ANSWER_SOURCE = "cockpit";
+
 export function decisionsRoute(home: string, now: () => Date = () => new Date()): Route {
+  let audit: AuditLog | undefined;
   return async (req, res, url) => {
     if (url.pathname === "/api/decisions") {
       send(res, 200, "application/json; charset=utf-8", JSON.stringify({ pending: listPending(home, now()) }));
@@ -24,7 +31,19 @@ export function decisionsRoute(home: string, now: () => Date = () => new Date())
     if (typeof b.id !== "string") return reply(res, 400, { error: "invalid id" });
     if (b.behavior !== "allow" && b.behavior !== "deny") return reply(res, 400, { error: "behavior must be allow or deny" });
     if (b.message !== undefined && (typeof b.message !== "string" || b.message.length > MAX_MESSAGE)) return reply(res, 400, { error: `message must be text up to ${MAX_MESSAGE} characters` });
-    const result = writeAnswer(home, b.id, b.behavior, b.message, now());
+    const behavior = b.behavior;
+    const hasMessage = behavior === "deny" && typeof b.message === "string" && b.message.trim() !== "";
+    let result;
+    try {
+      result = writeAnswer(home, b.id, behavior, b.message, now(), (record) => {
+        audit ??= new AuditLog(home);
+        const detail: Record<string, unknown> = { behavior, source: ANSWER_SOURCE, tool: record.tool_name, message: hasMessage };
+        if (record.session_id !== undefined) detail["session"] = record.session_id;
+        audit.append({ actor: "board", action: "decision.answer", target: record.id, detail });
+      });
+    } catch {
+      return reply(res, 500, { error: "the answer could not be recorded" });
+    }
     return reply(res, STATUS[result], result === "ok" ? { ok: true } : { error: result });
   };
 }

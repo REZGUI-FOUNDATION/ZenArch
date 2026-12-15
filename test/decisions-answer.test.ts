@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { request } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
+import { AuditLog } from "../src/core/audit.ts";
 import { writeAnswer } from "../src/core/decisions.ts";
+import { auditView } from "../src/server/audit-route.ts";
 import { decisionsRoute } from "../src/server/decisions-route.ts";
 import { startServer } from "../src/server/http.ts";
 import { hookOutput, pendingRequest } from "../src/sensors/decide.mjs";
@@ -62,6 +64,39 @@ test("POST /api/decisions/answer: write checks, validation, then the answer", ()
       assert.equal(await post(JSON.stringify({ id: A, behavior: "deny", message: "no" })), 200);
       assert.equal(JSON.parse(answer(A)).behavior, "deny");
       assert.equal(await post(JSON.stringify({ id: A, behavior: "allow" })), 409);
+    } finally {
+      await s.close();
+    }
+  }));
+
+test("every answer is audited with its source before the file is written; no audit, no answer", () =>
+  withHome(async (home) => {
+    const s = await startServer({ home, port: 0, token: "tok", routes: [decisionsRoute(home, () => T0)] });
+    const origin = `http://127.0.0.1:${s.port}`;
+    const post = (body: unknown) =>
+      new Promise<number>((resolve, reject) => {
+        const h = { "x-zenarch-token": "tok", origin, "sec-fetch-site": "same-origin", "content-type": "application/json" };
+        const req = request({ host: "127.0.0.1", port: s.port, method: "POST", path: "/api/decisions/answer", headers: h }, (res) => {
+          res.resume();
+          res.on("end", () => resolve(res.statusCode ?? 0));
+        });
+        req.on("error", reject);
+        req.end(JSON.stringify(body));
+      });
+    try {
+      assert.equal(await post({ id: A, behavior: "deny", message: "not now" }), 200);
+      assert.equal(await post({ id: A, behavior: "allow" }), 409); // refused answers are not audited
+      const log = new AuditLog(home);
+      assert.deepEqual(log.verify(), { ok: true, count: 1 });
+      const [entry] = auditView(home).entries;
+      assert.deepEqual([entry?.actor, entry?.action, entry?.target, entry?.detail], ["board", "decision.answer", A, { behavior: "deny", source: "cockpit", tool: "Bash", message: true, session: "s1" }]);
+      assert.equal(JSON.stringify(entry).includes("not now"), false); // the message text stays out of the log
+      // A broken audit tail: the route refuses and writes no answer.
+      writeFileSync(path.join(home, "decisions", "pending", `${B}.json`), JSON.stringify(pendingRequest(hook, B, T0, 25_000)));
+      const day = readdirSync(path.join(home, "audit"))[0]!;
+      appendFileSync(path.join(home, "audit", day), "not json\n");
+      assert.equal(await post({ id: B, behavior: "allow" }), 500);
+      assert.equal(existsSync(path.join(home, "decisions", "answers", `${B}.json`)), false);
     } finally {
       await s.close();
     }
