@@ -24,7 +24,7 @@ export function childTimeoutMs(value?: string): number;
 export function runUserCommand(command: string | undefined, input: Uint8Array): Promise<Uint8Array>;
 
 /** The allow-listed fields of one session's status line (P1-045): model, effort, context and cache state. */
-export interface SessionLineFields { model?: string; effort?: string; contextPct?: number; contextSize?: number; cacheWarm?: boolean; cacheExpiresAt?: number }
+export interface SessionLineFields { model?: string; effort?: string; contextPct?: number; contextSize?: number; cacheWarm?: boolean; cacheExpiresAt?: number; /** cost.total_cost_usd: an estimate at list price, not a bill (P5-017). */ costUsd?: number }
 
 /** The session id and its allow-listed fields from a status line payload, or undefined. */
 export function extractSessionLine(text: string): { session: string; line: SessionLineFields } | undefined;
