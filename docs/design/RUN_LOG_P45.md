@@ -35,3 +35,4 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | P4-040 | [#317](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/317) | merged | Budget counters; 2 tests |
 | P4-043 | [#318](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/318) | merged | Post-write secret check in the observer hook |
 | P4-044 | [#319](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/319) | merged | Written secrets in needs you; audit part split to P4-060 |
+| P4-060 | [#320](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/320) | merged | Each written secret audited once |
