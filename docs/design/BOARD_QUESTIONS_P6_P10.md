@@ -50,7 +50,7 @@ ZenArch ships no model (intent list: no built-in models). A capture is S2 by def
 - B. The lead session sorts it, as a task through the policy engine.
 - C. The local model gateway suggests a project, when the user turned it on.
 
-Your answer:
+Your answer: A. The human picks the project; ZenArch suggests one by plain rules (board 15/12/2026, by its standing answer)
 
 ## Phase 7: Chain of command and orchestra
 
