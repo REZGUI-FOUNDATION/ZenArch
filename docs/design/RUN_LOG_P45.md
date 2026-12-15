@@ -85,4 +85,5 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | P5-001 (Q13) | [#369](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/369) | merged | Design note updated from a real gateway; board answered Q13 (A), P5-022 to P5-025 ready |
 | P4-015 | [#386](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/386) | merged | Third-party plugins run isolated; bundled stay in-process |
 | P4-019 | [#389](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/389) | merged | A missing plugin license fails; one outside the usual list warns |
-| P4-031 | (this PR) | done | Default ceiling S1; the local gateway and the user's own Claude Code session take S2 |
+| P4-031 | [#410](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/410) | merged | Default ceiling S1; the local gateway and the user's own Claude Code session take S2 |
+| P4-036 | (this PR) | done | Default autonomy table: read allowed, project edits allowed in trusted projects, the rest asks |

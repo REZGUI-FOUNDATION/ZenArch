@@ -31,15 +31,16 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
 | P6-020 | Chat channel: Telegram as the first example; its bot token and rule 4; what a message may carry; how a reply becomes an answer | design | ✅ done | any | - | [design](../docs/design/P6-020-chat-channel.md) |
-| P6-021 | The bots lead: what it is (an agent the human marks to lead bots, never ZenArch itself), what it may do, at which risk levels | design | 🟢 ready | any | - | - |
+| P6-021 | The bots lead: what it is (an agent the human marks to lead bots, never ZenArch itself), what it may do, at which risk levels | design | ✅ done | any | - | [design](../docs/design/P6-021-bots-lead.md) |
 | P6-022 | Core: the channel contract of `adapter-bot` plugins: a message in is an event; a message out is an action through the policy engine and the send gate | feat | 🟢 ready | any | P6-020, P3-040, P4-028 | [design](../docs/design/P6-020-chat-channel.md) |
 | P6-023 | Plugin: Telegram channel, isolated, its token kept like the local gateway key, never logged or sent to the browser (board Q3) | feat | 🟢 ready | any | P6-022, P6-028, P4-015 | [design](../docs/design/P6-020-chat-channel.md) |
 | P6-024 | A decision answered from the channel: allow or deny from the paired chat only, human source and channel in the audit | feat | 🟢 ready | any | P6-022, P6-028, P6-029, P2-003 | [design](../docs/design/P6-020-chat-channel.md) |
-| P6-025 | Core: the bots lead mark, human source only, audited, like the "may lead" mark | feat | 🎨 design | any | P6-021, P3-025 | - |
+| P6-025 | Core: the bots lead mark, human source only, audited, like the "may lead" mark | feat | 🟢 ready | any | P6-021, P3-025 | [design](../docs/design/P6-021-bots-lead.md) |
 | P6-026 | Test: a decision answered from a fake channel; a reply from an unpaired chat refused and audited (milestone M6-B) | test | 🎨 design | any | P6-024 | - |
 | P6-027 | Docs: `docs/channels.md` (the contract, what leaves the PC, the bots lead) | docs | 🎨 design | any | P6-026 | - |
 | P6-028 | Core: paired chats in the control document `chats.json` (pair by a code shown on the PC, list, revoke), human source only, audited; an unpaired chat's message dropped and audited | feat | 🟢 ready | any | P6-020 | [design](../docs/design/P6-020-chat-channel.md) |
 | P6-029 | Core: the notice text and the 6-letter decision references, the title passed through the send gate (pure) | feat | 🟢 ready | any | P6-020 | [design](../docs/design/P6-020-chat-channel.md) |
+| P6-030 | Core: forward free-text chat messages to the bots lead, off by default, through the hand-off path of a live lead | feat | 🟢 ready | any | P6-021, P6-022, P3-032 | [design](../docs/design/P6-021-bots-lead.md) |
 
 ## C. One inbox (M6-C)
 

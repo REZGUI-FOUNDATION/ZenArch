@@ -23,8 +23,9 @@ import { useTab } from "./hooks/useTab.ts";
 import { useUpdate } from "./hooks/useUpdate.ts";
 import { clock } from "./lib/format.ts";
 import { browserLang, dirOf, translate } from "./lib/i18n.ts";
-import type { T } from "./lib/i18n.ts";
+import type { Key, T } from "./lib/i18n.ts";
 import { toAsks, waitingCount } from "./lib/needs.ts";
+import { pageTitle } from "./lib/inbox.ts";
 import { splitMuted, toggleId } from "./lib/pins.ts";
 import type { Pins } from "./lib/pins.ts";
 import { visibleTabs } from "./lib/prefs.ts";
@@ -67,6 +68,8 @@ export function App() {
   const rows = s ? toRows(s) : [];
   const sessions = rows.filter((r) => r.key.startsWith("s:")).length;
   const needs = s ? waitingCount(s, live.decisions) : 0;
+  const page = t(`tab.${tab}` as Key);
+  useEffect(() => { document.title = pageTitle(needs, page); }, [needs, page]); // P2-042: the count in the browser tab
   // Opt-in notification and beep for a NEW Needs-you item (nothing leaves this machine).
   useAlerts(s ? splitMuted(toAsks(s), prefs.muted).shown.map((a) => a.key) : undefined, prefs, (n) => t("top.waitSome", { n }));
   const pins: Pins = { muted: prefs.muted, pinned: prefs.pinned, onMute: (id) => setPrefs({ muted: toggleId(prefs.muted, id) }), onPin: (id) => setPrefs({ pinned: toggleId(prefs.pinned, id) }) };

@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 
 import { AuditLog } from "../src/core/audit.ts";
 import { resolveAutonomy } from "../src/core/autonomy.ts";
-import { AutonomyRefused, readAutonomy, saveAutonomy } from "../src/core/autonomy-store.ts";
+import { AutonomyRefused, readAutonomy, readTrustedProjects, saveAutonomy, saveTrustedProjects } from "../src/core/autonomy-store.ts";
 
 const temp = () => mkdtempSync(path.join(tmpdir(), "zen-autonomy-"));
 const audit = (home: string) => readdirSync(path.join(home, "audit")).map((f) => readFileSync(path.join(home, "audit", f), "utf8")).join("");
@@ -40,5 +40,23 @@ describe("autonomy rules in the control state (P4-034, milestone M4-E)", () => {
       assert.throws(() => saveAutonomy(home, { kind: "human" }, bad), /invalid rules/);
     }
     assert.deepEqual(readAutonomy(home), []);
+  });
+
+  it("trusted projects (P4-036): only the human sets them, rules and list keep each other", () => {
+    const home = temp();
+    assert.deepEqual(readTrustedProjects(home), []);
+    for (const kind of ["agent", "automation", "device"] as const) {
+      assert.throws(() => saveTrustedProjects(home, { kind, id: "x" }, ["app"]), AutonomyRefused);
+    }
+    assert.deepEqual(readTrustedProjects(home), [], "nothing written on a refusal");
+    saveAutonomy(home, { kind: "human" }, grant);
+    assert.deepEqual(saveTrustedProjects(home, { kind: "human" }, ["app", "app", "site"]), ["app", "site"]);
+    assert.deepEqual(readAutonomy(home), grant, "the rules are kept");
+    saveAutonomy(home, { kind: "human" }, []);
+    assert.deepEqual(readTrustedProjects(home), ["app", "site"], "the list is kept");
+    const trusted = readTrustedProjects(home).includes("app");
+    assert.equal(resolveAutonomy([], { kind: "edit-project-files", project: "app", trusted }).decision, "allow");
+    assert.match(audit(home), /"action":"autonomy\.trusted".*"after":\["app","site"\]/);
+    assert.throws(() => saveTrustedProjects(home, { kind: "human" }, [""]), /invalid trusted projects/);
   });
 });

@@ -36,8 +36,14 @@ describe("autonomy rules (P4-033)", () => {
     assert.equal(resolveAutonomy([{ kind: "publish", decision: "deny" }], { kind: "publish" }).decision, "deny", "a floor never loosens");
   });
 
-  it("with no rule the default asks; there is no global switch", () => {
-    assert.deepEqual(resolveAutonomy([], { kind: "read" }), { decision: "ask", why: "no rule: the default asks" });
+  it("with no rule the default table applies (board Q4); there is no global switch", () => {
+    assert.deepEqual(resolveAutonomy([], { kind: "read" }), { decision: "allow", why: "no rule: the default table says allow" });
+    assert.equal(resolveAutonomy([], { kind: "edit-project-files", project: "app", trusted: true }).decision, "allow");
+    assert.equal(resolveAutonomy([], { kind: "edit-project-files", project: "app" }).decision, "ask", "not trusted");
+    assert.equal(resolveAutonomy([], { kind: "edit-project-files", trusted: true }).decision, "ask", "no project");
+    for (const kind of ["run-shell", "git-push", "send-message", "spend"] as const) assert.equal(resolveAutonomy([], { kind, project: "app", trusted: true }).decision, "ask", kind);
+    assert.equal(resolveAutonomy([], { kind: "publish", trusted: true }).decision, "ask");
+    assert.equal(resolveAutonomy([{ kind: "read", decision: "deny" }], { kind: "read" }).decision, "deny", "a rule beats the default");
     assert.equal(resolveAutonomy(rules, { kind: "git-push" }).decision, "ask");
   });
 });
