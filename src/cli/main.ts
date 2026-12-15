@@ -17,6 +17,7 @@ import { runServe } from "./serve.ts";
 import { runSetup } from "./setup.ts";
 import { runShortcut } from "./shortcut.ts";
 import { runStatus } from "./status.ts";
+import { runOpenClaw } from "./openclaw.ts";
 import { runUninstall } from "./uninstall.ts";
 import { runUpdate } from "./update.ts";
 
@@ -44,6 +45,7 @@ const COMMANDS: Record<string, Command> = {
   backup: { summary: "Copy the data home to a new folder (keys left out)", run: runBackup },
   restore: { summary: "Restore a checked backup; the current data is kept aside (--yes writes)", run: runRestore },
   bridge: { summary: "Run a tool and forward its bridge events to ZenArch (ZENARCH_CONNECTION)", run: runBridge },
+  openclaw: { summary: "Set the OpenClaw gateway token from standard input: secret [--remove]", run: (args, io) => runOpenClaw(args, io) },
   forget: { summary: "Forget one session's data; the audit keeps that it happened (--yes writes)", run: runForget },
   update: { summary: "Check for a newer version (--yes installs)", run: runUpdate },
   uninstall: { summary: "Undo autostart, the icon and our Claude Code hooks (--yes writes)", run: (args, io) => runUninstall(args, io) },
