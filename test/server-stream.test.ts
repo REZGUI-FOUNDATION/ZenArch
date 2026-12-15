@@ -1,10 +1,12 @@
 import { test, mock } from "node:test";
 import assert from "node:assert/strict";
 import { request } from "node:http";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { writeAnswer } from "../src/core/decisions.ts";
 import { Journal } from "../src/core/journal.ts";
+import { pendingRequest } from "../src/sensors/decide.mjs";
 import { startServer } from "../src/server/http.ts";
 import { Coalescer, createStream } from "../src/server/sse.ts";
 
@@ -57,5 +59,41 @@ test("stream: first report at once, a new journal record arrives with a higher i
   } finally {
     stream.close();
     await s.close();
+  }
+});
+
+test("stream: a decisions event at connect, then again when a request appears and when it is answered", async () => {
+  const home = mkdtempSync(path.join(tmpdir(), "zen-sse-dec-"));
+  const stream = createStream(home, { pollMs: 200 });
+  const s = await startServer({ home, port: 0, token: "t", routes: [stream.route] });
+  const id = "11111111-1111-4111-8111-111111111111";
+  const hook = JSON.stringify({ hook_event_name: "PermissionRequest", tool_name: "Bash", tool_input: { command: "ls" } });
+  try {
+    const seen = await new Promise<string[][]>((resolve, reject) => {
+      const lists: string[][] = [];
+      const req = request({ host: "127.0.0.1", port: s.port, path: "/api/stream", headers: { host: `127.0.0.1:${s.port}`, "x-zenarch-token": "t" } }, (res) => {
+        let buf = "";
+        res.on("data", (chunk) => {
+          buf += chunk;
+          const all = [...buf.matchAll(/^event: decisions\ndata: (.*)$/gm)].map((m) => (JSON.parse(m[1]!) as { pending: { id: string }[] }).pending.map((p) => p.id));
+          // A late file watcher may repeat an unchanged list; only changes count.
+          const events = all.filter((e, i) => i === 0 || e.join() !== all[i - 1]!.join());
+          if (events.length > lists.length) {
+            lists.splice(0, lists.length, ...events);
+            if (lists.length === 1) writeFileSync(path.join(home, "decisions", "pending", `${id}.json`), JSON.stringify(pendingRequest(hook, id, new Date(), 60_000)));
+            if (lists.length === 2) writeAnswer(home, id, "allow", undefined);
+            if (lists.length === 3) { req.destroy(); resolve(lists); }
+          }
+        });
+      });
+      req.on("error", (e) => (lists.length >= 3 ? undefined : reject(e)));
+      req.end();
+      setTimeout(() => reject(new Error(`timeout, saw ${JSON.stringify(lists)}`)), 8000).unref();
+    });
+    assert.deepEqual(seen, [[], [id], []]);
+  } finally {
+    stream.close();
+    await s.close();
+    rmSync(home, { recursive: true, force: true });
   }
 });
