@@ -36,7 +36,7 @@ Rows are coarse: they are split again when phase 9 ends. A build row stays `desi
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
 | P10-040 | Many humans: identities, roles (owner, approver, viewer), multi-approval, sign-in; the identity and connection manager keeps who and how, never a password | design | ✅ done | any | - | [design](../docs/design/P10-040-many-humans.md) |
-| P10-041 | Core: human identities and roles in the control state, owner source only, audited | feat | 🟢 ready | any | P10-040, P3-010 | - |
+| P10-041 | Core: human identities and roles in the control state, owner source only, audited | feat | ✅ done | any | P10-040, P3-010 | - |
 | P10-042 | Server: sign-in per human on the wider listener; the audit source names the human | feat | 🟢 ready | any | P10-041, P6-003 | - |
 | P10-043 | Policy: multi-approval rules (how many approvers for a level or a kind of action), defaults as the board picks (Q23) | feat | 🟢 ready | any | P10-048, P2-032 | [Q23](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 | P10-044 | Card: the approvals so far and who still has to approve | feat | 🟢 ready | any | P10-043, P2-007 | - |
