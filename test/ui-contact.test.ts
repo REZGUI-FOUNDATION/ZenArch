@@ -16,7 +16,7 @@ const s: Sitrep = {
 test("contact: the latest activity event is the sessions tool's signal, the latest heartbeat is a company's", () => {
   const m = lastContact(s, [{ ts: "2026-12-14T10:00:00.000Z", kind: "tool" }, { ts: "2026-12-14T10:00:20.000Z", kind: "stop" }]);
   assert.equal(m.get("session"), Date.parse("2026-12-14T10:00:20.000Z"));
-  assert.equal(m.get("agents:paperclip/c"), Date.parse("2026-12-14T10:00:40.000Z"), "per container hub; seenAt is the poll time, not a signal");
+  assert.equal(m.get("agents:paperclip"), Date.parse("2026-12-14T10:00:40.000Z"), "per tool; seenAt is the poll time, not a signal");
 });
 
 test("contact: no signal means no entry; a bad time is ignored", () => {

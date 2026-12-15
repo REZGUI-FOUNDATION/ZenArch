@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { layout, leadOf, ringAngle } from "../ui/src/lib/map.ts";
-import { hubOf } from "../ui/src/lib/rows.ts";
+import { layout, ringAngle, shownWith } from "../ui/src/lib/map.ts";
 import type { Row } from "../ui/src/lib/rows.ts";
 
 const row = (key: string, kind: Row["kind"], group?: string): Row => ({ key, name: key, id: key.slice(2, 6), kind, paused: false, tool: key.startsWith("s:") ? "session" : "agents:paperclip", ...(group ? { group } : {}) });
@@ -79,26 +78,31 @@ test("map: the add slot takes the widest gap and moves when a tool connects", ()
   assert.deepEqual(layout([...rows].reverse()).add, two.add, "same data, same slot");
 });
 
-test("map: two containers of one tool get two hubs; the container name and its top agent are on the hub", () => {
+test("map: one node per tool; its containers branch from it with their name, agents hang from them in their reportsTo tree", () => {
   const a = (key: string, container: string, group: string, reportsTo?: string): Row => ({ key, name: key, kind: "idle", paused: false, tool: "agents:paperclip", container, group, ...(reportsTo ? { reportsTo } : {}) });
-  const m = layout([a("a:p:x:ceo", "x", "Lab"), a("a:p:x:dev", "x", "Lab", "a:p:x:ceo"), a("a:p:y:lead", "y", "Studio"), a("a:p:y:solo", "y", "Studio")]);
-  assert.deepEqual(m.hubs.map((h) => [h.key, h.label, h.container, h.lead, h.count]).sort(), [
-    ["agents:paperclip/x", "agents:paperclip", "Lab", "a:p:x:ceo", 2],
-    ["agents:paperclip/y", "agents:paperclip", "Studio", "a:p:y:lead", 2],
-  ]);
-  assert.equal(hubOf({ tool: "session" }), "session");
+  const m = layout([a("a:p:x:ceo", "x", "Lab"), { ...a("a:p:x:dev", "x", "Lab", "a:p:x:ceo"), kind: "needs" }, a("a:p:y:lead", "y", "Studio"), a("a:p:y:solo", "y", "Studio", "a:p:x:ceo")]);
+  assert.deepEqual(m.hubs.map((h) => [h.key, h.count, h.kids]), [["agents:paperclip", 4, 2]], "one tool node, two containers under it");
+  const box = m.nodes.filter((n) => n.holds !== undefined).map((n) => [n.key, n.label, n.kind, n.holds, n.parent]);
+  assert.deepEqual(box, [["c:agents:paperclip:x", "Lab", "needs", 2, undefined], ["c:agents:paperclip:y", "Studio", "idle", 2, undefined]]);
+  const up = new Map(m.nodes.map((n) => [n.key, n.parent]));
+  assert.equal(up.get("a:p:x:ceo"), "c:agents:paperclip:x", "a top agent hangs from its container");
+  assert.equal(up.get("a:p:x:dev"), "a:p:x:ceo");
+  assert.equal(up.get("a:p:y:solo"), "c:agents:paperclip:y", "never across containers");
 });
 
-test("map: the lead is the top agent with the largest tree, ties by key", () => {
-  assert.equal(leadOf([]), undefined);
-  assert.equal(leadOf([{ key: "b" }, { key: "a" }]), "a");
-  assert.equal(leadOf([{ key: "a" }, { key: "b" }, { key: "c", reportsTo: "b" }]), "b");
+test("map: a node is shown when its tool and every container above it are open", () => {
+  const a = (key: string, reportsTo?: string): Row => ({ key, name: key, kind: "idle", paused: false, tool: "agents:p", container: "x", group: "Lab", ...(reportsTo ? { reportsTo } : {}) });
+  const m = layout([a("a:p:x:ceo"), a("a:p:x:dev", "a:p:x:ceo")]);
+  const shown = (closed: string[]) => m.nodes.filter(shownWith(m, (k) => !closed.includes(k))).map((n) => n.key).sort();
+  assert.deepEqual(shown([]), ["a:p:x:ceo", "a:p:x:dev", "c:agents:p:x"]);
+  assert.deepEqual(shown(["c:agents:p:x"]), ["c:agents:p:x"], "a closed container hides its agents");
+  assert.deepEqual(shown(["agents:p"]), [], "a closed tool hides everything under it");
 });
 
 test("map: sessions in two folders hang from one folder node each; the folder takes its loudest session's state", () => {
   const m = layout([row("s:a1", "idle", "api"), row("s:a2", "needs", "api"), row("s:b1", "working", "blog"), row("s:n1", "idle")]);
   const folders = m.nodes.filter((n) => n.folder);
-  assert.deepEqual(folders.map((n) => [n.key, n.label, n.kind, n.parent]), [["f:session:api", "api", "needs", undefined], ["f:session:blog", "blog", "working", undefined]]);
+  assert.deepEqual(folders.map((n) => [n.key, n.label, n.kind, n.parent, n.holds]), [["f:session:api", "api", "needs", undefined, 2], ["f:session:blog", "blog", "working", undefined, 1]]);
   assert.equal(m.nodes.find((n) => n.key === "s:a2")?.parent, "f:session:api");
   assert.equal(m.nodes.find((n) => n.key === "s:b1")?.parent, "f:session:blog");
   assert.equal(m.nodes.find((n) => n.key === "s:n1")?.parent, undefined, "a session with no folder hangs from the tool");

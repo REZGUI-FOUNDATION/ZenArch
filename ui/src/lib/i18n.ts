@@ -180,7 +180,6 @@ const en = {
   "map.ghostLink": "Official page (opens in a new tab)",
   "map.glow": "Overall: {state}",
   "map.glowLegend": "Centre glow: the most urgent state, now {state}",
-  "map.container": "in {name}",
   "map.folder": "Project folder {name}",
   "map.legendNote": "Each node also carries its shape and word.",
   "map.expand": "Show what is under {name} ({n} hidden)",
