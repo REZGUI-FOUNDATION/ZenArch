@@ -1,0 +1,34 @@
+# Decisions: answering permission requests from ZenArch
+
+Phase 2, milestone M2-A ([#177](https://github.com/REZGUI-FOUNDATION/ZenArch/issues/177)). When a watched Claude Code session asks for a permission, the request can show as a card in **Needs you**, and **Allow** or **Deny** there answers the agent. If ZenArch does not answer in time, or anything goes wrong, Claude Code keeps its own permission prompt.
+
+**State:** the hook, the server routes, the card, the audit and the tests are built. The hook is **not installed by anything yet**: `zenarch setup` will install it (P2-011) after a live check in a real session (P2-010). Until then nothing on your PC changes.
+
+## How a request reaches the card
+1. Claude Code runs the decision hook `src/sensors/decide.mjs` as a `PermissionRequest` command hook. Docs (read 14/12/2026): https://code.claude.com/docs/en/hooks, sections "PermissionRequest input" and "PermissionRequest decision control".
+2. The hook writes one redacted file, `<home>/decisions/pending/<id>.json` (temp file + rename, owner-only), then waits for `<home>/decisions/answers/<id>.json`, checking every 250 ms.
+3. The server lists the waiting requests at `GET /api/decisions` (expired and answered ones hidden) and sends a `decisions` event on the live stream when one appears, is answered or ends.
+4. The card shows the tool, one short line of its input (the command, the file, the address), the project, the session and the seconds left.
+5. **Allow** sends `POST /api/decisions/answer` with `{ id, behavior: "allow" }`. **Deny** opens a short note to the agent (optional, up to 500 characters); Enter sends `{ id, behavior: "deny", message }`.
+6. The server checks the request (same origin, JSON, 16 KiB, a pending id that has not expired and has no answer yet), writes the audit entry, then the answer file.
+7. The hook reads the answer, prints the decision for Claude Code, removes both files and exits 0.
+
+The hook prints only `{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"allow"}}}`, or the same with `"deny"` and an optional `message`. It never prints `updatedInput` or `updatedPermissions`: ZenArch never changes a tool call and never grants itself a standing permission.
+
+## Failing open
+The hook never blocks Claude Code's own prompt for longer than its wait:
+- The wait is `ZENARCH_DECIDE_WAIT_MS` (a whole number of milliseconds, 0 to 120000), 25000 by default. `0` turns the hook off.
+- No answer in time, a malformed or unknown answer, an input over 1 MiB, stdin not closed within 2 s, a missing data home or any error: the hook prints nothing and exits 0, so Claude Code goes on with its own permission flow.
+- If the audit entry cannot be written, the server refuses the answer (500) and writes nothing, so the hook falls back too.
+
+[TO VERIFY] in a live session (P2-010): that exit 0 with no output falls through to the native prompt on this event, and whether the native prompt shows while the hook is still waiting. The answer decides the default wait.
+
+## Privacy and records
+- Files only, on this PC: no network in the hook. The server binds to `127.0.0.1` and every route needs its token.
+- Secrets in the tool input are redacted by the hook before anything is written, and long strings are cut.
+- The audit log gets one `decision.answer` entry per answer (actor `board`, target the request id; detail: `behavior`, `source: "cockpit"`, `tool`, `session`, `message: true|false`). The note's text is not in the log.
+- The server removes stale pending and answer files (older than the longest wait plus one minute) at start and every minute.
+- The situation report lists pending requests with their age (no tool input, no full path). The MCP tool `zenarch_pending_decisions` lists them for agents, read only ([mcp.md](mcp.md)).
+
+## Not yet
+- Installing the hook (P2-011), the risk level of each request (L0 to L4, section B of [tasks/phase-2.md](../tasks/phase-2.md)) and the policy engine with its deny list.
