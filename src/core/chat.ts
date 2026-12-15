@@ -3,7 +3,7 @@
 //   inbox.jsonl  board -> Claude, written only by the server
 //   outbox.jsonl Claude -> board, written only by the MCP process
 import { randomUUID } from "node:crypto";
-import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, rmSync, writeFileSync, fstatSync } from "node:fs";
+import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, renameSync, rmSync, writeFileSync, fstatSync } from "node:fs";
 import { resolveInside } from "./paths.ts";
 
 export const MAX_TEXT = 4000;
@@ -55,7 +55,11 @@ function checkText(text: string): void {
 
 export function writeLink(home: string, link: ChatLink): void {
   mkdirSync(dir(home, link.sessionId), { recursive: true, mode: 0o700 });
-  writeFileSync(file(home, link.sessionId, "link.json"), JSON.stringify(link), { mode: 0o600 });
+  // Write a temporary file, then rename it: a reader never sees link.json empty or half written (#356).
+  const target = file(home, link.sessionId, "link.json");
+  const temp = `${target}.${process.pid}.tmp`;
+  writeFileSync(temp, JSON.stringify(link), { mode: 0o600 });
+  renameSync(temp, target);
 }
 
 export function removeLink(home: string, sessionId: string): void {
