@@ -117,7 +117,7 @@ Popularity may use voluntary signals only (ROADMAP.md, plugin adoption path), so
 - B. A hosted registry service.
 - C. The npm registry search, with a keyword.
 
-Your answer:
+Your answer: A. An index file in a public Git repository of the project, read on demand, entries added by pull request, no account and no tracking; the repository's name stays with the board (board 15/12/2026, by its standing answer)
 
 ## Q15. May a plugin add its own cards to the screen? (P8-046)
 The page has a strict Content Security Policy today.
