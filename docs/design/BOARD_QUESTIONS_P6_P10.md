@@ -93,7 +93,7 @@ Your answer:
 - B. Inside the ZenArch home only.
 - C. Both: the ZenArch home by default, a vault folder as an option.
 
-Your answer:
+Your answer: A. A folder the user picks; ZenArch writes only in its own subfolder (board 15/12/2026, by its standing answer)
 
 ## Q12. What may "self-learning" do? (P8-007)
 ZenArch ships no model (intent list). Learning here means rules over the journal and the audit.
