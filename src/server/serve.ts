@@ -45,8 +45,9 @@ import { autonomyRoute } from "./autonomy-route.ts";
 import { policyRoute } from "./policy-route.ts";
 import { haltRoute } from "./halt-route.ts";
 import { connectRoute } from "./connect-route.ts";
-import { addressProblem, localAddresses, readPhoneSettings } from "../core/phone.ts";
-import { type PhoneListener, phoneSitrepRoute, startPhoneListener } from "./phone-listener.ts";
+import { PairingCodes } from "../core/phones.ts";
+import type { PhoneListener } from "./phone-listener.ts";
+import { PhoneControl, phoneRoute } from "./phone-route.ts";
 import { connectionsRoute } from "./connections-route.ts";
 import { recipesRoute } from "./recipes-route.ts";
 import { forgetRoute } from "./forget-route.ts";
@@ -76,7 +77,7 @@ export interface ServeOptions {
 export interface Serving {
   server: RunningServer;
   /** The phone listener (P6-003), only while phone access is on and its address is on this PC. */
-  phone?: PhoneListener;
+  readonly phone: PhoneListener | undefined;
   stop(): Promise<void>;
 }
 
@@ -112,7 +113,11 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   const port = options.port;
   const activity: Activity = { inFlight: 0, lastEnd: 0 };
   const pairing = new PairingBook(options.home);
-  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), reviewRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), denyRoute(options.home), approvalsRoute(options.home), policyRoute(options.home), haltRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), handoffRoute(options.home), agentsRoute(options.home), locksRoute(options.home), attentionRoute(options.home), catalogRoute(), recipesRoute(options.home)];
+  // Phone access (P6-003, P6-013, P6-014): one pairing code at a time, shared by the PC card and the /pair page.
+  const phoneCodes = new PairingCodes();
+  const uiDir = options.uiDir ?? UI_DIR;
+  const phones = new PhoneControl(options.home, phoneCodes, () => [decisionsRoute(options.home), staticRoute(uiDir)], (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
+  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), reviewRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), denyRoute(options.home), approvalsRoute(options.home), policyRoute(options.home), haltRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), handoffRoute(options.home), agentsRoute(options.home), locksRoute(options.home), attentionRoute(options.home), catalogRoute(), recipesRoute(options.home), phoneRoute(options.home, phoneCodes, phones)];
   let restart = (): void => undefined;
   const current = options.currentVersion;
   const checker = current === undefined ? undefined : createUpdateChecker({ home: options.home, current, activity, restart: () => restart() });
@@ -124,9 +129,9 @@ export async function serve(options: ServeOptions): Promise<Serving> {
     ...(options.token === undefined ? {} : { token: options.token }),
     activity,
     connect: connectRoute(options.home, undefined, pairing),
-    routes: [...routes, staticRoute(options.uiDir ?? UI_DIR)],
+    routes: [...routes, staticRoute(uiDir)],
   });
-  const phone = await startPhone(options.home, options.uiDir ?? UI_DIR, (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
+  await phones.restart();
   // After an install: stop this server (frees the port), start a detached one with the same
   // port and token, then exit. If the new one cannot start, nothing else is left running.
   restart = () => {
@@ -142,9 +147,11 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   checker?.start();
   const serving: Serving = {
     server,
-    ...(phone === undefined ? {} : { phone }),
+    get phone() {
+      return phones.listener;
+    },
     async stop() {
-      await phone?.close();
+      await phones.stop();
       checker?.stop();
       cleaner.stop();
       policyInbox.stop();
@@ -158,22 +165,3 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   return serving;
 }
 
-/** The phone listener (P6-003, board Q1: A): off by default; on only with a private address on this PC.
- *  A failed start is audited and leaves the 127.0.0.1 listener running alone. */
-async function startPhone(home: string, uiDir: string, audit: (e: { action: string; detail: Record<string, unknown> }) => void): Promise<PhoneListener | undefined> {
-  const settings = readPhoneSettings(home);
-  if (!settings.on || settings.address === undefined) return undefined;
-  const problem = addressProblem(settings.address, localAddresses());
-  if (problem !== undefined) {
-    audit({ action: "phone.listen-failed", detail: { reason: problem } });
-    return undefined;
-  }
-  try {
-    const listener = await startPhoneListener({ home, address: settings.address, port: settings.port, routes: [phoneSitrepRoute(home), staticRoute(uiDir)] });
-    audit({ action: "phone.listen", detail: { address: settings.address, port: listener.port } });
-    return listener;
-  } catch (e) {
-    audit({ action: "phone.listen-failed", detail: { reason: (e as Error).message } });
-    return undefined;
-  }
-}
