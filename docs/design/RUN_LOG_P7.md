@@ -28,4 +28,5 @@ The run takes its rows with `node scripts/tasks.mjs next --run phase-7` (PR #395
 | P7-029 | #531 | merged | review-gate.ts and the done gate in moveTask: with review.json on, a non-human done of a delegated task waits for a reviewer pass; 3 tests pass |
 | P7-025 | #536 | merged | test/review-weak-result.test.ts: no test run and a file outside the folder are sent back; a good result stays in review; 1 test passes |
 | P7-004 | #542 | merged | task.delegate action kind and delegate.ts (may-lead mark, team, asker, depth, cap) through requestAction; rows P7-014 and P7-015 added; tests pass |
-| P7-014 | (this PR) | open | tree-approvals.ts: an agent's first child task in a tree asks the human whatever the autonomy rules say; approveTree (human only, audited); 1 test passes |
+| P7-014 | #570 | merged | tree-approvals.ts: an agent's first child task in a tree asks the human whatever the autonomy rules say; approveTree (human only, audited); 1 test passes |
+| P7-065 | (this PR) | open | test/linked-operation-undo.test.ts: a fake operation fails at step 3, steps 2 then 1 are undone, each after the human approves; 1 test passes |

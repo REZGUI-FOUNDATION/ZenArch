@@ -1,0 +1,9 @@
+# Emergency stop
+
+Board decision: [P2-decisions.md](design/P2-decisions.md), section 2.
+
+While ZenArch is stopped, every pending request is denied and every new action is denied in both modes, with the reason "The human stopped everything". It never closes a session and never kills an agent tool: a command that already started goes on.
+
+The state is `<home>/control/halt.json`, so the hooks see it with no server; a damaged file reads as stopped. Anyone may stop; only you resume, and after a resume godmode stays off until you turn it on again. Routes: `POST /api/halt` and `POST /api/resume` (with `confirm: true`); a shell call to resume is deny case D3.
+
+Audit actions: `halt.on`, `halt.off` and `halt.refused`.

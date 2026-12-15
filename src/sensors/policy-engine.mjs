@@ -4,6 +4,7 @@
 // same code. It is core: no plugin can replace or wrap it.
 import { resolveAutonomy } from "./autonomy-rules.mjs";
 import { fixedDeny } from "./deny-list.mjs";
+import { HALT_MESSAGE } from "./policy-settings.mjs";
 import { classify } from "./risk.mjs";
 import { classifyShell } from "./shell-risk.mjs";
 
@@ -32,7 +33,7 @@ const out = (decision, c, rule, why) => ({ decision, level: c.level, kind: c.kin
 
 /**
  * Decide one request. `request`: `{ source, agent, project, trusted, mode, tool, input, cwd, home, data? }`.
- * `settings`: `{ autonomy?: rules, approvals?: [{ id, project, tool, command }], deny?: [{ tool?, text }], spend?: tool names }`.
+ * `settings`: `{ autonomy?: rules, approvals?: [{ id, project, tool, command }], deny?: [{ tool?, text }], spend?: tool names, halted?: boolean }`.
  */
 export function evaluate(request, settings = {}) {
   const req = request ?? {};
@@ -43,6 +44,9 @@ export function evaluate(request, settings = {}) {
   // 1. The fixed deny list.
   const fixed = fixedDeny({ ...req, tool });
   if (fixed) return { decision: "deny", level: "L4", kind: c.kind, rule: fixed.id, why: `Refused: ${fixed.why}. No mode or setting lifts this.` };
+
+  // The emergency stop (P2-051): every new action is denied in both modes until the human resumes.
+  if (settings.halted === true) return { decision: "deny", level: c.level, kind: c.kind, rule: "halt", why: HALT_MESSAGE };
 
   // 2. The personal deny list, then an autonomy rule that says deny, in both modes.
   const personal = (settings.deny ?? []).findIndex((e) => personalMatch(e, tool, text));
