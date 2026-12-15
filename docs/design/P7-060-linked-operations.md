@@ -22,7 +22,7 @@ Some work is several actions that belong together: edit a project, push it, then
    Only ZenArch (source automation `zenarch`) writes the step and compensation ops, and only in order; the fold refuses them from any other source or out of order, like receipts.
 2. **A step** is an action envelope (P3-040: kind, target, parameters) run through `requestAction`. Steps run one at a time, in order. The next step starts only after the last one's receipt.
 3. **A compensation** is one of:
-   - `git`: built from the checkpoint and the step's receipt, as the undo line (`git revert --no-edit <from>..<to>` or `git restore -- <files>`), run as a `run-shell` action in the folder;
+   - `git`: built from the checkpoint and the step's receipt, as the undo line (`git revert --no-edit <from>..<to>` or `git restore -- <files>`), shown to copy; the human runs it and marks the card "handled" (ZenArch runs no shell line; board question Q27);
    - an action envelope given when the operation was created (for example a tool's own "delete the post");
    - `none`: the effect cannot be undone (a sent message); the card says so and offers "mark as handled".
 4. **After a failed step** (P7-063): ZenArch proposes the compensation of the last done step as an action card at its own level, and waits. Approved: it runs through `requestAction` and leaves a receipt; declined: it is recorded and the next one is proposed. Then the step before, down to the first. ZenArch never runs one by itself, whatever its level (board Q10, A). The human can stop the chain; the operation ends `stopped` with what was left listed.
