@@ -99,4 +99,5 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | P5-030 | [#522](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/522) | merged | Two fake ACP agents show in the register; milestone M5-B done |
 | P5-035 | [#529](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/529) | merged | Recipe runner: confirm for PC changes, audit, reverse undo, ready only when tests pass |
 | P5-036 | [#534](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/534) | merged | Claude Code recipe: three steps, setup --check as its test |
-| P5-050 | (this PR) | done | Install wizard routes: list, run, answer a step; one run at a time; confirm required |
+| P5-050 | [#537](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/537) | merged | Install wizard routes: list, run, answer a step; one run at a time; confirm required |
+| P5-037 | (this PR) | done | Install wizard in Settings; milestone M5-E done |

@@ -38,7 +38,7 @@ The tasks of phase 5, one pull request each. What the phase delivers and its mil
 | P5-034 | Core: install recipe format and its check (forbidden patterns refused) | feat | ✅ done | any | P5-005 | - |
 | P5-035 | Core: recipe runner with audit and reverse rollback; the human confirms each step that changes the PC (board 15/12/2026, Q12) | feat | ✅ done | any | P5-034 | [Q12](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P5-036 | Recipe: Claude Code hooks for ZenArch (what `zenarch setup` does) | feat | ✅ done | any | P5-035 | - |
-| P5-037 | UI: install wizard (questions, steps, "ready" only when tests pass) | feat | 🟢 ready | any | P5-036 | - |
+| P5-037 | UI: install wizard (questions, steps, "ready" only when tests pass) | feat | ✅ done | any | P5-036 | - |
 | P5-038 | Template: `templates/adapter/` with client, normalizer, plugin, fixture and tests | feat | ✅ done | any | P5-006 | - |
 | P5-039 | CI: type-check and test the template | test | ✅ done | any | P5-038 | - |
 | P5-040 | Docs: `docs/adapters.md` (families, allowed signals, fixtures) | docs | ✅ done | any | P5-038 | - |
