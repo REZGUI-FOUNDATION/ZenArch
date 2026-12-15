@@ -63,3 +63,4 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | P5-028 | [#348](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/348) | merged | ACP permission requests become decision cards; never allow by default |
 | P5-034 | [#349](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/349) | merged | Install recipe format and its check |
 | P5-038 | [#350](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/350) | merged | Adapter template folder |
+| P5-039 | [#351](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/351) | merged | Template type-checked and tested in CI |

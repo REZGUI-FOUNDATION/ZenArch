@@ -1,0 +1,35 @@
+# Adapters
+
+An adapter lets ZenArch read one tool. It is a small plugin: it reads the tool's own signals, turns them into ZenArch's records, and writes them to the journal. It never drives the tool. To write one, start from [templates/adapter/](../templates/adapter/README.md).
+
+## The four families
+| Family | What it is | Example in this repository | Records it writes |
+|---|---|---|---|
+| Harnesses (interactive agent sessions) | One agent working in a terminal or editor | `src/adapters/claude-code/` (hooks and session files) | `hook.*` lines from the sensor, session entries |
+| Orchestrators (agent companies) | Many agents with roles, issues and runs | `src/adapters/paperclip/` | `orchestrator.agents`, `orchestrator.unreachable`, `orchestrator.reachable` |
+| Providers and gateways | Models and the routers in front of them | the local model gateway (`docs/local-model.md`) | settings and audit entries |
+| Bots and other tools | Anything that can report its own state | the bridges: `/connect`, `zenarch bridge`, the REST bridge | `bridge.event`, `bridge.heartbeat`, `bridge.unreachable`, `bridge.reachable` |
+
+## Signals an adapter may read
+- The tool's **official read API** on this PC (loopback only), as its docs describe it.
+- The tool's **official hooks** or **event stream**, through a sensor in `src/sensors/` (no dependencies, fails open).
+- Files the tool writes for this purpose (session files, status files), read only.
+- The bridge event format v1 (`src/core/bridge-event.ts`) for tools that report themselves.
+
+Never the text on a screen (AGENTS.md rule 13), never a model guess, and never a key or token (rule 4).
+
+## A bridge instead of an adapter
+A tool you control can report itself with no adapter: it sends `{ "v": 1, "state": "working" | "idle" | "stuck" | "needs-you", "message"?: "...", "at"?: "<UTC time>" }`.
+- Over HTTP: `POST /connect/events` and `/connect/heartbeat` with its own connection token in `x-zenarch-connection`. Pairing a tool with the human's confirm waits for board question Q7.
+- Over stdout: run it as `ZENARCH_CONNECTION=<token> zenarch bridge -- <command>`; only lines in the event format are forwarded.
+- Over a status URL on this PC: the REST bridge plugin polls it (GET, loopback only).
+
+## Fixtures
+Tests run on a recorded reply of the real tool, with private data removed. The Paperclip adapter has a recorder: `node scripts/paperclip-fixture.ts`. For a new tool, record one reply by hand, remove names, ids you do not need, keys and text, and keep the shape. Never invent a field the tool does not send; write [TO VERIFY] where you are not sure.
+
+## Checklist before a pull request
+- Client: GET only, loopback only, timeout, redirects refused, no credentials.
+- Normalizer: allow-list; unknown status words map to idle, never working.
+- Plugin: journals on change only; one outage record and one recovery record; declared permissions match what it touches.
+- Tests: the four of the template, on your fixture.
+- A comment with the docs page and the date you read it.
