@@ -18,4 +18,5 @@ One line per task taken by the unattended cloud run `phase-9-10` (board brief of
 | P9-072 | [#517](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/517) | merged | Device action levels: L4 for safety kinds, vehicles, machines and disable or override words; L3 otherwise; 4 tests |
 | P10-004 | [#530](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/530) | merged | Merge of the append-only control logs of two devices by (origin, seq): in order, duplicates dropped, conflicts kept out and counted; 4 tests |
 | P10-041 | [#535](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/535) | merged | Human identities and roles in `humans.json`: one owner, approvers and viewers; owner source only, audited `human.change`; no password; 3 tests |
-| P10-048 | (this PR) | open | The multi-approval tally: approvals needed per level or kind, distinct approvers only, one deny ends it; 4 tests |
+| P10-048 | [#539](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/539) | merged | The multi-approval tally: approvals needed per level or kind, distinct approvers only, one deny ends it; 4 tests |
+| P9-008 | (this PR) | open | Life sources in `life.json`: calendar folders and mail folders or mbox files, none until the human adds one; human source only, audited `life.change` without the path; 3 tests |
