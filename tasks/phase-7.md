@@ -18,7 +18,7 @@ Rows are coarse: they are split again when phase 6 ends. A build row stays `desi
 | P7-006 | Core: reports roll up: each level's report joins its parent's with links, receipts kept per level | feat | ✅ done | any | P7-003, P3-034, P3-057 | - |
 | P7-007 | Dispatcher: the lead cap counts the leads of every level; extra work stays queued | feat | ✅ done | any | P7-003, P3-064 | - |
 | P7-008 | UI: the delegation tree of a task, level by level, with the state of each level | feat | 🟢 ready | any | P7-006 | - |
-| P7-009 | Test: a fake task goes down three levels and comes back with a report that links the receipt of every level (milestone M7-A) | test | 🟢 ready | any | P7-004, P7-006, P7-007 | - |
+| P7-009 | Test: a fake task goes down three levels and comes back with a report that links the receipt of every level (milestone M7-A) | test | ✅ done | any | P7-004, P7-006, P7-007 | - |
 | P7-010 | Docs: `docs/delegation.md` for several levels and teams | docs | 🟢 ready | any | P7-009, P3-038 | - |
 | P7-011 | Core: the brief of a lower level: the parent task, "level N of 3", and whether it may delegate again (pure) | feat | ✅ done | any | P7-003 | - |
 | P7-012 | Server: `GET /api/teams` and the human write route, audited `team.change` | feat | 🟢 ready | any | P7-005 | - |
