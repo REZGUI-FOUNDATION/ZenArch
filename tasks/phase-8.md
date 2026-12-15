@@ -43,7 +43,7 @@ Rows are coarse: they are split again when phase 7 ends. A build row stays `desi
 | P8-041 | Plugin SDK v1 drawn from the real adapters, the contract's versioning, and the slot for generated UI cards | design | ✅ done | any | - | [design](../docs/design/P8-041-sdk.md) |
 | P8-042 | Core: registry index reader with the four sectors (pure parse and check) | feat | ✅ done | any | P8-040 | [design](../docs/design/P8-040-registry.md) |
 | P8-043 | Install from the registry: fetch, plugin check, lock, the human accepts, rollback copy kept (board Q14) | feat | 🟢 ready | any | P8-042, P4-018, P4-020, P4-022, P8-050, P8-026, P3-040 | [design](../docs/design/P8-040-registry.md), [Q14](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P8-044 | The adoption path badges (community, checked, recommended, official) read from the index; no telemetry | feat | 🟢 ready | any | P8-042 | [design](../docs/design/P8-040-registry.md) |
+| P8-044 | The adoption path badges (community, checked, recommended, official) read from the index; no telemetry | feat | ✅ done | any | P8-042 | [design](../docs/design/P8-040-registry.md) |
 | P8-045 | SDK: types and helpers of the plugin contract, versioned, built from the adapter template | feat | 🟢 ready | any | P8-041, P5-038 | [design](../docs/design/P8-041-sdk.md) |
 | P8-046 | UI cards from plugins: a declarative card format drawn by the core, no plugin script in the page (board Q15) | feat | 🟢 ready | any | P8-041 | [design](../docs/design/P8-041-sdk.md), [Q15](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 | P8-047 | UI: registry view: search by sector and badge, permissions shown before install | feat | 🟢 ready | any | P8-042 | [design](../docs/design/P8-040-registry.md) |
