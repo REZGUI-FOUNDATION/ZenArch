@@ -19,7 +19,7 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P3-011 | Test: deleting and rebuilding the index loses no control record (milestone M3-G) | test | ✅ done | any | P3-010 | - |
 | P3-012 | Docs: `docs/control-state.md`, and ENTITY-MODEL section 7 marked built | docs | ✅ done | any | P3-011 | - |
 | P3-013 | Core: task records in `control/tasks.jsonl` and their pure fold (create, edit, move, archive; seven statuses; source on each change) | feat | ✅ done | any | P3-010 | - |
-| P3-014 | Core: recurrence rule (day, week or month at a local time; days 29 to 31 refused) and a pure `nextRun`, with daylight-saving tests | feat | 🟢 ready | any | P3-001 | - |
+| P3-014 | Core: recurrence rule (day, week or month at a local time; days 29 to 31 refused) and a pure `nextRun`, with daylight-saving tests | feat | ✅ done | any | P3-001 | - |
 | P3-015 | Core: recurring scheduler: a minute tick creates each due task once, audited; runs missed while off are skipped and counted in one audit line | feat | 🟢 ready | any | P3-013, P3-014 | - |
 | P3-016 | Test: a daily and a weekly task run 7 simulated days with a restart in the middle, no duplicate (milestone M3-A) | test | 🟢 ready | any | P3-015 | - |
 | P3-017 | Scheduler: what to do with runs missed while ZenArch was off (board question Q2) | feat | 🙋 board | any | P3-015 | [Q2](../docs/design/BOARD_QUESTIONS_P3.md) |
