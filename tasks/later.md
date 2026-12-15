@@ -106,7 +106,7 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P4-025 | Test: an edited, deleted, swapped or torn audit line is detected through the command (milestone M4-C) | test | ✅ done | any | P4-024 | - |
 | P4-026 | `zenarch audit verify --head <seq>:<hash>`: detect lines cut from the end | feat | ✅ done | any | P4-024 | - |
 | P4-027 | Docs: `docs/audit.md`, what the chain proves and what it does not | docs | ✅ done | any | P4-026 | - |
-| P4-028 | Core: sensitivity labels S0 to S3 and the pure send gate (level against the destination's ceiling) | feat | 🟢 ready | any | P4-004 | - |
+| P4-028 | Core: sensitivity labels S0 to S3 and the pure send gate (level against the destination's ceiling) | feat | ✅ done | any | P4-004 | - |
 | P4-029 | Core: labels from rules: a secret-scanner hit is S3, uploads and file contents S2 | feat | 🟢 ready | any | P4-028 | - |
 | P4-030 | Local model chat through the gate: a held item is replaced and audited (milestone M4-D) | feat | 🟢 ready | any | P4-029 | - |
 | P4-031 | Default ceilings for S2 data per destination (board question Q3) | feat | 🙋 board | any | P4-028 | [Q3](../docs/design/BOARD_QUESTIONS_P45.md) |
