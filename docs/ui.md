@@ -88,6 +88,7 @@ The human's inbox as a page of its own (`ui/src/components/NeedsTab.tsx`, design
 - **Selection:** stays on its item while it waits; once it is answered, the item that took its place is selected, so the human can answer one after another (`ui/src/lib/inbox.ts`).
 - **Risk:** the mark has its place but no value until the policy engine sets one (P2-021, P2-023). It says so in words; nothing is guessed.
 - **Count** (P2-042): the number of what waits is next to the tab name (sidebar and phone tabs) and first in the browser tab title, for example "(3) Needs you · ZenArch". The bell opens this tab.
+- **Keys** (P2-043): J or ↓ next, K or ↑ previous, A allows the selected request, D opens its deny note (Enter sends, Escape goes back). Never with Ctrl, Cmd or Alt, while typing, or under a dialog. A key press acts only on the item it was pressed on, never on the next one after an answer. They are in the shortcuts help (?).
 - Right to left mirrors the two panes.
 
 ## Three view levels

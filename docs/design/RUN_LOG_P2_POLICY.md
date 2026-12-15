@@ -4,4 +4,5 @@ One line per task of the unattended run of 15/12/2026. Plan: the policy engine r
 
 | Task | Result | PR | Evidence or reason |
 |---|---|---|---|
-| P2-021 | done | [TO COMPLETE] | `src/sensors/risk.mjs`, `test/risk.test.ts` (7 tests pass) |
+| P2-021 | done | #390 | `src/sensors/risk.mjs`, `test/risk.test.ts` (7 tests pass) |
+| P2-111 | done | [TO COMPLETE] | `src/sensors/shell.mjs`, `shell-risk.mjs`, `test/shell-risk.test.ts` (12 tests pass) |

@@ -8,12 +8,13 @@ import type { Sitrep } from "../lib/api.ts";
 import { project } from "../lib/decisions.ts";
 import { duration } from "../lib/format.ts";
 import type { Lang, T } from "../lib/i18n.ts";
-import { follow, inbox } from "../lib/inbox.ts";
+import { follow, inbox, inboxKey, stepFrom } from "../lib/inbox.ts";
 import type { Entry } from "../lib/inbox.ts";
 import { toAsks, withoutCarded } from "../lib/needs.ts";
 import { splitMuted } from "../lib/pins.ts";
 import type { Pins } from "../lib/pins.ts";
 import { waited } from "../lib/stream.ts";
+import { isTypingTarget } from "../lib/welcome.ts";
 import type { LiveState } from "../lib/stream.ts";
 import { DecisionCard } from "./Decisions.tsx";
 import { AskCard, reasonText } from "./NeedsYou.tsx";
@@ -38,12 +39,28 @@ export function NeedsTab({ s, live, t, lang, pins }: { s: Sitrep; live: LiveStat
   const list = inbox(decisions, asks, now, (a) => (a.item ? waited(a.item, live, now).ms : undefined));
   const [sel, setSel] = useState<string>();
   const before = useRef<Entry[]>([]);
-  const cur = follow(before.current, list, sel);
+  const cur = sel === undefined ? list[0]?.key : follow(before.current, list, sel); // until the human picks, the oldest
   useEffect(() => {
     before.current = list;
-    if (cur !== sel) setSel(cur);
+    if (sel !== undefined && cur !== sel) setSel(cur);
   });
   const picked = list.find((e) => e.key === cur);
+  // A key press is tied to the item it was pressed on, so it never acts on the next one after an answer.
+  const [order, setOrder] = useState<{ what: "allow" | "deny"; n: number; key: string }>();
+  const keyed = useRef({ list, cur });
+  keyed.current = { list, cur };
+  useEffect(() => { // P2-043: J/K or arrows move, A allows, D opens the deny note
+    const onKey = (e: KeyboardEvent) => {
+      const k = inboxKey(e, isTypingTarget(e.target as HTMLElement | null), document.querySelector("[aria-modal=true]") !== null);
+      if (k === undefined) return;
+      e.preventDefault();
+      const { list: l, cur: c } = keyed.current;
+      if (k === "next" || k === "prev") setSel(stepFrom(l, c, k === "next" ? 1 : -1));
+      else if (c !== undefined) setOrder((o) => ({ what: k, n: (o?.n ?? 0) + 1, key: c }));
+    };
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  }, []);
   if (list.length === 0) {
     return (
       <section aria-labelledby="inbox-title" className="py-6">
@@ -81,7 +98,7 @@ export function NeedsTab({ s, live, t, lang, pins }: { s: Sitrep; live: LiveStat
           {picked.type === "decision" ? (
             <>
               <p className="flex items-center gap-2 text-sm"><span className="text-stone">{t("inbox.risk")}</span><RiskMark t={t} wide /></p>
-              <ul><DecisionCard key={picked.key} d={picked.d} t={t} now={now} /></ul>
+              <ul><DecisionCard key={picked.key} d={picked.d} t={t} now={now} order={order?.key === picked.key ? order : undefined} /></ul>
             </>
           ) : (
             <>

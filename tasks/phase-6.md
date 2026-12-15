@@ -46,14 +46,15 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
-| P6-040 | Webhooks: incoming (who may reach them, a token per hook, limits) and outgoing (destinations, send gate, risk level) | design | 🟢 ready | any | - | [Q4, Q5](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P6-040 | Webhooks: incoming (who may reach them, a token per hook, limits) and outgoing (destinations, send gate, risk level) | design | ✅ done | any | - | [design](../docs/design/P6-040-webhooks.md) |
 | P6-041 | One inbox: which items (decisions, human steps, channel messages, webhooks, captures), their order, and read state in the control state | design | 🟢 ready | any | - | - |
-| P6-042 | Server: incoming webhook route, a token per hook, body and rate limits, secret redaction; reach beyond loopback as the board picks (Q4) | feat | 🙋 board | any | P6-040, P5-013 | [Q4](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P6-043 | Core: outgoing webhooks as actions through the policy engine and the send gate, audited (board Q5) | feat | 🎨 design | any | P6-040, P3-040, P4-028 | [Q5](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P6-042 | Server: incoming webhook route, a token per hook, body and rate limits, secret redaction; reach beyond loopback as the board picks (Q4) | feat | 🟢 ready | any | P6-040, P6-048, P5-013 | [design](../docs/design/P6-040-webhooks.md) |
+| P6-043 | Core: outgoing webhooks as actions through the policy engine and the send gate, audited (board Q5) | feat | 🟢 ready | any | P6-040, P3-040, P4-028 | [design](../docs/design/P6-040-webhooks.md) |
 | P6-044 | Core: the inbox fold: one list from Needs you, human steps, channel messages and webhooks, read state in the control state (pure) | feat | 🎨 design | any | P6-041, P2-041, P3-053 | - |
 | P6-045 | UI: the inbox view, with a filter by channel | feat | 🎨 design | any | P6-044 | - |
 | P6-046 | Test: one item from each channel lands once in the inbox (milestone M6-C) | test | 🎨 design | any | P6-044, P6-024, P6-042 | - |
 | P6-047 | Docs: `docs/webhooks.md` and the inbox | docs | 🎨 design | any | P6-046 | - |
+| P6-048 | Core: the connection kind `webhook`, and the pure redact-and-label of a webhook body (secret scanner, S2 or S3, cut at 16 KiB) | feat | 🟢 ready | any | P6-040 | [design](../docs/design/P6-040-webhooks.md) |
 
 ## D. Bots registry and capture (M6-D)
 
