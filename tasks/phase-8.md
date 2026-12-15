@@ -38,16 +38,17 @@ Rows are coarse: they are split again when phase 7 ends. A build row stays `desi
 
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
-| P8-040 | Open registry: where the index lives, what an entry holds (name, family, sector, version, sha256, license, permissions, badge), how a user installs from it | design | 🟢 ready | any | - | [Q14](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P8-040 | Open registry: where the index lives, what an entry holds (name, family, sector, version, sha256, license, permissions, badge), how a user installs from it | design | ✅ done | any | - | [design](../docs/design/P8-040-registry.md) |
 | P8-041 | Plugin SDK v1 drawn from the real adapters, the contract's versioning, and the slot for generated UI cards | design | 🟢 ready | any | - | [Q15](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P8-042 | Core: registry index reader with the four sectors (pure parse and check) | feat | 🎨 design | any | P8-040 | - |
-| P8-043 | Install from the registry: fetch, plugin check, lock, the human accepts, rollback copy kept (board Q14) | feat | 🙋 board | any | P8-042, P4-018, P4-020, P4-022 | [Q14](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P8-044 | The adoption path badges (community, checked, recommended, official) read from the index; no telemetry | feat | 🎨 design | any | P8-042 | - |
+| P8-042 | Core: registry index reader with the four sectors (pure parse and check) | feat | 🟢 ready | any | P8-040 | [design](../docs/design/P8-040-registry.md) |
+| P8-043 | Install from the registry: fetch, plugin check, lock, the human accepts, rollback copy kept (board Q14) | feat | 🟢 ready | any | P8-042, P4-018, P4-020, P4-022, P8-050, P8-026, P3-040 | [design](../docs/design/P8-040-registry.md), [Q14](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P8-044 | The adoption path badges (community, checked, recommended, official) read from the index; no telemetry | feat | 🟢 ready | any | P8-042 | [design](../docs/design/P8-040-registry.md) |
 | P8-045 | SDK: types and helpers of the plugin contract, versioned, built from the adapter template | feat | 🎨 design | any | P8-041, P5-038 | - |
 | P8-046 | UI cards from plugins: a declarative card format drawn by the core, no plugin script in the page (board Q15) | feat | 🙋 board | any | P8-041 | [Q15](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P8-047 | UI: registry view: search by sector and badge, permissions shown before install | feat | 🎨 design | any | P8-042 | - |
-| P8-048 | Test: a community plugin from a fixture registry installed by a user and rolled back (milestone M8-C) | test | 🎨 design | any | P8-043, P8-047 | - |
+| P8-047 | UI: registry view: search by sector and badge, permissions shown before install | feat | 🟢 ready | any | P8-042 | [design](../docs/design/P8-040-registry.md) |
+| P8-048 | Test: a community plugin from a fixture registry installed by a user and rolled back (milestone M8-C) | test | 🟢 ready | any | P8-043, P8-047 | [design](../docs/design/P8-040-registry.md) |
 | P8-049 | Docs: `docs/registry.md` and `docs/sdk.md` | docs | 🎨 design | any | P8-048, P8-045 | - |
+| P8-050 | Core: a small tar reader for registry packages (gzip from `node:zlib`), refusing links, absolute paths and `..` | feat | 🟢 ready | any | P8-040 | [design](../docs/design/P8-040-registry.md) |
 
 ## D. Profiles and onboarding (M8-D)
 

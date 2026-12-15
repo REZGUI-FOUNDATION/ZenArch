@@ -38,7 +38,7 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 |---|---|---|---|---|---|---|
 | P2-030 | Policy engine contract: request in, allow / deny / ask out, with rule and reason | design | ✅ done | any | - | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-031 | Fixed deny list v1: six cases D1 to D6 (board 15/12/2026) | design | ✅ done | board | P2-030 | [design](../docs/design/P2-030-policy-engine.md) |
-| P2-032 | Core: policy engine module (pure) with the fixed deny list D1 to D6; it cannot be replaced by a plugin | feat | 🟢 ready | any | P2-021, P2-030, P2-031 | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-032 | Core: policy engine module (pure) with the fixed deny list D1 to D6; it cannot be replaced by a plugin | feat | ✅ done | any | P2-021, P2-030, P2-031 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-033 | `normal` and `godmode`: what each mode allows without asking (board 15/12/2026) | design | ✅ done | board | P2-020, P2-030 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-034 | Core: modes in settings and in the policy engine | feat | 🟢 ready | any | P2-032, P2-033 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-035 | Test: every deny-list case refused in both modes (exit condition) | test | 🟢 ready | any | P2-034 | [design](../docs/design/P2-030-policy-engine.md) |
