@@ -14,20 +14,24 @@ import type { AddressInfo } from "node:net";
 import { isIPv6 } from "node:net";
 
 import { readPhoneSettings } from "../core/phone.ts";
-import { type Phone, phoneForToken } from "../core/phones.ts";
+import { phoneForToken } from "../core/phones.ts";
+import { rateLimiter } from "./connect-route.ts";
+import { phoneOf } from "./phone-request.ts";
 import { currentSitrep } from "./source.ts";
 import { fetchSiteAllowed, readCookie } from "./guard.ts";
 import { send } from "./http.ts";
 import type { Route } from "./http.ts";
 
+export { phoneOf } from "./phone-request.ts";
+
 export const PHONE_COOKIE = "zenarch_phone";
 export const PAIR_PATH = "/pair";
 
-/** Paths a phone may POST to. P6-013 fills it; the pairing route itself is checked by its own code. */
-export const PHONE_WRITE_PATHS: readonly string[] = [PAIR_PATH];
-
-/** The phone a request was signed in as, for the routes behind this listener. */
-export const phoneOf = new WeakMap<IncomingMessage, Phone>();
+/** Paths a phone may POST to (P6-013): pairing, and answering a decision. Never a chat, a launch, autonomy,
+ *  the assistant, the update, connections, phone settings or pairing codes. */
+export const PHONE_WRITE_PATHS: readonly string[] = [PAIR_PATH, "/api/decisions/answer"];
+/** Requests a minute per paired phone (P6-001); beyond, 429. */
+export const PHONE_RATE_PER_MINUTE = 60;
 
 export interface PhoneListenerOptions {
   home: string;
@@ -95,6 +99,7 @@ export async function startPhoneListener(options: PhoneListenerOptions): Promise
   const files = options.tls ?? (saved.cert !== undefined && saved.key !== undefined ? { cert: saved.cert, key: saved.key } : undefined);
   const tls = files === undefined ? undefined : { cert: readFileSync(files.cert), key: readFileSync(files.key) };
   const secure = tls !== undefined;
+  const allow = rateLimiter(PHONE_RATE_PER_MINUTE, Date.now, 60_000);
   const handle = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
     const url = new URL(req.url ?? "/", "http://phone");
     const status = phoneRefusal({ method: req.method, host: req.headers.host, origin: req.headers.origin, fetchSite: header(req, "sec-fetch-site") }, options.address, port, url.pathname, secure);
@@ -106,6 +111,7 @@ export async function startPhoneListener(options: PhoneListenerOptions): Promise
       if (req.method === "GET" && !url.pathname.startsWith("/api/")) return send(res, 401, "text/html; charset=utf-8", PAGE);
       return send(res, 401, "text/plain; charset=utf-8", "This phone is not paired, or it was revoked.\n");
     }
+    if (!allow(phone.id)) return send(res, 429, "text/plain; charset=utf-8", "Too many requests from this phone: wait a minute.\n");
     phoneOf.set(req, phone);
     for (const route of options.routes) if (await route(req, res, url)) return;
     send(res, 404, "text/plain; charset=utf-8", "Not found.\n");
