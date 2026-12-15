@@ -16,7 +16,7 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | P2-006 | Clean expired pending and answer files at server start and every minute | chore | ✅ done | any | P2-002 | #177 |
 | P2-007 | UI: the decision card (tool, short input, session, project, time left) with Allow and Deny | feat | ✅ done | any | P2-003, P2-004 | #177 |
 | P2-008 | UI: deny with an optional message to the agent | feat | ✅ done | any | P2-007 | #177 |
-| P2-009 | Test: fake hook, card, answer, hook output, end to end | test | 🟢 ready | any | P2-007 | #177 |
+| P2-009 | Test: fake hook, card, answer, hook output, end to end | test | ✅ done | any | P2-007 | #177 |
 | P2-010 | Live check in a real Claude Code session: the native prompt is not delayed while the hook waits | test | 🙋 board | day | P2-001 | #177 |
 | P2-011 | `zenarch setup` installs the decision hook (shows the change; `--yes` writes) | feat | ⛔ blocked | any | P2-010 | #177 |
 | P2-012 | Docs: `docs/decisions.md` (how a request reaches the card, failing open, privacy) | docs | 🟢 ready | any | P2-007 | #177 |
