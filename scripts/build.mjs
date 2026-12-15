@@ -18,4 +18,5 @@ mkdirSync(to, { recursive: true });
 const sensors = readdirSync(from).filter((f) => f.endsWith(".mjs"));
 for (const f of sensors) copyFileSync(path.join(from, f), path.join(to, f));
 copyFileSync(path.join(root, "src", "adapters", "catalog.json"), path.join(dist, "adapters", "catalog.json"));
+copyFileSync(path.join(root, "src", "adapters", "claude-code", "recipe.json"), path.join(dist, "adapters", "claude-code", "recipe.json"));
 console.log(`Built dist/ (sensors copied: ${sensors.join(", ")})`);
