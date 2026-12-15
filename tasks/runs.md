@@ -2,6 +2,8 @@
 
 One row per unattended run (since 15/12/2026). How it works: [README.md](README.md). A run takes only its own rows, in the order its brief gives. A run with nothing left to build ends with its report.
 
+**PAUSED by the board, 15/12/2026.** Every run finishes the one task it has in progress, up to its merge, then stops: no new row and no new pull request, even if `next` prints one. This holds over every other line of this file until the board removes this paragraph.
+
 | Key | Run | Branch or log | Rows |
 |---|---|---|---|
 | `orders` | Phase 3: actions and the hand-off to a lead; P3-039 first, the rest after P2-032 | `docs/design/RUN_LOG_P3_ORDERS.md` | P3-032 to P3-036, P3-038 to P3-044, P3-054 |
