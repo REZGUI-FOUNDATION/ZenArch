@@ -20,8 +20,8 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
-| P4-001 | Third-party plugins in a separate process under Node's permission model | design | 🎨 design | any | - | - |
-| P4-002 | Plugin check: security, license, sha256 manifest, pinned versions, one-command rollback | design | 🎨 design | any | - | - |
+| P4-001 | Third-party plugins in a separate process under Node's permission model | design | ✅ done | any | - | [design](../docs/design/P4-001-plugin-isolation.md) |
+| P4-002 | Plugin check: security, license, sha256 manifest, pinned versions, one-command rollback | design | ✅ done | any | - | [design](../docs/design/P4-002-plugin-check.md) |
 | P4-003 | Audit verification command and a tampered-line test | design | 🎨 design | any | - | - |
 | P4-004 | Sensitivity levels enforced before any send | design | 🎨 design | any | - | - |
 | P4-005 | Autonomy per agent, project and kind of action | design | 🎨 design | any | - | - |
@@ -29,6 +29,20 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P4-007 | Backup, restore and "forget this" | design | 🎨 design | any | - | - |
 | P4-008 | Chaos and recovery tests: network cut, killed session, corrupt index | design | 🎨 design | any | - | - |
 | P4-009 | Security review with no critical or high finding | test | 🎨 design | board | - | - |
+| P4-010 | Core: Node permission flags from a plugin manifest and its two folders (pure) | feat | 🟢 ready | any | P4-001 | - |
+| P4-011 | Core: child shim for an isolated plugin: `on`, `emit`, `onDispose` over IPC; refuses `provides` and `requires` | feat | 🟢 ready | any | P4-010 | - |
+| P4-012 | Core: plugin host: fork with the flags, memory cap and a short env; relay through the bus; dispose, then kill | feat | 🟢 ready | any | P4-011 | - |
+| P4-013 | Core: `crashed` plugin state, at most 3 restarts with a growing wait, audited | feat | 🟢 ready | any | P4-012 | - |
+| P4-014 | Test: an undeclared plugin write is refused, a declared one works (milestone M4-A) | test | 🟢 ready | any | P4-012 | - |
+| P4-015 | Loader: which plugins run isolated by default (board question Q1) | feat | 🙋 board | any | P4-012 | [Q1](../docs/design/BOARD_QUESTIONS_P45.md) |
+| P4-016 | Docs: plugin isolation, what it stops and what it does not | docs | 🟢 ready | any | P4-012 | - |
+| P4-017 | Core: tree hash of a plugin folder (pure; symlinks refused) | feat | 🟢 ready | any | P4-002 | - |
+| P4-018 | Core: plugin check report: manifest, pinned versions, install scripts, secrets, permissions | feat | 🟢 ready | any | P4-017 | - |
+| P4-019 | Plugin check: allowed licenses (board question Q2) | feat | 🙋 board | any | P4-018 | [Q2](../docs/design/BOARD_QUESTIONS_P45.md) |
+| P4-020 | Core: plugin lock file and `zenarch plugins check` / `accept`, audited | feat | 🟢 ready | any | P4-018 | - |
+| P4-021 | Loader: refuse a plugin whose tree hash differs from its lock line (milestone M4-B) | feat | 🟢 ready | any | P4-020 | - |
+| P4-022 | `zenarch plugins rollback`: one previous copy kept per plugin | feat | 🟢 ready | any | P4-020 | - |
+| P4-023 | Docs: the plugin check, accept and rollback | docs | 🟢 ready | any | P4-021 | - |
 
 ## Phase 5: Wider command
 
