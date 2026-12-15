@@ -13,8 +13,9 @@ const auth = { headers: { "x-zenarch-token": "tok" } };
 
 test("GET /api/review builds the review and saves it once per local day", async () => {
   const home = mkdtempSync(path.join(tmpdir(), "zen-review-"));
-  let at = new Date();
   new AuditLog(home).append({ actor: "board", action: "decision.answer", target: "d1", detail: { behavior: "deny", tool: "Bash", session: "s1" } });
+  // The window ends at the route's clock: read it only after the entry is written.
+  let at = new Date(Date.now() + 1000);
   const s = await startServer({ home, port: 0, token: "tok", routes: [reviewRoute(home, () => at)] });
   try {
     const base = `http://127.0.0.1:${s.port}/api/review`;
