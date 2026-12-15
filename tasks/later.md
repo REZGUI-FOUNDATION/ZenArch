@@ -127,7 +127,7 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P4-046 | Core: backup of the data home to a folder with a sha256 list, index left out | feat | ✅ done | any | P4-007 | - |
 | P4-047 | Core: restore: check every hash, keep the current home aside, refuse while running (milestone M4-G) | feat | ✅ done | any | P4-046 | - |
 | P4-048 | CLI: `zenarch backup` and `zenarch restore --yes` | feat | ✅ done | any | P4-047 | - |
-| P4-049 | Core: forget a session: journal lines, uploads and decision files removed, index rebuilt, audited (milestone M4-G) | feat | 🟢 ready | any | P4-007 | - |
+| P4-049 | Core: forget a session: journal lines, uploads and decision files removed, index rebuilt, audited (milestone M4-G) | feat | ✅ done | any | P4-007 | - |
 | P4-050 | CLI and server: "forget this session", confirmed by the human | feat | 🟢 ready | any | P4-049 | - |
 | P4-051 | Docs: backup, restore and forget | docs | 🟢 ready | any | P4-050 | - |
 | P4-052 | Test: a corrupt or deleted index is rebuilt from the journal | test | 🟢 ready | any | P4-008 | - |

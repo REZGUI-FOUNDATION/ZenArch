@@ -39,3 +39,4 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | P4-045 | [#321](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/321) | merged | docs/budgets.md |
 | P4-046 | [#322](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/322) | merged | Backup to a folder with a sha256 list |
 | P4-047 | [#323](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/323) | merged | Restore; milestone M4-G first half |
+| P4-048 | [#324](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/324) | merged | zenarch backup and restore |
