@@ -1,5 +1,7 @@
 // Connected tools (P5-016): bridged tools with their last report, add (token shown once) and revoke.
 // Both writes ask "Yes / No" first and send confirm: true only after Yes; the server checks it again.
+// Tools that ask to pair (P5-049, board Q7) show with their name and six-digit code; Confirm sends that
+// code, Refuse drops the request. The list is read again every 5 s while this screen is open.
 import { useEffect, useState } from "react";
 import { clock } from "../lib/format.ts";
 import type { Lang, T } from "../lib/i18n.ts";
@@ -8,7 +10,8 @@ import { th, td } from "./Sessions.tsx";
 import { Status } from "./Status.tsx";
 
 interface Row { id: string; name: string; kind: string; revoked?: string; state?: string; message?: string; lastEvent?: string; quiet: boolean }
-interface View { kinds: string[]; connections: Row[] }
+interface Pending { id: string; name: string; kind: string; code: string }
+interface View { kinds: string[]; connections: Row[]; pending?: Pending[] }
 type Ask = { add: true } | { revoke: Row };
 
 const STATE: Record<string, "working" | "idle" | "stuck" | "needs"> = { working: "working", idle: "idle", stuck: "stuck", "needs-you": "needs" };
@@ -36,6 +39,19 @@ export function Connections({ t, lang, version }: { t: T; lang: Lang; version: s
       .then((v) => alive && setView(v), () => undefined);
     return () => { alive = false; };
   }, [version, tick]);
+  useEffect(() => {
+    const timer = setInterval(() => setTick((n) => n + 1), 5000);
+    return () => clearInterval(timer);
+  }, []);
+  const pair = async (p: Pending, confirm: boolean): Promise<void> => {
+    setError(undefined);
+    try {
+      await send("/api/connections/pair", confirm ? { id: p.id, code: p.code, confirm: true } : { id: p.id, refuse: true });
+    } catch (e) {
+      setError((e as Error).message);
+    }
+    setTick((n) => n + 1);
+  };
   const yes = async (): Promise<void> => {
     if (ask === undefined) return;
     setError(undefined);
@@ -55,6 +71,22 @@ export function Connections({ t, lang, version }: { t: T; lang: Lang; version: s
   return (
     <section aria-labelledby="conn-title" className="mt-10">
       <h2 id="conn-title" className="text-lg font-semibold">{t("conn.title")}</h2>
+      {(view?.pending ?? []).length > 0 && (
+        <div className="mt-2 rounded-lg border border-hairline p-3" role="region" aria-label={t("conn.pending")}>
+          <p className="text-sm font-medium">{t("conn.pending")}</p>
+          <p className="text-sm text-stone">{t("conn.pendingHelp")}</p>
+          <ul className="mt-2 space-y-2">
+            {(view?.pending ?? []).map((p) => (
+              <li key={p.id} className="flex flex-wrap items-center gap-3 text-sm">
+                <bdi className="font-medium">{p.name}</bdi> <span className="text-stone">{p.kind}</span>
+                <span>{t("conn.code")}: <code dir="ltr" className="font-mono text-base tracking-widest">{p.code}</code></span>
+                <button type="button" className={btn} onClick={() => void pair(p, true)}>{t("conn.confirm")}</button>
+                <button type="button" className={btn} onClick={() => void pair(p, false)}>{t("conn.refuse")}</button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {rows.length === 0 ? <p className="mt-2 text-sm text-stone">{t("conn.none")}</p> : (
         <div className="mt-2 overflow-x-auto rounded-lg border border-hairline">
           <table className="w-full text-sm">

@@ -20,10 +20,20 @@ test("no pending decision: the report has no decisions field and no section", ()
 
 test("pending decisions with their age, without the tool input or the full path", () => {
   const s = buildSitrep([], { from, to, decisions: [pending] });
-  assert.deepEqual(s.decisions, [{ id: pending.id, tool: "Bash", session: "s1", project: "zen", since: pending.ts, waitingMs: 30_000 }]);
+  assert.deepEqual(s.decisions, [{ id: pending.id, tool: "Bash", session: "s1", project: "zen", since: pending.ts, waitingMs: 30_000, risk: "L2" }]);
   const md = sitrepMarkdown(s);
-  assert.match(md, /## Pending decisions\n\n- Bash in zen \(s1\): waiting 30 s since 2026-12-15T03:00:00.000Z/);
+  assert.match(md, /## Pending decisions\n\n- L2 Bash in zen \(s1\): waiting 30 s since 2026-12-15T03:00:00.000Z/);
   assert.doesNotMatch(JSON.stringify(s) + md, /secret stuff|work/);
+});
+
+test("each pending decision carries its risk level from the classifier, never the reason (P2-072)", () => {
+  const mk = (n: number, tool: string, input: unknown, cwd: string): PendingDecision => ({ ...pending, id: `${n}1111111-1111-4111-8111-111111111111`, tool_name: tool, tool_input: input, cwd });
+  const decisions = [mk(1, "Read", { file_path: "/w/p/a.md" }, "/w/p"), mk(2, "Write", { file_path: "/w/p/a.md" }, "/w/p"), mk(3, "Write", { file_path: "~/.claude/settings.json" }, "/w/p"), mk(4, "Bash", { command: "ls" }, "/w/p"), mk(5, "WebFetch", { url: "https://example.com" }, "/w/p")];
+  const s = buildSitrep([], { from, to, home: "/home/u", decisions });
+  assert.deepEqual(s.decisions?.map((d) => `${d.tool} ${d.risk}`), ["Read L0", "Write L1", "Write L3", "Bash L0", "WebFetch L2"]);
+  const text = JSON.stringify(s) + sitrepMarkdown(s);
+  assert.doesNotMatch(text, /settings\.json|example\.com|agent tool|reads only/, "no input and no reason in the report");
+  assert.match(sitrepMarkdown(s), /^- L3 Write in p \(s1\): waiting/m);
 });
 
 test("the server's report reads the pending files of the home", () => {

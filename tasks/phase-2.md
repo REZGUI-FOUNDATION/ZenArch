@@ -46,7 +46,7 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | P2-037 | Audit: every policy decision with its rule, mode and source; the server moves the hook's inbox lines to the audit log | feat | ✅ done | any | P2-032 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-038 | UI: mode switch in the godmode bar, with a clear word for the current mode | feat | 🟢 ready | any | P2-034 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-039 | Docs: `docs/policy.md` (modes, deny list, what never changes) | docs | 🟢 ready | any | P2-034 | [design](../docs/design/P2-030-policy-engine.md) |
-| P2-110 | Sensor: `policy.mjs`, a `PreToolUse` hook that prints only `deny` or `ask`, works with no server, and stays in the hook speed budget | feat | 🟢 ready | any | P2-034 | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-110 | Sensor: `policy.mjs`, a `PreToolUse` hook that prints only `deny` or `ask`, works with no server, and stays in the hook speed budget | feat | ✅ done | any | P2-034 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-111 | Core: splits compound shell commands (Bash and PowerShell) into parts for the classifier; what cannot be split is L2 or higher | feat | ✅ done | any | P2-020 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-112 | Core: personal deny list in `control/deny.json`, human source only, audited, empty at start | feat | 🟢 ready | any | P2-032 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-113 | Core and card: "always allow" for the same command in the same project, never for L3, human source only | feat | 🟢 ready | any | P2-032, P2-007 | [design](../docs/design/P2-030-policy-engine.md) |
@@ -98,7 +98,7 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 |---|---|---|---|---|---|---|
 | P2-070 | The situation report lists pending decisions with their age | feat | ✅ done | any | P2-002 | - |
 | P2-071 | MCP: a read-only tool that lists pending decisions | feat | ✅ done | any | P2-002 | - |
-| P2-072 | The situation report shows the risk level of each pending decision | feat | 🎨 design | any | P2-021, P2-070 | - |
+| P2-072 | The situation report shows the risk level of each pending decision | feat | ✅ done | any | P2-021, P2-070 | - |
 
 ## H. Daily Review (simple)
 
@@ -115,7 +115,7 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 |---|---|---|---|---|---|---|
 | P2-090 | Five attention levels, quiet hours and "why now?" (board approves) | design | ✅ done | board | - | [design](../docs/design/P2-decisions.md) |
 | P2-091 | Core: the attention level of each alert (pure) | feat | ✅ done | any | P2-090 | [design](../docs/design/P2-decisions.md) |
-| P2-092 | Settings: quiet hours | feat | 🟢 ready | any | P2-091 | [design](../docs/design/P2-decisions.md) |
+| P2-092 | Settings: quiet hours | feat | 🔨 doing | any | P2-091 | [design](../docs/design/P2-decisions.md) |
 | P2-093 | UI: "why now?" on every alert | feat | 🟢 ready | any | P2-091 | [design](../docs/design/P2-decisions.md) |
 | P2-094 | Test: quiet hours hold back alerts below the chosen level | test | 🟢 ready | any | P2-092 | [design](../docs/design/P2-decisions.md) |
 
