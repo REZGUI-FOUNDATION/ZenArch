@@ -1,0 +1,29 @@
+// The centre glow of the network map (board 15/12/2026): one overall state for everything ZenArch watches,
+// the most urgent wins. Pure, no DOM. Only real signals: the rows of the situation report and the recorded quota.
+import type { QuotaCell } from "./api.ts";
+import type { Kind, Row } from "./rows.ts";
+
+/** Same words as the row states: the glow is the loudest of them, never a new meaning. */
+export type Glow = Kind;
+
+/** A quota window at or above this percent, not reset yet, is near the limit. */
+export const QUOTA_NEAR = 90;
+
+/** True when a recorded quota window is at QUOTA_NEAR or above and its reset time has not passed. */
+export function quotaNear(q: QuotaCell, now: number): boolean {
+  if (!q.recorded) return false;
+  const near = (pct: number | undefined, resets: string | undefined) =>
+    pct !== undefined && pct >= QUOTA_NEAR && !(resets !== undefined && Date.parse(resets) <= now);
+  return near(q.fiveHourPct, q.fiveHourResetsAt) || near(q.sevenDayPct, q.sevenDayResetsAt);
+}
+
+/**
+ * Red (needs) when something waits for the human or an agent reports an error; yellow (stuck) when something
+ * is stuck or the quota is near its limit; green (working) when work runs; grey (idle) otherwise.
+ */
+export function overall(rows: readonly Row[], quota: QuotaCell, now: number): Glow {
+  if (rows.some((r) => r.kind === "needs" || (r.kind === "stuck" && r.note !== undefined))) return "needs";
+  if (rows.some((r) => r.kind === "stuck") || quotaNear(quota, now)) return "stuck";
+  if (rows.some((r) => r.kind === "working")) return "working";
+  return "idle";
+}

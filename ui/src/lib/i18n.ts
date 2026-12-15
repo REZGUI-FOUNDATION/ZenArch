@@ -177,6 +177,8 @@ const en = {
   "map.addNote": "No install from here yet: the install wizard comes after 0.1.",
   "map.ghostRole": "Role",
   "map.ghostLink": "Official page (opens in a new tab)",
+  "map.glow": "Overall: {state}",
+  "map.glowLegend": "Centre glow: the most urgent state, now {state}",
   "map.legendNote": "Each node also carries its shape and word.",
   "map.expand": "Show what is under {name} ({n} hidden)",
   "map.collapse": "Hide what is under {name} ({n})",
