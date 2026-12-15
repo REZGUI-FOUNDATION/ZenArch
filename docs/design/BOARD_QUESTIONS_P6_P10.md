@@ -68,7 +68,7 @@ The done gate already refuses "done" with no proof (P3-059). A review adds a sec
 - B. The model-free checks only.
 - C. The human reviews every task.
 
-Your answer:
+Your answer: A. The model-free checks always run; then a session that did not do the work reviews, and the human sees both verdicts (board 15/12/2026, by its standing answer)
 
 ## Q9. Where may the orchestra lead route work? (P7-044)
 Rule 4 and its amendment of 13/12/2026 allow model gateways on loopback only, and never change the agent tools' settings.
