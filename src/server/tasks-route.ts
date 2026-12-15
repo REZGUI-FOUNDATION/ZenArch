@@ -1,0 +1,83 @@
+// /api/tasks (P3-001, P3-018): the board's tasks and recurring tasks. The token check runs first (http.ts);
+// every POST passes readJsonWrite (same origin, JSON, 16 KiB). Writes here carry the human source, the
+// only source a browser write can have, and each one is audited. The browser never sends a path: a
+// project is an index into the folders the board picked before (launch.json).
+import { AuditLog } from "../core/audit.ts";
+import type { Source } from "../core/control.ts";
+import { readFolders } from "../core/launch.ts";
+import { archiveTemplate, createTemplate, readTemplates } from "../core/recurring.ts";
+import { archiveTask, createTask, editTask, moveTask, readTasks } from "../core/tasks.ts";
+import type { Task } from "../core/tasks.ts";
+import type { Route } from "./http.ts";
+import { readJsonWrite, reply } from "./write.ts";
+
+const HUMAN: Source = { kind: "human" };
+export const TASK_PATHS = ["/api/tasks", "/api/tasks/edit", "/api/tasks/move", "/api/tasks/archive", "/api/tasks/recurring", "/api/tasks/recurring/archive"] as const;
+
+function asObject(body: unknown): Record<string, unknown> {
+  return typeof body === "object" && body !== null && !Array.isArray(body) ? (body as Record<string, unknown>) : {};
+}
+
+/** The fields with `project` turned from an index into a known folder; an error sentence otherwise. */
+function withFolder(home: string, b: Record<string, unknown>): Record<string, unknown> | string {
+  const { id: _id, project, ...rest } = b;
+  if (project === undefined) return rest;
+  const folders = readFolders(home);
+  if (typeof project !== "number" || !Number.isInteger(project) || folders[project] === undefined) return "project is the index of a folder you opened before";
+  return { ...rest, project: folders[project] };
+}
+
+export function tasksRoute(home: string): Route {
+  let audit: AuditLog | undefined;
+  const log = (action: string, target: string, detail: unknown): void => {
+    audit ??= new AuditLog(home);
+    audit.append({ actor: "board", action, target, detail });
+  };
+
+  return async (req, res, url) => {
+    const p = url.pathname;
+    if (!(TASK_PATHS as readonly string[]).includes(p)) return false;
+    if (p === "/api/tasks" && (req.method === "GET" || req.method === "HEAD")) {
+      const read = readTasks(home);
+      const archived = url.searchParams.get("archived") === "1";
+      return reply(res, 200, { tasks: read.tasks.filter((t) => archived || !t.archived), recurring: readTemplates(home).filter((t) => !t.archived), problems: read.problems.length });
+    }
+    const body = await readJsonWrite(req, res);
+    if (body === undefined) return true;
+    const b = asObject(body);
+    const id = typeof b["id"] === "string" ? b["id"] : "";
+    try {
+      if (p === "/api/tasks/recurring") {
+        const fields = withFolder(home, asObject(b["fields"]));
+        if (typeof fields === "string") return reply(res, 400, { error: fields });
+        if (typeof b["timeZone"] !== "string" || b["timeZone"].length > 64) return reply(res, 400, { error: "timeZone is the browser's time zone name" });
+        const made = createTemplate(home, HUMAN, { fields, rule: b["rule"], timeZone: b["timeZone"] });
+        log("task.recurring.create", made, { rule: b["rule"], timeZone: b["timeZone"] });
+        return reply(res, 200, { id: made });
+      }
+      if (p === "/api/tasks/recurring/archive") {
+        archiveTemplate(home, HUMAN, id);
+        log("task.recurring.archive", id, {});
+        return reply(res, 200, { id });
+      }
+      let task: Task;
+      if (p === "/api/tasks/move") {
+        task = moveTask(home, HUMAN, id, b["status"]);
+        log("task.move", id, { status: task.status });
+      } else if (p === "/api/tasks/archive") {
+        task = archiveTask(home, HUMAN, id);
+        log("task.archive", id, {});
+      } else {
+        const fields = withFolder(home, b);
+        if (typeof fields === "string") return reply(res, 400, { error: fields });
+        task = p === "/api/tasks" ? createTask(home, HUMAN, fields) : editTask(home, HUMAN, id, fields);
+        // The title and goal are the board's own text; the audit keeps their sizes, not the text.
+        log(p === "/api/tasks" ? "task.create" : "task.edit", task.id, { titleLength: task.title.length, goalLength: task.goal.length, project: task.project !== undefined, assignee: task.assignee?.kind ?? null });
+      }
+      return reply(res, 200, { task });
+    } catch (e) {
+      const text = e instanceof Error ? e.message : "the change failed";
+      return reply(res, /no task|no recurring/.test(text) ? 404 : 400, { error: text });
+    }
+  };
+}
