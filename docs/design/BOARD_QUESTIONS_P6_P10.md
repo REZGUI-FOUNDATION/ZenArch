@@ -51,3 +51,37 @@ ZenArch ships no model (intent list: no built-in models). A capture is S2 by def
 - C. The local model gateway suggests a project, when the user turned it on.
 
 Your answer:
+
+## Phase 7: Chain of command and orchestra
+
+## Q7. May a lead delegate further down without asking? (P7-004)
+Phase 3 allows one level only (P3-031). The exit condition of phase 7 asks for three levels. Each lead counts against the lead cap (P3-064).
+- **A. A depth limit of three levels, fixed in the core; the first delegation below the first level asks the human once per task (L2), then the autonomy rules decide.** (Recommended: the human sees the tree grow once, and the cap still holds.)
+- B. Three levels; the autonomy rules decide from the start.
+- C. Every delegation below the first level asks.
+
+Your answer:
+
+## Q8. Who reviews work before "done"? (P7-022)
+The done gate already refuses "done" with no proof (P3-059). A review adds a second look.
+- **A. The model-free checks always run; then a session that did not do the work reviews, and the human sees both verdicts.** (Recommended: independent, and no model inside ZenArch.)
+- B. The model-free checks only.
+- C. The human reviews every task.
+
+Your answer:
+
+## Q9. Where may the orchestra lead route work? (P7-044)
+Rule 4 and its amendment of 13/12/2026 allow model gateways on loopback only, and never change the agent tools' settings.
+- **A. To the user's interactive agent sessions and to the saved loopback gateways only; remote gateways stay community plugins.** (Recommended: no new key and no new host.)
+- B. Also remote gateways with the user's own key, after a new amendment to rule 4.
+- C. No routing: the Models tab only shows.
+
+Your answer:
+
+## Q10. May ZenArch run a compensation step by itself? (P7-063)
+Today the undo line is shown, never run (P3-060).
+- **A. Never by itself: after a failed step, each compensation is proposed as an action card at its own risk level, in reverse order.** (Recommended: same rule as the undo line.)
+- B. By itself for L0 and L1 compensations; the rest asks.
+- C. Never run; only shown.
+
+Your answer:
