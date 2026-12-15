@@ -94,6 +94,8 @@ The home map becomes the network map: ZenArch in the centre, every tool a node l
 | P1-088 | A calm blue token `auto` (own value, WCAG AA in both themes) and the rule: blue = the assistant carries tasks on its own without the board, shown only from a real signal | design | ✅ done | any | P1-087 | - |
 | P1-089 | A real auto-run signal for the blue glow: the assistant (or a night run from the task board) records that it carries tasks on its own, with start and end, through the event bus and audit log; the map passes it to `overall()` | feat | 🟢 ready | any | P1-088 | - |
 | P1-090 | One hub per container (agent company) so companies of one tool never mix; the container name above its top agent, or under a closed hub, clipped with the full name in the title | feat | ✅ done | any | P1-076 | Real Paperclip on the board PC: two companies (9 and 12 agents) were one collapsed hub named after the tool |
+| P1-091 | Sessions grouped by project folder on the map: tool, one node per folder, its sessions; one folder adds no level; the label is the folder name | feat | ✅ done | any | P1-050 | - |
+| P1-092 | Full folder path in the folder node title: the situation report carries only the last path segment by design ("never the full path"), so this needs a privacy decision first; it would also keep apart two folders with the same name | design | 🙋 board | board | P1-091 | - |
 
 ## Map notes after 0.1.0 (board 15/12/2026, target 1.0.x)
 
