@@ -50,3 +50,4 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | P4-056 | [#335](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/335) | merged | Force-stopping ZenArch leaves a launched tool running; milestone M4-H done |
 | P4-057 | [#336](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/336) | merged | Threat model of the core; issues #331, #332, #333 filed |
 | P5-001 to P5-007 | [#337](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/337) | merged | Seven phase 5 design notes, rows P5-010 to P5-047, board questions Q7 to Q12 |
+| P4-058 | [#338](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/338) | merged | Internal security review by checklist; no critical or high finding; issues #331-#333 |
