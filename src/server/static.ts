@@ -17,6 +17,7 @@ const TYPES: Readonly<Record<string, string>> = Object.freeze({
   ".ico": "image/x-icon",
   ".woff2": "font/woff2",
   ".txt": "text/plain; charset=utf-8",
+  ".webmanifest": "application/manifest+json; charset=utf-8",
 });
 
 /** The file under root for a URL path, or undefined when it must not be served. */

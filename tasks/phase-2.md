@@ -90,7 +90,7 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | P2-062 | Wake the lead session with the brief (uses the existing launch) | feat | ✅ done | any | P2-061 | [design](../docs/design/P2-decisions.md) |
 | P2-063 | The rule for replacing a lead session by a fresh one as its context grows | design | ✅ done | board | P2-060 | [design](../docs/design/P2-decisions.md) |
 | P2-064 | Core: write the hand-over brief between the old and the new lead session | feat | ✅ done | any | P2-063, P2-061 | [design](../docs/design/P2-decisions.md) |
-| P2-065 | Test: the replacement rule and the hand-over brief (exit condition) | test | 🟢 ready | any | P2-064 | [design](../docs/design/P2-decisions.md) |
+| P2-065 | Test: the replacement rule and the hand-over brief (exit condition) | test | ✅ done | any | P2-064 | [design](../docs/design/P2-decisions.md) |
 
 ## G. Situation report
 
@@ -105,7 +105,7 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
 | P2-080 | What the simple Daily Review shows (board picks from a short list) | design | ✅ done | board | - | [design](../docs/design/P2-decisions.md) |
-| P2-081 | Core: daily summary from the journal and the audit (decisions, sessions, quota) | feat | 🟢 ready | any | P2-080 | [design](../docs/design/P2-decisions.md) |
+| P2-081 | Core: daily summary from the journal and the audit (decisions, sessions, quota) | feat | ✅ done | any | P2-080 | [design](../docs/design/P2-decisions.md) |
 | P2-082 | UI: Daily Review view | feat | 🟢 ready | any | P2-081 | [design](../docs/design/P2-decisions.md) |
 | P2-083 | Save the Daily Review as a Markdown file in the data home | feat | 🟢 ready | any | P2-081 | [design](../docs/design/P2-decisions.md) |
 
