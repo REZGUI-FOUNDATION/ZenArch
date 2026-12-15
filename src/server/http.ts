@@ -28,6 +28,8 @@ export interface ServerOptions {
   token?: string;
   /** Extra routes, tried after the built-in ones (static files, the stream). */
   routes?: Route[];
+  /** The bridged tools' door (P5-013): tried for /connect/ paths before the server token check; it checks its own token. */
+  connect?: Route;
   activity?: Activity;
 }
 
@@ -43,7 +45,7 @@ const MESSAGES: Record<number, string> = {
   401: "Open the start URL that the ZenArch server printed.",
   403: "Cross-site request refused.",
   404: "Not found.",
-  405: "Read only: ZenArch accepts GET and HEAD, and POST on the chat, open-folder, upload, assistant, update, decision, task, autonomy and forget routes only.",
+  405: "Read only: ZenArch accepts GET and HEAD, and POST on the chat, open-folder, upload, assistant, update, decision, task, autonomy, forget and connect routes only.",
   421: "Unknown host: ZenArch answers on 127.0.0.1 only.",
   500: "Internal error.",
 };
@@ -78,6 +80,10 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
     const url = new URL(req.url ?? "/", `http://${BIND_HOST}:${port}`);
     const status = refusal({ method: req.method, host: req.headers.host, origin: req.headers.origin, fetchSite: header(req, "sec-fetch-site") }, port, url.pathname);
     if (status !== undefined) return fail(res, status);
+    if (url.pathname.startsWith("/connect/")) {
+      if (options.connect !== undefined && (await options.connect(req, res, url))) return;
+      return fail(res, 404);
+    }
     const given = url.searchParams.get("token");
     if (given !== null) {
       if (!tokenMatches(given, token)) return fail(res, 401);

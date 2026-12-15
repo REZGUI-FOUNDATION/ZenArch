@@ -29,6 +29,7 @@ import { uploadRoute } from "./upload-route.ts";
 import { createUpdateChecker } from "./update-checker.ts";
 import { updateDisabledRoute, updateRoute } from "./update-route.ts";
 import { autonomyRoute } from "./autonomy-route.ts";
+import { connectRoute } from "./connect-route.ts";
 import { forgetRoute } from "./forget-route.ts";
 
 /** Env var that hands the start token to the restarted server, so the open browser tab keeps working. */
@@ -85,6 +86,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
     ...(port === undefined ? {} : { port }),
     ...(options.token === undefined ? {} : { token: options.token }),
     activity,
+    connect: connectRoute(options.home),
     routes: [...routes, staticRoute(options.uiDir ?? UI_DIR)],
   });
   // After an install: stop this server (frees the port), start a detached one with the same
