@@ -117,7 +117,7 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P4-036 | Default autonomy table (board question Q4) | feat | 🙋 board | any | P4-034 | [Q4](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P4-037 | Server: autonomy rules read route and confirmed write route | feat | ✅ done | any | P4-034 | - |
 | P4-038 | Docs: autonomy per agent, project and kind of action | docs | ✅ done | any | P4-034 | - |
-| P4-039 | Core: budget rules and the pure over-budget check (warn, stop) | feat | 🟢 ready | any | P4-006 | - |
+| P4-039 | Core: budget rules and the pure over-budget check (warn, stop) | feat | ✅ done | any | P4-006 | - |
 | P4-040 | Core: counters per session from the journal (tool calls, minutes) | feat | 🟢 ready | any | P4-039 | - |
 | P4-041 | Policy engine denies the next request of a session over a stop budget, audited (milestone M4-F) | feat | 🟢 ready | any | P4-040, P2-032 | - |
 | P4-042 | Default budgets (board question Q5) | feat | 🙋 board | any | P4-039 | [Q5](../docs/design/BOARD_QUESTIONS_P45.md) |
