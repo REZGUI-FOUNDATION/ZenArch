@@ -2,13 +2,28 @@
 import type { AgentRow, Sitrep } from "../lib/api.ts";
 import { clock, count } from "../lib/format.ts";
 import type { Key, Lang, T } from "../lib/i18n.ts";
+import { useRegister } from "../hooks/useRegister.ts";
+import { companyAgentId } from "../lib/register.ts";
+import type { Heartbeat } from "../lib/register.ts";
 import { NUM, th, td } from "./Sessions.tsx";
-import { Status } from "./Status.tsx";
+import { Shape, Status } from "./Status.tsx";
 
 const kindOf = (a: AgentRow) => (a.needsYou ? "needs" : a.state);
 
+/** The heartbeat as a shape and a word (the colour never comes alone): live filled, quiet hollow, gone none. */
+function Beat({ beat, word }: { beat: Heartbeat; word: string }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+      {beat === "live" && <Shape kind="working" />}
+      {beat === "quiet" && <Shape kind="idle" />}
+      <span>{word}</span>
+    </span>
+  );
+}
+
 export function Agents({ s, t, lang }: { s: Sitrep; t: T; lang: Lang }) {
   const n = (x: number) => count(x, lang);
+  const register = useRegister(s.to);
   return (
     <section aria-labelledby="agents-title" className="py-6">
       <h1 id="agents-title" className="text-2xl font-semibold">{t("tab.agents")}</h1>
@@ -27,10 +42,13 @@ export function Agents({ s, t, lang }: { s: Sitrep; t: T; lang: Lang }) {
             <div className="mt-2 overflow-x-auto rounded-lg border border-hairline">
               <table className="w-full text-sm">
                 <thead className="border-b border-hairline bg-raised">
-                  <tr>{(["col.status", "col.agent", "col.role", "col.native", "col.issues", "col.runs", "col.heartbeat", "col.error"] as Key[]).map((k) => <th key={k} scope="col" className={`${th} ${NUM.has(k) ? "text-end" : "text-start"}`}>{t(k)}</th>)}</tr>
+                  <tr>{(["col.status", "col.agent", "col.role", "col.native", "col.issues", "col.runs", "col.queue", "col.heartbeat", "col.error"] as Key[]).map((k) => <th key={k} scope="col" className={`${th} ${NUM.has(k) || k === "col.queue" ? "text-end" : "text-start"}`}>{t(k)}</th>)}</tr>
                 </thead>
                 <tbody className="divide-y divide-hairline">
-                  {live.map((a) => (
+                  {live.map((a) => {
+                    const reg = register.get(companyAgentId(c.company, a.agent));
+                    const seen = a.lastHeartbeatAt !== undefined ? clock(a.lastHeartbeatAt, lang) : t("notRecorded");
+                    return (
                     <tr key={a.agent}>
                       <td className={`${td} text-stone`}><Status kind={kindOf(a)} word={a.paused ? `${t(`state.${kindOf(a)}`)}, ${t("state.paused")}` : t(`state.${kindOf(a)}`)} /></td>
                       <td className={`${td} font-semibold`}><bdi>{a.name}</bdi></td>
@@ -38,10 +56,12 @@ export function Agents({ s, t, lang }: { s: Sitrep; t: T; lang: Lang }) {
                       <td className={`${td} font-mono text-xs text-stone`}><bdi>{a.nativeStatus}</bdi></td>
                       <td className={`${td} text-end tabular-nums`}>{n(a.openIssues)}</td>
                       <td className={`${td} text-end tabular-nums`}>{n(a.liveRuns)}</td>
-                      <td className={`${td} text-stone`}>{a.lastHeartbeatAt !== undefined ? clock(a.lastHeartbeatAt, lang) : t("notRecorded")}</td>
+                      <td className={`${td} text-end tabular-nums`}>{reg === undefined ? "" : n(reg.queue)}</td>
+                      <td className={`${td} text-stone`}>{reg === undefined || a.lastHeartbeatAt === undefined ? seen : <Beat beat={reg.heartbeat} word={`${t(`beat.${reg.heartbeat}`)}${lang === "ar" ? "، " : ", "}${seen}`} />}</td>
                       <td className={`${td} max-w-80 text-stone`}><bdi className="line-clamp-2">{a.error ?? ""}</bdi></td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
