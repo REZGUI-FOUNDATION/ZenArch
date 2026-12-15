@@ -1,4 +1,5 @@
-// The three read-only tools of the MCP server (part 2 of #104). Each reads the data home on every call.
+// The read-only tools of the MCP server (part 2 of #104, P2-071). Each reads the data home on every call.
+import { listPending } from "../core/decisions.ts";
 import { sitrepMarkdown } from "../core/sitrep.ts";
 import { activityView } from "../server/activity-route.ts";
 import { currentSitrep } from "../server/source.ts";
@@ -46,6 +47,23 @@ export function makeTools(home: string, version: string, chatSession?: string): 
           .filter((c) => c.pendingApprovals > 0)
           .map((c) => ({ company: c.company, companyName: c.companyName, pendingApprovals: c.pendingApprovals }));
         return JSON.stringify({ sessions: sitrep.needsYou, companies }, null, 2);
+      },
+    },
+    {
+      name: "zenarch_pending_decisions",
+      title: "Pending permission requests",
+      description: "Permission requests that wait for a human answer in ZenArch, oldest first, with their age in seconds. The tool input was redacted by the hook. Read only: it never answers.",
+      inputSchema: schema({}),
+      annotations: READ_ONLY,
+      run(args) {
+        only(args, []);
+        const now = Date.now();
+        // No full folder path in MCP output (as for the situation report): the project is the folder's last part.
+        const pending = listPending(home, new Date(now)).map((d) => ({
+          id: d.id, tool: d.tool_name, input: d.tool_input, session: d.session_id, project: d.cwd?.split(/[\\/]/).filter(Boolean).pop(),
+          ageSeconds: Math.max(0, Math.round((now - Date.parse(d.ts)) / 1000)), expires: d.expires,
+        }));
+        return JSON.stringify({ pending }, null, 2);
       },
     },
     {
