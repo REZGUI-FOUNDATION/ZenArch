@@ -9,6 +9,7 @@ import type { Assistant, Prefs, Theme } from "../lib/prefs.ts";
 import { ClearUploads } from "./ClearUploads.tsx";
 import { LeadCapSetting } from "./LeadCapSetting.tsx";
 import { LocalModelCard } from "./LocalModelCard.tsx";
+import { PolicyCard } from "./PolicyCard.tsx";
 import { QuietSetting } from "./QuietSetting.tsx";
 import type { Quiet } from "../lib/quiet.ts";
 import { VoiceSetting } from "./VoiceSetting.tsx";
@@ -44,6 +45,7 @@ export function Settings({ prefs, set, t, onKeys, update, onUpdate, quiet, onQui
       <Choice<Assistant | ""> legend={t("settings.assistant")} value={prefs.assistant ?? ""} onPick={(a) => { if (a) set({ assistant: a }); }}
         options={ASSISTANTS.map((a): [Assistant, string] => [a, t(a === "local" ? "welcome.local" : "welcome.channels")])} />
       <LocalModelCard t={t} />
+      <PolicyCard t={t} />
       <ClearUploads t={t} />
       <LeadCapSetting t={t} />
       <VoiceSetting t={t} on={prefs.voice} onChange={(voice) => set({ voice })} />

@@ -86,6 +86,14 @@ Today the undo line is shown, never run (P3-060).
 
 Your answer: A. Never by itself: after a failed step, each compensation is proposed as an action card at its own risk level, in reverse order (board 15/12/2026, by its standing answer)
 
+## Q27. How does an approved git compensation run? (P7-063)
+Written by the phase 7 run on 15/12/2026. Q10 says each compensation runs only after the human approves it. A git compensation is a shell line (`git revert` or `git restore`), and no action kind of ZenArch runs a shell line.
+- **A. Shown to copy, like the undo line (P3-060); the human runs it and marks the card "handled".** (Recommended: it adds no new power.)
+- B. A new action kind `run-shell` at L3, run by ZenArch in the task's folder after the approval.
+- C. Sent to the task's lead session as a message, for the lead to run.
+
+Your answer: [TO COMPLETE] (until then, the build follows A)
+
 ## Phase 8: Headquarters and marketplace
 
 ## Q11. Where do the Second Brain notes live? (P8-003)
