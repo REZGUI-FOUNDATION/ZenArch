@@ -1,6 +1,6 @@
 # Plugin isolation
 
-A plugin that runs isolated lives in its own Node process, started by ZenArch under Node's permission model. This page says what that stops, what it does not stop, and how a plugin asks for access. Design: [docs/design/P4-001-plugin-isolation.md](design/P4-001-plugin-isolation.md). Which plugins run isolated by default is still a board question ([Q1](design/BOARD_QUESTIONS_P45.md)).
+A plugin that runs isolated lives in its own Node process, started by ZenArch under Node's permission model. This page says what that stops, what it does not stop, and how a plugin asks for access. Design: [docs/design/P4-001-plugin-isolation.md](design/P4-001-plugin-isolation.md). Third-party plugins (the ones you check and accept) always run isolated; plugins bundled with ZenArch run in the core's process (board 15/12/2026, [Q1](design/BOARD_QUESTIONS_P45.md)). An isolated plugin keeps its data in `<home>/plugins-data/<name>/`, and cannot provide or require services yet.
 
 ## How it works
 - The core forks `src/core/plugin-child.mjs` with `--permission` and a short list of grants (`src/core/plugin-flags.ts`), a heap cap (`--max-old-space-size`, 128 MB by default) and an environment that holds only `PATH` (and `SystemRoot` on Windows). No ZenArch variable and no token reaches the child.

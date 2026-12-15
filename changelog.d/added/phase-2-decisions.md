@@ -1,0 +1,1 @@
+The board's six open decisions of phase 2 are written down (Needs-you layout, emergency stop, waking and replacing the lead, Daily Review, attention levels) and their tasks are ready (thanks @reztahardz)

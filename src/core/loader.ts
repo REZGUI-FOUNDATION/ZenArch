@@ -3,6 +3,7 @@
 // whose default export has an activate(ctx) function. Only local folders are loaded: no download.
 // A third-party plugin is loaded with `lockHome`: its folder must hash to the line the human accepted
 // (P4-021, docs/design/P4-002-plugin-check.md), checked before any of its code runs. Bundled plugins skip it.
+// A third-party plugin also runs in its own process (P4-015, board Q1): its code is never imported here.
 
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -12,12 +13,16 @@ import { AuditLog } from "./audit.ts";
 import { type ConfigLayer, pluginSettings } from "./config.ts";
 import { parseManifest } from "./manifest.ts";
 import { resolveInside } from "./paths.ts";
+import { type IsolateOptions, isolatedPlugin } from "./plugin-isolated.ts";
 import { lockedHash } from "./plugin-lock.ts";
 import { treeHash } from "./plugin-tree.ts";
 import { type Plugin, PluginError, type Registry } from "./registry.ts";
 
-/** Read a plugin folder. The manifest is checked here; the entry file must stay inside the folder. */
-export async function loadPluginDir(dir: string, options: { lockHome?: string } = {}): Promise<Plugin> {
+/**
+ * Read a plugin folder. The manifest is checked here; the entry file must stay inside the folder.
+ * With `lockHome` the plugin is third-party: it must be accepted, and it runs isolated with `isolate`.
+ */
+export async function loadPluginDir(dir: string, options: { lockHome?: string; isolate?: IsolateOptions } = {}): Promise<Plugin> {
   const root = path.resolve(dir);
   const pkgFile = resolveInside(root, "package.json");
   let pkg: unknown;
@@ -34,6 +39,10 @@ export async function loadPluginDir(dir: string, options: { lockHome?: string } 
   }
   if (options.lockHome !== undefined) checkLock(options.lockHome, manifest.name, root);
   const entry = resolveInside(root, fields.main);
+  if (options.lockHome !== undefined) {
+    if (options.isolate === undefined) throw new PluginError(`plugin "${manifest.name}" is third-party and runs isolated: pass the event bus and its events`);
+    return isolatedPlugin(manifest, root, entry, options.lockHome, options.isolate);
+  }
   const mod = (await import(pathToFileURL(entry).href)) as { default?: unknown };
   const exported = mod.default as { activate?: unknown } | undefined;
   if (typeof exported?.activate !== "function") {
