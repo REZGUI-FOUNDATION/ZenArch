@@ -35,7 +35,7 @@ Rows are coarse: they are split again when phase 6 ends. A build row stays `desi
 | P7-024 | UI: the review panel: the checks, the reviewer's verdict, and the claim and the proof apart | feat | 🟢 ready | any | P7-022, P3-062 | - |
 | P7-025 | Test: a weak result (no test run, or a file outside the folder) is sent back (milestone M7-B) | test | 🟢 ready | any | P7-021, P7-023 | - |
 | P7-026 | Docs: `docs/review-gate.md` (what is checked, who reviews, what "done" means now) | docs | 🟢 ready | any | P7-025 | - |
-| P7-027 | Core: the review settings in the control document `review.json` (on or off, test commands, default reviewers), off by default, human source only, audited | feat | 🟢 ready | any | P7-020, P3-010 | - |
+| P7-027 | Core: the review settings in the control document `review.json` (on or off, test commands, default reviewers), off by default, human source only, audited | feat | ✅ done | any | P7-020, P3-010 | - |
 | P7-028 | MCP: `zenarch_review_task` in channel mode, accepted only from the assigned reviewer; the verdict to the review step | feat | 🟢 ready | any | P7-022, P3-034 | - |
 
 ## C. Models tab (M7-C)
