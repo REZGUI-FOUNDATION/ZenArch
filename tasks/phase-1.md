@@ -103,6 +103,7 @@ The home map becomes the network map: ZenArch in the centre, every tool a node l
 | P1-092 | Full folder path in the folder node title: the situation report carries only the last path segment by design ("never the full path"), so this needs a privacy decision first; it would also keep apart two folders with the same name | design | 🙋 board | board | P1-091 | - |
 | P1-093 | One node per tool, then its containers: each tool is one node linked to the centre; its containers (agent companies, project folders) branch from it with their name, agents in their reportsTo tree under their container; +/− per tool and per container, a container with more than 8 rows starts closed | feat | ✅ done | any | P1-090 | - |
 | P1-094 | Centre glow as a tight ring on the edge of the centre circle, not a wide faint halo; same state colours, opacity-only crossfade and needs-you breathing (board note 15/12/2026) | feat | ✅ done | any | P1-087 | - |
+| P1-100 | Sunflower layout for many small nodes: folders around the session tool, sessions around each folder, containers around their tool, agents around their container, in a golden-angle spiral (radius from sqrt(i)); the parent moves out from the centre by the room it needs; a closed tool or container keeps no room; an opened container blooms its rows out of it | feat | ✅ done | any | P1-093 | - |
 
 ## Map notes after 0.1.0 (board 15/12/2026, target 1.0.x)
 

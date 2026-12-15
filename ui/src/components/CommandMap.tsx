@@ -1,7 +1,8 @@
 // The network map (#88, P1-050): ZenArch in the centre, each connected tool a node on the first ring, linked
 // only to the centre (AGENTS.md rule 14). Each session or agent is drawn as the ZenArch mark in its status
 // colour with a small badge (board decision 3: circles, never the arc, on small badges). Scroll to zoom, drag to move, +/- and fit; keys + - 0.
-// P1-076: an agent company is drawn as a tree; each tool hub has a +/- toggle that shows or hides what is under it.
+// P1-076: each tool hub has a +/- toggle that shows or hides what is under it. Board 15/12/2026: many small children sit
+// in a sunflower around their parent (lib/sunflower.ts); opening a container blooms its rows out of it.
 // P1-078: drag a hub or an agent and the map stretches like rubber, then settles (useElastic).
 // Board 14/12/2026: the centre drags too, links are elastic curves, and an open hub shows its agents as plain linked nodes.
 // Board 15/12/2026: the centre glows in the overall state (lib/glow.ts), the most urgent wins; the word is in its title and the legend.
@@ -63,13 +64,13 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
   const glow = overall(rows, quota, now, autorun); // blue only from a recorded auto run (zenarch run start)
   const glowWord = t("map.glow", { state: t(GLOW_WORD[glow]) });
   const faint = useMemo(() => notConnected(catalog, rows), [catalog, rows]);
-  const base = useMemo(() => layout(rows, 30), [rows]);
+  const [chosen, setChosen] = useState<ReadonlyMap<string, boolean>>(new Map()); // per tool and container, in memory only
+  const base = useMemo(() => layout(rows, 30, (k, n) => isOpen(k, n, chosen)), [rows, chosen]); // a closed tool or container keeps no room
   const [rot, setRot] = useState(0); // degrees, clockwise; 0 is north
   const fit = turnedBox(base.box, rot);
   const [vb, setVb] = useState<Box>();
   const view = vb ?? fit; // follows the data until the user moves the map
   const [tool, setTool] = useState<string>();
-  const [chosen, setChosen] = useState<ReadonlyMap<string, boolean>>(new Map()); // per hub, in memory only
   const counts = new Map([...base.hubs.map((h) => [h.key, h.kids] as const), ...base.nodes.flatMap((n) => (n.holds === undefined ? [] : [[n.key, n.holds] as const]))]);
   const open = (key: string) => isOpen(key, counts.get(key) ?? 0, chosen);
   const seen = shownWith(base, open);

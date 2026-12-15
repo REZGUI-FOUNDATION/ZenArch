@@ -25,14 +25,17 @@ export const REST = 0.5;
 
 /**
  * A simulation over the given points (at their layout spots) and links (pairs of keys; a link to an unknown key
- * is left out). Bodies that exist in `prev` keep their place and speed, so a data update never makes the map jump.
+ * is left out). Bodies that exist in `prev` keep their place and speed, so a data update never makes the map jump;
+ * a new body starts at the spot of the body it hangs from, at rest.
  */
 export function buildSim(points: readonly Point[], links: readonly (readonly [string, string])[], prev?: Sim): Sim {
   const index = new Map<string, number>();
+  const up = new Map(links.map(([a, b]) => [b, a])); // a new body starts where the body it hangs from is now (it blooms out)
   const bodies = points.map((p, i): Body => {
     index.set(p.key, i);
-    const old = prev?.bodies[prev.index.get(p.key) ?? -1];
-    return { key: p.key, x: old?.x ?? p.x, y: old?.y ?? p.y, vx: old?.vx ?? 0, vy: old?.vy ?? 0, hx: p.x, hy: p.y, fixed: p.fixed === true, r: p.r ?? 0 };
+    const old = prev?.bodies[prev.index.get(p.key) ?? -1] ?? prev?.bodies[prev.index.get(up.get(p.key) ?? "") ?? -1];
+    const own = prev?.index.has(p.key) === true;
+    return { key: p.key, x: old?.x ?? p.x, y: old?.y ?? p.y, vx: own ? (old?.vx ?? 0) : 0, vy: own ? (old?.vy ?? 0) : 0, hx: p.x, hy: p.y, fixed: p.fixed === true, r: p.r ?? 0 };
   });
   const springs: Spring[] = [];
   for (const [ka, kb] of links) {

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { directLinks } from "../ui/src/lib/direct.ts";
 import { layout } from "../ui/src/lib/map.ts";
-import { isOpen, OPEN_MAX, parents, treeSpots } from "../ui/src/lib/tree.ts";
+import { isOpen, OPEN_MAX, parents } from "../ui/src/lib/tree.ts";
 import type { Row } from "../ui/src/lib/rows.ts";
 
 const agent = (id: string, reportsTo?: string): Row => ({ key: `a:p:c:${id}`, name: id, kind: "working", paused: false, tool: "agents:p", container: "c", ...(reportsTo ? { reportsTo: `a:p:c:${reportsTo}` } : {}) });
@@ -17,15 +17,6 @@ test("tree: each agent hangs under the one it reports to; a missing parent or a 
   assert.equal(up.get("a:p:c:orphan"), undefined, "a parent that ended is not on the map");
   assert.equal(up.get("a:p:c:self"), undefined);
   assert.deepEqual([up.get("a:p:c:x"), up.get("a:p:c:y")], [undefined, "a:p:c:x"], "a loop is cut at its smallest key");
-});
-
-test("tree: depth grows away from the hub, a parent sits over its children, siblings never share a spot", () => {
-  const s = new Map(treeSpots(demo, 60, 80, 90).map((x) => [x.key, x]));
-  assert.deepEqual([...s.values()].map((x) => [x.key.slice(6), x.depth, x.along]).sort(), [["boss", 0, 90], ["builder", 1, 170], ["designer", 1, 170], ["tester", 2, 250], ["writer", 1, 170]]);
-  const kids = ["builder", "designer", "writer"].map((k) => s.get(`a:p:c:${k}`)?.across ?? NaN);
-  assert.equal(new Set(kids).size, 3);
-  assert.equal(s.get("a:p:c:boss")?.across, (Math.min(...kids) + Math.max(...kids)) / 2);
-  assert.equal(s.get("a:p:c:tester")?.across, s.get("a:p:c:builder")?.across);
 });
 
 test("tree: a hub opens by default with OPEN_MAX children or fewer; the user's choice wins", () => {

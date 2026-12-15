@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { layout, ringAngle, shownWith } from "../ui/src/lib/map.ts";
+import { flower, GOLDEN } from "../ui/src/lib/sunflower.ts";
 import type { Row } from "../ui/src/lib/rows.ts";
 
 const row = (key: string, kind: Row["kind"], group?: string): Row => ({ key, name: key, id: key.slice(2, 6), kind, paused: false, tool: key.startsWith("s:") ? "session" : "agents:paperclip", ...(group ? { group } : {}) });
@@ -67,7 +68,7 @@ test("map: with no tool the add slot points straight up from the centre", () => 
 test("map: the add slot takes the widest gap and moves when a tool connects", () => {
   const one = layout([row("s:aaaa1", "idle")]);
   slotInWidestGap(one);
-  assert.ok(one.add.y > 0, "one hub at the top: the slot goes to the bottom");
+  assert.ok(one.add.x > 0, "one hub on the left: the slot goes to the right");
   const two = layout(rows);
   slotInWidestGap(two);
   const more = layout([...rows, { ...row("s:x", "idle"), key: "x:1", tool: "agents:other" }]);
@@ -113,4 +114,45 @@ test("map: one folder adds no level", () => {
   const m = layout([row("s:a1", "idle", "api"), row("s:a2", "working", "api"), row("s:n1", "idle")]);
   assert.equal(m.nodes.some((n) => n.folder), false);
   assert.ok(m.nodes.every((n) => n.parent === undefined));
+});
+
+test("sunflower: children spiral by the golden angle, never closer than two cells, the first nearest its parent", () => {
+  for (let n = 1; n <= 40; n++) {
+    const f = flower(n, 34, 40);
+    const d = f.spots.map((p) => Math.hypot(p.x, p.y));
+    assert.ok((d[0] ?? 0) >= 74 - 1e-9, "the first child clears the parent");
+    for (let i = 1; i < n; i++) assert.ok((d[i] ?? 0) > (d[i - 1] ?? 0), "the radius grows with the index");
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      const [p, q] = [f.spots[i], f.spots[j]];
+      assert.ok(Math.hypot((p?.x ?? 0) - (q?.x ?? 0), (p?.y ?? 0) - (q?.y ?? 0)) >= 68, `n=${n} ${i}-${j}`);
+    }
+    assert.ok(f.extent >= Math.max(...d) + 34 - 1e-9, "the extent holds every child");
+  }
+  assert.deepEqual(flower(0, 34, 40), { spots: [], extent: 40 });
+  const turned = flower(2, 10, 10, 1).spots[1];
+  assert.ok(Math.abs(Math.atan2(turned?.y ?? 0, turned?.x ?? 0) - Math.atan2(Math.sin(1 + GOLDEN), Math.cos(1 + GOLDEN))) < 1e-9);
+});
+
+test("map: sessions sit in a sunflower around their folder, folders around the tool; the tool moves out to make room", () => {
+  const few = layout([row("s:a1", "idle", "api"), row("s:b1", "idle", "blog")]);
+  const many = layout(Array.from({ length: 24 }, (_, i) => row(`s:x${String(i).padStart(2, "0")}`, "idle", `p${i % 3}`)));
+  const dist = (m: ReturnType<typeof layout>) => Math.hypot(m.hubs[0]?.x ?? 0, m.hubs[0]?.y ?? 0);
+  assert.ok(dist(many) > dist(few), "more children push the tool further from the centre");
+  const at = new Map(many.nodes.map((n) => [n.key, n]));
+  for (const n of many.nodes) {
+    const p = n.parent === undefined ? many.hubs[0] : at.get(n.parent);
+    assert.ok(p !== undefined && Math.hypot(n.x - p.x, n.y - p.y) >= 60, `${n.key} clears its parent`);
+  }
+  const hub = many.hubs[0];
+  assert.ok(hub !== undefined && many.nodes.every((n) => Math.hypot(n.x, n.y) > 110), "nothing sits on the centre");
+  assert.ok(hub !== undefined && many.nodes.every((n) => Math.hypot(n.x - hub.x, n.y - hub.y) <= hub.reach), "the tool's reach holds its flower");
+});
+
+test("map: a closed container keeps no room; its rows wait on its spot", () => {
+  const rows8 = Array.from({ length: 12 }, (_, i): Row => ({ key: `a:p:x:${i}`, name: `agent ${i}`, kind: "idle", paused: false, tool: "agents:p", container: "x", group: "Lab" }));
+  const opened = layout(rows8);
+  const closed = layout(rows8, 30, (k) => k !== "c:agents:p:x");
+  assert.ok((closed.hubs[0]?.reach ?? 0) < (opened.hubs[0]?.reach ?? 0));
+  const box = closed.nodes.find((n) => n.key === "c:agents:p:x");
+  assert.ok(closed.nodes.filter((n) => n.parent === box?.key).every((n) => n.x === box?.x && n.y === box?.y));
 });

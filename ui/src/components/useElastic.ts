@@ -33,10 +33,11 @@ export function useElastic(base: MapLayout, seen: (n: MapNode) => boolean) {
   const shape = JSON.stringify(world(base, seen)); // rebuilds only when the drawn bodies or links change
 
   useEffect(() => {
-    if (!sim.current) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; // no simulation: the layout as it is
     const w = world(base, seen);
+    const first = sim.current === undefined; // the first shape is drawn as laid out; later ones glide
     sim.current = buildSim(w.points, w.links, sim.current); // keep places and speeds: a data update never jumps
-    if (!frame.current) loop(); // glide to the new rest shape, then stop
+    if (!first && !frame.current) loop(); // glide to the new rest shape (an opened container blooms from its node), then stop
   }, [shape]);
 
   useEffect(() => () => cancelAnimationFrame(frame.current), []);

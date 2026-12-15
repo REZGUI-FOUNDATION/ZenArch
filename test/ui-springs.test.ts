@@ -61,3 +61,10 @@ test("springs: a rebuild keeps the places of known bodies and takes new layout s
   assert.equal(next.index.has("b"), false);
   assert.equal(pin(next, "b", [0, 0], held), false, "an unknown key is not held");
 });
+
+test("springs: a new body starts on the body it hangs from, at rest, then settles on its own spot", () => {
+  const a = buildSim([{ key: "hub", x: 0, y: 0 }], []);
+  a.bodies[0]!.x = 5;
+  const b = buildSim([{ key: "hub", x: 0, y: 0 }, { key: "kid", x: 100, y: 0 }], [["hub", "kid"]], a);
+  assert.deepEqual([b.bodies[1]!.x, b.bodies[1]!.y, b.bodies[1]!.vx, b.bodies[1]!.hx], [5, 0, 0, 100]);
+});
