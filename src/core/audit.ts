@@ -123,6 +123,12 @@ export class AuditLog {
     return entry;
   }
 
+  /** The last entry's seq and hash, or undefined for an empty log or a broken tail. */
+  head(): { seq: number; hash: string } | undefined {
+    this.#loadTail();
+    return this.#tail && { seq: this.#tail.seq, hash: this.#tail.hash };
+  }
+
   /** Walk every day file in order and return the first failure, or the number of entries checked. */
   verify(): VerifyResult {
     let count = 0;
