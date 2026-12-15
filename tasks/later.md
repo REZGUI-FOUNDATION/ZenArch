@@ -162,11 +162,11 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P5-018 | Core: `costCells` fold: value, unit, source, kind, or "not recorded" with a reason (pure) | feat | ✅ done | any | P5-017 | - |
 | P5-019 | UI and report: a cost column per agent, labelled API-equivalent where it is | feat | ✅ done | any | P5-018 | - |
 | P5-020 | Price table estimates (board question Q9) | feat | 🙋 board | board | P5-018 | [Q9](../docs/design/BOARD_QUESTIONS_P45.md) |
-| P5-021 | OpenClaw adapter: normalizer and redacted fixture (pure) | feat | 🟢 ready | any | P5-001 | - |
-| P5-022 | OpenClaw adapter: loopback WebSocket client with a read-only method list | feat | 🟢 ready | any | P5-021 | - |
-| P5-023 | OpenClaw adapter: plugin, journal on change, outage and recovery (milestone M5-A) | feat | 🟢 ready | any | P5-022 | - |
+| P5-021 | OpenClaw adapter: normalizer and redacted fixture (pure) | feat | ⛔ blocked | any | P5-001 | Needs a recorded, redacted fixture from a real OpenClaw gateway (P5-001); none could run in the phase 4/5 cloud run |
+| P5-022 | OpenClaw adapter: loopback WebSocket client with a read-only method list | feat | ⛔ blocked | any | P5-021 | Waits for P5-021 |
+| P5-023 | OpenClaw adapter: plugin, journal on change, outage and recovery (milestone M5-A) | feat | ⛔ blocked | any | P5-022 | Waits for P5-022 |
 | P5-024 | OpenClaw adapter: shared-secret auth (board question Q10) | feat | 🙋 board | board | P5-022 | [Q10](../docs/design/BOARD_QUESTIONS_P45.md) |
-| P5-025 | Docs: OpenClaw adapter setup and limits | docs | 🟢 ready | any | P5-023 | - |
+| P5-025 | Docs: OpenClaw adapter setup and limits | docs | ⛔ blocked | any | P5-023 | Waits for P5-023 |
 | P5-026 | ACP: stdio JSON-RPC client with line limits and refused methods | feat | ✅ done | any | P5-002 | - |
 | P5-027 | ACP: pure fold of `session/update` to session states | feat | ✅ done | any | P5-002 | - |
 | P5-028 | ACP: permission requests become decision cards; no answer means reject | feat | ✅ done | any | P5-026 | - |
@@ -182,10 +182,10 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P5-038 | Template: `templates/adapter/` with client, normalizer, plugin, fixture and tests | feat | ✅ done | any | P5-006 | - |
 | P5-039 | CI: type-check and test the template | test | ✅ done | any | P5-038 | - |
 | P5-040 | Docs: `docs/adapters.md` (families, allowed signals, fixtures) | docs | ✅ done | any | P5-038 | - |
-| P5-041 | Volunteer trial: add a tool from the template in under an hour (milestone M5-F) | research | 🟢 ready | any | P5-040 | - |
+| P5-041 | Volunteer trial: add a tool from the template in under an hour (milestone M5-F) | research | ⛔ blocked | any | P5-040 | Needs a human volunteer, not an agent |
 | P5-042 | Acceptance: multi-step task with a fake agent | test | ✅ done | any | P5-007 | - |
 | P5-043 | Acceptance: resume after the server is killed mid-task | test | ✅ done | any | P5-007 | - |
 | P5-044 | Core: file claims, a second claim on the same file refused, through the policy engine | feat | ⛔ blocked | any | P5-007, P2-032 | Waits for the policy engine (P2-032) |
 | P5-045 | Acceptance: an unauthorised command is refused and audited | test | ⛔ blocked | any | P5-007, P2-032 | Waits for the policy engine (P2-032) |
 | P5-046 | Sensor: injection pattern scanner (no model) and the mark on forwarded text | feat | ✅ done | any | P5-007 | - |
-| P5-047 | Acceptance: injection detected, plus two agents on one file refused (milestone M5-G) | test | 🟢 ready | any | P5-044, P5-046 | - |
+| P5-047 | Acceptance: injection detected, plus two agents on one file refused (milestone M5-G) | test | ⛔ blocked | any | P5-044, P5-046 | Waits for P5-044 (file claims, which wait for P2-032) |
