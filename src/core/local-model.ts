@@ -42,6 +42,9 @@ export interface AssistantSettings {
 export interface PublicAssistantSettings {
   choice?: AssistantChoice;
   local: LocalModelSettings & { keySet: boolean };
+  /** The saved gateways (P1-095), each with whether its own key is saved. */
+  gateways: (SavedGateway & { keySet: boolean })[];
+  active?: string;
 }
 
 const SETTINGS_FILE = "assistant.json";
@@ -282,8 +285,14 @@ export function readKey(home: string, id = readSettings(home).active ?? DEFAULT_
   }
 }
 
-/** Unchanged since before P1-099: the active gateway only. The list reaches the browser with P1-095. */
+/** The settings, the active gateway as `local`, and the saved gateways (P1-095): whether a key is set, never the key. */
 export function publicSettings(home: string): PublicAssistantSettings {
   const s = readSettings(home);
-  return { ...(s.choice === undefined ? {} : { choice: s.choice }), local: { ...s.local, keySet: readKey(home) !== undefined } };
+  const gateways = s.gateways.map((g) => ({ ...g, keySet: readKey(home, g.id) !== undefined }));
+  return {
+    ...(s.choice === undefined ? {} : { choice: s.choice }),
+    local: { ...s.local, keySet: readKey(home) !== undefined },
+    gateways,
+    ...(s.active === undefined ? {} : { active: s.active }),
+  };
 }
