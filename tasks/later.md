@@ -135,7 +135,7 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P4-054 | Test: an agent company gateway cut mid-poll shows unreachable, then recovers | test | ✅ done | any | P4-008 | - |
 | P4-055 | Test: a session killed without its end hook turns idle, never "working" forever | test | ✅ done | any | P4-008 | - |
 | P4-056 | Test: force-stopping ZenArch leaves a launched agent tool running (milestone M4-H) | test | ✅ done | any | P4-008 | - |
-| P4-057 | Docs: threat model of the core | docs | 🟢 ready | any | P4-009 | - |
+| P4-057 | Docs: threat model of the core | docs | ✅ done | any | P4-009 | - |
 | P4-058 | Internal review by checklist (server, files, sensors, plugins, dependencies); findings filed as issues | research | 🟢 ready | any | P4-057 | - |
 | P4-059 | Outside security review with no critical or high finding (board question Q6) | test | 🙋 board | board | P4-058 | [Q6](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P4-060 | Server: each `secret.written` journal line becomes one audit entry (file name and kinds, never the secret) | feat | ✅ done | any | P4-044 | - |

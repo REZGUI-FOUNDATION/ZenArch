@@ -47,3 +47,4 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | P4-052 | [#329](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/329) | merged | Corrupt index rebuilt from the journal (openAndRebuild) |
 | P4-054 | [#330](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/330) | merged | Agent company shows unreachable, then recovers (outage records were never read before) |
 | P4-055 | [#334](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/334) | merged | Killed session turns stuck: silent, never working forever |
+| P4-056 | [#335](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/335) | merged | Force-stopping ZenArch leaves a launched tool running; milestone M4-H done |
