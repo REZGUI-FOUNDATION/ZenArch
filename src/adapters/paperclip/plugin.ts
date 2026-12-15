@@ -1,9 +1,10 @@
 // The Paperclip adapter plugin (an agent company, read only). It polls the local server and journals
 // one "orchestrator.agents" record per company only when that company's snapshot changes, so an idle
-// company writes nothing. A failure writes one "paperclip.error" record until the next success.
+// company writes nothing. A failure writes one "orchestrator.unreachable" record until the next success,
+// and the first success after it writes "orchestrator.reachable", so the screen knows the outage ended.
 // It never writes to Paperclip, never starts or wakes an agent, and stores no credentials.
 
-import { AGENTS_RECORD } from "../../core/agents.ts";
+import { AGENTS_RECORD, REACHABLE_RECORD, UNREACHABLE_RECORD } from "../../core/agents.ts";
 import { Journal } from "../../core/journal.ts";
 import type { Plugin, PluginContext } from "../../core/registry.ts";
 import { DEFAULT_BASE_URL, PaperclipClient } from "./client.ts";
@@ -52,13 +53,14 @@ export function createPaperclipPlugin(options: PaperclipPluginOptions): Plugin {
             last.set(company.id, key);
             journal.append(AGENTS_RECORD, snap, { source: SOURCE });
           }
+          if (lastError !== undefined && !stopped) journal.append(REACHABLE_RECORD, {}, { source: SOURCE });
           lastError = undefined;
         } catch (error) {
           const message = (error instanceof Error ? error.message : String(error)).slice(0, 200);
           if (!stopped && message !== lastError) {
             lastError = message;
             try {
-              journal.append("paperclip.error", { message }, { source: SOURCE });
+              journal.append(UNREACHABLE_RECORD, { message }, { source: SOURCE });
             } catch {
               // the journal itself failed: nothing more can be done here
             }

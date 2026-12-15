@@ -132,7 +132,7 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P4-051 | Docs: backup, restore and forget | docs | ✅ done | any | P4-050 | - |
 | P4-052 | Test: a corrupt or deleted index is rebuilt from the journal | test | ✅ done | any | P4-008 | - |
 | P4-053 | Test: a torn journal line is skipped and the next lines are read | test | ✅ done | any | P4-008 | - |
-| P4-054 | Test: an agent company gateway cut mid-poll shows unreachable, then recovers | test | 🟢 ready | any | P4-008 | - |
+| P4-054 | Test: an agent company gateway cut mid-poll shows unreachable, then recovers | test | ✅ done | any | P4-008 | - |
 | P4-055 | Test: a session killed without its end hook turns idle, never "working" forever | test | 🟢 ready | any | P4-008 | - |
 | P4-056 | Test: force-stopping ZenArch leaves a launched agent tool running (milestone M4-H) | test | 🟢 ready | any | P4-008 | - |
 | P4-057 | Docs: threat model of the core | docs | 🟢 ready | any | P4-009 | - |

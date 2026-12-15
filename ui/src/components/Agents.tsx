@@ -21,6 +21,7 @@ export function Agents({ s, t, lang }: { s: Sitrep; t: T; lang: Lang }) {
               <bdi>{c.companyName ?? c.company}</bdi>
               <span className="text-sm font-normal text-stone">{t("report.company", { n: n(live.length) })}</span>
               <span className="text-sm font-normal text-stone">{t("report.seen", { time: clock(c.seenAt, lang) })}</span>
+              {c.unreachableSince !== undefined && <span className="text-sm font-normal"><Status kind="stuck" word={t("report.unreachable", { time: clock(c.unreachableSince, lang) })} /></span>}
               {c.pendingApprovals > 0 && <span className="ms-auto text-sm"><Status kind="needs" word={c.pendingApprovals === 1 ? t("reason.approvalsOne") : t("reason.approvals", { n: n(c.pendingApprovals) })} /></span>}
             </h2>
             <div className="mt-2 overflow-x-auto rounded-lg border border-hairline">
