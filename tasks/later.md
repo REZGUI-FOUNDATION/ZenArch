@@ -63,7 +63,7 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P3-055 | Test: a task waits for the human step and goes on after it; an agent-source close is refused (milestone M3-F) | test | ✅ done | any | P3-052 | - |
 | P3-056 | Docs: the human as an executor | docs | 🟢 ready | any | P3-053 | - |
 | P3-057 | Core: receipts in `control/receipts.jsonl` and their pure fold; the claim and the proof kept in separate fields | feat | ✅ done | any | P3-008, P3-010 | - |
-| P3-058 | Core: proof from signals: the file edits and commands of the assigned session between hand-off and report, read from the journal | feat | 🟢 ready | any | P3-057, P3-031 | - |
+| P3-058 | Core: proof from signals: the file edits and commands of the assigned session between hand-off and report, read from the journal | feat | ✅ done | any | P3-057, P3-031 | - |
 | P3-059 | Core: the done gate: a move to done without a proof item is refused and audited (milestone M3-H) | feat | 🟢 ready | any | P3-057, P3-013 | - |
 | P3-060 | Core: the undo line of each effect (file edits: the git command to show; other effects: none), shown, never run | feat | 🟢 ready | any | P3-057 | - |
 | P3-061 | The human may close a task without evidence; the card keeps the label "closed by you, no evidence" (board 15/12/2026, Q8) | feat | 🟢 ready | any | P3-059 | [Q8](../docs/design/BOARD_QUESTIONS_P3.md) |
