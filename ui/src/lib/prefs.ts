@@ -5,7 +5,7 @@ import { parseIds } from "./pins.ts";
 
 export type Theme = "system" | "light" | "dark";
 export type Level = "seat" | "ops" | "hq";
-export const TABS = ["command", "needs", "sessions", "agents", "quota", "security", "settings"] as const;
+export const TABS = ["command", "needs", "sessions", "agents", "tasks", "quota", "security", "settings"] as const;
 export type TabId = (typeof TABS)[number];
 
 export type Assistant = "claude-channels" | "local";
@@ -81,7 +81,7 @@ export function themeAttr(theme: Theme): "light" | "dark" | undefined {
 /** Tabs of each level (docs/ui.md): the seat keeps five sections at most; Settings is always reachable. */
 const LEVEL_TABS: Record<Level, readonly TabId[]> = {
   seat: ["command", "needs", "sessions", "agents", "quota", "settings"],
-  ops: ["command", "needs", "sessions", "agents", "quota", "security", "settings"],
+  ops: ["command", "needs", "sessions", "agents", "tasks", "quota", "security", "settings"],
   hq: TABS,
 };
 

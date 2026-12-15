@@ -1,0 +1,1 @@
+CI: macOS tests, the packed package and the installers moved to `platforms.yml` (every three hours and on changes that touch them), and the scanners run only when their files change, so the required checks of a pull request start sooner (thanks @reztahardz)

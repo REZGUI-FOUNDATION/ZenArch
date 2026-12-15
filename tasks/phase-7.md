@@ -16,11 +16,11 @@ Rows are coarse: they are split again when phase 6 ends. A build row stays `desi
 | P7-004 | Core: a lead may delegate one level down when the board's rule allows it (Q7), through the policy engine | feat | 🟢 ready | any | P7-003, P7-005, P7-011, P2-032 | [Q7](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 | P7-005 | Core: teams in the control state (create, members, lead), human source only, audited | feat | ✅ done | any | P7-002, P3-023, P3-025 | - |
 | P7-006 | Core: reports roll up: each level's report joins its parent's with links, receipts kept per level | feat | 🟢 ready | any | P7-003, P3-034, P3-057 | - |
-| P7-007 | Dispatcher: the lead cap counts the leads of every level; extra work stays queued | feat | 🟢 ready | any | P7-003, P3-064 | - |
+| P7-007 | Dispatcher: the lead cap counts the leads of every level; extra work stays queued | feat | ✅ done | any | P7-003, P3-064 | - |
 | P7-008 | UI: the delegation tree of a task, level by level, with the state of each level | feat | 🟢 ready | any | P7-006 | - |
 | P7-009 | Test: a fake task goes down three levels and comes back with a report that links the receipt of every level (milestone M7-A) | test | 🟢 ready | any | P7-004, P7-006, P7-007 | - |
 | P7-010 | Docs: `docs/delegation.md` for several levels and teams | docs | 🟢 ready | any | P7-009, P3-038 | - |
-| P7-011 | Core: the brief of a lower level: the parent task, "level N of 3", and whether it may delegate again (pure) | feat | 🟢 ready | any | P7-003 | - |
+| P7-011 | Core: the brief of a lower level: the parent task, "level N of 3", and whether it may delegate again (pure) | feat | ✅ done | any | P7-003 | - |
 | P7-012 | Server: `GET /api/teams` and the human write route, audited `team.change` | feat | 🟢 ready | any | P7-005 | - |
 | P7-013 | UI: teams in the Agents tab, lead first, members with their heartbeat (read only) | feat | 🟢 ready | any | P7-012 | - |
 
@@ -29,13 +29,13 @@ Rows are coarse: they are split again when phase 6 ends. A build row stays `desi
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
 | P7-020 | Review gate: what an independent review is (a session that did not do the work, or the human), the checks without a model, when "done" waits | design | ✅ done | any | - | [design](../docs/design/P7-020-review-gate.md) |
-| P7-021 | Core: model-free checks of a receipt: a test ran and passed, a diff exists, changed paths stay in the task's folder (pure, table driven) | feat | 🟢 ready | any | P7-020, P3-058 | - |
+| P7-021 | Core: model-free checks of a receipt: a test ran and passed, a diff exists, changed paths stay in the task's folder (pure, table driven) | feat | ✅ done | any | P7-020, P3-058 | - |
 | P7-022 | Core: the review step: a reviewer other than the doer is assigned as the board picks (Q8), its verdict kept in the receipt | feat | 🟢 ready | any | P7-020, P7-027, P3-059 | [Q8](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 | P7-023 | Core: "send back": a failed review returns the task to its lead with the reasons, audited | feat | 🟢 ready | any | P7-022 | - |
 | P7-024 | UI: the review panel: the checks, the reviewer's verdict, and the claim and the proof apart | feat | 🟢 ready | any | P7-022, P3-062 | - |
 | P7-025 | Test: a weak result (no test run, or a file outside the folder) is sent back (milestone M7-B) | test | 🟢 ready | any | P7-021, P7-023 | - |
 | P7-026 | Docs: `docs/review-gate.md` (what is checked, who reviews, what "done" means now) | docs | 🟢 ready | any | P7-025 | - |
-| P7-027 | Core: the review settings in the control document `review.json` (on or off, test commands, default reviewers), off by default, human source only, audited | feat | 🟢 ready | any | P7-020, P3-010 | - |
+| P7-027 | Core: the review settings in the control document `review.json` (on or off, test commands, default reviewers), off by default, human source only, audited | feat | ✅ done | any | P7-020, P3-010 | - |
 | P7-028 | MCP: `zenarch_review_task` in channel mode, accepted only from the assigned reviewer; the verdict to the review step | feat | 🟢 ready | any | P7-022, P3-034 | - |
 
 ## C. Models tab (M7-C)
@@ -44,7 +44,7 @@ Rows are coarse: they are split again when phase 6 ends. A build row stays `desi
 |---|---|---|---|---|---|---|
 | P7-040 | Models tab and the orchestra lead: what it lists, what may be routed where, by rules the human writes | design | ✅ done | any | - | [design](../docs/design/P7-040-models-tab.md) |
 | P7-041 | Model-free evals: a set of tasks with checks by rules (tests, expected files), run on demand, results in the journal | design | ✅ done | any | - | [design](../docs/design/P7-041-evals.md) |
-| P7-042 | Core: the model list from signals: each session's model as its tool reports it, each saved gateway's models, or "not recorded" with the reason | feat | 🟢 ready | any | P7-040, P1-095 | - |
+| P7-042 | Core: the model list from signals: each session's model as its tool reports it, each saved gateway's models, or "not recorded" with the reason | feat | ✅ done | any | P7-040, P1-095 | - |
 | P7-043 | UI: Models tab, read only | feat | 🟢 ready | any | P7-042, P7-048 | - |
 | P7-044 | Core: routing rules (a kind of task to a target), human source only, audited; each routed request passes the policy engine (board Q9) | feat | 🟢 ready | any | P7-040, P2-032 | [Q9](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 | P7-045 | Core: the eval runner: a task, its checks, its result; never a model as the judge | feat | 🟢 ready | any | P7-041, P7-021 | - |

@@ -6,4 +6,9 @@ One line per task of the phase 6 cloud run (`phase-6` in [tasks/runs.md](../../t
 |---|---|---|---|
 | P6-001 | [#397](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/397) | merged | Design note phone access; board Q1 answered A by the standing answer; split into P6-012 to P6-014 |
 | P6-002 | [#405](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/405) | merged | Design note web app and push; secure-context facts [TO VERIFY]; Q2 answered A by the board (#402); split adds P6-015 |
-| P6-020 | [TO COMPLETE] | open | Design note chat channel: contract, paired chats, reply grammar, no L3 from a chat; split adds P6-028, P6-029 |
+| P6-020 | [#414](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/414) | merged | Design note chat channel: contract, paired chats, reply grammar, no L3 from a chat; split adds P6-028, P6-029 |
+| P6-021 | [#421](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/421) | merged | Design note bots lead: one marked agent with a may-lead mark, messages only, never a permission; split adds P6-030 |
+| P6-040 | [#427](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/427) | merged | Design note webhooks: incoming through the connections door, board Q4 answered A by the standing answer; outgoing by board Q5 A; split adds P6-048 |
+| P6-041 | [#438](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/438) | merged | Design note inbox: a pure fold over stored items plus a read-state log; split adds P6-049 |
+| P6-060 | [#445](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/445) | merged | Design note bot profile format v1; split adds P6-069 |
+| P6-061 | [TO COMPLETE] | open | Design note capture; board Q6 answered A by the standing answer; split adds P6-070 |

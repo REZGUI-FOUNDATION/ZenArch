@@ -85,9 +85,11 @@ The human's inbox as a page of its own (`ui/src/components/NeedsTab.tsx`, design
 
 - **One list:** permission requests from the decision hook and every other ask (a session that waits, an agent or a company approval), oldest first; an item with no recorded wait goes last. Muted sessions stay out, as on the command screen.
 - **Desktop:** the list on one side (title, risk mark, who, wait) and a pane with the selected item on the other. A request is answered in the pane (Allow, or Deny with a note). Another ask says where to answer it.
+- **Phone** (P2-044): below `lg`, one card at a time with its place ("2 of 5"), Previous and Next (the arrows follow the reading direction), and Allow and Deny on 44 px targets.
 - **Selection:** stays on its item while it waits; once it is answered, the item that took its place is selected, so the human can answer one after another (`ui/src/lib/inbox.ts`).
 - **Risk:** the mark has its place but no value until the policy engine sets one (P2-021, P2-023). It says so in words; nothing is guessed.
 - **Count** (P2-042): the number of what waits is next to the tab name (sidebar and phone tabs) and first in the browser tab title, for example "(3) Needs you · ZenArch". The bell opens this tab.
+- **Keys** (P2-043): J or ↓ next, K or ↑ previous, A allows the selected request, D opens its deny note (Enter sends, Escape goes back). Never with Ctrl, Cmd or Alt, while typing, or under a dialog. A key press acts only on the item it was pressed on, never on the next one after an answer. They are in the shortcuts help (?).
 - Right to left mirrors the two panes.
 
 ## Three view levels
@@ -102,7 +104,7 @@ The same data, three levels of detail. One button switches between them. The UI 
 
 - Drag, reorder and saved layouts are built in **phase 1** (part 1.9), not later.
 - Drag and drop uses no library: our own small pointer-and-keyboard code (`ui/src/components/Board.tsx`), decided in #68. A panel moves by its grip (pointer capture, one pointer at a time) or by its arrow buttons; the order is saved in the browser at once and can be reset.
-- Tabs by level: the seat shows Command, Needs you, Sessions, Agents, Cost and quota, and Settings; the Operations room adds Security and audit, and its command screen adds the full sessions view and the quota in detail; Headquarters shows every section as a panel.
+- Tabs by level: the seat shows Command, Needs you, Sessions, Agents, Cost and quota, and Settings; the Operations room adds Tasks and Security and audit, and its command screen adds the full sessions view and the quota in detail; Headquarters shows every section as a panel.
 - Every tab can be turned off.
 
 ## Phase 1 tabs

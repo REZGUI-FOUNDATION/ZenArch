@@ -5,14 +5,14 @@
 import { AuditLog } from "../core/audit.ts";
 import type { Source } from "../core/control.ts";
 import { readFolders } from "../core/launch.ts";
-import { archiveTemplate, createTemplate, readTemplates } from "../core/recurring.ts";
+import { archiveTemplate, createTemplate, readTemplates, runsBetween } from "../core/recurring.ts";
 import { answerStep, archiveTask, createTask, editTask, moveTask, openStep, readTasks } from "../core/tasks.ts";
 import type { Task } from "../core/tasks.ts";
 import type { Route } from "./http.ts";
 import { readJsonWrite, reply } from "./write.ts";
 
 const HUMAN: Source = { kind: "human" };
-export const TASK_PATHS = ["/api/tasks", "/api/tasks/edit", "/api/tasks/move", "/api/tasks/archive", "/api/tasks/recurring", "/api/tasks/recurring/archive", "/api/tasks/step", "/api/tasks/step/answer"] as const;
+export const TASK_PATHS = ["/api/tasks", "/api/tasks/edit", "/api/tasks/move", "/api/tasks/archive", "/api/tasks/recurring", "/api/tasks/recurring/archive", "/api/tasks/step", "/api/tasks/step/answer", "/api/tasks/calendar"] as const;
 
 function asObject(body: unknown): Record<string, unknown> {
   return typeof body === "object" && body !== null && !Array.isArray(body) ? (body as Record<string, unknown>) : {};
@@ -41,6 +41,18 @@ export function tasksRoute(home: string): Route {
       const read = readTasks(home);
       const archived = url.searchParams.get("archived") === "1";
       return reply(res, 200, { tasks: read.tasks.filter((t) => archived || !t.archived), recurring: readTemplates(home).filter((t) => !t.archived), problems: read.problems.length });
+    }
+    if (p === "/api/tasks/calendar") {
+      // The coming runs of the recurring tasks between two instants (P3-020); read only, nothing stored.
+      if (req.method !== "GET" && req.method !== "HEAD") return reply(res, 405, { error: "GET only" });
+      const from = new Date(url.searchParams.get("from") ?? "");
+      const to = new Date(url.searchParams.get("to") ?? "");
+      if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime()) || to <= from) return reply(res, 400, { error: "from and to are two times, from first" });
+      try {
+        return reply(res, 200, { runs: runsBetween(readTemplates(home), from, to, new Date()) });
+      } catch (e) {
+        return reply(res, 400, { error: e instanceof Error ? e.message : String(e) });
+      }
     }
     const body = await readJsonWrite(req, res);
     if (body === undefined) return true;

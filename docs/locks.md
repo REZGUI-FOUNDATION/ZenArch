@@ -23,6 +23,12 @@ Two agent sessions should not edit the same file at the same time. ZenArch keeps
 
 The input and output fields come from the Claude Code hooks reference, read on 15/12/2026: https://code.claude.com/docs/en/hooks ("PreToolUse decision control" and "SessionEnd").
 
+## See and release locks
+The Sessions tab lists the locked files under the sessions table, grouped by the session that holds them, with the time each lock ends. **Release** removes a lock after you confirm. The session that held it may still be editing the file.
+
+- `GET /api/locks`: the locks that have not run out. Each one gives an `id` (the hash in its file name), the file's name, its folder's last name, the holder and the times. The full path never leaves the server.
+- `POST /api/locks/release` with `{ id }`: removes that lock. It passes the same checks as every write route (start token, same origin, JSON). Each release is one audit entry, `lock.release`, with the path and the holder.
+
 ## What `zenarch setup` adds
 In Claude Code's user `settings.json`, next to the observer hooks:
 - `PreToolUse` with the matcher `Edit|Write|NotebookEdit`, running `node "<zenarch>/src/sensors/lock.mjs"` (5 second timeout). It is not async, because its answer decides the edit.

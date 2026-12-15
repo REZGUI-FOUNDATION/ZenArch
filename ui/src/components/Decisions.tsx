@@ -2,16 +2,17 @@
 // short input, the session, the project and the time left before the agent's own prompt takes over.
 // Deny opens a short note to the agent (P2-008): Enter sends it (empty is fine), Shift+Enter is a new line,
 // Escape goes back.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNow } from "../hooks/useNow.ts";
 import { answerDecision, effectOf, MESSAGE_MAX, project, secondsLeft } from "../lib/decisions.ts";
 import type { Decision } from "../lib/decisions.ts";
 import type { T } from "../lib/i18n.ts";
 import { Shape } from "./Status.tsx";
 
-const button = "min-h-9 rounded-md px-3 text-sm font-medium focus-visible:outline-2 transition-transform duration-150 active:scale-[0.97] disabled:opacity-50";
+const button = "min-h-11 lg:min-h-9 rounded-md px-3 text-sm font-medium focus-visible:outline-2 transition-transform duration-150 active:scale-[0.97] disabled:opacity-50";
 
-export function DecisionCard({ d, t, now }: { d: Decision; t: T; now: number }) {
+/** `order`: a key press from the Needs-you tab (P2-043); `n` changes on each press, so the same key works twice. */
+export function DecisionCard({ d, t, now, order }: { d: Decision; t: T; now: number; order?: { what: "allow" | "deny"; n: number } | undefined }) {
   const [busy, setBusy] = useState(false);
   const [why, setWhy] = useState<string | undefined>();
   const [note, setNote] = useState<string | undefined>();
@@ -28,6 +29,11 @@ export function DecisionCard({ d, t, now }: { d: Decision; t: T; now: number }) 
       setBusy(false);
     }
   };
+  useEffect(() => {
+    if (!order || busy || left === 0 || note !== undefined) return;
+    if (order.what === "allow") void answer("allow");
+    else setNote("");
+  }, [order?.n]); // eslint-disable-line react-hooks/exhaustive-deps -- runs once per key press
   return (
     <li className="rounded-lg border border-hairline border-s-2 border-s-torii bg-paper p-4">
       <p className="flex items-center gap-2 font-semibold">
@@ -44,8 +50,8 @@ export function DecisionCard({ d, t, now }: { d: Decision; t: T; now: number }) 
       </p>
       {note === undefined ? (
         <div className="mt-3 flex gap-2">
-          <button type="button" disabled={busy || left === 0} onClick={() => void answer("allow")} className={`${button} bg-ink text-paper`}>{t("decision.allow")}</button>
-          <button type="button" disabled={busy || left === 0} onClick={() => setNote("")} className={`${button} border border-strong`}>{t("decision.deny")}</button>
+          <button type="button" disabled={busy || left === 0} onClick={() => void answer("allow")} className={`${button} bg-ink text-paper`} aria-keyshortcuts={order ? "A" : undefined}>{t("decision.allow")}</button>
+          <button type="button" disabled={busy || left === 0} onClick={() => setNote("")} className={`${button} border border-strong`} aria-keyshortcuts={order ? "D" : undefined}>{t("decision.deny")}</button>
         </div>
       ) : (
         <form className="mt-3 flex flex-col gap-2" onSubmit={(e) => { e.preventDefault(); void answer("deny", note); }}>

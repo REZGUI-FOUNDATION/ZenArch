@@ -22,8 +22,8 @@ The tasks of phase 3, one pull request each. What the phase delivers and its mil
 | P3-016 | Test: a daily and a weekly task run 7 simulated days with a restart in the middle, no duplicate (milestone M3-A) | test | ✅ done | any | P3-015 | - |
 | P3-017 | Scheduler: one catch-up run at start for a recurring task that missed runs while ZenArch was off, however many it missed (board 15/12/2026, Q2) | feat | ✅ done | any | P3-015 | [Q2](../docs/design/BOARD_QUESTIONS_P3.md) |
 | P3-018 | Server: `/api/tasks` read route and write routes (create, edit, move, archive), same-origin JSON, every write audited | feat | ✅ done | any | P3-013 | - |
-| P3-019 | UI: Tasks tab with the Kanban: six columns, cancelled hidden (board 15/12/2026, Q3) | feat | 🟢 ready | any | P3-018 | [Q3](../docs/design/BOARD_QUESTIONS_P3.md) |
-| P3-020 | UI: calendar of recurring tasks: a Calendar switch at the top of the Tasks tab shows the month in place of the board (board 15/12/2026, Q3) | feat | 🟢 ready | any | P3-018, P3-014 | [Q3](../docs/design/BOARD_QUESTIONS_P3.md) |
+| P3-019 | UI: Tasks tab with the Kanban: six columns, cancelled hidden (board 15/12/2026, Q3) | feat | ✅ done | any | P3-018 | [Q3](../docs/design/BOARD_QUESTIONS_P3.md) |
+| P3-020 | UI: calendar of recurring tasks: a Calendar switch at the top of the Tasks tab shows the month in place of the board (board 15/12/2026, Q3) | feat | ✅ done | any | P3-018, P3-014 | [Q3](../docs/design/BOARD_QUESTIONS_P3.md) |
 | P3-021 | Live check: a recurring task runs 7 days on the board PC (milestone M3-A) | test | 🟢 ready | day | P3-016, P3-019 | - |
 | P3-022 | Docs: `docs/tasks.md` (statuses, recurring rules, what the scheduler does and does not) | docs | ✅ done | any | P3-018 | - |
 | P3-023 | Core: agent register, a pure merge of sessions and agent-company agents into one row list (id, kind, tool, project, name, last signal) | feat | ✅ done | any | P3-002 | - |
@@ -52,11 +52,11 @@ The tasks of phase 3, one pull request each. What the phase delivers and its mil
 | P3-046 | Sensor: `lock.mjs` PreToolUse hook on the file-edit tools: take or renew, or deny when another session holds the file; fails open; within the hook speed budget | feat | ✅ done | any | P3-045 | - |
 | P3-047 | Test: a second session on a locked file is refused, then gets it after release or lease end (milestone M3-E) | test | ✅ done | any | P3-046 | - |
 | P3-048 | Setup: `zenarch setup` installs the lock hook, on by default (board 15/12/2026, Q7) | feat | ✅ done | any | P3-046 | [Q7](../docs/design/BOARD_QUESTIONS_P3.md) |
-| P3-049 | Server and UI: locks listed per session, and a human release, audited | feat | 🟢 ready | any | P3-045 | - |
+| P3-049 | Server and UI: locks listed per session, and a human release, audited | feat | ✅ done | any | P3-045 | - |
 | P3-050 | Docs: `docs/locks.md` (what is locked, lease, fail open) | docs | ✅ done | any | P3-047 | - |
 | P3-051 | Core: human steps in the task log (open, done, declined with a note); an open step puts the task in waiting | feat | ✅ done | any | P3-006, P3-013 | - |
 | P3-052 | Server: the human step answer route (done with a note, or can't do with a reason), human source only, audited | feat | ✅ done | any | P3-051 | - |
-| P3-053 | Needs you lists open human steps; UI card "Your step" with Done and Can't do | feat | 🟢 ready | any | P3-052 | - |
+| P3-053 | Needs you lists open human steps; UI card "Your step" with Done and Can't do | feat | ✅ done | any | P3-052 | - |
 | P3-054 | Delegation: after a human step the lead gets the note on the channel and the task goes on | feat | 🟢 ready | any | P3-052, P3-034 | - |
 | P3-055 | Test: a task waits for the human step and goes on after it; an agent-source close is refused (milestone M3-F) | test | ✅ done | any | P3-052 | - |
 | P3-056 | Docs: the human as an executor | docs | 🟢 ready | any | P3-053 | - |

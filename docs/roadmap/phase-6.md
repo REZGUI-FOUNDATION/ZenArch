@@ -16,8 +16,8 @@ The human decides from the phone as well as from the PC, and every channel lands
 |---|---|---|---|---|---|
 | M6-A | Phone | The same web UI on the phone, installable, with push | Decisions answered from the phone | 🔨 doing | P6-001 to P6-011 |
 | M6-B | First chat channel | Telegram and a bots lead | A decision answered from the channel | 🔨 doing | P6-020 to P6-027 |
-| M6-C | One inbox | Webhooks and one inbox for all channels | Every channel lands in one list | 🟢 ready | P6-040 to P6-047 |
-| M6-D | Bots registry and capture | One profile format for bots; photo, link, voice and screenshot sorted into the right project | A capture reaches the right project | 🟢 ready | P6-060 to P6-068 |
+| M6-C | One inbox | Webhooks and one inbox for all channels | Every channel lands in one list | 🔨 doing | P6-040 to P6-047 |
+| M6-D | Bots registry and capture | One profile format for bots; photo, link, voice and screenshot sorted into the right project | A capture reaches the right project | 🔨 doing | P6-060 to P6-068 |
 | M6-E | Phase exit | One real day decided from the phone, then the release | The exit condition passes | 🙋 board | P6-080 to P6-081 |
 
 ## Exit condition

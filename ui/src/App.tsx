@@ -10,6 +10,7 @@ import { Security } from "./components/Security.tsx";
 import { Sessions } from "./components/Sessions.tsx";
 import { ShortcutsHelp } from "./components/ShortcutsHelp.tsx";
 import { Settings } from "./components/Settings.tsx";
+import { Tasks } from "./components/Tasks.tsx";
 import { Sidebar } from "./components/Sidebar.tsx";
 import { TopBar } from "./components/TopBar.tsx";
 import { UpdateBanner } from "./components/UpdateBanner.tsx";
@@ -93,6 +94,7 @@ export function App() {
           {chosen && tab === "sessions" && s && <Sessions s={s} t={t} lang={lang} pins={pins} />}
           {chosen && tab === "agents" && s && <Agents s={s} t={t} lang={lang} />}
           {chosen && tab === "agents" && <Connections t={t} lang={lang} version={s?.to ?? ""} />}
+          {chosen && tab === "tasks" && <Tasks t={t} lang={lang} version={s?.to ?? ""} />}
           {chosen && tab === "quota" && s && <Quota quota={s.quota} t={t} lang={lang} now={now} />}
           {chosen && tab === "security" && <Security t={t} lang={lang} version={s?.to ?? ""} />}
         </main>

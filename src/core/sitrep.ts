@@ -13,7 +13,9 @@ import type { DirectContact } from "./contact.ts";
 import type { CompanyAgents } from "./agents.ts";
 import type { JournalRecord } from "./journal.ts";
 import { needsYouItem, needsYouList } from "./needs-you.ts";
+import type { HumanStepItem } from "./steps.ts";
 import { type SecretWritten, secretLine, secretsWritten } from "./secrets-written.ts";
+import { quotaWarning } from "./budgets.ts";
 import type { NeedsYouItem } from "./needs-you.ts";
 import { foldStatus } from "./status.ts";
 import type { SessionRow, SessionState, StatusOptions } from "./status.ts";
@@ -57,6 +59,10 @@ export interface Sitrep {
   decisions?: SitrepDecision[];
   /** Files an agent wrote that hold a secret (P4-044), oldest first; absent when there are none. */
   secretsWritten?: SecretWritten[];
+  /** Open human steps of tasks (P3-053), oldest first; only in the local UI's report, absent when there are none. */
+  humanSteps?: HumanStepItem[];
+  /** The 5-hour limit is over its budget (P4-042, warn at 80 % by default); absent otherwise. */
+  quotaWarning?: string;
 }
 
 /** A pending permission request in the report: no tool input and no full path, only what and how long. */
@@ -206,6 +212,8 @@ export function buildSitrep(records: Iterable<JournalRecord>, input: { from: Dat
   if (decisions.length > 0) report.decisions = decisions;
   const secrets = secretsWritten(upToEnd, from, to, input.paths === true);
   if (secrets.length > 0) report.secretsWritten = secrets;
+  const warning = quotaWarning(report.quota.recorded ? report.quota.fiveHourPct : undefined);
+  if (warning !== undefined) report.quotaWarning = warning;
   return report;
 }
 
@@ -274,7 +282,8 @@ function quotaLine(q: QuotaCell): string {
 export function sitrepMarkdown(s: Sitrep): string {
   const lines = [`# Situation report ${s.from} to ${s.to}`, "", "## Needs you", ""];
   const companyNeeds = s.agents.flatMap(companyAsks);
-  if (s.needsYou.length === 0 && companyNeeds.length === 0 && s.secretsWritten === undefined) lines.push("Nothing needs you.");
+  if (s.needsYou.length === 0 && companyNeeds.length === 0 && s.secretsWritten === undefined && s.quotaWarning === undefined) lines.push("Nothing needs you.");
+  if (s.quotaWarning !== undefined) lines.push(`- ${s.quotaWarning}`);
   for (const x of s.secretsWritten ?? []) lines.push(secretLine(x));
   for (const item of s.needsYou) lines.push(askLine(item));
   lines.push(...companyNeeds);

@@ -8,6 +8,7 @@ import { createPaperclipPlugin } from "../adapters/paperclip/plugin.ts";
 import { AuditLog } from "../core/audit.ts";
 import { startDecisionCleaner } from "../core/decisions-clean.ts";
 import { EventBus } from "../core/events.ts";
+import { PairingBook } from "../core/pairing.ts";
 import { startRecurring } from "../core/recurring.ts";
 import { startSecretsAudit } from "../core/secrets-audit.ts";
 import { Registry } from "../core/registry.ts";
@@ -18,9 +19,11 @@ import { assistantRoute } from "./assistant-route.ts";
 import { auditRoute } from "./audit-route.ts";
 import { tasksRoute } from "./tasks-route.ts";
 import { agentsRoute } from "./agents-route.ts";
+import { locksRoute } from "./locks-route.ts";
 import { chatRoute } from "./chat-route.ts";
 import { folderRoute } from "./folder-route.ts";
 import { launchRoute } from "./launch-route.ts";
+import { leadRoute } from "./lead-route.ts";
 import { reportRoute } from "./report-route.ts";
 import { catalogRoute } from "./catalog-route.ts";
 import { decisionsRoute } from "./decisions-route.ts";
@@ -77,7 +80,8 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   const secrets = startSecretsAudit(options.home, (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
   const port = options.port;
   const activity: Activity = { inFlight: 0, lastEnd: 0 };
-  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home), tasksRoute(options.home), agentsRoute(options.home), catalogRoute()];
+  const pairing = new PairingBook(options.home);
+  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), agentsRoute(options.home), locksRoute(options.home), catalogRoute()];
   let restart = (): void => undefined;
   const current = options.currentVersion;
   const checker = current === undefined ? undefined : createUpdateChecker({ home: options.home, current, activity, restart: () => restart() });
@@ -88,7 +92,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
     ...(port === undefined ? {} : { port }),
     ...(options.token === undefined ? {} : { token: options.token }),
     activity,
-    connect: connectRoute(options.home),
+    connect: connectRoute(options.home, undefined, pairing),
     routes: [...routes, staticRoute(options.uiDir ?? UI_DIR)],
   });
   // After an install: stop this server (frees the port), start a detached one with the same

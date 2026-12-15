@@ -115,3 +115,24 @@ export function startRecurring(home: string, audit: AuditFn, everyMs: number = T
   timer.unref();
   return { stop: () => clearInterval(timer) };
 }
+
+/** The longest span `runsBetween` covers: a month view with its leading and trailing days. */
+export const CALENDAR_MAX_DAYS = 42;
+const CALENDAR_MAX_RUNS = 2_000;
+
+/**
+ * The coming runs of the live templates from `from` (or `now` if later) up to `to`, for the calendar
+ * (P3-020). Computed, never stored; a minute-by-minute rule is cut at CALENDAR_MAX_RUNS. Pure.
+ */
+export function runsBetween(templates: readonly Template[], from: Date, to: Date, now: Date): { id: string; title: string; at: string }[] {
+  if (to.getTime() - from.getTime() > CALENDAR_MAX_DAYS * 86_400_000) throw new RangeError(`the span is at most ${CALENDAR_MAX_DAYS} days`);
+  const start = new Date(Math.max(from.getTime(), now.getTime()) - 1);
+  const out: { id: string; title: string; at: string }[] = [];
+  for (const t of templates) {
+    if (t.archived) continue;
+    for (let at = nextRun(t.rule, start, t.timeZone); at.getTime() < to.getTime() && out.length < CALENDAR_MAX_RUNS; at = nextRun(t.rule, at, t.timeZone)) {
+      out.push({ id: t.id, title: t.fields.title ?? "", at: at.toISOString() });
+    }
+  }
+  return out.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
+}

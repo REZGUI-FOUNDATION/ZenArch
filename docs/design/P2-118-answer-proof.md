@@ -1,6 +1,6 @@
 # P2-118: how the decision hook knows an answer came from the server
 
-Task [P2-118](../../tasks/phase-2.md), issue [#331](https://github.com/REZGUI-FOUNDATION/ZenArch/issues/331), milestone M2-C. Status: question Q1 in [BOARD_QUESTIONS_P2.md](BOARD_QUESTIONS_P2.md), answered by the board's standing answer of 15/12/2026 (take the recommendation). The code comes with P2-119 and P2-120.
+Task [P2-118](../../tasks/phase-2.md), issue [#331](https://github.com/REZGUI-FOUNDATION/ZenArch/issues/331), milestone M2-C. Status: question Q1 in [BOARD_QUESTIONS_P2.md](BOARD_QUESTIONS_P2.md), answered by the board's standing answer of 15/12/2026 (take the recommendation). The code comes with P2-119 and P2-122.
 
 ## Problem
 The decision hook (`src/sensors/decide.mjs`) waits for `<home>/decisions/answers/<id>.json` and accepts any file there that says `allow` or `deny`. The id is readable in `<home>/decisions/pending/`. Agent tools run as the same OS user as ZenArch, so the owner-only file modes do not stop them. An agent that can write outside its project could approve its own permission request.
@@ -26,7 +26,7 @@ The aim here is smaller: a forged answer must take more than one plain file writ
 
 ## Recommendation: B, with the policy deny rules
 1. **P2-119 (build).** The server writes `decisions/answer.key` at start (temp file + rename, owner-only, new key each start, old answers no longer valid). `writeAnswer()` adds `mac` (hex). `decide.mjs` reads the key when an answer appears, compares in constant time, and obeys only a matching mac. A missing key, a missing or wrong mac: no output, exit 0 (fail open, as today), and one journal line `decision.refused` with the id and the reason, no file content. The sitrep and the audit view can show it later.
-2. **P2-120 (deny rules).** The fixed deny case D2 already refuses writes under `<home>/decisions/`. Add a read of `decisions/answer.key` and of `auth-token` to the cases the policy hook refuses, and the matching `Read` rules to `permissions.deny` written by `zenarch setup --policy`. Needs P2-116 (the policy run's setup row) so the two runs do not edit the same file at once.
+2. **P2-122 (deny rules).** The fixed deny case D2 already refuses writes under `<home>/decisions/`. Add a read of `decisions/answer.key` and of `auth-token` to the cases the policy hook refuses, and the matching `Read` rules to `permissions.deny` written by `zenarch setup --policy`. Needs P2-116 (the policy run's setup row) so the two runs do not edit the same file at once.
 3. Nothing installs either hook by default. The live check P2-117 stays with the board.
 
 Why B and not D: B keeps the hook on files (no network code in a sensor), costs one small read per answer, and makes a forgery need two separate actions (read the key, write the answer), each one a D2 case the policy hook refuses when it sees it. D is stronger against a plain file write but still falls to an agent that reads the token, and it is a larger change. D can follow later if the live check shows a need.

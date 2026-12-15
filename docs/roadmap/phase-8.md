@@ -14,9 +14,9 @@ A user shapes ZenArch alone, with a profile and community plugins, and every fac
 
 | ID | Milestone | What you get | Done when | Status | Tasks |
 |---|---|---|---|---|---|
-| M8-A | Second Brain | Markdown memory, compatible with Obsidian, a graph, sources on every fact, undo | Facts traced to their source | 🔨 doing | P8-001 to P8-010 |
-| M8-B | Radar | New tools found and sorted | A new tool reaches the registry list | 🟢 ready | P8-020 to P8-025 |
-| M8-C | Plugin registry | Open registry, adoption path, SDK, four sectors | A community plugin installed by a user | 🟢 ready | P8-040 to P8-049 |
+| M8-A | Second Brain | Markdown memory, compatible with Obsidian, a graph, sources on every fact, undo | Facts traced to their source | 🔨 doing | P8-001 to P8-011 |
+| M8-B | Radar | New tools found and sorted | A new tool reaches the registry list | 🔨 doing | P8-020 to P8-026 |
+| M8-C | Plugin registry | Open registry, adoption path, SDK, four sectors | A community plugin installed by a user | 🔨 doing | P8-040 to P8-051 |
 | M8-D | Profiles and onboarding | Ready-made profiles, domain packs, a setup wizard | A non-developer sets up ZenArch alone | 🟢 ready | P8-060 to P8-067 |
 | M8-E | Phase exit | A real non-developer shapes ZenArch alone, then the release | The exit condition passes | 🙋 board | P8-080 to P8-081 |
 

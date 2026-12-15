@@ -2,7 +2,7 @@
 
 ZenArch keeps its own tasks: the goals you hand out, what waits, what runs and what is done. They are stored in the control state (`control/tasks.jsonl`, see [control-state.md](control-state.md)), never in the rebuildable index. Design: [P3-001](design/P3-001-tasks-tab.md).
 
-> State (15/12/2026): the records, the recurring scheduler and the server routes are built. The Tasks tab (Kanban and calendar) waits for the board's layout choice (question Q3 in [design/BOARD_QUESTIONS_P3.md](design/BOARD_QUESTIONS_P3.md)). Handing a task to a lead comes with the policy engine.
+> State (15/12/2026): the records, the recurring scheduler and the server routes are built. The Tasks tab shows the Kanban: six columns, cancelled hidden (board answer Q3 in [design/BOARD_QUESTIONS_P3.md](design/BOARD_QUESTIONS_P3.md)); each card has a "Move to" menu. A "Calendar" switch at the top shows the month in place of the board: the coming runs of each recurring task (computed, never stored) and how many tasks were created each day (P3-020). It is in the Operations room and Headquarters levels; the seat level stays as it is. Handing a task to a lead comes with the policy engine.
 
 ## A task
 | Field | What it is |
@@ -49,6 +49,7 @@ All writes need the start token, a same-origin request and a JSON body of at mos
 | Route | What it does |
 |---|---|
 | `GET /api/tasks` | The tasks (add `?archived=1` for archived ones too) and the active recurring templates. |
+| `GET /api/tasks/calendar?from=&to=` | The coming runs of the active recurring tasks between two times (at most 42 days), computed and never stored. Read only. |
 | `POST /api/tasks` | Create: `{ title, goal?, project?, assignee? }`. `project` is the index of a folder in your recent folders, never a path. |
 | `POST /api/tasks/edit` | Change fields: `{ id, ... }`. `assignee: null` clears it. |
 | `POST /api/tasks/move` | `{ id, status }`. |
@@ -66,7 +67,7 @@ A task reaches `done` only with proof that ZenArch recorded itself: a receipt of
 Design: [design/P3-008-receipts.md](design/P3-008-receipts.md).
 
 ## Human steps
-Some steps only you can do: sign in somewhere, plug in a device, approve a payment. A step can be opened by you or, later, by the lead that holds the task. While a step is open, the task is in `waiting`. When you answer its last open step, the task goes back to `doing`. Only you can close a step: a close from any other source is refused and never applied. The audit log keeps the step id and the sizes of the text and the note, not the text itself. Design: [design/P3-006-human-executor.md](design/P3-006-human-executor.md).
+Some steps only you can do: sign in somewhere, plug in a device, approve a payment. A step can be opened by you or, later, by the lead that holds the task. While a step is open, the task is in `waiting`. When you answer its last open step, the task goes back to `doing`. Only you can close a step: a close from any other source is refused and never applied. The audit log keeps the step id and the sizes of the text and the note, not the text itself. Each open step is a "Your step" card in Needs you (the tab and the column on the Command tab), counted in the header like any other wait. The card shows the step, the task and the lead that asked. **Done** takes an optional note; **Can't do** needs a reason. Only the local page gets the steps: the MCP tools and `zenarch status` leave them out. Design: [design/P3-006-human-executor.md](design/P3-006-human-executor.md).
 
 ## What it does not do
 - It does not read or change the tasks of other tools. Their own tasks stay in those tools and on the map.

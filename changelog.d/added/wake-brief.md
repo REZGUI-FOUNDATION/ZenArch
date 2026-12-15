@@ -1,0 +1,1 @@
+The core builds the wake brief of the lead session: one page of Markdown from the situation report, with the question, what changed, what waits for you, what broke and the quota, no model (thanks @reztahardz)

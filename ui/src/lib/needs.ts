@@ -1,6 +1,6 @@
 // The "Needs you" column: the human's single inbox (layout A). Sessions that wait, oldest first,
 // then agents and companies whose approvals wait. Pure.
-import type { NeedsYouItem, Sitrep } from "./api.ts";
+import type { HumanStep, NeedsYouItem, Sitrep } from "./api.ts";
 import type { Decision } from "./decisions.ts";
 
 export interface Ask {
@@ -9,7 +9,7 @@ export interface Ask {
   who: string;
   /** Model or short session id; the company for an agent. */
   where?: string;
-  reason: NeedsYouItem["reason"] | "approval" | "approvals";
+  reason: NeedsYouItem["reason"] | "approval" | "approvals" | "step";
   /** Number of approvals for a company line. */
   n?: number;
   /** Source and company of an agent or company line. */
@@ -18,7 +18,14 @@ export interface Ask {
   message?: string;
   /** The session's item, to count its waiting time on. */
   item?: NeedsYouItem;
+  /** A human step of a task (P3-053): answered on its card with Done or Can't do. */
+  step?: HumanStep;
 }
+
+const isStep = (v: unknown): v is HumanStep => {
+  const o = (typeof v === "object" && v !== null ? v : {}) as Record<string, unknown>;
+  return ["task", "title", "step", "text", "since"].every((k) => typeof o[k] === "string") && typeof o["waitingMs"] === "number" && typeof o["asked"] === "object" && o["asked"] !== null;
+};
 
 export function toAsks(s: Sitrep): Ask[] {
   const asks: Ask[] = s.needsYou.map((item) => {
@@ -27,6 +34,11 @@ export function toAsks(s: Sitrep): Ask[] {
     if (item.message !== undefined) ask.message = item.message;
     return ask;
   });
+  for (const step of (s.humanSteps ?? []).filter(isStep)) {
+    const ask: Ask = { key: `h:${step.task}:${step.step}`, who: step.title, reason: "step", message: step.text, step };
+    if (step.asked.kind !== "human") ask.where = (step.asked.id ?? step.asked.kind).slice(0, 8); // the lead that asked
+    asks.push(ask);
+  }
   for (const c of s.agents) {
     const company = c.companyName ?? c.company;
     for (const a of c.agents) {

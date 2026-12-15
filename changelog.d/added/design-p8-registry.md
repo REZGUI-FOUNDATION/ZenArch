@@ -1,0 +1,1 @@
+Design note for the plugin registry (P8-040): one index file read on demand, entries by pull request, badges set in the open with no install counts, install checked by hash, plugin check and the human's accept (thanks @reztahardz)

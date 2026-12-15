@@ -31,42 +31,47 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
 | P6-020 | Chat channel: Telegram as the first example; its bot token and rule 4; what a message may carry; how a reply becomes an answer | design | ✅ done | any | - | [design](../docs/design/P6-020-chat-channel.md) |
-| P6-021 | The bots lead: what it is (an agent the human marks to lead bots, never ZenArch itself), what it may do, at which risk levels | design | 🟢 ready | any | - | - |
+| P6-021 | The bots lead: what it is (an agent the human marks to lead bots, never ZenArch itself), what it may do, at which risk levels | design | ✅ done | any | - | [design](../docs/design/P6-021-bots-lead.md) |
 | P6-022 | Core: the channel contract of `adapter-bot` plugins: a message in is an event; a message out is an action through the policy engine and the send gate | feat | 🟢 ready | any | P6-020, P3-040, P4-028 | [design](../docs/design/P6-020-chat-channel.md) |
 | P6-023 | Plugin: Telegram channel, isolated, its token kept like the local gateway key, never logged or sent to the browser (board Q3) | feat | 🟢 ready | any | P6-022, P6-028, P4-015 | [design](../docs/design/P6-020-chat-channel.md) |
 | P6-024 | A decision answered from the channel: allow or deny from the paired chat only, human source and channel in the audit | feat | 🟢 ready | any | P6-022, P6-028, P6-029, P2-003 | [design](../docs/design/P6-020-chat-channel.md) |
-| P6-025 | Core: the bots lead mark, human source only, audited, like the "may lead" mark | feat | 🎨 design | any | P6-021, P3-025 | - |
+| P6-025 | Core: the bots lead mark, human source only, audited, like the "may lead" mark | feat | 🟢 ready | any | P6-021, P3-025 | [design](../docs/design/P6-021-bots-lead.md) |
 | P6-026 | Test: a decision answered from a fake channel; a reply from an unpaired chat refused and audited (milestone M6-B) | test | 🎨 design | any | P6-024 | - |
 | P6-027 | Docs: `docs/channels.md` (the contract, what leaves the PC, the bots lead) | docs | 🎨 design | any | P6-026 | - |
 | P6-028 | Core: paired chats in the control document `chats.json` (pair by a code shown on the PC, list, revoke), human source only, audited; an unpaired chat's message dropped and audited | feat | 🟢 ready | any | P6-020 | [design](../docs/design/P6-020-chat-channel.md) |
 | P6-029 | Core: the notice text and the 6-letter decision references, the title passed through the send gate (pure) | feat | 🟢 ready | any | P6-020 | [design](../docs/design/P6-020-chat-channel.md) |
+| P6-030 | Core: forward free-text chat messages to the bots lead, off by default, through the hand-off path of a live lead | feat | 🟢 ready | any | P6-021, P6-022, P3-032 | [design](../docs/design/P6-021-bots-lead.md) |
 
 ## C. One inbox (M6-C)
 
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
-| P6-040 | Webhooks: incoming (who may reach them, a token per hook, limits) and outgoing (destinations, send gate, risk level) | design | 🟢 ready | any | - | [Q4, Q5](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P6-041 | One inbox: which items (decisions, human steps, channel messages, webhooks, captures), their order, and read state in the control state | design | 🟢 ready | any | - | - |
-| P6-042 | Server: incoming webhook route, a token per hook, body and rate limits, secret redaction; reach beyond loopback as the board picks (Q4) | feat | 🙋 board | any | P6-040, P5-013 | [Q4](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P6-043 | Core: outgoing webhooks as actions through the policy engine and the send gate, audited (board Q5) | feat | 🎨 design | any | P6-040, P3-040, P4-028 | [Q5](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P6-044 | Core: the inbox fold: one list from Needs you, human steps, channel messages and webhooks, read state in the control state (pure) | feat | 🎨 design | any | P6-041, P2-041, P3-053 | - |
-| P6-045 | UI: the inbox view, with a filter by channel | feat | 🎨 design | any | P6-044 | - |
+| P6-040 | Webhooks: incoming (who may reach them, a token per hook, limits) and outgoing (destinations, send gate, risk level) | design | ✅ done | any | - | [design](../docs/design/P6-040-webhooks.md) |
+| P6-041 | One inbox: which items (decisions, human steps, channel messages, webhooks, captures), their order, and read state in the control state | design | ✅ done | any | - | [design](../docs/design/P6-041-inbox.md) |
+| P6-042 | Server: incoming webhook route, a token per hook, body and rate limits, secret redaction; reach beyond loopback as the board picks (Q4) | feat | 🟢 ready | any | P6-040, P6-048, P5-013 | [design](../docs/design/P6-040-webhooks.md) |
+| P6-043 | Core: outgoing webhooks as actions through the policy engine and the send gate, audited (board Q5) | feat | 🟢 ready | any | P6-040, P3-040, P4-028 | [design](../docs/design/P6-040-webhooks.md) |
+| P6-044 | Core: the inbox fold: one list from Needs you, human steps, channel messages and webhooks, read state in the control state (pure) | feat | 🟢 ready | any | P6-041, P2-041, P3-053 | [design](../docs/design/P6-041-inbox.md) |
+| P6-045 | UI: the inbox view, with a filter by channel | feat | 🟢 ready | any | P6-044, P6-049 | [design](../docs/design/P6-041-inbox.md) |
 | P6-046 | Test: one item from each channel lands once in the inbox (milestone M6-C) | test | 🎨 design | any | P6-044, P6-024, P6-042 | - |
 | P6-047 | Docs: `docs/webhooks.md` and the inbox | docs | 🎨 design | any | P6-046 | - |
+| P6-048 | Core: the connection kind `webhook`, and the pure redact-and-label of a webhook body (secret scanner, S2 or S3, cut at 16 KiB) | feat | 🟢 ready | any | P6-040 | [design](../docs/design/P6-040-webhooks.md) |
+| P6-049 | Server: `GET /api/inbox` (filter by channel, titles through the send gate) and `POST /api/inbox/read` | feat | 🟢 ready | any | P6-044 | [design](../docs/design/P6-041-inbox.md) |
 
 ## D. Bots registry and capture (M6-D)
 
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
-| P6-060 | Bot profile format v1: name, channel, owner, capabilities, autonomy, risk ceiling; versioned like the plugin contract | design | 🟢 ready | any | - | - |
-| P6-061 | Universal capture: photo, link, voice file, screenshot; where it is stored; its sensitivity label; who sorts it into a project | design | 🟢 ready | any | - | [Q6](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P6-062 | Core: bot profiles in the control state, checked and audited; bots join the agent register | feat | 🎨 design | any | P6-060, P3-023 | - |
-| P6-063 | UI: the bots registry in the Agents tab | feat | 🎨 design | any | P6-062 | - |
-| P6-064 | Server: capture upload route (photo, screenshot, voice file, link), size limits, label S2, kept in the data home | feat | 🎨 design | any | P6-061, P4-029 | - |
-| P6-065 | Core: sort a capture into a project by the rule the board picks (Q6) | feat | 🙋 board | any | P6-064 | [Q6](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P6-066 | UI: a capture button on the phone layout, with the project chosen or suggested | feat | 🎨 design | any | P6-064, P6-005 | - |
+| P6-060 | Bot profile format v1: name, channel, owner, capabilities, autonomy, risk ceiling; versioned like the plugin contract | design | ✅ done | any | - | [design](../docs/design/P6-060-bot-profile.md) |
+| P6-061 | Universal capture: photo, link, voice file, screenshot; where it is stored; its sensitivity label; who sorts it into a project | design | ✅ done | any | - | [design](../docs/design/P6-061-capture.md) |
+| P6-062 | Core: bot profiles in the control state, checked and audited; bots join the agent register | feat | 🟢 ready | any | P6-060, P6-069, P3-023 | [design](../docs/design/P6-060-bot-profile.md) |
+| P6-063 | UI: the bots registry in the Agents tab | feat | 🟢 ready | any | P6-062 | [design](../docs/design/P6-060-bot-profile.md) |
+| P6-064 | Server: capture upload route (photo, screenshot, voice file, link), size limits, label S2, kept in the data home | feat | 🟢 ready | any | P6-061, P6-070, P4-029 | [design](../docs/design/P6-061-capture.md) |
+| P6-065 | Core: sort a capture into a project by the rule the board picks (Q6) | feat | 🟢 ready | any | P6-064 | [design](../docs/design/P6-061-capture.md) |
+| P6-066 | UI: a capture button on the phone layout, with the project chosen or suggested | feat | 🟢 ready | any | P6-064, P6-005 | [design](../docs/design/P6-061-capture.md) |
 | P6-067 | Test: a capture reaches the right project (milestone M6-D) | test | 🎨 design | any | P6-065 | - |
 | P6-068 | Docs: `docs/capture.md` and the bot profile format | docs | 🎨 design | any | P6-067 | - |
+| P6-069 | Core: the pure check of a bot profile, format v1 (fields, capabilities from the action kinds, ceiling L0 to L2, a higher format refused) | feat | 🟢 ready | any | P6-060 | [design](../docs/design/P6-060-bot-profile.md) |
+| P6-070 | Core: the capture store in `<home>/captures/` (photo, screenshot, voice file, link), type checks by first bytes, size limits, label S2 or S3 | feat | 🟢 ready | any | P6-061 | [design](../docs/design/P6-061-capture.md) |
 
 ## E. Phase exit (M6-E)
 

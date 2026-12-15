@@ -34,7 +34,7 @@ An incoming webhook is an event: it never acts by itself (ENTITY-MODEL section 3
 - B. Also a public tunnel the user sets up, with the per-hook token.
 - C. Loopback only.
 
-Your answer:
+Your answer: A. Loopback, and the private-network listener of Q1 when it is on; one token per hook; off until the human adds a hook (board 15/12/2026, by its standing answer)
 
 ## Q5. May ZenArch send outgoing webhooks? (P6-043)
 An outgoing webhook sends data off the PC: it is an action through the policy engine and the send gate.
@@ -50,7 +50,7 @@ ZenArch ships no model (intent list: no built-in models). A capture is S2 by def
 - B. The lead session sorts it, as a task through the policy engine.
 - C. The local model gateway suggests a project, when the user turned it on.
 
-Your answer:
+Your answer: A. The human picks the project; ZenArch suggests one by plain rules (board 15/12/2026, by its standing answer)
 
 ## Phase 7: Chain of command and orchestra
 
@@ -101,7 +101,7 @@ ZenArch ships no model (intent list). Learning here means rules over the journal
 - B. The lead session writes memory notes through actions; proposals as in A.
 - C. No self-learning in phase 8.
 
-Your answer:
+Your answer: A. Propose only; nothing changes until the human accepts; one-click undo (board 15/12/2026, by its standing answer)
 
 ## Q13. How does the Radar look for new tools? (P8-022)
 The Radar fetches from the internet, so it leaves the PC (rule 5), even if it sends nothing about the user.
@@ -109,7 +109,7 @@ The Radar fetches from the internet, so it leaves the PC (rule 5), even if it se
 - B. A scheduled scan once a week, same source list, opt-in.
 - C. No Radar in the official bundle; a community plugin.
 
-Your answer:
+Your answer: A. Off by default; the human starts each scan; only the sources on the human's list; nothing about the user is sent (board 15/12/2026, by its standing answer)
 
 ## Q14. Where does the plugin registry live? (P8-043)
 Popularity may use voluntary signals only (ROADMAP.md, plugin adoption path), so the registry cannot count installs silently.
@@ -117,7 +117,7 @@ Popularity may use voluntary signals only (ROADMAP.md, plugin adoption path), so
 - B. A hosted registry service.
 - C. The npm registry search, with a keyword.
 
-Your answer:
+Your answer: A. An index file in a public Git repository of the project, read on demand, entries added by pull request, no account and no tracking; the repository's name stays with the board (board 15/12/2026, by its standing answer)
 
 ## Q15. May a plugin add its own cards to the screen? (P8-046)
 The page has a strict Content Security Policy today.
@@ -125,7 +125,7 @@ The page has a strict Content Security Policy today.
 - B. Yes, in a sandboxed frame per plugin.
 - C. No plugin cards.
 
-Your answer:
+Your answer: A. Yes, as declarative cards (a fixed set of elements in JSON) that the core draws; no plugin script runs in the page (board 15/12/2026, by its standing answer)
 
 ## Phase 9: Life, business and the physical world
 
@@ -143,14 +143,14 @@ No built-in models in the core. Some browser speech services send audio to a ser
 - B. The browser's speech service, with a clear notice.
 - C. No voice in phase 9; type only.
 
-Your answer:
+Your answer: A. A local speech plugin the user installs, isolated, off by default; the browser's speech service only where it is shown to stay on the device (board 15/12/2026, by its standing answer)
 
 ## Q18. Which browser and computer actions are never allowed from a model? (P9-043)
 - **A. L4 (never): typing a password or payment details, changing account security settings, and every deny-list case. L3 (approval with the effect shown): payments, purchases, sending messages, submitting forms with personal data.** (Recommended.)
 - B. Everything except reading is L3.
 - C. Follow the connected tool's own rules only.
 
-Your answer:
+Your answer: A. L4 (never): typing a password or payment details, changing account security settings, and every deny-list case. L3 (approval with the effect shown): payments, purchases, sending messages, submitting forms with personal data (board 15/12/2026, by its standing answer)
 
 ## Q19. Which device control is safety-critical (L4)? (P9-063)
 The entity model leaves safety-critical control to the device's own safety system.
