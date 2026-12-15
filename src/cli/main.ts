@@ -5,6 +5,7 @@ import { runAutostart } from "./autostart.ts";
 import { runChannel } from "./channel.ts";
 import { runStart, runStop } from "./background.ts";
 import { runMcp } from "./mcp.ts";
+import { runRun } from "./run.ts";
 import { runDemo } from "./demo.ts";
 import { runDoctor } from "./doctor.ts";
 import { runServe } from "./serve.ts";
@@ -32,6 +33,7 @@ const COMMANDS: Record<string, Command> = {
   shortcut: { summary: "Add or remove the ZenArch desktop icon: on or off", run: runShortcut },
   autostart: { summary: "Start ZenArch at login: on, off or status (--yes writes)", run: runAutostart },
   demo: { summary: "Serve fake demo data with a live writer", run: runDemo },
+  run: { summary: "Record an auto run: start or end (the blue glow of the map)", run: (args, io) => runRun(args, io) },
   update: { summary: "Check for a newer version (--yes installs)", run: runUpdate },
   uninstall: { summary: "Undo autostart, the icon and our Claude Code hooks (--yes writes)", run: (args, io) => runUninstall(args, io) },
   help: { summary: "Show this help", run: (_args, io) => (io.out(usage()), 0) },

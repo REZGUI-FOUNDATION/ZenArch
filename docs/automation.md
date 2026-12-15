@@ -40,6 +40,14 @@ How to stop each automation without editing code:
 - **CodeRabbit and all-contributors apps:** suspend or uninstall them in the organization settings, under GitHub Apps.
 - **Dependabot updates:** pause them in the repository's Insights, Dependency graph, Dependabot tab, or remove `.github/dependabot.yml`.
 
+## Auto runs on the map (P1-089)
+When the assistant carries tasks on its own without the board, the centre of the network map glows blue ("Auto run"). The only source is a recorded run; ZenArch never guesses it from activity.
+- An unattended runner (for example the night run that takes tasks with `node scripts/tasks.mjs next`) calls `zenarch run start --by night-run --task <id>` before it works and `zenarch run end` when it stops. `start` prints the run id; `end` with no id ends every active run.
+- Each call goes through the event bus (the payload is checked), then the audit log (actor `automation`), then the journal (`autorun.start`, `autorun.end`, source `zenarch`). The situation report lists the active runs (`autoRuns`, and an "Auto runs" section in Markdown); the map passes them to `overall()`.
+- A run with no end stops counting after `--minutes` (default 120, at most 1440), so a crashed runner never keeps the map blue.
+- Not a source, and why: the hook sensors cannot tell an unattended session from one the board watches (nothing in the hook payload says so), and the task board script runs in the repository, not in the ZenArch home.
+- Blue ranks below "needs you" and "stuck", so in the demo (which always has an agent error) the centre stays red; see it with a clean home and `zenarch run start --home <dir>`.
+
 ## Not used, and why
 - **Renovate**: Dependabot already updates dependencies; two updaters open duplicate pull requests.
 - **Release Drafter**: release notes come from `changelog.d/` fragments (`scripts/changelog.mjs`).

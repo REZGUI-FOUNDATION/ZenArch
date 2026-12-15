@@ -19,7 +19,7 @@ export interface Row {
   note?: string;
   /** A session's blocker as the server wrote it; show it through blockerText. */
   blocker?: string;
-  /** The hub on the command map: the project of a session, the company of an agent. */
+  /** The container on the network map: the project folder of a session, the company name of an agent. */
   group?: string;
   /** The tool this row comes from, a node on the first ring of the network map: SESSION_TOOL, or `agents:<source>`. */
   tool: string;
@@ -33,9 +33,6 @@ export interface Row {
 export const SESSION_TOOL = "session";
 /** Tool key of the agent company that an adapter reads (the source name is the adapter's own). */
 export const COMPANY_TOOL = "agents:";
-
-/** The hub of a row on the network map: its tool, split per container (board 15/12/2026). */
-export const hubOf = (r: Pick<Row, "tool" | "container">): string => (r.container === undefined ? r.tool : `${r.tool}/${r.container}`);
 
 const RANK: Record<Kind, number> = { needs: 0, stuck: 1, working: 2, idle: 3 };
 

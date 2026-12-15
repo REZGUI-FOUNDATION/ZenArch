@@ -4,7 +4,7 @@
 // Under prefers-reduced-motion there is no simulation: a drag on a body moves the view, as on the background.
 import { useEffect, useRef, useState } from "react";
 import type { End } from "../lib/curve.ts";
-import type { MapLayout } from "../lib/map.ts";
+import type { MapLayout, MapNode } from "../lib/map.ts";
 import { turn } from "../lib/rotate.ts";
 import type { Box } from "../lib/rotate.ts";
 import { buildSim, pin, settled, step } from "../lib/springs.ts";
@@ -12,29 +12,29 @@ import type { Point, Sim } from "../lib/springs.ts";
 
 export const CENTRE = "#centre"; // never a row key (those start with s: or a:) nor a tool key
 
-/** The bodies and links of the map as drawn: the centre, the hubs, and the nodes of open hubs. */
-function world(m: MapLayout, open: (hub: string) => boolean): { points: Point[]; links: [string, string][] } {
+/** The bodies and links of the map as drawn: the centre, the hubs, and the nodes that are shown (open tool and containers). */
+function world(m: MapLayout, seen: (n: MapNode) => boolean): { points: Point[]; links: [string, string][] } {
   const points: Point[] = [{ key: CENTRE, x: 0, y: 0, r: 64 }, ...m.hubs.map((h) => ({ key: h.key, x: h.x, y: h.y, r: 40 }))];
   const links: [string, string][] = m.hubs.map((h) => [CENTRE, h.key]);
   for (const n of m.nodes) {
-    if (!open(n.hub)) continue;
+    if (!seen(n)) continue;
     points.push({ key: n.key, x: n.x, y: n.y, r: 30 });
     links.push([n.parent ?? n.hub, n.key]);
   }
   return { points, links };
 }
 
-export function useElastic(base: MapLayout, open: (hub: string) => boolean) {
+export function useElastic(base: MapLayout, seen: (n: MapNode) => boolean) {
   const sim = useRef<Sim>(undefined);
   const held = useRef(new Set<string>());
   const grip = useRef<{ key: string; x: number; y: number; bx: number; by: number; moved: boolean }>(undefined);
   const frame = useRef(0);
   const [pos, setPos] = useState<ReadonlyMap<string, End>>();
-  const shape = JSON.stringify(world(base, open)); // rebuilds only when the drawn bodies or links change
+  const shape = JSON.stringify(world(base, seen)); // rebuilds only when the drawn bodies or links change
 
   useEffect(() => {
     if (!sim.current) return;
-    const w = world(base, open);
+    const w = world(base, seen);
     sim.current = buildSim(w.points, w.links, sim.current); // keep places and speeds: a data update never jumps
     if (!frame.current) loop(); // glide to the new rest shape, then stop
   }, [shape]);
@@ -80,7 +80,7 @@ export function useElastic(base: MapLayout, open: (hub: string) => boolean) {
     if (!g.moved && Math.hypot(x - g.x, y - g.y) < 4) return true;
     if (!g.moved) {
       g.moved = true;
-      const w = world(base, open);
+      const w = world(base, seen);
       sim.current = buildSim(w.points, w.links, sim.current);
       if (!frame.current) loop();
     }

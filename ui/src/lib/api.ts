@@ -48,6 +48,14 @@ export interface AgentRow {
   liveRuns: number;
 }
 
+export interface AutoRun {
+  run: string;
+  by: string;
+  task?: string;
+  startedAt: string;
+  until: string;
+}
+
 export interface CompanyAgents {
   company: string;
   companyName?: string;
@@ -63,6 +71,8 @@ export interface Sitrep {
   sessions: SitrepSession[];
   needsYou: NeedsYouItem[];
   agents: CompanyAgents[];
+  /** Auto runs active at `to` (P1-089): the assistant carries tasks on its own. */
+  autoRuns: AutoRun[];
   quota: QuotaCell;
 }
 
