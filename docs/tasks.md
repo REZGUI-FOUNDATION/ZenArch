@@ -40,7 +40,7 @@ A recurring task is a template with a rule, read in your time zone:
 
 - When clocks go forward and the time does not exist that day, the task runs one hour later on the wall clock. When clocks go back and the time happens twice, it runs the first time.
 - Once a minute, while ZenArch runs, the scheduler creates each task that is due, once. Its status is `ready` when the template names someone, else `inbox`. Each run is audited (`task.recurring.run`).
-- **Runs missed while ZenArch was off are not created.** They are counted in one audit line (`task.recurring.missed`). What to do with them is the board's question Q2; this page changes when it is answered.
+- **Runs missed while ZenArch was off: one catch-up run at start.** When ZenArch starts, a recurring task that missed runs gets one task for its latest missed run, however many it missed (board, 15/12/2026). That run is audited with `catchUp: true`, and the others are counted in one audit line (`task.recurring.missed`). After start, a run seen more than 2 minutes late is skipped and counted the same way.
 - The scheduler only creates tasks. It never starts an agent.
 
 ## Routes (local server, `127.0.0.1`)

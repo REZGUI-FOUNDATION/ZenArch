@@ -22,7 +22,7 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P3-014 | Core: recurrence rule (day, week or month at a local time; days 29 to 31 refused) and a pure `nextRun`, with daylight-saving tests | feat | ✅ done | any | P3-001 | - |
 | P3-015 | Core: recurring scheduler: a minute tick creates each due task once, audited; runs missed while off are skipped and counted in one audit line | feat | ✅ done | any | P3-013, P3-014 | - |
 | P3-016 | Test: a daily and a weekly task run 7 simulated days with a restart in the middle, no duplicate (milestone M3-A) | test | ✅ done | any | P3-015 | - |
-| P3-017 | Scheduler: one catch-up run at start for a recurring task that missed runs while ZenArch was off, however many it missed (board 15/12/2026, Q2) | feat | 🟢 ready | any | P3-015 | [Q2](../docs/design/BOARD_QUESTIONS_P3.md) |
+| P3-017 | Scheduler: one catch-up run at start for a recurring task that missed runs while ZenArch was off, however many it missed (board 15/12/2026, Q2) | feat | ✅ done | any | P3-015 | [Q2](../docs/design/BOARD_QUESTIONS_P3.md) |
 | P3-018 | Server: `/api/tasks` read route and write routes (create, edit, move, archive), same-origin JSON, every write audited | feat | ✅ done | any | P3-013 | - |
 | P3-019 | UI: Tasks tab with the Kanban: six columns, cancelled hidden (board 15/12/2026, Q3) | feat | 🟢 ready | any | P3-018 | [Q3](../docs/design/BOARD_QUESTIONS_P3.md) |
 | P3-020 | UI: calendar of recurring tasks: a Calendar switch at the top of the Tasks tab shows the month in place of the board (board 15/12/2026, Q3) | feat | 🟢 ready | any | P3-018, P3-014 | [Q3](../docs/design/BOARD_QUESTIONS_P3.md) |
@@ -68,7 +68,7 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P3-060 | Core: the undo line of each effect (file edits: the git command to show; other effects: none), shown, never run | feat | ✅ done | any | P3-057 | - |
 | P3-061 | The human may close a task without evidence; the card keeps the label "closed by you, no evidence" (board 15/12/2026, Q8) | feat | ✅ done | any | P3-059 | [Q8](../docs/design/BOARD_QUESTIONS_P3.md) |
 | P3-062 | UI: receipt panel: the claim, then the proof, then the effect and the undo | feat | 🟢 ready | any | P3-059, P3-060 | - |
-| P3-063 | Docs: `docs/receipts.md` (claim and proof, the done gate, honest undo) | docs | 🟢 ready | any | P3-059 | - |
+| P3-063 | Docs: `docs/receipts.md` (claim and proof, the done gate, honest undo) | docs | ✅ done | any | P3-059 | - |
 | P3-064 | Core: the lead cap in the control document `limits.json` (1 until board question Q9), human source only; the dispatcher keeps the rest queued | feat | 🟢 ready | any | P3-009, P3-010, P3-026 | - |
 | P3-065 | Script: `scripts/measure-leads.mjs` prints memory and CPU of ZenArch and each interactive session, once a second | chore | 🟢 ready | any | P3-009 | - |
 | P3-066 | Measure 1, 2 and 3 leads on a dual-core 8 GB laptop with the script | research | 🟢 ready | day | P3-065 | - |

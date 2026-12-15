@@ -12,6 +12,11 @@ export interface UpdateConfig {
 }
 
 export const REGISTRY_URL = "https://registry.npmjs.org/zenarch/latest";
+/**
+ * False until we publish zenarch on npm. Anyone could take the name before that, so until then ZenArch never asks
+ * the registry about it and never offers to install it. Set it to true in the PR that publishes the package.
+ */
+export const ON_NPM: boolean = false;
 export const FETCH_TIMEOUT_MS = 10_000;
 
 /** Parse "x.y.z" (a leading "v" and any "-pre" or "+build" tail are ignored). Null if not numeric. */
@@ -60,8 +65,9 @@ export function appendUpdateLog(home: string, line: string): void {
 }
 
 /** GET the registry and return only the `version` string. Nothing else is read or kept. */
-export async function fetchLatest(fetchFn: typeof fetch = fetch): Promise<string> {
-  const res = await fetchFn(REGISTRY_URL, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+export async function fetchLatest(fetchFn?: typeof fetch): Promise<string> {
+  if (!ON_NPM && fetchFn === undefined) throw new Error("zenarch is not on the npm registry yet");
+  const res = await (fetchFn ?? fetch)(REGISTRY_URL, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
   if (res.status === 404) throw new Error("zenarch is not on the npm registry yet");
   if (!res.ok) throw new Error(`registry answered HTTP ${res.status}`);
   const body: unknown = await res.json();
