@@ -19,7 +19,7 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | P2-009 | Test: fake hook, card, answer, hook output, end to end | test | ✅ done | any | P2-007 | #177 |
 | P2-010 | Live check in a real Claude Code session: the native prompt is not delayed while the hook waits | test | 🙋 board | day | P2-001 | #177 |
 | P2-011 | `zenarch setup` installs the decision hook (shows the change; `--yes` writes) | feat | ⛔ blocked | any | P2-010 | #177 |
-| P2-012 | Docs: `docs/decisions.md` (how a request reaches the card, failing open, privacy) | docs | 🟢 ready | any | P2-007 | #177 |
+| P2-012 | Docs: `docs/decisions.md` (how a request reaches the card, failing open, privacy) | docs | ✅ done | any | P2-007 | #177 |
 | P2-013 | UI: count decision cards in the header, the Needs you tile and the side badge, as the Needs you panel does (P1-081) | bug | 🟢 ready | any | P2-007 | #177 |
 
 ## B. Risk per action (L0-L4)
