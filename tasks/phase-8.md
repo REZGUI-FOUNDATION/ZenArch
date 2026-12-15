@@ -49,7 +49,7 @@ Rows are coarse: they are split again when phase 7 ends. A build row stays `desi
 | P8-047 | UI: registry view: search by sector and badge, permissions shown before install | feat | 🟢 ready | any | P8-042 | [design](../docs/design/P8-040-registry.md) |
 | P8-048 | Test: a community plugin from a fixture registry installed by a user and rolled back (milestone M8-C) | test | 🟢 ready | any | P8-043, P8-047 | [design](../docs/design/P8-040-registry.md) |
 | P8-049 | Docs: `docs/registry.md` and `docs/sdk.md` | docs | 🟢 ready | any | P8-048, P8-045 | [design](../docs/design/P8-040-registry.md), [design](../docs/design/P8-041-sdk.md) |
-| P8-050 | Core: a small tar reader for registry packages (gzip from `node:zlib`), refusing links, absolute paths and `..` | feat | 🟢 ready | any | P8-040 | [design](../docs/design/P8-040-registry.md) |
+| P8-050 | Core: a small tar reader for registry packages (gzip from `node:zlib`), refusing links, absolute paths and `..` | feat | ✅ done | any | P8-040 | [design](../docs/design/P8-040-registry.md) |
 | P8-051 | UI: draw a checked plugin card; its action element sends through `requestAction` | feat | 🟢 ready | any | P8-046, P3-040 | [design](../docs/design/P8-041-sdk.md) |
 
 ## D. Profiles and onboarding (M8-D)
