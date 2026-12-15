@@ -49,3 +49,49 @@ Design: [P4-009](P4-009-security-review.md). The run does the threat model and a
 - C. Only the internal pass for 0.4.0; the outside review before 1.0.
 
 Your answer:
+
+## Q7. Must the human confirm each tool that connects through `/connect`? (P5-012)
+Design: [P5-003](P5-003-bridges-connect.md). A connected tool can only report its state, never act.
+- **A. Yes: a six-digit code and the tool's name show on screen; the tool gets its token only after the human confirms.** (Recommended: any program on the PC can reach loopback; the confirm keeps fake agents off the board.)
+- B. Any loopback program may connect; the screen lists it and the human can revoke it.
+- C. Only tools named in a list the human edits beforehand.
+
+Your answer:
+
+## Q8. May the REST bridge poll a host that is not on this PC? (P5-015)
+Design: [P5-003](P5-003-bridges-connect.md). Polling a remote URL is a network call from ZenArch to a third party (rule 5).
+- **A. No: loopback only.** A remote tool reports through its own bridge on this PC. (Recommended: no new path off the PC.)
+- B. Yes, per host, after the human adds the host and confirms a warning; every poll is audited.
+
+Your answer:
+
+## Q9. May ZenArch estimate costs from a price table? (P5-020)
+Design: [P5-004](P5-004-cost-per-agent.md). Today the plan shows only costs a tool reports itself, else "not recorded".
+- **A. No price table.** Only reported values, quota share and "not recorded" with the reason. (Recommended: no guessed numbers, rule 1.)
+- B. A price table in the repository, updated by hand, each estimate labelled "estimate" with the table's date.
+
+Your answer:
+
+## Q10. May ZenArch store a shared secret to read an OpenClaw gateway? (P5-024)
+Design: [P5-001](P5-001-second-orchestrator.md). The first version reads only gateways that need no secret on loopback.
+- **A. Yes, like the local model key: owner-only file in the ZenArch home, never logged, never sent to the browser, loopback only.** (Recommended: the same rule the board set on 13/12/2026 for local gateways.)
+- B. No: support only gateways with no auth on loopback.
+- C. Read the secret from OpenClaw's own config file at each connect, never copy it.
+
+Your answer:
+
+## Q11. May ZenArch start agents through ACP? (P5-029)
+Design: [P5-002](P5-002-acp-adapter.md). With ACP, ZenArch starts the agent and holds the chat. Claude is never run through ACP (its ACP route uses the Agent SDK, refused by rule 4).
+- **A. Yes, for agents that ship an ACP mode themselves (for example `gemini --acp`, `opencode acp`), from a list the human edits; each launch audited; permission requests become decision cards and no answer means reject.** (Recommended: covers milestone M5-B without keys in ZenArch.)
+- B. No ACP launch; only read sessions other tools started (not possible with ACP today [TO VERIFY]).
+- C. Yes, for any ACP command the human types, adapters included.
+
+Your answer:
+
+## Q12. How does the human confirm an install recipe? (P5-035)
+Design: [P5-005](P5-005-install.md). Every step's exact command is shown first; every step is audited; a failed step rolls back.
+- **A. Confirm each step that changes the PC (install, configure); `check` and `test` steps run without asking.** (Recommended: the human sees and approves every change.)
+- B. Confirm the whole recipe once, after seeing every command.
+- C. Confirm each step, checks and tests included.
+
+Your answer:
