@@ -55,6 +55,11 @@ All writes need the start token, a same-origin request and a JSON body of at mos
 | `POST /api/tasks/archive` | `{ id }`. |
 | `POST /api/tasks/recurring` | `{ fields, rule, timeZone }`; `timeZone` is your browser's zone name, for example `Africa/Algiers`. |
 | `POST /api/tasks/recurring/archive` | `{ id }`: the template stops. |
+| `POST /api/tasks/step` | Ask for a human step: `{ id, text }` (at most 2000 characters). The task waits. |
+| `POST /api/tasks/step/answer` | `{ id, step, answer, note? }`. `answer` is `done` or `declined`; a decline needs a reason in `note`. |
+
+## Human steps
+Some steps only you can do: sign in somewhere, plug in a device, approve a payment. A step can be opened by you or, later, by the lead that holds the task. While a step is open, the task is in `waiting`. When you answer its last open step, the task goes back to `doing`. Only you can close a step: a close from any other source is refused and never applied. The audit log keeps the step id and the sizes of the text and the note, not the text itself. Design: [design/P3-006-human-executor.md](design/P3-006-human-executor.md).
 
 ## What it does not do
 - It does not read or change the tasks of other tools. Their own tasks stay in those tools and on the map.

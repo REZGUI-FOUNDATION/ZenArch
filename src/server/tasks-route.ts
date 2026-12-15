@@ -6,13 +6,13 @@ import { AuditLog } from "../core/audit.ts";
 import type { Source } from "../core/control.ts";
 import { readFolders } from "../core/launch.ts";
 import { archiveTemplate, createTemplate, readTemplates } from "../core/recurring.ts";
-import { archiveTask, createTask, editTask, moveTask, readTasks } from "../core/tasks.ts";
+import { answerStep, archiveTask, createTask, editTask, moveTask, openStep, readTasks } from "../core/tasks.ts";
 import type { Task } from "../core/tasks.ts";
 import type { Route } from "./http.ts";
 import { readJsonWrite, reply } from "./write.ts";
 
 const HUMAN: Source = { kind: "human" };
-export const TASK_PATHS = ["/api/tasks", "/api/tasks/edit", "/api/tasks/move", "/api/tasks/archive", "/api/tasks/recurring", "/api/tasks/recurring/archive"] as const;
+export const TASK_PATHS = ["/api/tasks", "/api/tasks/edit", "/api/tasks/move", "/api/tasks/archive", "/api/tasks/recurring", "/api/tasks/recurring/archive", "/api/tasks/step", "/api/tasks/step/answer"] as const;
 
 function asObject(body: unknown): Record<string, unknown> {
   return typeof body === "object" && body !== null && !Array.isArray(body) ? (body as Record<string, unknown>) : {};
@@ -61,7 +61,19 @@ export function tasksRoute(home: string): Route {
         return reply(res, 200, { id });
       }
       let task: Task;
-      if (p === "/api/tasks/move") {
+      if (p === "/api/tasks/step") {
+        task = openStep(home, HUMAN, id, b["text"]);
+        // The step text is the board's own words: the audit keeps its size and the step id, not the text.
+        const step = task.steps!.at(-1)!;
+        log("step.open", id, { step: step.id, textLength: step.text.length });
+      } else if (p === "/api/tasks/step/answer") {
+        const answer = b["answer"];
+        if (answer !== "done" && answer !== "declined") return reply(res, 400, { error: 'answer is "done" or "declined"' });
+        const note = b["note"];
+        if (answer === "declined" && (typeof note !== "string" || note.trim() === "")) return reply(res, 400, { error: "say why you can't do this step" });
+        task = answerStep(home, HUMAN, id, b["step"], answer, note);
+        log(`step.${answer}`, id, { step: b["step"], noteLength: typeof note === "string" ? note.length : 0, status: task.status });
+      } else if (p === "/api/tasks/move") {
         task = moveTask(home, HUMAN, id, b["status"]);
         log("task.move", id, { status: task.status });
       } else if (p === "/api/tasks/archive") {
@@ -77,7 +89,7 @@ export function tasksRoute(home: string): Route {
       return reply(res, 200, { task });
     } catch (e) {
       const text = e instanceof Error ? e.message : "the change failed";
-      return reply(res, /no task|no recurring/.test(text) ? 404 : 400, { error: text });
+      return reply(res, /no task|no recurring|no open step/.test(text) ? 404 : 400, { error: text });
     }
   };
 }

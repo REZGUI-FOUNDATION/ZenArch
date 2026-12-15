@@ -12,7 +12,7 @@ const HUMAN: Source = { kind: "human" };
 const LEAD: Source = { kind: "agent", id: "lead-1" };
 const tmp = (): string => mkdtempSync(path.join(tmpdir(), "zen-steps-"));
 
-test("an open step puts the task in waiting; it goes back to doing when the last step is answered", () => {
+test("milestone M3-F: an open step puts the task in waiting; it goes back to doing when the last step is answered", () => {
   const home = tmp();
   try {
     const t = moveTask(home, HUMAN, createTask(home, HUMAN, { title: "Ship" }).id, "doing");
@@ -34,7 +34,7 @@ test("an open step puts the task in waiting; it goes back to doing when the last
   }
 });
 
-test("only the human closes a step: the writer refuses, and a forged record is a problem, never applied", () => {
+test("milestone M3-F: only the human closes a step; the writer refuses, and a forged record is a problem, never applied", () => {
   const home = tmp();
   try {
     const t = createTask(home, HUMAN, { title: "Pay" });
