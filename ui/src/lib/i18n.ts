@@ -441,7 +441,7 @@ const en = {
   "picker.local": "Local gateway",
   "picker.loading": "Reading the models…",
   "picker.edit": "Gateway settings",
-  "picker.more": "More gateways (FreeLLMAPI, OmniRoute…)",
+  "picker.more": "Add or edit gateways",
   "picker.model": "Model",
   "picker.default": "Default",
   "picker.notSet": "not set up",

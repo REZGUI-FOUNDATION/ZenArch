@@ -1,10 +1,12 @@
 // The "Model" menu under the box (P1-034, P1-040), like the model menu of the reference chat: a first list of
-// sources (Claude, the local gateway), a second list of their models, and for Claude a third list of effort
-// levels. The gateway's models are read when its list opens, never stored. Claude's choice applies to new chats.
+// sources (Claude, then each saved local gateway, P1-097), a second list of their models, and for Claude a third
+// list of effort levels. A gateway's models are read when its list opens, never stored; one click on a model of
+// another gateway makes that gateway active with it. Claude's choice applies to new chats.
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Layers, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { ASSISTANT_SAVED, saveAssistant, testConnection } from "../lib/assistant.ts";
+import { ASSISTANT_SAVED, getAssistant, testConnection, useGateway } from "../lib/assistant.ts";
+import type { SavedGateway } from "../lib/assistant.ts";
 import { CLAUDE_MODELS, EFFORTS, modelName, readChoice, saveChoice } from "../lib/claude-choice.ts";
 import type { ClaudeChoice } from "../lib/claude-choice.ts";
 import type { T } from "../lib/i18n.ts";
@@ -26,26 +28,35 @@ const Arrow = () => <><ChevronRight size={14} aria-hidden className="text-stone 
 
 export function ModelPicker({ t, target, localEnabled, model, onAssistant }: Props) {
   const [open, setOpen] = useState(false);
-  const [sub, setSub] = useState<"claude" | "local">();
+  /** "claude", a saved gateway id, or "local" when no gateway is saved yet. */
+  const [sub, setSub] = useState<string>();
+  const [gateways, setGateways] = useState<{ list: SavedGateway[]; active?: string }>({ list: [] });
   const [effortOpen, setEffortOpen] = useState(false);
   const [choice, setChoice] = useState<ClaudeChoice>(readChoice);
   const [setup, setSetup] = useState<"new" | "edit">();
   const [models, setModels] = useState<string[] | "loading" | { error: string }>("loading");
   useEffect(() => {
-    if (sub !== "local" || !localEnabled) return;
+    let alive = true;
+    const read = () => void getAssistant().then((r) => { if (alive && r.ok) setGateways({ list: r.value.gateways, ...(r.value.active !== undefined ? { active: r.value.active } : {}) }); });
+    if (open) read();
+    window.addEventListener(ASSISTANT_SAVED, read);
+    return () => { alive = false; window.removeEventListener(ASSISTANT_SAVED, read); };
+  }, [open]);
+  useEffect(() => {
+    if (sub === undefined || sub === "claude" || sub === "local" || !localEnabled) return;
     let alive = true;
     setModels("loading");
-    void testConnection({}).then((r) => { if (alive) setModels(r.ok ? r.models : { error: r.error }); });
+    void testConnection({ id: sub }).then((r) => { if (alive) setModels(r.ok ? r.models : { error: r.error }); });
     return () => { alive = false; };
   }, [sub, localEnabled]);
   useEffect(() => { if (setup === "new" && localEnabled) { onAssistant("local"); setSetup(undefined); } }, [setup, localEnabled, onAssistant]);
 
   const close = (): void => { setOpen(false); setSub(undefined); setEffortOpen(false); };
   const pickClaude = (next: ClaudeChoice): void => { setChoice(next); saveChoice(next); onAssistant("claude-channels"); close(); };
-  const pickLocal = async (m: string): Promise<void> => {
+  const pickLocal = async (id: string, m: string): Promise<void> => {
     close();
-    if (m !== model) {
-      const r = await saveAssistant({ model: m });
+    if (m !== model || id !== gateways.active) {
+      const r = await useGateway(id, m);
       if (r.ok) window.dispatchEvent(new Event(ASSISTANT_SAVED));
     }
     onAssistant("local");
@@ -53,11 +64,13 @@ export function ModelPicker({ t, target, localEnabled, model, onAssistant }: Pro
   const claudeName = choice.model === undefined ? t("picker.default") : modelName(choice.model);
   const effortName = choice.effort === undefined ? undefined : t(`effort.${choice.effort}`);
   const name = target === "local" ? model : effortName === undefined ? claudeName : `${claudeName} · ${effortName}`;
-  const list = localEnabled && Array.isArray(models) && models.length > 0 ? models : localEnabled && model !== "" ? [model] : [];
-  const source = (id: "claude" | "local", label: string, now: string) => (
+  const isActive = (id: string): boolean => id === gateways.active;
+  const list = localEnabled && Array.isArray(models) && models.length > 0 ? models : localEnabled && model !== "" && sub !== undefined && isActive(sub) ? [model] : [];
+  const sourceTick = (id: string): boolean => (id === "claude" ? target === "claude" : target === "local" && (id === "local" || isActive(id)));
+  const source = (id: string, label: string, now: string) => (
     <button type="button" role="menuitem" aria-haspopup="menu" aria-expanded={sub === id} onMouseEnter={() => { setSub(id); setEffortOpen(false); }}
       onClick={() => { setSub(sub === id ? undefined : id); setEffortOpen(false); }} className={`${ITEM} ${sub === id ? "bg-ink/5" : ""}`}>
-      <Tick on={target === id} /><span className="flex-1">{label}</span><bdi className="max-w-24 truncate text-xs text-stone">{now}</bdi><Arrow />
+      <Tick on={sourceTick(id)} /><bdi className="flex-1 truncate">{label}</bdi><bdi className="max-w-24 truncate text-xs text-stone">{now}</bdi><Arrow />
     </button>
   );
 
@@ -71,10 +84,11 @@ export function ModelPicker({ t, target, localEnabled, model, onAssistant }: Pro
       {open && (
         <div role="menu" aria-label={t("picker.model")} className={`${PANEL} bottom-full end-0 mb-2 w-60`}>
           {source("claude", t("picker.claude"), claudeName)}
-          {source("local", t("picker.local"), localEnabled ? model : t("picker.notSet"))}
-          <div role="menuitem" aria-disabled="true" className={`${ITEM} cursor-not-allowed text-stone/60 hover:bg-transparent`}>
-            <Layers size={14} aria-hidden /><span className="flex-1">{t("picker.more")}</span><span className="text-[10px]">{t("soon.soon")}</span>
-          </div>
+          {gateways.list.length === 0 ? source("local", t("picker.local"), localEnabled ? model : t("picker.notSet"))
+            : gateways.list.map((g) => <div key={g.id}>{source(g.id, g.name, !localEnabled ? t("picker.notSet") : isActive(g.id) ? model : "")}</div>)}
+          <button type="button" role="menuitem" onClick={() => { close(); setSetup(localEnabled ? "edit" : "new"); }} className={`${ITEM} text-stone hover:text-ink`}>
+            <Layers size={14} aria-hidden /><span className="flex-1">{t("picker.more")}</span>
+          </button>
 
           {sub === "claude" && (
             <div role="menu" aria-label={t("picker.claude")} className={SIDE}>
@@ -105,12 +119,12 @@ export function ModelPicker({ t, target, localEnabled, model, onAssistant }: Pro
             </div>
           )}
 
-          {sub === "local" && (
-            <div role="menu" aria-label={t("picker.local")} className={`${SIDE} max-h-80 overflow-y-auto`}>
+          {sub !== undefined && sub !== "claude" && (
+            <div role="menu" aria-label={gateways.list.find((g) => g.id === sub)?.name ?? t("picker.local")} className={`${SIDE} max-h-80 overflow-y-auto`}>
               <Head>{t("picker.model")}</Head>
               {list.map((m) => (
-                <button key={m} type="button" role="menuitemradio" aria-checked={target === "local" && m === model} onClick={() => void pickLocal(m)} className={ITEM}>
-                  <Tick on={target === "local" && m === model} /><bdi className="flex-1 truncate">{m}</bdi>
+                <button key={m} type="button" role="menuitemradio" aria-checked={target === "local" && isActive(sub) && m === model} onClick={() => void pickLocal(sub, m)} className={ITEM}>
+                  <Tick on={target === "local" && isActive(sub) && m === model} /><bdi className="flex-1 truncate">{m}</bdi>
                 </button>
               ))}
               {localEnabled && models === "loading" && <p role="status" className="px-2 py-1 text-xs text-stone">{t("picker.loading")}</p>}

@@ -57,7 +57,7 @@ Phase 1 (parts 1.1 to 1.10) is built. This file holds the 0.1.0 release steps an
 | P1-099 | Core: `assistant.json` keeps a list of saved gateways (id, name, endpoint, images), each with its own owner-only key file, and the active gateway and model; the old single gateway is read as the first one, `readSettings().local` stays the active one | feat | ✅ done | any | P1-034 | #247 |
 | P1-095 | Server: `/api/assistant` lists the saved gateways (key set or not, never the key), adds, edits, removes one and picks the active gateway and model; a saved key goes only to its own gateway; every change audited | feat | ✅ done | any | P1-099 | #247 |
 | P1-096 | UI: the Local model card lists the saved gateways, with add, edit, test and remove for each | feat | ✅ done | any | P1-095 | #247 |
-| P1-097 | UI: the model picker shows each saved gateway as a source with its own models; one click switches gateway and model | feat | 🟢 ready | any | P1-095 | #247 |
+| P1-097 | UI: the model picker shows each saved gateway as a source with its own models; one click switches gateway and model | feat | ✅ done | any | P1-095 | #247 |
 | P1-098 | Docs: several saved gateways in `docs/local-model.md` | docs | 🟢 ready | any | P1-096, P1-097 | #247 |
 
 ## Easy install (board 14/12/2026: install and launch must suit non-technical users, no manual steps)
