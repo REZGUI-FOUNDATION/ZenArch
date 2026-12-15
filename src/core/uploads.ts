@@ -65,11 +65,12 @@ export function safeName(raw: string): string {
   return name;
 }
 
-function startsWith(b: Uint8Array, bytes: number[], at = 0): boolean {
+export function startsWith(b: Uint8Array, bytes: number[], at = 0): boolean {
   return b.length >= at + bytes.length && bytes.every((v, i) => b[at + i] === v);
 }
 
-function magicOk(ext: string, b: Uint8Array): boolean {
+/** True when the first bytes match the image type of this extension (png, jpg, gif, webp). */
+export function magicOk(ext: string, b: Uint8Array): boolean {
   const e = ext.toLowerCase();
   if (e === "png") return startsWith(b, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
   if (e === "jpg" || e === "jpeg") return startsWith(b, [0xff, 0xd8, 0xff]);
