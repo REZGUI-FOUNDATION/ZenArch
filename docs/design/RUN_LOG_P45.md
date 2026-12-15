@@ -61,3 +61,4 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | P5-026 | [#346](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/346) | merged | ACP stdio JSON-RPC link, client methods only |
 | P5-027 | [#347](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/347) | merged | ACP fold to session states |
 | P5-028 | [#348](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/348) | merged | ACP permission requests become decision cards; never allow by default |
+| P5-034 | [#349](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/349) | merged | Install recipe format and its check |
