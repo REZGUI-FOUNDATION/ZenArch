@@ -183,3 +183,5 @@ jobs:
           if ($got -ne 'install --id OpenJS.NodeJS.LTS -e --source winget') { throw "unexpected winget arguments: $got" }
           if ($out -notmatch 'winget did not install Node\.js') { throw 'missing: the winget failure line' }
           if ($out -notmatch 'Node\.js was not found') { throw 'missing: the help after the failure' }
+          # The fake winget left $LASTEXITCODE at 1; GitHub ends a pwsh step with `exit $LASTEXITCODE`.
+          $global:LASTEXITCODE = 0
