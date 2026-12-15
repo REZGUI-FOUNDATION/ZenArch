@@ -20,6 +20,10 @@ const CWD: Record<string, string> = {
   "demo-s4": "/demo/blog",
   "demo-s5": "/demo/api",
 };
+// Board 15/12/2026: more quiet sessions in a few folders and a second, larger company, so the map shows its
+// sunflowers (sessions around each folder, folders around the tool) and a container that starts closed.
+const QUIET = ["/demo/api", "/demo/api", "/demo/blog", "/demo/docs", "/demo/docs", "/demo/docs", "/demo/shop-site", "/demo/blog"];
+QUIET.forEach((cwd, i) => { CWD[`demo-q${i + 1}`] = cwd; });
 
 function hook(session: string, event: string, at: Date, extra: Record<string, unknown> = {}): DemoRecord {
   return {
@@ -50,6 +54,16 @@ function demoAgents(): AgentSnapshot {
       agent("demo-a4", "Demo Tester", "qa", { reportsTo: "demo-a2", state: "stuck", stuckReason: "error", error: "demo error: test run failed", nativeStatus: "error", openIssues: 1 }),
       agent("demo-a5", "Demo Designer", "designer", { reportsTo: "demo-a1", state: "idle", paused: true, nativeStatus: "paused" }),
     ],
+  };
+}
+
+function demoStudio(): AgentSnapshot {
+  const crew = ["Lead", "Planner", "Coder", "Reviewer", "Painter", "Editor", "Mixer", "Archivist", "Scout", "Helper"];
+  return {
+    company: "demo-studio",
+    companyName: "Demo Studio",
+    pendingApprovals: 0,
+    agents: crew.map((role, i) => agent(`demo-b${i + 1}`, `Studio ${role}`, role.toLowerCase(), i === 0 ? { state: "working", nativeStatus: "running" } : { reportsTo: i < 4 ? "demo-b1" : `demo-b${2 + (i % 3)}` })),
   };
 }
 
@@ -89,8 +103,13 @@ export function demoSeed(now: Date): DemoRecord[] {
     hook("demo-s2", "permission-request", ago(now, 3), { tool_name: "Bash" }),
     hook("demo-s2", "notification", ago(now, 3), { notification_type: "permission_prompt", message: "Demo: permission needed to run a demo command" }),
   ];
+  QUIET.forEach((_, i) => { // quiet sessions: one turn long ago, then idle
+    const id = `demo-q${i + 1}`;
+    records.push(hook(id, "session-start", ago(now, 80 - i)), hook(id, "user-prompt-submit", ago(now, 79 - i)), hook(id, "stop", ago(now, 70 - i)));
+  });
   records.sort((a, b) => a.at.getTime() - b.at.getTime());
   records.push({ type: "orchestrator.agents", source: "demo-company", at: ago(now, 2), data: demoAgents() });
+  records.push({ type: "orchestrator.agents", source: "demo-company", at: ago(now, 2), data: demoStudio() });
   return records;
 }
 

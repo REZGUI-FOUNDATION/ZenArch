@@ -27,9 +27,9 @@ async function run(argv: string[]): Promise<{ code: number; err: string }> {
 }
 
 describe("demo scenario", () => {
-  test("the seed folds into the five intended session states", () => {
+  test("the seed folds into the five intended session states, plus eight quiet ones", () => {
     const rows = foldStatus(asJournal(demoSeed(NOW)), NOW);
-    assert.equal(rows.length, 5);
+    assert.equal(rows.length, 13);
     assert.ok(rows.every((r) => r.session.startsWith("demo-") && r.model === "demo-model"));
     const needs = rows.filter((r) => r.needsYou);
     assert.equal(needs.length, 1);
@@ -38,11 +38,12 @@ describe("demo scenario", () => {
     const live = rows.filter((r) => !r.ended && !r.needsYou);
     assert.equal(live.filter((r) => r.state === "working").length, 1);
     assert.equal(live.filter((r) => r.state === "stuck" && r.stuckReason === "failures").length, 1);
-    assert.equal(live.filter((r) => r.state === "idle").length, 1);
+    assert.equal(live.filter((r) => r.state === "idle").length, 9);
   });
-  test("the agents fold gives 5 agents and 1 pending approval", () => {
+  test("the agents fold gives 5 agents and 1 pending approval, and a second company of 10", () => {
     const companies = foldAgents(asJournal(demoSeed(NOW)));
-    assert.equal(companies.length, 1);
+    assert.equal(companies.length, 2);
+    assert.equal(companies[1]!.agents.length, 10);
     assert.equal(companies[0]!.company, "demo-co");
     assert.equal(companies[0]!.agents.length, 5);
     assert.equal(companies[0]!.pendingApprovals, 1);
