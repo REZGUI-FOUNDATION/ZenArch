@@ -75,7 +75,7 @@ export function tasksRoute(home: string): Route {
         log(`step.${answer}`, id, { step: b["step"], noteLength: typeof note === "string" ? note.length : 0, status: task.status });
       } else if (p === "/api/tasks/move") {
         task = moveTask(home, HUMAN, id, b["status"]);
-        log("task.move", id, { status: task.status });
+        log("task.move", id, task.status === "done" && task.noEvidence === true ? { status: task.status, noEvidence: true } : { status: task.status });
       } else if (p === "/api/tasks/archive") {
         task = archiveTask(home, HUMAN, id);
         log("task.archive", id, {});
