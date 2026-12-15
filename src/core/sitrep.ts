@@ -6,6 +6,8 @@
 import { foldAgents } from "./agents.ts";
 import type { CostCell } from "./cost.ts";
 import type { PendingDecision } from "./decisions.ts";
+import { classify, type Level } from "../sensors/risk.mjs";
+import { classifyShell } from "../sensors/shell-risk.mjs";
 import { activeAutoRuns } from "./autorun.ts";
 import type { AutoRun } from "./autorun.ts";
 import { directContacts } from "./contact.ts";
@@ -71,6 +73,8 @@ export interface SitrepDecision {
   project?: string;
   since: string;
   waitingMs: number;
+  /** The risk level L0 to L4 from the classifier (P2-021, P2-072), always set by buildSitrep; never the reason, which can quote the input. */
+  risk?: Level;
 }
 
 const MAX_FILES = 10;
@@ -153,7 +157,7 @@ export function sitrepWindow(now: Date, lastReportTo?: Date): { from: Date; to: 
   return { from: new Date(from), to: new Date(now.getTime()) };
 }
 
-export function buildSitrep(records: Iterable<JournalRecord>, input: { from: Date; to: Date; rateLimits?: unknown; options?: Partial<StatusOptions>; paths?: boolean; decisions?: readonly PendingDecision[]; costOf?: (session: string) => CostCell }): Sitrep {
+export function buildSitrep(records: Iterable<JournalRecord>, input: { from: Date; to: Date; rateLimits?: unknown; options?: Partial<StatusOptions>; paths?: boolean; decisions?: readonly PendingDecision[]; home?: string; costOf?: (session: string) => CostCell }): Sitrep {
   const { from, to } = input;
   const fromMs = from.getTime();
   const toMs = to.getTime();
@@ -205,7 +209,7 @@ export function buildSitrep(records: Iterable<JournalRecord>, input: { from: Dat
     return s;
   });
   const report: Sitrep = { from: from.toISOString(), to: to.toISOString(), sessions, needsYou: needsYouList(rows, to), agents: foldAgents(upToEnd), autoRuns: activeAutoRuns(upToEnd, to), contacts: directContacts(upToEnd, from, to), quota: quotaCell(input.rateLimits) };
-  const decisions = (input.decisions ?? []).map((d) => sitrepDecision(d, toMs));
+  const decisions = (input.decisions ?? []).map((d) => sitrepDecision(d, toMs, input.home));
   if (decisions.length > 0) report.decisions = decisions;
   const secrets = secretsWritten(upToEnd, from, to, input.paths === true);
   if (secrets.length > 0) report.secretsWritten = secrets;
@@ -214,8 +218,10 @@ export function buildSitrep(records: Iterable<JournalRecord>, input: { from: Dat
   return report;
 }
 
-function sitrepDecision(d: PendingDecision, toMs: number): SitrepDecision {
-  const out: SitrepDecision = { id: d.id, tool: d.tool_name, since: d.ts, waitingMs: Math.max(0, toMs - Date.parse(d.ts)) };
+function sitrepDecision(d: PendingDecision, toMs: number, home: string | undefined): SitrepDecision {
+  const request = { tool: d.tool_name, input: d.tool_input, ...(d.cwd !== undefined ? { cwd: d.cwd } : {}), ...(home !== undefined ? { home } : {}) };
+  const risk = classify(request, { shell: classifyShell }).level;
+  const out: SitrepDecision = { id: d.id, tool: d.tool_name, since: d.ts, waitingMs: Math.max(0, toMs - Date.parse(d.ts)), risk };
   if (d.session_id !== undefined) out.session = d.session_id;
   const project = d.cwd?.split(/[\\/]/).filter(Boolean).pop();
   if (project !== undefined) out.project = project;
@@ -284,7 +290,7 @@ export function sitrepMarkdown(s: Sitrep): string {
   for (const x of s.secretsWritten ?? []) lines.push(secretLine(x));
   for (const item of s.needsYou) lines.push(askLine(item));
   lines.push(...companyNeeds);
-  if (s.decisions !== undefined) lines.push("", "## Pending decisions", "", ...s.decisions.map((d) => `- ${d.tool}${d.project !== undefined ? ` in ${d.project}` : ""}${d.session !== undefined ? ` (${d.session})` : ""}: waiting ${Math.round(d.waitingMs / 1000)} s since ${d.since}`));
+  if (s.decisions !== undefined) lines.push("", "## Pending decisions", "", ...s.decisions.map((d) => `- ${d.risk !== undefined ? `${d.risk} ` : ""}${d.tool}${d.project !== undefined ? ` in ${d.project}` : ""}${d.session !== undefined ? ` (${d.session})` : ""}: waiting ${Math.round(d.waitingMs / 1000)} s since ${d.since}`));
   lines.push("", "## Sessions", "");
   const live = s.sessions.filter((x) => !x.ended);
   const quiet = live.filter((x) => x.state === "idle" && x.prompts === 0 && x.toolCalls === 0 && x.filesChanged.length === 0 && x.ask === undefined);
