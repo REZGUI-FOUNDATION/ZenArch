@@ -30,13 +30,14 @@ Rows are coarse: they are split again when phase 6 ends. A build row stays `desi
 |---|---|---|---|---|---|---|
 | P7-020 | Review gate: what an independent review is (a session that did not do the work, or the human), the checks without a model, when "done" waits | design | ✅ done | any | - | [design](../docs/design/P7-020-review-gate.md) |
 | P7-021 | Core: model-free checks of a receipt: a test ran and passed, a diff exists, changed paths stay in the task's folder (pure, table driven) | feat | ✅ done | any | P7-020, P3-058 | - |
-| P7-022 | Core: the review step: a reviewer other than the doer is assigned as the board picks (Q8), its verdict kept in the receipt | feat | 🟢 ready | any | P7-020, P7-027, P3-059 | [Q8](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P7-023 | Core: "send back": a failed review returns the task to its lead with the reasons, audited | feat | 🟢 ready | any | P7-022 | - |
+| P7-022 | Core: the review step: a reviewer other than the doer is assigned as the board picks (Q8), its verdict kept in the receipt | feat | ✅ done | any | P7-020, P7-027, P3-059 | [Q8](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P7-023 | Core: "send back": a failed review returns the task to its lead with the reasons, audited | feat | ✅ done | any | P7-022 | - |
 | P7-024 | UI: the review panel: the checks, the reviewer's verdict, and the claim and the proof apart | feat | 🟢 ready | any | P7-022, P3-062 | - |
 | P7-025 | Test: a weak result (no test run, or a file outside the folder) is sent back (milestone M7-B) | test | 🟢 ready | any | P7-021, P7-023 | - |
 | P7-026 | Docs: `docs/review-gate.md` (what is checked, who reviews, what "done" means now) | docs | 🟢 ready | any | P7-025 | - |
 | P7-027 | Core: the review settings in the control document `review.json` (on or off, test commands, default reviewers), off by default, human source only, audited | feat | ✅ done | any | P7-020, P3-010 | - |
 | P7-028 | MCP: `zenarch_review_task` in channel mode, accepted only from the assigned reviewer; the verdict to the review step | feat | 🟢 ready | any | P7-022, P3-034 | - |
+| P7-029 | Core: when the review gate is on, a non-human "done" of a delegated task needs proof, no failed check and a reviewer "pass" newer than the last report; else refused and audited `task.done.refused` reason `review` | feat | ✅ done | any | P7-022, P7-027 | [Q8](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 
 ## C. Models tab (M7-C)
 
@@ -61,13 +62,14 @@ Rows are coarse: they are split again when phase 6 ends. A build row stays `desi
 | P7-060 | Linked operations: steps with checkpoints, a compensation per step, what can be undone and what can only be shown | design | ✅ done | any | - | [design](../docs/design/P7-060-linked-operations.md) |
 | P7-061 | Context bridge: what moves between models and sessions (brief, hand-over brief, receipts), and the send gate on the way | design | ✅ done | any | - | [design](../docs/design/P7-061-context-bridge.md) |
 | P7-062 | Core: operation records in the control state: steps, checkpoints, the compensation of each step (pure fold) | feat | ✅ done | any | P7-060, P3-010 | - |
-| P7-063 | Core: after a failed step, the compensations in reverse order as actions at their own risk level (board Q10) | feat | 🟢 ready | any | P7-062, P7-067, P3-040, P3-060 | [Q10](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P7-063 | Core: after a failed step, the compensations in reverse order as actions at their own risk level (board Q10) | feat | ✅ done | any | P7-062, P7-067, P3-040, P3-060 | [Q10](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 | P7-064 | Core: the context bridge pack from the brief, the receipts and the report, labelled and passed through the send gate | feat | ✅ done | any | P7-061, P2-064, P4-028 | - |
 | P7-065 | Test: a failed step is undone with fake steps, each compensation approved first (milestone M7-D) | test | 🟢 ready | any | P7-063 | - |
 | P7-066 | Docs: `docs/linked-operations.md` and the context bridge | docs | 🟢 ready | any | P7-065, P7-064 | - |
 | P7-067 | Core: the compensation of one step (git from the checkpoint and the receipt, a given action, or none) and the next one to propose, in reverse order (pure) | feat | ✅ done | any | P7-062, P3-060 | - |
 | P7-068 | UI: an operation, step by step: checkpoint, receipt, effect, and the compensation card | feat | 🟢 ready | any | P7-063 | - |
 | P7-069 | Core: the context pack in the hand-off and in the hand-over brief | feat | 🟢 ready | any | P7-064, P2-064 | - |
+| P7-070 | Core: run the steps of an accepted operation one at a time through `requestAction`, with the checkpoint before each step and its receipt after; a failed step proposes the first compensation | feat | 🟢 ready | any | P7-063 | - |
 
 ## E. Phase exit (M7-E)
 

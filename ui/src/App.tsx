@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Agents } from "./components/Agents.tsx";
 import { Connections } from "./components/Connections.tsx";
+import { DailyReview } from "./components/DailyReview.tsx";
 import { ChooseAssistant } from "./components/ChooseAssistant.tsx";
 import { Command } from "./components/Command.tsx";
 import { JumpBox } from "./components/JumpBox.tsx";
@@ -94,6 +95,7 @@ export function App() {
             <ChooseAssistant t={t} noticeSeen={prefs.launchNoticeSeen === true} onNoticeSeen={() => setPrefs({ launchNoticeSeen: true })}
               onPick={(assistant, session) => { setFresh(session); setPrefs({ assistant }); }} />
           )}
+          {chosen && <DailyReview t={t} lang={lang} />}
           {tab === "settings" && <Settings prefs={prefs} set={setPrefs} t={t} onKeys={() => setHelp(true)} quiet={quiet} onQuiet={setQuiet} update={update} onUpdate={refreshUpdate} />}
           {chosen && tab === "command" && s && <Command s={s} live={live} now={now} t={t} lang={lang} level={prefs.level} voice={speechSupported(window as unknown as SpeechHost)} voiceOn={prefs.voice} onVoiceOn={() => setPrefs({ voice: true })} assistant={prefs.assistant} onAssistant={(assistant) => setPrefs({ assistant })} pins={pins} noticeSeen={prefs.launchNoticeSeen === true} onNoticeSeen={() => setPrefs({ launchNoticeSeen: true })} initialSession={fresh} />}
           {chosen && tab === "needs" && s && <NeedsTab s={s} live={live} t={t} lang={lang} pins={pins} />}

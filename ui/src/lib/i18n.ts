@@ -4,11 +4,12 @@
 import { ar } from "./i18n-ar.ts";
 import { attentionEn } from "./i18n-attention.ts";
 import { inboxEn } from "./i18n-inbox.ts";
+import { reviewEn } from "./i18n-review.ts";
 
 export type Lang = "en" | "ar";
 
 const en = {
-  ...inboxEn,
+  ...inboxEn, ...reviewEn,
   ...attentionEn,
   "tab.command": "Command",
   "tab.sessions": "Sessions",
@@ -93,6 +94,18 @@ const en = {
   "needs.empty": "Nothing needs you.",
   "needs.emptyHint": "Asks appear here first, oldest at the top.",
   "needs.readOnly": "Permission requests from the decision hook can be answered here. Answer other asks in the session itself.",
+  "policy.title": "Policy",
+  "policy.loading": "Loading the policy…",
+  "policy.failed": "The policy could not be read or saved ({why}).",
+  "policy.watching": "Watching: the fixed deny list already holds; what would ask is only counted. {days} days left before you decide.",
+  "policy.watchDone": "Three days of watching are over. Look at the counts, then turn the policy on.",
+  "policy.on": "On: actions that need you ask, and the deny lists refuse.",
+  "policy.rule": "Rule",
+  "policy.counted": "Would have asked",
+  "policy.denied": "Refused",
+  "policy.turnOn": "Turn the policy on",
+  "policy.turnOnSure": "Actions that need you will ask from now on. Turn it on?",
+  "policy.confirm": "Turn on",
   "decision.title": "{tool} asks permission",
   "decision.left": "{s} s left",
   "decision.over": "Time is up: answer in the session",

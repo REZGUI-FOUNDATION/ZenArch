@@ -10,7 +10,9 @@ import { AuditLog } from "./audit.ts";
 import { readDoc, type Source, writeDoc } from "./control.ts";
 
 export const CONNECTIONS_DOC = "connections";
-export const CONNECTION_KINDS = ["agent", "orchestrator", "bot", "tool"] as const;
+export const CONNECTION_KINDS = ["agent", "orchestrator", "bot", "tool", "webhook"] as const;
+/** A `webhook` token works only on the webhook door (P6-040), never on /connect/events; a tool cannot pair as one. */
+export const WEBHOOK_KIND = "webhook";
 const Name = z.string().trim().min(1).max(80);
 const Item = z.object({ id: z.string().uuid(), name: Name, kind: z.enum(CONNECTION_KINDS), created: z.string(), tokenHash: z.string().regex(/^[0-9a-f]{64}$/), revoked: z.string().optional() }).strict();
 const Doc = z.object({ v: z.literal(1), items: z.array(Item).max(200) });

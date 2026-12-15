@@ -2,9 +2,10 @@
 import type { Key } from "./i18n.ts";
 import { attentionAr } from "./i18n-attention.ts";
 import { inboxAr } from "./i18n-inbox.ts";
+import { reviewAr } from "./i18n-review.ts";
 
 export const ar: Record<Key, string> = {
-  ...inboxAr,
+  ...inboxAr, ...reviewAr,
   ...attentionAr,
   "tab.command": "القيادة",
   "tab.sessions": "الجلسات",
@@ -89,6 +90,18 @@ export const ar: Record<Key, string> = {
   "needs.empty": "لا شيء يحتاجك.",
   "needs.emptyHint": "الطلبات تظهر هنا أولاً، والأقدم في الأعلى.",
   "needs.readOnly": "طلبات الإذن التي تصل عبر خطّاف القرار تُجاب هنا. أجب عن الطلبات الأخرى في الجلسة نفسها.",
+  "policy.title": "السياسة",
+  "policy.loading": "جارٍ تحميل السياسة…",
+  "policy.failed": "تعذّرت قراءة السياسة أو حفظها ({why}).",
+  "policy.watching": "مراقبة: قائمة المنع الثابتة سارية؛ ما كان سيطلب إذنك يُعدّ فقط. بقي {days} أيام قبل أن تقرّر.",
+  "policy.watchDone": "انتهت ثلاثة أيام المراقبة. اطّلع على الأعداد ثم شغّل السياسة.",
+  "policy.on": "مفعّلة: الأفعال التي تحتاجك تطلب إذنك، وقوائم المنع ترفض.",
+  "policy.rule": "القاعدة",
+  "policy.counted": "كان سيطلب إذنك",
+  "policy.denied": "مرفوض",
+  "policy.turnOn": "شغّل السياسة",
+  "policy.turnOnSure": "الأفعال التي تحتاجك ستطلب إذنك من الآن. هل تشغّلها؟",
+  "policy.confirm": "شغّل",
   "decision.title": "{tool} يطلب إذناً",
   "decision.left": "بقي {s} ث",
   "decision.over": "انتهى الوقت: أجب في الجلسة",

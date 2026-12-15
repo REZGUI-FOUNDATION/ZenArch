@@ -5,12 +5,14 @@
 // Each accepted message is one journal record with the connection as its source; the tool can only report.
 // POST /connect/pair and /connect/pair/claim (P5-012, board Q7): a tool asks to pair and gets a code to
 // show; it gets its connection token from claim only after the human confirmed the same code on screen.
+// POST /connect/hook (P6-042): incoming webhooks, see hook-route.ts.
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 import { MAX_EVENT_BYTES, parseBridgeEvent } from "../core/bridge-event.ts";
-import { connectionForToken } from "../core/connections.ts";
+import { connectionForToken, WEBHOOK_KIND } from "../core/connections.ts";
 import type { PairingBook } from "../core/pairing.ts";
 import { Journal } from "../core/journal.ts";
+import { CONNECT_HOOK, hookRoute } from "./hook-route.ts";
 import type { Route } from "./http.ts";
 import { readCapped, reply } from "./write.ts";
 
@@ -21,12 +23,12 @@ export const CONNECT_CLAIM = "/connect/pair/claim";
 export const CONNECTION_HEADER = "x-zenarch-connection";
 export const RATE_PER_SECOND = 10;
 
-/** At most `perSecond` messages per connection in any one-second window. */
-export function rateLimiter(perSecond: number, clock: () => number = Date.now): (id: string) => boolean {
+/** At most `perSecond` messages per connection in any one-second window (or in `windowMs`). */
+export function rateLimiter(perSecond: number, clock: () => number = Date.now, windowMs = 1000): (id: string) => boolean {
   const seen = new Map<string, number[]>();
   return (id) => {
     const now = clock();
-    const recent = (seen.get(id) ?? []).filter((t) => now - t < 1000);
+    const recent = (seen.get(id) ?? []).filter((t) => now - t < windowMs);
     if (recent.length >= perSecond) {
       seen.set(id, recent);
       return false;
@@ -37,7 +39,7 @@ export function rateLimiter(perSecond: number, clock: () => number = Date.now): 
   };
 }
 
-function headerOf(req: IncomingMessage, name: string): string | undefined {
+export function headerOf(req: IncomingMessage, name: string): string | undefined {
   const v = req.headers[name];
   return Array.isArray(v) ? v[0] : v;
 }
@@ -45,14 +47,16 @@ function headerOf(req: IncomingMessage, name: string): string | undefined {
 export function connectRoute(home: string, clock: () => number = Date.now, pairing?: PairingBook): Route {
   const allow = rateLimiter(RATE_PER_SECOND, clock);
   const journal = new Journal(home);
+  const hook = hookRoute(home, clock);
   return async (req: IncomingMessage, res: ServerResponse, url: URL) => {
+    if (url.pathname === CONNECT_HOOK) return hook(req, res, url);
     const pairPath = url.pathname === CONNECT_PAIR || url.pathname === CONNECT_CLAIM;
     if (url.pathname !== CONNECT_EVENTS && url.pathname !== CONNECT_HEARTBEAT && !pairPath) return false;
     if (req.method !== "POST") return reply(res, 405, { error: "POST only" });
     if (req.headers.origin !== undefined) return reply(res, 403, { error: "tools only: requests from a web page are refused" });
     if (pairPath) return pair(req, res, url, pairing, allow);
     const connection = connectionForToken(home, headerOf(req, CONNECTION_HEADER));
-    if (connection === undefined) return reply(res, 401, { error: "unknown or revoked connection" });
+    if (connection === undefined || connection.kind === WEBHOOK_KIND) return reply(res, 401, { error: "unknown or revoked connection" });
     if (!allow(connection.id)) return reply(res, 429, { error: `at most ${RATE_PER_SECOND} messages per second` });
     const source = `bridge:${connection.id}`;
     if (url.pathname === CONNECT_HEARTBEAT) {

@@ -12,15 +12,16 @@ Rows are coarse: they are split again when phase 7 ends. A build row stays `desi
 |---|---|---|---|---|---|---|
 | P8-001 | Second Brain: Markdown notes an Obsidian vault can open ([TO VERIFY] which note features we keep: front matter, wiki links), where they live, a source on every fact, undo | design | ✅ done | any | - | [design](../docs/design/P8-001-second-brain.md) |
 | P8-002 | Self-learning: what ZenArch may propose from the journal and the audit by rules, never applied without the human, one-click undo | design | ✅ done | any | - | [design](../docs/design/P8-002-self-learning.md) |
-| P8-003 | Core: memory notes with front matter (source, time, author kind), written in the folder the board picks (Q11) | feat | 🟢 ready | any | P8-001 | [design](../docs/design/P8-001-second-brain.md), [Q11](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P8-004 | Core: a fact with no source is refused; each fact links its journal line, audit entry, receipt or web address (pure check) | feat | 🟢 ready | any | P8-001 | [design](../docs/design/P8-001-second-brain.md) |
-| P8-005 | Core: memory changes are actions through the policy engine; an agent writes only through `requestAction`, audited | feat | 🟢 ready | any | P8-003, P3-040 | [design](../docs/design/P8-001-second-brain.md) |
+| P8-003 | Core: memory notes with front matter (source, time, author kind): our own small reader and printer, pure | feat | ✅ done | any | P8-001 | [design](../docs/design/P8-001-second-brain.md), [Q11](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P8-004 | Core: a fact with no source is refused; each fact links its journal line, audit entry, receipt or web address (pure check) | feat | ✅ done | any | P8-001 | [design](../docs/design/P8-001-second-brain.md) |
+| P8-005 | Core: memory changes are actions through the policy engine; an agent writes only through `requestAction`, audited | feat | 🟢 ready | any | P8-012, P3-040 | [design](../docs/design/P8-001-second-brain.md) |
 | P8-006 | Core: undo of a memory change from its audit entry, one click, the previous note restored | feat | 🟢 ready | any | P8-005 | [design](../docs/design/P8-001-second-brain.md) |
 | P8-007 | Core: proposals by rules (for example "you always allow this in this project: make it a rule?"), shown as a card, never applied alone (board Q12) | feat | 🟢 ready | any | P8-002, P4-034 | [design](../docs/design/P8-002-self-learning.md), [Q12](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 | P8-008 | UI: memory browser and the graph of notes and resources (ENTITY-MODEL section 5) | feat | 🟢 ready | any | P8-004 | [design](../docs/design/P8-001-second-brain.md) |
 | P8-009 | Test: every fact traced to its source, a fact with none refused, undo restores the note (milestone M8-A) | test | 🟢 ready | any | P8-004, P8-006 | [design](../docs/design/P8-001-second-brain.md) |
 | P8-010 | Docs: `docs/second-brain.md` (the folder, sources, proposals, undo) | docs | 🟢 ready | any | P8-009 | [design](../docs/design/P8-001-second-brain.md) |
 | P8-011 | UI: proposals card in Needs you, with accept, dismiss and undo through `requestAction` | feat | 🟢 ready | any | P8-007, P3-040 | [design](../docs/design/P8-002-self-learning.md) |
+| P8-012 | Core: the memory folder setting (Q11: a folder the user picks), read and write only under its `ZenArch/` subfolder, never over a human edit | feat | ✅ done | any | P8-003 | [design](../docs/design/P8-001-second-brain.md), [Q11](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 
 ## B. Radar (M8-B)
 

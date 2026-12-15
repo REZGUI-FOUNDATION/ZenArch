@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "name": "ZenArch sensors for Claude Code",
+  "tool": "claude-code",
+  "questions": [],
+  "steps": [
+    { "id": "zenarch-runs", "kind": "check", "title": "ZenArch runs on this PC", "cmd": "zenarch", "args": ["--version"] },
+    { "id": "sensors", "kind": "configure", "title": "Add the ZenArch hooks and status line to Claude Code's user settings (a backup is kept)", "cmd": "zenarch", "args": ["setup", "--yes"], "undo": { "cmd": "zenarch", "args": ["setup", "--remove", "--yes"] } },
+    { "id": "sensors-there", "kind": "test", "title": "Claude Code's settings hold the ZenArch sensors", "cmd": "zenarch", "args": ["setup", "--check"] }
+  ]
+}

@@ -4,6 +4,7 @@
 // Every answer is in the hash-chained audit log first (P2-005): when the audit cannot be written, the answer
 // is not written either, and the hook falls back to the native prompt.
 import { AuditLog } from "../core/audit.ts";
+import { withRisk } from "../core/decision-risk.ts";
 import { listPending, MAX_MESSAGE, writeAnswer } from "../core/decisions.ts";
 import { send } from "./http.ts";
 import type { Route } from "./http.ts";
@@ -20,7 +21,7 @@ export function decisionsRoute(home: string, now: () => Date = () => new Date())
   let audit: AuditLog | undefined;
   return async (req, res, url) => {
     if (url.pathname === "/api/decisions") {
-      send(res, 200, "application/json; charset=utf-8", JSON.stringify({ pending: listPending(home, now()) }));
+      send(res, 200, "application/json; charset=utf-8", JSON.stringify({ pending: withRisk(listPending(home, now()), home) }));
       return true;
     }
     if (url.pathname !== ANSWER_PATH) return false;

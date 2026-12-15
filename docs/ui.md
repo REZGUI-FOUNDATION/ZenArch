@@ -92,6 +92,14 @@ The human's inbox as a page of its own (`ui/src/components/NeedsTab.tsx`, design
 - **Keys** (P2-043): J or ↓ next, K or ↑ previous, A allows the selected request, D opens its deny note (Enter sends, Escape goes back). Never with Ctrl, Cmd or Alt, while typing, or under a dialog. A key press acts only on the item it was pressed on, never on the next one after an answer. They are in the shortcuts help (?).
 - Right to left mirrors the two panes.
 
+## The Daily Review (phase 2, board decision 5 of 15/12/2026)
+
+A panel at the top of the cockpit at the first opening of each local day (`ui/src/components/DailyReview.tsx`, data from `GET /api/review`).
+
+- Five short sections: what waits for you, what was done, what did not go well, your decisions, the quota. An empty section says so; a long one shows six lines and counts the rest.
+- Built by the server from the journal and the audit log, with no model, for yesterday and today so far. The first view of the day is also saved as `reviews/<day>.md` in the data folder.
+- The close button hides it until the next day, in this browser only. Keyboard, both languages and right to left work like the rest of the cockpit.
+
 ## Three view levels
 
 The same data, three levels of detail. One button switches between them. The UI stores nothing of its own except the user's layout and preferences.

@@ -1,0 +1,1 @@
+Devices and places, observe only: a manifest kind adapter-device, device.seen, device.state and device.gone events checked and folded into one row per device; vehicles and machines stay read only (thanks @reztahardz)

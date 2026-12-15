@@ -1,7 +1,7 @@
 // The Needs-you tab (P2-041, board decision 1 of 15/12/2026): one list of permission requests and waiting
 // sessions, oldest first, and a pane with the selected one. Requests are answered in the pane; other asks are
-// answered in their session. The pane shows the risk, then the card with the effect, the source, Allow and Deny. Right to left mirrors the two panes (the grid follows the page direction).
-// The risk mark has its place but no value: the policy engine brings it (P2-021, P2-023); nothing is invented.
+// answered in their session. The pane shows the card with the risk, the effect, the source, Allow and Deny. Right to left mirrors the two panes (the grid follows the page direction).
+// The risk mark shows the level the policy engine gives each request (P2-023).
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useNow } from "../hooks/useNow.ts";
@@ -20,16 +20,8 @@ import { isTypingTarget } from "../lib/welcome.ts";
 import type { LiveState } from "../lib/stream.ts";
 import { DecisionCard } from "./Decisions.tsx";
 import { AskCard, reasonText } from "./NeedsYou.tsx";
+import { RiskMark } from "./RiskMark.tsx";
 import { Shape } from "./Status.tsx";
-
-/** The risk mark's place (board decision 1). Empty until the policy engine sets a level: said in words, never guessed. */
-export function RiskMark({ t, wide = false }: { t: T; wide?: boolean }) {
-  return (
-    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-dashed border-hairline px-1.5 text-[11px] text-stone" title={t("inbox.riskNone")}>
-      <span aria-hidden>?</span>{wide ? t("inbox.riskNone") : <span className="sr-only">{t("inbox.riskNone")}</span>}
-    </span>
-  );
-}
 
 const titleOf = (e: Entry, t: T) => (e.type === "decision" ? t("decision.title", { tool: e.d.tool }) : reasonText(e.ask, t));
 const whoOf = (e: Entry, t: T) => (e.type === "decision" ? (project(e.d.cwd) ?? t("decision.fromSession")) : e.ask.who);
@@ -84,7 +76,7 @@ export function NeedsTab({ s, live, t, lang, pins }: { s: Sitrep; live: LiveStat
               <li key={e.key}>
                 <button type="button" aria-current={on ? "true" : undefined} onClick={() => setSel(e.key)}
                   className={`flex w-full flex-col gap-1 px-4 py-2.5 text-start text-sm transition-colors ${on ? "bg-sunken shadow-[inset_2px_0_0_var(--torii)] rtl:shadow-[inset_-2px_0_0_var(--torii)]" : "hover:bg-sunken"}`}>
-                  <span className="flex w-full items-center gap-2 font-medium"><Shape kind="needs" /><span className="truncate">{titleOf(e, t)}</span>{e.type === "decision" && <span className="ms-auto"><RiskMark t={t} /></span>}</span>
+                  <span className="flex w-full items-center gap-2 font-medium"><Shape kind="needs" /><span className="truncate">{titleOf(e, t)}</span>{e.type === "decision" && <span className="ms-auto"><RiskMark level={e.d.risk} t={t} /></span>}</span>
                   <span className="flex w-full items-baseline gap-2 text-xs text-stone">
                     <bdi className="truncate">{whoOf(e, t)}</bdi>
                     <span className="ms-auto shrink-0 tabular-nums">{e.waitMs === undefined ? t("inbox.waitUnknown") : t("needs.waiting", { d: duration(e.waitMs, lang) })}</span>
@@ -108,7 +100,6 @@ export function NeedsTab({ s, live, t, lang, pins }: { s: Sitrep; live: LiveStat
           <p className="text-sm"><span className="font-semibold">{t("why.label")}</span> {whyNow(picked, t, lang)}</p>
           {picked.type === "decision" ? (
             <>
-              <p className="flex items-center gap-2 text-sm"><span className="text-stone">{t("inbox.risk")}</span><RiskMark t={t} wide /></p>
               <ul><DecisionCard key={picked.key} d={picked.d} t={t} now={now} order={order?.key === picked.key ? order : undefined} /></ul>
             </>
           ) : (

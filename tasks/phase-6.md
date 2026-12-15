@@ -12,7 +12,7 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 |---|---|---|---|---|---|---|
 | P6-001 | Phone access: how the phone reaches the cockpit (a private network the user chooses, or the agent tool's native remote control), pairing a phone, sign-in, off by default | design | ✅ done | any | - | [design](../docs/design/P6-001-phone-access.md) |
 | P6-002 | Installable web app and push: manifest, service worker, what a push may carry; whether a private-network address is a secure context for them [TO VERIFY] | design | ✅ done | any | - | [design](../docs/design/P6-002-web-app-push.md) |
-| P6-003 | Server: a second listener on the address the user picks, off by default, phone sign-in required; the `127.0.0.1` listener unchanged (board Q1: A) | feat | 🟢 ready | any | P6-001, P6-012, P6-004 | [design](../docs/design/P6-001-phone-access.md) |
+| P6-003 | Server: a second listener on the address the user picks, off by default, phone sign-in required; the `127.0.0.1` listener unchanged (board Q1: A) | feat | ✅ done | any | P6-001, P6-012, P6-004 | [design](../docs/design/P6-001-phone-access.md) |
 | P6-004 | Core: paired phones in the control state (pair with a code shown on the PC screen, list, revoke), human source only, audited | feat | ✅ done | any | P6-001, P5-011 | [design](../docs/design/P6-001-phone-access.md) |
 | P6-005 | UI: phone layout of the cockpit: Needs you first, the decision card at full width | feat | 🎨 design | any | P6-001, P2-044 | - |
 | P6-006 | UI: web app manifest and a service worker that caches the UI shell only, never data | feat | ✅ done | any | P6-002 | [design](../docs/design/P6-002-web-app-push.md) |
@@ -48,13 +48,13 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 |---|---|---|---|---|---|---|
 | P6-040 | Webhooks: incoming (who may reach them, a token per hook, limits) and outgoing (destinations, send gate, risk level) | design | ✅ done | any | - | [design](../docs/design/P6-040-webhooks.md) |
 | P6-041 | One inbox: which items (decisions, human steps, channel messages, webhooks, captures), their order, and read state in the control state | design | ✅ done | any | - | [design](../docs/design/P6-041-inbox.md) |
-| P6-042 | Server: incoming webhook route, a token per hook, body and rate limits, secret redaction; reach beyond loopback as the board picks (Q4) | feat | 🟢 ready | any | P6-040, P6-048, P5-013 | [design](../docs/design/P6-040-webhooks.md) |
+| P6-042 | Server: incoming webhook route, a token per hook, body and rate limits, secret redaction; reach beyond loopback as the board picks (Q4) | feat | ✅ done | any | P6-040, P6-048, P5-013 | [design](../docs/design/P6-040-webhooks.md) |
 | P6-043 | Core: outgoing webhooks as actions through the policy engine and the send gate, audited (board Q5) | feat | 🟢 ready | any | P6-040, P3-040, P4-028 | [design](../docs/design/P6-040-webhooks.md) |
 | P6-044 | Core: the inbox fold: one list from Needs you, human steps, channel messages and webhooks, read state in the control state (pure) | feat | 🟢 ready | any | P6-041, P2-041, P3-053 | [design](../docs/design/P6-041-inbox.md) |
 | P6-045 | UI: the inbox view, with a filter by channel | feat | 🟢 ready | any | P6-044, P6-049 | [design](../docs/design/P6-041-inbox.md) |
 | P6-046 | Test: one item from each channel lands once in the inbox (milestone M6-C) | test | 🎨 design | any | P6-044, P6-024, P6-042 | - |
 | P6-047 | Docs: `docs/webhooks.md` and the inbox | docs | 🎨 design | any | P6-046 | - |
-| P6-048 | Core: the connection kind `webhook`, and the pure redact-and-label of a webhook body (secret scanner, S2 or S3, cut at 16 KiB) | feat | 🟢 ready | any | P6-040 | [design](../docs/design/P6-040-webhooks.md) |
+| P6-048 | Core: the connection kind `webhook`, and the pure redact-and-label of a webhook body (secret scanner, S2 or S3, cut at 16 KiB) | feat | ✅ done | any | P6-040 | [design](../docs/design/P6-040-webhooks.md) |
 | P6-049 | Server: `GET /api/inbox` (filter by channel, titles through the send gate) and `POST /api/inbox/read` | feat | 🟢 ready | any | P6-044 | [design](../docs/design/P6-041-inbox.md) |
 
 ## D. Bots registry and capture (M6-D)
@@ -71,7 +71,7 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 | P6-067 | Test: a capture reaches the right project (milestone M6-D) | test | 🎨 design | any | P6-065 | - |
 | P6-068 | Docs: `docs/capture.md` and the bot profile format | docs | 🎨 design | any | P6-067 | - |
 | P6-069 | Core: the pure check of a bot profile, format v1 (fields, capabilities from the action kinds, ceiling L0 to L2, a higher format refused) | feat | ✅ done | any | P6-060 | [design](../docs/design/P6-060-bot-profile.md) |
-| P6-070 | Core: the capture store in `<home>/captures/` (photo, screenshot, voice file, link), type checks by first bytes, size limits, label S2 or S3 | feat | 🟢 ready | any | P6-061 | [design](../docs/design/P6-061-capture.md) |
+| P6-070 | Core: the capture store in `<home>/captures/` (photo, screenshot, voice file, link), type checks by first bytes, size limits, label S2 or S3 | feat | ✅ done | any | P6-061 | [design](../docs/design/P6-061-capture.md) |
 
 ## E. Phase exit (M6-E)
 

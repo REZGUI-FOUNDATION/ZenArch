@@ -30,14 +30,14 @@ The tasks of phase 5, one pull request each. What the phase delivers and its mil
 | P5-026 | ACP: stdio JSON-RPC client with line limits and refused methods | feat | ✅ done | any | P5-002 | - |
 | P5-027 | ACP: pure fold of `session/update` to session states | feat | ✅ done | any | P5-002 | - |
 | P5-028 | ACP: permission requests become decision cards; no answer means reject | feat | ✅ done | any | P5-026 | - |
-| P5-029 | ACP: launch an agent command from a list the human edits, audited; permission requests become cards, no answer means reject; never Claude (board 15/12/2026, Q11) | feat | 🟢 ready | any | P5-027, P5-028 | [Q11](../docs/design/BOARD_QUESTIONS_P45.md) |
-| P5-030 | Test: two fake ACP agents show in the register (milestone M5-B) | test | 🟢 ready | any | P5-029 | - |
+| P5-029 | ACP: launch an agent command from a list the human edits, audited; permission requests become cards, no answer means reject; never Claude (board 15/12/2026, Q11) | feat | ✅ done | any | P5-027, P5-028 | [Q11](../docs/design/BOARD_QUESTIONS_P45.md) |
+| P5-030 | Test: two fake ACP agents show in the register (milestone M5-B) | test | ✅ done | any | P5-029 | - |
 | P5-031 | CI: install job with Node.js hidden on Ubuntu and macOS (prints the command, stops) | test | ✅ done | any | P5-005 | - |
 | P5-032 | CI: install job with Node.js hidden on Windows (winget path) | test | ✅ done | any | P5-005 | - |
 | P5-033 | CI: Linux container with no Node.js, two commands to a running `zenarch doctor` (milestone M5-E) | test | ✅ done | any | P5-031 | - |
 | P5-034 | Core: install recipe format and its check (forbidden patterns refused) | feat | ✅ done | any | P5-005 | - |
-| P5-035 | Core: recipe runner with audit and reverse rollback; the human confirms each step that changes the PC (board 15/12/2026, Q12) | feat | 🟢 ready | any | P5-034 | [Q12](../docs/design/BOARD_QUESTIONS_P45.md) |
-| P5-036 | Recipe: Claude Code hooks for ZenArch (what `zenarch setup` does) | feat | 🟢 ready | any | P5-035 | - |
+| P5-035 | Core: recipe runner with audit and reverse rollback; the human confirms each step that changes the PC (board 15/12/2026, Q12) | feat | ✅ done | any | P5-034 | [Q12](../docs/design/BOARD_QUESTIONS_P45.md) |
+| P5-036 | Recipe: Claude Code hooks for ZenArch (what `zenarch setup` does) | feat | ✅ done | any | P5-035 | - |
 | P5-037 | UI: install wizard (questions, steps, "ready" only when tests pass) | feat | 🟢 ready | any | P5-036 | - |
 | P5-038 | Template: `templates/adapter/` with client, normalizer, plugin, fixture and tests | feat | ✅ done | any | P5-006 | - |
 | P5-039 | CI: type-check and test the template | test | ✅ done | any | P5-038 | - |

@@ -7,6 +7,7 @@ import { mkdirSync, readdirSync, statSync, watch } from "node:fs";
 import type { FSWatcher } from "node:fs";
 import type { ServerResponse } from "node:http";
 import path from "node:path";
+import { withRisk } from "../core/decision-risk.ts";
 import { listPending } from "../core/decisions.ts";
 import { resolveInside } from "../core/paths.ts";
 import { SECURITY_HEADERS } from "./guard.ts";
@@ -72,7 +73,7 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
   const clients = new Set<ServerResponse>();
   let seq = 0;
   const message = (): string => `id: ${++seq}\nevent: sitrep\ndata: ${JSON.stringify(currentSitrep(home, new Date(), true))}\n\n`;
-  const decisions = (): string => `id: ${++seq}\nevent: decisions\ndata: ${JSON.stringify({ pending: listPending(home) })}\n\n`;
+  const decisions = (): string => `id: ${++seq}\nevent: decisions\ndata: ${JSON.stringify({ pending: withRisk(listPending(home), home) })}\n\n`;
   const broadcast = (make: () => string) => () => {
     if (clients.size === 0) return;
     const text = make();

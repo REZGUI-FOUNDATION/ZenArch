@@ -21,4 +21,8 @@ The run takes its rows with `node scripts/tasks.mjs next --run phase-7` (PR #395
 | P7-062 | #485 | merged | `src/core/operations.ts`: control log `operations`, pure fold; the human creates or accepts, a lead proposes; only ZenArch records steps and compensations, and only in order; out-of-order or wrong-source records are problems, never applied |
 | P7-067 | #489 | merged | compensationFor and nextCompensation; 3 tests pass |
 | P7-044 | #495 | merged | routing.json, routeFor and setRouting (human only, audited routing.change); 4 tests pass |
-| P7-064 | (this PR) | open | buildPack: brief, hand-over, receipts, reports, each labelled and gated; 64 KiB; 3 tests pass |
+| P7-064 | #500 | merged | buildPack: brief, hand-over, receipts, reports, each labelled and gated; 64 KiB; 3 tests pass |
+| P7-063 | #509 | merged | proposeNext and answerCompensation (approve, handled, decline); git lines shown to copy, board question Q27; row P7-070 added; 2 tests pass |
+| P7-022 | #515 | merged | review-step.ts (reviewer of another tree, human assigns, verdict receipt) and the receipt field review; row P7-029 added; 4 tests pass |
+| P7-023 | #523 | merged | send-back.ts: a fail verdict, or a failed check with the gate on, returns the task to its lead; 3 send-backs then held; 4 tests pass |
+| P7-029 | (this PR) | open | review-gate.ts and the done gate in moveTask: with review.json on, a non-human done of a delegated task waits for a reviewer pass; 3 tests pass |
