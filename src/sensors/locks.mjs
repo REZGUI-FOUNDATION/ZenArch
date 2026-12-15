@@ -48,11 +48,22 @@ export function lockState(lock, holder, now) {
   return lock.holder === holder ? "mine" : "held";
 }
 
+// Windows refuses to open, rename or link a file another process is renaming or deleting at that moment
+// (EPERM, EBUSY, EACCES). Those mean "someone else is busy with it": wait a little and look again.
+const BUSY = new Set(["EPERM", "EBUSY", "EACCES"]);
+const ATTEMPTS = 8;
+const busy = (e) => Boolean(e && BUSY.has(e.code));
+function pause(attempt) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 2 + attempt * 3);
+}
+
+/** undefined when there is no lock file; { busy: true } when another process holds it right now. */
 function readLockFile(file) {
   try {
     return { lock: parseLock(readFileSync(file, "utf8")) };
   } catch (e) {
-    return e && e.code === "ENOENT" ? undefined : { lock: undefined };
+    if (e && e.code === "ENOENT") return undefined;
+    return busy(e) ? { busy: true, lock: undefined } : { lock: undefined };
   }
 }
 
@@ -70,7 +81,8 @@ export function takeLock(home, filePath, holder, now = new Date()) {
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   const file = path.join(dir, lockName(filePath));
   const full = path.resolve(filePath);
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
+    if (attempt > 0) pause(attempt);
     // Write the whole lock to a temp file, then link it in: the link fails if a lock exists, and a reader
     // never sees a half-written lock.
     const tmp = `${file}.${randomUUID()}.tmp`;
@@ -79,18 +91,25 @@ export function takeLock(home, filePath, holder, now = new Date()) {
       linkSync(tmp, file);
       return { ok: true, renewed: false, lock: parseLock(readFileSync(file, "utf8")) };
     } catch (e) {
+      if (busy(e)) continue;
       if (!e || e.code !== "EEXIST") throw e;
     } finally {
       rmSync(tmp, { force: true });
     }
     const found = readLockFile(file);
-    if (found === undefined) continue; // released between the two calls: try again
+    if (found === undefined || found.busy) continue; // released or being moved right now: try again
     const state = found.lock === undefined ? "expired" : lockState(found.lock, holder, now);
     if (state === "held") return { ok: false, lock: found.lock };
     if (state === "mine") {
       const tmp = `${file}.${randomUUID()}.tmp`;
       writeFileSync(tmp, lockText(full, holder, found.lock.taken, now), { mode: 0o600 });
-      renameSync(tmp, file);
+      try {
+        renameSync(tmp, file);
+      } catch (e) {
+        rmSync(tmp, { force: true });
+        if (busy(e)) continue;
+        throw e;
+      }
       return { ok: true, renewed: true, lock: parseLock(readFileSync(file, "utf8")) };
     }
     // Expired or broken: whoever renames it away first takes it over; the others see it gone and retry.
@@ -100,15 +119,15 @@ export function takeLock(home, filePath, holder, now = new Date()) {
     try {
       renameSync(file, stale);
     } catch (e) {
-      if (!e || e.code !== "ENOENT") throw e;
-      continue;
+      if (e && (e.code === "ENOENT" || busy(e))) continue;
+      throw e;
     }
     const moved = readLockFile(stale);
     if (moved?.lock !== undefined && lockState(moved.lock, holder, now) !== "expired") {
       try {
         linkSync(stale, file);
       } catch (e) {
-        if (!e || e.code !== "EEXIST") throw e;
+        if (!e || (e.code !== "EEXIST" && !busy(e))) throw e;
       }
     }
     rmSync(stale, { force: true });
