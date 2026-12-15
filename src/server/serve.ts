@@ -8,6 +8,7 @@ import { createOpenClawPlugin } from "../adapters/openclaw/plugin.ts";
 import { createPaperclipPlugin } from "../adapters/paperclip/plugin.ts";
 import { AuditLog } from "../core/audit.ts";
 import { startDecisionCleaner } from "../core/decisions-clean.ts";
+import { newKey } from "../sensors/answer-mac.mjs";
 import { startPolicyInbox } from "../core/policy-audit.ts";
 import { ensureWatchStart } from "../core/policy-watch.ts";
 import { EventBus } from "../core/events.ts";
@@ -86,6 +87,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   }
   const stream = createStream(options.home);
   const cleaner = startDecisionCleaner(options.home);
+  newKey(options.home); // a fresh answer key at each start (P2-119): answers signed before no longer count
   // Policy decisions the hooks wrote to their inbox go to the audit log every two seconds (P2-037).
   const policyInbox = startPolicyInbox(options.home);
   // The policy starts watching for three days, from the first start with no policy document (P2-115).

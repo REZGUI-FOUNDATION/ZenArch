@@ -9,7 +9,8 @@ import { writeAnswer } from "../src/core/decisions.ts";
 import { auditView } from "../src/server/audit-route.ts";
 import { decisionsRoute } from "../src/server/decisions-route.ts";
 import { startServer } from "../src/server/http.ts";
-import { hookOutput, pendingRequest } from "../src/sensors/decide.mjs";
+import { readKey } from "../src/sensors/answer-mac.mjs";
+import { hookOutput, pendingRequest, verifiedOutput } from "../src/sensors/decide.mjs";
 
 const A = "11111111-1111-4111-8111-111111111111";
 const B = "22222222-2222-4222-8222-222222222222";
@@ -30,6 +31,14 @@ test("allow: the hook turns the answer file into its allow decision; a second an
     assert.deepEqual(hookOutput(answer(A)), { hookSpecificOutput: { hookEventName: "PermissionRequest", decision: { behavior: "allow" } } });
     assert.equal(writeAnswer(home, A, "deny", undefined, T0), "answered");
     assert.deepEqual(readdirSync(path.join(home, "decisions", "answers")), [`${A}.json`]); // no temp file left
+  }));
+
+test("the server signs each answer with the key of the data home; the hook verifies it (P2-119)", () =>
+  withHome((home, answer) => {
+    assert.equal(writeAnswer(home, A, "deny", "  not now ", T0), "ok");
+    const result = verifiedOutput(answer(A), A, readKey(home));
+    assert.deepEqual(result.output?.hookSpecificOutput.decision, { behavior: "deny", message: "not now" });
+    assert.equal(verifiedOutput(answer(A), B, readKey(home)).reason, "bad-mac");
   }));
 
 test("deny carries the trimmed message; unknown, bad and expired ids write nothing", () =>
