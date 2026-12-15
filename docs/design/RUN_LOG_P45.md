@@ -9,3 +9,4 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | P4-006 to P4-009 | [#276](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/276) | merged | Design notes; split into P4-039 to P4-059; board Q5, Q6 |
 | P4-010 | [#277](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/277) | merged | Permission flags from a manifest; 4 tests |
 | P4-011 | [#279](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/279) | merged | Child shim; macOS needed real temp paths (fixed in the PR) |
+| P4-012 | [#282](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/282) | merged | Plugin host; 5 tests |
