@@ -1,0 +1,1 @@
+OpenClaw adapter normalizer: an allow-list of session fields, checked against a redacted answer recorded from a real loopback OpenClaw 2026.12.12 gateway, and `scripts/openclaw-fixture.mjs` to record a new one (thanks @reztahardz)

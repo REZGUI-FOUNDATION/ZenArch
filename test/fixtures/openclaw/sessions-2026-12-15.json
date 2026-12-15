@@ -1,0 +1,133 @@
+{
+ "recorded": "OpenClaw 2026.12.12 (7ee53db), gateway --dev --bind loopback --auth none, 15/12/2026; one session created with no model configured. Paths redacted.",
+ "sessions.list": {
+  "ts": 1797343843353,
+  "path": "/home/user/.openclaw/agents/dev/agent/openclaw-agent.sqlite",
+  "count": 1,
+  "totalCount": 1,
+  "limitApplied": 100,
+  "nextOffset": null,
+  "hasMore": false,
+  "owners": [],
+  "defaults": {
+   "modelProvider": null,
+   "model": null,
+   "contextTokens": null,
+   "communication": {
+    "send": "always",
+    "receive": "always"
+   },
+   "modelSelectionTarget": "session"
+  },
+  "sessions": [
+   {
+    "key": "agent:dev:dashboard:24149805-0abf-4631-ad15-c8ac8da00d8c",
+    "sessionModelRevision": "P17pOKB63H4FTOW4XNZTdqX4iS3SDwUwLqUcXBrPJNE",
+    "visibility": "shared",
+    "effectiveCommunication": {
+     "send": "always",
+     "receive": "always"
+    },
+    "permissionModePending": false,
+    "spawnDepth": 0,
+    "createdVia": "operator",
+    "participants": [
+     {
+      "identity": {
+       "type": "observation",
+       "pluginId": null,
+       "accountId": null,
+       "senderKind": "unknown",
+       "id": "cli"
+      }
+     }
+    ],
+    "expandedParticipants": [
+     {
+      "identity": {
+       "type": "observation",
+       "pluginId": null,
+       "accountId": null,
+       "senderKind": "unknown",
+       "id": "cli"
+      }
+     }
+    ],
+    "participantCount": 1,
+    "createdAt": 1797343828633,
+    "kind": "direct",
+    "label": "fixture-a",
+    "classification": "direct",
+    "agentId": "dev",
+    "isMain": false,
+    "isDock": false,
+    "isBackground": false,
+    "displayName": "fixture-a",
+    "hasMessages": true,
+    "chatType": "direct",
+    "updatedAt": 1797343830319,
+    "archived": false,
+    "pinned": false,
+    "sidebarRoot": false,
+    "unread": true,
+    "lastInteractionAt": 1797343829338,
+    "lastActivityAt": 1797343829338,
+    "sessionId": "8efbbc3d-fcae-48ac-8e65-116759909afd",
+    "lifecycleRevision": "5f60bb82-584e-487b-a8e1-1dc5c29a46ab",
+    "systemSent": false,
+    "abortedLastRun": false,
+    "thinkingLevels": [],
+    "thinkingOptions": [],
+    "effectiveResponseUsage": "off",
+    "effectiveQueueMode": "steer",
+    "modelOverrideSource": null,
+    "runtimeSelectionLocked": false,
+    "agentRuntime": {
+     "id": "openclaw",
+     "cloudPlacementSupported": true,
+     "cloudPlacementExecutionMode": "worker-turn",
+     "devicePlacement": {
+      "requiredNodeCommands": [],
+      "consumesWorkerSlot": true
+     },
+     "devicePlacementSupported": true,
+     "source": "implicit"
+    },
+    "snapshotAt": 1797343843353,
+    "suppressErrorNotice": false,
+    "startedAt": 1797343829338,
+    "totalTokens": 0,
+    "totalTokensFresh": true,
+    "hasBoard": false,
+    "titlePending": false,
+    "childOwnerSessionKeys": [],
+    "hasActiveRun": false,
+    "activeRunIds": [],
+    "sharingRole": "owner",
+    "sendDisabledReason": null,
+    "workspaceReadDisabledReason": null
+   }
+  ]
+ },
+ "agents.list": {
+  "defaultId": "dev",
+  "ownership": "sole",
+  "selectionRequired": false,
+  "mainKey": "main",
+  "scope": "per-sender",
+  "agents": [
+   {
+    "id": "dev",
+    "name": "C3-PO",
+    "identity": {
+     "name": "C3-PO",
+     "theme": "protocol droid",
+     "emoji": "🤖"
+    },
+    "workspace": "/home/user/.openclaw/workspace-dev",
+    "workspaceGit": false,
+    "model": {}
+   }
+  ]
+ }
+}
