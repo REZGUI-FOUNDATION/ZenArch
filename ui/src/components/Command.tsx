@@ -60,7 +60,7 @@ export function Command({ s, live, now, t, lang, level, voice, voiceOn, onVoiceO
     onSession={setPicked} threads={threads} noticeSeen={noticeSeen} onNoticeSeen={onNoticeSeen} cwd={target === "local" ? null : chat.cwd} />;
   const bar = <CommandBar t={t} lang={lang} chat={chat} local={local} voice={voice} voiceOn={voiceOn} onVoiceOn={onVoiceOn} onNewChat={() => setNewChat((n) => n + 1)} onSession={setPicked} target={target} tools={tools} usage={<UsageLine t={t} lang={lang} quota={s.quota} line={chat.line} now={now} />} thread={threads.thread} onAssistant={onAssistant}
     {...(selected !== undefined ? { session: selected } : {})} {...(name !== undefined ? { name } : {})} />;
-  const top = <StatTiles counts={tally(rows)} needs={waitingCount(s)} oldest={oldestWait(s.needsYou.map((x) => x.waitingMs))} quota={s.quota} t={t} lang={lang} />;
+  const top = <StatTiles counts={tally(rows)} needs={waitingCount(s, live.decisions)} oldest={oldestWait(s.needsYou.map((x) => x.waitingMs))} quota={s.quota} t={t} lang={lang} />;
   const welcome = isFirstRun(s) && <Welcome t={t} assistant={assistant} onPick={onAssistant} />;
   const [brief, setBrief] = useState(false);
   const closeBrief = useCallback(() => setBrief(false), []);
