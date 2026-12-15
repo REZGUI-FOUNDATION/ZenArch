@@ -5,4 +5,4 @@ One line per task of the phase 6 cloud run (`phase-6` in [tasks/runs.md](../../t
 | Task | PR | State | Result |
 |---|---|---|---|
 | P6-001 | [#397](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/397) | merged | Design note phone access; board Q1 answered A by the standing answer; split into P6-012 to P6-014 |
-| P6-002 | [TO COMPLETE] | open | Design note web app and push; secure-context facts [TO VERIFY]; Q2 waits for the board; split adds P6-015 |
+| P6-002 | [TO COMPLETE] | open | Design note web app and push; secure-context facts [TO VERIFY]; Q2 answered A by the board (#402); split adds P6-015 |

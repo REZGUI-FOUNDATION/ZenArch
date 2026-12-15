@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { BEND, control, curve, LAG, middle, SWAY } from "../ui/src/lib/curve.ts";
+import { BEND, control, curve, LAG, middle, side, SWAY } from "../ui/src/lib/curve.ts";
 import { buildSim, pin, REST, settled, step } from "../ui/src/lib/springs.ts";
 
 test("curve: at rest a link bends gently to one side; bend 0 is straight", () => {
@@ -19,6 +19,14 @@ test("curve: in motion the middle trails behind the moving ends, never further t
   assert.equal(cy, 100 * LAG, "both ends go up, so the middle hangs below");
   const [, far] = control({ ...a, vy: -1e6 }, { ...b, vy: -1e6 }, 0);
   assert.ok(Math.abs(far - 100 * SWAY) < 1e-9, "a wild flick is capped");
+});
+
+test("curve: each link bends to its own side, the same every time, and links do not all bend one way (P1-084)", () => {
+  assert.equal(side("s:a"), side("s:a"));
+  const sides = new Set(["s:a", "s:b", "s:c", "s:d", "s:e", "s:f"].map(side));
+  assert.deepEqual([...sides].sort(), [-1, 1]);
+  const [, up] = control({ x: 0, y: 0 }, { x: 100, y: 0 }, -BEND);
+  assert.equal(up, -100 * BEND, "a negative bend goes to the other side");
 });
 
 const points = [{ key: "c", x: 0, y: 0, r: 60 }, { key: "hub", x: 200, y: 0, r: 40 }, { key: "a", x: 300, y: 0, r: 30 }, { key: "b", x: 300, y: 80, r: 30 }];

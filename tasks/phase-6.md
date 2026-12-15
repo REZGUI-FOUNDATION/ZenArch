@@ -16,7 +16,7 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 | P6-004 | Core: paired phones in the control state (pair with a code shown on the PC screen, list, revoke), human source only, audited | feat | 🟢 ready | any | P6-001, P5-011 | [design](../docs/design/P6-001-phone-access.md) |
 | P6-005 | UI: phone layout of the cockpit: Needs you first, the decision card at full width | feat | 🎨 design | any | P6-001, P2-044 | - |
 | P6-006 | UI: web app manifest and a service worker that caches the UI shell only, never data | feat | 🟢 ready | any | P6-002 | [design](../docs/design/P6-002-web-app-push.md) |
-| P6-007 | Push: one push when Needs you changes, its content limited by the send gate (board Q2) | feat | 🙋 board | any | P6-002, P6-015, P4-028, P2-091 | [Q2](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P6-007 | Push: one push when Needs you changes, its content limited by the send gate (board Q2: A) | feat | 🟢 ready | any | P6-002, P6-015, P4-028, P2-091 | [design](../docs/design/P6-002-web-app-push.md) |
 | P6-008 | The attention manager on the phone: levels and quiet hours decide which push goes out | feat | 🎨 design | any | P6-007, P2-092 | - |
 | P6-009 | Test: a decision answered from a phone-size browser through the second listener, audited with the human source and the paired phone (milestone M6-A) | test | 🎨 design | any | P6-003, P6-004, P6-005, P6-013 | - |
 | P6-010 | Live check on a real phone: pair, install, answer a decision, revoke [TO VERIFY] which phone browsers to cover | test | 🎨 design | day | P6-009 | - |
@@ -33,7 +33,7 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 | P6-020 | Chat channel: Telegram as the first example; its bot token and rule 4; what a message may carry; how a reply becomes an answer | design | 🟢 ready | any | - | [Q3](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 | P6-021 | The bots lead: what it is (an agent the human marks to lead bots, never ZenArch itself), what it may do, at which risk levels | design | 🟢 ready | any | - | - |
 | P6-022 | Core: the channel contract of `adapter-bot` plugins: a message in is an event; a message out is an action through the policy engine and the send gate | feat | 🎨 design | any | P6-020, P3-040, P4-028 | - |
-| P6-023 | Plugin: Telegram channel, isolated, its token kept like the local gateway key, never logged or sent to the browser (board Q3) | feat | 🙋 board | any | P6-022, P4-015 | [Q3](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P6-023 | Plugin: Telegram channel, isolated, its token kept like the local gateway key, never logged or sent to the browser (board Q3) | feat | 🎨 design | any | P6-022, P4-015 | [Q3](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 | P6-024 | A decision answered from the channel: allow or deny from the paired chat only, human source and channel in the audit | feat | 🎨 design | any | P6-022, P2-003 | - |
 | P6-025 | Core: the bots lead mark, human source only, audited, like the "may lead" mark | feat | 🎨 design | any | P6-021, P3-025 | - |
 | P6-026 | Test: a decision answered from a fake channel; a reply from an unpaired chat refused and audited (milestone M6-B) | test | 🎨 design | any | P6-024 | - |
@@ -46,7 +46,7 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 | P6-040 | Webhooks: incoming (who may reach them, a token per hook, limits) and outgoing (destinations, send gate, risk level) | design | 🟢 ready | any | - | [Q4, Q5](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 | P6-041 | One inbox: which items (decisions, human steps, channel messages, webhooks, captures), their order, and read state in the control state | design | 🟢 ready | any | - | - |
 | P6-042 | Server: incoming webhook route, a token per hook, body and rate limits, secret redaction; reach beyond loopback as the board picks (Q4) | feat | 🙋 board | any | P6-040, P5-013 | [Q4](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P6-043 | Core: outgoing webhooks as actions through the policy engine and the send gate, audited (board Q5) | feat | 🙋 board | any | P6-040, P3-040, P4-028 | [Q5](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P6-043 | Core: outgoing webhooks as actions through the policy engine and the send gate, audited (board Q5) | feat | 🎨 design | any | P6-040, P3-040, P4-028 | [Q5](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 | P6-044 | Core: the inbox fold: one list from Needs you, human steps, channel messages and webhooks, read state in the control state (pure) | feat | 🎨 design | any | P6-041, P2-041, P3-053 | - |
 | P6-045 | UI: the inbox view, with a filter by channel | feat | 🎨 design | any | P6-044 | - |
 | P6-046 | Test: one item from each channel lands once in the inbox (milestone M6-C) | test | 🎨 design | any | P6-044, P6-024, P6-042 | - |

@@ -10,6 +10,7 @@ One row per unattended run (since 15/12/2026). How it works: [README.md](README.
 | `needs-you` | Network map, Needs-you, alerts, lead, Daily Review | `docs/design/RUN_LOG_P2_UI.md` | P1-083, P1-084, P1-086, P2-041 to P2-044, P2-061, P2-062, P2-064, P2-065, P2-072, P2-081 to P2-083, P2-091 to P2-094 |
 | `phase-6` | Phase 6 | `docs/design/RUN_LOG_P6.md` | P6-001 to P6-081 |
 | `phase-7` | Phase 7 | `docs/design/RUN_LOG_P7.md` | P7-001 to P7-081 |
+| `phase-8` | Phase 8 | `docs/design/RUN_LOG_P8.md` | P8-001 to P8-081 |
 
 **Phases 6 to 10** (the board, 15/12/2026: go on through phase 10)
 - The run on `claude/jolly-lamport-34rn8h` writes the task files of phases 8, 9 and 10, and nothing else. The design rows of phase 6 moved to the run `phase-6`.
@@ -21,4 +22,4 @@ One row per unattended run (since 15/12/2026). How it works: [README.md](README.
 
 **Shared files.** A run changes only its own rows in `tasks/`, its own phase in `docs/roadmap/`, and its own questions. Merge `main` before each pull request and keep both sides of a conflict. A core file that another open pull request is changing is left until that one is merged.
 
-**Questions these runs write** (`docs/design/BOARD_QUESTIONS_*.md`): the board answered them in advance on 15/12/2026: take the recommendation. Write it on the `Your answer:` line as `A. ... (board 15/12/2026, by its standing answer)`, set the rows that waited to `ready`, and go on. This includes the question of P2-118 ([#331](https://github.com/REZGUI-FOUNDATION/ZenArch/issues/331)): once its design note is merged, build the recommended option. It does not include publishing (npm, releases), spending money, sending user data off the PC, loosening a hard rule of AGENTS.md, or a live check on a real PC: those rows stay with the board. For phase 6 this means Q2 (a phone push), Q3 (a channel token) and Q5 (outgoing webhooks) wait for the board.
+**Questions these runs write** (`docs/design/BOARD_QUESTIONS_*.md`): the board answered them in advance on 15/12/2026: take the recommendation. Write it on the `Your answer:` line as `A. ... (board 15/12/2026, by its standing answer)`, set the rows that waited to `ready`, and go on. This includes the question of P2-118 ([#331](https://github.com/REZGUI-FOUNDATION/ZenArch/issues/331)): once its design note is merged, build the recommended option. It does not include publishing (npm, releases), spending money, sending user data off the PC, loosening a hard rule of AGENTS.md, or a live check on a real PC: those rows stay with the board. The board answered Q2, Q3 and Q5 of phase 6 itself on 15/12/2026 (A each): P6-007, P6-023 and P6-043 may be built once their design rows are done.
