@@ -31,3 +31,4 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | P4-034 | [#313](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/313) | merged | Autonomy store; milestone M4-E test |
 | P4-037 | [#314](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/314) | merged | /api/autonomy read and confirmed write |
 | P4-038 | [#315](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/315) | merged | docs/autonomy.md |
+| P4-039 | [#316](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/316) | merged | Budget rules; 3 tests |
