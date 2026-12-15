@@ -30,3 +30,18 @@ Design: [P3-001](P3-001-tasks-tab.md). Statuses: inbox, ready, doing, waiting, r
 
 Your answer:
 
+## Q4. Which agents may take delegated work before you mark any? (P3-025)
+Design: [P3-002](P3-002-agent-register.md). A mark is a permission: only you set it.
+- **A. None: an agent takes work only after you mark it "may lead".** (Recommended: ZenArch never grants an agent a permission on its own.)
+- B. Any live interactive session in a project folder you opened from ZenArch.
+- C. Any live interactive session.
+
+Your answer:
+
+## Q5. How does a task reach its lead by default? (P3-036)
+Design: [P3-003](P3-003-delegation.md). Both ways are interactive sessions (rule 4).
+- **A. A new session in a visible terminal in the task's folder, with the brief as its first message; a live marked session only when you pick it.** (Recommended: the task gets a clean context and you see it start.)
+- B. The first live session marked as lead, else a new session.
+- C. Always ask at hand-off time.
+
+Your answer:
