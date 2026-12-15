@@ -20,7 +20,8 @@ A developer or an AI agent reads a phase file here to understand the plan, then 
 - [phase-6.md](phase-6.md): Field communications (after 1.0)
 - [phase-7.md](phase-7.md): Chain of command and orchestra (after 1.0)
 - [phase-8.md](phase-8.md): Headquarters and marketplace (after 1.0)
-- [after-1.0.md](after-1.0.md): phases 9 to 10
+- [phase-9.md](phase-9.md): Life, business and the physical world (after 1.0)
+- [after-1.0.md](after-1.0.md): phases 10 to 10
 
 ## Milestone rows
 

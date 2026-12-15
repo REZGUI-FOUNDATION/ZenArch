@@ -31,7 +31,7 @@ import { COMPANY_TOOL, SESSION_TOOL } from "../lib/rows.ts";
 import type { Kind, Row } from "../lib/rows.ts";
 import { Mark } from "./Mark.tsx";
 import { CENTRE, useElastic } from "./useElastic.ts";
-import { BEND, curve, middle } from "../lib/curve.ts";
+import { BEND, curve, middle, side } from "../lib/curve.ts";
 import type { Tint } from "./Mark.tsx";
 
 const NONE: ReadonlyMap<string, number> = new Map();
@@ -255,10 +255,10 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
           {m.hubs.map((h) => {
             const hot = h.needs > 0;
             const live = isLive(contact.get(h.key), now);
-            const [bx, by] = middle(c, end(h));
+            const [bx, by] = middle(c, end(h), BEND * side(h.key));
             return (
               <g key={h.key}>
-                <path d={curve(c, end(h))} fill="none" className={`${live ? `stroke-${TINT[h.kind]} map-flow` : hot ? "stroke-torii" : "stroke-strong"}`} strokeOpacity={live || hot ? 0.9 : 0.55} strokeWidth="1.4" strokeDasharray={live || hot ? "5 4" : undefined} />
+                <path d={curve(c, end(h), BEND * side(h.key))} fill="none" className={`${live ? `stroke-${TINT[h.kind]} map-flow` : hot ? "stroke-torii" : "stroke-strong"}`} strokeOpacity={live || hot ? 0.9 : 0.55} strokeWidth="1.4" strokeDasharray={live || hot ? "5 4" : undefined} />
                 {hot && <g transform={`translate(${bx} ${by}) rotate(${-rot})`}><title>{t("map.needsOn", { n: h.needs })}</title><circle r="9" className="fill-raised stroke-torii" /><text y="3.5" textAnchor="middle" fontSize="10.5" fontWeight="700" className="fill-torii">{h.needs}</text></g>}
               </g>
             );
@@ -267,7 +267,7 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
             const h = m.hubs.find((x) => x.key === n.hub);
             if (!h) return null;
             const p = (n.parent === undefined ? undefined : nodeAt.get(n.parent)) ?? h;
-            return <path key={`t:${n.key}`} d={curve(end(p), end(n), BEND * 0.75)} fill="none" className={`stroke-${TINT[h.kind]}`} strokeOpacity=".55" strokeWidth="1.1" strokeLinecap="round" />;
+            return <path key={`t:${n.key}`} d={curve(end(p), end(n), BEND * 0.8 * side(n.key))} fill="none" className={`stroke-${TINT[h.kind]}`} strokeOpacity=".55" strokeWidth="1.1" strokeLinecap="round" />;
           })}
           {directLinks(m, direct, now, seen).map((d) => ( // a short way on screen, yet still a route through ZenArch (rule 14)
             <path key={`d:${d.key}`} d={curve(c, d, BEND / 2)} fill="none" className="stroke-torii map-flow" strokeWidth="2" strokeDasharray="6 4" role="img" aria-label={t("map.direct", { name: d.label })} />

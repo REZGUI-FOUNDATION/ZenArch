@@ -10,7 +10,7 @@ Rule 6: the server binds `127.0.0.1`; a wider binding must require authenticatio
 - B. Only the agent tool's native remote control. ZenArch adds no listener; decisions of other tools stay on the PC.
 - C. A public tunnel service the user sets up. Not recommended: the cockpit becomes reachable from the internet.
 
-Your answer:
+Your answer: A. A private network the user already runs; a second listener on the address the user picks, off by default, a phone paired from the PC screen (board 15/12/2026, by its standing answer)
 
 ## Q2. What may a phone push carry? (P6-007)
 A web push passes through the browser maker's push service, so it leaves the PC (rule 5). Push and the service worker may need a secure context (HTTPS) on a private-network address [TO VERIFY] in P6-002.
@@ -18,7 +18,7 @@ A web push passes through the browser maker's push service, so it leaves the PC 
 - B. The card title, limited to S0 by the send gate, opt-in per phone.
 - C. No push; the phone shows what is waiting only while the page is open.
 
-Your answer:
+Your answer: A. No content, only "ZenArch needs you" and a count, opt-in per phone (board 15/12/2026)
 
 ## Q3. May an official channel plugin store a bot token? (P6-023)
 Rule 4 forbids code that asks for or stores API keys or tokens; the board amended it on 13/12/2026 for a loopback model gateway only. A Telegram bot needs a token, and its messages pass Telegram's servers.
@@ -26,7 +26,7 @@ Rule 4 forbids code that asks for or stores API keys or tokens; the board amende
 - B. Channel plugins stay community plugins outside this repository; the core ships only the channel contract (P6-022) and a fake channel for tests.
 - C. No chat channel in phase 6; the phone web UI only.
 
-Your answer:
+Your answer: A. Rule 4 amended for chat channel tokens, with the limits above (board 15/12/2026; AGENTS.md rule 4)
 
 ## Q4. Who may reach an incoming webhook? (P6-042)
 An incoming webhook is an event: it never acts by itself (ENTITY-MODEL section 3).
@@ -42,7 +42,7 @@ An outgoing webhook sends data off the PC: it is an action through the policy en
 - B. Yes, but every send asks, whatever the autonomy rules say.
 - C. No outgoing webhooks in the official bundle.
 
-Your answer:
+Your answer: A. Only to destinations the human adds one by one, L2 until an autonomy rule allows it, send gate ceiling S1 (board 15/12/2026)
 
 ## Q6. Who sorts a capture into a project? (P6-065)
 ZenArch ships no model (intent list: no built-in models). A capture is S2 by default (P4-029).
@@ -60,7 +60,7 @@ Phase 3 allows one level only (P3-031). The exit condition of phase 7 asks for t
 - B. Three levels; the autonomy rules decide from the start.
 - C. Every delegation below the first level asks.
 
-Your answer:
+Your answer: A. A depth limit of three levels, fixed in the core; the first delegation below the first level asks the human once per task (L2), then the autonomy rules decide (board 15/12/2026, by its standing answer)
 
 ## Q8. Who reviews work before "done"? (P7-022)
 The done gate already refuses "done" with no proof (P3-059). A review adds a second look.
@@ -68,7 +68,7 @@ The done gate already refuses "done" with no proof (P3-059). A review adds a sec
 - B. The model-free checks only.
 - C. The human reviews every task.
 
-Your answer:
+Your answer: A. The model-free checks always run; then a session that did not do the work reviews, and the human sees both verdicts (board 15/12/2026, by its standing answer)
 
 ## Q9. Where may the orchestra lead route work? (P7-044)
 Rule 4 and its amendment of 13/12/2026 allow model gateways on loopback only, and never change the agent tools' settings.
@@ -93,7 +93,7 @@ Your answer:
 - B. Inside the ZenArch home only.
 - C. Both: the ZenArch home by default, a vault folder as an option.
 
-Your answer:
+Your answer: A. A folder the user picks; ZenArch writes only in its own subfolder (board 15/12/2026, by its standing answer)
 
 ## Q12. What may "self-learning" do? (P8-007)
 ZenArch ships no model (intent list). Learning here means rules over the journal and the audit.
@@ -124,5 +124,46 @@ The page has a strict Content Security Policy today.
 - **A. Yes, as declarative cards (a fixed set of elements in JSON) that the core draws; no plugin script runs in the page.** (Recommended.)
 - B. Yes, in a sandboxed frame per plugin.
 - C. No plugin cards.
+
+Your answer:
+
+## Phase 9: Life, business and the physical world
+
+## Q16. Where does the life dashboard read mail and calendar? (P9-002, P9-003)
+"Local only" (ROADMAP.md) and rule 4: ZenArch never stores a password.
+- **A. From files or stores that already exist on the PC (for example calendar files the user exports or a mail app's local data, [TO VERIFY] which formats), and through the user's connected agent tool's own connectors, under the policy engine.** (Recommended: no password in ZenArch.)
+- B. A community plugin that signs in with the user's own credentials.
+- C. Calendar and reminders only; no mail in phase 9.
+
+Your answer:
+
+## Q17. How is speech turned into text? (P9-022)
+No built-in models in the core. Some browser speech services send audio to a server [TO VERIFY] per browser.
+- **A. A local speech plugin the user installs, isolated, off by default; the browser's speech service only where it is shown to stay on the device.** (Recommended: local first.)
+- B. The browser's speech service, with a clear notice.
+- C. No voice in phase 9; type only.
+
+Your answer:
+
+## Q18. Which browser and computer actions are never allowed from a model? (P9-043)
+- **A. L4 (never): typing a password or payment details, changing account security settings, and every deny-list case. L3 (approval with the effect shown): payments, purchases, sending messages, submitting forms with personal data.** (Recommended.)
+- B. Everything except reading is L3.
+- C. Follow the connected tool's own rules only.
+
+Your answer:
+
+## Q19. Which device control is safety-critical (L4)? (P9-063)
+The entity model leaves safety-critical control to the device's own safety system.
+- **A. L4: disabling, overriding or changing any safety function (alarms, smoke or gas detectors, interlocks, limits), any motion of a vehicle or machine, and anything the device's own safety system guards. L3 with approval: ordinary actions within the device's own limits (a light, a thermostat set point, opening a door).** (Recommended: matches the L3 examples of ENTITY-MODEL section 4.)
+- B. All device actions are L4 in phase 9; observe only.
+- C. The user marks each device action as L3 or L4.
+
+Your answer:
+
+## Q20. How far may a device plugin reach? (P9-064)
+The REST bridge of phase 5 polls loopback only (Q8 of phases 4 and 5).
+- **A. Loopback, and one hub on the local network that the user names (for example a home hub); no vendor cloud account.** (Recommended: the home stays local.)
+- B. Also the vendor's cloud service with the user's own token, after an amendment to rule 4.
+- C. Loopback only.
 
 Your answer:

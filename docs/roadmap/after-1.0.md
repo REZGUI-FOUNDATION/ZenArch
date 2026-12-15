@@ -1,16 +1,6 @@
-# Phases 9 to 10: after 1.0
+# Phases 10 to 10: after 1.0
 
 **State:** later. These milestones get tasks when their phase comes near; a phase with tasks moves to its own file, listed in [README.md](README.md). Each phase keeps its exit condition from [ROADMAP.md](../../ROADMAP.md). Levels and statuses: [README.md](README.md).
-
-## Phase 9: Life, business and the physical world
-Exit: observe a home for a week from ZenArch, then one approved action end to end.
-
-| ID | Milestone | What you get | Done when | Status | Tasks |
-|---|---|---|---|---|---|
-| M9-A | Life dashboard | Mail, calendar and reminders, local only | A day planned from ZenArch | ⏳ later | - |
-| M9-B | Voice and camera | Local voice first; camera only on request | A spoken order reaches a card | ⏳ later | - |
-| M9-C | Browser and computer control | Through the model's native tools, under the policy engine | Every action passes a card at its risk level | ⏳ later | - |
-| M9-D | Devices and places | Home, cameras, energy, network as plugins; observe first, then L3 actions with approval | The exit week passes | ⏳ later | - |
 
 ## Phase 10: Scale
 Exit: the maintainers' decision.

@@ -56,10 +56,18 @@ describe("plugin check report (P4-018)", () => {
     assert.ok(!JSON.stringify(r).includes(key));
   });
 
-  it("fails a bad manifest and warns on a missing license", () => {
+  it("fails a bad manifest and a missing license", () => {
     const r = checkPlugin(plugin({ zenarch: { name: "demo" }, license: undefined }));
     assert.equal(line(r, "manifest").result, "fail");
-    assert.equal(line(r, "license").detail, "missing");
+    assert.deepEqual(line(r, "license"), { item: "license", result: "fail", detail: "missing" });
     assert.equal(r.ok, false);
+  });
+
+  it("passes a usual license and only warns on another one (board Q2)", () => {
+    assert.equal(line(checkPlugin(plugin({ license: "Apache-2.0" })), "license").result, "pass");
+    const gpl = checkPlugin(plugin({ license: "GPL-3.0-only" }));
+    assert.equal(line(gpl, "license").result, "warn");
+    assert.match(line(gpl, "license").detail, /GPL-3\.0-only is outside the usual list/);
+    assert.equal(gpl.ok, true, "a warning does not block accept");
   });
 });
