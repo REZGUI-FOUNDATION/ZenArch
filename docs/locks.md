@@ -7,7 +7,7 @@ Two agent sessions should not edit the same file at the same time. ZenArch keeps
 ## Where the locks live
 - Each lock is one file: `<home>/control/locks/<sha256 of the full path>.json`, holding `{ path, holder, taken, until }`. The holder is the session id.
 - A lock lasts 10 minutes. Each edit by the holder renews it.
-- An expired lock counts as free: the next session takes it over.
+- An expired lock counts as free: the next session takes it over. A renewal, a take-over and a release happen behind a short-lived guard file (`<name>.json.guard`), one process at a time, so two sessions never win the same expired lock. A guard older than 10 seconds was left by a process that died, and is removed.
 - The folder is control state (see [control-state.md](control-state.md)), so an index rebuild never touches it.
 - Code: `src/sensors/locks.mjs`. It has no dependencies, so the hook can run it directly.
 

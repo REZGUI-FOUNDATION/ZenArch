@@ -27,4 +27,8 @@ One line per task taken by the unattended cloud run (board brief of 15/12/2026).
 | P3-028 | #370 | merged | Agents tab rows: heartbeat word and dot, queue column; seen in `zenarch demo` in English and Arabic (demo agents have no heartbeat time, so the dots were not seen) |
 | P3-029 | #371 | merged | `docs/agent-register.md` |
 | P3-051 | #372 | merged | `src/core/steps.ts` (pure) and `openStep` / `answerStep` in `tasks.ts`: an open step puts the task in waiting; only a human record closes it |
-| P3-052, P3-055 | (this PR) | open | `POST /api/tasks/step` and `/api/tasks/step/answer` (human source, audited without text); milestone M3-F tests labelled in `test/steps.test.ts` |
+| P3-052, P3-055 | #373 | merged (Windows test job flaked once in the P3-045 race test; re-run passed) | `POST /api/tasks/step` and `/api/tasks/step/answer` (human source, audited without text); milestone M3-F tests labelled in `test/steps.test.ts` |
+| P3-045 (fix) | #374 | merged (all CI green, Windows included) | `locks.mjs`: EPERM, EBUSY and EACCES from another process count as busy and are retried, never thrown; the race test flaked once on Windows in #373 |
+| P3-057 | #376 | merged | `src/core/receipts.ts`: control log `receipts`, claim and proof apart, a record from any source but ZenArch is a problem |
+| P3-058 | #377 | merged | `src/core/proof.ts`: proof from the journal (edits that succeeded, Bash ok or failed) for one session in a time window; paths relative to the project |
+| P3-059, P3-061 | (this PR) | open | Done gate in `moveTask`: no proof receipt, a non-human done is refused and audited (`task.done.refused`, milestone M3-H); the human may close it, labelled `noEvidence` for good (board answer Q8) |
