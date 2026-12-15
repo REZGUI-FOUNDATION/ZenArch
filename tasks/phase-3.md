@@ -23,7 +23,7 @@ The tasks of phase 3, one pull request each. What the phase delivers and its mil
 | P3-017 | Scheduler: one catch-up run at start for a recurring task that missed runs while ZenArch was off, however many it missed (board 15/12/2026, Q2) | feat | ✅ done | any | P3-015 | [Q2](../docs/design/BOARD_QUESTIONS_P3.md) |
 | P3-018 | Server: `/api/tasks` read route and write routes (create, edit, move, archive), same-origin JSON, every write audited | feat | ✅ done | any | P3-013 | - |
 | P3-019 | UI: Tasks tab with the Kanban: six columns, cancelled hidden (board 15/12/2026, Q3) | feat | ✅ done | any | P3-018 | [Q3](../docs/design/BOARD_QUESTIONS_P3.md) |
-| P3-020 | UI: calendar of recurring tasks: a Calendar switch at the top of the Tasks tab shows the month in place of the board (board 15/12/2026, Q3) | feat | 🟢 ready | any | P3-018, P3-014 | [Q3](../docs/design/BOARD_QUESTIONS_P3.md) |
+| P3-020 | UI: calendar of recurring tasks: a Calendar switch at the top of the Tasks tab shows the month in place of the board (board 15/12/2026, Q3) | feat | ✅ done | any | P3-018, P3-014 | [Q3](../docs/design/BOARD_QUESTIONS_P3.md) |
 | P3-021 | Live check: a recurring task runs 7 days on the board PC (milestone M3-A) | test | 🟢 ready | day | P3-016, P3-019 | - |
 | P3-022 | Docs: `docs/tasks.md` (statuses, recurring rules, what the scheduler does and does not) | docs | ✅ done | any | P3-018 | - |
 | P3-023 | Core: agent register, a pure merge of sessions and agent-company agents into one row list (id, kind, tool, project, name, last signal) | feat | ✅ done | any | P3-002 | - |

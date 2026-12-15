@@ -94,7 +94,7 @@ export function App() {
           {chosen && tab === "sessions" && s && <Sessions s={s} t={t} lang={lang} pins={pins} />}
           {chosen && tab === "agents" && s && <Agents s={s} t={t} lang={lang} />}
           {chosen && tab === "agents" && <Connections t={t} lang={lang} version={s?.to ?? ""} />}
-          {chosen && tab === "tasks" && <Tasks t={t} version={s?.to ?? ""} />}
+          {chosen && tab === "tasks" && <Tasks t={t} lang={lang} version={s?.to ?? ""} />}
           {chosen && tab === "quota" && s && <Quota quota={s.quota} t={t} lang={lang} now={now} />}
           {chosen && tab === "security" && <Security t={t} lang={lang} version={s?.to ?? ""} />}
         </main>

@@ -2,7 +2,7 @@
 
 ZenArch keeps its own tasks: the goals you hand out, what waits, what runs and what is done. They are stored in the control state (`control/tasks.jsonl`, see [control-state.md](control-state.md)), never in the rebuildable index. Design: [P3-001](design/P3-001-tasks-tab.md).
 
-> State (15/12/2026): the records, the recurring scheduler and the server routes are built. The Tasks tab shows the Kanban: six columns, cancelled hidden (board answer Q3 in [design/BOARD_QUESTIONS_P3.md](design/BOARD_QUESTIONS_P3.md)); each card has a "Move to" menu. It is in the Operations room and Headquarters levels; the seat level stays as it is. The calendar switch comes next (P3-020). Handing a task to a lead comes with the policy engine.
+> State (15/12/2026): the records, the recurring scheduler and the server routes are built. The Tasks tab shows the Kanban: six columns, cancelled hidden (board answer Q3 in [design/BOARD_QUESTIONS_P3.md](design/BOARD_QUESTIONS_P3.md)); each card has a "Move to" menu. A "Calendar" switch at the top shows the month in place of the board: the coming runs of each recurring task (computed, never stored) and how many tasks were created each day (P3-020). It is in the Operations room and Headquarters levels; the seat level stays as it is. Handing a task to a lead comes with the policy engine.
 
 ## A task
 | Field | What it is |
@@ -49,6 +49,7 @@ All writes need the start token, a same-origin request and a JSON body of at mos
 | Route | What it does |
 |---|---|
 | `GET /api/tasks` | The tasks (add `?archived=1` for archived ones too) and the active recurring templates. |
+| `GET /api/tasks/calendar?from=&to=` | The coming runs of the active recurring tasks between two times (at most 42 days), computed and never stored. Read only. |
 | `POST /api/tasks` | Create: `{ title, goal?, project?, assignee? }`. `project` is the index of a folder in your recent folders, never a path. |
 | `POST /api/tasks/edit` | Change fields: `{ id, ... }`. `assignee: null` clears it. |
 | `POST /api/tasks/move` | `{ id, status }`. |
