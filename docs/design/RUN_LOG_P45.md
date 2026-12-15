@@ -7,3 +7,4 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | P4-001, P4-002 | [#273](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/273) | merged | Design notes; split into P4-010 to P4-023; board Q1, Q2 |
 | P4-003, P4-004, P4-005 | [#274](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/274) | merged | Design notes; split into P4-024 to P4-038; board Q3, Q4 |
 | P4-006 to P4-009 | [#276](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/276) | merged | Design notes; split into P4-039 to P4-059; board Q5, Q6 |
+| P4-010 | [#277](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/277) | merged | Permission flags from a manifest; 4 tests |
