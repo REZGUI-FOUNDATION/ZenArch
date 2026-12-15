@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { follow, inbox, stepFrom } from "../ui/src/lib/inbox.ts";
+import { follow, inbox, pageTitle, stepFrom } from "../ui/src/lib/inbox.ts";
 import type { Entry } from "../ui/src/lib/inbox.ts";
 import type { Ask } from "../ui/src/lib/needs.ts";
 import type { Decision } from "../ui/src/lib/decisions.ts";
@@ -42,4 +42,9 @@ test("inbox: next and previous stay inside the list", () => {
   assert.equal(stepFrom(list, "a", -1), "a");
   assert.equal(stepFrom(list, "gone", 1), "a");
   assert.equal(stepFrom([], "a", 1), undefined);
+});
+
+test("inbox: the browser tab title starts with the count of what waits, and drops it at zero (P2-042)", () => {
+  assert.equal(pageTitle(3, "Needs you"), "(3) Needs you · ZenArch");
+  assert.equal(pageTitle(0, "Sessions"), "Sessions · ZenArch");
 });

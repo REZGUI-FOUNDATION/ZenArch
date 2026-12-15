@@ -40,7 +40,7 @@ export function TopBar({ tabs, tab, level, onLevel, link, linkWord, needs, onJum
         {link !== "denied" && <Shape kind={link === "live" ? "working" : link === "lost" ? "stuck" : "idle"} />}
         <span className="max-w-64 truncate">{linkWord}</span>
       </p>
-      <a href="#command" aria-label={needs > 0 ? t("needs.count", { n: needs }) : t("bell.none")} title={needs > 0 ? t("needs.count", { n: needs }) : t("bell.none")}
+      <a href={tabs.includes("needs") ? "#needs" : "#command"} aria-label={needs > 0 ? t("needs.count", { n: needs }) : t("bell.none")} title={needs > 0 ? t("needs.count", { n: needs }) : t("bell.none")}
         className="relative grid size-9 place-items-center rounded-full border border-hairline bg-raised text-stone transition-colors hover:text-ink">
         <Bell size={16} strokeWidth={1.75} aria-hidden />
         {needs > 0 && <span className="absolute -end-1 -top-1 grid min-w-4 place-items-center rounded-full bg-torii px-1 text-[10px] font-semibold text-on-accent tabular-nums">{needs}</span>}
@@ -56,6 +56,7 @@ export function TopBar({ tabs, tab, level, onLevel, link, linkWord, needs, onJum
             <a key={id} href={`#${id}`} aria-current={id === tab ? "page" : undefined}
               className={`flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-sm ${id === tab ? "bg-raised font-semibold text-ink" : "text-stone"}`}>
               <Icon size={16} strokeWidth={1.75} aria-hidden />{t(`tab.${id}` as Key)}
+              {id === "needs" && needs > 0 && <span className="text-xs font-semibold tabular-nums text-torii" aria-label={t("needs.count", { n: needs })}>{needs}</span>}
             </a>
           );
         })}
