@@ -7,6 +7,7 @@ import path from "node:path";
 import { describe, it } from "node:test";
 
 import { AuditLog } from "../src/core/audit.ts";
+import { EventBus } from "../src/core/events.ts";
 import { loadPluginDir } from "../src/core/loader.ts";
 import { acceptPlugin } from "../src/core/plugin-lock.ts";
 
@@ -22,9 +23,9 @@ function setup() {
 describe("loader gate (P4-021, milestone M4-B)", () => {
   it("loads an accepted plugin and refuses one never accepted", async () => {
     const { home, dir } = setup();
-    await assert.rejects(loadPluginDir(dir, { lockHome: home }), /never accepted/);
+    await assert.rejects(loadPluginDir(dir, { lockHome: home, isolate: { bus: new EventBus(), events: [] } }), /never accepted/);
     acceptPlugin(home, dir);
-    const plugin = await loadPluginDir(dir, { lockHome: home });
+    const plugin = await loadPluginDir(dir, { lockHome: home, isolate: { bus: new EventBus(), events: [] } });
     assert.equal(typeof plugin.activate, "function");
   });
 
@@ -32,7 +33,7 @@ describe("loader gate (P4-021, milestone M4-B)", () => {
     const { home, dir, ran } = setup();
     acceptPlugin(home, dir);
     writeFileSync(path.join(dir, "index.mjs"), `import { writeFileSync } from "node:fs"; writeFileSync(${JSON.stringify(ran)}, "ran"); export default { activate() {} };`);
-    await assert.rejects(loadPluginDir(dir, { lockHome: home }), /changed since it was accepted/);
+    await assert.rejects(loadPluginDir(dir, { lockHome: home, isolate: { bus: new EventBus(), events: [] } }), /changed since it was accepted/);
     assert.equal(existsSync(ran), false, "the changed code never ran");
     const log = new AuditLog(home);
     assert.deepEqual(log.verify(), { ok: true, count: 2 });

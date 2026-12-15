@@ -41,6 +41,8 @@ Five unattended runs share the board. Each takes only its own rows, in this orde
 | Needs-you, alerts, lead, Daily Review | `docs/design/RUN_LOG_P2_UI.md` | P1-083, P1-084, P1-086, P2-041 to P2-044, P2-061, P2-062, P2-064, P2-065, P2-072, P2-081 to P2-083, P2-091 to P2-094 |
 | Task files | - | The task files of phases 6 to 10, then the design notes of phase 6 |
 
+**Questions these runs write** (`docs/design/BOARD_QUESTIONS_*.md`): the board answered them in advance on 15/12/2026: take the recommendation. Write it on the `Your answer:` line as `A. ... (board 15/12/2026, by its standing answer)`, set the rows that waited to `ready`, and go on. This includes the question of P2-118 ([#331](https://github.com/REZGUI-FOUNDATION/ZenArch/issues/331)): once its design note is merged, build the recommended option. It does not include publishing (npm, releases), spending money, sending user data off the PC, loosening a hard rule of AGENTS.md, or a live check on a real PC: those rows stay with the board.
+
 The nightly run takes what `node scripts/tasks.mjs next` prints, after checking that no open PR and no run above has the row. When a run ends, its row here goes.
 
 ## How to take a task (people and agents)

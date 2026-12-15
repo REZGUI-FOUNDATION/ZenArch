@@ -18,7 +18,7 @@ The tasks of phase 4, one pull request each. What the phase delivers and its mil
 | P4-012 | Core: plugin host: fork with the flags, memory cap and a short env; relay through the bus; dispose, then kill | feat | ✅ done | any | P4-011 | - |
 | P4-013 | Core: `crashed` plugin state, at most 3 restarts with a growing wait, audited | feat | ✅ done | any | P4-012 | - |
 | P4-014 | Test: an undeclared plugin write is refused, a declared one works (milestone M4-A) | test | ✅ done | any | P4-012 | - |
-| P4-015 | Loader: third-party plugins run isolated by default, bundled plugins in the core's process (board 15/12/2026, Q1) | feat | 🟢 ready | any | P4-012 | [Q1](../docs/design/BOARD_QUESTIONS_P45.md) |
+| P4-015 | Loader: third-party plugins run isolated by default, bundled plugins in the core's process (board 15/12/2026, Q1) | feat | ✅ done | any | P4-012 | [Q1](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P4-016 | Docs: plugin isolation, what it stops and what it does not | docs | ✅ done | any | P4-012 | - |
 | P4-017 | Core: tree hash of a plugin folder (pure; symlinks refused) | feat | ✅ done | any | P4-002 | - |
 | P4-018 | Core: plugin check report: manifest, pinned versions, install scripts, secrets, permissions | feat | ✅ done | any | P4-017 | - |
