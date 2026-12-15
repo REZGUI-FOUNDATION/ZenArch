@@ -283,7 +283,7 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
             </g>
           ) : n.folder ? ( // a project folder: a small folder shape in its loudest session's colour, its name under it
             <g key={n.key} transform={`translate(${n.x} ${n.y}) rotate(${-rot})`} className="map-in cursor-grab" onPointerDown={grab(n.key)}>
-              <title>{`${t("map.folder", { name: n.label })} · ${t(WORD[n.kind])}`}</title>
+              <title>{`${t("map.folder", { name: n.path ?? n.label })} · ${t(WORD[n.kind])}`}</title>
               <path d="M-14-10h9l3 3.5h16v16.5h-28Z" strokeLinejoin="round" className={`fill-raised stroke-${TINT[n.kind]}`} strokeWidth="1.4" />
               <g transform="translate(14 -10)"><circle r="6.5" className="fill-raised stroke-hairline" /><Badge kind={n.kind} /></g>
               <text y="25" textAnchor="middle" fontSize="11.5" fontWeight="600" className="fill-ink">{clip(n.label, 18)}</text>

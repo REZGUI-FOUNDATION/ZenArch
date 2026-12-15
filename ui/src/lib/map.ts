@@ -13,7 +13,8 @@ export interface MapHub { key: string; label: string; x: number; y: number; kind
 /** `parent` (company trees only, P1-076): the node it hangs from; absent for a top agent, which hangs from its hub. */
 /** `holds` (board 15/12/2026): a container node between a tool and its rows (an agent company, or a project folder of
  * sessions with `folder`), and how many rows it holds; its label is the container's name. */
-export interface MapNode { key: string; label: string; kind: Kind; hub: string; x: number; y: number; parent?: string; depth: number; holds?: number; folder?: true }
+/** `path` (P1-092): a folder node's full path, for its title only. */
+export interface MapNode { key: string; label: string; kind: Kind; hub: string; x: number; y: number; parent?: string; depth: number; holds?: number; folder?: true; path?: string }
 /** The "+" add slot (P1-074): where a new tool would go. Its dashed line to the centre is not a route (rule 14). */
 export interface MapAdd { x: number; y: number }
 export interface MapLayout {
@@ -67,13 +68,14 @@ export function layout(rows: readonly Row[], max = 30, open: (key: string, count
     hubs.push(hub);
     // Board 15/12/2026: one node per tool; its containers branch from it (each agent company; project folders of sessions
     // when there are two or more), and each row hangs from its container, agents in their reportsTo tree.
-    const folders = hub.tree ? [] : [...new Set(members.flatMap((r) => (r.group === undefined ? [] : [r.group])))].sort();
-    const boxOf = (r: Row): string | undefined => (hub.tree ? (r.container === undefined ? undefined : `c:${key}:${r.container}`) : folders.length > 1 && r.group !== undefined ? `f:${key}:${r.group}` : undefined);
-    const boxes = new Map<string, { label: string; kind: Kind; rows: Row[] }>();
+    const where = (r: Row) => r.folder ?? r.group; // a folder is told apart by its full path (P1-092), else by its name
+    const folders = hub.tree ? [] : [...new Set(members.flatMap((r) => (r.group === undefined ? [] : [where(r)])))].sort();
+    const boxOf = (r: Row): string | undefined => (hub.tree ? (r.container === undefined ? undefined : `c:${key}:${r.container}`) : folders.length > 1 && r.group !== undefined ? `f:${key}:${where(r)}` : undefined);
+    const boxes = new Map<string, { label: string; kind: Kind; rows: Row[]; path?: string }>();
     const loose: Row[] = [];
     for (const r of members) {
       const k = boxOf(r);
-      const b = k === undefined ? undefined : (boxes.get(k) ?? { label: hub.tree ? (r.group ?? r.container ?? k) : (r.group ?? k), kind: r.kind, rows: [] });
+      const b = k === undefined ? undefined : (boxes.get(k) ?? { label: hub.tree ? (r.group ?? r.container ?? k) : (r.group ?? k), kind: r.kind, rows: [], ...(hub.tree || r.folder === undefined ? {} : { path: r.folder }) });
       if (k === undefined || b === undefined) { loose.push(r); continue; }
       b.rows.push(r);
       if (rank[r.kind] < rank[b.kind]) b.kind = r.kind;
@@ -100,7 +102,7 @@ export function layout(rows: readonly Row[], max = 30, open: (key: string, count
       const r = loose.find((m) => m.key === kid.key);
       if (r !== undefined) { put({ key: r.key, label: hub.tree ? r.name : r.key.startsWith("s:") && r.group !== undefined ? (r.id ?? r.name) : r.name, kind: r.kind, hub: key, x, y, depth: 0 }); return; }
       if (b === undefined) return;
-      put({ key: kid.key, label: b.label, kind: b.kind, hub: key, x, y, depth: 0, holds: b.rows.length, ...(hub.tree ? {} : { folder: true as const }) });
+      put({ key: kid.key, label: b.label, kind: b.kind, hub: key, x, y, depth: 0, holds: b.rows.length, ...(hub.tree ? {} : { folder: true as const }), ...(b.path === undefined ? {} : { path: b.path }) });
       // Its rows around it, the top of each reportsTo tree nearest (never across containers).
       const up = parents(b.rows.map((m) => (m.reportsTo === undefined ? { key: m.key } : { key: m.key, reportsTo: m.reportsTo })));
       const depth = (m: string): number => { let d = 0; for (let at = up.get(m); at !== undefined && d < 64; at = up.get(at)) d++; return d; };
