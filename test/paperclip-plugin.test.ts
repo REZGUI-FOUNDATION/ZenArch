@@ -8,6 +8,7 @@ import { after, before, test } from "node:test";
 
 import { PaperclipClient } from "../src/adapters/paperclip/client.ts";
 import { createPaperclipPlugin } from "../src/adapters/paperclip/plugin.ts";
+import { foldAgents } from "../src/core/agents.ts";
 import { EventBus } from "../src/core/events.ts";
 import { Journal } from "../src/core/journal.ts";
 import { Registry } from "../src/core/registry.ts";
@@ -47,7 +48,7 @@ test("the client refuses any address that is not loopback http", () => {
   assert.doesNotThrow(() => new PaperclipClient("http://localhost:3100"));
 });
 
-test("journals a snapshot only on change, one error while down, and stops when disabled", async () => {
+test("journals a snapshot only on change, one outage record while down, recovery, and stops when disabled", async () => {
   const home = mkdtempSync(path.join(tmpdir(), "zenarch-paperclip-"));
   const registry = new Registry(new EventBus());
   registry.register(createPaperclipPlugin({ home, baseUrl: base }));
@@ -64,9 +65,19 @@ test("journals a snapshot only on change, one error while down, and stops when d
   assert.ok(await until(() => snaps().length === 2));
   assert.equal((snaps()[1]!.data as { agents: { state: string }[] }).agents[0]!.state, "working");
   state.fail = true;
-  assert.ok(await until(() => records().some((r) => r.type === "paperclip.error")));
+  assert.ok(await until(() => records().some((r) => r.type === "orchestrator.unreachable")));
   await sleep(1200);
-  assert.equal(records().filter((r) => r.type === "paperclip.error").length, 1, "the same error is written once");
+  assert.equal(records().filter((r) => r.type === "orchestrator.unreachable").length, 1, "the same error is written once");
+  // Chaos test P4-054: the cut shows as unreachable with its time, then recovers with the same snapshot.
+  const cut = foldAgents(records())[0]!;
+  assert.equal(cut.unreachableSince, records().find((r) => r.type === "orchestrator.unreachable")!.ts);
+  assert.equal(cut.agents.length, 9, "the last known agents stay on screen");
+  state.fail = false;
+  assert.ok(await until(() => records().some((r) => r.type === "orchestrator.reachable")));
+  assert.equal(foldAgents(records())[0]!.unreachableSince, undefined);
+  assert.equal(snaps().length, 2, "an unchanged company after the outage writes no new snapshot");
+  state.fail = true;
+  assert.ok(await until(() => records().filter((r) => r.type === "orchestrator.unreachable").length === 2), "a second outage is written again");
   await registry.disable("paperclip");
   state.fail = false;
   state.agents[0].status = "idle";

@@ -1,14 +1,15 @@
 // The journal: the raw, append-only event log, one JSON line per event.
 // Files are <home>/events/YYYY-MM-DD.jsonl; the day is the UTC day of the record's timestamp.
-// Append writes one whole line in one appendFileSync call. The reader never throws on bad data:
+// Append writes one whole line in one write call, after a newline if a crash left a torn last line. The reader never throws on bad data:
 // a torn last line (a crash in the middle of a write) and broken lines are skipped and reported.
 // Every path goes through resolveInside(); folders are owner-only (0o700), files too (0o600).
 // The SQLite index is built from these files later; the files stay the source of truth.
 
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 
+import { appendLine } from "../sensors/append-line.mjs";
 import { resolveInside } from "./paths.ts";
 
 const TYPE_PATTERN = /^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)+$/;
@@ -90,7 +91,7 @@ export class Journal {
     const line = `${JSON.stringify(record)}\n`;
     const dir = resolveInside(this.#home, "events");
     mkdirSync(dir, { recursive: true, mode: 0o700 });
-    appendFileSync(resolveInside(this.#home, `events/${utcDay(at)}.jsonl`), line, { mode: 0o600 });
+    appendLine(resolveInside(this.#home, `events/${utcDay(at)}.jsonl`), line);
     return record;
   }
 

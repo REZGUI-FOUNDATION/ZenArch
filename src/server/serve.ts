@@ -9,6 +9,7 @@ import { AuditLog } from "../core/audit.ts";
 import { startDecisionCleaner } from "../core/decisions-clean.ts";
 import { EventBus } from "../core/events.ts";
 import { startRecurring } from "../core/recurring.ts";
+import { startSecretsAudit } from "../core/secrets-audit.ts";
 import { Registry } from "../core/registry.ts";
 import { startServer } from "./http.ts";
 import type { Activity, RunningServer } from "./http.ts";
@@ -27,6 +28,10 @@ import { staticRoute } from "./static.ts";
 import { uploadRoute } from "./upload-route.ts";
 import { createUpdateChecker } from "./update-checker.ts";
 import { updateDisabledRoute, updateRoute } from "./update-route.ts";
+import { autonomyRoute } from "./autonomy-route.ts";
+import { connectRoute } from "./connect-route.ts";
+import { connectionsRoute } from "./connections-route.ts";
+import { forgetRoute } from "./forget-route.ts";
 
 /** Env var that hands the start token to the restarted server, so the open browser tab keeps working. */
 export const TOKEN_ENV = "ZENARCH_RESTART_TOKEN";
@@ -67,9 +72,11 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   // Recurring tasks (P3-015): due tasks are created once a minute while the server runs, each audited.
   const schedulerAudit = new AuditLog(options.home);
   const recurring = startRecurring(options.home, (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
+  // Files an agent wrote with a secret in them (P4-060): one audit entry per journal line, once a minute.
+  const secrets = startSecretsAudit(options.home, (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
   const port = options.port;
   const activity: Activity = { inFlight: 0, lastEnd: 0 };
-  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), decisionsRoute(options.home), tasksRoute(options.home), catalogRoute()];
+  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home), tasksRoute(options.home), catalogRoute()];
   let restart = (): void => undefined;
   const current = options.currentVersion;
   const checker = current === undefined ? undefined : createUpdateChecker({ home: options.home, current, activity, restart: () => restart() });
@@ -80,6 +87,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
     ...(port === undefined ? {} : { port }),
     ...(options.token === undefined ? {} : { token: options.token }),
     activity,
+    connect: connectRoute(options.home),
     routes: [...routes, staticRoute(options.uiDir ?? UI_DIR)],
   });
   // After an install: stop this server (frees the port), start a detached one with the same
@@ -101,6 +109,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
       checker?.stop();
       cleaner.stop();
       recurring.stop();
+      secrets.stop();
       stream.close();
       await server.close();
       for (const name of ["paperclip", "claude-code"]) if (registry.state(name) === "enabled") await registry.disable(name);

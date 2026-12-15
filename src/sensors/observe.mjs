@@ -14,11 +14,13 @@
 //  - [TO VERIFY] the maximum size of a hook payload; a larger one is cut at 1 MB and recorded as an error.
 
 import { appendFileSync, mkdirSync, renameSync, writeFileSync } from "node:fs";
+import { appendLine } from "./append-line.mjs";
 import { randomUUID } from "node:crypto";
 import { homedir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { redact, redactDeep } from "./secrets.mjs";
+import { writtenSecret } from "./written-secrets.mjs";
 
 const MAX_INPUT_BYTES = 1024 * 1024;
 const MAX_STRING = 2000;
@@ -80,7 +82,7 @@ export function record(home, built, now = new Date()) {
   mkdirSync(sensorsDir, { recursive: true, mode: 0o700 });
   const entry = { v: 1, id: randomUUID(), ts: now.toISOString(), type: built.type, source: "claude-code", data: built.data };
   // The day comes from toISOString(), so the file name can never hold ".." or a separator.
-  appendFileSync(path.join(eventsDir, `${entry.ts.slice(0, 10)}.jsonl`), `${JSON.stringify(entry)}\n`, { mode: 0o600 });
+  appendLine(path.join(eventsDir, `${entry.ts.slice(0, 10)}.jsonl`), `${JSON.stringify(entry)}\n`);
   const beat = { ts: entry.ts, event: built.event };
   if (built.session !== undefined) beat.session_id = built.session;
   const temp = path.join(sensorsDir, `heartbeat.${process.pid}.tmp`);
@@ -111,7 +113,11 @@ function main() {
     const home = dataHome();
     if (home === undefined) process.exit(0);
     try {
-      record(home, buildEvent(Buffer.concat(chunks).toString("utf8"), tooBig));
+      const built = buildEvent(Buffer.concat(chunks).toString("utf8"), tooBig);
+      record(home, built);
+      // P4-043: a file the agent just wrote that holds a secret gets one more line (path and kinds only).
+      const found = writtenSecret(built.data);
+      if (found !== undefined) record(home, { type: "secret.written", data: found, session: built.session, event: "secret.written" });
     } catch (error) {
       logError(home, error);
     }

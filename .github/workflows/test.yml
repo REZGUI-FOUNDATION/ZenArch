@@ -106,3 +106,106 @@ jobs:
           zenarch status --home "$RUNNER_TEMP/empty" || test $? -eq 1
       - name: Acceptance test (event to screen)
         run: npm run acceptance
+
+  install-without-node:
+    # A clean machine has no Node.js (P5-031). The installer must stop with exit 1 and print how to get
+    # Node.js 24, never half-install. Node.js is hidden: the installer runs with a PATH that holds only
+    # the two programs it needs before its Node.js check (sh and uname).
+    name: install without Node.js (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-26-intel]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run the installer with Node.js hidden
+        shell: bash
+        run: |
+          bin="$RUNNER_TEMP/no-node-bin"
+          mkdir -p "$bin"
+          for t in sh uname; do ln -s "$(command -v "$t")" "$bin/$t"; done
+          set +e
+          out="$(PATH="$bin" sh site/install.sh 2>&1)"
+          code=$?
+          set -e
+          printf '%s\n' "$out"
+          test "$code" -eq 1
+          printf '%s' "$out" | grep -q "Node.js was not found"
+          printf '%s' "$out" | grep -q "https://nodejs.org/"
+          if [ "$RUNNER_OS" = "macOS" ]; then printf '%s' "$out" | grep -q "brew install node"; fi
+
+  install-without-node-windows:
+    # P5-032: the Windows installer on a machine with no Node.js. Node.js is hidden: PATH holds only a folder
+    # we make. The script runs the way users run it (irm | iex), so it returns instead of exiting; the job reads
+    # its output. No real winget run: a fake winget records its arguments and fails, so no network and no change
+    # to the runner. A real winget install stays a manual check [TO VERIFY] (see scripts/sandbox/).
+    name: install without Node.js (windows-latest)
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: No Node.js and no winget prints the help
+        shell: pwsh
+        run: |
+          $code = Get-Content site/install.ps1 -Raw
+          $empty = Join-Path $env:RUNNER_TEMP 'empty-bin'
+          New-Item -ItemType Directory -Force $empty | Out-Null
+          $saved = $env:Path; $env:Path = $empty
+          $out = Invoke-Expression $code *>&1 | Out-String
+          $env:Path = $saved
+          Write-Host $out
+          if ($out -notmatch 'Node\.js was not found') { throw 'missing: Node.js was not found' }
+          if ($out -notmatch 'winget install OpenJS\.NodeJS') { throw 'missing: the winget command' }
+          if ($out -notmatch 'https://nodejs\.org/') { throw 'missing: nodejs.org' }
+          if ($out -match 'Running: winget') { throw 'it ran winget, but there is none' }
+      - name: With winget it asks winget for the LTS, and a winget failure stops it
+        shell: pwsh
+        env:
+          ZENARCH_YES: '1'
+        run: |
+          $code = Get-Content site/install.ps1 -Raw
+          $bin = Join-Path $env:RUNNER_TEMP 'fake-winget'
+          $log = Join-Path $env:RUNNER_TEMP 'winget-args.txt'
+          New-Item -ItemType Directory -Force $bin | Out-Null
+          Set-Content (Join-Path $bin 'winget.cmd') "@echo %*>> `"$log`"`r`n@exit /b 1"
+          $saved = $env:Path; $env:Path = $bin
+          $out = Invoke-Expression $code *>&1 | Out-String
+          $env:Path = $saved
+          Write-Host $out
+          $got = (Get-Content $log -Raw).Trim()
+          Write-Host "winget was called with: $got"
+          if ($got -ne 'install --id OpenJS.NodeJS.LTS -e --source winget') { throw "unexpected winget arguments: $got" }
+          if ($out -notmatch 'winget did not install Node\.js') { throw 'missing: the winget failure line' }
+          if ($out -notmatch 'Node\.js was not found') { throw 'missing: the help after the failure' }
+          # The fake winget left $LASTEXITCODE at 1; GitHub ends a pwsh step with `exit $LASTEXITCODE`.
+          $global:LASTEXITCODE = 0
+
+  clean-linux:
+    # P5-033: a fresh Linux container with no Node.js reaches a running `zenarch doctor` in two commands
+    # (get Node.js 24 from nodejs.org, then run the installer). The package is packed here, on the runner.
+    name: clean install (Linux container)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Pack
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm ci --prefix ui --ignore-scripts --no-audit --no-fund
+          npm pack
+      - name: Two commands in a container with no Node.js
+        # buildpack-deps:bookworm-curl is Debian with curl and CA certificates, and no Node.js.
+        run: |
+          docker run --rm -v "$PWD:/src:ro" -w /src -e HOME=/tmp/home buildpack-deps:bookworm-curl \
+            sh -c 'mkdir -p "$HOME" && sh scripts/ci/clean-install.sh /src/zenarch-*.tgz'

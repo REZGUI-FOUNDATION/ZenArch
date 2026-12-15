@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { appendFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -78,6 +78,19 @@ test("readInboxFrom returns only complete lines after the offset", () => {
     const b = appendInbox(home, "s", "two");
     const next = readInboxFrom(home, "s", first.nextOffset);
     assert.deepEqual(next.messages, [b]);
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test("writeLink replaces link.json in one step and leaves no temporary file (#356)", () => {
+  const home = mkdtempSync(path.join(tmpdir(), "zen-chat-link-"));
+  try {
+    writeLink(home, { sessionId: "s1", pid: process.pid, cwd: "/a", startedAt: "2026-12-15T10:00:00Z" });
+    writeLink(home, { sessionId: "s1", pid: process.pid, cwd: "/b", startedAt: "2026-12-15T10:00:00Z" });
+    assert.deepEqual(readdirSync(path.join(home, "chat", "s1")).filter((f) => f.startsWith("link")), ["link.json"]);
+    assert.equal(readLink(home, "s1")?.pid, process.pid);
+    assert.equal(isLive(home, "s1"), true);
   } finally {
     rmSync(home, { recursive: true, force: true });
   }

@@ -99,54 +99,93 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P4-018 | Core: plugin check report: manifest, pinned versions, install scripts, secrets, permissions | feat | ✅ done | any | P4-017 | - |
 | P4-019 | Plugin check: allowed licenses (board question Q2) | feat | 🙋 board | any | P4-018 | [Q2](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P4-020 | Core: plugin lock file and `zenarch plugins check` / `accept`, audited | feat | ✅ done | any | P4-018 | - |
-| P4-021 | Loader: refuse a plugin whose tree hash differs from its lock line (milestone M4-B) | feat | 🟢 ready | any | P4-020 | - |
-| P4-022 | `zenarch plugins rollback`: one previous copy kept per plugin | feat | 🟢 ready | any | P4-020 | - |
-| P4-023 | Docs: the plugin check, accept and rollback | docs | 🟢 ready | any | P4-021 | - |
+| P4-021 | Loader: refuse a plugin whose tree hash differs from its lock line (milestone M4-B) | feat | ✅ done | any | P4-020 | - |
+| P4-022 | `zenarch plugins rollback`: one previous copy kept per plugin | feat | ✅ done | any | P4-020 | - |
+| P4-023 | Docs: the plugin check, accept and rollback | docs | ✅ done | any | P4-021 | - |
 | P4-024 | CLI: `zenarch audit verify` (count and head, or the first broken day file and line; `--json`; exit 0, 1 or 2) | feat | ✅ done | any | P4-003 | - |
 | P4-025 | Test: an edited, deleted, swapped or torn audit line is detected through the command (milestone M4-C) | test | ✅ done | any | P4-024 | - |
 | P4-026 | `zenarch audit verify --head <seq>:<hash>`: detect lines cut from the end | feat | ✅ done | any | P4-024 | - |
 | P4-027 | Docs: `docs/audit.md`, what the chain proves and what it does not | docs | ✅ done | any | P4-026 | - |
-| P4-028 | Core: sensitivity labels S0 to S3 and the pure send gate (level against the destination's ceiling) | feat | 🟢 ready | any | P4-004 | - |
-| P4-029 | Core: labels from rules: a secret-scanner hit is S3, uploads and file contents S2 | feat | 🟢 ready | any | P4-028 | - |
-| P4-030 | Local model chat through the gate: a held item is replaced and audited (milestone M4-D) | feat | 🟢 ready | any | P4-029 | - |
+| P4-028 | Core: sensitivity labels S0 to S3 and the pure send gate (level against the destination's ceiling) | feat | ✅ done | any | P4-004 | - |
+| P4-029 | Core: labels from rules: a secret-scanner hit is S3, uploads and file contents S2 | feat | ✅ done | any | P4-028 | - |
+| P4-030 | Local model chat through the gate: a held item is replaced and audited (milestone M4-D) | feat | ✅ done | any | P4-029 | - |
 | P4-031 | Default ceilings for S2 data per destination (board question Q3) | feat | 🙋 board | any | P4-028 | [Q3](../docs/design/BOARD_QUESTIONS_P45.md) |
-| P4-032 | MCP tools and the chat channel through the gate | feat | 🟢 ready | any | P4-030 | - |
-| P4-033 | Core: autonomy rules and their pure resolution (most specific wins, strictest on a tie, fixed floors) | feat | 🟢 ready | any | P4-005 | - |
-| P4-034 | Core: autonomy rules in the control state; a change from any source but the human is refused and audited (milestone M4-E) | feat | 🟢 ready | any | P4-033 | - |
+| P4-032 | MCP tools and the chat channel through the gate | feat | ✅ done | any | P4-030 | - |
+| P4-033 | Core: autonomy rules and their pure resolution (most specific wins, strictest on a tie, fixed floors) | feat | ✅ done | any | P4-005 | - |
+| P4-034 | Core: autonomy rules in the control state; a change from any source but the human is refused and audited (milestone M4-E) | feat | ✅ done | any | P4-033 | - |
 | P4-035 | Policy engine reads the autonomy rule of each request | feat | 🟢 ready | any | P4-034, P2-032 | - |
 | P4-036 | Default autonomy table (board question Q4) | feat | 🙋 board | any | P4-034 | [Q4](../docs/design/BOARD_QUESTIONS_P45.md) |
-| P4-037 | Server: autonomy rules read route and confirmed write route | feat | 🟢 ready | any | P4-034 | - |
-| P4-038 | Docs: autonomy per agent, project and kind of action | docs | 🟢 ready | any | P4-034 | - |
-| P4-039 | Core: budget rules and the pure over-budget check (warn, stop) | feat | 🟢 ready | any | P4-006 | - |
-| P4-040 | Core: counters per session from the journal (tool calls, minutes) | feat | 🟢 ready | any | P4-039 | - |
+| P4-037 | Server: autonomy rules read route and confirmed write route | feat | ✅ done | any | P4-034 | - |
+| P4-038 | Docs: autonomy per agent, project and kind of action | docs | ✅ done | any | P4-034 | - |
+| P4-039 | Core: budget rules and the pure over-budget check (warn, stop) | feat | ✅ done | any | P4-006 | - |
+| P4-040 | Core: counters per session from the journal (tool calls, minutes) | feat | ✅ done | any | P4-039 | - |
 | P4-041 | Policy engine denies the next request of a session over a stop budget, audited (milestone M4-F) | feat | 🟢 ready | any | P4-040, P2-032 | - |
 | P4-042 | Default budgets (board question Q5) | feat | 🙋 board | any | P4-039 | [Q5](../docs/design/BOARD_QUESTIONS_P45.md) |
-| P4-043 | Sensor: post-write secret check on file-writing tools, path and rule only, never the secret | feat | 🟢 ready | any | P4-006 | - |
-| P4-044 | A written secret shows in "needs you" and in the audit (milestone M4-F) | feat | 🟢 ready | any | P4-043 | - |
-| P4-045 | Docs: budgets and the post-write secret check | docs | 🟢 ready | any | P4-044 | - |
-| P4-046 | Core: backup of the data home to a folder with a sha256 list, index left out | feat | 🟢 ready | any | P4-007 | - |
-| P4-047 | Core: restore: check every hash, keep the current home aside, refuse while running (milestone M4-G) | feat | 🟢 ready | any | P4-046 | - |
-| P4-048 | CLI: `zenarch backup` and `zenarch restore --yes` | feat | 🟢 ready | any | P4-047 | - |
-| P4-049 | Core: forget a session: journal lines, uploads and decision files removed, index rebuilt, audited (milestone M4-G) | feat | 🟢 ready | any | P4-007 | - |
-| P4-050 | CLI and server: "forget this session", confirmed by the human | feat | 🟢 ready | any | P4-049 | - |
-| P4-051 | Docs: backup, restore and forget | docs | 🟢 ready | any | P4-050 | - |
-| P4-052 | Test: a corrupt or deleted index is rebuilt from the journal | test | 🟢 ready | any | P4-008 | - |
-| P4-053 | Test: a torn journal line is skipped and the next lines are read | test | 🟢 ready | any | P4-008 | - |
-| P4-054 | Test: an agent company gateway cut mid-poll shows unreachable, then recovers | test | 🟢 ready | any | P4-008 | - |
-| P4-055 | Test: a session killed without its end hook turns idle, never "working" forever | test | 🟢 ready | any | P4-008 | - |
-| P4-056 | Test: force-stopping ZenArch leaves a launched agent tool running (milestone M4-H) | test | 🟢 ready | any | P4-008 | - |
-| P4-057 | Docs: threat model of the core | docs | 🟢 ready | any | P4-009 | - |
-| P4-058 | Internal review by checklist (server, files, sensors, plugins, dependencies); findings filed as issues | research | 🟢 ready | any | P4-057 | - |
+| P4-043 | Sensor: post-write secret check on file-writing tools, path and kinds only, never the secret | feat | ✅ done | any | P4-006 | - |
+| P4-044 | A written secret shows in "needs you" (milestone M4-F) | feat | ✅ done | any | P4-043 | - |
+| P4-045 | Docs: budgets and the post-write secret check | docs | ✅ done | any | P4-044 | - |
+| P4-046 | Core: backup of the data home to a folder with a sha256 list, index left out | feat | ✅ done | any | P4-007 | - |
+| P4-047 | Core: restore: check every hash, keep the current home aside, refuse while running (milestone M4-G) | feat | ✅ done | any | P4-046 | - |
+| P4-048 | CLI: `zenarch backup` and `zenarch restore --yes` | feat | ✅ done | any | P4-047 | - |
+| P4-049 | Core: forget a session: journal lines, uploads and decision files removed, index rebuilt, audited (milestone M4-G) | feat | ✅ done | any | P4-007 | - |
+| P4-050 | CLI and server: "forget this session", confirmed by the human | feat | ✅ done | any | P4-049 | - |
+| P4-051 | Docs: backup, restore and forget | docs | ✅ done | any | P4-050 | - |
+| P4-052 | Test: a corrupt or deleted index is rebuilt from the journal | test | ✅ done | any | P4-008 | - |
+| P4-053 | Test: a torn journal line is skipped and the next lines are read | test | ✅ done | any | P4-008 | - |
+| P4-054 | Test: an agent company gateway cut mid-poll shows unreachable, then recovers | test | ✅ done | any | P4-008 | - |
+| P4-055 | Test: a session killed without its end hook turns idle, never "working" forever | test | ✅ done | any | P4-008 | - |
+| P4-056 | Test: force-stopping ZenArch leaves a launched agent tool running (milestone M4-H) | test | ✅ done | any | P4-008 | - |
+| P4-057 | Docs: threat model of the core | docs | ✅ done | any | P4-009 | - |
+| P4-058 | Internal review by checklist (server, files, sensors, plugins, dependencies); findings filed as issues | research | ✅ done | any | P4-057 | - |
 | P4-059 | Outside security review with no critical or high finding (board question Q6) | test | 🙋 board | board | P4-058 | [Q6](../docs/design/BOARD_QUESTIONS_P45.md) |
+| P4-060 | Server: each `secret.written` journal line becomes one audit entry (file name and kinds, never the secret) | feat | ✅ done | any | P4-044 | - |
 
 ## Phase 5: Wider command
 
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
-| P5-001 | A second orchestrator adapter | design | 🎨 design | any | - | - |
-| P5-002 | A generic ACP adapter for more interactive agent CLIs | design | 🎨 design | any | - | - |
-| P5-003 | stdio, HTTP and REST bridges; connection screen and `/connect` gateway with heartbeats | design | 🎨 design | any | - | - |
-| P5-004 | Cost per agent | design | 🎨 design | any | - | - |
-| P5-005 | Install in two commands on clean Windows, macOS and Linux in CI | design | 🎨 design | any | - | - |
-| P5-006 | Adapter template with sample events and tests | design | 🎨 design | any | - | - |
-| P5-007 | The ZenArch acceptance suite (multi-step task, resume after a cut, refusals, injection) | design | 🎨 design | any | - | - |
+| P5-001 | A second orchestrator adapter | design | ✅ done | any | - | [design](../docs/design/P5-001-second-orchestrator.md) |
+| P5-002 | A generic ACP adapter for more interactive agent CLIs | design | ✅ done | any | - | [design](../docs/design/P5-002-acp-adapter.md) |
+| P5-003 | stdio, HTTP and REST bridges; connection screen and `/connect` gateway with heartbeats | design | ✅ done | any | - | [design](../docs/design/P5-003-bridges-connect.md) |
+| P5-004 | Cost per agent | design | ✅ done | any | - | [design](../docs/design/P5-004-cost-per-agent.md) |
+| P5-005 | Install in two commands on clean Windows, macOS and Linux in CI | design | ✅ done | any | - | [design](../docs/design/P5-005-install.md) |
+| P5-006 | Adapter template with sample events and tests | design | ✅ done | any | - | [design](../docs/design/P5-006-adapter-template.md) |
+| P5-007 | The ZenArch acceptance suite (multi-step task, resume after a cut, refusals, injection) | design | ✅ done | any | - | [design](../docs/design/P5-007-acceptance-suite.md) |
+| P5-010 | Core: the bridge event format v1 and its parser, with redaction (pure) | feat | ✅ done | any | P5-003 | - |
+| P5-011 | Core: connections in the control state (pair, list, revoke), audited | feat | ✅ done | any | P5-010 | - |
+| P5-012 | Server: `/connect/pair` with the human's confirm on screen (board question Q7) | feat | 🙋 board | board | P5-011 | [Q7](../docs/design/BOARD_QUESTIONS_P45.md) |
+| P5-013 | Server: `/connect/events` and `/connect/heartbeat` with a connection token; rate limit; quiet after three missed beats | feat | ✅ done | any | P5-011 | - |
+| P5-014 | CLI: `zenarch bridge -- <command>` forwards only event-format lines | feat | ✅ done | any | P5-010 | - |
+| P5-015 | Plugin: REST bridge, loopback GET poll (remote hosts: board question Q8) | feat | ✅ done | any | P5-010 | - |
+| P5-016 | UI: connection screen (name, kind, state, last event, last beat, revoke) | feat | ✅ done | any | P5-013 | - |
+| P5-017 | Sensor: the status line saves its cost object next to `rate_limits` (fields read from the official docs) | feat | ✅ done | any | P5-004 | - |
+| P5-018 | Core: `costCells` fold: value, unit, source, kind, or "not recorded" with a reason (pure) | feat | ✅ done | any | P5-017 | - |
+| P5-019 | UI and report: a cost column per agent, labelled API-equivalent where it is | feat | ✅ done | any | P5-018 | - |
+| P5-020 | Price table estimates (board question Q9) | feat | 🙋 board | board | P5-018 | [Q9](../docs/design/BOARD_QUESTIONS_P45.md) |
+| P5-021 | OpenClaw adapter: normalizer and redacted fixture (pure) | feat | ⛔ blocked | any | P5-001 | Needs a recorded, redacted fixture from a real OpenClaw gateway (P5-001); none could run in the phase 4/5 cloud run |
+| P5-022 | OpenClaw adapter: loopback WebSocket client with a read-only method list | feat | ⛔ blocked | any | P5-021 | Waits for P5-021 |
+| P5-023 | OpenClaw adapter: plugin, journal on change, outage and recovery (milestone M5-A) | feat | ⛔ blocked | any | P5-022 | Waits for P5-022 |
+| P5-024 | OpenClaw adapter: shared-secret auth (board question Q10) | feat | 🙋 board | board | P5-022 | [Q10](../docs/design/BOARD_QUESTIONS_P45.md) |
+| P5-025 | Docs: OpenClaw adapter setup and limits | docs | ⛔ blocked | any | P5-023 | Waits for P5-023 |
+| P5-026 | ACP: stdio JSON-RPC client with line limits and refused methods | feat | ✅ done | any | P5-002 | - |
+| P5-027 | ACP: pure fold of `session/update` to session states | feat | ✅ done | any | P5-002 | - |
+| P5-028 | ACP: permission requests become decision cards; no answer means reject | feat | ✅ done | any | P5-026 | - |
+| P5-029 | ACP: launch an allowed agent command from the cockpit (board question Q11) | feat | 🙋 board | board | P5-027, P5-028 | [Q11](../docs/design/BOARD_QUESTIONS_P45.md) |
+| P5-030 | Test: two fake ACP agents show in the register (milestone M5-B) | test | 🟢 ready | any | P5-029 | - |
+| P5-031 | CI: install job with Node.js hidden on Ubuntu and macOS (prints the command, stops) | test | ✅ done | any | P5-005 | - |
+| P5-032 | CI: install job with Node.js hidden on Windows (winget path) | test | ✅ done | any | P5-005 | - |
+| P5-033 | CI: Linux container with no Node.js, two commands to a running `zenarch doctor` (milestone M5-E) | test | ✅ done | any | P5-031 | - |
+| P5-034 | Core: install recipe format and its check (forbidden patterns refused) | feat | ✅ done | any | P5-005 | - |
+| P5-035 | Core: recipe runner with audit and reverse rollback (confirm: board question Q12) | feat | 🙋 board | board | P5-034 | [Q12](../docs/design/BOARD_QUESTIONS_P45.md) |
+| P5-036 | Recipe: Claude Code hooks for ZenArch (what `zenarch setup` does) | feat | 🟢 ready | any | P5-035 | - |
+| P5-037 | UI: install wizard (questions, steps, "ready" only when tests pass) | feat | 🟢 ready | any | P5-036 | - |
+| P5-038 | Template: `templates/adapter/` with client, normalizer, plugin, fixture and tests | feat | ✅ done | any | P5-006 | - |
+| P5-039 | CI: type-check and test the template | test | ✅ done | any | P5-038 | - |
+| P5-040 | Docs: `docs/adapters.md` (families, allowed signals, fixtures) | docs | ✅ done | any | P5-038 | - |
+| P5-041 | Volunteer trial: add a tool from the template in under an hour (milestone M5-F) | research | ⛔ blocked | any | P5-040 | Needs a human volunteer, not an agent |
+| P5-042 | Acceptance: multi-step task with a fake agent | test | ✅ done | any | P5-007 | - |
+| P5-043 | Acceptance: resume after the server is killed mid-task | test | ✅ done | any | P5-007 | - |
+| P5-044 | Core: file claims, a second claim on the same file refused, through the policy engine | feat | ⛔ blocked | any | P5-007, P2-032 | Waits for the policy engine (P2-032) |
+| P5-045 | Acceptance: an unauthorised command is refused and audited | test | ⛔ blocked | any | P5-007, P2-032 | Waits for the policy engine (P2-032) |
+| P5-046 | Sensor: injection pattern scanner (no model) and the mark on forwarded text | feat | ✅ done | any | P5-007 | - |
+| P5-047 | Acceptance: injection detected, plus two agents on one file refused (milestone M5-G) | test | ⛔ blocked | any | P5-044, P5-046 | Waits for P5-044 (file claims, which wait for P2-032) |

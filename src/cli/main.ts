@@ -3,13 +3,16 @@
 import { readFileSync } from "node:fs";
 import { runAudit } from "./audit.ts";
 import { runAutostart } from "./autostart.ts";
+import { runBackup, runRestore } from "./backup.ts";
 import { runChannel } from "./channel.ts";
 import { runStart, runStop } from "./background.ts";
 import { runMcp } from "./mcp.ts";
 import { runPlugins } from "./plugins.ts";
 import { runRun } from "./run.ts";
 import { runDemo } from "./demo.ts";
+import { runBridge } from "./bridge.ts";
 import { runDoctor } from "./doctor.ts";
+import { runForget } from "./forget.ts";
 import { runServe } from "./serve.ts";
 import { runSetup } from "./setup.ts";
 import { runShortcut } from "./shortcut.ts";
@@ -38,6 +41,10 @@ const COMMANDS: Record<string, Command> = {
   run: { summary: "Record an auto run: start or end (the blue glow of the map)", run: (args, io) => runRun(args, io) },
   audit: { summary: "Check the audit log's hash chain: verify (read only)", run: runAudit },
   plugins: { summary: "Check a plugin folder, or accept it into the lock (--yes writes)", run: runPlugins },
+  backup: { summary: "Copy the data home to a new folder (keys left out)", run: runBackup },
+  restore: { summary: "Restore a checked backup; the current data is kept aside (--yes writes)", run: runRestore },
+  bridge: { summary: "Run a tool and forward its bridge events to ZenArch (ZENARCH_CONNECTION)", run: runBridge },
+  forget: { summary: "Forget one session's data; the audit keeps that it happened (--yes writes)", run: runForget },
   update: { summary: "Check for a newer version (--yes installs)", run: runUpdate },
   uninstall: { summary: "Undo autostart, the icon and our Claude Code hooks (--yes writes)", run: (args, io) => runUninstall(args, io) },
   help: { summary: "Show this help", run: (_args, io) => (io.out(usage()), 0) },

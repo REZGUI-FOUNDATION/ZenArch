@@ -1,0 +1,10 @@
+{
+  "note": "Sample reply of the fake 'example' tool. Replace it with a redacted recording of your tool's real reply.",
+  "agents": [
+    { "id": "a1", "name": "Planner", "status": "running", "apiKey": "must-never-be-copied" },
+    { "id": "a2", "name": "Builder", "status": "failed", "error": "tests failed" },
+    { "id": "a3", "name": "Reviewer", "status": "idle" },
+    { "id": "a4", "name": "Old", "status": "deleted" },
+    { "name": "no id, skipped" }
+  ]
+}

@@ -4,6 +4,8 @@ import { statSync } from "node:fs";
 import type { ChatMessage } from "../core/chat.ts";
 import { appendOutbox, isValidSessionId, MAX_TEXT, readInboxFrom, removeLink, writeLink } from "../core/chat.ts";
 import { resolveInside } from "../core/paths.ts";
+import { auditHeld, gateText } from "../core/send-gate.ts";
+import { DESTINATIONS } from "../core/sensitivity.ts";
 import { readUpload } from "../core/uploads.ts";
 import { ArgError, type Tool } from "./protocol.ts";
 import type { Send, StartChannel } from "./stdio.ts";
@@ -59,7 +61,12 @@ export function channelPump(home: string, sessionId: string, cwd: string = proce
     const drain = (): void => {
       const { messages, nextOffset } = readInboxFrom(home, sessionId, offset);
       offset = nextOffset;
-      for (const m of messages) send({ jsonrpc: "2.0", method: "notifications/claude/channel", params: { content: contentOf(home, sessionId, m), meta: { chat_id: sessionId } } });
+      for (const m of messages) {
+        // P4-032: protected data (S3) in a board message is held before it reaches the session; audited.
+        const out = gateText(contentOf(home, sessionId, m), "chat", DESTINATIONS["agent-session"]!);
+        if (out.held) auditHeld(home, DESTINATIONS["agent-session"]!, out.held, { message: m.id });
+        send({ jsonrpc: "2.0", method: "notifications/claude/channel", params: { content: out.text, meta: { chat_id: sessionId } } });
+      }
     };
     // Poll from our own offset, not fs.watchFile: its first stat is async, so a message written before it
     // landed was taken as the baseline and never reported (P1-068). The read is a cheap stat when nothing is new.

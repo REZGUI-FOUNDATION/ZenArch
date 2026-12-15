@@ -4,6 +4,7 @@
 // the state comes from folding ALL records up to `to`. It never invents a number.
 
 import { foldAgents } from "./agents.ts";
+import type { CostCell } from "./cost.ts";
 import type { PendingDecision } from "./decisions.ts";
 import { activeAutoRuns } from "./autorun.ts";
 import type { AutoRun } from "./autorun.ts";
@@ -12,6 +13,7 @@ import type { DirectContact } from "./contact.ts";
 import type { CompanyAgents } from "./agents.ts";
 import type { JournalRecord } from "./journal.ts";
 import { needsYouItem, needsYouList } from "./needs-you.ts";
+import { type SecretWritten, secretLine, secretsWritten } from "./secrets-written.ts";
 import type { NeedsYouItem } from "./needs-you.ts";
 import { foldStatus } from "./status.ts";
 import type { SessionRow, SessionState, StatusOptions } from "./status.ts";
@@ -35,6 +37,8 @@ export interface SitrepSession {
   filesChanged: string[];
   blocker?: string;
   ask?: NeedsYouItem;
+  /** Cost of the session (P5-019): Claude Code's own list-price estimate, or "not recorded" with the reason. */
+  cost?: CostCell;
 }
 
 export interface Sitrep {
@@ -51,6 +55,8 @@ export interface Sitrep {
   quota: QuotaCell;
   /** Permission requests that wait for an answer in ZenArch (P2-070), oldest first; absent when there are none. */
   decisions?: SitrepDecision[];
+  /** Files an agent wrote that hold a secret (P4-044), oldest first; absent when there are none. */
+  secretsWritten?: SecretWritten[];
 }
 
 /** A pending permission request in the report: no tool input and no full path, only what and how long. */
@@ -144,7 +150,7 @@ export function sitrepWindow(now: Date, lastReportTo?: Date): { from: Date; to: 
   return { from: new Date(from), to: new Date(now.getTime()) };
 }
 
-export function buildSitrep(records: Iterable<JournalRecord>, input: { from: Date; to: Date; rateLimits?: unknown; options?: Partial<StatusOptions>; paths?: boolean; decisions?: readonly PendingDecision[] }): Sitrep {
+export function buildSitrep(records: Iterable<JournalRecord>, input: { from: Date; to: Date; rateLimits?: unknown; options?: Partial<StatusOptions>; paths?: boolean; decisions?: readonly PendingDecision[]; costOf?: (session: string) => CostCell }): Sitrep {
   const { from, to } = input;
   const fromMs = from.getTime();
   const toMs = to.getTime();
@@ -192,11 +198,14 @@ export function buildSitrep(records: Iterable<JournalRecord>, input: { from: Dat
     if (blocker !== undefined) s.blocker = blocker;
     const ask = needsYouItem(row, to);
     if (ask) s.ask = ask;
+    if (input.costOf !== undefined) s.cost = input.costOf(row.session);
     return s;
   });
   const report: Sitrep = { from: from.toISOString(), to: to.toISOString(), sessions, needsYou: needsYouList(rows, to), agents: foldAgents(upToEnd), autoRuns: activeAutoRuns(upToEnd, to), contacts: directContacts(upToEnd, from, to), quota: quotaCell(input.rateLimits) };
   const decisions = (input.decisions ?? []).map((d) => sitrepDecision(d, toMs));
   if (decisions.length > 0) report.decisions = decisions;
+  const secrets = secretsWritten(upToEnd, from, to, input.paths === true);
+  if (secrets.length > 0) report.secretsWritten = secrets;
   return report;
 }
 
@@ -226,6 +235,7 @@ function sessionLine(s: SitrepSession): string {
   const parts = [`${s.prompts} prompts`, `${s.toolCalls} tool calls${failed}`];
   if (s.filesChanged.length > 0) parts.push(`files: ${s.filesChanged.join(", ")}`);
   if (s.blocker !== undefined) parts.push(`blocker: ${s.blocker}`);
+  if (s.cost?.recorded === true) parts.push(`cost about $${s.cost.value.toFixed(2)} (estimate at list price, not a bill)`);
   return `${head}, ${parts.join(", ")}`;
 }
 
@@ -240,7 +250,7 @@ function companyAsks(c: CompanyAgents): string[] {
 function companyLines(c: CompanyAgents): string[] {
   const live = c.agents.filter((a) => !a.ended);
   const count = (state: string) => live.filter((a) => a.state === state).length;
-  const head = `- ${c.companyName ?? c.company} (${c.source}, seen ${c.seenAt}): ${live.length} agents, ${count("working")} working, ${count("stuck")} stuck, ${count("idle")} idle`;
+  const head = `- ${c.companyName ?? c.company} (${c.source}, seen ${c.seenAt}${c.unreachableSince !== undefined ? `, unreachable since ${c.unreachableSince}` : ""}): ${live.length} agents, ${count("working")} working, ${count("stuck")} stuck, ${count("idle")} idle`;
   const lines = [head];
   for (const a of live) {
     if (a.state === "idle" && !a.paused && a.liveRuns === 0) continue;
@@ -264,7 +274,8 @@ function quotaLine(q: QuotaCell): string {
 export function sitrepMarkdown(s: Sitrep): string {
   const lines = [`# Situation report ${s.from} to ${s.to}`, "", "## Needs you", ""];
   const companyNeeds = s.agents.flatMap(companyAsks);
-  if (s.needsYou.length === 0 && companyNeeds.length === 0) lines.push("Nothing needs you.");
+  if (s.needsYou.length === 0 && companyNeeds.length === 0 && s.secretsWritten === undefined) lines.push("Nothing needs you.");
+  for (const x of s.secretsWritten ?? []) lines.push(secretLine(x));
   for (const item of s.needsYou) lines.push(askLine(item));
   lines.push(...companyNeeds);
   if (s.decisions !== undefined) lines.push("", "## Pending decisions", "", ...s.decisions.map((d) => `- ${d.tool}${d.project !== undefined ? ` in ${d.project}` : ""}${d.session !== undefined ? ` (${d.session})` : ""}: waiting ${Math.round(d.waitingMs / 1000)} s since ${d.since}`));

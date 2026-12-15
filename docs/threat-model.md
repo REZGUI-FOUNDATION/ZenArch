@@ -1,0 +1,46 @@
+# Threat model of the core
+
+Task P4-057, milestone M4-I. Design: [design/P4-009-security-review.md](design/P4-009-security-review.md). Written 15/12/2026 from the code on `main`; each claim names the file that holds it. Where we have not checked a fact, it says [TO VERIFY]. Report a vulnerability as [SECURITY.md](../SECURITY.md) says.
+
+## What ZenArch protects
+- **The user's files and agents.** ZenArch can start a chat in a folder and answer permission requests. A forged answer is the worst outcome: it would let an agent act without the human.
+- **The data home** (`~/.zenarch` or `ZENARCH_HOME`): the journal (session events, redacted), chats, the audit log, the control state (tasks, autonomy rules), and the local gateway key file.
+- **The server token**: whoever holds it can use every route of the local server.
+- **The audit log's honesty**: a hash chain (`src/core/audit.ts`); `zenarch audit verify` finds a changed or removed line.
+
+## Who may attack
+| Attacker | Example |
+|---|---|
+| A web page in the same browser | A site that sends requests to `127.0.0.1:3700`, or a DNS name that points to 127.0.0.1 (DNS rebinding) |
+| Another user of the same PC | Reads files or connects to the loopback port |
+| A plugin | A third-party plugin that reads more than it declared, or calls the network |
+| A prompt-injected agent | An agent session that read hostile text and now tries to approve its own actions or to send secrets out |
+| A hostile local gateway or agent company server | Answers with huge, malformed or redirecting replies |
+| The supply chain | A changed npm dependency or GitHub Action |
+
+Out of scope: an attacker who already runs code as the same user with no agent in between (they own the PC account), and the agent tools' own security.
+
+## Doors and their guards
+| Door | Guard | Where |
+|---|---|---|
+| HTTP server | Binds 127.0.0.1 only. Exact loopback `Host` with the port (stops DNS rebinding). Token at start, swapped for an `HttpOnly; SameSite=Strict` cookie. Strict CSP, `X-Frame-Options: DENY`, `no-store`. | `src/server/http.ts`, `src/server/guard.ts` |
+| Write routes | Only the paths in `WRITE_PATHS` accept POST. Each also needs a same-origin `Origin` and `Sec-Fetch-Site`, JSON, and a 16 KiB body. Risky ones need `confirm: true` set by the board (autonomy, forget). | `src/server/write.ts`, `src/server/guard.ts` |
+| Static UI files | Served from the built folder only, path checked | `src/server/static.ts` |
+| Hook sensors | Zero-dependency scripts that Claude Code runs; input size capped, secrets redacted before writing; they fail open so a bug never blocks an agent | `src/sensors/observe.mjs`, `src/sensors/secrets.mjs` |
+| Decision hook | Prints only allow or deny, never new permissions; fails open (no answer means the native prompt) [TO VERIFY on PermissionRequest, see `src/sensors/decide.mjs`]. Not installed yet. | `src/sensors/decide.mjs` |
+| MCP server | stdio only, no port. Every tool reply passes the send gate (S3 never leaves; S2 up to the ceiling). | `src/mcp/stdio.ts`, `src/mcp/tools.ts`, `src/core/send-gate.ts` |
+| Local model gateway | Off by default; loopback URLs only, checked again before each request; redirects refused; key file owner-only, never sent to the browser or logged. Turns pass the send gate. | `src/core/local-model-client.ts`, `src/server/assistant-route.ts` |
+| Agent company adapter | GET only, loopback only, redirects refused, timeout | `src/adapters/paperclip/client.ts` |
+| Plugins | Declared permissions; third-party plugins in their own Node process under the permission model (when the board turns it on, Q1); tree hash checked against the accepted lock before import | `src/core/plugin-host.ts`, `src/core/plugin-lock.ts`, `src/core/loader.ts` |
+| Files | `resolveInside` refuses `..`, absolute parts and NUL; folders 0o700, files 0o600 on POSIX; temp file then rename for documents; backups refuse links | `src/core/paths.ts`, `src/core/control.ts`, `src/core/backup.ts` |
+| Supply chain | Pinned Actions, CodeQL, gitleaks, osv-scanner, dependency review, DCO | `.github/workflows/`, [SECURITY.md](../SECURITY.md) |
+
+## Known open risks
+The internal review (P4-058, [security-review-internal.md](security-review-internal.md)) filed the ones it could act on as issues.
+1. **An agent writing into the data home.** Agent tools run as the same user, so file modes do not stop them. An agent that can write files outside its project could write a decision answer (`decisions/answers/`), a control document (autonomy rules) or a lock entry. Whether the agent's own permission prompts cover such a write depends on its mode [TO VERIFY per mode]. Issue [#331](https://github.com/REZGUI-FOUNDATION/ZenArch/issues/331).
+2. **Windows file modes.** `mode: 0o600` is ignored on Windows; the data home relies on the user profile's ACL [TO VERIFY]. Issue [#332](https://github.com/REZGUI-FOUNDATION/ZenArch/issues/332).
+3. **Plugins in process.** Until the board answers Q1, a plugin runs in the ZenArch process unless isolated by flag, so its declared permissions are a promise, not a wall.
+4. **Redaction is pattern based.** `src/sensors/secrets.mjs` finds known key shapes; an unknown shape passes. The send gate's S3 rule depends on it.
+5. **The cookie lasts a year** (`Max-Age=31536000`). Anyone who copies the browser profile gets the server. Deleting `auth-token` signs every browser out; there is no rotate command. Issue [#333](https://github.com/REZGUI-FOUNDATION/ZenArch/issues/333).
+6. **Fail-open hooks** trade safety for availability: a broken decision hook means the native prompt, never an automatic "allow".
+7. **Outside review** has not happened (board question Q6).

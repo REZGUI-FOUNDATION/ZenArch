@@ -14,7 +14,7 @@ Everything ZenArch keeps is in the data home (`~/.zenarch` or `ZENARCH_HOME`): t
 
 ## Recommendation
 ### Backup and restore
-1. `zenarch backup <folder>` copies the data home into a new folder `zenarch-backup-<UTC time>/`, skips the index and temp files, and writes `backup.json` last. Owner-only modes. Read only for the home.
+1. `zenarch backup <folder>` copies the data home into a new folder `zenarch-backup-<UTC time>/`, skips the index, temp files, the gateway keys (`*.key`, they stay only in the home: rule 4) and the server's running state and token (`server.json`, `auth-token`), and writes `backup.json` last. Owner-only modes. Read only for the home.
 2. `zenarch restore <backup folder> --yes` checks every sha256 first and refuses on any mismatch; refuses while ZenArch is running (the server file); moves the current home to `<home>.before-restore-<time>` (never deleted by ZenArch); copies the backup in; the index rebuilds at the next start. The restore is the first entry of a new audit day file, and the restored chain must verify.
 3. No backup ever leaves the PC on its own: the user picks the folder.
 
