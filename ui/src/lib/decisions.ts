@@ -1,0 +1,89 @@
+// Permission requests that wait for the human (P2-007, #177): the `decisions` stream event and the answer
+// call. The request was redacted by the hook; the screen shows it as text only. Pure, no DOM.
+
+export interface Decision {
+  id: string;
+  ts: string;
+  expires: string;
+  tool: string;
+  /** One short line from the tool input (the command, the file or the address). */
+  input: string;
+  session?: string;
+  cwd?: string;
+}
+
+const SHORT = 160;
+
+/** The one line a person needs to judge the request: command, file path, address or pattern, else compact JSON. */
+export function shortInput(input: unknown): string {
+  if (input === null || input === undefined) return "";
+  if (typeof input === "string") return input.slice(0, SHORT);
+  if (typeof input !== "object") return String(input).slice(0, SHORT);
+  const o = input as Record<string, unknown>;
+  for (const key of ["command", "file_path", "notebook_path", "url", "path", "pattern", "query"]) {
+    const v = o[key];
+    if (typeof v === "string" && v.trim() !== "") return v.trim().replace(/\s+/g, " ").slice(0, SHORT);
+  }
+  return JSON.stringify(input).slice(0, SHORT);
+}
+
+/** The pending list in a `decisions` event (or GET /api/decisions) body; undefined when it is not one. */
+export function parseDecisions(text: string): Decision[] | undefined {
+  let v: unknown;
+  try {
+    v = JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+  const list = typeof v === "object" && v !== null ? (v as Record<string, unknown>)["pending"] : undefined;
+  if (!Array.isArray(list)) return undefined;
+  const out: Decision[] = [];
+  for (const raw of list) {
+    if (typeof raw !== "object" || raw === null) continue;
+    const r = raw as Record<string, unknown>;
+    if (typeof r["id"] !== "string" || typeof r["ts"] !== "string" || typeof r["expires"] !== "string" || typeof r["tool_name"] !== "string") continue;
+    const d: Decision = { id: r["id"], ts: r["ts"], expires: r["expires"], tool: r["tool_name"], input: shortInput(r["tool_input"]) };
+    if (typeof r["session_id"] === "string") d.session = r["session_id"];
+    if (typeof r["cwd"] === "string") d.cwd = r["cwd"];
+    out.push(d);
+  }
+  return out;
+}
+
+/** Whole seconds until the hook gives up and the native prompt takes over (0 when past). */
+export function secondsLeft(d: Decision, now: number): number {
+  const ms = Date.parse(d.expires) - now;
+  return Number.isFinite(ms) && ms > 0 ? Math.ceil(ms / 1000) : 0;
+}
+
+/** The project folder's last part, for the card. */
+export function project(cwd: string | undefined): string | undefined {
+  const last = cwd?.split(/[\\/]/).filter(Boolean).pop();
+  return last === "" ? undefined : last;
+}
+
+export type AnswerResult = { ok: true } | { ok: false; why: string };
+
+/** POST /api/decisions/answer. The server refuses an expired or already answered request. */
+export async function answerDecision(id: string, behavior: "allow" | "deny", message?: string, doFetch: typeof fetch = fetch): Promise<AnswerResult> {
+  try {
+    const res = await doFetch("/api/decisions/answer", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ id, behavior, ...(message ? { message } : {}) }),
+    });
+    if (res.ok) return { ok: true };
+    const body = await res.text().catch(() => "");
+    let why = `HTTP ${res.status}`;
+    try {
+      const e = (JSON.parse(body) as { error?: unknown }).error;
+      if (typeof e === "string") why = e;
+    } catch {
+      // keep the status
+    }
+    return { ok: false, why };
+  } catch {
+    return { ok: false, why: "network" };
+  }
+}
