@@ -167,3 +167,43 @@ The REST bridge of phase 5 polls loopback only (Q8 of phases 4 and 5).
 - C. Loopback only.
 
 Your answer:
+
+## Phase 10: Scale
+
+## Q21. How do two devices sync? (P10-005)
+Only ciphertext may leave a device (rule 5).
+- **A. Directly between the devices, over the private network of Q1; no relay.** (Recommended: no service to run, nothing stored elsewhere.)
+- B. Through a relay the user hosts, which sees only ciphertext.
+- C. Through a relay run by the project. Not recommended: a service to run, and metadata in one place.
+
+Your answer:
+
+## Q22. Should the single-file binary be signed? (P10-023)
+Signing on Windows and macOS needs certificates and developer accounts [TO VERIFY] their cost and terms.
+- **A. Sign and notarise with project accounts the board opens; checksums published as well.** (Recommended: fewer warnings for non-technical users.)
+- B. Unsigned, with published checksums and the warnings explained.
+- C. No binary; npm and the installers only.
+
+Your answer:
+
+## Q23. What does multi-approval require by default? (P10-043)
+- **A. When more than one human has the approver role, L3 needs two approvers and L2 one; the owner may raise this per kind of action, never below one.** (Recommended.)
+- B. One approver always, until the owner sets a rule.
+- C. Two approvers for every L2 and L3 action.
+
+Your answer:
+
+## Q24. May the cockpit send commands to an edge node? (P10-062)
+- **A. Not in phase 10: edge nodes report only; commands come later, after a design of their own.** (Recommended: the control plane stays in one place while the data plane is proven.)
+- B. Yes, signed, after the cockpit's policy engine, audited on both sides.
+- C. Yes, and the node also checks its own local policy.
+
+Your answer:
+
+## Q25. What is the enterprise edition? (no rows yet)
+ROADMAP.md: the core stays MIT; paid offers, if any, are optional services or add-ons, never a locked core. [TO COMPLETE] by the board.
+- **A. Decide after many humans (M10-C) is built; no rows until then.** (Recommended: the needs will be clearer.)
+- B. Services only (support, hosting); no enterprise code in this repository.
+- C. A separate add-on package in another repository.
+
+Your answer:
