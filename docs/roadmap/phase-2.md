@@ -27,11 +27,11 @@ Phase 1 lets you see. Phase 2 lets you decide from the same screen. Decisions, r
 | M2-B | Risk per action | Each request carries a level L0 to L4, its effect and its source | Common tools are classified by a tested table; the card shows the level by shape and word | 🔨 doing | P2-020 to P2-024, P2-111 |
 | M2-C | Policy engine and modes | Deny-list cases refused at once; `normal` and `godmode` decide what needs you | Every deny-list case is refused in both modes (test); every decision is in the audit with its rule | 🔨 doing | P2-030 to P2-039, P2-110, P2-112 to P2-118 |
 | M2-D | Needs-you tab | One list of everything waiting for you, oldest first, usable by keyboard and phone | The share of requests answered from Needs-you is measured by a script from the audit | 🔨 doing | P2-040 to P2-045 |
-| M2-E | Emergency stop | One button (and one command) denies every pending and new request until you resume | The stop takes effect in under one second (test); agent tools are never killed | 🙋 board | P2-050 to P2-054 |
-| M2-F | Lead session and hand-over | The lead session is woken with a ready brief, and replaced by a fresh one with a hand-over brief when its context grows | The replacement rule and the brief are written and tested | 🙋 board | P2-060 to P2-065 |
+| M2-E | Emergency stop | One button (and one command) denies every pending and new request until you resume | The stop takes effect in under one second (test); agent tools are never killed | 🔨 doing | P2-050 to P2-054 |
+| M2-F | Lead session and hand-over | The lead session is woken with a ready brief, and replaced by a fresh one with a hand-over brief when its context grows | The replacement rule and the brief are written and tested | 🔨 doing | P2-060 to P2-065 |
 | M2-G | Situation report | Pending decisions, their age and risk, in the report and through MCP | The report and the MCP tool list them in tests | 🔨 doing | P2-070 to P2-072 |
-| M2-H | Daily Review | A short daily summary of decisions, sessions and quota, also saved as Markdown | The view and the file are built from the journal and the audit | 🙋 board | P2-080 to P2-083 |
-| M2-I | Attention manager | Five attention levels, quiet hours and "why now?" on every alert | Quiet hours hold back low alerts (test) | 🙋 board | P2-090 to P2-094 |
+| M2-H | Daily Review | A short daily summary of decisions, sessions and quota, also saved as Markdown | The view and the file are built from the journal and the audit | 🔨 doing | P2-080 to P2-083 |
+| M2-I | Attention manager | Five attention levels, quiet hours and "why now?" on every alert | Quiet hours hold back low alerts (test) | 🔨 doing | P2-090 to P2-094 |
 | M2-J | Phase exit and 0.2.0 | One real week through Needs-you, then the 0.2.0 release | The exit conditions below all pass | 🙋 board | P2-100 to P2-101 |
 
 ## Exit conditions
@@ -44,12 +44,13 @@ From [ROADMAP.md](../../ROADMAP.md), phase 2.
 | Emergency stop under one second | Test P2-054 | M2-E |
 | A written and tested rule for replacing a lead session, the core writes the hand-over brief | Test P2-065 | M2-F |
 
-## Decisions waiting for the maintainers
-They block most of the phase; each one is a short proposal in its task's issue, then a choice.
-- P2-040 the Needs-you layout · P2-050 what the stop does and never does
-- P2-060 when to wake the lead and the brief format · P2-063 the replacement rule
-- P2-080 what the Daily Review shows · P2-090 the attention levels and quiet hours
-- P2-010 a live check in a real session (needs a person at the PC)
+## Decisions
+The board settled the design of this phase on 15/12/2026: the [policy engine](../design/P2-030-policy-engine.md) and [six more decisions](../design/P2-decisions.md).
+
+Still needs a person at the PC:
+- P2-010 a live check in a real session
+- P2-117 a live check of the policy hook in both modes
+- P2-100 the week of use, then P2-101 the 0.2.0 release
 
 ## Order
 A (hook) comes first and feeds everything. B and C (risk, policy) come next; the hook then asks the policy engine (P2-036). D (Needs-you) and E (stop) build on A and C. F, G, H and I can move in parallel once their decisions are made. J closes the phase.

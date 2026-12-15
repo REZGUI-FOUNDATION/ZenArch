@@ -2,7 +2,7 @@
 
 Two agent sessions should not edit the same file at the same time. ZenArch keeps one lock per file. A session takes the lock on its first edit, and any other session that tries to edit the file is refused until the lock is free. Design: [design/P3-005-locks.md](design/P3-005-locks.md).
 
-**Status: built, not installed.** Board question Q7 decides whether the hook is installed and whether it is on by default (row P3-048). Until then, no hook runs, and nothing is ever refused.
+**Status: installed and on.** `zenarch setup` adds the lock hook next to the other sensors, and `zenarch setup --remove` takes it away (board, 15/12/2026, Q7).
 
 ## Where the locks live
 - Each lock is one file: `<home>/control/locks/<sha256 of the full path>.json`, holding `{ path, holder, taken, until }`. The holder is the session id.
@@ -23,12 +23,9 @@ Two agent sessions should not edit the same file at the same time. ZenArch keeps
 
 The input and output fields come from the Claude Code hooks reference, read on 15/12/2026: https://code.claude.com/docs/en/hooks ("PreToolUse decision control" and "SessionEnd").
 
-## A sample hook setting (only once Q7 says so)
-```json
-{
-  "hooks": {
-    "PreToolUse": [{ "matcher": "Edit|Write|NotebookEdit", "hooks": [{ "type": "command", "command": "node /path/to/zenarch/src/sensors/lock.mjs" }] }],
-    "SessionEnd": [{ "hooks": [{ "type": "command", "command": "node /path/to/zenarch/src/sensors/lock.mjs" }] }]
-  }
-}
-```
+## What `zenarch setup` adds
+In Claude Code's user `settings.json`, next to the observer hooks:
+- `PreToolUse` with the matcher `Edit|Write|NotebookEdit`, running `node "<zenarch>/src/sensors/lock.mjs"` (5 second timeout). It is not async, because its answer decides the edit.
+- `SessionEnd`, running the same script (1 second timeout), to release the session's locks.
+
+`zenarch setup` shows these changes first and writes them only with `--yes`, after a backup of the old file.

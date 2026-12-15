@@ -2,7 +2,7 @@
 // Edit|Write|NotebookEdit) it takes or renews the lock of that file for this session, or denies the edit
 // when another session holds it. On SessionEnd it releases this session's locks. It FAILS OPEN: any error,
 // bad input or a file outside the session's folder means no output and exit 0, so the normal permission flow
-// goes on. No network. Not installed yet (P3-048 waits for board question Q7). No dependencies.
+// goes on. No network. No dependencies. `zenarch setup` installs it (P3-048, board answer Q7).
 // Docs (read 15/12/2026): https://code.claude.com/docs/en/hooks , "PreToolUse decision control"
 // (hookSpecificOutput.permissionDecision "deny" with permissionDecisionReason, shown to Claude) and SessionEnd.
 import path from "node:path";
