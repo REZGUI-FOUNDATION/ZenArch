@@ -1,15 +1,30 @@
 // Recurring tasks (P3-001, P3-014): the rule and the next time it runs. Pure; no clock, no files.
 // A rule is read in the user's local time zone: { every: "day" | "week" | "month", at: "HH:MM",
-// days?: weekdays 0-6 (Sunday is 0, week only), day?: 1-28 (month only) }. Days 29 to 31 are refused so
+// days?: weekdays 0-6 (Sunday is 0, week only), day?: 1-28 (month only) }, or a one-off reminder
+// { once: "YYYY-MM-DDTHH:MM" } that runs one time only (P9-004). Days 29 to 31 are refused so
 // every month has the day. A local time that does not exist (the hour skipped when clocks go forward) runs
 // at the same instant the hour before the change would give, so one hour later on the wall clock; a local
 // time that happens twice (clocks go back) runs the first time.
 
-export interface Recurrence {
+export interface Repeating {
   every: "day" | "week" | "month";
   at: string;
   days?: number[];
   day?: number;
+}
+/** A one-off reminder at a local date and time (P9-004). */
+export interface Once { once: string }
+export type Recurrence = Repeating | Once;
+
+const ONCE = /^(\d{4})-(\d{2})-(\d{2})T([01]\d|2[0-3]):([0-5]\d)$/;
+
+function parseOnce(r: Record<string, unknown>): Once | { error: string } {
+  if (Object.keys(r).length !== 1) return { error: "a one-off reminder has only the field once" };
+  const m = typeof r["once"] === "string" ? ONCE.exec(r["once"]) : null;
+  const [y, mo, d] = m ? [Number(m[1]), Number(m[2]), Number(m[3])] : [0, 0, 0];
+  const real = new Date(Date.UTC(y, mo - 1, d));
+  if (!m || real.getUTCMonth() !== mo - 1 || real.getUTCDate() !== d) return { error: "once is a local date and time YYYY-MM-DDTHH:MM" };
+  return { once: r["once"] as string };
 }
 
 const AT = /^([01]\d|2[0-3]):([0-5]\d)$/;
@@ -21,6 +36,7 @@ const SEARCH_DAYS = 400;
 export function parseRecurrence(v: unknown): Recurrence | { error: string } {
   if (typeof v !== "object" || v === null || Array.isArray(v)) return { error: "the rule is not an object" };
   const r = v as Record<string, unknown>;
+  if ("once" in r) return parseOnce(r);
   const extra = Object.keys(r).filter((k) => !["every", "at", "days", "day"].includes(k));
   if (extra.length > 0) return { error: `unknown field: ${extra[0]}` };
   const { every, at, days, day } = r;
@@ -67,10 +83,24 @@ export function localToUtc(y: number, m: number, d: number, h: number, mi: numbe
   return offsetAt(t2, timeZone) === second ? Math.min(t1, t2) : t1;
 }
 
-/** The first run strictly after `after`, as a Date; throws on a rule that parseRecurrence refuses. Pure. */
+/** The first run strictly after `after`, as a Date; throws on a rule that parseRecurrence refuses, or a one-off time that has passed. Pure. */
 export function nextRun(rule: Recurrence, after: Date, timeZone: string): Date {
+  const at = runAfter(rule, after, timeZone);
+  if (at === undefined) throw new Error("the reminder time has passed");
+  return at;
+}
+
+/** Like nextRun, but a one-off reminder whose time has passed gives undefined. Pure. */
+export function runAfter(rule: Recurrence, after: Date, timeZone: string): Date | undefined {
   const checked = parseRecurrence(rule);
   if ("error" in checked) throw new Error(checked.error);
+  if ("once" in checked) {
+    const [date, time] = checked.once.split("T") as [string, string];
+    const [y, m, d] = date.split("-").map(Number) as [number, number, number];
+    const [h, mi] = time.split(":").map(Number) as [number, number];
+    const at = localToUtc(y, m, d, h, mi, timeZone);
+    return at > after.getTime() ? new Date(at) : undefined;
+  }
   const [h, mi] = checked.at.split(":").map(Number) as [number, number];
   const start = localParts(after.getTime(), timeZone);
   const base = Date.UTC(start.y, start.m - 1, start.d);
