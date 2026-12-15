@@ -5,6 +5,7 @@ import { appendRecord, readRecords } from "./control.ts";
 import type { ControlRecord, Source } from "./control.ts";
 import { AuditLog } from "./audit.ts";
 import { hasProof, readReceipts } from "./receipts.ts";
+import { reviewGateRefusal } from "./review-gate.ts";
 import { applyStep, STEP_ID, STEP_OPS, stepNoteError, stepTextError } from "./steps.ts";
 import type { Step } from "./steps.ts";
 
@@ -171,16 +172,25 @@ export function moveTask(home: string, source: Source, id: string, status: unkno
   if (!isStatus(status)) throw new Error(`the status is one of ${STATUSES.join(", ")}`);
   if (t.archived) throw new Error("the task is archived");
   const data: Record<string, unknown> = { status };
+  const refuse = (reason: string): void => {
+    try {
+      new AuditLog(home).append({ actor: source.id === undefined ? source.kind : `${source.kind}:${source.id}`, action: "task.done.refused", target: id, detail: { reason } }, now === undefined ? {} : { at: now });
+    } catch {
+      // The refusal stands even when the audit log cannot take the entry.
+    }
+  };
   if (status === "done" && t.status !== "done" && !taskHasProof(home, id)) {
     if (source.kind !== "human") {
-      try {
-        new AuditLog(home).append({ actor: source.id === undefined ? source.kind : `${source.kind}:${source.id}`, action: "task.done.refused", target: id, detail: { reason: "no evidence" } }, now === undefined ? {} : { at: now });
-      } catch {
-        // The refusal stands even when the audit log cannot take the entry.
-      }
+      refuse("no evidence");
       throw new NoEvidenceError();
     }
     data["noEvidence"] = true;
+  }
+  // The review gate (P7-029): off by default; on, a non-human "done" of a delegated task waits for the review.
+  const held = status === "done" && t.status !== "done" && source.kind !== "human" ? reviewGateRefusal(home, t) : undefined;
+  if (held !== undefined) {
+    refuse("review");
+    throw new Error(`the review gate holds this task: ${held}`);
   }
   appendRecord(home, TASK_LOG, { source, op: "task.move", id, data }, now);
   return find(home, id);
