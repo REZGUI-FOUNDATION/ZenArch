@@ -50,6 +50,7 @@ All writes need the start token, a same-origin request and a JSON body of at mos
 |---|---|
 | `GET /api/tasks` | The tasks (add `?archived=1` for archived ones too) and the active recurring templates. |
 | `GET /api/tasks/calendar?from=&to=` | The coming runs of the active recurring tasks between two times (at most 42 days), computed and never stored. Read only. |
+| `GET /api/tasks/receipts?task=` | The receipts of one task: the claim, the proof, the effect and the undo line (see [receipts.md](receipts.md)). Read only. |
 | `POST /api/tasks` | Create: `{ title, goal?, project?, assignee? }`. `project` is the index of a folder in your recent folders, never a path. |
 | `POST /api/tasks/edit` | Change fields: `{ id, ... }`. `assignee: null` clears it. |
 | `POST /api/tasks/move` | `{ id, status }`. |
