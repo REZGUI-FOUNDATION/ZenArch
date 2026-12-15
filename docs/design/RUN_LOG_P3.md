@@ -14,4 +14,5 @@ One line per task taken by the unattended cloud run (board brief of 15/12/2026).
 | P3-013 | #287 | merged | `src/core/tasks.ts`: task records in `control/tasks.jsonl`, seven statuses, pure fold with problems reported |
 | P3-014 | #288 | merged | `src/core/recurrence.ts`: day/week/month rule at a local time, pure `nextRun`, daylight-saving tests |
 | P3-002, P3-003 | #290 | merged | Design notes; rows P3-023 to P3-038 (four blocked on the policy engine P2-032); board questions Q4 and Q5 |
-| P3-015 | (this PR) | open | `src/core/recurring.ts`: templates, a minute tick that creates each due task once; missed runs skipped and counted until board Q2; wired in `serve.ts` |
+| P3-015 | #292 | merged | `src/core/recurring.ts`: templates, a minute tick that creates each due task once; missed runs skipped and counted until board Q2; wired in `serve.ts` |
+| P3-016 | (this PR) | open | Milestone M3-A test on a fake clock: a daily and a weekly task over 7 days with a stop in the middle, each run once |
