@@ -20,6 +20,8 @@ export type QuotaCell =
 export interface SitrepSession {
   session: string;
   project?: string;
+  /** The full folder path, for the folder node's title on the map only (P1-092). */
+  path?: string;
   model?: string;
   state: SessionState;
   ended: boolean;

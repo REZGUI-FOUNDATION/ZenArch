@@ -184,3 +184,15 @@ describe("blocker for a failure streak", () => {
     assert.equal(s.sessions[0]?.blocker, "repeated tool failures");
   });
 });
+
+describe("full folder path (P1-092)", () => {
+  test("only the report for the local UI carries the full path; the default report never does", () => {
+    const records = [rec("hook.session-start", 0), rec("hook.user-prompt-submit", 1)];
+    const plain = buildSitrep(records, { from: at(-10), to: at(60) });
+    assert.equal(plain.sessions[0]!.project, "proj");
+    assert.equal("path" in plain.sessions[0]!, false, "MCP tools, the CLI and the copied report get no path");
+    assert.equal(JSON.stringify(plain).includes("/work/proj"), false);
+    const local = buildSitrep(records, { from: at(-10), to: at(60), paths: true });
+    assert.equal(local.sessions[0]!.path, "/work/proj");
+  });
+});

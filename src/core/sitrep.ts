@@ -22,6 +22,8 @@ export type QuotaCell =
 export interface SitrepSession {
   session: string;
   project?: string;
+  /** The full working directory: present only in the report for the local UI (`paths`), never in the MCP tools, the CLI or a copied report. */
+  path?: string;
   model?: string;
   state: SessionState;
   ended: boolean;
@@ -128,7 +130,7 @@ export function sitrepWindow(now: Date, lastReportTo?: Date): { from: Date; to: 
   return { from: new Date(from), to: new Date(now.getTime()) };
 }
 
-export function buildSitrep(records: Iterable<JournalRecord>, input: { from: Date; to: Date; rateLimits?: unknown; options?: Partial<StatusOptions> }): Sitrep {
+export function buildSitrep(records: Iterable<JournalRecord>, input: { from: Date; to: Date; rateLimits?: unknown; options?: Partial<StatusOptions>; paths?: boolean }): Sitrep {
   const { from, to } = input;
   const fromMs = from.getTime();
   const toMs = to.getTime();
@@ -170,6 +172,7 @@ export function buildSitrep(records: Iterable<JournalRecord>, input: { from: Dat
       filesChanged: w ? [...w.files].sort().slice(0, MAX_FILES) : [],
     };
     if (row.project !== undefined) s.project = row.project;
+    if (input.paths === true && row.cwd !== undefined) s.path = row.cwd;
     if (row.model !== undefined) s.model = row.model;
     const blocker = blockerOf(row, to);
     if (blocker !== undefined) s.blocker = blocker;

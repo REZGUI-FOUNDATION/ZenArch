@@ -87,7 +87,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
       if (req.method === "GET" && !url.pathname.startsWith("/api/") && (header(req, "accept") ?? "").includes("text/html")) return send(res, 401, "text/html; charset=utf-8", SIGN_IN_PAGE);
       return fail(res, 401);
     }
-    if (url.pathname === "/api/sitrep") return send(res, 200, "application/json; charset=utf-8", JSON.stringify(currentSitrep(options.home)));
+    if (url.pathname === "/api/sitrep") return send(res, 200, "application/json; charset=utf-8", JSON.stringify(currentSitrep(options.home, new Date(), true))); // the local UI: with full folder paths (P1-092)
     for (const route of routes) if (await route(req, res, url)) return;
     if (url.pathname === "/") return send(res, 200, "text/html; charset=utf-8", PLACEHOLDER);
     fail(res, 404);

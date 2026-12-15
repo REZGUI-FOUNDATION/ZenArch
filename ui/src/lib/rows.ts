@@ -21,6 +21,8 @@ export interface Row {
   blocker?: string;
   /** The container on the network map: the project folder of a session, the company name of an agent. */
   group?: string;
+  /** Sessions only: the full folder path (P1-092), which keeps apart two folders of the same name; shown only in a title. */
+  folder?: string;
   /** The tool this row comes from, a node on the first ring of the network map: SESSION_TOOL, or `agents:<source>`. */
   tool: string;
   /** Agents only: the row key of the agent it reports to, as the orchestrator gave it (never guessed). Absent for a top agent. */
@@ -44,6 +46,7 @@ export function toRows(s: Sitrep): Row[] {
     if (x.model !== undefined) row.where = x.model;
     if (x.blocker !== undefined) row.blocker = x.blocker;
     if (x.project !== undefined) row.group = x.project;
+    if (x.path !== undefined) row.folder = x.path;
     rows.push(row);
   }
   for (const c of s.agents) {
