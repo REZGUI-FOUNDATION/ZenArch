@@ -5,7 +5,8 @@ import { randomUUID } from "node:crypto";
 import { AuditLog } from "../core/audit.ts";
 import { appendInbox, appendOutbox, MAX_TEXT, readMessages } from "../core/chat.ts";
 import { chatCompletion, listModels } from "../core/local-model-client.ts";
-import { checkKey, normalizeEndpoint, publicSettings, readKey, readSettings, saveSettings } from "../core/local-model.ts";
+import { publicSettings, readKey, readSettings, saveSettings } from "../core/local-model.ts";
+import { gatewaysRoute, hideKey } from "./gateways-route.ts";
 import type { SettingsPatch } from "../core/local-model.ts";
 import { SECURITY_HEADERS } from "./guard.ts";
 import { attachTo, resolveFiles } from "./local-attach.ts";
@@ -36,10 +37,6 @@ function asObject(body: unknown): Record<string, unknown> {
   return typeof body === "object" && body !== null ? (body as Record<string, unknown>) : {};
 }
 
-function message(e: unknown, key: string | undefined): string {
-  const text = e instanceof Error ? e.message : "the request failed";
-  return key !== undefined && key !== "" ? text.split(key).join("[key]") : text;
-}
 
 function patchFrom(b: Record<string, unknown>): SettingsPatch | undefined {
   const patch: SettingsPatch = {};
@@ -69,6 +66,7 @@ export function assistantRoute(home: string): Route {
     audit ??= new AuditLog(home);
     audit.append({ actor: "board", ...input });
   };
+  const gateways = gatewaysRoute(home, log);
 
   const settingsRoute: Route = async (req, res, url) => {
     if (url.pathname === "/api/assistant") {
@@ -81,30 +79,13 @@ export function assistantRoute(home: string): Route {
       try {
         saved = saveSettings(home, patch);
       } catch (e) {
-        return reply(res, 400, { error: message(e, patch.key) });
+        return reply(res, 400, { error: hideKey(e, patch.key) });
       }
       const keyChanged = patch.key === undefined ? "kept" : patch.key.trim() === "" ? "removed" : "set";
       log({ action: "assistant.settings", target: "local-model", detail: { choice: saved.choice ?? null, enabled: saved.local.enabled, endpointSet: saved.local.endpoint !== "", modelSet: saved.local.model !== "", keyChanged } });
       return reply(res, 200, saved);
     }
-    if (url.pathname === "/api/assistant/test") {
-      const body = await readJsonWrite(req, res);
-      if (body === undefined) return true;
-      const b = asObject(body);
-      const saved = readSettings(home);
-      const given = typeof b["key"] === "string" ? b["key"].trim() : "";
-      let key: string | undefined = given === "" ? undefined : given;
-      try {
-        const endpoint = typeof b["endpoint"] === "string" && b["endpoint"].trim() !== "" ? normalizeEndpoint(b["endpoint"]) : saved.local.endpoint;
-        if (endpoint === "") return reply(res, 200, { ok: false, error: "set the endpoint first" });
-        if (key !== undefined) checkKey(key);
-        else if (endpoint === saved.local.endpoint) key = readKey(home); // the saved key goes only to the saved endpoint
-        return reply(res, 200, { ok: true, models: await listModels(endpoint, key) });
-      } catch (e) {
-        return reply(res, 200, { ok: false, error: message(e, key) });
-      }
-    }
-    return false;
+    return gateways(req, res, url);
   };
 
   return async (req, res, url) => {
@@ -152,7 +133,7 @@ export function assistantRoute(home: string): Route {
         const full = await chatCompletion({ endpoint: s.endpoint, key, model: s.model, messages: [{ role: "system", content: REPLY_LANGUAGE }, ...historyFor(home, thread, id).slice(0, -1), { role: "user", content: attached.content }], onDelta: (delta) => line({ delta }), signal: abort.signal });
         line({ reply: appendOutbox(home, session, id, full) });
       } catch (e) {
-        line({ error: message(e, key) });
+        line({ error: hideKey(e, key) });
       }
       res.end();
     } finally {
