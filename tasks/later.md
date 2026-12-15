@@ -28,10 +28,10 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P3-020 | UI: calendar of recurring tasks (board question Q3) | feat | 🙋 board | any | P3-018, P3-014 | [Q3](../docs/design/BOARD_QUESTIONS_P3.md) |
 | P3-021 | Live check: a recurring task runs 7 days on the board PC (milestone M3-A) | test | 🟢 ready | day | P3-016, P3-019 | - |
 | P3-022 | Docs: `docs/tasks.md` (statuses, recurring rules, what the scheduler does and does not) | docs | ✅ done | any | P3-018 | - |
-| P3-023 | Core: agent register, a pure merge of sessions and agent-company agents into one row list (id, kind, tool, project, name, last signal) | feat | 🟢 ready | any | P3-002 | - |
-| P3-024 | Core: heartbeat state live, quiet or gone from the last signal (pure); test: an agent appears, goes quiet and comes back (milestone M3-B) | feat | 🟢 ready | any | P3-023 | - |
+| P3-023 | Core: agent register, a pure merge of sessions and agent-company agents into one row list (id, kind, tool, project, name, last signal) | feat | ✅ done | any | P3-002 | - |
+| P3-024 | Core: heartbeat state live, quiet or gone from the last signal (pure); test: an agent appears, goes quiet and comes back (milestone M3-B) | feat | ✅ done | any | P3-023 | - |
 | P3-025 | Core: "may lead" marks in the control document `leads.json`, human source only, audited; default before any mark (board question Q4) | feat | 🙋 board | any | P3-010, P3-023 | [Q4](../docs/design/BOARD_QUESTIONS_P3.md) |
-| P3-026 | Core: queue per agent derived from the task fold (its ready tasks, oldest first) | feat | 🟢 ready | any | P3-013, P3-023 | - |
+| P3-026 | Core: queue per agent derived from the task fold (its ready tasks, oldest first) | feat | ✅ done | any | P3-013, P3-023 | - |
 | P3-027 | Server and MCP: register read route and read tool `zenarch_agents` with heartbeat and queue length | feat | 🟢 ready | any | P3-024, P3-026 | - |
 | P3-028 | UI: heartbeat dot and queue count on the Agents tab rows | feat | 🟢 ready | any | P3-027 | - |
 | P3-029 | Docs: the agent register, heartbeat states and queues | docs | 🟢 ready | any | P3-027 | - |
