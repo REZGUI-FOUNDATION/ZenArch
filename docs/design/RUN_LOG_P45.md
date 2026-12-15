@@ -97,4 +97,5 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | P5-025 | [#506](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/506) | merged | OpenClaw setup and limits; milestone M5-A done |
 | P5-029 | [#513](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/513) | merged | ACP launch from the human's list, never Claude; audited; an unanswered permission is rejected |
 | P5-030 | [#522](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/522) | merged | Two fake ACP agents show in the register; milestone M5-B done |
-| P5-035 | (this PR) | done | Recipe runner: confirm for PC changes, audit, reverse undo, ready only when tests pass |
+| P5-035 | [#529](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/529) | merged | Recipe runner: confirm for PC changes, audit, reverse undo, ready only when tests pass |
+| P5-036 | (this PR) | done | Claude Code recipe: three steps, setup --check as its test |
