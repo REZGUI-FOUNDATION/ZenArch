@@ -12,3 +12,4 @@ One line per task of the phase 8 cloud run (`phase-8` in [tasks/runs.md](../../t
 | P8-060 | [#453](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/453) | merged | Design note for profiles and domain packs; new board question Q26 (ready-made profiles) answered A; P8-062 to P8-064 ready; new row P8-069 (apply through actions) |
 | P8-061 | [#473](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/473) | merged | Design note for the onboarding wizard; P8-065 to P8-067 ready; new row P8-068 (answers to a profile); all design rows of the run done |
 | P8-003 | [#481](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/481) | merged | Note format with our own front matter reader and printer; 5 tests; the store split into the new row P8-012 |
+| P8-004 | [#526](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/526) | merged | Fact check: no source, no fact; sources checked by kind and by lookups; 6 tests |
