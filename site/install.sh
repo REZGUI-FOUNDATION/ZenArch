@@ -2,7 +2,7 @@
 # ZenArch installer for macOS and Linux (#111).
 #   curl -fsSL https://rezgui-foundation.github.io/ZenArch/install.sh | sh
 # It checks for Node.js 24 or newer and stops with the exact command to get it if missing (it never installs Node).
-# Then it runs `npm install -g zenarch`, or installs the GitHub Release package if zenarch is not on npm yet.
+# Then it installs the package of the GitHub Release. zenarch is not on npm yet, so it never asks npm for that name.
 # ZENARCH_PACKAGE=<file, URL or npm spec> installs that instead (for testing a local `npm pack` output).
 # At the end it starts ZenArch: the desktop icon, autostart at login, and the cockpit opens in your browser (P1-060).
 # ZENARCH_NO_START=1 skips that last step (CI and tests).
@@ -65,14 +65,7 @@ fail_step() {
 show_mark
 done_step "Node.js" "$(node -v)"
 
-if [ -n "${ZENARCH_PACKAGE:-}" ]; then
-  SOURCE="$ZENARCH_PACKAGE"
-elif npm view zenarch version >/dev/null 2>&1; then
-  SOURCE="zenarch"
-else
-  printf '%b  zenarch is not on npm yet: installing the GitHub Release package.%b\n' "$D" "$R"
-  SOURCE="$TARBALL"
-fi
+SOURCE="${ZENARCH_PACKAGE:-$TARBALL}"
 
 step "ZenArch"
 if ! OUT="$(npm install -g "$SOURCE" --no-fund --no-audit --loglevel=error 2>&1)"; then

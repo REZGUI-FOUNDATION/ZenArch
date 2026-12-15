@@ -1,0 +1,1 @@
+The installers and `zenarch update` no longer ask npm for the name `zenarch`, which is not published yet: they use the GitHub Release package, so a stranger's package of that name can never be installed (thanks @reztahardz)
