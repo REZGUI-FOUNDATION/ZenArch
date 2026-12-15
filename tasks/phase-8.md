@@ -16,7 +16,7 @@ Rows are coarse: they are split again when phase 7 ends. A build row stays `desi
 | P8-004 | Core: a fact with no source is refused; each fact links its journal line, audit entry, receipt or web address (pure check) | feat | ✅ done | any | P8-001 | [design](../docs/design/P8-001-second-brain.md) |
 | P8-005 | Core: memory changes are actions through the policy engine; an agent writes only through `requestAction`, audited | feat | 🟢 ready | any | P8-012, P3-040 | [design](../docs/design/P8-001-second-brain.md) |
 | P8-006 | Core: undo of a memory change from its audit entry, one click, the previous note restored | feat | 🟢 ready | any | P8-005 | [design](../docs/design/P8-001-second-brain.md) |
-| P8-007 | Core: proposals by rules (for example "you always allow this in this project: make it a rule?"), shown as a card, never applied alone (board Q12) | feat | 🟢 ready | any | P8-002, P4-034 | [design](../docs/design/P8-002-self-learning.md), [Q12](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P8-007 | Core: proposals by rules (for example "you always allow this in this project: make it a rule?"), shown as a card, never applied alone (board Q12) | feat | ✅ done | any | P8-002, P4-034 | [design](../docs/design/P8-002-self-learning.md), [Q12](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 | P8-008 | UI: memory browser and the graph of notes and resources (ENTITY-MODEL section 5) | feat | 🟢 ready | any | P8-004 | [design](../docs/design/P8-001-second-brain.md) |
 | P8-009 | Test: every fact traced to its source, a fact with none refused, undo restores the note (milestone M8-A) | test | 🟢 ready | any | P8-004, P8-006 | [design](../docs/design/P8-001-second-brain.md) |
 | P8-010 | Docs: `docs/second-brain.md` (the folder, sources, proposals, undo) | docs | 🟢 ready | any | P8-009 | [design](../docs/design/P8-001-second-brain.md) |
@@ -33,7 +33,7 @@ Rows are coarse: they are split again when phase 7 ends. A build row stays `desi
 | P8-023 | Core: a found tool becomes a candidate in the registry list, sorted by family and sector, never installed by the Radar | feat | 🟢 ready | any | P8-022, P8-042 | [design](../docs/design/P8-020-radar.md) |
 | P8-024 | Test: a new tool from a fixture source reaches the registry list (milestone M8-B) | test | 🟢 ready | any | P8-023 | [design](../docs/design/P8-020-radar.md) |
 | P8-025 | Docs: `docs/radar.md` (sources, what leaves the PC, how to turn it off) | docs | 🟢 ready | any | P8-024 | [design](../docs/design/P8-020-radar.md) |
-| P8-026 | Core: `fetchListed`, a fetch that refuses any host not on the list, before each request and each redirect, with size and time caps | feat | 🟢 ready | any | P8-020 | [design](../docs/design/P8-020-radar.md) |
+| P8-026 | Core: `fetchListed`, a fetch that refuses any host not on the list, before each request and each redirect, with size and time caps | feat | ✅ done | any | P8-020 | [design](../docs/design/P8-020-radar.md) |
 
 ## C. Plugin registry (M8-C)
 
@@ -41,7 +41,7 @@ Rows are coarse: they are split again when phase 7 ends. A build row stays `desi
 |---|---|---|---|---|---|---|
 | P8-040 | Open registry: where the index lives, what an entry holds (name, family, sector, version, sha256, license, permissions, badge), how a user installs from it | design | ✅ done | any | - | [design](../docs/design/P8-040-registry.md) |
 | P8-041 | Plugin SDK v1 drawn from the real adapters, the contract's versioning, and the slot for generated UI cards | design | ✅ done | any | - | [design](../docs/design/P8-041-sdk.md) |
-| P8-042 | Core: registry index reader with the four sectors (pure parse and check) | feat | 🟢 ready | any | P8-040 | [design](../docs/design/P8-040-registry.md) |
+| P8-042 | Core: registry index reader with the four sectors (pure parse and check) | feat | ✅ done | any | P8-040 | [design](../docs/design/P8-040-registry.md) |
 | P8-043 | Install from the registry: fetch, plugin check, lock, the human accepts, rollback copy kept (board Q14) | feat | 🟢 ready | any | P8-042, P4-018, P4-020, P4-022, P8-050, P8-026, P3-040 | [design](../docs/design/P8-040-registry.md), [Q14](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 | P8-044 | The adoption path badges (community, checked, recommended, official) read from the index; no telemetry | feat | 🟢 ready | any | P8-042 | [design](../docs/design/P8-040-registry.md) |
 | P8-045 | SDK: types and helpers of the plugin contract, versioned, built from the adapter template | feat | 🟢 ready | any | P8-041, P5-038 | [design](../docs/design/P8-041-sdk.md) |

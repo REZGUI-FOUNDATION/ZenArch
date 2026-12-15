@@ -14,12 +14,13 @@ Recommended A, taken by the board's standing answer: proposals only. Nothing cha
 
 | ID | When | Proposes |
 |---|---|---|
-| R1 | The human allowed the same kind of action, for the same agent and project, at least 5 times in the window, and never refused it | An autonomy rule `allow` for that kind, agent and project |
+| R1 | The human allowed the same kind of action, in the same project, at least 5 times in the window, and never refused it | An autonomy rule `allow` for that kind and project |
 | R2 | The human refused the same kind, for the same project, at least 3 times | An autonomy rule `deny` for that kind and project |
 | R3 | The human created the same task title at the same weekday and hour 3 weeks in a row | A recurring task template (P3, `recurring.ts`) |
 
+2b. **Data the rules read** (P8-007): `policy.ask` audit entries give the kind and level of a request; `decision.answer` entries give the human's answer; the two join by session and tool. The audit does not name the agent, so rules never scope by agent. The project is the session folder's name, as the policy hook names it, read from the session rows of the journal. An answer whose kind or project is unknown teaches nothing.
 3. **Never proposed:** a rule for a kind with a floor (`change-security-settings`, `change-autonomy`, `publish`) that would go below it; anything at level L3 or L4; anything that touches the deny lists; godmode. The check lives in the pure function and has its own test.
-4. **A proposal** holds: a stable id (sha256 of rule ID and subject, so a dismissed proposal stays dismissed), one plain sentence, the exact change as an action envelope (P3-040), and its evidence (audit seqs or journal ids the human can open).
+4. **A proposal** holds: a stable id (sha256 of rule ID and subject, so a dismissed proposal stays dismissed), one plain sentence, the exact change (P8-011 turns it into an action envelope, P3-040), and its evidence (audit seqs or journal ids the human can open).
 5. **Shown as a card** in Needs you at the level "Information" (P2-090): it never makes a sound and never interrupts.
 6. **Accept** sends the envelope through `requestAction` with source `human`; the policy engine still decides (an autonomy change asks, by its floor). **Dismiss** is a record in the control log `proposals`; the same id is not shown again.
 7. **Undo:** the accept record keeps the inverse envelope (remove the rule, delete the template). One click sends it through `requestAction` again, as a new audited action. The receipt's undo line (`undo.ts`) only shows it; it never runs anything.

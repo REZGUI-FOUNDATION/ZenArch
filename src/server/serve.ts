@@ -45,6 +45,7 @@ import { connectRoute } from "./connect-route.ts";
 import { addressProblem, localAddresses, readPhoneSettings } from "../core/phone.ts";
 import { type PhoneListener, phoneSitrepRoute, startPhoneListener } from "./phone-listener.ts";
 import { connectionsRoute } from "./connections-route.ts";
+import { recipesRoute } from "./recipes-route.ts";
 import { forgetRoute } from "./forget-route.ts";
 
 /** Env var that hands the start token to the restarted server, so the open browser tab keeps working. */
@@ -108,7 +109,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   const port = options.port;
   const activity: Activity = { inFlight: 0, lastEnd: 0 };
   const pairing = new PairingBook(options.home);
-  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), reviewRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), policyRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), handoffRoute(options.home), agentsRoute(options.home), locksRoute(options.home), attentionRoute(options.home), catalogRoute()];
+  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), reviewRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), policyRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), handoffRoute(options.home), agentsRoute(options.home), locksRoute(options.home), attentionRoute(options.home), catalogRoute(), recipesRoute(options.home)];
   let restart = (): void => undefined;
   const current = options.currentVersion;
   const checker = current === undefined ? undefined : createUpdateChecker({ home: options.home, current, activity, restart: () => restart() });

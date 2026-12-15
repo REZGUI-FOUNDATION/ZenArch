@@ -34,7 +34,7 @@ Node's permission model does not limit network access ([plugin-isolation.md](../
 | File | Role | Row |
 |---|---|---|
 | `src/core/radar-sources.ts` | the source list document, human-only changes | P8-021 |
-| `src/core/radar-fetch.ts` | `fetchListed`: host list, redirects, size and time caps | new row P8-026 |
+| `src/core/fetch-listed.ts` | `fetchListed`: host list, redirects, size and time caps | new row P8-026 |
 | `src/adapters/radar/plugin.ts` | the bundled plugin: scan on request, findings to the log | P8-022 |
 | `src/core/radar-findings.ts` | the findings log and its fold into registry candidates | P8-023 |
 

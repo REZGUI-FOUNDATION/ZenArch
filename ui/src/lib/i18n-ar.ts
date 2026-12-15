@@ -3,9 +3,11 @@ import type { Key } from "./i18n.ts";
 import { attentionAr } from "./i18n-attention.ts";
 import { inboxAr } from "./i18n-inbox.ts";
 import { reviewAr } from "./i18n-review.ts";
+import { wizardAr } from "./i18n-wizard.ts";
 
 export const ar: Record<Key, string> = {
   ...inboxAr, ...reviewAr,
+  ...wizardAr,
   ...attentionAr,
   "tab.command": "القيادة",
   "tab.sessions": "الجلسات",
