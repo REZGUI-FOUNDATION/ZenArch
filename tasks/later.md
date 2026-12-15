@@ -51,8 +51,8 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P3-043 | Test: an action the policy denies is refused and writes only its audit line (milestone M3-D) | test | ⛔ blocked | any | P3-040 | Waits for P3-040 |
 | P3-044 | Docs: `docs/actions.md` (kinds, sources, the one path down) | docs | ⛔ blocked | any | P3-040 | Waits for P3-040 |
 | P3-045 | Core: lock files `control/locks/<sha256>.json` taken with an exclusive create, a 10-minute lease, renewal and take-over of an expired lock (pure parts tested) | feat | ✅ done | any | P3-005, P3-010 | - |
-| P3-046 | Sensor: `lock.mjs` PreToolUse hook on the file-edit tools: take or renew, or deny when another session holds the file; fails open; within the hook speed budget | feat | 🟢 ready | any | P3-045 | - |
-| P3-047 | Test: a second session on a locked file is refused, then gets it after release or lease end (milestone M3-E) | test | 🟢 ready | any | P3-046 | - |
+| P3-046 | Sensor: `lock.mjs` PreToolUse hook on the file-edit tools: take or renew, or deny when another session holds the file; fails open; within the hook speed budget | feat | ✅ done | any | P3-045 | - |
+| P3-047 | Test: a second session on a locked file is refused, then gets it after release or lease end (milestone M3-E) | test | ✅ done | any | P3-046 | - |
 | P3-048 | Setup: install the lock hook with `zenarch setup`, on or off by default (board question Q7) | feat | 🙋 board | any | P3-046 | [Q7](../docs/design/BOARD_QUESTIONS_P3.md) |
 | P3-049 | Server and UI: locks listed per session, and a human release, audited | feat | 🟢 ready | any | P3-045 | - |
 | P3-050 | Docs: `docs/locks.md` (what is locked, lease, fail open) | docs | 🟢 ready | any | P3-047 | - |
