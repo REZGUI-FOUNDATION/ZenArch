@@ -1,6 +1,6 @@
 # P5-007: the ZenArch acceptance suite
 
-Task [P5-007](../../tasks/later.md), milestone M5-G. Status: design, written 15/12/2026 by the phase 5 cloud run.
+Task [P5-007](../../tasks/phase-5.md), milestone M5-G. Status: design, written 15/12/2026 by the phase 5 cloud run.
 
 ## Problem
 ROADMAP (13/12/2026) asks for an acceptance suite: a multi-step task, resume after a cut, two agents on one file refused, an unauthorised command refused, injection detected. `npm run acceptance` already runs three end-to-end tests with no real agent (`test/acceptance*.test.ts`). The new cases need parts that do not exist yet: the policy engine (P2-032) for refusals, and a file-claim rule for two agents on one file.
@@ -25,4 +25,4 @@ Tests only, plus two small core parts (file claims, injection marks) that go thr
 The suite itself, in CI on three systems, under `npm run acceptance`.
 
 ## Split
-Rows P5-042 to P5-047 in [tasks/later.md](../../tasks/later.md). The policy-engine cases wait for P2-032.
+Rows P5-042 to P5-047 in [tasks/phase-5.md](../../tasks/phase-5.md). The policy-engine cases wait for P2-032.

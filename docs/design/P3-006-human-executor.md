@@ -1,6 +1,6 @@
 # P3-006: the human as an executor inside a task
 
-Task [P3-006](../../tasks/later.md), milestone M3-F. Status: design, written 15/12/2026 by the phase 3 cloud run.
+Task [P3-006](../../tasks/phase-3.md), milestone M3-F. Status: design, written 15/12/2026 by the phase 3 cloud run.
 
 ## Problem
 Some steps of a task can only be done by the human: sign in somewhere, plug in a device, approve a payment, make a call. The lead must be able to hand such a step to the human, and the task must wait for it and go on after it. Milestone M3-F: a task waits for your step and goes on after it.
@@ -33,4 +33,4 @@ Some steps of a task can only be done by the human: sign in somewhere, plug in a
 - **Milestone M3-F:** a task waits for the human step and goes on after it; an agent-source close is refused.
 
 ## Split
-Rows P3-051 to P3-056 in [tasks/later.md](../../tasks/later.md).
+Rows P3-051 to P3-056 in [tasks/phase-3.md](../../tasks/phase-3.md).

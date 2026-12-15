@@ -1,6 +1,6 @@
 # P4-008: chaos and recovery tests
 
-Task [P4-008](../../tasks/later.md), milestone M4-H. Status: design, written 15/12/2026 by the phase 4 cloud run.
+Task [P4-008](../../tasks/phase-4.md), milestone M4-H. Status: design, written 15/12/2026 by the phase 4 cloud run.
 
 ## Problem
 ZenArch sits next to agents, never in front of them. A failure on either side must not take the other down. Milestone M4-H: ZenArch recovers from a network cut, a killed session and a corrupt index, and force-stopping ZenArch never stops an agent tool.
@@ -24,4 +24,4 @@ Each test runs under `node:test` on the three CI systems, with a temp data home,
 Tests only. Recovery never weakens a check: a corrupt audit log stays refused for appends.
 
 ## Split
-Rows P4-052 to P4-056 in [tasks/later.md](../../tasks/later.md).
+Rows P4-052 to P4-056 in [tasks/phase-4.md](../../tasks/phase-4.md).

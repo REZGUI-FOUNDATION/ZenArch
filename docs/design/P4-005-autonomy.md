@@ -1,6 +1,6 @@
 # P4-005: autonomy per agent, project and kind of action
 
-Task [P4-005](../../tasks/later.md), milestone M4-E. Status: design, written 15/12/2026 by the phase 4 cloud run.
+Task [P4-005](../../tasks/phase-4.md), milestone M4-E. Status: design, written 15/12/2026 by the phase 4 cloud run.
 
 ## Problem
 The roadmap asks for autonomy set per agent, per project and per kind of action, never one global switch, and a system that never grants itself a permission. The policy engine (P2-030 to P2-034, still in design) will give each request a risk level L0 to L4 (docs/ENTITY-MODEL.md, section 4). Autonomy says, for a given agent, project and kind of action, whether a request at that level runs, asks the human, or is refused.
@@ -32,4 +32,4 @@ Autonomy is an input of the policy engine, never a plugin. The engine reads the 
 - Change: a change from the human source is saved and audited; the same change from an agent source is refused and nothing is written (milestone test).
 
 ## Split
-Rows P4-033 to P4-038 in [tasks/later.md](../../tasks/later.md).
+Rows P4-033 to P4-038 in [tasks/phase-4.md](../../tasks/phase-4.md).

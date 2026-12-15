@@ -1,6 +1,6 @@
 # P5-004: cost per agent
 
-Task [P5-004](../../tasks/later.md), milestone M5-D. Status: design, written 15/12/2026 by the phase 5 cloud run.
+Task [P5-004](../../tasks/phase-5.md), milestone M5-D. Status: design, written 15/12/2026 by the phase 5 cloud run.
 
 ## Problem
 The board wants to know what each agent costs. Most users run agents on a subscription, so "cost" may mean money paid, API-equivalent value, tokens, or quota used. A made-up number is worse than none (rule 1). Milestone M5-D: every cell is a value, zero, or "not recorded" with the reason.
@@ -26,4 +26,4 @@ Read only. Cost data stays local, S1. Budgets (`src/core/budgets.ts`) may later 
 A status line payload with and without cost; a subscription payload labelled API-equivalent; an agent with no signal shows "not recorded" with its reason; sums per period are exact (integer cents or the tool's own unit).
 
 ## Split
-Rows P5-017 to P5-020 in [tasks/later.md](../../tasks/later.md).
+Rows P5-017 to P5-020 in [tasks/phase-5.md](../../tasks/phase-5.md).

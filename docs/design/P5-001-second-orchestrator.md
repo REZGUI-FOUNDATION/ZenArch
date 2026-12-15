@@ -1,6 +1,6 @@
 # P5-001: a second orchestrator adapter
 
-Task [P5-001](../../tasks/later.md), milestone M5-A. Status: design, written 15/12/2026 by the phase 5 cloud run.
+Task [P5-001](../../tasks/phase-5.md), milestone M5-A. Status: design, written 15/12/2026 by the phase 5 cloud run.
 
 ## Problem
 ZenArch reads one agent company today (Paperclip, `src/adapters/paperclip/`). Milestone M5-A asks for a second one next to it, with its agents and their status in a test. It must stay read only, loopback only, with no key in ZenArch unless the board allows it (rule 4).
@@ -44,4 +44,4 @@ Read only: the client sends only `connect` and the read methods on its list; any
 Normalizer on the fixture; the client refuses a non-loopback URL and a non-read method; the plugin journals only on change and shows an outage, then recovery, against a loopback fake.
 
 ## Split
-Rows P5-021 to P5-025 in [tasks/later.md](../../tasks/later.md). Shared secret: board question Q10. Device key and token: board question Q13.
+Rows P5-021 to P5-025 in [tasks/phase-5.md](../../tasks/phase-5.md). Shared secret: board question Q10. Device key and token: board question Q13.

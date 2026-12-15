@@ -1,6 +1,6 @@
 # P3-009: default cap on concurrent delegated leads
 
-Task [P3-009](../../tasks/later.md), milestone M3-I. Status: design, written 15/12/2026 by the phase 3 cloud run. The measurement itself needs a real laptop (lane `day`).
+Task [P3-009](../../tasks/phase-3.md), milestone M3-I. Status: design, written 15/12/2026 by the phase 3 cloud run. The measurement itself needs a real laptop (lane `day`).
 
 ## Problem
 Each delegated lead is an interactive agent session with its own process and memory. ZenArch must run on a dual-core, 8 GB laptop (rule 3). The exit condition: a default cap on concurrent delegated leads that fits such a laptop, found by measurement, adjustable in Settings, with the extra work queued.
@@ -34,4 +34,4 @@ Each delegated lead is an interactive agent session with its own process and mem
 - **Q9**: the default cap, from the measured table.
 
 ## Split
-Rows P3-064 to P3-068 in [tasks/later.md](../../tasks/later.md).
+Rows P3-064 to P3-068 in [tasks/phase-3.md](../../tasks/phase-3.md).
