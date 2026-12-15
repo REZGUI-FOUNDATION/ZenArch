@@ -14,7 +14,7 @@ The board wants to know what each agent costs. Most users run agents on a subscr
 - One cell per agent and period: `value`, `currency or unit`, `source` (which signal), `kind` (`paid`, `api-equivalent`, `tokens`, `quota-share`).
 - For a subscription user, the Claude Code figure is labelled "API-equivalent, not billed" [TO VERIFY the docs wording].
 - When no signal exists: "not recorded" plus the reason (for example "this tool reports no cost").
-- No price table in the code (option 2 is refused unless the board asks; board question Q9).
+- No price table in the code (option 2 is refused; the board confirmed it on 15/12/2026, question Q9).
 
 ## Entity changes
 `statusline.mjs` saves the cost object next to `rate_limits` (same owner-only file, only these fields). A pure fold `costCells(records, from, to)` in `src/core/cost.ts`. Agent-company adapters may add a `cost` field to `AgentRow` (allow-listed in their normalizer).

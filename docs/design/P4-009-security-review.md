@@ -13,7 +13,7 @@ Phase 4 ends with a security review of the whole core with no critical or high f
    - sensors: hook input parsing, fail-open paths, decision files;
    - plugins: loader, isolation (P4-001), check (P4-002);
    - dependencies: `npm audit` and the SBOM job already in CI.
-3. **Outside review**: who does it, and when, is a board choice (Q6). The milestone stays open until that review reports no critical or high finding.
+3. **Outside review**: who does it, and when, is a board choice (Q6; answer 15/12/2026: before 1.0, the internal pass is enough for 0.4.0). The milestone stays open until that review reports no critical or high finding.
 
 ## Split
 Rows P4-057 to P4-059 in [tasks/later.md](../../tasks/later.md).
