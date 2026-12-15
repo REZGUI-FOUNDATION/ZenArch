@@ -126,7 +126,7 @@ zenarch update      # check for a newer version (only when you run it)
 ### Open, stop, icon and autostart
 - `zenarch` starts the server in the background and returns at once; no terminal has to stay open. `--no-open` skips the browser, `--verbose` prints the address, the log file and how to stop. `zenarch serve` keeps the server in the terminal instead.
 - `zenarch stop` stops the background server.
-- The first `zenarch` adds a ZenArch icon and turns on autostart at login. The icon opens the cockpit with no window left open. Windows: desktop and Start menu. Linux: a `.desktop` entry in the menu and on the desktop. macOS: `~/Applications/ZenArch.app` (no brand icon yet, P1-016).
+- The first `zenarch` adds a ZenArch icon and turns on autostart at login. The icon opens the cockpit with no window left open. Windows: desktop and Start menu. Linux: a `.desktop` entry in the menu and on the desktop. macOS: `~/Applications/ZenArch.app`.
 - `zenarch shortcut on` or `off` adds or removes the icon. `zenarch autostart off --yes` stops the start at login (`on --yes` brings it back, `status` shows it). Per user only, no admin rights.
 - Server output goes to `~/.zenarch/logs/server.log`. If ZenArch does not start, the message names that file.
 - Messages are short and in English. `ZENARCH_LANG=ar` shows them in Arabic.
