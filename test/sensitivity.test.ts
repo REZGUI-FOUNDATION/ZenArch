@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { DESTINATIONS, gate, heldText, highest, type Destination, type Label } from "../src/core/sensitivity.ts";
+import { DEFAULT_CEILING, DESTINATIONS, destinationFor, gate, heldText, highest, type Destination, type Label } from "../src/core/sensitivity.ts";
 
 const L = (level: Label["level"], reason = "test"): Label => ({ level, reason });
 const d = (id: keyof typeof DESTINATIONS) => DESTINATIONS[id]!;
@@ -27,8 +27,20 @@ describe("sensitivity gate (P4-028)", () => {
     const low: Destination = { id: "bot", kind: "other", ceiling: "S1" };
     assert.equal(gate(L("S2"), low).action, "hold");
     assert.equal(gate(L("S1"), low).action, "send");
-    assert.equal(gate(L("S2"), d("local-model")).action, "send", "today's behaviour until board question Q3");
+    assert.equal(gate(L("S2"), d("local-model")).action, "send", "board Q3: the local gateway takes S2");
     assert.equal(gate(L("S3"), d("agent-session")).action, "hold");
+  });
+
+  it("default ceilings (board Q3, P4-031): S2 only to the local gateway and the user's own session", () => {
+    for (const id of ["local-model", "agent-session", "mcp-tools"]) assert.equal(gate(L("S2"), destinationFor(id)).action, "send", id);
+    assert.equal(DEFAULT_CEILING, "S1");
+    for (const [id, kind] of [["telegram-bot", "other"], ["cloud-model", "model"], ["paired-tool", "agent-session"]] as const) {
+      const dest = destinationFor(id, kind);
+      assert.equal(dest.ceiling, "S1", id);
+      assert.equal(gate(L("S2"), dest).action, "hold", id);
+      assert.equal(gate(L("S1"), dest).action, "send", id);
+    }
+    assert.equal(destinationFor("toString").ceiling, "S1", "no prototype key counts as wired");
   });
 
   it("the placeholder never repeats the data", () => {

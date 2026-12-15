@@ -23,7 +23,7 @@ The manifest declares a sensitivity from S0 to S3 (`src/core/manifest.ts`), but 
 ## Recommendation
 1. A label is `{ level, reason }`. The level of a composite item is the highest level of its parts. Unlabelled data counts as S1.
 2. Labels come from rules, never from a model: a secret-scanner hit gives S3; the plugin manifest gives the level of what a plugin emits; uploads and file contents are S2.
-3. Every destination has a ceiling. **S3 never goes to any model, local or not** (fixed, like the deny list). The browser on `127.0.0.1` may show S3 only masked. The default ceilings for S2 are a board question (Q3).
+3. Every destination has a ceiling. **S3 never goes to any model, local or not** (fixed, like the deny list). The browser on `127.0.0.1` may show S3 only masked. Default ceilings (board 15/12/2026, Q3): S2 may go to the local model gateway and the user's own Claude Code session; every other destination gets S1, so S2 is held there.
 4. The gate is pure: `gate(item, destination) -> { send } | { hold, reason }`. A held item is replaced by a short placeholder ("held back: protected data") and one audit entry `send.held` with the destination, level and reason, never the content.
 5. The first destination wired to the gate is the local model chat (`src/core/local-model-client.ts`), then the MCP tools, then the channel.
 

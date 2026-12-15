@@ -1,15 +1,15 @@
 // The sidebar of the app shell (#88): the mark, the tabs in groups with their counts, and the road
 // ahead (greyed items with the roadmap phase that brings them, nothing hidden: ROADMAP rule 12).
-import { Bot, Brain, Compass, Gauge, KanbanSquare, MessageSquareReply, Network, Settings2, ShieldCheck, SquareTerminal } from "lucide-react";
+import { Bot, Brain, Compass, Inbox, Gauge, KanbanSquare, MessageSquareReply, Network, Settings2, ShieldCheck, SquareTerminal } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { Key, T } from "../lib/i18n.ts";
 import type { TabId } from "../lib/prefs.ts";
 import { Mark } from "./Mark.tsx";
 import { ReportProblem } from "./ReportProblem.tsx";
 
-export const TAB_ICON: Record<TabId, LucideIcon> = { command: Compass, sessions: SquareTerminal, agents: Network, quota: Gauge, security: ShieldCheck, settings: Settings2 };
+export const TAB_ICON: Record<TabId, LucideIcon> = { command: Compass, needs: Inbox, sessions: SquareTerminal, agents: Network, quota: Gauge, security: ShieldCheck, settings: Settings2 };
 const GROUPS: { title?: Key; tabs: TabId[] }[] = [
-  { tabs: ["command"] },
+  { tabs: ["command", "needs"] },
   { title: "nav.watch", tabs: ["sessions", "agents", "quota"] },
   { title: "nav.trust", tabs: ["security", "settings"] },
 ];
@@ -37,15 +37,15 @@ export function Sidebar({ tabs, tab, counts, needs, t }: Props) {
               {shown.map((id) => {
                 const Icon = TAB_ICON[id];
                 const on = id === tab;
-                const n = id === "command" ? needs : counts[id];
+                const n = id === "command" || id === "needs" ? needs : counts[id];
                 return (
                   <a key={id} href={`#${id}`} aria-current={on ? "page" : undefined}
                     className={`flex items-center gap-2.5 rounded-md px-2.5 py-2 transition-colors ${on ? "bg-raised font-semibold text-ink shadow-[inset_2px_0_0_var(--ink)] rtl:shadow-[inset_-2px_0_0_var(--ink)]" : "text-stone hover:bg-raised hover:text-ink"}`}>
                     <Icon size={16} strokeWidth={1.75} aria-hidden />
                     {t(`tab.${id}` as Key)}
                     {n !== undefined && n > 0 && (
-                      <span className={`ms-auto text-xs tabular-nums ${id === "command" ? "font-semibold text-torii" : "text-stone"}`}
-                        aria-label={id === "command" ? t("needs.count", { n }) : undefined}>{n}</span>
+                      <span className={`ms-auto text-xs tabular-nums ${id === "command" || id === "needs" ? "font-semibold text-torii" : "text-stone"}`}
+                        aria-label={id === "command" || id === "needs" ? t("needs.count", { n }) : undefined}>{n}</span>
                     )}
                   </a>
                 );

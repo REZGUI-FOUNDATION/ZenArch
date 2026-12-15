@@ -2,8 +2,8 @@
 // Every piece of data that leaves the core names its destination; the gate compares the data's level
 // with the destination's ceiling. Pure: no I/O. The gate is core, never a plugin (like the deny list).
 // Fixed rule: S3 (secrets, keys, tokens) never goes to a model, local or not, whatever a ceiling says.
-// The browser on 127.0.0.1 may show S3 only masked. The default S2 ceilings wait for the board (Q3);
-// until then they keep today's behaviour (S2 may go to the user's local gateway and own agent session).
+// The browser on 127.0.0.1 may show S3 only masked. Default ceilings (board 15/12/2026, Q3, task P4-031):
+// S2 may go to the user's local model gateway and own Claude Code session; every other destination gets S1.
 
 import { SENSITIVITY } from "./manifest.ts";
 
@@ -23,6 +23,14 @@ export const DESTINATIONS: Readonly<Record<string, Destination>> = Object.freeze
   "mcp-tools": { id: "mcp-tools", kind: "agent-session", ceiling: "S2" },
   browser: { id: "browser", kind: "browser", ceiling: "S3" },
 });
+
+/** The ceiling of any destination not in DESTINATIONS: S2 (file contents, uploads, chat text) is held there. */
+export const DEFAULT_CEILING: Level = "S1";
+
+/** A destination by id: the wired one, or a new one with the default ceiling. */
+export function destinationFor(id: string, kind: DestinationKind = "other"): Destination {
+  return Object.hasOwn(DESTINATIONS, id) ? DESTINATIONS[id]! : { id, kind, ceiling: DEFAULT_CEILING };
+}
 
 const rank = (level: Level) => SENSITIVITY.indexOf(level);
 
