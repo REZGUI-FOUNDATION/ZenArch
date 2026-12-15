@@ -3,7 +3,8 @@
 // optionally, an agent and a project. The most specific matching rule wins (agent and project, then agent,
 // then project, then kind only); on a tie the strictest decision wins (deny, then ask, then allow).
 // Floors no rule can lower: changing security settings, changing autonomy and publishing always at least ask.
-// With no matching rule the default is "ask" until the board picks a default table (Q4).
+// With no matching rule, the default table applies (board 15/12/2026, Q4, task P4-036): `read` is allowed,
+// `edit-project-files` is allowed in a project the human marked as trusted, everything else asks.
 
 export const ACTION_KINDS = [
   "read",
@@ -22,7 +23,13 @@ export type ActionKind = (typeof ACTION_KINDS)[number];
 export type Decision = "allow" | "ask" | "deny";
 
 export interface AutonomyRule { agent?: string; project?: string; kind: ActionKind; decision: Decision }
-export interface AutonomyRequest { agent?: string; project?: string; kind: ActionKind }
+export interface AutonomyRequest {
+  agent?: string;
+  project?: string;
+  kind: ActionKind;
+  /** The project is on the human's trusted list (autonomy-store.ts). */
+  trusted?: boolean;
+}
 export interface Resolved { decision: Decision; rule?: AutonomyRule; why: string }
 
 /** Kinds that never go below "ask", whatever a rule says. */
@@ -52,12 +59,19 @@ export function resolveAutonomy(rules: readonly AutonomyRule[], req: AutonomyReq
       bestScore = score;
     }
   }
-  const chosen = best?.decision ?? DEFAULT_DECISION;
+  const chosen = best?.decision ?? defaultDecision(req);
   const floor = FLOORS[req.kind];
   const decision = floor ? stricter(chosen, floor) : chosen;
-  const why = best ? `rule ${describeRule(best)}` : "no rule: the default asks";
+  const why = best ? `rule ${describeRule(best)}` : `no rule: the default table says ${chosen}`;
   const floored = decision !== chosen ? `; ${req.kind} is never below ${floor}` : "";
   return best ? { decision, rule: best, why: why + floored } : { decision, why: why + floored };
+}
+
+/** The default table, used when no rule matches. */
+export function defaultDecision(req: AutonomyRequest): Decision {
+  if (req.kind === "read") return "allow";
+  if (req.kind === "edit-project-files" && req.trusted === true && req.project !== undefined) return "allow";
+  return DEFAULT_DECISION;
 }
 
 /** "kind for agent X in project Y: decision", for audit lines and the UI. */
