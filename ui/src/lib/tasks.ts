@@ -12,6 +12,7 @@ export interface TaskCard {
   assignee?: { kind: "human" } | { kind: "lead"; agent: string };
   recurring?: string;
   noEvidence?: true;
+  created?: string;
   updated: string;
 }
 

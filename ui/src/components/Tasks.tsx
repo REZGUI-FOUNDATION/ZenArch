@@ -1,9 +1,11 @@
 // The Tasks tab (P3-019): ZenArch's own tasks as a Kanban, six columns, cancelled hidden (board answer Q3).
+// A Calendar switch at the top shows the month in place of the board (P3-020).
 // Task text is the human's text: React shows it escaped. A move goes to the server, which audits it.
 import { useCallback, useEffect, useState } from "react";
-import type { T } from "../lib/i18n.ts";
+import type { Lang, T } from "../lib/i18n.ts";
 import { COLUMNS, columnsOf, fetchTasks, folderName, moveTask } from "../lib/tasks.ts";
 import type { TaskCard, TaskStatus } from "../lib/tasks.ts";
+import { TaskCalendar } from "./TaskCalendar.tsx";
 
 const MOVES: TaskStatus[] = [...COLUMNS, "cancelled"];
 
@@ -28,7 +30,8 @@ function Card({ task, t, onMove }: { task: TaskCard; t: T; onMove: (status: Task
   );
 }
 
-export function Tasks({ t, version }: { t: T; version: string }) {
+export function Tasks({ t, lang, version }: { t: T; lang: Lang; version: string }) {
+  const [view, setView] = useState<"board" | "calendar">("board");
   const [tasks, setTasks] = useState<TaskCard[]>();
   const [error, setError] = useState<string>();
   const load = useCallback(() => void fetchTasks().then((v) => { if (v !== undefined) setTasks(v); }), []);
@@ -44,7 +47,13 @@ export function Tasks({ t, version }: { t: T; version: string }) {
       <h1 id="tasks-title" className="text-2xl font-semibold">{t("tab.tasks")}</h1>
       {tasks !== undefined && tasks.length === 0 && <p className="mt-3 text-stone">{t("tasks.none")}</p>}
       {error !== undefined && <p role="alert" className="mt-3 text-sm text-torii">{error}</p>}
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      <div role="group" aria-label={t("tasks.view")} className="mt-3 flex gap-2 text-sm">
+        {(["board", "calendar"] as const).map((v) => (
+          <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className={`rounded border px-3 py-1 ${view === v ? "border-ink font-semibold" : "border-strong text-stone"}`}>{t(`tasks.view.${v}`)}</button>
+        ))}
+      </div>
+      {view === "calendar" && <TaskCalendar t={t} lang={lang} tasks={tasks ?? []} version={version} />}
+      {view === "board" && <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         {COLUMNS.map((c) => (
           <section key={c} aria-labelledby={`col-${c}`} className="rounded-md bg-sunken p-3">
             <h2 id={`col-${c}`} className="flex items-baseline gap-2 text-sm font-semibold">{t(`tasks.col.${c}`)}<span className="font-normal text-stone">{cols[c].length}</span></h2>
@@ -53,7 +62,7 @@ export function Tasks({ t, version }: { t: T; version: string }) {
             </ul>
           </section>
         ))}
-      </div>
+      </div>}
     </section>
   );
 }
