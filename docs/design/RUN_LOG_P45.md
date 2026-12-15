@@ -45,3 +45,4 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | P4-051 | [#327](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/327) | merged | Backup, restore and forget docs; milestone M4-G done |
 | P4-053 | [#328](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/328) | merged | Torn journal line no longer swallows the next record (bug found and fixed) |
 | P4-052 | [#329](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/329) | merged | Corrupt index rebuilt from the journal (openAndRebuild) |
+| P4-054 | [#330](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/330) | merged | Agent company shows unreachable, then recovers (outage records were never read before) |
