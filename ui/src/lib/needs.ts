@@ -1,6 +1,7 @@
 // The "Needs you" column: the human's single inbox (layout A). Sessions that wait, oldest first,
 // then agents and companies whose approvals wait. Pure.
 import type { NeedsYouItem, Sitrep } from "./api.ts";
+import type { Decision } from "./decisions.ts";
 
 export interface Ask {
   key: string;
@@ -50,7 +51,13 @@ export function askCount(asks: readonly Ask[]): number {
   }, 0);
 }
 
-/** Everything that waits for the human: session asks plus every pending company approval. */
-export function waitingCount(s: Sitrep): number {
-  return askCount(toAsks(s));
+/** The asks without a session's plain permission line when that request already has a decision card (P2-013). */
+export function withoutCarded(asks: readonly Ask[], decisions: readonly Decision[]): Ask[] {
+  const carded = new Set(decisions.map((d) => d.session));
+  return asks.filter((a) => !(a.reason === "permission" && carded.has(a.item?.session)));
+}
+
+/** Everything that waits for the human: session asks, every pending company approval and every decision card. */
+export function waitingCount(s: Sitrep, decisions: readonly Decision[] = []): number {
+  return askCount(withoutCarded(toAsks(s), decisions)) + decisions.length;
 }

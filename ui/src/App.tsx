@@ -63,7 +63,7 @@ export function App() {
   const s = live.sitrep;
   const rows = s ? toRows(s) : [];
   const sessions = rows.filter((r) => r.key.startsWith("s:")).length;
-  const needs = s ? waitingCount(s) : 0;
+  const needs = s ? waitingCount(s, live.decisions) : 0;
   // Opt-in notification and beep for a NEW Needs-you item (nothing leaves this machine).
   useAlerts(s ? splitMuted(toAsks(s), prefs.muted).shown.map((a) => a.key) : undefined, prefs, (n) => t("top.waitSome", { n }));
   const pins: Pins = { muted: prefs.muted, pinned: prefs.pinned, onMute: (id) => setPrefs({ muted: toggleId(prefs.muted, id) }), onPin: (id) => setPrefs({ pinned: toggleId(prefs.pinned, id) }) };

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Sitrep } from "../ui/src/lib/api.ts";
-import { askCount, toAsks, waitingCount } from "../ui/src/lib/needs.ts";
+import { askCount, toAsks, waitingCount, withoutCarded } from "../ui/src/lib/needs.ts";
 
 const agent = { nativeStatus: "pending_approval", openIssues: 0, liveRuns: 0, paused: false, ended: false, state: "idle" as const };
 const report: Sitrep = {
@@ -37,4 +37,14 @@ test("header, tile and panel count the same (P1-081): a company approval alone i
   // without a company line, a waiting agent counts on its own
   const noLine: Sitrep = { ...report, needsYou: [], agents: [{ ...report.agents[0]!, pendingApprovals: 0 }] };
   assert.equal(askCount(toAsks(noLine)), 1);
+});
+
+test("decision cards count everywhere, and replace their session's plain permission line (P2-013)", () => {
+  const card = (id: string, session: string) => ({ id, ts: "t", expires: "e", tool: "Bash", input: "ls", session });
+  // the card for session 11111111-x replaces its "permission" ask: 4 - 1 + 1
+  assert.equal(waitingCount(report, [card("a", "11111111-x")]), 4);
+  assert.deepEqual(withoutCarded(toAsks(report), [card("a", "11111111-x")]).map((a) => a.reason), ["idle-prompt", "approval", "approvals"]);
+  // a card for a session with no ask adds one; an idle-prompt ask is never hidden
+  assert.equal(waitingCount(report, [card("b", "other"), card("c", "22222222-y")]), 6);
+  assert.equal(waitingCount(report, []), 4);
 });

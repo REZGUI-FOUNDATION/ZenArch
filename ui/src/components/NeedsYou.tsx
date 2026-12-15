@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { duration } from "../lib/format.ts";
 import type { Key, Lang, T } from "../lib/i18n.ts";
-import { askCount, type Ask } from "../lib/needs.ts";
+import { askCount, withoutCarded, type Ask } from "../lib/needs.ts";
 import { Decisions } from "./Decisions.tsx";
 import { splitMuted } from "../lib/pins.ts";
 import type { Pins } from "../lib/pins.ts";
@@ -41,8 +41,7 @@ export function NeedsYou({ asks, t, lang, live, now, pins }: { asks: Ask[]; t: T
   const [showMuted, setShowMuted] = useState(false);
   const decisions = live.decisions ?? [];
   // A session whose request has a card here does not show its plain "asks permission" line twice.
-  const carded = new Set(decisions.map((d) => d.session));
-  const open = asks.filter((a) => !(a.reason === "permission" && carded.has(a.item?.session)));
+  const open = withoutCarded(asks, decisions);
   const { shown, muted } = splitMuted(open, pins.muted);
   const list = showMuted ? open : shown;
   return (
