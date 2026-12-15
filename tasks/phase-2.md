@@ -98,7 +98,7 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 |---|---|---|---|---|---|---|
 | P2-070 | The situation report lists pending decisions with their age | feat | ✅ done | any | P2-002 | - |
 | P2-071 | MCP: a read-only tool that lists pending decisions | feat | ✅ done | any | P2-002 | - |
-| P2-072 | The situation report shows the risk level of each pending decision | feat | 🎨 design | any | P2-021, P2-070 | - |
+| P2-072 | The situation report shows the risk level of each pending decision | feat | ✅ done | any | P2-021, P2-070 | - |
 
 ## H. Daily Review (simple)
 
