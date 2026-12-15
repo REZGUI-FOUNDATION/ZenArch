@@ -10,7 +10,8 @@ import { parents, treeSpots } from "./tree.ts";
 /** `label`: the tool key; `container`: the name of the container (an agent company), drawn above `lead`, its top agent with the largest tree. */
 export interface MapHub { key: string; label: string; x: number; y: number; kind: Kind; needs: number; count: number; reach: number; tree: boolean; container?: string; lead?: string }
 /** `parent` (company trees only, P1-076): the node it hangs from; absent for a top agent, which hangs from its hub. */
-export interface MapNode { key: string; label: string; kind: Kind; hub: string; x: number; y: number; parent?: string; depth: number }
+/** `folder` (board 15/12/2026): a project folder node between a tool and its sessions; its label is the folder name. */
+export interface MapNode { key: string; label: string; kind: Kind; hub: string; x: number; y: number; parent?: string; depth: number; folder?: true }
 /** The "+" add slot (P1-074): where a new tool would go. Its dashed line to the centre is not a route (rule 14). */
 export interface MapAdd { x: number; y: number }
 export interface MapLayout {
@@ -74,19 +75,28 @@ export function layout(rows: readonly Row[], max = 30): MapLayout {
     const hub: MapHub = { key, label: head?.tool ?? key, x: hx, y: hy, kind: "idle", needs: members.filter((r) => r.kind === "needs").length, count: members.length, reach: 0, tree: key.startsWith(COMPANY_TOOL) };
     for (const r of members) if (rank[r.kind] < rank[hub.kind]) hub.kind = r.kind;
     hubs.push(hub);
-    if (hub.tree) { // an agent company grows as a tree away from the centre, each agent under the one it reports to
+    // Sessions in two or more project folders: tool, then one node per folder, then its sessions (one folder: no extra level).
+    const folders = hub.tree ? [] : [...new Set(members.flatMap((r) => (r.group === undefined ? [] : [r.group])))].sort();
+    if (hub.tree || folders.length > 1) { // an agent company grows as a tree away from the centre, each agent under the one it reports to
       if (head?.container !== undefined && head.group !== undefined) hub.container = head.group;
-      const lead = leadOf(members);
+      const lead = hub.tree ? leadOf(members) : undefined;
       if (lead !== undefined) hub.lead = lead;
-      const byRow = new Map(members.map((r) => [r.key, r]));
-      for (const s of treeSpots(members, TREE_GAP, STEP, ringOf(0))) {
-        const r = byRow.get(s.key);
+      const fkey = (g: string) => `f:${key}:${g}`;
+      const info = new Map<string, { label: string; kind: Kind; folder?: true }>(members.map((r) => [r.key, { label: hub.tree ? r.name : (r.id ?? r.name), kind: r.kind }]));
+      for (const g of folders) {
+        const kinds = members.filter((r) => r.group === g).map((r) => r.kind).sort((p, q) => rank[p] - rank[q]);
+        info.set(fkey(g), { label: g, kind: kinds[0] ?? "idle", folder: true });
+      }
+      const items = hub.tree ? members : [...folders.map((g) => ({ key: fkey(g) })), ...members.map((r) => (r.group === undefined ? { key: r.key } : { key: r.key, reportsTo: fkey(r.group) }))];
+      for (const s of treeSpots(items, TREE_GAP, STEP, ringOf(0))) {
+        const r = info.get(s.key);
         if (r === undefined) continue;
         const x = hx + Math.cos(a) * s.along - Math.sin(a) * s.across;
         const y = hy + Math.sin(a) * s.along + Math.cos(a) * s.across;
         hub.reach = Math.max(hub.reach, Math.hypot(x - hx, y - hy));
-        const n: MapNode = { key: r.key, label: r.name, kind: r.kind, hub: key, x: Math.round(x), y: Math.round(y), depth: s.depth };
+        const n: MapNode = { key: s.key, label: r.label, kind: r.kind, hub: key, x: Math.round(x), y: Math.round(y), depth: s.depth };
         if (s.parent !== undefined) n.parent = s.parent;
+        if (r.folder) n.folder = true;
         nodes.push(n);
       }
       return;

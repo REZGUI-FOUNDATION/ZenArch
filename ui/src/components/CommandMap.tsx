@@ -7,6 +7,7 @@
 // Board 15/12/2026: the centre glows in the overall state (lib/glow.ts), the most urgent wins; the word is in its title and the legend.
 // Board 15/12/2026: one hub per container (an agent company), so two containers of one tool never mix; the container's
 // name sits above its top agent (or under a closed hub), apart from the agent's own name, clipped with the full name in the title.
+// Board 15/12/2026: sessions in two or more project folders hang from one folder node each (map.ts); one folder adds no level.
 // P1-073: Shift+drag, right-drag or a two-finger twist turns the map; [ ] turn by 15 degrees; the compass or N goes back to north.
 import { Maximize2, Minus, Plus, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -269,7 +270,14 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
               </g>
             </g>
           )}
-          {shown.map((n) => (
+          {shown.map((n) => n.folder ? ( // a project folder: a small folder shape in its loudest session's colour, its name under it
+            <g key={n.key} transform={`translate(${n.x} ${n.y}) rotate(${-rot})`} className="map-in cursor-grab" onPointerDown={grab(n.key)}>
+              <title>{`${t("map.folder", { name: n.label })} · ${t(WORD[n.kind])}`}</title>
+              <path d="M-14-10h9l3 3.5h16v16.5h-28Z" strokeLinejoin="round" className={`fill-raised stroke-${TINT[n.kind]}`} strokeWidth="1.4" />
+              <g transform="translate(14 -10)"><circle r="6.5" className="fill-raised stroke-hairline" /><Badge kind={n.kind} /></g>
+              <text y="25" textAnchor="middle" fontSize="11.5" fontWeight="600" className="fill-ink">{clip(n.label, 18)}</text>
+            </g>
+          ) : (
             <g key={n.key} transform={`translate(${n.x} ${n.y}) rotate(${-rot})`} className="map-in cursor-grab" onPointerDown={grab(n.key)}>
               <title>{`${n.label} · ${t(WORD[n.kind])}${leads.has(n.key) ? ` · ${t("map.container", { name: leads.get(n.key) ?? "" })}` : ""}`}</title>
               {leads.has(n.key) && ( // the container's name above its top agent, set apart from the agent's own name

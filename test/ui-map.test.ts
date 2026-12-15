@@ -27,7 +27,7 @@ test("map: the same rows in any order give the same picture", () => {
 test("map: the cap keeps needs you, stuck and working and folds the quietest idle rows", () => {
   const many = [...rows, ...Array.from({ length: 40 }, (_, i) => row(`s:idle${String(i).padStart(2, "0")}`, "idle", `p${i % 3}`))];
   const m = layout(many, 30);
-  assert.equal(m.nodes.length, 30);
+  assert.equal(m.nodes.filter((n) => !n.folder).length, 30, "folder nodes are not rows");
   assert.equal(m.more, many.length - 30);
   for (const k of ["s:aaaa1", "a:p:c:cto", "a:p:c:ceo", "s:cccc3"]) assert.ok(m.nodes.some((n) => n.key === k), k);
 });
@@ -93,4 +93,20 @@ test("map: the lead is the top agent with the largest tree, ties by key", () => 
   assert.equal(leadOf([]), undefined);
   assert.equal(leadOf([{ key: "b" }, { key: "a" }]), "a");
   assert.equal(leadOf([{ key: "a" }, { key: "b" }, { key: "c", reportsTo: "b" }]), "b");
+});
+
+test("map: sessions in two folders hang from one folder node each; the folder takes its loudest session's state", () => {
+  const m = layout([row("s:a1", "idle", "api"), row("s:a2", "needs", "api"), row("s:b1", "working", "blog"), row("s:n1", "idle")]);
+  const folders = m.nodes.filter((n) => n.folder);
+  assert.deepEqual(folders.map((n) => [n.key, n.label, n.kind, n.parent]), [["f:session:api", "api", "needs", undefined], ["f:session:blog", "blog", "working", undefined]]);
+  assert.equal(m.nodes.find((n) => n.key === "s:a2")?.parent, "f:session:api");
+  assert.equal(m.nodes.find((n) => n.key === "s:b1")?.parent, "f:session:blog");
+  assert.equal(m.nodes.find((n) => n.key === "s:n1")?.parent, undefined, "a session with no folder hangs from the tool");
+  assert.equal(m.hubs.find((h) => h.key === "session")?.count, 4, "folders are not counted as sessions");
+});
+
+test("map: one folder adds no level", () => {
+  const m = layout([row("s:a1", "idle", "api"), row("s:a2", "working", "api"), row("s:n1", "idle")]);
+  assert.equal(m.nodes.some((n) => n.folder), false);
+  assert.ok(m.nodes.every((n) => n.parent === undefined));
 });
