@@ -6,6 +6,8 @@
 import { foldAgents } from "./agents.ts";
 import { activeAutoRuns } from "./autorun.ts";
 import type { AutoRun } from "./autorun.ts";
+import { directContacts } from "./contact.ts";
+import type { DirectContact } from "./contact.ts";
 import type { CompanyAgents } from "./agents.ts";
 import type { JournalRecord } from "./journal.ts";
 import { needsYouItem, needsYouList } from "./needs-you.ts";
@@ -41,6 +43,8 @@ export interface Sitrep {
   agents: CompanyAgents[];
   /** Auto runs active at `to`: the assistant carries tasks on its own (P1-089). */
   autoRuns: AutoRun[];
+  /** The latest direct contact of each agent inside the window (P1-077), for the red link of the map. */
+  contacts: DirectContact[];
   quota: QuotaCell;
 }
 
@@ -173,7 +177,7 @@ export function buildSitrep(records: Iterable<JournalRecord>, input: { from: Dat
     if (ask) s.ask = ask;
     return s;
   });
-  return { from: from.toISOString(), to: to.toISOString(), sessions, needsYou: needsYouList(rows, to), agents: foldAgents(upToEnd), autoRuns: activeAutoRuns(upToEnd, to), quota: quotaCell(input.rateLimits) };
+  return { from: from.toISOString(), to: to.toISOString(), sessions, needsYou: needsYouList(rows, to), agents: foldAgents(upToEnd), autoRuns: activeAutoRuns(upToEnd, to), contacts: directContacts(upToEnd, from, to), quota: quotaCell(input.rateLimits) };
 }
 
 function minutes(ms: number): string {

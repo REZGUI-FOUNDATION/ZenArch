@@ -4,6 +4,8 @@
 // Every accepted message goes to the audit log (ids and length only; the text stays in the inbox).
 import { randomUUID } from "node:crypto";
 import { AuditLog } from "../core/audit.ts";
+import { CONTACT_DIRECT } from "../core/contact.ts";
+import { recordSignal } from "../core/signals.ts";
 import type { ChatFile } from "../core/chat.ts";
 import { MAX_FILES_PER_MESSAGE, readUpload } from "../core/uploads.ts";
 import { appendInbox, isLive, isValidSessionId, listLiveChats, readLink, MAX_TEXT, readMessages } from "../core/chat.ts";
@@ -42,6 +44,10 @@ export function chatRoute(home: string): Route {
     const id = randomUUID();
     audit ??= new AuditLog(home);
     audit.append({ actor: "board", action: "chat.send", target: session, detail: { message: id, length: text.length } });
-    return reply(res, 201, { message: appendInbox(home, session, text, id, attached) });
+    const message = appendInbox(home, session, text, id, attached);
+    // P1-077: the centre contacted this one session directly. Still a route through ZenArch (rule 14): bus, audit, journal.
+    // The message is already delivered, so a failed signal only costs the red link on the map.
+    await recordSignal(home, CONTACT_DIRECT, { target: `s:${session}`, via: "chat" }, { actor: "board", target: session }).catch((error: unknown) => console.error("[zenarch] direct contact not recorded:", error));
+    return reply(res, 201, { message });
   };
 }

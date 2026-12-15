@@ -6,7 +6,7 @@ import { fold, toRows } from "../ui/src/lib/rows.ts";
 const base = { prompts: 0, toolCalls: 0, toolFailures: 0, filesChanged: [] };
 const agent = { nativeStatus: "idle", openIssues: 0, liveRuns: 0, paused: false, ended: false };
 const report: Sitrep = {
-  from: "2026-12-13T00:00:00.000Z", to: "2026-12-13T10:00:00.000Z", needsYou: [], autoRuns: [], quota: { recorded: false, why: "t" },
+  from: "2026-12-13T00:00:00.000Z", to: "2026-12-13T10:00:00.000Z", needsYou: [], autoRuns: [], contacts: [], quota: { recorded: false, why: "t" },
   sessions: [
     { ...base, session: "aaaaaaaa-1", project: "zen", state: "idle", ended: false },
     { ...base, session: "bbbbbbbb-2", state: "stuck", ended: false, blocker: "silent for 12 min" },

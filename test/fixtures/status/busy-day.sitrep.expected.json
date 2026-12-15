@@ -60,6 +60,7 @@
   "needsYou": [],
   "agents": [],
   "autoRuns": [],
+  "contacts": [],
   "quota": {
     "recorded": false,
     "why": "no status line data yet"

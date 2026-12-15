@@ -6,7 +6,7 @@ import { summarize } from "../ui/src/lib/report.ts";
 const base = { prompts: 0, toolCalls: 0, toolFailures: 0, filesChanged: [] as string[], ended: false };
 const agent = { nativeStatus: "x", openIssues: 0, liveRuns: 0, paused: false, ended: false };
 const report: Sitrep = {
-  from: "a", to: "b", needsYou: [], autoRuns: [], quota: { recorded: false, why: "t" },
+  from: "a", to: "b", needsYou: [], autoRuns: [], contacts: [], quota: { recorded: false, why: "t" },
   sessions: [
     { ...base, session: "s1", state: "working", prompts: 2, toolCalls: 10, toolFailures: 1, filesChanged: ["a.ts", "b.ts"] },
     { ...base, session: "s2", state: "idle" },

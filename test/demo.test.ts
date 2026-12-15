@@ -65,6 +65,7 @@ describe("demo scenario", () => {
     }
     assert.ok(types.has("hook.notification"));
     assert.ok(types.has("hook.post-tool-use-failure"));
+    assert.ok(types.has("contact.direct"), "a scripted direct contact (P1-077)");
     assert.equal(journal.readAll().bad.length, 0);
   });
   test("the cycle raises and clears needs-you", () => {
