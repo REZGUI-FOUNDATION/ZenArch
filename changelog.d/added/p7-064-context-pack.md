@@ -1,0 +1,1 @@
+Core: the context pack: the brief, the hand-over brief, the receipts and the reports of a task as one Markdown text, each section labelled and passed through the send gate, at most 64 KiB (the oldest receipts go first). (thanks @reztahardz)
