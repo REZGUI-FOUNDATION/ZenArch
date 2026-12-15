@@ -53,6 +53,6 @@ describe("capture routes (P6-064)", () => {
     }
     const audit = readdirSync(path.join(home, "audit")).map((f) => readFileSync(path.join(home, "audit", f), "utf8")).join("");
     assert.equal((audit.match(/"capture.add"/g) ?? []).length, 2);
-    assert.ok(!audit.includes("whiteboard") && !audit.includes("example.com"));
+    assert.ok(!audit.includes("whiteboard") && !audit.includes("https:") && !audit.includes("later"));
   });
 });
