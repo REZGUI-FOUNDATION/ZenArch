@@ -129,6 +129,18 @@ export class AuditLog {
     return this.#tail && { seq: this.#tail.seq, hash: this.#tail.hash };
   }
 
+  /** The hash of the entry with this seq, or undefined when no valid line has it. Read only. */
+  hashAt(seq: number): string | undefined {
+    for (const day of this.#days()) {
+      const { lines } = splitLines(readFileSync(resolveInside(this.#home, `audit/${day}.jsonl`), "utf8"));
+      for (const text of lines) {
+        const entry = parseEntry(text);
+        if (typeof entry !== "string" && entry.seq === seq) return entry.hash;
+      }
+    }
+    return undefined;
+  }
+
   /** Walk every day file in order and return the first failure, or the number of entries checked. */
   verify(): VerifyResult {
     let count = 0;

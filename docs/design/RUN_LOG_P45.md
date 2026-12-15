@@ -14,3 +14,4 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | P4-014 | [#286](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/286) | merged | Milestone test M4-A; Windows needed the native real path (fixed in the PR) |
 | P4-016 | [#289](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/289) | merged | docs/plugin-isolation.md (its AGENTS.md line landed in the next PR) |
 | P4-024 | [#291](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/291) | merged | zenarch audit verify; 3 tests |
+| P4-025 | [#293](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/293) | merged | Milestone test M4-C; 6 tamper cases |
