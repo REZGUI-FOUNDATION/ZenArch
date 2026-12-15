@@ -14,4 +14,10 @@ One line per task taken by the unattended cloud run `phase-9-10` (board brief of
 | P9-002 | [#478](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/478) | merged | Calendar events from iCalendar text, the occurrences of one day; 6 tests |
 | P9-003 | [#493](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/493) | merged | Mail headers from local `.eml` files or one mbox file, never a body; 4 tests |
 | P9-004 | [#502](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/502) | merged | One-off reminders: the rule `{ once }`, run once by the recurring scheduler, then archived; 3 tests |
-| P9-062 | (this PR) | open | Manifest kind `adapter-device`; device events checked and folded, observe only; vehicles and machines read only; 4 tests |
+| P9-062 | [#511](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/511) | merged | Manifest kind `adapter-device`; device events checked and folded, observe only; vehicles and machines read only; 4 tests |
+| P9-072 | [#517](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/517) | merged | Device action levels: L4 for safety kinds, vehicles, machines and disable or override words; L3 otherwise; 4 tests |
+| P10-004 | [#530](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/530) | merged | Merge of the append-only control logs of two devices by (origin, seq): in order, duplicates dropped, conflicts kept out and counted; 4 tests |
+| P10-041 | [#535](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/535) | merged | Human identities and roles in `humans.json`: one owner, approvers and viewers; owner source only, audited `human.change`; no password; 3 tests |
+| P10-048 | [#539](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/539) | merged | The multi-approval tally: approvals needed per level or kind, distinct approvers only, one deny ends it; 4 tests |
+| P9-008 | [#544](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/544) | merged | Life sources in `life.json`: calendar folders and mail folders or mbox files, none until the human adds one; human source only, audited `life.change` without the path; 3 tests |
+| P9-041 | (this PR) | open | Browser and computer action levels: read L0, navigate L1, click or type L2, submit or send L3, typed secret or card number L4; the tool list stays empty until each tool is checked; 4 tests |

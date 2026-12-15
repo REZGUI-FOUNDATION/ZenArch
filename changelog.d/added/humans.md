@@ -1,0 +1,1 @@
+Many humans, first part: human identities and roles (owner, approver, viewer) in the control state; only the owner adds, changes or revokes one, each change audited, and no password is ever stored (thanks @reztahardz)

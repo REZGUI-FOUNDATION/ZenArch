@@ -15,6 +15,7 @@ import type { Quiet } from "../lib/quiet.ts";
 import { VoiceSetting } from "./VoiceSetting.tsx";
 import { beep } from "../lib/sound.ts";
 import { ReportProblem } from "./ReportProblem.tsx";
+import { InstallWizard } from "./InstallWizard.tsx";
 
 function Choice<V extends string>({ legend, value, options, onPick, bare }: { legend: string; value: V; options: [V, string][]; onPick: (v: V) => void; bare?: boolean }) {
   return (
@@ -88,6 +89,7 @@ export function Settings({ prefs, set, t, onKeys, update, onUpdate, quiet, onQui
           className="rounded-md border border-strong px-3 py-1.5 text-sm hover:border-ink disabled:opacity-50">{t("pins.reset")}</button>
         <p className="mt-2 text-xs text-stone">{t("pins.resetHint", { m: prefs.muted.length, p: prefs.pinned.length })}</p>
       </div>
+      <InstallWizard t={t} />
       <p className="pt-5"><button type="button" onClick={onKeys} className="text-sm underline underline-offset-2 hover:text-torii">{t("keys.link")}</button></p>
       <div className="py-5">
         <ReportProblem t={t} className="font-semibold underline underline-offset-2 hover:text-torii" />

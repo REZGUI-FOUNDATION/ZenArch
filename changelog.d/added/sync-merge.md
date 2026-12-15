@@ -1,0 +1,1 @@
+Sync, local part: the control logs of two devices merge by origin and sequence number, in one order on every device; a record seen twice is kept once and a clash is counted, never overwritten (thanks @reztahardz)

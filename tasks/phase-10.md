@@ -13,7 +13,7 @@ Rows are coarse: they are split again when phase 9 ends. A build row stays `desi
 | P10-001 | End-to-end encrypted sync between one user's devices: what syncs (the control state, never the index), the transport, keys held only by the devices, the merge of append-only logs | design | ✅ done | any | - | [design](../docs/design/P10-001-sync.md) |
 | P10-002 | Sync cryptography from Node's built-in `crypto` only ([TO VERIFY] which primitives), and pairing two devices with a code on both screens | design | ✅ done | any | - | [design](../docs/design/P10-002-sync-crypto.md) |
 | P10-003 | Core: a sync pack of the control logs since a sequence number, encrypted and signed (pure) | feat | 🟢 ready | any | P10-002, P3-010 | - |
-| P10-004 | Core: merge the append-only control logs of two devices, in order, duplicates dropped (pure) | feat | 🟢 ready | any | P10-001, P3-010 | - |
+| P10-004 | Core: merge the append-only control logs of two devices, in order, duplicates dropped (pure) | feat | ✅ done | any | P10-001, P3-010 | - |
 | P10-005 | Sync transport as the board picks (Q21) | feat | 🙋 board | any | P10-003, P10-004 | [Q21](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 | P10-006 | Device pairing for sync (code on both screens), list and revoke, audited | feat | 🟢 ready | any | P10-002, P6-004 | - |
 | P10-007 | Test: two devices stay in step after changes on both; a revoked device gets nothing new (milestone M10-A) | test | 🟢 ready | any | P10-005, P10-006 | - |
@@ -36,14 +36,14 @@ Rows are coarse: they are split again when phase 9 ends. A build row stays `desi
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
 | P10-040 | Many humans: identities, roles (owner, approver, viewer), multi-approval, sign-in; the identity and connection manager keeps who and how, never a password | design | ✅ done | any | - | [design](../docs/design/P10-040-many-humans.md) |
-| P10-041 | Core: human identities and roles in the control state, owner source only, audited | feat | 🟢 ready | any | P10-040, P3-010 | - |
+| P10-041 | Core: human identities and roles in the control state, owner source only, audited | feat | ✅ done | any | P10-040, P3-010 | - |
 | P10-042 | Server: sign-in per human on the wider listener; the audit source names the human | feat | 🟢 ready | any | P10-041, P6-003 | - |
 | P10-043 | Policy: multi-approval rules (how many approvers for a level or a kind of action), defaults as the board picks (Q23) | feat | 🟢 ready | any | P10-048, P2-032 | [Q23](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 | P10-044 | Card: the approvals so far and who still has to approve | feat | 🟢 ready | any | P10-043, P2-007 | - |
 | P10-045 | Identity and connection manager: each connection with its tool, account name, sign-in kind and where its credential lives (the OS store or the tool), never the credential | feat | 🟢 ready | any | P10-040, P5-011 | - |
 | P10-046 | Test: two people approve one action; one approval alone is not enough; a viewer cannot approve (milestone M10-C) | test | 🟢 ready | any | P10-042, P10-044 | - |
 | P10-047 | Docs: `docs/many-humans.md` (roles, multi-approval, the connection manager) | docs | 🟢 ready | any | P10-046, P10-045 | - |
-| P10-048 | Core: the multi-approval tally (pure): how many approvers a level or kind needs, distinct humans only, a deny ends it | feat | 🟢 ready | any | P10-041 | [design](../docs/design/P10-040-many-humans.md) |
+| P10-048 | Core: the multi-approval tally (pure): how many approvers a level or kind needs, distinct humans only, a deny ends it | feat | ✅ done | any | P10-041 | [design](../docs/design/P10-040-many-humans.md) |
 
 ## D. Edge nodes (M10-D)
 

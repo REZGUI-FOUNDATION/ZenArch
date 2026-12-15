@@ -15,11 +15,15 @@ One line per task of the phase 6 cloud run (`phase-6` in [tasks/runs.md](../../t
 | P6-004 | [#459](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/459) | merged | Paired phones: 8-digit code, 5 minutes, one use, 5 tries; token hash only; 4 tests |
 | P6-006 | [#466](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/466) | merged | Manifest and shell-only service worker; checked in Chromium on 127.0.0.1: registered, shell cached, no /api/ |
 | P6-012 | [#470](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/470) | merged | Phone settings in phone.json, off by default; private address on an interface only; 5 tests |
-| P6-003 | - | waiting | serve.ts is changed by open PRs #469 and #464 of other runs; taken after they merge |
 | P6-069 | [#476](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/476) | merged | Pure check of a bot profile, format v1; 4 tests |
 | P6-025 | [#486](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/486) | merged | Bots lead mark in bots-lead.json: one agent, needs a may-lead mark, human only, audited; 3 tests |
 | P6-029 | [#492](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/492) | merged | Notice text and 6-letter decision references, titles through the send gate (pure); 4 tests |
 | P6-028 | [#501](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/501) | merged | Paired chats in chats.json: pair by a code shown on the PC, chat id kept as sha256, human revoke, unpaired drops audited once per hour; 3 tests |
 | P6-048 | [#512](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/512) | merged | Connection kind webhook (human adds it; not for /connect/events, not by self-pairing) and the pure redact, label and cut of a body; 5 tests |
-| P6-042 | - | waiting | Needs /connect/hook in WRITE_PATHS of guard.ts, which open PR #505 of another run changes on the same line; taken after it merges |
-| P6-070 | [TO COMPLETE] | open | Capture store in captures/<id>/: photo, screenshot, voice, link; first-byte checks, size limits, S2 or S3; 4 tests |
+| P6-042 | [#525](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/525) | merged | POST /connect/hook: webhook token only, no web page, JSON or text, 64 KiB, 30 a minute, one redacted webhook.received record; 2 tests |
+| P6-070 | [#518](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/518) | merged | Capture store in captures/<id>/: photo, screenshot, voice, link; first-byte checks, size limits, S2 or S3; 4 tests |
+| P6-003 | [#533](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/533) | merged | Second listener on the private address from phone.json, off by default; own Host, Origin and cross-site guard; paired-phone cookie only, never the start token; 3 tests |
+| P6-013 | - | waiting | serve.ts and guard.ts are changed by open PRs #527 and #528 of another run; taken after they merge |
+| P6-022 | [#541](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/541) | merged | Channel contract: channel.message events in; channel.send action (send-message, L2) through requestAction and the send gate, to that channel's plugin only; 3 tests |
+| P6-024 | [#547](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/547) | merged | allow REF / deny REF reason from a paired chat: same writeAnswer, audit first with the chat as source, never L3, reply through channel.send; 3 tests |
+| P6-043 | [TO COMPLETE] | open | Outgoing webhooks: destinations added by the human (https, or http on loopback; URL never shown or logged); webhook.send L2 through requestAction and the send gate; no redirect; status and size audited; 2 tests |

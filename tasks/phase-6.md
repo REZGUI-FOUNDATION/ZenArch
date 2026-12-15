@@ -12,7 +12,7 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 |---|---|---|---|---|---|---|
 | P6-001 | Phone access: how the phone reaches the cockpit (a private network the user chooses, or the agent tool's native remote control), pairing a phone, sign-in, off by default | design | ✅ done | any | - | [design](../docs/design/P6-001-phone-access.md) |
 | P6-002 | Installable web app and push: manifest, service worker, what a push may carry; whether a private-network address is a secure context for them [TO VERIFY] | design | ✅ done | any | - | [design](../docs/design/P6-002-web-app-push.md) |
-| P6-003 | Server: a second listener on the address the user picks, off by default, phone sign-in required; the `127.0.0.1` listener unchanged (board Q1: A) | feat | 🟢 ready | any | P6-001, P6-012, P6-004 | [design](../docs/design/P6-001-phone-access.md) |
+| P6-003 | Server: a second listener on the address the user picks, off by default, phone sign-in required; the `127.0.0.1` listener unchanged (board Q1: A) | feat | ✅ done | any | P6-001, P6-012, P6-004 | [design](../docs/design/P6-001-phone-access.md) |
 | P6-004 | Core: paired phones in the control state (pair with a code shown on the PC screen, list, revoke), human source only, audited | feat | ✅ done | any | P6-001, P5-011 | [design](../docs/design/P6-001-phone-access.md) |
 | P6-005 | UI: phone layout of the cockpit: Needs you first, the decision card at full width | feat | 🎨 design | any | P6-001, P2-044 | - |
 | P6-006 | UI: web app manifest and a service worker that caches the UI shell only, never data | feat | ✅ done | any | P6-002 | [design](../docs/design/P6-002-web-app-push.md) |
@@ -32,9 +32,9 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 |---|---|---|---|---|---|---|
 | P6-020 | Chat channel: Telegram as the first example; its bot token and rule 4; what a message may carry; how a reply becomes an answer | design | ✅ done | any | - | [design](../docs/design/P6-020-chat-channel.md) |
 | P6-021 | The bots lead: what it is (an agent the human marks to lead bots, never ZenArch itself), what it may do, at which risk levels | design | ✅ done | any | - | [design](../docs/design/P6-021-bots-lead.md) |
-| P6-022 | Core: the channel contract of `adapter-bot` plugins: a message in is an event; a message out is an action through the policy engine and the send gate | feat | 🟢 ready | any | P6-020, P3-040, P4-028 | [design](../docs/design/P6-020-chat-channel.md) |
+| P6-022 | Core: the channel contract of `adapter-bot` plugins: a message in is an event; a message out is an action through the policy engine and the send gate | feat | ✅ done | any | P6-020, P3-040, P4-028 | [design](../docs/design/P6-020-chat-channel.md) |
 | P6-023 | Plugin: Telegram channel, isolated, its token kept like the local gateway key, never logged or sent to the browser (board Q3) | feat | 🟢 ready | any | P6-022, P6-028, P4-015 | [design](../docs/design/P6-020-chat-channel.md) |
-| P6-024 | A decision answered from the channel: allow or deny from the paired chat only, human source and channel in the audit | feat | 🟢 ready | any | P6-022, P6-028, P6-029, P2-003 | [design](../docs/design/P6-020-chat-channel.md) |
+| P6-024 | A decision answered from the channel: allow or deny from the paired chat only, human source and channel in the audit | feat | ✅ done | any | P6-022, P6-028, P6-029, P2-003 | [design](../docs/design/P6-020-chat-channel.md) |
 | P6-025 | Core: the bots lead mark, human source only, audited, like the "may lead" mark | feat | ✅ done | any | P6-021, P3-025 | [design](../docs/design/P6-021-bots-lead.md) |
 | P6-026 | Test: a decision answered from a fake channel; a reply from an unpaired chat refused and audited (milestone M6-B) | test | 🎨 design | any | P6-024 | - |
 | P6-027 | Docs: `docs/channels.md` (the contract, what leaves the PC, the bots lead) | docs | 🎨 design | any | P6-026 | - |
@@ -48,8 +48,8 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 |---|---|---|---|---|---|---|
 | P6-040 | Webhooks: incoming (who may reach them, a token per hook, limits) and outgoing (destinations, send gate, risk level) | design | ✅ done | any | - | [design](../docs/design/P6-040-webhooks.md) |
 | P6-041 | One inbox: which items (decisions, human steps, channel messages, webhooks, captures), their order, and read state in the control state | design | ✅ done | any | - | [design](../docs/design/P6-041-inbox.md) |
-| P6-042 | Server: incoming webhook route, a token per hook, body and rate limits, secret redaction; reach beyond loopback as the board picks (Q4) | feat | 🟢 ready | any | P6-040, P6-048, P5-013 | [design](../docs/design/P6-040-webhooks.md) |
-| P6-043 | Core: outgoing webhooks as actions through the policy engine and the send gate, audited (board Q5) | feat | 🟢 ready | any | P6-040, P3-040, P4-028 | [design](../docs/design/P6-040-webhooks.md) |
+| P6-042 | Server: incoming webhook route, a token per hook, body and rate limits, secret redaction; reach beyond loopback as the board picks (Q4) | feat | ✅ done | any | P6-040, P6-048, P5-013 | [design](../docs/design/P6-040-webhooks.md) |
+| P6-043 | Core: outgoing webhooks as actions through the policy engine and the send gate, audited (board Q5) | feat | ✅ done | any | P6-040, P3-040, P4-028 | [design](../docs/design/P6-040-webhooks.md) |
 | P6-044 | Core: the inbox fold: one list from Needs you, human steps, channel messages and webhooks, read state in the control state (pure) | feat | 🟢 ready | any | P6-041, P2-041, P3-053 | [design](../docs/design/P6-041-inbox.md) |
 | P6-045 | UI: the inbox view, with a filter by channel | feat | 🟢 ready | any | P6-044, P6-049 | [design](../docs/design/P6-041-inbox.md) |
 | P6-046 | Test: one item from each channel lands once in the inbox (milestone M6-C) | test | 🎨 design | any | P6-044, P6-024, P6-042 | - |
