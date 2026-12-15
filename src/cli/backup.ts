@@ -1,0 +1,63 @@
+// zenarch backup <folder> and zenarch restore <backup folder> --yes (task P4-048, docs/design/P4-007-backup-forget.md).
+// backup only reads the data home; restore shows what it would do and writes only with --yes.
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { backupHome } from "../core/backup.ts";
+import { zenarchHome } from "../core/paths.ts";
+import { checkBackup, restoreHome } from "../core/restore.ts";
+import type { Io } from "./main.ts";
+
+function parse(args: string[], allowYes: boolean): { target?: string; home: string; yes: boolean } | undefined {
+  let target: string | undefined;
+  let home: string | undefined;
+  let yes = false;
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i]!;
+    if (a === "--yes" && allowYes) yes = true;
+    else if (a === "--home" && args[i + 1] !== undefined) home = path.resolve(args[++i]!);
+    else if (!a.startsWith("--") && target === undefined) target = path.resolve(a);
+    else return undefined;
+  }
+  return target === undefined ? undefined : { target, home: home ?? zenarchHome(), yes };
+}
+
+export function runBackup(args: string[], io: Io): number {
+  const p = parse(args, false);
+  if (p === undefined) {
+    io.err("Usage: zenarch backup <folder> [--home <dir>]");
+    return 2;
+  }
+  if (!existsSync(p.home)) {
+    io.err(`No ZenArch data at ${p.home}.`);
+    return 1;
+  }
+  try {
+    const { folder, manifest } = backupHome(p.home, p.target!);
+    io.out(`Backup written: ${folder} (${manifest.files.length} files). Keys, the index and the server token are left out.`);
+    return 0;
+  } catch (e) {
+    io.err(`Backup failed: ${(e as Error).message}`);
+    return 1;
+  }
+}
+
+export function runRestore(args: string[], io: Io): number {
+  const p = parse(args, true);
+  if (p === undefined) {
+    io.err("Usage: zenarch restore <backup folder> [--yes] [--home <dir>]");
+    return 2;
+  }
+  try {
+    const manifest = checkBackup(p.target!);
+    if (!p.yes) {
+      io.out(`Backup of ${manifest.createdAt}: ${manifest.files.length} files, all checked. Restoring moves ${p.home} aside first. Nothing written; run again with --yes.`);
+      return 0;
+    }
+    const r = restoreHome(p.target!, p.home);
+    io.out(`Restored ${r.files} files into ${p.home}.${r.aside !== undefined ? ` The previous data is kept in ${r.aside}.` : ""}`);
+    return 0;
+  } catch (e) {
+    io.err(`Restore refused: ${(e as Error).message}`);
+    return 1;
+  }
+}
