@@ -6,7 +6,7 @@ An adapter lets ZenArch read one tool. It is a small plugin: it reads the tool's
 | Family | What it is | Example in this repository | Records it writes |
 |---|---|---|---|
 | Harnesses (interactive agent sessions) | One agent working in a terminal or editor | `src/adapters/claude-code/` (hooks and session files) | `hook.*` lines from the sensor, session entries |
-| Orchestrators (agent companies) | Many agents with roles, issues and runs | `src/adapters/paperclip/` | `orchestrator.agents`, `orchestrator.unreachable`, `orchestrator.reachable` |
+| Orchestrators (agent companies) | Many agents with roles, issues and runs | `src/adapters/paperclip/`, `src/adapters/openclaw/` ([setup](openclaw.md)) | `orchestrator.agents`, `orchestrator.unreachable`, `orchestrator.reachable` |
 | Providers and gateways | Models and the routers in front of them | the local model gateway (`docs/local-model.md`) | settings and audit entries |
 | Bots and other tools | Anything that can report its own state | the bridges: `/connect`, `zenarch bridge`, the REST bridge | `bridge.event`, `bridge.heartbeat`, `bridge.unreachable`, `bridge.reachable` |
 
@@ -25,7 +25,7 @@ A tool you control can report itself with no adapter: it sends `{ "v": 1, "state
 - Over a status URL on this PC: the REST bridge plugin polls it (GET, loopback only).
 
 ## Fixtures
-Tests run on a recorded reply of the real tool, with private data removed. The Paperclip adapter has a recorder: `node scripts/paperclip-fixture.ts`. For a new tool, record one reply by hand, remove names, ids you do not need, keys and text, and keep the shape. Never invent a field the tool does not send; write [TO VERIFY] where you are not sure.
+Tests run on a recorded reply of the real tool, with private data removed. The Paperclip and OpenClaw adapters have recorders: `node scripts/paperclip-fixture.ts` and `node scripts/openclaw-fixture.mjs`. For a new tool, record one reply by hand, remove names, ids you do not need, keys and text, and keep the shape. Never invent a field the tool does not send; write [TO VERIFY] where you are not sure.
 
 ## Checklist before a pull request
 - Client: GET only, loopback only, timeout, redirects refused, no credentials.

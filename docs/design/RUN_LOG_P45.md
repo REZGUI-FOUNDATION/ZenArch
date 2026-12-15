@@ -93,4 +93,5 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | P5-022 | [#479](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/479) | merged | Loopback OpenClaw client with a signed device key and a read-only method list; checked against a real gateway |
 | P5-023 | [#487](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/487) | merged | OpenClaw plugin: polls the gateway, journals on change, reports outage and recovery |
 | P5-024 | [#491](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/491) | merged | Gateway shared secret: owner-only file, human only, audited without the value, left out of backups |
-| P5-048 | (this PR) | done | OpenClaw opt-in: serve --openclaw with a loopback address; openclaw secret from stdin |
+| P5-048 | [#497](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/497) | merged | OpenClaw opt-in: serve --openclaw with a loopback address; openclaw secret from stdin |
+| P5-025 | (this PR) | done | OpenClaw setup and limits; milestone M5-A done |
