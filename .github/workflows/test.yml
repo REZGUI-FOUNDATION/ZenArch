@@ -137,3 +137,51 @@ jobs:
           printf '%s' "$out" | grep -q "Node.js was not found"
           printf '%s' "$out" | grep -q "https://nodejs.org/"
           if [ "$RUNNER_OS" = "macOS" ]; then printf '%s' "$out" | grep -q "brew install node"; fi
+
+  install-without-node-windows:
+    # P5-032: the Windows installer on a machine with no Node.js. Node.js is hidden: PATH holds only a folder
+    # we make. The script runs the way users run it (irm | iex), so it returns instead of exiting; the job reads
+    # its output. No real winget run: a fake winget records its arguments and fails, so no network and no change
+    # to the runner. A real winget install stays a manual check [TO VERIFY] (see scripts/sandbox/).
+    name: install without Node.js (windows-latest)
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: No Node.js and no winget prints the help
+        shell: pwsh
+        run: |
+          $code = Get-Content site/install.ps1 -Raw
+          $empty = Join-Path $env:RUNNER_TEMP 'empty-bin'
+          New-Item -ItemType Directory -Force $empty | Out-Null
+          $saved = $env:Path; $env:Path = $empty
+          $out = Invoke-Expression $code *>&1 | Out-String
+          $env:Path = $saved
+          Write-Host $out
+          if ($out -notmatch 'Node\.js was not found') { throw 'missing: Node.js was not found' }
+          if ($out -notmatch 'winget install OpenJS\.NodeJS') { throw 'missing: the winget command' }
+          if ($out -notmatch 'https://nodejs\.org/') { throw 'missing: nodejs.org' }
+          if ($out -match 'Running: winget') { throw 'it ran winget, but there is none' }
+      - name: With winget it asks winget for the LTS, and a winget failure stops it
+        shell: pwsh
+        env:
+          ZENARCH_YES: '1'
+        run: |
+          $code = Get-Content site/install.ps1 -Raw
+          $bin = Join-Path $env:RUNNER_TEMP 'fake-winget'
+          $log = Join-Path $env:RUNNER_TEMP 'winget-args.txt'
+          New-Item -ItemType Directory -Force $bin | Out-Null
+          Set-Content (Join-Path $bin 'winget.cmd') "@echo %*>> `"$log`"`r`n@exit /b 1"
+          $saved = $env:Path; $env:Path = $bin
+          $out = Invoke-Expression $code *>&1 | Out-String
+          $env:Path = $saved
+          Write-Host $out
+          $got = (Get-Content $log -Raw).Trim()
+          Write-Host "winget was called with: $got"
+          if ($got -ne 'install --id OpenJS.NodeJS.LTS -e --source winget') { throw "unexpected winget arguments: $got" }
+          if ($out -notmatch 'winget did not install Node\.js') { throw 'missing: the winget failure line' }
+          if ($out -notmatch 'Node\.js was not found') { throw 'missing: the help after the failure' }
+          # The fake winget left $LASTEXITCODE at 1; GitHub ends a pwsh step with `exit $LASTEXITCODE`.
+          $global:LASTEXITCODE = 0

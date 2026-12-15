@@ -70,3 +70,4 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | P5-046 | [#355](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/355) | merged | Prompt injection marks, no model (one re-run: unrelated chat race, fixed in #357) |
 | P5-016 | [#358](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/358) | merged | Connected tools screen |
 | P5-019 | [#359](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/359) | merged | Cost column, labelled an estimate |
+| P5-031 | [#360](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/360) | merged | Installer checked with Node.js hidden (Ubuntu, macOS) |
