@@ -13,4 +13,5 @@ One line per task of the unattended run of 15/12/2026. Plan: the policy engine r
 | P2-036 | done | #483 | `src/sensors/decide.mjs` `engineAnswer`: allow when the engine allows, deny when it refuses, else the card; `test/decide-engine.test.ts` (4 tests pass) |
 | P2-035 | done | #488 | `test/deny-list.test.ts`: 48 cases of D1 to D5, each refused in normal and godmode, with and without loose autonomy rules (49 tests pass) |
 | P2-022 | done | #496 | `test/fixtures/policy/classify.json` (44 cases), `test/classify-fixtures.test.ts` (45 tests pass) |
-| P2-115 | done | [TO COMPLETE] | `src/core/policy-watch.ts` (watch start once, counts per rule from the audit), `/api/policy` (GET, confirmed turn-on), the Policy card in Settings; `test/policy-watch.test.ts` (3 tests pass). UI checked by typecheck only [TO VERIFY] |
+| P2-115 | done | #505 | `src/core/policy-watch.ts` (watch start once, counts per rule from the audit), `/api/policy` (GET, confirmed turn-on), the Policy card in Settings; `test/policy-watch.test.ts` (3 tests pass). UI checked by typecheck only [TO VERIFY] |
+| P2-116 | done | [TO COMPLETE] | `src/adapters/claude-code/setup-policy.ts`, `zenarch setup --policy` (opt-in; plain setup never adds it); `test/setup-policy.test.ts` (4 tests pass). Windows rule paths [TO VERIFY] in P2-117 |

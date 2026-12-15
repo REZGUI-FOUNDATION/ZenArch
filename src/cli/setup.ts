@@ -5,9 +5,13 @@
 import path from "node:path";
 import { claudeConfigDir, defaultEnv } from "../adapters/claude-code/discover.ts";
 import { defaultSensorPaths, planInstall, planRemove, readSettings, writeSettings } from "../adapters/claude-code/setup.ts";
+import { planPolicy, planPolicyRemove } from "../adapters/claude-code/setup-policy.ts";
+import { zenarchHome } from "../core/paths.ts";
 import type { Io } from "./main.ts";
 
-const USAGE = "Usage: zenarch setup [--remove] [--yes] [--settings <file>]";
+const USAGE = "Usage: zenarch setup [--policy] [--remove] [--yes] [--settings <file>]";
+// The policy hook (P2-116) is opt-in until the live check P2-117: only `--policy` adds it.
+const POLICY_SCRIPT = path.join(path.dirname(defaultSensorPaths().observe), "policy.mjs");
 
 export function claudeSettingsFile(): string {
   return path.join(claudeConfigDir(defaultEnv()), "settings.json");
@@ -16,11 +20,13 @@ export function claudeSettingsFile(): string {
 export function runSetup(args: string[], io: Io): number {
   let yes = false;
   let remove = false;
+  let policy = false;
   let settings = claudeSettingsFile();
   for (let i = 0; i < args.length; i++) {
     const a = args[i]!;
     if (a === "--yes" || a === "-y") yes = true;
     else if (a === "--remove") remove = true;
+    else if (a === "--policy") policy = true;
     else if (a === "--settings" && args[i + 1] !== undefined) settings = path.resolve(args[++i]!);
     else {
       io.err(USAGE);
@@ -29,17 +35,21 @@ export function runSetup(args: string[], io: Io): number {
   }
   try {
     const current = readSettings(settings);
-    const { next, changes } = remove ? planRemove(current) : planInstall(current, defaultSensorPaths());
+    const base = remove ? planRemove(current) : planInstall(current, defaultSensorPaths());
+    const extra = remove ? planPolicyRemove(base.next, zenarchHome()) : policy ? planPolicy(base.next, POLICY_SCRIPT, zenarchHome()) : { next: base.next, changes: [] };
+    const next = extra.next;
+    const changes = [...base.changes, ...extra.changes];
     io.out(`Claude Code settings: ${settings}`);
     io.out(changes.length > 0 ? changes.map((c) => `  - ${c}`).join("\n") : "  (no changes needed)");
     if (changes.length === 0) return 0;
     if (!yes) {
-      io.out(`Nothing written. Run again with --yes to apply: zenarch setup${remove ? " --remove" : ""} --yes`);
+      io.out(`Nothing written. Run again with --yes to apply: zenarch setup${policy && !remove ? " --policy" : ""}${remove ? " --remove" : ""} --yes`);
       return 0;
     }
     const backup = writeSettings(settings, next);
     io.out(backup ? `Written. Backup: ${backup}` : "Written (the file did not exist, no backup).");
     if (!remove) io.out("New Claude Code sessions now report to ZenArch. Start it with: zenarch");
+    if (policy && !remove) io.out("The policy hook checks every tool call from the next session; it watches for three days before it asks (see docs/design/P2-030-policy-engine.md).");
     return 0;
   } catch (error) {
     io.err(`Error: ${(error as Error).message}`);

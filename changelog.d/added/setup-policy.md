@@ -1,0 +1,1 @@
+Add `zenarch setup --policy`, opt-in: it adds the policy hook (stops the action if the hook fails) and plain deny rules for the sign-in file and ZenArch control files; `--remove` takes them out (thanks @reztahardz)
