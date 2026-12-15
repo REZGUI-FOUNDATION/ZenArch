@@ -1,0 +1,74 @@
+// The agent register (P3-002, P3-023, P3-024): every agent ZenArch can see, from what the adapters already
+// report, with a heartbeat read from the last signal only (rule 13). Pure: nothing is stored or called
+// here. Taking delegated work needs a human mark (P3-025); queues come from the task fold (queueFor, P3-026).
+import type { CompanyAgents } from "./agents.ts";
+import type { SessionRow } from "./status.ts";
+import type { Task } from "./tasks.ts";
+
+export interface RegisterRow {
+  /** `session:<id>` for an interactive session, `agent:<company>/<agent>` for an agent-company agent. */
+  id: string;
+  kind: "session" | "company-agent";
+  /** The journal source that reported it (the adapter id). */
+  tool: string;
+  name: string;
+  /** The agent company, for a company agent. */
+  container?: string;
+  /** The project folder name, for a session. */
+  project?: string;
+  /** The time of the last signal (ISO), when there is one. */
+  lastSignal?: string;
+  ended: boolean;
+}
+
+/** The journal source of the session rows (the status reducer reads this source only). */
+const SESSION_SOURCE = "claude-code";
+
+export type Heartbeat = "live" | "quiet" | "gone";
+/** A signal in the last 2 minutes is live; up to 15 minutes, quiet; older, gone. Display only. */
+export const LIVE_MS = 2 * 60_000;
+export const QUIET_MS = 15 * 60_000;
+
+/** One row per session and per company agent, in the order the adapters gave them. Pure. */
+export function buildRegister(sessions: readonly SessionRow[], companies: readonly CompanyAgents[]): RegisterRow[] {
+  const rows: RegisterRow[] = sessions.map((s) => ({
+    id: `session:${s.session}`,
+    kind: "session",
+    tool: SESSION_SOURCE,
+    name: s.project ?? s.session.slice(0, 8),
+    ...(s.project === undefined ? {} : { project: s.project }),
+    lastSignal: s.lastTs,
+    ended: s.ended,
+  }));
+  for (const c of companies) {
+    for (const a of c.agents) {
+      rows.push({
+        id: `agent:${c.company}/${a.agent}`,
+        kind: "company-agent",
+        tool: c.source,
+        name: a.name,
+        container: c.companyName ?? c.company,
+        ...(a.lastHeartbeatAt === undefined ? {} : { lastSignal: a.lastHeartbeatAt }),
+        ended: a.ended,
+      });
+    }
+  }
+  return rows;
+}
+
+/** The heartbeat of a row at `now`. An ended row, or one with no valid signal time, is gone. Pure. */
+export function heartbeat(row: Pick<RegisterRow, "lastSignal" | "ended">, now: Date): Heartbeat {
+  if (row.ended || row.lastSignal === undefined) return "gone";
+  const at = Date.parse(row.lastSignal);
+  if (Number.isNaN(at)) return "gone";
+  const age = now.getTime() - at;
+  if (age <= LIVE_MS) return "live"; // a time a little in the future (clock skew) is live too
+  return age <= QUIET_MS ? "quiet" : "gone";
+}
+
+/** The queue of one register row: its ready, not archived tasks, oldest first. Derived, never stored. Pure. */
+export function queueFor(tasks: readonly Task[], id: string): Task[] {
+  return tasks
+    .filter((t) => !t.archived && t.status === "ready" && t.assignee?.kind === "lead" && t.assignee.agent === id)
+    .sort((a, b) => a.created.localeCompare(b.created) || a.id.localeCompare(b.id));
+}
