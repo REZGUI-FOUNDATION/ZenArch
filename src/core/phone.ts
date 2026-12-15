@@ -3,7 +3,11 @@
 // listener (P6-003) may bind only an address that is private and assigned to a network interface of this PC
 // now; loopback, wildcard, link-local and public addresses are refused (rule 6). Only the human changes it;
 // every change and every refusal is audited. The address check is pure: the interface list is passed in.
+// HTTPS (P6-015, design P6-002 option A): optional `cert` and `key`, absolute paths to files the user already
+// has; ZenArch keeps the two paths, never the files, and makes no certificate.
+import { existsSync } from "node:fs";
 import { BlockList, isIP } from "node:net";
+import path from "node:path";
 import { networkInterfaces } from "node:os";
 
 import { AuditLog } from "./audit.ts";
@@ -12,7 +16,7 @@ import { readDoc, type Source, writeDoc } from "./control.ts";
 export const PHONE_DOC = "phone";
 export const DEFAULT_PHONE_PORT = 3701;
 
-export interface PhoneSettings { on: boolean; address?: string; port: number }
+export interface PhoneSettings { on: boolean; address?: string; port: number; cert?: string; key?: string }
 
 export const PHONE_OFF: Readonly<PhoneSettings> = Object.freeze({ on: false, port: DEFAULT_PHONE_PORT });
 
@@ -49,7 +53,17 @@ export function readPhoneSettings(home: string): PhoneSettings {
   const d = doc as Record<string, unknown>;
   const port = validPort(d["port"]) ? d["port"] : DEFAULT_PHONE_PORT;
   const address = typeof d["address"] === "string" && isPrivateAddress(d["address"]) ? d["address"] : undefined;
-  return { on: d["v"] === 1 && d["on"] === true && address !== undefined, port, ...(address === undefined ? {} : { address }) };
+  const tls = typeof d["cert"] === "string" && typeof d["key"] === "string" && path.isAbsolute(d["cert"]) && path.isAbsolute(d["key"]) ? { cert: d["cert"], key: d["key"] } : {};
+  return { on: d["v"] === 1 && d["on"] === true && address !== undefined, port, ...(address === undefined ? {} : { address }), ...tls };
+}
+
+/** Why these certificate and key paths may not be used, or undefined. Both or neither; null clears both. */
+export function tlsProblem(cert: unknown, key: unknown): string | undefined {
+  if (cert === null && key === null) return undefined;
+  if (typeof cert !== "string" || typeof key !== "string") return "give both a certificate file and a key file, or neither";
+  if (!path.isAbsolute(cert) || !path.isAbsolute(key)) return "the certificate and key are full file paths";
+  if (!existsSync(cert) || !existsSync(key)) return "the certificate or key file is not there";
+  return undefined;
 }
 
 function refuse(home: string, source: Source, reason: string, now: Date): never {
@@ -58,10 +72,10 @@ function refuse(home: string, source: Source, reason: string, now: Date): never 
 }
 
 /**
- * Change the settings for the human. `address` and `port` keep their saved value when omitted. Turning it on
+ * Change the settings for the human. `address`, `port`, `cert` and `key` keep their saved value when omitted. Turning it on
  * needs an address that `addressProblem` accepts against `interfaces`. Returns the saved settings.
  */
-export function setPhoneSettings(home: string, source: Source, input: { on?: unknown; address?: unknown; port?: unknown }, interfaces: readonly string[] = localAddresses(), now: Date = new Date()): PhoneSettings {
+export function setPhoneSettings(home: string, source: Source, input: { on?: unknown; address?: unknown; port?: unknown; cert?: unknown; key?: unknown }, interfaces: readonly string[] = localAddresses(), now: Date = new Date()): PhoneSettings {
   if (source.kind !== "human") refuse(home, source, `only the human changes phone access, not ${source.kind}`, now);
   const saved = readPhoneSettings(home);
   if (input.on !== undefined && typeof input.on !== "boolean") refuse(home, source, "on is true or false", now);
@@ -72,7 +86,13 @@ export function setPhoneSettings(home: string, source: Source, input: { on?: unk
     const problem = addressProblem(address, interfaces);
     if (problem !== undefined) refuse(home, source, problem, now);
   }
-  const next: PhoneSettings = { on, port: (input.port as number | undefined) ?? saved.port, ...(typeof address === "string" ? { address } : {}) };
+  let tls = saved.cert === undefined || saved.key === undefined ? {} : { cert: saved.cert, key: saved.key };
+  if (input.cert !== undefined || input.key !== undefined) {
+    const problem = tlsProblem(input.cert, input.key);
+    if (problem !== undefined) refuse(home, source, problem, now);
+    tls = input.cert === null ? {} : { cert: input.cert as string, key: input.key as string };
+  }
+  const next: PhoneSettings = { on, port: (input.port as number | undefined) ?? saved.port, ...(typeof address === "string" ? { address } : {}), ...tls };
   writeDoc(home, PHONE_DOC, { v: 1, ...next });
   new AuditLog(home).append({ actor: "human", action: "phone.settings", detail: { ...next } }, { at: now });
   return next;
