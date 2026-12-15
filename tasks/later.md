@@ -97,7 +97,7 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P4-016 | Docs: plugin isolation, what it stops and what it does not | docs | ✅ done | any | P4-012 | - |
 | P4-017 | Core: tree hash of a plugin folder (pure; symlinks refused) | feat | ✅ done | any | P4-002 | - |
 | P4-018 | Core: plugin check report: manifest, pinned versions, install scripts, secrets, permissions | feat | ✅ done | any | P4-017 | - |
-| P4-019 | Plugin check: warn on a license outside MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC and 0BSD; fail when it is missing (board 15/12/2026, Q2) | feat | 🟢 ready | any | P4-018 | [Q2](../docs/design/BOARD_QUESTIONS_P45.md) |
+| P4-019 | Plugin check: warn on a license outside MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC and 0BSD; fail when it is missing (board 15/12/2026, Q2) | feat | ✅ done | any | P4-018 | [Q2](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P4-020 | Core: plugin lock file and `zenarch plugins check` / `accept`, audited | feat | ✅ done | any | P4-018 | - |
 | P4-021 | Loader: refuse a plugin whose tree hash differs from its lock line (milestone M4-B) | feat | ✅ done | any | P4-020 | - |
 | P4-022 | `zenarch plugins rollback`: one previous copy kept per plugin | feat | ✅ done | any | P4-020 | - |
