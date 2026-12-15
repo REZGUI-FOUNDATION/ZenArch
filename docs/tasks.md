@@ -67,7 +67,7 @@ A task reaches `done` only with proof that ZenArch recorded itself: a receipt of
 Design: [design/P3-008-receipts.md](design/P3-008-receipts.md).
 
 ## Human steps
-Some steps only you can do: sign in somewhere, plug in a device, approve a payment. A step can be opened by you or, later, by the lead that holds the task. While a step is open, the task is in `waiting`. When you answer its last open step, the task goes back to `doing`. Only you can close a step: a close from any other source is refused and never applied. The audit log keeps the step id and the sizes of the text and the note, not the text itself. Design: [design/P3-006-human-executor.md](design/P3-006-human-executor.md).
+Some steps only you can do: sign in somewhere, plug in a device, approve a payment. A step can be opened by you or, later, by the lead that holds the task. While a step is open, the task is in `waiting`. When you answer its last open step, the task goes back to `doing`. Only you can close a step: a close from any other source is refused and never applied. The audit log keeps the step id and the sizes of the text and the note, not the text itself. Each open step is a "Your step" card in Needs you (the tab and the column on the Command tab), counted in the header like any other wait. The card shows the step, the task and the lead that asked. **Done** takes an optional note; **Can't do** needs a reason. Only the local page gets the steps: the MCP tools and `zenarch status` leave them out. More: [human-executor.md](human-executor.md). Design: [design/P3-006-human-executor.md](design/P3-006-human-executor.md).
 
 ## What it does not do
 - It does not read or change the tasks of other tools. Their own tasks stay in those tools and on the map.

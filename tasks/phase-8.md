@@ -55,14 +55,15 @@ Rows are coarse: they are split again when phase 7 ends. A build row stays `desi
 
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
-| P8-060 | Profiles and domain packs: what a profile holds (tabs, plugins, autonomy within the floors, attention levels, advanced modes), never a secret | design | 🟢 ready | any | - | - |
+| P8-060 | Profiles and domain packs: what a profile holds (tabs, plugins, autonomy within the floors, attention levels, advanced modes), never a secret | design | ✅ done | any | - | [design](../docs/design/P8-060-profiles.md) |
 | P8-061 | Onboarding wizard for a non-developer: its questions, the profile pick, the first tools through the install wizard | design | 🟢 ready | any | - | - |
-| P8-062 | Core: profile format and its check; a profile never lowers a fixed floor or touches the deny list | feat | 🎨 design | any | P8-060, P4-033 | - |
-| P8-063 | Core: apply a profile as a list of shown changes, confirmed by the human, audited, with undo | feat | 🎨 design | any | P8-062 | - |
-| P8-064 | Ready-made profiles and domain packs: [TO COMPLETE] which ones, picked by the board from the design | feat | 🎨 design | any | P8-062 | - |
+| P8-062 | Core: profile format and its check; a profile never lowers a fixed floor or touches the deny list | feat | 🟢 ready | any | P8-060, P4-033 | [design](../docs/design/P8-060-profiles.md) |
+| P8-063 | Core: the diff of a profile as a list of shown changes, and the undo snapshot (pure) | feat | 🟢 ready | any | P8-062 | [design](../docs/design/P8-060-profiles.md) |
+| P8-064 | Ready-made profiles and domain packs: "Careful", "Solo developer" and "Agent company" (board Q26) | feat | 🟢 ready | any | P8-062 | [design](../docs/design/P8-060-profiles.md), [Q26](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 | P8-065 | UI: onboarding wizard, built on the install wizard | feat | 🎨 design | any | P8-061, P8-063, P5-037 | - |
 | P8-066 | Test: a fixture user picks a profile and a community plugin and gets a working cockpit with no developer step (milestone M8-D) | test | 🎨 design | any | P8-065, P8-048 | - |
 | P8-067 | Docs: `docs/profiles.md` and the onboarding guide | docs | 🎨 design | any | P8-066 | - |
+| P8-069 | Core: apply the confirmed lines of a profile through `requestAction`, audited, with undo | feat | 🟢 ready | any | P8-063, P3-040 | [design](../docs/design/P8-060-profiles.md) |
 
 ## E. Phase exit (M8-E)
 

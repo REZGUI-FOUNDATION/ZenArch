@@ -1,0 +1,1 @@
+Core: the attention level of each alert (critical, needs a decision, important, information, background), what each level does, the one-line "why now?", and the quiet-hours route; a security alert is never lowered (thanks @reztahardz)

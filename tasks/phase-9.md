@@ -47,30 +47,35 @@ Rows are coarse: they are split again when phase 8 ends. A build row stays `desi
 
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
-| P9-040 | Browser and computer control through the connected model's native tools; ZenArch never drives a screen itself; every action passes the policy engine at its level | design | 🟢 ready | any | - | [Q18](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P9-041 | Core: classify browser and computer actions into L0 to L4 (read, navigate, click, type, submit, download, pay) (pure table) | feat | 🎨 design | any | P9-040, P2-021 | - |
-| P9-042 | The decision hook covers the permission requests of the native browser and computer tools ([TO VERIFY] which tools ask through hooks) | feat | 🎨 design | any | P9-040, P2-036 | - |
-| P9-043 | Policy: passwords, payment details and account security at the level the board picks (Q18) | feat | 🙋 board | any | P9-041, P2-032 | [Q18](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P9-044 | Card: the page or app, the action and its effect before approval | feat | 🎨 design | any | P9-042, P2-024 | - |
-| P9-045 | Test: every browser and computer action in a fixture passes a card at its risk level (milestone M9-C) | test | 🎨 design | any | P9-043, P9-044 | - |
-| P9-046 | Docs: `docs/computer-control.md` (what ZenArch sees, what it never does) | docs | 🎨 design | any | P9-045 | - |
+| P9-040 | Browser and computer control through the connected model's native tools; ZenArch never drives a screen itself; every action passes the policy engine at its level | design | ✅ done | any | - | [design](../docs/design/P9-040-computer-control.md) |
+| P9-041 | Core: classify browser and computer actions into L0 to L4 (read, navigate, click, type, submit, download, pay) (pure table) | feat | 🟢 ready | any | P9-040, P2-021 | - |
+| P9-042 | The decision hook covers the permission requests of the native browser and computer tools ([TO VERIFY] which tools ask through hooks) | feat | 🟢 ready | any | P9-040, P2-036 | - |
+| P9-043 | Policy: passwords, payment details and account security at the level the board picks (Q18) | feat | 🟢 ready | any | P9-041, P2-032 | [Q18](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P9-044 | Card: the page or app, the action and its effect before approval | feat | 🟢 ready | any | P9-042, P9-047, P2-024 | - |
+| P9-045 | Test: every browser and computer action in a fixture passes a card at its risk level (milestone M9-C) | test | 🟢 ready | any | P9-043, P9-044 | - |
+| P9-046 | Docs: `docs/computer-control.md` (what ZenArch sees, what it never does) | docs | 🟢 ready | any | P9-045 | - |
+| P9-047 | Core: the host list in the control document `computer.json` (payments, account security), human source only, audited `computer.change` | feat | 🟢 ready | any | P9-040, P3-025 | [design](../docs/design/P9-040-computer-control.md) |
 
 ## D. Devices and places (M9-D)
 
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
-| P9-060 | Safety model for devices and places: observe first, L3 with approval, safety-critical control left to the device (L4), digital twin, desired against actual state, failing safe | design | 🟢 ready | any | - | [Q19](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P9-061 | The device plugin family: manifest kind, capabilities, connections (examples: a home hub such as Home Assistant, MQTT, Matter), read only first | design | 🟢 ready | any | - | [Q20](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P9-062 | Core: the `device` resource and its events in the entity model, observe only | feat | 🎨 design | any | P9-061 | - |
-| P9-063 | Policy: the deny list grows with safety-critical device control as the board fixes it (Q19); it is never a plugin | feat | 🙋 board | any | P9-060, P2-032 | [Q19](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P9-060 | Safety model for devices and places: observe first, L3 with approval, safety-critical control left to the device (L4), digital twin, desired against actual state, failing safe | design | ✅ done | any | - | [design](../docs/design/P9-060-device-safety.md) |
+| P9-061 | The device plugin family: manifest kind, capabilities, connections (examples: a home hub such as Home Assistant, MQTT, Matter), read only first | design | ✅ done | any | - | [design](../docs/design/P9-061-device-family.md) |
+| P9-062 | Core: the `device` resource and its events in the entity model, observe only | feat | 🟢 ready | any | P9-061 | - |
+| P9-063 | Policy: the deny list grows with safety-critical device control as the board fixes it (Q19); it is never a plugin | feat | 🟢 ready | any | P9-060, P9-072, P2-032 | [Q19](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 | P9-064 | Plugin: home hub adapter, read only, isolated, network reach as the board picks (Q20) | feat | 🙋 board | any | P9-061, P4-015 | [Q20](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P9-065 | Core: desired and actual state per device (pure fold), and a read-only digital twin of a place | feat | 🎨 design | any | P9-062 | - |
-| P9-066 | UI: places view: devices by room, state, last signal, or "not recorded" with the reason | feat | 🎨 design | any | P9-065 | - |
-| P9-067 | Core: a device action is L3 or higher: the card shows the device, the action, the desired state and the effect; approval each time | feat | 🎨 design | any | P9-063, P9-065 | - |
-| P9-068 | Core: an approved action that does not reach the desired state in time is reported, never retried alone | feat | 🎨 design | any | P9-067 | - |
-| P9-069 | Test: a fake home observed, one L3 action approved end to end, a safety-critical action refused in both modes (milestone M9-D) | test | 🎨 design | any | P9-064, P9-068 | - |
-| P9-070 | Vehicles and machines: read-only adapters only in this phase; no action row | design | 🟢 ready | any | - | - |
-| P9-071 | Docs: `docs/devices.md` (the safety model, what ZenArch never controls) | docs | 🎨 design | any | P9-069 | - |
+| P9-065 | Core: desired and actual state per device (pure fold), and a read-only digital twin of a place | feat | 🟢 ready | any | P9-062 | - |
+| P9-066 | UI: places view: devices by room, state, last signal, or "not recorded" with the reason | feat | 🟢 ready | any | P9-065, P9-075 | - |
+| P9-067 | Core: a device action is L3 or higher: the card shows the device, the action, the desired state and the effect; approval each time | feat | 🟢 ready | any | P9-063, P9-065, P9-074 | - |
+| P9-068 | Core: an approved action that does not reach the desired state in time is reported, never retried alone | feat | 🟢 ready | any | P9-067 | - |
+| P9-069 | Test: a fake home observed, one L3 action approved end to end, a safety-critical action refused in both modes (milestone M9-D) | test | 🟢 ready | any | P9-068, P9-073 | - |
+| P9-070 | Vehicles and machines: read-only adapters only in this phase; no action row | design | ✅ done | any | - | [design](../docs/design/P9-070-vehicles-machines.md) |
+| P9-071 | Docs: `docs/devices.md` (the safety model, what ZenArch never controls) | docs | 🟢 ready | any | P9-069 | - |
+| P9-072 | Core: device action levels, a pure table `src/sensors/device-levels.mjs`: L4 for safety kinds, vehicles, machines and disable or override capabilities; L3 otherwise; a plugin can only raise | feat | 🟢 ready | any | P9-060, P9-062 | [design](../docs/design/P9-060-device-safety.md) |
+| P9-073 | Test fixture: a fake home plugin (lamp, thermostat, door contact, smoke sensor, meter, car) with seven days of recorded states, isolated, no `net`, no `exec` | test | 🟢 ready | any | P9-062, P4-015 | [design](../docs/design/P9-061-device-family.md) |
+| P9-074 | Core: device settings in `devices.json` (actions per device kind, all off) and the seven-day observe check, human source only, audited `device.change` | feat | 🟢 ready | any | P9-060, P9-062 | [design](../docs/design/P9-060-device-safety.md) |
+| P9-075 | Server: `GET /api/devices`, read only | feat | 🟢 ready | any | P9-062 | [design](../docs/design/P9-061-device-family.md) |
 
 ## E. Phase exit (M9-E)
 

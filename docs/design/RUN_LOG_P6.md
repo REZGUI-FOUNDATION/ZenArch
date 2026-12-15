@@ -10,4 +10,6 @@ One line per task of the phase 6 cloud run (`phase-6` in [tasks/runs.md](../../t
 | P6-021 | [#421](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/421) | merged | Design note bots lead: one marked agent with a may-lead mark, messages only, never a permission; split adds P6-030 |
 | P6-040 | [#427](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/427) | merged | Design note webhooks: incoming through the connections door, board Q4 answered A by the standing answer; outgoing by board Q5 A; split adds P6-048 |
 | P6-041 | [#438](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/438) | merged | Design note inbox: a pure fold over stored items plus a read-state log; split adds P6-049 |
-| P6-060 | [TO COMPLETE] | open | Design note bot profile format v1; split adds P6-069 |
+| P6-060 | [#445](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/445) | merged | Design note bot profile format v1; split adds P6-069 |
+| P6-061 | [#451](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/451) | merged | Design note capture; board Q6 answered A by the standing answer; split adds P6-070 |
+| P6-004 | [TO COMPLETE] | open | Paired phones: 8-digit code, 5 minutes, one use, 5 tries; token hash only; 4 tests |

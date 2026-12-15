@@ -40,10 +40,10 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | P2-031 | Fixed deny list v1: six cases D1 to D6 (board 15/12/2026) | design | ✅ done | board | P2-030 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-032 | Core: policy engine module (pure) with the fixed deny list D1 to D6; it cannot be replaced by a plugin | feat | ✅ done | any | P2-021, P2-030, P2-031 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-033 | `normal` and `godmode`: what each mode allows without asking (board 15/12/2026) | design | ✅ done | board | P2-020, P2-030 | [design](../docs/design/P2-030-policy-engine.md) |
-| P2-034 | Core: modes in settings and in the policy engine | feat | 🟢 ready | any | P2-032, P2-033 | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-034 | Core: modes in settings and in the policy engine | feat | ✅ done | any | P2-032, P2-033 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-035 | Test: every deny-list case refused in both modes (exit condition) | test | 🟢 ready | any | P2-034 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-036 | The decision hook asks the policy engine first: allow when the engine allows, else the card | feat | 🟢 ready | any | P2-034, P2-003 | [design](../docs/design/P2-030-policy-engine.md) |
-| P2-037 | Audit: every policy decision with its rule, mode and source; the server moves the hook's inbox lines to the audit log | feat | 🟢 ready | any | P2-032 | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-037 | Audit: every policy decision with its rule, mode and source; the server moves the hook's inbox lines to the audit log | feat | ✅ done | any | P2-032 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-038 | UI: mode switch in the godmode bar, with a clear word for the current mode | feat | 🟢 ready | any | P2-034 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-039 | Docs: `docs/policy.md` (modes, deny list, what never changes) | docs | 🟢 ready | any | P2-034 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-110 | Sensor: `policy.mjs`, a `PreToolUse` hook that prints only `deny` or `ask`, works with no server, and stays in the hook speed budget | feat | 🟢 ready | any | P2-034 | [design](../docs/design/P2-030-policy-engine.md) |
@@ -53,10 +53,12 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | P2-114 | UI: Settings lists for the personal deny list and the remembered approvals, with remove | feat | 🟢 ready | any | P2-112, P2-113 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-115 | Core and UI: the three days of watching: fixed list enforced, asks only counted, then the human turns the policy on | feat | 🟢 ready | any | P2-110, P2-037 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-116 | Setup: `zenarch setup --policy` (off by default until the live check P2-117) adds the policy hook with `onFailure: "block"` and the `permissions.deny` rules of D1 and D2 | feat | 🟢 ready | any | P2-110, P2-035 | [design](../docs/design/P2-030-policy-engine.md) |
-| P2-117 | Live check on a real PC: deny and ask in both modes, and the time the hook adds to each call | test | 🙋 board | board | P2-115, P2-116, P2-118 | [design](../docs/design/P2-030-policy-engine.md) |
-| P2-118 | How the decision hook knows an answer came from the server and not from an agent (#331); must be settled before the hooks are installed | design | 🎨 design | any | P2-030 | #331 |
+| P2-117 | Live check on a real PC: deny and ask in both modes, and the time the hook adds to each call | test | 🙋 board | board | P2-115, P2-116, P2-118, P2-119 | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-118 | How the decision hook knows an answer came from the server and not from an agent (#331); must be settled before the hooks are installed | design | ✅ done | any | P2-030 | [design](../docs/design/P2-118-answer-proof.md) |
+| P2-119 | Answer proof: the server signs each answer with a key made at start (`decisions/answer.key`); the decision hook obeys only a matching mac and logs a refused answer | feat | 🟢 ready | any | P2-118 | [design](../docs/design/P2-118-answer-proof.md) |
 | P2-120 | `zenarch doctor` reads who can open the data home on Windows and warns when another user or group can; tested on the Windows runner | feat | 🟢 ready | any | - | #332 |
 | P2-121 | `zenarch token rotate`: a new server token, old cookies refused, an audit line; a shorter cookie life renewed while the UI is open | feat | 🟢 ready | any | - | #333 |
+| P2-122 | Policy: a read of `decisions/answer.key` or `auth-token` is a D2 case, in the hook and in the `permissions.deny` rules of setup | feat | 🟢 ready | any | P2-116, P2-119 | [design](../docs/design/P2-118-answer-proof.md) |
 
 ## D. Needs-you tab
 
@@ -85,9 +87,9 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 |---|---|---|---|---|---|---|
 | P2-060 | When to wake the lead session, and the brief format | design | ✅ done | board | - | [design](../docs/design/P2-decisions.md) |
 | P2-061 | Core: build the brief from the situation report (pure, Markdown) | feat | ✅ done | any | P2-060 | [design](../docs/design/P2-decisions.md) |
-| P2-062 | Wake the lead session with the brief (uses the existing launch) | feat | 🔨 doing | any | P2-061 | [design](../docs/design/P2-decisions.md) |
+| P2-062 | Wake the lead session with the brief (uses the existing launch) | feat | ✅ done | any | P2-061 | [design](../docs/design/P2-decisions.md) |
 | P2-063 | The rule for replacing a lead session by a fresh one as its context grows | design | ✅ done | board | P2-060 | [design](../docs/design/P2-decisions.md) |
-| P2-064 | Core: write the hand-over brief between the old and the new lead session | feat | 🟢 ready | any | P2-063, P2-061 | [design](../docs/design/P2-decisions.md) |
+| P2-064 | Core: write the hand-over brief between the old and the new lead session | feat | ✅ done | any | P2-063, P2-061 | [design](../docs/design/P2-decisions.md) |
 | P2-065 | Test: the replacement rule and the hand-over brief (exit condition) | test | 🟢 ready | any | P2-064 | [design](../docs/design/P2-decisions.md) |
 
 ## G. Situation report
@@ -112,7 +114,7 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
 | P2-090 | Five attention levels, quiet hours and "why now?" (board approves) | design | ✅ done | board | - | [design](../docs/design/P2-decisions.md) |
-| P2-091 | Core: the attention level of each alert (pure) | feat | 🟢 ready | any | P2-090 | [design](../docs/design/P2-decisions.md) |
+| P2-091 | Core: the attention level of each alert (pure) | feat | ✅ done | any | P2-090 | [design](../docs/design/P2-decisions.md) |
 | P2-092 | Settings: quiet hours | feat | 🟢 ready | any | P2-091 | [design](../docs/design/P2-decisions.md) |
 | P2-093 | UI: "why now?" on every alert | feat | 🟢 ready | any | P2-091 | [design](../docs/design/P2-decisions.md) |
 | P2-094 | Test: quiet hours hold back alerts below the chosen level | test | 🟢 ready | any | P2-092 | [design](../docs/design/P2-decisions.md) |
