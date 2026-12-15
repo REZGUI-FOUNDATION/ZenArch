@@ -92,6 +92,7 @@ const en = {
   "report.companies": "Agent companies",
   "report.company": "{n} agents",
   "report.seen": "seen {time}",
+  "report.unreachable": "unreachable since {time}",
   "nav.label": "Sections",
   "level.label": "View level",
   "settings.local": "Kept in this browser only. Nothing is sent anywhere.",

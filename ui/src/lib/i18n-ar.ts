@@ -88,6 +88,7 @@ export const ar: Record<Key, string> = {
   "report.companies": "شركات الوكلاء",
   "report.company": "{n} وكيل",
   "report.seen": "شوهدت {time}",
+  "report.unreachable": "تعذّر الوصول منذ {time}",
   "nav.label": "الأقسام",
   "level.label": "مستوى العرض",
   "settings.local": "تُحفظ في هذا المتصفح فقط. لا يُرسل شيء إلى أي مكان.",

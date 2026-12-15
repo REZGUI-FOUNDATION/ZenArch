@@ -245,7 +245,7 @@ function companyAsks(c: CompanyAgents): string[] {
 function companyLines(c: CompanyAgents): string[] {
   const live = c.agents.filter((a) => !a.ended);
   const count = (state: string) => live.filter((a) => a.state === state).length;
-  const head = `- ${c.companyName ?? c.company} (${c.source}, seen ${c.seenAt}): ${live.length} agents, ${count("working")} working, ${count("stuck")} stuck, ${count("idle")} idle`;
+  const head = `- ${c.companyName ?? c.company} (${c.source}, seen ${c.seenAt}${c.unreachableSince !== undefined ? `, unreachable since ${c.unreachableSince}` : ""}): ${live.length} agents, ${count("working")} working, ${count("stuck")} stuck, ${count("idle")} idle`;
   const lines = [head];
   for (const a of live) {
     if (a.state === "idle" && !a.paused && a.liveRuns === 0) continue;

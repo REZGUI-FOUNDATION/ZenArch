@@ -72,6 +72,7 @@ export interface CompanyAgents {
   pendingApprovals: number;
   source: string;
   seenAt: string;
+  unreachableSince?: string;
 }
 
 export interface Sitrep {

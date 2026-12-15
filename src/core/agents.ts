@@ -1,5 +1,6 @@
 // Agents of an agent company (an orchestrator): the generic row every orchestrator adapter writes,
-// and a pure fold that keeps the latest snapshot per source and company. No file access, no clock.
+// and a pure fold that keeps the latest snapshot per source and company, and marks a source unreachable
+// between an "orchestrator.unreachable" record and the next snapshot or "orchestrator.reachable" record. No file access, no clock.
 // An adapter journals one record of type "orchestrator.agents" whose data is an AgentSnapshot.
 // The states are the three of UI decision R-40 (working, idle, stuck); "needs you" stays a separate flag.
 
@@ -7,6 +8,10 @@ import type { JournalRecord } from "./journal.ts";
 import type { SessionState } from "./status.ts";
 
 export const AGENTS_RECORD = "orchestrator.agents";
+/** An adapter could not reach its agent company (data: { message }); written once per outage. */
+export const UNREACHABLE_RECORD = "orchestrator.unreachable";
+/** The first good poll after an outage (task P4-054); a snapshot record also ends an outage. */
+export const REACHABLE_RECORD = "orchestrator.reachable";
 
 export interface AgentRow {
   /** Agent id inside its orchestrator. */
@@ -45,6 +50,8 @@ export interface CompanyAgents extends AgentSnapshot {
   source: string;
   /** When the snapshot was journaled (ISO). */
   seenAt: string;
+  /** Set while the adapter cannot reach this source: when the outage began (ISO). */
+  unreachableSince?: string;
 }
 
 function isSnapshot(data: unknown): data is AgentSnapshot {
@@ -56,13 +63,20 @@ function isSnapshot(data: unknown): data is AgentSnapshot {
 /** The latest snapshot per source and company, in order of first appearance. Malformed records are skipped. */
 export function foldAgents(records: Iterable<JournalRecord>): CompanyAgents[] {
   const latest = new Map<string, CompanyAgents>();
+  const down = new Map<string, string>();
   for (const record of records) {
-    if (record.type !== AGENTS_RECORD || !isSnapshot(record.data)) continue;
     const source = record.source ?? "unknown";
+    if (record.type === UNREACHABLE_RECORD) {
+      if (!down.has(source)) down.set(source, record.ts);
+      continue;
+    }
+    if (record.type === REACHABLE_RECORD) down.delete(source);
+    if (record.type !== AGENTS_RECORD || !isSnapshot(record.data)) continue;
+    down.delete(source);
     const key = `${source}\u0000${record.data.company}`;
     const prev = latest.get(key);
     if (prev && prev.seenAt > record.ts) continue;
     latest.set(key, { source, seenAt: record.ts, ...record.data });
   }
-  return [...latest.values()];
+  return [...latest.values()].map((c) => (down.has(c.source) ? { ...c, unreachableSince: down.get(c.source)! } : c));
 }
