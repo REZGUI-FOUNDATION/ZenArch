@@ -71,4 +71,4 @@ The tasks of phase 3, one pull request each. What the phase delivers and its mil
 | P3-065 | Script: `scripts/measure-leads.mjs` prints memory and CPU of ZenArch and each interactive session, once a second | chore | ✅ done | any | P3-009 | - |
 | P3-066 | Measure 1, 2 and 3 leads on a dual-core 8 GB laptop with the script | research | 🟢 ready | day | P3-065 | - |
 | P3-067 | Default lead cap: the largest number in the measured table whose peak memory leaves at least 2 GB free (board 15/12/2026, Q9) | feat | 🟢 ready | any | P3-066, P3-064 | [Q9](../docs/design/BOARD_QUESTIONS_P3.md) |
-| P3-068 | UI: Settings row for the lead cap | feat | 🟢 ready | any | P3-064 | - |
+| P3-068 | UI: Settings row for the lead cap | feat | ✅ done | any | P3-064 | - |

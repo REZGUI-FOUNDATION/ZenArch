@@ -11,6 +11,7 @@ One row per unattended run (since 15/12/2026). How it works: [README.md](README.
 | `phase-6` | Phase 6 | `docs/design/RUN_LOG_P6.md` | P6-001 to P6-081 |
 | `phase-7` | Phase 7 | `docs/design/RUN_LOG_P7.md` | P7-001 to P7-081 |
 | `phase-8` | Phase 8 | `docs/design/RUN_LOG_P8.md` | P8-001 to P8-081 |
+| `phase-9-10` | Phases 9 and 10; the exit test and release rows stay with the board | `docs/design/RUN_LOG_P9_P10.md` | P9-001 to P9-071, P10-001 to P10-065 |
 
 **Phases 6 to 10** (the board, 15/12/2026: go on through phase 10)
 - The run on `claude/jolly-lamport-34rn8h` writes the task files of phases 8, 9 and 10, and nothing else. The design rows of phase 6 moved to the run `phase-6`.

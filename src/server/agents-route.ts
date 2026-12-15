@@ -2,9 +2,11 @@
 // lead" mark. Built on every call from the journal of the situation report window, the task log and the
 // marks; only the project folder's last name leaves the server, never a full path (as in the situation
 // report). POST /api/agents/lead (P3-025) sets or clears a mark: human source, shared write checks, audited.
+// GET /api/agents/limits (P3-068) gives the lead cap and the free slots; a POST changes the cap, audited.
 import { foldAgents } from "../core/agents.ts";
 import { AuditLog } from "../core/audit.ts";
 import { readLeads, setLeadMark } from "../core/leads.ts";
+import { leadSlots, MAX_LEADS_SETTING, setLeadCap } from "../core/limits.ts";
 import { buildRegister, heartbeat, queueFor } from "../core/register.ts";
 import type { Heartbeat, RegisterRow } from "../core/register.ts";
 import { sitrepWindow } from "../core/sitrep.ts";
@@ -34,8 +36,27 @@ export function registerView(home: string, now: Date = new Date()): { agents: Re
 export function agentsRoute(home: string): Route {
   let audit: AuditLog | undefined;
   // A POST to /api/agents never arrives: the server answers 405 to every path that is not a write route.
+  const limitsView = () => ({ ...leadSlots(home), max: MAX_LEADS_SETTING });
+  const limits = async (req: Parameters<Route>[0], res: Parameters<Route>[1]): Promise<boolean> => {
+    if (req.method === "GET") return reply(res, 200, limitsView());
+    if (req.method !== "POST") return reply(res, 405, { error: "GET or POST only" });
+    const body = await readJsonWrite(req, res);
+    if (body === undefined) return true;
+    const leads = typeof body === "object" && body !== null ? (body as Record<string, unknown>)["leads"] : undefined;
+    try {
+      const { from, to } = setLeadCap(home, { kind: "human" }, leads);
+      if (from !== to) {
+        audit ??= new AuditLog(home);
+        audit.append({ actor: "board", action: "limits.change", target: "leads", detail: { from, to } });
+      }
+      return reply(res, 200, limitsView());
+    } catch (e) {
+      return reply(res, 400, { error: e instanceof Error ? e.message : "the change failed" });
+    }
+  };
   return async (req, res, url) => {
     if (url.pathname === "/api/agents") return reply(res, 200, registerView(home));
+    if (url.pathname === "/api/agents/limits") return limits(req, res);
     if (url.pathname !== "/api/agents/lead") return false;
     if (req.method !== "POST") return reply(res, 405, { error: "POST only" });
     const body = await readJsonWrite(req, res);

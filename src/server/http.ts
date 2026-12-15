@@ -45,7 +45,7 @@ const MESSAGES: Record<number, string> = {
   401: "Open the start URL that the ZenArch server printed.",
   403: "Cross-site request refused.",
   404: "Not found.",
-  405: "Read only: ZenArch accepts GET and HEAD, and POST on the chat, open-folder, upload, assistant, update, decision, task, agent lead, autonomy, forget, connect and connection routes only.",
+  405: "Read only: ZenArch accepts GET and HEAD, and POST on the chat, open-folder, upload, assistant, update, decision, task, agent lead, lead cap, autonomy, forget, connect and connection routes only.",
   421: "Unknown host: ZenArch answers on 127.0.0.1 only.",
   500: "Internal error.",
 };

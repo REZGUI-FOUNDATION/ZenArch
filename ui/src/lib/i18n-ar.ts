@@ -1,7 +1,9 @@
 // The Arabic words of the UI; split from i18n.ts to keep files small. Every key of the English list must exist here.
 import type { Key } from "./i18n.ts";
+import { inboxAr } from "./i18n-inbox.ts";
 
 export const ar: Record<Key, string> = {
+  ...inboxAr,
   "tab.command": "القيادة",
   "tab.sessions": "الجلسات",
   "tab.agents": "الوكلاء",
@@ -279,6 +281,13 @@ export const ar: Record<Key, string> = {
   "settings.updatesOff": "متوقف",
   "settings.updatesNotify": "أخبرني",
   "settings.updatesAuto": "ثبّت تلقائياً",
+  "settings.leadCap": "القادة في وقت واحد",
+  "settings.leadCapSave": "احفظ الحد",
+  "settings.leadCapNow": "{running} يعمل الآن، {free} متاح",
+  "settings.leadCapHint": "كم قائداً مفوَّضاً يمكنه العمل في الوقت نفسه، من 1 إلى {max}. العمل الزائد عن الحد ينتظر في طابور الوكيل. أنت وحدك تغيّره، وكل تغيير يُكتب في سجل التدقيق.",
+  "settings.leadCapSaved": "تم الحفظ",
+  "settings.leadCapFailed": "لم يُحفظ: {why}",
+  "settings.leadCapOffline": "الخادم لم يرد",
   "settings.updatesHint": "يفحص registry.npmjs.org مرة واحدة في اليوم على الأكثر. وضع «متوقف» لا يرسل شيئاً.",
   "settings.updatesVersions": "نسختك {current}. آخر نسخة ظهرت: {latest}.",
   "settings.updatesUnknown": "لم يُفحص بعد",

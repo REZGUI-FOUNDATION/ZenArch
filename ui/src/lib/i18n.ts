@@ -2,10 +2,12 @@
 // The Arabic words live in i18n-ar.ts; every key must exist there, or the type check fails. "{name}" marks a value.
 
 import { ar } from "./i18n-ar.ts";
+import { inboxEn } from "./i18n-inbox.ts";
 
 export type Lang = "en" | "ar";
 
 const en = {
+  ...inboxEn,
   "tab.command": "Command",
   "tab.sessions": "Sessions",
   "tab.agents": "Agents",
@@ -283,6 +285,13 @@ const en = {
   "settings.updatesOff": "Off",
   "settings.updatesNotify": "Notify me",
   "settings.updatesAuto": "Install automatically",
+  "settings.leadCap": "Leads at once",
+  "settings.leadCapSave": "Save cap",
+  "settings.leadCapNow": "{running} running, {free} free",
+  "settings.leadCapHint": "How many delegated leads may work at the same time, from 1 to {max}. Work over the cap waits in the agent's queue. Only you change it, and each change goes to the audit log.",
+  "settings.leadCapSaved": "Saved",
+  "settings.leadCapFailed": "Not saved: {why}",
+  "settings.leadCapOffline": "the server did not answer",
   "settings.updatesHint": "Checks registry.npmjs.org at most once a day. Off sends nothing.",
   "settings.updatesVersions": "You have {current}. Latest seen: {latest}.",
   "settings.updatesUnknown": "not checked yet",
