@@ -1,0 +1,24 @@
+# Phase 6: Field communications (after 1.0)
+
+**State:** later; rows written 15/12/2026, still coarse until phase 5 ends. **Tasks:** [tasks/phase-6.md](../../tasks/phase-6.md). Levels and statuses: [README.md](README.md). Board questions: [BOARD_QUESTIONS_P6_P10.md](../design/BOARD_QUESTIONS_P6_P10.md).
+
+## Goal
+The human decides from the phone as well as from the PC, and every channel lands in one inbox.
+
+## In this phase
+- The same web UI on the phone (installable, with push), through the agent tool's native remote control or a private network the user chooses.
+- The first chat channel (Telegram) and a bots lead; webhooks; one inbox for all channels.
+- A bots registry with one profile format, the attention manager on the phone, universal capture (photo, link, voice, screenshot sorted into the right project).
+
+## Milestones
+
+| ID | Milestone | What you get | Done when | Status | Tasks |
+|---|---|---|---|---|---|
+| M6-A | Phone | The same web UI on the phone, installable, with push | Decisions answered from the phone | 🟢 ready | P6-001 to P6-011 |
+| M6-B | First chat channel | Telegram and a bots lead | A decision answered from the channel | 🟢 ready | P6-020 to P6-027 |
+| M6-C | One inbox | Webhooks and one inbox for all channels | Every channel lands in one list | 🟢 ready | P6-040 to P6-047 |
+| M6-D | Bots registry and capture | One profile format for bots; photo, link, voice and screenshot sorted into the right project | A capture reaches the right project | 🟢 ready | P6-060 to P6-068 |
+| M6-E | Phase exit | One real day decided from the phone, then the release | The exit condition passes | 🙋 board | P6-080 to P6-081 |
+
+## Exit condition
+From [ROADMAP.md](../../ROADMAP.md), phase 6: a full working day decided from the phone (M6-A to M6-D, checked in M6-E).
