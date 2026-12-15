@@ -45,26 +45,26 @@ function name(s: { session: string; project?: string | undefined }): string {
   return s.project !== undefined ? `${s.session} (${oneLine(s.project)})` : s.session;
 }
 
-function changed(s: SitrepSession): string | undefined {
+export function changed(s: SitrepSession): string | undefined {
   if (s.prompts === 0 && s.toolCalls === 0 && s.filesChanged.length === 0) return undefined;
   const parts = [`${s.prompts} prompts`, `${s.toolCalls} tool calls`];
   if (s.filesChanged.length > 0) parts.push(`files: ${s.filesChanged.join(", ")}`);
   return `- ${name(s)}: ${s.ended ? "ended" : s.state}, ${parts.join(", ")}`;
 }
 
-function waits(item: NeedsYouItem): string {
+export function waits(item: NeedsYouItem): string {
   const tool = item.tool !== undefined ? ` for ${item.tool}` : "";
   return `- ${name(item)}: ${item.reason}${tool}, waiting ${Math.floor(item.waitingMs / 60_000)} min`;
 }
 
-function broke(s: SitrepSession): string | undefined {
+export function broke(s: SitrepSession): string | undefined {
   if (s.ended) return undefined;
   if (s.blocker !== undefined) return `- ${name(s)}: ${s.blocker}`;
   if (s.toolFailures > 0) return `- ${name(s)}: ${s.toolFailures} of ${s.toolCalls} tool calls failed`;
   return undefined;
 }
 
-function quota(q: QuotaCell): string {
+export function quota(q: QuotaCell): string {
   if (!q.recorded) return `Not recorded (${q.why}).`;
   const parts: string[] = [];
   if (q.fiveHourPct !== undefined) parts.push(`5-hour ${q.fiveHourPct}%`);
@@ -72,22 +72,34 @@ function quota(q: QuotaCell): string {
   return `${parts.join(", ")}, recorded ${q.ts}.`;
 }
 
-function section(title: string, lines: string[], empty: string): string[] {
+export function section(title: string, lines: string[], empty: string): string[] {
   return [`## ${title}`, "", ...(lines.length > 0 ? lines : [empty]), ""];
 }
 
-export function wakeBrief(input: WakeBriefInput): string {
-  const { sitrep: s, reason } = input;
-  const question = input.question !== undefined && input.question.trim() !== "" ? input.question : DEFAULT_QUESTION[reason];
+/** What waits for the human in a report: sessions, permission requests, agent-company approvals. */
+export function waitingLines(s: Pick<Sitrep, "needsYou" | "decisions" | "agents">): string[] {
   const waiting = s.needsYou.map(waits);
   for (const d of s.decisions ?? []) waiting.push(`- ${d.tool}${d.project !== undefined ? ` in ${oneLine(d.project)}` : ""}: permission request, waiting ${Math.floor(d.waitingMs / 60_000)} min`);
   for (const c of s.agents) if (c.pendingApprovals > 0) waiting.push(`- ${c.companyName ?? c.company}: ${c.pendingApprovals} approvals wait`);
+  return waiting;
+}
+
+/** What broke in a report: blocked sessions, failed tool calls, secrets written, unreachable or stuck agents. */
+export function brokenLines(s: Pick<Sitrep, "sessions" | "secretsWritten" | "agents">): string[] {
   const broken = s.sessions.map(broke).filter((l): l is string => l !== undefined);
   for (const x of s.secretsWritten ?? []) broken.push(`- a secret was written to ${x.file}`);
   for (const c of s.agents) {
     if (c.unreachableSince !== undefined) broken.push(`- ${c.companyName ?? c.company}: unreachable since ${c.unreachableSince}`);
     for (const a of c.agents) if (!a.ended && a.state === "stuck") broken.push(`- ${c.companyName ?? c.company} / ${a.name}: stuck${a.error !== undefined ? `: ${a.error}` : ""}`);
   }
+  return broken;
+}
+
+export function wakeBrief(input: WakeBriefInput): string {
+  const { sitrep: s, reason } = input;
+  const question = input.question !== undefined && input.question.trim() !== "" ? input.question : DEFAULT_QUESTION[reason];
+  const waiting = waitingLines(s);
+  const broken = brokenLines(s);
   return [
     "# Wake brief from ZenArch",
     "",
