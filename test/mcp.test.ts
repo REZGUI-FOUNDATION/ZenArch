@@ -50,7 +50,7 @@ describe("mcp protocol", () => {
   test("ping returns an empty result", () => assert.deepEqual(ask("ping").result, {}));
   test("tools/list has four read-only tools", () => {
     const list = ask("tools/list").result.tools as { name: string; annotations: { readOnlyHint: boolean }; inputSchema: { type: string; additionalProperties: boolean } }[];
-    assert.deepEqual(list.map((t) => t.name), ["zenarch_situation_report", "zenarch_needs_you", "zenarch_pending_decisions", "zenarch_recent_activity"]);
+    assert.deepEqual(list.map((t) => t.name), ["zenarch_situation_report", "zenarch_needs_you", "zenarch_pending_decisions", "zenarch_recent_activity", "zenarch_agents"]);
     for (const t of list) {
       assert.equal(t.annotations.readOnlyHint, true);
       assert.equal(t.inputSchema.type, "object");
@@ -69,6 +69,12 @@ describe("mcp protocol", () => {
     const act = JSON.parse(call("zenarch_recent_activity", { limit: 5 }).result.content[0].text);
     assert.ok(Array.isArray(act.items));
     assert.ok(Array.isArray(JSON.parse(call("zenarch_recent_activity", {}).result.content[0].text).items));
+  });
+  test("agents lists the register with heartbeat and queue, and takes no argument", () => {
+    const reg = JSON.parse(call("zenarch_agents").result.content[0].text) as { agents: { id: string; heartbeat: string; queue: number }[] };
+    assert.deepEqual(reg.agents.map((a) => [a.id, a.queue]), [["session:t1", 0]]);
+    assert.ok(["live", "quiet", "gone"].includes(reg.agents[0]!.heartbeat));
+    assert.equal(call("zenarch_agents", { x: 1 }).error?.code, -32602);
   });
   test("pending_decisions lists the request with its age and no full path", () => {
     const { pending } = JSON.parse(call("zenarch_pending_decisions").result.content[0].text);
@@ -113,7 +119,7 @@ describe("zenarch mcp over stdio", () => {
     for (const r of replies) assert.equal(r.jsonrpc, "2.0");
     assert.deepEqual(replies.map((r) => r.id), [1, 2, 3, null]);
     assert.equal(replies[3]!.error?.code, -32700);
-    assert.equal(replies[1]!.result.tools.length, 4);
+    assert.equal(replies[1]!.result.tools.length, 5);
   });
 });
 
