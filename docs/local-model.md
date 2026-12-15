@@ -7,13 +7,14 @@ Examples of such gateways, none of them official or endorsed: FreeLLMAPI, OmniRo
 ## The limits
 - **Loopback only.** The endpoint must be `127.0.0.1`, `::1` or `localhost`. Any other host is refused, and redirects are refused.
 - **Off by default.** Nothing is sent to the gateway until you turn the local model on.
-- **Your key stays home.** If your gateway needs a key, ZenArch keeps it in `local-model.key` in the ZenArch home folder, alone, owner-only on POSIX (`0600`; on Windows see [PRIVACY.md](../PRIVACY.md)). It is never logged, never written to the journal or the audit log, and never sent back to the browser: the page only learns whether a key is saved.
+- **Your key stays home.** If your gateway needs a key, ZenArch keeps it in a key file of its own in the ZenArch home folder (see Files), alone, owner-only on POSIX (`0600`; on Windows see [PRIVACY.md](../PRIVACY.md)). It is never logged, never written to the journal or the audit log, and never sent back to the browser: the page only learns whether a key is saved.
 - **The browser never talks to the gateway.** The page talks to ZenArch on `127.0.0.1:3700`; the ZenArch server calls the gateway. The page's Content Security Policy is unchanged.
 - **Claude Code is untouched.** ZenArch never changes Claude Code's settings or `ANTHROPIC_BASE_URL`, and never rotates accounts.
 
 ## Files
-- `assistant.json`: your first-run choice (Claude Code session or local model), and the gateway endpoint, model and on/off switch. No secret.
-- `local-model.key`: the key, if you saved one.
+- `assistant.json`: your first-run choice (Claude Code session or local model), the saved gateways (id, name, endpoint, images), the active gateway, its model and the on/off switch. No secret.
+- `local-model.key`: the key of the first gateway (id `default`, the one set up before several gateways existed), if you saved one.
+- `local-model.<id>.key`: the key of each other saved gateway. Removing a gateway deletes its key file.
 
 ## Use it
 1. Start your gateway and note its address, for example `http://127.0.0.1:11434/v1`. ZenArch adds `/v1` if you leave it out.
@@ -23,7 +24,18 @@ Examples of such gateways, none of them official or endorsed: FreeLLMAPI, OmniRo
 5. Pick a model, tick **Use a local model**, and press **Save**. The key field empties; the page only shows that a key is saved.
 6. In the command bar, choose the **Local model** target and type. The reply streams in as it arrives (`POST /v1/chat/completions` with `stream: true`; a gateway that ignores streaming still works).
 
-Each target keeps its own conversation. The local one lives in `chat/_local/` in the ZenArch home. ZenArch sends the gateway the last 20 messages of it (at most 24000 characters), with no system prompt. One reply runs at a time.
+## Several gateways
+You can save up to 10 gateways, for example FreeLLMAPI and OmniRoute side by side. One of them is active: the chat uses it.
+
+- **Settings, Local model, Saved gateways:** each gateway has **Test**, **Edit** and **Remove** (click Remove twice). **Add a gateway** asks for a name, the endpoint, the key if one is needed, and whether the model accepts images. An empty name takes the host and port.
+- **The Model menu under the chat box:** each saved gateway is a source. Open one to read its models from that gateway; click a model to make that gateway active with it.
+- **Each key goes only to its own gateway.** Test and chat send a saved key only to the saved endpoint of the gateway it belongs to. A test of an endpoint you just typed sends only the key you typed with it.
+- Every add, edit, removal and switch is written to the audit log (`assistant.gateway.save`, `assistant.gateway.remove`, `assistant.gateway.use`), with the gateway id and never the key.
+
+The fields above the list (endpoint, key, model, Use a local model) edit the active gateway.
+
+## Conversations
+Each target keeps its own conversation. The local one lives in `chat/_local/` in the ZenArch home. ZenArch sends the gateway the last 20 messages of it (at most 24000 characters), after one short system line that asks the model to answer in the language of your last message. One reply runs at a time.
 
 ## Errors you may see
 - **"the endpoint must be http on 127.0.0.1, ::1 or localhost"**: ZenArch only talks to a gateway on your own computer.

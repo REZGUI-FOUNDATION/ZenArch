@@ -39,7 +39,7 @@ Phase 1 (parts 1.1 to 1.10) is built. This file holds the 0.1.0 release steps an
 | P1-032 | Split the chosen chat design into build rows (P1-033 to P1-037) | design | ✅ done | any | P1-031 | - |
 | P1-033 | Composer like Claude's chat: + menu, mic and send in the box; footer with project, Local, branch, model and mode; features not built yet shown grey with their phase | feat | ✅ done | any | P1-032 | - |
 | P1-034 | Model and source picker in the footer, like Claude's model menu: Claude session or a local gateway model, switched in one click | feat | ✅ done | any | P1-033 | - |
-| P1-035 | Several saved local gateways (for example FreeLLMAPI and OmniRoute), each with its models in the picker: split into P1-095 to P1-099 | feat | 🎨 design | any | P1-034 | #247 |
+| P1-035 | Several saved local gateways (for example FreeLLMAPI and OmniRoute), each with its models in the picker: split into P1-095 to P1-099 | feat | ✅ done | any | P1-034 | #247 |
 | P1-036 | Footer shows the git branch of the session's folder (read only) | feat | ✅ done | any | P1-033 | - |
 | P1-037 | Follow Claude's chat: at each tech watch, compare its composer with ours and add a row for each change | chore | 🟢 ready | day | P1-033 | - |
 | P1-038 | CI: the macos-26-intel jobs were cancelled after 15-20 minutes without starting (no runner) on #190 and #191; check the runner label or drop the Intel leg | bug | ✅ done | any | - | #190 |
@@ -57,8 +57,8 @@ Phase 1 (parts 1.1 to 1.10) is built. This file holds the 0.1.0 release steps an
 | P1-099 | Core: `assistant.json` keeps a list of saved gateways (id, name, endpoint, images), each with its own owner-only key file, and the active gateway and model; the old single gateway is read as the first one, `readSettings().local` stays the active one | feat | ✅ done | any | P1-034 | #247 |
 | P1-095 | Server: `/api/assistant` lists the saved gateways (key set or not, never the key), adds, edits, removes one and picks the active gateway and model; a saved key goes only to its own gateway; every change audited | feat | ✅ done | any | P1-099 | #247 |
 | P1-096 | UI: the Local model card lists the saved gateways, with add, edit, test and remove for each | feat | ✅ done | any | P1-095 | #247 |
-| P1-097 | UI: the model picker shows each saved gateway as a source with its own models; one click switches gateway and model | feat | 🟢 ready | any | P1-095 | #247 |
-| P1-098 | Docs: several saved gateways in `docs/local-model.md` | docs | 🟢 ready | any | P1-096, P1-097 | #247 |
+| P1-097 | UI: the model picker shows each saved gateway as a source with its own models; one click switches gateway and model | feat | ✅ done | any | P1-095 | #247 |
+| P1-098 | Docs: several saved gateways in `docs/local-model.md` | docs | ✅ done | any | P1-096, P1-097 | #247 |
 
 ## Easy install (board 14/12/2026: install and launch must suit non-technical users, no manual steps)
 
