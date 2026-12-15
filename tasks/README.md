@@ -2,7 +2,8 @@
 
 The public list of every task, phase by phase. [ROADMAP.md](../ROADMAP.md) says **what** each phase delivers; these files say **which small tasks** get it there and where each one stands. Any developer or AI agent can pick the next task from here without asking anyone, and everybody stays in step.
 
-- One file per phase: [phase-1.md](phase-1.md) (0.1.0 release and leftovers), [phase-2.md](phase-2.md) (Decision room, the current phase) and [later.md](later.md) (phases 3 to 5, still coarse).
+- One file per phase: [phase-1.md](phase-1.md) (0.1.0 release and leftovers), [phase-2.md](phase-2.md) (Decision room), [phase-3.md](phase-3.md) (Orders and tasks), [phase-4.md](phase-4.md) (Hardening) [phase-5.md](phase-5.md) (Wider command), and after 1.0 [phase-6.md](phase-6.md) (Field communications), [phase-7.md](phase-7.md) (Chain of command and orchestra) and [phase-8.md](phase-8.md) (Headquarters and marketplace). A later phase gets its own `phase-<n>.md` the same way.
+- A row lives only in the file of its phase. `later.md` is gone: if a merge brings it back, move your change to the row in the phase file and delete it.
 - One task = one pull request under 200 changed lines (AGENTS.md size ladder). Anything bigger is split here first.
 - The milestones above these tasks are in [docs/roadmap/](../docs/roadmap/README.md). A milestone's status is derived from its tasks, so a PR that changes a row may also change its milestone row; `check` says when.
 - The table is the truth. Numbers about it come only from `node scripts/tasks.mjs stats` (rule 11).
@@ -27,6 +28,13 @@ The public list of every task, phase by phase. [ROADMAP.md](../ROADMAP.md) says 
 - **Lane**: who can do it. `any` = anyone, including an unattended agent such as the night run. `day` = needs a real PC, a live agent session or a person looking at a screen. `board` = only the maintainers.
 - **Needs**: IDs that must be `done` first (`-` if none).
 - **Link**: the issue or PR, if any.
+
+## Runs: who builds what
+[runs.md](runs.md) says which unattended run owns which rows, so two agents never build the same task.
+- An agent of a run takes its next task with `node scripts/tasks.mjs next --run <key>`, and nothing else.
+- Everyone else uses `node scripts/tasks.mjs next`: it prints only rows that belong to no run.
+- `node scripts/tasks.mjs runs` shows what each run has done and has left. `check` fails when a row that is not done belongs to two runs, or sits in the file of another phase.
+- When a run ends, delete its row in [runs.md](runs.md); its open rows become free.
 
 ## How to take a task (people and agents)
 
