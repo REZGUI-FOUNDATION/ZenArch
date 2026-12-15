@@ -21,7 +21,7 @@ Rows are coarse: they are split again when phase 8 ends. A build row stays `desi
 |---|---|---|---|---|---|---|
 | P9-001 | Life dashboard, local only: calendar, mail and reminders; what is read, from where, where it stays, its sensitivity label | design | ✅ done | any | - | [design](../docs/design/P9-001-life-dashboard.md) |
 | P9-002 | Core: calendar events from the local source the board picks (Q16), labelled S2, never sent | feat | ✅ done | any | P9-001, P4-029 | [Q16](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P9-003 | Core: mail headers (sender, subject, time) from the local source the board picks (Q16); bodies only on request | feat | 🟢 ready | any | P9-001, P4-029 | [Q16](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P9-003 | Core: mail headers (sender, subject, time) from the local source the board picks (Q16); bodies only on request | feat | ✅ done | any | P9-001, P4-029 | [Q16](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 | P9-004 | Core: reminders as tasks with a due time, through the recurring scheduler | feat | 🟢 ready | any | P9-001, P3-015 | - |
 | P9-005 | UI: the day view (events, reminders, tasks, mail count), simple mode first | feat | 🟢 ready | any | P9-009 | - |
 | P9-006 | Test: a day planned from fixtures: events, reminders and tasks in one view, nothing sent (milestone M9-A) | test | 🟢 ready | any | P9-005, P9-003 | - |
