@@ -1,10 +1,13 @@
 // The live stream for the screen (part 1.8, #61): Server-Sent Events at /api/stream.
 // Changes are coalesced: sent 250 ms after the last change, and at most 1 s after the first one.
 // Each message carries an increasing id, so the browser never lets an old update win.
+// A second event, `decisions` (P2-004, #177), carries the pending permission requests whenever a request
+// appears, is answered or ends (the decision folders change), and once when a client connects.
 import { mkdirSync, readdirSync, statSync, watch } from "node:fs";
 import type { FSWatcher } from "node:fs";
 import type { ServerResponse } from "node:http";
 import path from "node:path";
+import { listPending } from "../core/decisions.ts";
 import { resolveInside } from "../core/paths.ts";
 import { SECURITY_HEADERS } from "./guard.ts";
 import type { Route } from "./http.ts";
@@ -50,7 +53,7 @@ export interface Stream {
   close(): void;
 }
 
-/** A sum of names, sizes and times of the journal files: it changes when a record is added. */
+/** A sum of names, sizes and times of the files in a folder: it changes when a file is added, changed or removed. */
 function fingerprint(dir: string): string {
   try {
     return readdirSync(dir).map((n) => { const s = statSync(path.join(dir, n)); return `${n}:${s.size}:${s.mtimeMs}`; }).join("|");
@@ -65,23 +68,34 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
   const clients = new Set<ServerResponse>();
   let seq = 0;
   const message = (): string => `id: ${++seq}\nevent: sitrep\ndata: ${JSON.stringify(currentSitrep(home, new Date(), true))}\n\n`;
-  const coalescer = new Coalescer(() => {
+  const decisions = (): string => `id: ${++seq}\nevent: decisions\ndata: ${JSON.stringify({ pending: listPending(home) })}\n\n`;
+  const broadcast = (make: () => string) => () => {
     if (clients.size === 0) return;
-    const text = message();
+    const text = make();
     for (const res of clients) res.write(text);
-  });
-  let watcher: FSWatcher | undefined;
-  try {
-    watcher = watch(dir, () => coalescer.poke());
-    watcher.on("error", () => undefined);
-  } catch {
-    watcher = undefined;
+  };
+  const coalescer = new Coalescer(broadcast(message));
+  const decided = new Coalescer(broadcast(decisions));
+  const decisionDirs = ["decisions/pending", "decisions/answers"].map((sub) => resolveInside(home, sub));
+  for (const d of decisionDirs) mkdirSync(d, { recursive: true, mode: 0o700 });
+  const watchers: FSWatcher[] = [];
+  for (const [d, c] of [[dir, coalescer], ...decisionDirs.map((d) => [d, decided] as const)] as const) {
+    try {
+      const w = watch(d, () => c.poke());
+      w.on("error", () => undefined);
+      watchers.push(w);
+    } catch {
+      // the poll below still sees the change
+    }
   }
-  // The poll catches what the watcher misses (network drives, some editors) and is the fallback.
+  // The poll catches what the watchers miss (network drives, some editors) and is the fallback.
   let last = fingerprint(dir);
+  let lastDecisions = decisionDirs.map(fingerprint).join("#");
   const poll = setInterval(() => {
     const now = fingerprint(dir);
     if (now !== last) { last = now; coalescer.poke(); }
+    const nowDecisions = decisionDirs.map(fingerprint).join("#");
+    if (nowDecisions !== lastDecisions) { lastDecisions = nowDecisions; decided.poke(); }
   }, options.pollMs ?? 1000);
   poll.unref();
   const ping = setInterval(() => { for (const res of clients) res.write(": ping\n\n"); }, options.pingMs ?? 25_000);
@@ -91,7 +105,7 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
     if (url.pathname !== "/api/stream") return false;
     res.writeHead(200, { ...SECURITY_HEADERS, "content-type": "text/event-stream; charset=utf-8", connection: "keep-alive" });
     if (req.method === "HEAD") { res.end(); return true; }
-    res.write(`retry: 2000\n${message()}`);
+    res.write(`retry: 2000\n${message()}${decisions()}`);
     clients.add(res);
     req.on("close", () => clients.delete(res));
     return true;
@@ -100,9 +114,10 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
     route,
     close() {
       coalescer.stop();
+      decided.stop();
       clearInterval(poll);
       clearInterval(ping);
-      watcher?.close();
+      for (const w of watchers) w.close();
       for (const res of clients) res.end();
       clients.clear();
     },
