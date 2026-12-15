@@ -33,12 +33,12 @@ describe("modes in settings (P2-034)", () => {
 
   it("defaults when files are missing; damaged files never widen anything", () => {
     const home = tempHome();
-    assert.deepEqual(loadPolicySettings(home), { policy: { v: 1, state: "watching", since: undefined, godmode: true }, settings: { autonomy: [], approvals: [], deny: [] }, damaged: [] });
+    assert.deepEqual(loadPolicySettings(home), { policy: { v: 1, state: "watching", since: undefined, godmode: true }, settings: { autonomy: [], approvals: [], deny: [], halted: false }, damaged: [] });
     mkdirSync(path.join(home, "control"));
     for (const name of ["policy", "autonomy", "approvals", "deny"]) writeFileSync(path.join(home, "control", `${name}.json`), "{ not json");
     const got = loadPolicySettings(home);
     assert.equal(got.policy.godmode, false);
-    assert.deepEqual(got.settings, { autonomy: [], approvals: [], deny: [] });
+    assert.deepEqual(got.settings, { autonomy: [], approvals: [], deny: [], halted: false });
     assert.deepEqual(got.damaged, ["policy", "autonomy", "approvals", "deny"]);
   });
 

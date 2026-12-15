@@ -4,5 +4,7 @@ import type { Mode, PolicySettings } from "./policy-engine.mjs";
 export interface PolicyDoc { v: 1; state: "watching" | "on"; since: string | undefined; godmode: boolean }
 export const DEFAULT_POLICY: Readonly<PolicyDoc>;
 export function parsePolicy(value: unknown): PolicyDoc | undefined;
+export const HALT_MESSAGE: string;
+export function parseHalt(value: unknown): { halted: boolean; since?: string; by?: string } | undefined;
 export function modeOf(permissionMode: unknown, policy: PolicyDoc | undefined): Mode;
-export function loadPolicySettings(data: string): { policy: PolicyDoc; settings: Required<Pick<PolicySettings, "autonomy" | "approvals" | "deny">>; damaged: string[] };
+export function loadPolicySettings(data: string): { policy: PolicyDoc; settings: Required<Pick<PolicySettings, "autonomy" | "approvals" | "deny" | "halted">>; damaged: string[] };
