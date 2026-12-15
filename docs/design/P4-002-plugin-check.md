@@ -24,7 +24,7 @@ ZenArch loads a plugin from a local folder (`src/core/loader.ts`). Nothing recor
    - secrets: the existing scanner (`src/sensors/secrets.mjs`) over the text files (fail on a hit);
    - declared permissions, listed plainly, so the user sees what they accept.
 4. **Load gate**: the loader refuses a plugin whose tree hash differs from its lock line, and audits `plugin.check.mismatch`. Bundled plugins (inside the ZenArch package) are trusted by the package itself and skip the lock.
-5. **Rollback**: `accept` copies the accepted folder to `<home>/plugins/previous/<name>@<version>/` before it replaces the lock line. `zenarch plugins rollback <name>` restores that copy and its lock line, audited. One previous version is kept per plugin, so the disk stays small.
+5. **Rollback**: `accept` keeps a copy of the accepted folder under `<home>/plugins/accepted/<name>-<hash>/` and the lock line it replaces as `previous`. `zenarch plugins rollback <name> --yes` checks the previous copy's tree hash and points the lock back at that copy; the user's own folder is never touched. Audited. One previous version is kept per plugin, so the disk stays small.
 
 ## Entity changes
 - New file `<home>/control/plugin-lock.json` (control state: never rebuilt from the journal, included in backups, P4-007).
