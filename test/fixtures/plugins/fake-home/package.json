@@ -1,0 +1,9 @@
+{
+  "name": "zenarch-fake-home",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A fake home for tests: six devices and seven days of made-up states. No real device.",
+  "type": "module",
+  "main": "index.mjs",
+  "zenarch": { "name": "fake-home", "version": "1.0.0", "kind": "adapter-device" }
+}
