@@ -101,7 +101,7 @@ ZenArch ships no model (intent list). Learning here means rules over the journal
 - B. The lead session writes memory notes through actions; proposals as in A.
 - C. No self-learning in phase 8.
 
-Your answer:
+Your answer: A. Propose only; nothing changes until the human accepts; one-click undo (board 15/12/2026, by its standing answer)
 
 ## Q13. How does the Radar look for new tools? (P8-022)
 The Radar fetches from the internet, so it leaves the PC (rule 5), even if it sends nothing about the user.
