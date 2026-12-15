@@ -33,3 +33,19 @@ Design: [P4-005](P4-005-autonomy.md). Security settings, autonomy changes and pu
 - C. Follow the agent tool's own permission mode and only add the floors.
 
 Your answer:
+
+## Q5. Should ZenArch set any budget by default? (P4-042)
+Design: [P4-006](P4-006-budgets-secret-check.md). A "stop" budget denies the session's next permission request; it never kills a process.
+- **A. No budget by default; a warn-only line at 80 % of the 5-hour limit when the status line reports it.** (Recommended: no surprise stops.)
+- B. No budget at all until the user sets one.
+- C. A default stop budget (for example 500 tool calls per session).
+
+Your answer:
+
+## Q6. Who does the outside security review, and when? (P4-059)
+Design: [P4-009](P4-009-security-review.md). The run does the threat model and an internal pass first.
+- **A. After the internal pass, the board asks one outside reviewer (a volunteer or a paid audit) to review the core and the server.** (Recommended.)
+- B. A public call for review with a bounty-free disclosure policy (SECURITY.md).
+- C. Only the internal pass for 0.4.0; the outside review before 1.0.
+
+Your answer:
