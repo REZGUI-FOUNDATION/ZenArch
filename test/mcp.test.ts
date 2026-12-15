@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { pbkdf2 } from "node:crypto";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { PassThrough } from "node:stream";
@@ -14,10 +14,16 @@ import { serveStdio } from "../src/mcp/stdio.ts";
 import { Journal } from "../src/core/journal.ts";
 import { handleMessage } from "../src/mcp/protocol.ts";
 import { makeTools } from "../src/mcp/tools.ts";
+import { pendingRequest } from "../src/sensors/decide.mjs";
+
+const PENDING = "11111111-1111-4111-8111-111111111111";
 
 function homeWithSession(): string {
   const home = mkdtempSync(path.join(tmpdir(), "zen-mcp-"));
   new Journal(home).append("hook.session-start", { hook_event_name: "SessionStart", session_id: "t1", cwd: "/work/demo" }, { source: "claude-code" });
+  mkdirSync(path.join(home, "decisions", "pending"), { recursive: true });
+  const ts = new Date(Date.now() - 10_000);
+  writeFileSync(path.join(home, "decisions", "pending", `${PENDING}.json`), JSON.stringify(pendingRequest(JSON.stringify({ hook_event_name: "PermissionRequest", session_id: "t1", cwd: "/work/demo", tool_name: "Bash", tool_input: { command: "ls" } }), PENDING, ts, 60_000)));
   return home;
 }
 
@@ -42,9 +48,9 @@ describe("mcp protocol", () => {
     assert.equal(handleMessage({ jsonrpc: "2.0", method: "whatever" }, tools), undefined);
   });
   test("ping returns an empty result", () => assert.deepEqual(ask("ping").result, {}));
-  test("tools/list has three read-only tools", () => {
+  test("tools/list has four read-only tools", () => {
     const list = ask("tools/list").result.tools as { name: string; annotations: { readOnlyHint: boolean }; inputSchema: { type: string; additionalProperties: boolean } }[];
-    assert.deepEqual(list.map((t) => t.name), ["zenarch_situation_report", "zenarch_needs_you", "zenarch_recent_activity"]);
+    assert.deepEqual(list.map((t) => t.name), ["zenarch_situation_report", "zenarch_needs_you", "zenarch_pending_decisions", "zenarch_recent_activity"]);
     for (const t of list) {
       assert.equal(t.annotations.readOnlyHint, true);
       assert.equal(t.inputSchema.type, "object");
@@ -63,6 +69,14 @@ describe("mcp protocol", () => {
     const act = JSON.parse(call("zenarch_recent_activity", { limit: 5 }).result.content[0].text);
     assert.ok(Array.isArray(act.items));
     assert.ok(Array.isArray(JSON.parse(call("zenarch_recent_activity", {}).result.content[0].text).items));
+  });
+  test("pending_decisions lists the request with its age and no full path", () => {
+    const { pending } = JSON.parse(call("zenarch_pending_decisions").result.content[0].text);
+    assert.equal(pending.length, 1);
+    assert.deepEqual([pending[0].id, pending[0].tool, pending[0].input, pending[0].session, pending[0].project], [PENDING, "Bash", { command: "ls" }, "t1", "demo"]);
+    assert.ok(pending[0].ageSeconds >= 10 && pending[0].ageSeconds < 60);
+    assert.equal(JSON.stringify(pending).includes("/work/demo"), false);
+    assert.equal(call("zenarch_pending_decisions", { x: 1 }).error?.code, -32602);
   });
   test("errors", () => {
     assert.equal(ask("nope").error?.code, -32601);
@@ -99,7 +113,7 @@ describe("zenarch mcp over stdio", () => {
     for (const r of replies) assert.equal(r.jsonrpc, "2.0");
     assert.deepEqual(replies.map((r) => r.id), [1, 2, 3, null]);
     assert.equal(replies[3]!.error?.code, -32700);
-    assert.equal(replies[1]!.result.tools.length, 3);
+    assert.equal(replies[1]!.result.tools.length, 4);
   });
 });
 

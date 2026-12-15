@@ -29,7 +29,7 @@ Phase 1 lets you see. Phase 2 lets you decide from the same screen. Decisions, r
 | M2-D | Needs-you tab | One list of everything waiting for you, oldest first, usable by keyboard and phone | The share of requests answered from Needs-you is measured by a script from the audit | 🟢 ready | P2-040 to P2-045 |
 | M2-E | Emergency stop | One button (and one command) denies every pending and new request until you resume | The stop takes effect in under one second (test); agent tools are never killed | 🙋 board | P2-050 to P2-054 |
 | M2-F | Lead session and hand-over | The lead session is woken with a ready brief, and replaced by a fresh one with a hand-over brief when its context grows | The replacement rule and the brief are written and tested | 🙋 board | P2-060 to P2-065 |
-| M2-G | Situation report | Pending decisions, their age and risk, in the report and through MCP | The report and the MCP tool list them in tests | 🟢 ready | P2-070 to P2-072 |
+| M2-G | Situation report | Pending decisions, their age and risk, in the report and through MCP | The report and the MCP tool list them in tests | 🔨 doing | P2-070 to P2-072 |
 | M2-H | Daily Review | A short daily summary of decisions, sessions and quota, also saved as Markdown | The view and the file are built from the journal and the audit | 🙋 board | P2-080 to P2-083 |
 | M2-I | Attention manager | Five attention levels, quiet hours and "why now?" on every alert | Quiet hours hold back low alerts (test) | 🙋 board | P2-090 to P2-094 |
 | M2-J | Phase exit and 0.2.0 | One real week through Needs-you, then the 0.2.0 release | The exit conditions below all pass | 🙋 board | P2-100 to P2-101 |
