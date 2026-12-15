@@ -34,7 +34,7 @@ The tasks of phase 4, one pull request each. What the phase delivers and its mil
 | P4-028 | Core: sensitivity labels S0 to S3 and the pure send gate (level against the destination's ceiling) | feat | ✅ done | any | P4-004 | - |
 | P4-029 | Core: labels from rules: a secret-scanner hit is S3, uploads and file contents S2 | feat | ✅ done | any | P4-028 | - |
 | P4-030 | Local model chat through the gate: a held item is replaced and audited (milestone M4-D) | feat | ✅ done | any | P4-029 | - |
-| P4-031 | Default ceilings: S2 data may go to the local model gateway and the user's own Claude Code session, held for every other destination (board 15/12/2026, Q3) | feat | 🟢 ready | any | P4-028 | [Q3](../docs/design/BOARD_QUESTIONS_P45.md) |
+| P4-031 | Default ceilings: S2 data may go to the local model gateway and the user's own Claude Code session, held for every other destination (board 15/12/2026, Q3) | feat | ✅ done | any | P4-028 | [Q3](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P4-032 | MCP tools and the chat channel through the gate | feat | ✅ done | any | P4-030 | - |
 | P4-033 | Core: autonomy rules and their pure resolution (most specific wins, strictest on a tie, fixed floors) | feat | ✅ done | any | P4-005 | - |
 | P4-034 | Core: autonomy rules in the control state; a change from any source but the human is refused and audited (milestone M4-E) | feat | ✅ done | any | P4-033 | - |
