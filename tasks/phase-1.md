@@ -23,7 +23,7 @@ Phase 1 (parts 1.1 to 1.10) is built. This file holds the 0.1.0 release steps an
 | P1-013 | Autostart at login on by default, no console window on Windows | feat | ✅ done | any | - | #174 |
 | P1-014 | A failed start from the icon shows the reason in the browser | bug | ✅ done | any | - | #175 |
 | P1-015 | Docs for the one-click open (README, README.ar, docs) | docs | ✅ done | any | P1-012 | #181 |
-| P1-016 | macOS: brand icon for ZenArch.app (.icns) | feat | 🟢 ready | any | P1-012 | #182 |
+| P1-016 | macOS: brand icon for ZenArch.app (.icns) | feat | ✅ done | any | P1-012 | #182 |
 | P1-017 | Live check of the Linux .desktop icon and autostart | test | 🟢 ready | day | P1-012 | #172 |
 | P1-018 | Live check of the macOS app and autostart | test | 🟢 ready | day | P1-016 | #172 |
 | P1-019 | The icon start shows a taskbar button for about a second: hide it fully on Windows | bug | ✅ done | day | P1-012 | #172 |
@@ -66,7 +66,7 @@ Phase 1 (parts 1.1 to 1.10) is built. This file holds the 0.1.0 release steps an
 | P1-064 | Connect Claude Code from the cockpit in one click: show the change, write it on click (`setup` and the MCP entry); the server is read only today, so the design comes first | feat | 🎨 design | any | P1-003 | - |
 | P1-065 | `zenarch uninstall`: one command turns autostart off, removes the icon and our Claude Code hooks (backup first); the data folder stays | feat | ✅ done | any | - | #111 |
 | P1-066 | Clean-PC test of the installers in Windows Sandbox with no Node.js: one line gives a running cockpit | test | 🙋 board | day | P1-061 | Script ready: `scripts/sandbox/run.ps1`; Windows Sandbox is off on the build PC (an admin turns on Containers-DisposableClientVM, restart), then run it and read `scripts/sandbox/out/result.txt` |
-| P1-067 | Release notes say plainly that macOS and Linux were not tried live yet (P1-017, P1-018) | docs | 🟢 ready | any | - | #111 |
+| P1-067 | Release notes say plainly that macOS and Linux were not tried live yet (P1-017, P1-018) | docs | ✅ done | any | - | #111 |
 | P1-068 | Flaky CI tests on Node 24: local model routes (ubuntu) and cockpit-to-channel (macOS) failed once on #197 and passed on rerun | bug | ✅ done | any | - | #197 |
 | P1-069 | Reserve the ZenArch names the board chooses (npm org, other registries) before or with the release | chore | 🙋 board | board | - | #111 |
 | P1-070 | The chat reply works when ZenArch runs as a Claude Code plugin: the instructions name no fixed tool prefix, and `setup` also allows `mcp__plugin_zenarch_zenarch__zenarch_reply` | bug | ✅ done | any | - | Live test 14/12/2026: the message arrived, the answer stayed in the terminal |
@@ -90,7 +90,7 @@ The home map becomes the network map: ZenArch in the centre, every tool a node l
 | P1-077 | A real signal for the red direct link: record when the assistant contacts a specific agent (through the event bus, policy engine and audit log, rule 14) and feed it to the map as row key to time; the drawing is ready behind `directLinks` | feat | 🟢 ready | any | P1-076 | - |
 | P1-078 | Elastic map: drag a hub or an agent and its links pull like rubber strings; linked nodes follow and settle back (own spring simulation, runs only while something moves); static under reduced motion | feat | ✅ done | any | P1-076 | - |
 | P1-079 | Force-graph look: the centre drags too and the whole map follows; links are elastic curves that trail motion and settle; an open hub shows its agents as plain linked nodes (no circle), with a light push so nodes never overlap; no idle loop, static under reduced motion | feat | ✅ done | any | P1-078 | - |
-| P1-086 | Centre glow in the overall state, the most urgent wins: red needs you or an agent error, yellow stuck or quota near the limit, green working, grey idle; opacity-only, static under reduced motion, the word in the title and legend | feat | ✅ done | any | P1-050 | - |
+| P1-087 | Centre glow in the overall state, the most urgent wins: red needs you or an agent error, yellow stuck or quota near the limit, green working, grey idle; opacity-only, static under reduced motion, the word in the title and legend | feat | ✅ done | any | P1-050 | - |
 
 ## Map notes after 0.1.0 (board 15/12/2026, target 1.0.x)
 
@@ -101,3 +101,4 @@ Later work from the board's look at the network map. Never before 0.1.0: each ro
 | P1-083 | Nodes and labels are too small when the map is fit to the panel: keep them readable at the fit zoom | bug | 🟢 ready | any | P1-003 | - |
 | P1-084 | Links still look nearly straight: a more rubbery network look | feat | 🟢 ready | any | P1-003 | - |
 | P1-085 | A dragged centre springs back today: decide whether it stays where it is dropped or springs back | design | 🙋 board | board | P1-003 | - |
+| P1-086 | Links coloured along the path from the centre to an alerting node, plus that node's own glow (board 15/12/2026) | feat | 🟢 ready | any | P1-003 | - |

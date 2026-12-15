@@ -1,0 +1,1 @@
+Known limit of this release: the one-line installers, the package and the acceptance test run in CI on Windows, macOS and Linux, but the desktop icon, autostart at login and the one-click open were tried live on Windows only; macOS and Linux are not tried live yet (P1-017, P1-018) (thanks @reztahardz)
