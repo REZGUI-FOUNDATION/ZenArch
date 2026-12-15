@@ -55,3 +55,20 @@ export function stepFrom(list: readonly Entry[], key: string | undefined, step: 
 export function pageTitle(open: number, page: string): string {
   return `${open > 0 ? `(${open}) ` : ""}${page} · ZenArch`;
 }
+
+export type InboxKey = "next" | "prev" | "allow" | "deny";
+
+/**
+ * The single keys of the Needs-you tab (P2-043): J or ↓ next, K or ↑ previous, A allow, D deny (opens the note).
+ * Nothing with Ctrl, Cmd or Alt, and nothing while the person types or a dialog is open.
+ */
+export function inboxKey(e: { key: string; ctrlKey: boolean; metaKey: boolean; altKey: boolean }, typing: boolean, modal: boolean): InboxKey | undefined {
+  if (typing || modal || e.ctrlKey || e.metaKey || e.altKey) return undefined;
+  switch (e.key) {
+    case "j": case "J": case "ArrowDown": return "next";
+    case "k": case "K": case "ArrowUp": return "prev";
+    case "a": case "A": return "allow";
+    case "d": case "D": return "deny";
+    default: return undefined;
+  }
+}

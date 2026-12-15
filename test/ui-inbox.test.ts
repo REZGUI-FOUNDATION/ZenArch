@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { follow, inbox, pageTitle, stepFrom } from "../ui/src/lib/inbox.ts";
+import { follow, inbox, inboxKey, pageTitle, stepFrom } from "../ui/src/lib/inbox.ts";
 import type { Entry } from "../ui/src/lib/inbox.ts";
 import type { Ask } from "../ui/src/lib/needs.ts";
 import type { Decision } from "../ui/src/lib/decisions.ts";
@@ -47,4 +47,16 @@ test("inbox: next and previous stay inside the list", () => {
 test("inbox: the browser tab title starts with the count of what waits, and drops it at zero (P2-042)", () => {
   assert.equal(pageTitle(3, "Needs you"), "(3) Needs you · ZenArch");
   assert.equal(pageTitle(0, "Sessions"), "Sessions · ZenArch");
+});
+
+test("inbox: single keys move, allow and deny; never with a modifier, while typing or under a dialog (P2-043)", () => {
+  const k = (key: string, mod: Partial<{ ctrlKey: boolean; metaKey: boolean; altKey: boolean }> = {}) => ({ key, ctrlKey: false, metaKey: false, altKey: false, ...mod });
+  assert.equal(inboxKey(k("j"), false, false), "next");
+  assert.equal(inboxKey(k("ArrowUp"), false, false), "prev");
+  assert.equal(inboxKey(k("A"), false, false), "allow");
+  assert.equal(inboxKey(k("d"), false, false), "deny");
+  assert.equal(inboxKey(k("x"), false, false), undefined);
+  assert.equal(inboxKey(k("a", { ctrlKey: true }), false, false), undefined);
+  assert.equal(inboxKey(k("a"), true, false), undefined);
+  assert.equal(inboxKey(k("a"), false, true), undefined);
 });

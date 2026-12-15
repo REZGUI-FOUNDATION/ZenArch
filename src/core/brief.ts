@@ -2,17 +2,35 @@
 // ZenArch never rewrites or interprets the goal (no model in the core): it is quoted as typed, line by line,
 // so nothing in it can pass for one of ZenArch's own instructions. The lead rewrites the order for its
 // target and attaches the skills it needs (board, 14/12/2026). Pure: same task, same text.
+// A child task (P7-001, P7-011) gets its parent and its level; below MAX_DEPTH it may ask for one more level.
+import { MAX_DEPTH } from "./delegations.ts";
 import type { Task } from "./tasks.ts";
+
+/** Where a child task sits in its tree: its level (2 or more) and its parent task. */
+export interface BriefLevel { level: number; parent: Pick<Task, "id" | "title"> }
+
+const oneLine = (text: string): string => text.replace(/[\r\n]/g, " ");
 
 /** Every line of a text as a Markdown quote; an empty text gives one empty quote line. */
 function quote(text: string): string {
   return text.replace(/\r\n?/g, "\n").split("\n").map((l) => (l === "" ? ">" : `> ${l}`)).join("\n");
 }
 
-export function briefFor(task: Pick<Task, "id" | "title" | "goal" | "project">): string {
+function delegateLine(at?: BriefLevel): string {
+  if (at === undefined) return "- One level: do not ask ZenArch to delegate this task again. Helpers inside your own tool are fine.";
+  if (at.level >= MAX_DEPTH) return `- Level ${at.level} of ${MAX_DEPTH}: do not delegate again. Helpers inside your own tool are fine.`;
+  return `- Level ${at.level} of ${MAX_DEPTH}: you may ask ZenArch for a child task with \`zenarch_delegate\`; the human or the autonomy rules decide. Helpers inside your own tool are fine.`;
+}
+
+function parentSection(at?: BriefLevel): string[] {
+  if (at === undefined) return [];
+  return ["## Parent task", "", `This task is part of \`${at.parent.id}\`: ${oneLine(at.parent.title)}. Your report goes to the lead of that task.`, ""];
+}
+
+export function briefFor(task: Pick<Task, "id" | "title" | "goal" | "project">, at?: BriefLevel): string {
   const where = task.project === undefined ? "The folder this session runs in." : `\`${task.project.replace(/`/g, "")}\``;
   return [
-    `# Task from ZenArch: ${task.title.replace(/[\r\n]/g, " ")}`,
+    `# Task from ZenArch: ${oneLine(task.title)}`,
     "",
     `Task id: \`${task.id}\``,
     "",
@@ -24,6 +42,7 @@ export function briefFor(task: Pick<Task, "id" | "title" | "goal" | "project">):
     "",
     where,
     "",
+    ...parentSection(at),
     "## Before you start",
     "",
     "- Rewrite this order for the target that will do the work, and attach the skills it needs, in a format that target accepts.",
@@ -32,7 +51,7 @@ export function briefFor(task: Pick<Task, "id" | "title" | "goal" | "project">):
     "## Limits",
     "",
     "- Work only in the folder above.",
-    "- One level: do not ask ZenArch to delegate this task again. Helpers inside your own tool are fine.",
+    delegateLine(at),
     "- When only the human can decide or act, ask through ZenArch (`zenarch_ask_human`) and wait.",
     "",
     "## Evidence ZenArch checks",

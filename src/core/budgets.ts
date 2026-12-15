@@ -4,6 +4,8 @@
 // For each metric and action, the most specific matching rule applies (agent and project, agent, project,
 // none), so a project can loosen or tighten the general rule; on a tie the lowest limit wins.
 // Money is not a metric: no cost is recorded (P5-004 decides how cost is shown).
+// Default (board 15/12/2026, Q5, task P4-042): no stop budget; one warn-only line at 80 % of the 5-hour
+// limit when the status line reports it. A rule the human writes for that metric replaces the default.
 
 export const METRICS = ["tool-calls", "minutes", "limit-5h-percent"] as const;
 export type Metric = (typeof METRICS)[number];
@@ -42,4 +44,20 @@ export function overBudget(rules: readonly BudgetRule[], counters: Counters): { 
 export function describeHit(hit: BudgetHit): string {
   const scope = [hit.rule.agent !== undefined ? `agent ${hit.rule.agent}` : "", hit.rule.project !== undefined ? `project ${hit.rule.project}` : ""].filter(Boolean).join(", ");
   return `${hit.rule.metric} ${hit.value} of ${hit.rule.limit}${scope ? ` (${scope})` : ""}`;
+}
+
+/** The budgets that apply before the human sets any: warn only, never stop. */
+export const DEFAULT_BUDGETS: readonly BudgetRule[] = Object.freeze([{ metric: "limit-5h-percent", limit: 80, action: "warn" }]);
+
+/** The human's rules, plus each default whose metric they did not set. */
+export function withDefaultBudgets(rules: readonly BudgetRule[]): BudgetRule[] {
+  return [...rules, ...DEFAULT_BUDGETS.filter((d) => !rules.some((r) => r.metric === d.metric))];
+}
+
+/** The warn line for the shared 5-hour limit, or none when it is not reported or under the budget. */
+export function quotaWarning(fiveHourPct: number | undefined, rules: readonly BudgetRule[] = []): string | undefined {
+  if (fiveHourPct === undefined) return undefined;
+  const hit = overBudget(withDefaultBudgets(rules).filter((r) => r.metric === "limit-5h-percent" && r.agent === undefined && r.project === undefined), { values: { "limit-5h-percent": fiveHourPct } });
+  const top = [...hit.stop, ...hit.warn][0];
+  return top ? `5-hour limit at ${Math.round(fiveHourPct)} % (budget ${top.rule.action} at ${top.rule.limit} %)` : undefined;
 }

@@ -47,7 +47,7 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | P2-038 | UI: mode switch in the godmode bar, with a clear word for the current mode | feat | 🟢 ready | any | P2-034 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-039 | Docs: `docs/policy.md` (modes, deny list, what never changes) | docs | 🟢 ready | any | P2-034 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-110 | Sensor: `policy.mjs`, a `PreToolUse` hook that prints only `deny` or `ask`, works with no server, and stays in the hook speed budget | feat | 🟢 ready | any | P2-034 | [design](../docs/design/P2-030-policy-engine.md) |
-| P2-111 | Core: splits compound shell commands (Bash and PowerShell) into parts for the classifier; what cannot be split is L2 or higher | feat | 🟢 ready | any | P2-020 | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-111 | Core: splits compound shell commands (Bash and PowerShell) into parts for the classifier; what cannot be split is L2 or higher | feat | ✅ done | any | P2-020 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-112 | Core: personal deny list in `control/deny.json`, human source only, audited, empty at start | feat | 🟢 ready | any | P2-032 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-113 | Core and card: "always allow" for the same command in the same project, never for L3, human source only | feat | 🟢 ready | any | P2-032, P2-007 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-114 | UI: Settings lists for the personal deny list and the remembered approvals, with remove | feat | 🟢 ready | any | P2-112, P2-113 | [design](../docs/design/P2-030-policy-engine.md) |
@@ -63,7 +63,7 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | P2-040 | Needs-you tab layout: two options for the board (R-40) | design | ✅ done | board | - | [design](../docs/design/P2-decisions.md) |
 | P2-041 | UI: Needs-you tab, one list of decisions and waiting sessions, oldest first | feat | ✅ done | any | P2-040, P2-007 | [design](../docs/design/P2-decisions.md) |
 | P2-042 | Count of open decisions in the tab name and the page title | feat | ✅ done | any | P2-041 | [design](../docs/design/P2-decisions.md) |
-| P2-043 | Keyboard: allow, deny and next with single keys, shown in the shortcuts help | feat | 🟢 ready | any | P2-041 | [design](../docs/design/P2-decisions.md) |
+| P2-043 | Keyboard: allow, deny and next with single keys, shown in the shortcuts help | feat | ✅ done | any | P2-041 | [design](../docs/design/P2-decisions.md) |
 | P2-044 | Phone layout of the decision card | feat | 🟢 ready | any | P2-041 | [design](../docs/design/P2-decisions.md) |
 | P2-045 | Script: share of permission requests answered from Needs-you over the last 7 days (from the audit) | feat | ✅ done | any | P2-005 | - |
 
@@ -82,7 +82,7 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
 | P2-060 | When to wake the lead session, and the brief format | design | ✅ done | board | - | [design](../docs/design/P2-decisions.md) |
-| P2-061 | Core: build the brief from the situation report (pure, Markdown) | feat | 🟢 ready | any | P2-060 | [design](../docs/design/P2-decisions.md) |
+| P2-061 | Core: build the brief from the situation report (pure, Markdown) | feat | ✅ done | any | P2-060 | [design](../docs/design/P2-decisions.md) |
 | P2-062 | Wake the lead session with the brief (uses the existing launch) | feat | 🟢 ready | any | P2-061 | [design](../docs/design/P2-decisions.md) |
 | P2-063 | The rule for replacing a lead session by a fresh one as its context grows | design | ✅ done | board | P2-060 | [design](../docs/design/P2-decisions.md) |
 | P2-064 | Core: write the hand-over brief between the old and the new lead session | feat | 🟢 ready | any | P2-063, P2-061 | [design](../docs/design/P2-decisions.md) |
