@@ -6,7 +6,7 @@ Built in part 1.9 (issue #68) in `ui/`. Where a detail is still open, it is mark
 
 ## Build and run
 
-- Installed package (`npm install -g zenarch`): the UI ships prebuilt; `zenarch` serves it and opens the browser, `zenarch demo` shows fake data.
+- Installed package: the UI ships prebuilt; `zenarch` serves it and opens the browser, `zenarch demo` shows fake data.
 - From a clone: `npm run ui:install` once, then `npm run ui:build`: Vite writes the static files to `ui/dist` (git-ignored).
 - `npm run serve` serves `ui/dist` on `127.0.0.1:3700`; open the start URL it prints.
 - `npm run zenarch -- status` prints the situation report in the terminal (`--json` for JSON), without the server.

@@ -105,10 +105,9 @@ irm https://rezgui-foundation.github.io/ZenArch/install.ps1 | iex
 
 **Any system with Node.js 24+**
 ```
-npm install -g zenarch
+npm install -g https://github.com/REZGUI-FOUNDATION/ZenArch/releases/download/v0.1.0/zenarch-0.1.0.tgz
 ```
-If `zenarch` is not on npm yet, install the release package instead:
-`npm install -g https://github.com/REZGUI-FOUNDATION/ZenArch/releases/download/v0.1.0/zenarch-0.1.0.tgz`
+`zenarch` is not on npm yet. Do not install a package of that name from npm: it would not be ours.
 
 The installers check for Node.js, run npm, then start ZenArch: the desktop icon, autostart at login, and the cockpit opens in your browser (`ZENARCH_NO_START=1` skips that). On Windows with no Node.js at all, the installer asks once (Y/n) and installs Node.js LTS with winget, then goes on. Otherwise, if Node.js 24 or newer is missing, they print the command to get it (`winget install OpenJS.NodeJS`, `brew install node`, nvm or fnm) and stop. Read them first: [install.sh](site/install.sh), [install.ps1](site/install.ps1).
 
