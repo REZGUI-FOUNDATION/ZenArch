@@ -24,3 +24,4 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | P4-022 | [#306](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/306) | merged | Rollback from a kept copy; milestone M4-B test |
 | P4-023 | [#307](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/307) | merged | docs/plugin-check.md |
 | P4-028 | [#308](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/308) | merged | Sensitivity gate; 5 tests |
+| P4-029 | [#309](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/309) | merged | Labels from rules; 4 tests |
