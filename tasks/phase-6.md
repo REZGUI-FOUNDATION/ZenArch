@@ -48,7 +48,7 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 |---|---|---|---|---|---|---|
 | P6-040 | Webhooks: incoming (who may reach them, a token per hook, limits) and outgoing (destinations, send gate, risk level) | design | ✅ done | any | - | [design](../docs/design/P6-040-webhooks.md) |
 | P6-041 | One inbox: which items (decisions, human steps, channel messages, webhooks, captures), their order, and read state in the control state | design | ✅ done | any | - | [design](../docs/design/P6-041-inbox.md) |
-| P6-042 | Server: incoming webhook route, a token per hook, body and rate limits, secret redaction; reach beyond loopback as the board picks (Q4) | feat | 🟢 ready | any | P6-040, P6-048, P5-013 | [design](../docs/design/P6-040-webhooks.md) |
+| P6-042 | Server: incoming webhook route, a token per hook, body and rate limits, secret redaction; reach beyond loopback as the board picks (Q4) | feat | ✅ done | any | P6-040, P6-048, P5-013 | [design](../docs/design/P6-040-webhooks.md) |
 | P6-043 | Core: outgoing webhooks as actions through the policy engine and the send gate, audited (board Q5) | feat | 🟢 ready | any | P6-040, P3-040, P4-028 | [design](../docs/design/P6-040-webhooks.md) |
 | P6-044 | Core: the inbox fold: one list from Needs you, human steps, channel messages and webhooks, read state in the control state (pure) | feat | 🟢 ready | any | P6-041, P2-041, P3-053 | [design](../docs/design/P6-041-inbox.md) |
 | P6-045 | UI: the inbox view, with a filter by channel | feat | 🟢 ready | any | P6-044, P6-049 | [design](../docs/design/P6-041-inbox.md) |
