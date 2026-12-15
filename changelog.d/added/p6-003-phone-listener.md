@@ -1,0 +1,1 @@
+The phone listener: when the human turns phone access on, ZenArch also listens on the chosen private address, for paired phones only, with its own checks; the 127.0.0.1 listener is unchanged and it stays off by default (thanks @reztahardz)

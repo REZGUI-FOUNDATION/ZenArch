@@ -13,7 +13,7 @@ Rows are coarse: they are split again when phase 9 ends. A build row stays `desi
 | P10-001 | End-to-end encrypted sync between one user's devices: what syncs (the control state, never the index), the transport, keys held only by the devices, the merge of append-only logs | design | ✅ done | any | - | [design](../docs/design/P10-001-sync.md) |
 | P10-002 | Sync cryptography from Node's built-in `crypto` only ([TO VERIFY] which primitives), and pairing two devices with a code on both screens | design | ✅ done | any | - | [design](../docs/design/P10-002-sync-crypto.md) |
 | P10-003 | Core: a sync pack of the control logs since a sequence number, encrypted and signed (pure) | feat | 🟢 ready | any | P10-002, P3-010 | - |
-| P10-004 | Core: merge the append-only control logs of two devices, in order, duplicates dropped (pure) | feat | 🟢 ready | any | P10-001, P3-010 | - |
+| P10-004 | Core: merge the append-only control logs of two devices, in order, duplicates dropped (pure) | feat | ✅ done | any | P10-001, P3-010 | - |
 | P10-005 | Sync transport as the board picks (Q21) | feat | 🙋 board | any | P10-003, P10-004 | [Q21](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 | P10-006 | Device pairing for sync (code on both screens), list and revoke, audited | feat | 🟢 ready | any | P10-002, P6-004 | - |
 | P10-007 | Test: two devices stay in step after changes on both; a revoked device gets nothing new (milestone M10-A) | test | 🟢 ready | any | P10-005, P10-006 | - |
