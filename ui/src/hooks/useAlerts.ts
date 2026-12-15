@@ -1,5 +1,5 @@
 // Browser notification and optional beep when a NEW item enters Needs you (decision in lib/alerts.ts).
-// Quiet hours (P2-092, lib/quiet.ts) hold these alerts and send one digest notification when they end.
+// The body ends with "why now?" of the newest item (P2-093). Quiet hours (P2-092, lib/quiet.ts) hold these alerts and send one digest notification when they end.
 import { useEffect, useRef } from "react";
 import { decideAlert } from "../lib/alerts.ts";
 import { applyQuiet } from "../lib/quiet.ts";
@@ -14,7 +14,7 @@ function show(body: string, tag: string): void {
   n.onclick = () => { window.focus(); n.close(); };
 }
 
-export function useAlerts(keys: readonly string[] | undefined, prefs: Pick<Prefs, "notify" | "sound">, body: (n: number) => string, quiet: { now: boolean; passes: PassLevel; digest: (n: number) => string }): void {
+export function useAlerts(keys: readonly string[] | undefined, prefs: Pick<Prefs, "notify" | "sound">, body: (n: number, fresh: readonly string[]) => string, quiet: { now: boolean; passes: PassLevel; digest: (n: number) => string }): void {
   const prev = useRef<ReadonlySet<string> | undefined>(undefined);
   const last = useRef<number | undefined>(undefined);
   const held = useRef(0);
@@ -30,7 +30,7 @@ export function useAlerts(keys: readonly string[] | undefined, prefs: Pick<Prefs
     held.current = q.held;
     if (keys) prev.current = new Set(keys);
     if (q.sound) { last.current = now; beep(); }
-    if (q.notify) show(text.current(keys?.length ?? d.fresh.length), "zenarch-needs");
+    if (q.notify) show(text.current(keys?.length ?? d.fresh.length, d.fresh), "zenarch-needs");
     if (q.digest > 0 && prefs.notify) show(digestText.current(q.digest), "zenarch-digest");
   }, [signature, prefs.notify, prefs.sound, quiet.now, quiet.passes]);
 }

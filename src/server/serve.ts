@@ -4,6 +4,7 @@ import { spawn } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createClaudeCodePlugin } from "../adapters/claude-code/plugin.ts";
+import { createOpenClawPlugin } from "../adapters/openclaw/plugin.ts";
 import { createPaperclipPlugin } from "../adapters/paperclip/plugin.ts";
 import { AuditLog } from "../core/audit.ts";
 import { startDecisionCleaner } from "../core/decisions-clean.ts";
@@ -51,6 +52,8 @@ export interface ServeOptions {
   port?: number;
   /** Read agent companies from the local orchestrator (default true). */
   paperclip?: boolean;
+  /** Read a loopback OpenClaw gateway at this ws:// address (off when absent; docs/openclaw.md). */
+  openclaw?: string;
   /** Claude Code projects folder (default: the real one). */
   projectsDir?: string;
   uiDir?: string;
@@ -73,6 +76,10 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   if (options.paperclip !== false) {
     registry.register(createPaperclipPlugin({ home: options.home }));
     await registry.enable("paperclip");
+  }
+  if (options.openclaw !== undefined) {
+    registry.register(createOpenClawPlugin({ home: options.home, url: options.openclaw }));
+    await registry.enable("openclaw");
   }
   const stream = createStream(options.home);
   const cleaner = startDecisionCleaner(options.home);
@@ -123,7 +130,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
       secrets.stop();
       stream.close();
       await server.close();
-      for (const name of ["paperclip", "claude-code"]) if (registry.state(name) === "enabled") await registry.disable(name);
+      for (const name of ["openclaw", "paperclip", "claude-code"]) if (registry.state(name) === "enabled") await registry.disable(name);
     },
   };
   return serving;
