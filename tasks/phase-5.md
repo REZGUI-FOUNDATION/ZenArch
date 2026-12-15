@@ -13,7 +13,7 @@ The tasks of phase 5, one pull request each. What the phase delivers and its mil
 | P5-007 | The ZenArch acceptance suite (multi-step task, resume after a cut, refusals, injection) | design | ✅ done | any | - | [design](../docs/design/P5-007-acceptance-suite.md) |
 | P5-010 | Core: the bridge event format v1 and its parser, with redaction (pure) | feat | ✅ done | any | P5-003 | - |
 | P5-011 | Core: connections in the control state (pair, list, revoke), audited | feat | ✅ done | any | P5-010 | - |
-| P5-012 | Server: `/connect/pair`: a six-digit code and the tool's name on screen, the token only after the human confirms (board 15/12/2026, Q7) | feat | 🟢 ready | any | P5-011 | [Q7](../docs/design/BOARD_QUESTIONS_P45.md) |
+| P5-012 | Server: `/connect/pair`: a six-digit code and the tool's name on screen, the token only after the human confirms (board 15/12/2026, Q7) | feat | ✅ done | any | P5-011 | [Q7](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P5-013 | Server: `/connect/events` and `/connect/heartbeat` with a connection token; rate limit; quiet after three missed beats | feat | ✅ done | any | P5-011 | - |
 | P5-014 | CLI: `zenarch bridge -- <command>` forwards only event-format lines | feat | ✅ done | any | P5-010 | - |
 | P5-015 | Plugin: REST bridge, loopback GET poll (remote hosts: board question Q8) | feat | ✅ done | any | P5-010 | - |
