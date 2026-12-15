@@ -4,6 +4,7 @@
 // the state comes from folding ALL records up to `to`. It never invents a number.
 
 import { foldAgents } from "./agents.ts";
+import type { PendingDecision } from "./decisions.ts";
 import { activeAutoRuns } from "./autorun.ts";
 import type { AutoRun } from "./autorun.ts";
 import { directContacts } from "./contact.ts";
@@ -48,6 +49,19 @@ export interface Sitrep {
   /** The latest direct contact of each agent inside the window (P1-077), for the red link of the map. */
   contacts: DirectContact[];
   quota: QuotaCell;
+  /** Permission requests that wait for an answer in ZenArch (P2-070), oldest first; absent when there are none. */
+  decisions?: SitrepDecision[];
+}
+
+/** A pending permission request in the report: no tool input and no full path, only what and how long. */
+export interface SitrepDecision {
+  id: string;
+  tool: string;
+  session?: string;
+  /** The last part of the session's folder. */
+  project?: string;
+  since: string;
+  waitingMs: number;
 }
 
 const MAX_FILES = 10;
@@ -130,7 +144,7 @@ export function sitrepWindow(now: Date, lastReportTo?: Date): { from: Date; to: 
   return { from: new Date(from), to: new Date(now.getTime()) };
 }
 
-export function buildSitrep(records: Iterable<JournalRecord>, input: { from: Date; to: Date; rateLimits?: unknown; options?: Partial<StatusOptions>; paths?: boolean }): Sitrep {
+export function buildSitrep(records: Iterable<JournalRecord>, input: { from: Date; to: Date; rateLimits?: unknown; options?: Partial<StatusOptions>; paths?: boolean; decisions?: readonly PendingDecision[] }): Sitrep {
   const { from, to } = input;
   const fromMs = from.getTime();
   const toMs = to.getTime();
@@ -180,7 +194,18 @@ export function buildSitrep(records: Iterable<JournalRecord>, input: { from: Dat
     if (ask) s.ask = ask;
     return s;
   });
-  return { from: from.toISOString(), to: to.toISOString(), sessions, needsYou: needsYouList(rows, to), agents: foldAgents(upToEnd), autoRuns: activeAutoRuns(upToEnd, to), contacts: directContacts(upToEnd, from, to), quota: quotaCell(input.rateLimits) };
+  const report: Sitrep = { from: from.toISOString(), to: to.toISOString(), sessions, needsYou: needsYouList(rows, to), agents: foldAgents(upToEnd), autoRuns: activeAutoRuns(upToEnd, to), contacts: directContacts(upToEnd, from, to), quota: quotaCell(input.rateLimits) };
+  const decisions = (input.decisions ?? []).map((d) => sitrepDecision(d, toMs));
+  if (decisions.length > 0) report.decisions = decisions;
+  return report;
+}
+
+function sitrepDecision(d: PendingDecision, toMs: number): SitrepDecision {
+  const out: SitrepDecision = { id: d.id, tool: d.tool_name, since: d.ts, waitingMs: Math.max(0, toMs - Date.parse(d.ts)) };
+  if (d.session_id !== undefined) out.session = d.session_id;
+  const project = d.cwd?.split(/[\\/]/).filter(Boolean).pop();
+  if (project !== undefined) out.project = project;
+  return out;
 }
 
 function minutes(ms: number): string {
@@ -242,6 +267,7 @@ export function sitrepMarkdown(s: Sitrep): string {
   if (s.needsYou.length === 0 && companyNeeds.length === 0) lines.push("Nothing needs you.");
   for (const item of s.needsYou) lines.push(askLine(item));
   lines.push(...companyNeeds);
+  if (s.decisions !== undefined) lines.push("", "## Pending decisions", "", ...s.decisions.map((d) => `- ${d.tool}${d.project !== undefined ? ` in ${d.project}` : ""}${d.session !== undefined ? ` (${d.session})` : ""}: waiting ${Math.round(d.waitingMs / 1000)} s since ${d.since}`));
   lines.push("", "## Sessions", "");
   const live = s.sessions.filter((x) => !x.ended);
   const quiet = live.filter((x) => x.state === "idle" && x.prompts === 0 && x.toolCalls === 0 && x.filesChanged.length === 0 && x.ask === undefined);
