@@ -1,0 +1,133 @@
+// Actions (P3-004, P3-039): the envelope `{ kind, target, params, source }` of everything an agent, the CLI or
+// the browser asks ZenArch to do, and the closed list of phase 3 kinds. Each kind has a pure parameter check:
+// unknown fields, oversize text and malformed ids are refused before the policy engine sees the request. The
+// handlers that run an allowed action, and the policy step, come with `requestAction` (P3-040).
+import type { Source } from "./control.ts";
+import { checkFields, STATUSES } from "./tasks.ts";
+
+export const ACTION_KINDS = ["task.create", "task.edit", "task.move", "task.handoff", "task.report", "task.ask", "lock.take", "lock.release"] as const;
+export type ActionKind = (typeof ACTION_KINDS)[number];
+
+export interface ActionEnvelope {
+  kind: ActionKind;
+  /** A task id (`t-` and 8 hex digits), an absolute file path for a lock, or "" for `task.create`. */
+  target: string;
+  params: Record<string, unknown>;
+  source: Source;
+}
+
+export const MAX_SUMMARY = 1000;
+export const MAX_REPORT = 64 * 1024;
+export const MAX_QUESTION = 2000;
+export const MAX_EVIDENCE = 50;
+export const MAX_EVIDENCE_ITEM = 500;
+export const MAX_PATH = 1000;
+export const MAX_SESSION = 200;
+const TASK_ID = /^t-[0-9a-f]{8}$/;
+const CONTROL = /[\u0000-\u001f\u007f]/;
+const SOURCES = ["human", "agent", "automation", "device"];
+const ENVELOPE_FIELDS = ["kind", "target", "params", "source"];
+
+type Check = { params: Record<string, unknown> } | { error: string };
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+
+function onlyFields(p: Record<string, unknown>, allowed: readonly string[]): string | undefined {
+  const extra = Object.keys(p).filter((k) => !allowed.includes(k));
+  return extra.length === 0 ? undefined : `unknown field: ${extra.join(", ")}`;
+}
+
+function text(v: unknown, max: number, what: string, oneLine = false): string | undefined {
+  if (typeof v !== "string" || v.trim() === "" || v.length > max || (oneLine && CONTROL.test(v))) return `${what} is 1 to ${max} characters${oneLine ? " on one line" : ""}`;
+  return undefined;
+}
+
+function taskFields(p: Record<string, unknown>, creating: boolean): Check {
+  const bad = onlyFields(p, creating ? ["title", "goal", "project", "assignee", "status"] : ["title", "goal", "project", "assignee"]);
+  if (bad !== undefined) return { error: bad };
+  const { status, ...rest } = p;
+  if (!creating && Object.keys(rest).length === 0) return { error: "nothing to change" };
+  if (status !== undefined && status !== "inbox" && status !== "ready") return { error: "a new task starts in inbox or ready" };
+  const f = checkFields(rest, creating);
+  if ("error" in f) return f;
+  return { params: status === undefined ? { ...f } : { ...f, status } };
+}
+
+function evidence(v: unknown): string | undefined {
+  if (v === undefined) return undefined;
+  if (!Array.isArray(v) || v.length > MAX_EVIDENCE) return `the evidence is a list of at most ${MAX_EVIDENCE} items`;
+  return v.some((e) => text(e, MAX_EVIDENCE_ITEM, "x", true) !== undefined) ? `each evidence item is 1 to ${MAX_EVIDENCE_ITEM} characters on one line` : undefined;
+}
+
+/** The pure parameter check of each kind; returns the checked params or a plain sentence. */
+const PARAMS: Record<ActionKind, (p: Record<string, unknown>) => Check> = {
+  "task.create": (p) => taskFields(p, true),
+  "task.edit": (p) => taskFields(p, false),
+  "task.move": (p) => {
+    const bad = onlyFields(p, ["status"]);
+    if (bad !== undefined) return { error: bad };
+    if (!(STATUSES as readonly unknown[]).includes(p["status"])) return { error: `the status is one of ${STATUSES.join(", ")}` };
+    return { params: { status: p["status"] } };
+  },
+  "task.handoff": (p) => {
+    const bad = onlyFields(p, ["to", "session"]);
+    if (bad !== undefined) return { error: bad };
+    if (p["to"] === "new") return p["session"] === undefined ? { params: { to: "new" } } : { error: "a new session takes no session id" };
+    if (p["to"] !== "live") return { error: "the hand-off goes to a new session or a live one" };
+    const s = text(p["session"], MAX_SESSION, "the session id", true);
+    return s === undefined ? { params: { to: "live", session: p["session"] } } : { error: s };
+  },
+  "task.report": (p) => {
+    const bad = onlyFields(p, ["summary", "report", "evidence"]) ?? text(p["summary"], MAX_SUMMARY, "the summary") ?? evidence(p["evidence"]);
+    if (bad !== undefined) return { error: bad };
+    if (p["report"] !== undefined && (typeof p["report"] !== "string" || Buffer.byteLength(p["report"]) > MAX_REPORT)) return { error: `the report is Markdown of at most ${MAX_REPORT} bytes` };
+    return { params: { ...p } };
+  },
+  "task.ask": (p) => {
+    const bad = onlyFields(p, ["question"]) ?? text(p["question"], MAX_QUESTION, "the question");
+    return bad === undefined ? { params: { question: p["question"] } } : { error: bad };
+  },
+  "lock.take": (p) => {
+    const bad = onlyFields(p, []);
+    return bad === undefined ? { params: {} } : { error: bad };
+  },
+  "lock.release": (p) => {
+    const bad = onlyFields(p, []);
+    return bad === undefined ? { params: {} } : { error: bad };
+  },
+};
+
+function targetError(kind: ActionKind, target: unknown): string | undefined {
+  if (kind === "task.create") return target === undefined || target === "" ? undefined : "a new task has no target";
+  if (kind.startsWith("task.")) return typeof target === "string" && TASK_ID.test(target) ? undefined : "the target is a task id";
+  const bad = text(target, MAX_PATH, "the file path", true);
+  if (bad !== undefined) return bad;
+  return /^(\/|[a-z]:[\\/])/i.test(target as string) ? undefined : "the file path is absolute";
+}
+
+function sourceError(v: unknown): string | undefined {
+  if (!isObject(v) || !SOURCES.includes(v["kind"] as string)) return "the source is human, agent, automation or device";
+  if (onlyFields(v, ["kind", "id"]) !== undefined) return "the source has only a kind and an id";
+  if (v["id"] !== undefined && text(v["id"], MAX_SESSION, "the source id", true) !== undefined) return "the source id is a short name on one line";
+  if (v["kind"] !== "human" && v["id"] === undefined) return "an agent, automation or device source names its id";
+  return undefined;
+}
+
+export const isActionKind = (v: unknown): v is ActionKind => typeof v === "string" && (ACTION_KINDS as readonly string[]).includes(v);
+
+/** The checked envelope, or a plain sentence saying what is wrong. Pure: no file, clock or id lookup. */
+export function checkEnvelope(v: unknown): ActionEnvelope | { error: string } {
+  if (!isObject(v)) return { error: "the action is not an object" };
+  const bad = onlyFields(v, ENVELOPE_FIELDS);
+  if (bad !== undefined) return { error: bad };
+  if (!isActionKind(v["kind"])) return { error: `the kind is one of ${ACTION_KINDS.join(", ")}` };
+  const kind = v["kind"];
+  const problem = sourceError(v["source"]) ?? targetError(kind, v["target"]);
+  if (problem !== undefined) return { error: problem };
+  const params = v["params"] ?? {};
+  if (!isObject(params)) return { error: "the params are an object" };
+  const checked = PARAMS[kind](params);
+  if ("error" in checked) return checked;
+  const s = v["source"] as Record<string, unknown>;
+  const source: Source = s["id"] === undefined ? { kind: s["kind"] as Source["kind"] } : { kind: s["kind"] as Source["kind"], id: s["id"] as string };
+  return { kind, target: typeof v["target"] === "string" ? v["target"] : "", params: checked.params, source };
+}
