@@ -27,7 +27,7 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
 | P2-020 | Define L0-L4 for agent actions, with examples (board 15/12/2026) | design | ✅ done | board | - | [design](../docs/design/P2-030-policy-engine.md) |
-| P2-021 | Core: classify a tool request into L0-L4 (pure, table driven) | feat | 🟢 ready | any | P2-020 | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-021 | Core: classify a tool request into L0-L4 (pure, table driven) | feat | ✅ done | any | P2-020 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-022 | Test fixtures: classification of common tools (shell, edit, write, web fetch, MCP tools) | test | 🟢 ready | any | P2-021 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-023 | Card shows the risk level with its shape and word, not colour alone | feat | 🟢 ready | any | P2-021, P2-007 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-024 | Card shows the effect (what changes) and the source (who asked) of each command | feat | ✅ done | any | P2-007 | - |
