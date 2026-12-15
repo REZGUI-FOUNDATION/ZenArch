@@ -24,7 +24,7 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 | P6-012 | Core: phone settings in the control document `phone.json` (off by default, address, port), the pure private-address check against the PC's interfaces, human source only, audited | feat | ✅ done | any | P6-001 | [design](../docs/design/P6-001-phone-access.md) |
 | P6-013 | Server: the `/pair` page and route on the second listener, the phone cookie, and the allow-list of phone writes | feat | 🟢 ready | any | P6-003, P6-004 | [design](../docs/design/P6-001-phone-access.md) |
 | P6-014 | UI: Settings, Phone: turn it on, pick the address, show a pairing code, list and revoke phones | feat | 🟢 ready | any | P6-012, P6-013 | [design](../docs/design/P6-001-phone-access.md) |
-| P6-015 | Server: HTTPS on the second listener with a certificate and key the user already has (two file paths in `phone.json`), the phone cookie then `Secure` | feat | 🟢 ready | any | P6-003 | [design](../docs/design/P6-002-web-app-push.md) |
+| P6-015 | Server: HTTPS on the second listener with a certificate and key the user already has (two file paths in `phone.json`), the phone cookie then `Secure` | feat | ✅ done | any | P6-003 | [design](../docs/design/P6-002-web-app-push.md) |
 
 ## B. First chat channel (M6-B)
 
