@@ -61,3 +61,19 @@ Design: [P3-005](P3-005-locks.md). The hook refuses an edit of a file another se
 - C. Not installed; a separate `zenarch setup --locks`.
 
 Your answer:
+
+## Q8. May you close a task without evidence? (P3-061)
+Design: [P3-008](P3-008-receipts.md). A lead's "done" with no proof is always refused.
+- **A. Yes, you may, and the card is labelled "closed by you, no evidence" for good.** (Recommended: some work leaves no file or command.)
+- B. No: a task without proof can only be cancelled.
+- C. Yes, with no label.
+
+Your answer:
+
+## Q9. Default number of leads at once (P3-067)
+Design: [P3-009](P3-009-lead-cap.md). Until the measure on a dual-core 8 GB laptop (P3-066), the cap is 1. Extra work waits in the queue.
+- **A. The largest number whose peak memory leaves at least 2 GB free, from the measured table.** (Recommended.)
+- B. Keep 1 until users ask for more.
+- C. A fixed 2, measured or not.
+
+Your answer:

@@ -13,8 +13,8 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P3-005 | Resource locks: no two agents on one file | design | ✅ done | any | - | [design](../docs/design/P3-005-locks.md) |
 | P3-006 | The human as an executor inside a task | design | ✅ done | any | - | [design](../docs/design/P3-006-human-executor.md) |
 | P3-007 | Control state kept apart from the rebuildable index | design | ✅ done | any | - | [design](../docs/design/P3-007-control-state.md) |
-| P3-008 | Receipts with effect and undo; "done" refused without evidence | design | 🎨 design | any | - | - |
-| P3-009 | Default cap on concurrent delegated leads, measured on a dual-core 8 GB laptop | research | 🎨 design | day | - | - |
+| P3-008 | Receipts with effect and undo; "done" refused without evidence | design | ✅ done | any | - | [design](../docs/design/P3-008-receipts.md) |
+| P3-009 | Default cap on concurrent delegated leads, measured on a dual-core 8 GB laptop | research | ✅ done | day | - | [design](../docs/design/P3-009-lead-cap.md) |
 | P3-010 | Core: control store `src/core/control.ts`: `<home>/control/` owner-only; JSON documents with temp file + rename; JSONL record logs with seq, ts, source and op; a torn last line skipped and reported; fixed names only | feat | ✅ done | any | P3-007 | - |
 | P3-011 | Test: deleting and rebuilding the index loses no control record (milestone M3-G) | test | ✅ done | any | P3-010 | - |
 | P3-012 | Docs: `docs/control-state.md`, and ENTITY-MODEL section 7 marked built | docs | ✅ done | any | P3-011 | - |
@@ -62,6 +62,18 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P3-054 | Delegation: after a human step the lead gets the note on the channel and the task goes on | feat | ⛔ blocked | any | P3-052, P3-034 | Waits for P3-034 |
 | P3-055 | Test: a task waits for the human step and goes on after it; an agent-source close is refused (milestone M3-F) | test | 🟢 ready | any | P3-052 | - |
 | P3-056 | Docs: the human as an executor | docs | 🟢 ready | any | P3-053 | - |
+| P3-057 | Core: receipts in `control/receipts.jsonl` and their pure fold; the claim and the proof kept in separate fields | feat | 🟢 ready | any | P3-008, P3-010 | - |
+| P3-058 | Core: proof from signals: the file edits and commands of the assigned session between hand-off and report, read from the journal | feat | 🟢 ready | any | P3-057, P3-031 | - |
+| P3-059 | Core: the done gate: a move to done without a proof item is refused and audited (milestone M3-H) | feat | 🟢 ready | any | P3-057, P3-013 | - |
+| P3-060 | Core: the undo line of each effect (file edits: the git command to show; other effects: none), shown, never run | feat | 🟢 ready | any | P3-057 | - |
+| P3-061 | Done without evidence by the human, labelled (board question Q8) | feat | 🙋 board | any | P3-059 | [Q8](../docs/design/BOARD_QUESTIONS_P3.md) |
+| P3-062 | UI: receipt panel: the claim, then the proof, then the effect and the undo | feat | 🟢 ready | any | P3-059, P3-060 | - |
+| P3-063 | Docs: `docs/receipts.md` (claim and proof, the done gate, honest undo) | docs | 🟢 ready | any | P3-059 | - |
+| P3-064 | Core: the lead cap in the control document `limits.json` (1 until board question Q9), human source only; the dispatcher keeps the rest queued | feat | 🟢 ready | any | P3-009, P3-010, P3-026 | - |
+| P3-065 | Script: `scripts/measure-leads.mjs` prints memory and CPU of ZenArch and each interactive session, once a second | chore | 🟢 ready | any | P3-009 | - |
+| P3-066 | Measure 1, 2 and 3 leads on a dual-core 8 GB laptop with the script | research | 🟢 ready | day | P3-065 | - |
+| P3-067 | Default lead cap from the measured table (board question Q9) | feat | 🙋 board | board | P3-066, P3-064 | [Q9](../docs/design/BOARD_QUESTIONS_P3.md) |
+| P3-068 | UI: Settings row for the lead cap | feat | 🟢 ready | any | P3-064 | - |
 
 ## Phase 4: Hardening
 
