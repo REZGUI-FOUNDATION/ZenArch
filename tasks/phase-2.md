@@ -90,7 +90,7 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | P2-062 | Wake the lead session with the brief (uses the existing launch) | feat | ✅ done | any | P2-061 | [design](../docs/design/P2-decisions.md) |
 | P2-063 | The rule for replacing a lead session by a fresh one as its context grows | design | ✅ done | board | P2-060 | [design](../docs/design/P2-decisions.md) |
 | P2-064 | Core: write the hand-over brief between the old and the new lead session | feat | ✅ done | any | P2-063, P2-061 | [design](../docs/design/P2-decisions.md) |
-| P2-065 | Test: the replacement rule and the hand-over brief (exit condition) | test | 🟢 ready | any | P2-064 | [design](../docs/design/P2-decisions.md) |
+| P2-065 | Test: the replacement rule and the hand-over brief (exit condition) | test | ✅ done | any | P2-064 | [design](../docs/design/P2-decisions.md) |
 
 ## G. Situation report
 
