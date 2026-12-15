@@ -53,10 +53,12 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | P2-114 | UI: Settings lists for the personal deny list and the remembered approvals, with remove | feat | 🟢 ready | any | P2-112, P2-113 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-115 | Core and UI: the three days of watching: fixed list enforced, asks only counted, then the human turns the policy on | feat | 🟢 ready | any | P2-110, P2-037 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-116 | Setup: `zenarch setup --policy` (off by default until the live check P2-117) adds the policy hook with `onFailure: "block"` and the `permissions.deny` rules of D1 and D2 | feat | 🟢 ready | any | P2-110, P2-035 | [design](../docs/design/P2-030-policy-engine.md) |
-| P2-117 | Live check on a real PC: deny and ask in both modes, and the time the hook adds to each call | test | 🙋 board | board | P2-115, P2-116, P2-118 | [design](../docs/design/P2-030-policy-engine.md) |
-| P2-118 | How the decision hook knows an answer came from the server and not from an agent (#331); must be settled before the hooks are installed | design | 🎨 design | any | P2-030 | #331 |
+| P2-117 | Live check on a real PC: deny and ask in both modes, and the time the hook adds to each call | test | 🙋 board | board | P2-115, P2-116, P2-118, P2-119 | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-118 | How the decision hook knows an answer came from the server and not from an agent (#331); must be settled before the hooks are installed | design | ✅ done | any | P2-030 | [design](../docs/design/P2-118-answer-proof.md) |
+| P2-119 | Answer proof: the server signs each answer with a key made at start (`decisions/answer.key`); the decision hook obeys only a matching mac and logs a refused answer | feat | 🟢 ready | any | P2-118 | [design](../docs/design/P2-118-answer-proof.md) |
 | P2-120 | `zenarch doctor` reads who can open the data home on Windows and warns when another user or group can; tested on the Windows runner | feat | 🟢 ready | any | - | #332 |
 | P2-121 | `zenarch token rotate`: a new server token, old cookies refused, an audit line; a shorter cookie life renewed while the UI is open | feat | 🟢 ready | any | - | #333 |
+| P2-122 | Policy: a read of `decisions/answer.key` or `auth-token` is a D2 case, in the hook and in the `permissions.deny` rules of setup | feat | 🟢 ready | any | P2-116, P2-119 | [design](../docs/design/P2-118-answer-proof.md) |
 
 ## D. Needs-you tab
 
