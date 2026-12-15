@@ -4,7 +4,6 @@ One row per unattended run (since 15/12/2026). How it works: [README.md](README.
 
 | Key | Run | Branch or log | Rows |
 |---|---|---|---|
-| `phase-3` | Phase 3: calendar, locks, human steps, receipts, lead cap | `claude/wizardly-franklin-25fepv` | P3-010 to P3-031, P3-037, P3-045 to P3-053, P3-055 to P3-068 |
 | `orders` | Phase 3: actions and the hand-off to a lead; P3-039 first, the rest after P2-032 | `docs/design/RUN_LOG_P3_ORDERS.md` | P3-032 to P3-036, P3-038 to P3-044, P3-054 |
 | `phase-4-5` | Phases 4 and 5 | `claude/busy-ptolemy-1v10gx` | P4-010 to P4-034, P4-036 to P4-040, P4-042 to P4-060, P5-010 to P5-043, P5-046, P5-048 to P5-050 |
 | `policy` | Policy engine, the path the other runs wait for: P2-032 first, then P2-034, P2-110, P2-036, P2-037, P2-035, P2-022, P2-115, P2-116, then the emergency stop | `claude/eloquent-einstein-7thdzc` | P2-021, P2-022, P2-032, P2-034 to P2-037, P2-110, P2-111, P2-115, P2-116, P2-051, P2-052, P2-054 |
@@ -15,7 +14,7 @@ One row per unattended run (since 15/12/2026). How it works: [README.md](README.
 | `phase-6` | Phase 6 | `docs/design/RUN_LOG_P6.md` | P6-001 to P6-081 |
 | `phase-7` | Phase 7 | `docs/design/RUN_LOG_P7.md` | P7-001 to P7-081 |
 | `phase-8` | Phase 8 | `docs/design/RUN_LOG_P8.md` | P8-001 to P8-081 |
-| `phase-9-10` | Phases 9 and 10; the exit test and release rows stay with the board | `docs/design/RUN_LOG_P9_P10.md` | P9-001 to P9-071, P10-001 to P10-065 |
+| `phase-9-10` | Phases 9 and 10; the exit test and release rows stay with the board | `docs/design/RUN_LOG_P9_P10.md` | P9-001 to P9-075, P10-001 to P10-066 |
 
 **Phases 6 to 10** (the board, 15/12/2026: go on through phase 10)
 - The run on `claude/jolly-lamport-34rn8h` writes the task files of phases 8, 9 and 10, and nothing else. The design rows of phase 6 moved to the run `phase-6`.
