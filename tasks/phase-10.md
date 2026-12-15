@@ -24,11 +24,12 @@ Rows are coarse: they are split again when phase 9 ends. A build row stays `desi
 
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
-| P10-020 | Single-file binary: Node's single executable applications ([TO VERIFY] `node:sqlite` and type stripping inside one), the UI files inside, signing | design | 🟢 ready | any | - | [Q22](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P10-021 | Build script for one binary on one OS, run in CI | chore | 🎨 design | any | P10-020 | - |
-| P10-022 | CI: the binary of each OS runs `zenarch doctor` on a clean machine (milestone M10-B) | test | 🎨 design | any | P10-021, P5-033 | - |
+| P10-020 | Single-file binary: Node's single executable applications ([TO VERIFY] `node:sqlite` and type stripping inside one), the UI files inside, signing | design | ✅ done | any | - | [design](../docs/design/P10-020-single-file.md) |
+| P10-021 | Build script for one binary on one OS, run in CI | chore | 🟢 ready | any | P10-020 | - |
+| P10-022 | CI: the binary of each OS runs `zenarch doctor` on a clean machine (milestone M10-B) | test | 🟢 ready | any | P10-021, P5-033 | - |
 | P10-023 | Signing and notarisation of the binaries (board Q22: certificates and accounts) | chore | 🙋 board | board | P10-021 | [Q22](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P10-024 | Docs: install from the single file, with checksums | docs | 🎨 design | any | P10-022 | - |
+| P10-024 | Docs: install from the single file, with checksums | docs | 🟢 ready | any | P10-022 | - |
+| P10-025 | Server: the UI files read from the binary's own assets when ZenArch runs as one file, from disk otherwise; same headers and path checks | feat | 🟢 ready | any | P10-021 | [design](../docs/design/P10-020-single-file.md) |
 
 ## C. Many humans (M10-C)
 
