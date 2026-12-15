@@ -38,7 +38,7 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 | P6-025 | Core: the bots lead mark, human source only, audited, like the "may lead" mark | feat | ✅ done | any | P6-021, P3-025 | [design](../docs/design/P6-021-bots-lead.md) |
 | P6-026 | Test: a decision answered from a fake channel; a reply from an unpaired chat refused and audited (milestone M6-B) | test | 🎨 design | any | P6-024 | - |
 | P6-027 | Docs: `docs/channels.md` (the contract, what leaves the PC, the bots lead) | docs | 🎨 design | any | P6-026 | - |
-| P6-028 | Core: paired chats in the control document `chats.json` (pair by a code shown on the PC, list, revoke), human source only, audited; an unpaired chat's message dropped and audited | feat | 🟢 ready | any | P6-020 | [design](../docs/design/P6-020-chat-channel.md) |
+| P6-028 | Core: paired chats in the control document `chats.json` (pair by a code shown on the PC, list, revoke), human source only, audited; an unpaired chat's message dropped and audited | feat | ✅ done | any | P6-020 | [design](../docs/design/P6-020-chat-channel.md) |
 | P6-029 | Core: the notice text and the 6-letter decision references, the title passed through the send gate (pure) | feat | ✅ done | any | P6-020 | [design](../docs/design/P6-020-chat-channel.md) |
 | P6-030 | Core: forward free-text chat messages to the bots lead, off by default, through the hand-off path of a live lead | feat | 🟢 ready | any | P6-021, P6-022, P3-032 | [design](../docs/design/P6-021-bots-lead.md) |
 
