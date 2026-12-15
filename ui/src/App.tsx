@@ -19,6 +19,7 @@ import { useLive } from "./hooks/useLive.ts";
 import { useNow } from "./hooks/useNow.ts";
 import { useQuiet } from "./hooks/useQuiet.ts";
 import { isQuietAt } from "./lib/quiet.ts";
+import { alertBody } from "./lib/why-now.ts";
 import { useAssistantSync } from "./hooks/useAssistantSync.ts";
 import { usePrefs } from "./hooks/usePrefs.ts";
 import { useTab } from "./hooks/useTab.ts";
@@ -74,7 +75,8 @@ export function App() {
   useEffect(() => { document.title = pageTitle(needs, page); }, [needs, page]); // P2-042: the count in the browser tab
   // Opt-in notification and beep for a NEW Needs-you item (nothing leaves this machine).
   const [quiet, setQuiet] = useQuiet();
-  useAlerts(s ? splitMuted(toAsks(s), prefs.muted).shown.map((a) => a.key) : undefined, prefs, (n) => t("top.waitSome", { n }),
+  const shownAsks = s ? splitMuted(toAsks(s), prefs.muted).shown : undefined;
+  useAlerts(shownAsks?.map((a) => a.key), prefs, (n, fresh) => alertBody(n, shownAsks?.find((a) => a.key === fresh[fresh.length - 1]), t, lang),
     { now: isQuietAt(quiet, new Date(now)), passes: quiet.passes, digest: (n) => t("quiet.digest", { n }) });
   const pins: Pins = { muted: prefs.muted, pinned: prefs.pinned, onMute: (id) => setPrefs({ muted: toggleId(prefs.muted, id) }), onPin: (id) => setPrefs({ pinned: toggleId(prefs.pinned, id) }) };
   const dark = prefs.theme === "dark" || (prefs.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
