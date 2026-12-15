@@ -47,7 +47,7 @@ Rows are coarse: they are split again when phase 6 ends. A build row stays `desi
 | P7-042 | Core: the model list from signals: each session's model as its tool reports it, each saved gateway's models, or "not recorded" with the reason | feat | ✅ done | any | P7-040, P1-095 | - |
 | P7-043 | UI: Models tab, read only | feat | 🟢 ready | any | P7-042, P7-048 | - |
 | P7-044 | Core: routing rules (a kind of task to a target), human source only, audited; each routed request passes the policy engine (board Q9) | feat | 🟢 ready | any | P7-040, P2-032 | [Q9](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P7-045 | Core: the eval runner: a task, its checks, its result; never a model as the judge | feat | 🟢 ready | any | P7-041, P7-021 | - |
+| P7-045 | Core: the eval runner: a task, its checks, its result; never a model as the judge | feat | ✅ done | any | P7-041, P7-021 | - |
 | P7-046 | Test: work routed by a rule and checked by an eval (milestone M7-C) | test | 🟢 ready | any | P7-044, P7-045, P7-049 | - |
 | P7-047 | Docs: `docs/models.md` (the tab, routing rules, evals, what never changes in the agent tools' settings) | docs | 🟢 ready | any | P7-046 | - |
 | P7-048 | Server: `GET /api/models` and `POST /api/models/refresh` (human, one saved gateway, loopback only, no key in the answer) | feat | 🟢 ready | any | P7-042 | - |
