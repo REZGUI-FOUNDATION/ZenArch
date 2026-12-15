@@ -7,3 +7,4 @@ One line per task of the phase 8 cloud run (`phase-8` in [tasks/runs.md](../../t
 | P8-001 | [#403](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/403) | merged | Design note for the Second Brain; board Q11 answered A by the standing answer; P8-003 and P8-004 ready |
 | P8-002 | [#424](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/424) | merged | Design note for self-learning by rules; board Q12 answered A; P8-007 ready; new row P8-011; M8-A build rows left design (P8-005, P8-006, P8-008 to P8-010) |
 | P8-020 | [#434](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/434) | merged | Design note for the Radar; board Q13 answered A; P8-021 to P8-025 ready; new row P8-026 (`fetchListed`) |
+| P8-040 | [#PR](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/PR) | merged | Design note for the plugin registry; board Q14 answered A (the repository itself stays with the board); P8-042 to P8-048 ready; new row P8-050 (tar reader) |
