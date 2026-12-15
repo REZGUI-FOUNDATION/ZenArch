@@ -1,6 +1,7 @@
 // The zenarch command line: a small command table (part 1.10, #104).
 // Add a command with one line in COMMANDS.
 import { readFileSync } from "node:fs";
+import { runAudit } from "./audit.ts";
 import { runAutostart } from "./autostart.ts";
 import { runChannel } from "./channel.ts";
 import { runStart, runStop } from "./background.ts";
@@ -34,6 +35,7 @@ const COMMANDS: Record<string, Command> = {
   autostart: { summary: "Start ZenArch at login: on, off or status (--yes writes)", run: runAutostart },
   demo: { summary: "Serve fake demo data with a live writer", run: runDemo },
   run: { summary: "Record an auto run: start or end (the blue glow of the map)", run: (args, io) => runRun(args, io) },
+  audit: { summary: "Check the audit log's hash chain: verify (read only)", run: runAudit },
   update: { summary: "Check for a newer version (--yes installs)", run: runUpdate },
   uninstall: { summary: "Undo autostart, the icon and our Claude Code hooks (--yes writes)", run: (args, io) => runUninstall(args, io) },
   help: { summary: "Show this help", run: (_args, io) => (io.out(usage()), 0) },
