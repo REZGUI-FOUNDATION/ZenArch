@@ -35,8 +35,8 @@ The tasks of phase 3, one pull request each. What the phase delivers and its mil
 | P3-029 | Docs: the agent register, heartbeat states and queues | docs | ✅ done | any | P3-027 | - |
 | P3-030 | Core: the brief of a task (pure Markdown: goal quoted, folder, limits, evidence asked, report format, the rewrite-and-skills instruction of 14/12) | feat | ✅ done | any | P3-013 | - |
 | P3-031 | Core: delegation records in `control/delegations.jsonl`; a delegation request from a lead source is refused and audited (one level) | feat | ✅ done | any | P3-010, P3-013 | - |
-| P3-032 | Server: hand a task to a live lead session as a channel message, through the policy engine | feat | 🟢 ready | any | P3-030, P3-031, P2-032 | - |
-| P3-033 | Server: hand a task to a new session in a visible terminal (launch flow, brief as the first message), through the policy engine | feat | 🟢 ready | any | P3-030, P3-031, P2-032 | - |
+| P3-032 | Server: hand a task to a live lead session as a channel message, through the policy engine | feat | ✅ done | any | P3-030, P3-031, P2-032 | - |
+| P3-033 | Server: hand a task to a new session in a visible terminal (launch flow, brief as the first message), through the policy engine | feat | ✅ done | any | P3-030, P3-031, P2-032 | - |
 | P3-034 | MCP: `zenarch_report_task` in channel mode, accepted only from the assigned session; report saved in `reports/`, task to review | feat | 🟢 ready | any | P3-031, P2-032 | - |
 | P3-035 | MCP: `zenarch_ask_human`: the task waits, the question shows in Needs you, the answer goes back on the channel | feat | 🟢 ready | any | P3-034 | - |
 | P3-036 | Default hand-off: a new session in a visible terminal; a live marked session only when the human picks it (board 15/12/2026, Q5) | feat | 🟢 ready | any | P3-032, P3-033 | [Q5](../docs/design/BOARD_QUESTIONS_P3.md) |
@@ -46,7 +46,7 @@ The tasks of phase 3, one pull request each. What the phase delivers and its mil
 | P3-040 | Core: `requestAction`: parameters, then the bus, the policy engine and the audit log, then the core handler; refused actions write only their audit line | feat | ✅ done | any | P3-039, P2-032 | - |
 | P3-041 | CLI: `zenarch task add`, `move`, `list` as callers of `requestAction`, with the source `agent` (board 15/12/2026, Q6) | feat | 🟢 ready | any | P3-040 | [Q6](../docs/design/BOARD_QUESTIONS_P3.md) |
 | P3-042 | MCP: write tools listed only in channel mode, each one a `requestAction` with the agent source | feat | 🟢 ready | any | P3-040 | - |
-| P3-043 | Test: an action the policy denies is refused and writes only its audit line (milestone M3-D) | test | 🟢 ready | any | P3-040 | - |
+| P3-043 | Test: an action the policy denies is refused and writes only its audit line (milestone M3-D) | test | ✅ done | any | P3-040 | - |
 | P3-044 | Docs: `docs/actions.md` (kinds, sources, the one path down) | docs | 🟢 ready | any | P3-040 | - |
 | P3-045 | Core: lock files `control/locks/<sha256>.json` taken with an exclusive create, a 10-minute lease, renewal and take-over of an expired lock (pure parts tested) | feat | ✅ done | any | P3-005, P3-010 | - |
 | P3-046 | Sensor: `lock.mjs` PreToolUse hook on the file-edit tools: take or renew, or deny when another session holds the file; fails open; within the hook speed budget | feat | ✅ done | any | P3-045 | - |

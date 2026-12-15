@@ -35,11 +35,11 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 | P6-022 | Core: the channel contract of `adapter-bot` plugins: a message in is an event; a message out is an action through the policy engine and the send gate | feat | 🟢 ready | any | P6-020, P3-040, P4-028 | [design](../docs/design/P6-020-chat-channel.md) |
 | P6-023 | Plugin: Telegram channel, isolated, its token kept like the local gateway key, never logged or sent to the browser (board Q3) | feat | 🟢 ready | any | P6-022, P6-028, P4-015 | [design](../docs/design/P6-020-chat-channel.md) |
 | P6-024 | A decision answered from the channel: allow or deny from the paired chat only, human source and channel in the audit | feat | 🟢 ready | any | P6-022, P6-028, P6-029, P2-003 | [design](../docs/design/P6-020-chat-channel.md) |
-| P6-025 | Core: the bots lead mark, human source only, audited, like the "may lead" mark | feat | 🟢 ready | any | P6-021, P3-025 | [design](../docs/design/P6-021-bots-lead.md) |
+| P6-025 | Core: the bots lead mark, human source only, audited, like the "may lead" mark | feat | ✅ done | any | P6-021, P3-025 | [design](../docs/design/P6-021-bots-lead.md) |
 | P6-026 | Test: a decision answered from a fake channel; a reply from an unpaired chat refused and audited (milestone M6-B) | test | 🎨 design | any | P6-024 | - |
 | P6-027 | Docs: `docs/channels.md` (the contract, what leaves the PC, the bots lead) | docs | 🎨 design | any | P6-026 | - |
 | P6-028 | Core: paired chats in the control document `chats.json` (pair by a code shown on the PC, list, revoke), human source only, audited; an unpaired chat's message dropped and audited | feat | 🟢 ready | any | P6-020 | [design](../docs/design/P6-020-chat-channel.md) |
-| P6-029 | Core: the notice text and the 6-letter decision references, the title passed through the send gate (pure) | feat | 🟢 ready | any | P6-020 | [design](../docs/design/P6-020-chat-channel.md) |
+| P6-029 | Core: the notice text and the 6-letter decision references, the title passed through the send gate (pure) | feat | ✅ done | any | P6-020 | [design](../docs/design/P6-020-chat-channel.md) |
 | P6-030 | Core: forward free-text chat messages to the bots lead, off by default, through the hand-off path of a live lead | feat | 🟢 ready | any | P6-021, P6-022, P3-032 | [design](../docs/design/P6-021-bots-lead.md) |
 
 ## C. One inbox (M6-C)
@@ -70,7 +70,7 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 | P6-066 | UI: a capture button on the phone layout, with the project chosen or suggested | feat | 🟢 ready | any | P6-064, P6-005 | [design](../docs/design/P6-061-capture.md) |
 | P6-067 | Test: a capture reaches the right project (milestone M6-D) | test | 🎨 design | any | P6-065 | - |
 | P6-068 | Docs: `docs/capture.md` and the bot profile format | docs | 🎨 design | any | P6-067 | - |
-| P6-069 | Core: the pure check of a bot profile, format v1 (fields, capabilities from the action kinds, ceiling L0 to L2, a higher format refused) | feat | 🟢 ready | any | P6-060 | [design](../docs/design/P6-060-bot-profile.md) |
+| P6-069 | Core: the pure check of a bot profile, format v1 (fields, capabilities from the action kinds, ceiling L0 to L2, a higher format refused) | feat | ✅ done | any | P6-060 | [design](../docs/design/P6-060-bot-profile.md) |
 | P6-070 | Core: the capture store in `<home>/captures/` (photo, screenshot, voice file, link), type checks by first bytes, size limits, label S2 or S3 | feat | 🟢 ready | any | P6-061 | [design](../docs/design/P6-061-capture.md) |
 
 ## E. Phase exit (M6-E)

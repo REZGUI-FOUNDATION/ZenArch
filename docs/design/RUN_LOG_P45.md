@@ -88,4 +88,8 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | P4-031 | [#410](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/410) | merged | Default ceiling S1; the local gateway and the user's own Claude Code session take S2 |
 | P4-036 | [#416](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/416) | merged | Default autonomy table: read allowed, project edits allowed in trusted projects, the rest asks |
 | P4-042 | [#423](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/423) | merged | Default budgets: none; a warn-only line at 80 % of the 5-hour limit |
-| P5-012 | (this PR) | done | Pairing: a six-digit code on screen; the token only after the human confirms |
+| P5-012 | [#431](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/431) | merged | Pairing: a six-digit code on screen; the token only after the human confirms |
+| P5-049 | [#441](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/441) | merged | Pending pairings on the Connections screen: name, code, Confirm, Refuse |
+| P5-022 | [#479](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/479) | merged | Loopback OpenClaw client with a signed device key and a read-only method list; checked against a real gateway |
+| P5-023 | [#487](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/487) | merged | OpenClaw plugin: polls the gateway, journals on change, reports outage and recovery |
+| P5-024 | (this PR) | done | Gateway shared secret: owner-only file, human only, audited without the value, left out of backups |

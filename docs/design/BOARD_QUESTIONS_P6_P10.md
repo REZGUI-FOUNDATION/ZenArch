@@ -201,14 +201,14 @@ Your answer:
 - B. One approver always, until the owner sets a rule.
 - C. Two approvers for every L2 and L3 action.
 
-Your answer:
+Your answer: A. When more than one human has the approver role, L3 needs two approvers and L2 one; the owner may raise this per kind of action, never below one (board 15/12/2026, by its standing answer)
 
 ## Q24. May the cockpit send commands to an edge node? (P10-062)
 - **A. Not in phase 10: edge nodes report only; commands come later, after a design of their own.** (Recommended: the control plane stays in one place while the data plane is proven.)
 - B. Yes, signed, after the cockpit's policy engine, audited on both sides.
 - C. Yes, and the node also checks its own local policy.
 
-Your answer:
+Your answer: A. Not in phase 10: edge nodes report only; commands come later, after a design of their own (board 15/12/2026, by its standing answer)
 
 ## Q25. What is the enterprise edition? (no rows yet)
 ROADMAP.md: the core stays MIT; paid offers, if any, are optional services or add-ons, never a locked core. [TO COMPLETE] by the board.

@@ -2,12 +2,14 @@
 // The Arabic words live in i18n-ar.ts; every key must exist there, or the type check fails. "{name}" marks a value.
 
 import { ar } from "./i18n-ar.ts";
+import { attentionEn } from "./i18n-attention.ts";
 import { inboxEn } from "./i18n-inbox.ts";
 
 export type Lang = "en" | "ar";
 
 const en = {
   ...inboxEn,
+  ...attentionEn,
   "tab.command": "Command",
   "tab.sessions": "Sessions",
   "tab.agents": "Agents",
@@ -150,6 +152,11 @@ const en = {
   "conn.revoked": "revoked",
   "conn.never": "no report yet",
   "conn.failed": "That did not work: {error}",
+  "conn.pending": "Tools that ask to connect",
+  "conn.pendingHelp": "Check that the tool shows the same code, then confirm. Nothing else gets a token.",
+  "conn.code": "Code",
+  "conn.confirm": "Confirm",
+  "conn.refuse": "Refuse",
   "nav.label": "Sections",
   "level.label": "View level",
   "settings.local": "Kept in this browser only. Nothing is sent anywhere.",
