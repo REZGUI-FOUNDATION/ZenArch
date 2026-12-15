@@ -12,4 +12,5 @@ One line per task of the phase 6 cloud run (`phase-6` in [tasks/runs.md](../../t
 | P6-041 | [#438](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/438) | merged | Design note inbox: a pure fold over stored items plus a read-state log; split adds P6-049 |
 | P6-060 | [#445](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/445) | merged | Design note bot profile format v1; split adds P6-069 |
 | P6-061 | [#451](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/451) | merged | Design note capture; board Q6 answered A by the standing answer; split adds P6-070 |
-| P6-004 | [TO COMPLETE] | open | Paired phones: 8-digit code, 5 minutes, one use, 5 tries; token hash only; 4 tests |
+| P6-004 | [#459](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/459) | merged | Paired phones: 8-digit code, 5 minutes, one use, 5 tries; token hash only; 4 tests |
+| P6-006 | [TO COMPLETE] | open | Manifest and shell-only service worker; checked in Chromium on 127.0.0.1: registered, shell cached, no /api/ |
