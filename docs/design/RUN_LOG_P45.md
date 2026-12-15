@@ -41,3 +41,4 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | P4-047 | [#323](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/323) | merged | Restore; milestone M4-G first half |
 | P4-048 | [#324](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/324) | merged | zenarch backup and restore |
 | P4-049 | [#325](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/325) | merged | Forget a session; milestone M4-G second half |
+| P4-050 | [#326](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/326) | merged | Forget from the CLI and a confirmed server route |
