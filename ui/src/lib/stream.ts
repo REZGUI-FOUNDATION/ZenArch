@@ -3,6 +3,7 @@
 // so an old update never wins; a new connection starts a new count (the server may have restarted).
 
 import type { NeedsYouItem, Sitrep } from "./api.ts";
+import type { Decision } from "./decisions.ts";
 
 export type LinkStatus = "connecting" | "live" | "lost" | "denied";
 
@@ -14,6 +15,8 @@ export interface LiveState {
   /** Client clock (ms): when the shown picture arrived, and when the link was lost. */
   receivedAt?: number;
   lostAt?: number;
+  /** Permission requests that wait for an answer (P2-007), from the `decisions` event. */
+  decisions?: Decision[];
 }
 
 export type LiveEvent =
@@ -21,7 +24,8 @@ export type LiveEvent =
   | { type: "open" }
   | { type: "message"; id: number; sitrep: Sitrep; at: number }
   | { type: "error"; at: number }
-  | { type: "denied" };
+  | { type: "denied" }
+  | { type: "decisions"; decisions: Decision[] };
 
 export const INITIAL: LiveState = { status: "connecting", lastId: 0 };
 
@@ -31,16 +35,18 @@ export function reduce(state: LiveState, event: LiveEvent): LiveState {
       if (state.lastId > 0) return state;
       return { ...state, sitrep: event.sitrep, receivedAt: event.at };
     case "open":
-      return { status: "live", lastId: 0, ...(state.sitrep ? { sitrep: state.sitrep } : {}), ...(state.receivedAt !== undefined ? { receivedAt: state.receivedAt } : {}) };
+      return { status: "live", lastId: 0, ...(state.sitrep ? { sitrep: state.sitrep } : {}), ...(state.receivedAt !== undefined ? { receivedAt: state.receivedAt } : {}), ...(state.decisions ? { decisions: state.decisions } : {}) };
     case "message": {
       if (!Number.isFinite(event.id) || event.id <= state.lastId) return state;
-      return { status: "live", lastId: event.id, sitrep: event.sitrep, receivedAt: event.at };
+      return { status: "live", lastId: event.id, sitrep: event.sitrep, receivedAt: event.at, ...(state.decisions ? { decisions: state.decisions } : {}) };
     }
     case "error":
       if (state.status === "lost" || state.status === "denied") return state;
       return { ...state, status: "lost", lostAt: event.at };
     case "denied":
       return { ...state, status: "denied" };
+    case "decisions":
+      return { ...state, decisions: event.decisions };
   }
 }
 

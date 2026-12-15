@@ -1,8 +1,10 @@
-// The human's single inbox (layout A, side column). Read only in phase 1: answers stay in the session.
+// The human's single inbox (layout A, side column). Permission requests from the decision hook come first
+// and can be answered here (P2-007); other asks are answered in the session itself.
 import { useState } from "react";
 import { duration } from "../lib/format.ts";
 import type { Key, Lang, T } from "../lib/i18n.ts";
 import { askCount, type Ask } from "../lib/needs.ts";
+import { Decisions } from "./Decisions.tsx";
 import { splitMuted } from "../lib/pins.ts";
 import type { Pins } from "../lib/pins.ts";
 import { waited } from "../lib/stream.ts";
@@ -37,21 +39,26 @@ function Card({ ask, t, lang, live, now, pins }: { ask: Ask; t: T; lang: Lang; l
 
 export function NeedsYou({ asks, t, lang, live, now, pins }: { asks: Ask[]; t: T; lang: Lang; live: LiveState; now: number; pins: Pins }) {
   const [showMuted, setShowMuted] = useState(false);
-  const { shown, muted } = splitMuted(asks, pins.muted);
-  const list = showMuted ? asks : shown;
+  const decisions = live.decisions ?? [];
+  // A session whose request has a card here does not show its plain "asks permission" line twice.
+  const carded = new Set(decisions.map((d) => d.session));
+  const open = asks.filter((a) => !(a.reason === "permission" && carded.has(a.item?.session)));
+  const { shown, muted } = splitMuted(open, pins.muted);
+  const list = showMuted ? open : shown;
   return (
     <section aria-labelledby="needs-title" className="flex flex-col gap-3 rounded-xl border border-hairline bg-raised p-4">
       <h2 id="needs-title" className="flex items-center gap-2 text-lg font-semibold">
         <Shape kind="needs" />{t("needs.title")}
-        <span aria-live="polite" className="ms-auto text-xs font-normal text-stone">{t("needs.waitingN", { n: askCount(shown) })}</span>
+        <span aria-live="polite" className="ms-auto text-xs font-normal text-stone">{t("needs.waitingN", { n: askCount(shown) + decisions.length })}</span>
       </h2>
-      {list.length === 0 ? (
+      {list.length + decisions.length === 0 ? (
         <div className="rounded-lg border border-dashed border-hairline p-4 text-sm">
           <p>{t("needs.empty")}</p>
           <p className="mt-1 text-stone">{t("needs.emptyHint")}</p>
         </div>
       ) : (
         <ol className="flex flex-col gap-3">
+          <Decisions list={decisions} t={t} />
           {list.map((ask) => <Card key={ask.key} ask={ask} t={t} lang={lang} live={live} now={now} pins={pins} />)}
         </ol>
       )}
