@@ -7,10 +7,18 @@ import type { ChatMessage } from "./chat.ts";
 export const ASSISTANT_SAVED = "zenarch:assistant-saved";
 export type AssistantChoice = "claude" | "local";
 
+/** One saved local gateway (P1-095): whether its key is saved, never the key. */
+export interface SavedGateway { id: string; name: string; endpoint: string; images: boolean; keySet: boolean }
+
 export interface PublicAssistantSettings {
   choice?: AssistantChoice;
   local: { enabled: boolean; endpoint: string; model: string; keySet: boolean; images: boolean };
+  gateways: SavedGateway[];
+  active?: string;
 }
+
+/** A gateway to add (no id) or to edit. `key: ""` removes its key; no key keeps it. */
+export interface GatewayInput { id?: string; name: string; endpoint: string; images?: boolean; key?: string }
 
 export interface AssistantPatch { choice?: AssistantChoice; enabled?: boolean; endpoint?: string; model?: string; key?: string; images?: boolean }
 
@@ -38,7 +46,11 @@ export function parseSettings(v: unknown): PublicAssistantSettings | undefined {
   if (!o || !l || typeof l["enabled"] !== "boolean" || typeof l["endpoint"] !== "string" || typeof l["model"] !== "string" || typeof l["keySet"] !== "boolean") return undefined;
   const choice = o["choice"];
   if (choice !== undefined && choice !== "claude" && choice !== "local") return undefined;
-  return { ...(choice !== undefined ? { choice } : {}), local: { enabled: l["enabled"], endpoint: l["endpoint"], model: l["model"], keySet: l["keySet"], images: l["images"] === true } };
+  const gateways = (Array.isArray(o["gateways"]) ? o["gateways"] : []).map(obj).filter((g): g is Record<string, unknown> =>
+    g !== undefined && typeof g["id"] === "string" && typeof g["name"] === "string" && typeof g["endpoint"] === "string" && typeof g["keySet"] === "boolean")
+    .map((g) => ({ id: g["id"] as string, name: g["name"] as string, endpoint: g["endpoint"] as string, images: g["images"] === true, keySet: g["keySet"] as boolean }));
+  const active = typeof o["active"] === "string" ? { active: o["active"] } : {};
+  return { ...(choice !== undefined ? { choice } : {}), local: { enabled: l["enabled"], endpoint: l["endpoint"], model: l["model"], keySet: l["keySet"], images: l["images"] === true }, gateways, ...active };
 }
 
 export function parseTest(v: unknown): TestResult | undefined {
@@ -90,8 +102,12 @@ export const post = (body: unknown): RequestInit => ({ method: "POST", headers: 
 export const getAssistant = (doFetch: typeof fetch = fetch) => call("/api/assistant", {}, parseSettings, doFetch);
 export const saveAssistant = (patch: AssistantPatch, doFetch: typeof fetch = fetch) => call("/api/assistant", post(patch), parseSettings, doFetch);
 
-/** Test the gateway. Always answers with a TestResult; a network failure is an `ok: false` too. */
-export async function testConnection(body: { endpoint?: string; key?: string }, doFetch: typeof fetch = fetch): Promise<TestResult> {
+export const saveGateway = (g: GatewayInput, doFetch: typeof fetch = fetch) => call("/api/assistant/gateways", post(g), parseSettings, doFetch);
+export const removeGateway = (id: string, doFetch: typeof fetch = fetch) => call("/api/assistant/gateways/remove", post({ id }), parseSettings, doFetch);
+export const useGateway = (id: string, model: string, doFetch: typeof fetch = fetch) => call("/api/assistant/use", post({ id, model }), parseSettings, doFetch);
+
+/** Test a gateway (`id` = a saved one, else the active one). Always answers with a TestResult; a network failure is an `ok: false` too. */
+export async function testConnection(body: { id?: string; endpoint?: string; key?: string }, doFetch: typeof fetch = fetch): Promise<TestResult> {
   const r = await call("/api/assistant/test", post(body), parseTest, doFetch);
   return r.ok ? r.value : { ok: false, error: r.error };
 }

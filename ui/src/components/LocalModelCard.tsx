@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { ASSISTANT_SAVED, getAssistant, saveAssistant, testConnection } from "../lib/assistant.ts";
 import type { PublicAssistantSettings, TestResult } from "../lib/assistant.ts";
 import type { T } from "../lib/i18n.ts";
+import { GatewayList } from "./GatewayList.tsx";
 
 const field = "w-full rounded-md border border-strong bg-paper px-3 py-1.5 text-sm placeholder:text-stone focus-visible:outline-2 focus-visible:outline-torii";
 const small = "rounded-md border border-strong px-3 py-1.5 text-sm hover:border-ink disabled:cursor-not-allowed disabled:opacity-50";
@@ -100,6 +101,7 @@ export function LocalModelCard({ t }: { t: T }) {
             <button type="button" disabled={busy} onClick={() => void save(key !== "" ? { key } : {})} className="rounded-md border border-ink bg-ink px-4 py-1.5 text-sm text-paper disabled:opacity-50">{t("local.save")}</button>
             {note !== undefined && <p role={note.bad ? "alert" : "status"} className={`text-sm ${note.bad ? "text-torii" : ""}`}>{note.text}</p>}
           </div>
+          <GatewayList t={t} saved={saved} onSaved={(s) => { load(s); window.dispatchEvent(new Event(ASSISTANT_SAVED)); }} />
         </div>
       )}
       <p id="local-note" className="mt-3 text-xs text-stone">{t("local.note")}</p>
