@@ -16,3 +16,5 @@ export function hookOutput(text: string): HookOutput | undefined;
 export function verifiedOutput(text: string, id: string, key: string | undefined): { output: HookOutput; reason?: undefined } | { output?: undefined; reason: "no-key" | "malformed" | "bad-mac" };
 /** One journal line `decision.refused` with the request id and the reason. */
 export function logRefused(home: string, id: string, reason: string, now?: Date): void;
+/** The policy engine's allow or deny before the card (P2-036), with its inbox line; undefined means the card. */
+export function engineAnswer(text: string, data: string, userHome?: string, now?: Date): { output: HookOutput; entry: import("./policy-inbox.mjs").InboxEntry | undefined } | undefined;
