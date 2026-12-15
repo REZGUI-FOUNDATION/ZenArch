@@ -26,6 +26,7 @@ import { folderRoute } from "./folder-route.ts";
 import { launchRoute } from "./launch-route.ts";
 import { leadRoute } from "./lead-route.ts";
 import { reportRoute } from "./report-route.ts";
+import { reviewRoute } from "./review-route.ts";
 import { catalogRoute } from "./catalog-route.ts";
 import { decisionsRoute } from "./decisions-route.ts";
 import { createStream } from "./sse.ts";
@@ -84,7 +85,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   const port = options.port;
   const activity: Activity = { inFlight: 0, lastEnd: 0 };
   const pairing = new PairingBook(options.home);
-  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), agentsRoute(options.home), locksRoute(options.home), catalogRoute()];
+  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), reviewRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), agentsRoute(options.home), locksRoute(options.home), catalogRoute()];
   let restart = (): void => undefined;
   const current = options.currentVersion;
   const checker = current === undefined ? undefined : createUpdateChecker({ home: options.home, current, activity, restart: () => restart() });
