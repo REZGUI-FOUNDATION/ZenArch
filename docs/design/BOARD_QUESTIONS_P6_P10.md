@@ -135,7 +135,7 @@ Your answer:
 - B. A community plugin that signs in with the user's own credentials.
 - C. Calendar and reminders only; no mail in phase 9.
 
-Your answer:
+Your answer: A. From files or stores that already exist on the PC, and through the user's connected agent tool's own connectors, under the policy engine (board 15/12/2026, by its standing answer)
 
 ## Q17. How is speech turned into text? (P9-022)
 No built-in models in the core. Some browser speech services send audio to a server [TO VERIFY] per browser.
