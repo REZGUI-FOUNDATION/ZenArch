@@ -29,4 +29,7 @@ export const SHORTCUTS: readonly { keys: readonly string[]; what: Key }[] = [
   { keys: ["Enter"], what: "keys.go" },
   { keys: ["+", "-", "0"], what: "keys.map" },
   { keys: ["[", "]", "N"], what: "keys.mapTurn" },
+  { keys: ["J", "K"], what: "keys.inboxMove" },
+  { keys: ["A"], what: "keys.inboxAllow" },
+  { keys: ["D"], what: "keys.inboxDeny" },
 ];

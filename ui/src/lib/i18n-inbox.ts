@@ -3,6 +3,9 @@
 export const inboxEn = {
   "tab.needs": "Needs you",
   "inbox.list": "Waiting, oldest first",
+  "keys.inboxMove": "Needs you: next or previous item (also ↓ ↑)",
+  "keys.inboxAllow": "Needs you: allow the selected request",
+  "keys.inboxDeny": "Needs you: deny the selected request, with a note",
   "inbox.pane": "The selected item",
   "inbox.risk": "Risk",
   "inbox.riskNone": "Not assessed yet: the policy engine brings it",
@@ -13,6 +16,9 @@ export const inboxEn = {
 export const inboxAr: Record<keyof typeof inboxEn, string> = {
   "tab.needs": "يحتاجك",
   "inbox.list": "ما ينتظر، الأقدم أولًا",
+  "keys.inboxMove": "يحتاجك: العنصر التالي أو السابق (أو ↓ ↑)",
+  "keys.inboxAllow": "يحتاجك: السماح بالطلب المحدد",
+  "keys.inboxDeny": "يحتاجك: رفض الطلب المحدد مع ملاحظة",
   "inbox.pane": "العنصر المحدد",
   "inbox.risk": "الخطورة",
   "inbox.riskNone": "لم تُقيَّم بعد: يأتي بها محرك السياسات",
