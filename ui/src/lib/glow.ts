@@ -3,8 +3,8 @@
 import type { QuotaCell } from "./api.ts";
 import type { Kind, Row } from "./rows.ts";
 
-/** Same words as the row states: the glow is the loudest of them, never a new meaning. */
-export type Glow = Kind;
+/** The row states, plus `autorun`: the assistant carries tasks on its own without the board (a night run is one example). */
+export type Glow = Kind | "autorun";
 
 /** A quota window at or above this percent, not reset yet, is near the limit. */
 export const QUOTA_NEAR = 90;
@@ -19,11 +19,13 @@ export function quotaNear(q: QuotaCell, now: number): boolean {
 
 /**
  * Red (needs) when something waits for the human or an agent reports an error; yellow (stuck) when something
- * is stuck or the quota is near its limit; green (working) when work runs; grey (idle) otherwise.
+ * is stuck or the quota is near its limit; blue (autorun) only when `autorun` is a real signal that the assistant runs
+ * tasks on its own (none exists yet: P1-089, so callers pass false); green (working) when work runs; grey (idle) otherwise.
  */
-export function overall(rows: readonly Row[], quota: QuotaCell, now: number): Glow {
+export function overall(rows: readonly Row[], quota: QuotaCell, now: number, autorun = false): Glow {
   if (rows.some((r) => r.kind === "needs" || (r.kind === "stuck" && r.note !== undefined))) return "needs";
   if (rows.some((r) => r.kind === "stuck") || quotaNear(quota, now)) return "stuck";
+  if (autorun) return "autorun";
   if (rows.some((r) => r.kind === "working")) return "working";
   return "idle";
 }

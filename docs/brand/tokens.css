@@ -13,6 +13,7 @@
   --moss: #2f7350;
   --ochre: #8a5a00;
   --ai: #3b5998;
+  --auto: #1f6690;
 }
 [data-theme="dark"] {
   --paper: #15171c;
@@ -28,6 +29,7 @@
   --moss: #5fc08a;
   --ochre: #e4a84a;
   --ai: #8ea6e6;
+  --auto: #72bde6;
 }
 :root {
   --space-1: 4px;

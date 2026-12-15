@@ -13,6 +13,7 @@ export const ar: Record<Key, string> = {
   "state.stuck": "متعثر",
   "state.done": "انتهى",
   "state.needs": "يحتاجك",
+  "state.autorun": "تشغيل تلقائي",
   "state.paused": "موقوف",
   "link.connecting": "جارٍ الاتصال",
   "link.live": "مباشر",

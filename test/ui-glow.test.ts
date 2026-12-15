@@ -32,3 +32,11 @@ test("glow: a quota window near the limit is yellow, only before its reset", () 
   assert.equal(overall([row("needs")], q(95), now), "needs");
   assert.equal(overall([], none, now), "idle", "no recorded quota is no signal");
 });
+
+test("glow: blue auto run only from its signal, below needs and stuck, above working", () => {
+  assert.equal(overall([row("working")], none, now), "working", "no signal, no blue");
+  assert.equal(overall([row("working")], none, now, true), "autorun");
+  assert.equal(overall([], none, now, true), "autorun");
+  assert.equal(overall([row("stuck")], none, now, true), "stuck");
+  assert.equal(overall([row("needs")], none, now, true), "needs");
+});
