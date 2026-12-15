@@ -56,8 +56,9 @@ export function Badge({ kind }: { kind: Kind }) {
 }
 
 /** `direct`: row key to the time the assistant last contacted that agent directly (P1-077; nothing feeds it yet). */
-export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota = UNKNOWN, now, t, lang, onAssistant }: { rows: Row[]; catalog?: readonly CatalogEntry[]; contact: ReadonlyMap<string, number>; direct?: ReadonlyMap<string, number>; quota?: QuotaCell; now: number; t: T; lang: Lang; onAssistant: () => void }) {
-  const glow = overall(rows, quota, now); // no auto-run signal exists yet (P1-089): never blue until one does
+/** `autorun`: an auto run is active (P1-089, glow.ts autoRunning). */
+export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota = UNKNOWN, autorun = false, now, t, lang, onAssistant }: { rows: Row[]; catalog?: readonly CatalogEntry[]; contact: ReadonlyMap<string, number>; direct?: ReadonlyMap<string, number>; quota?: QuotaCell; autorun?: boolean; now: number; t: T; lang: Lang; onAssistant: () => void }) {
+  const glow = overall(rows, quota, now, autorun); // blue only from a recorded auto run (zenarch run start)
   const glowWord = t("map.glow", { state: t(GLOW_WORD[glow]) });
   const faint = useMemo(() => notConnected(catalog, rows), [catalog, rows]);
   const base = useMemo(() => layout(rows, 30), [rows]);

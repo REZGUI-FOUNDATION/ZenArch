@@ -2,8 +2,9 @@
 // deletion or reordering is detectable. Files are <home>/audit/YYYY-MM-DD.jsonl (UTC day).
 // Each entry holds seq (1, 2, 3...), prev (the hash of the entry before; 64 zeros for the first)
 // and hash = sha256(canonicalJson(entry without hash)). The chain runs across day files.
-// Single writer process assumed: two processes appending at once would fork the chain.
-// If the tail of the log is broken when the log is opened, append() refuses rather than fork it.
+// append() reads the tail again first, so several AuditLog objects (the server's routes) and short-lived
+// writers in other processes (`zenarch run`) extend one chain. Two appends at the very same moment could
+// still fork it; verify() finds that. If the tail of the log is broken, append() refuses rather than fork it.
 
 import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
@@ -99,6 +100,7 @@ export class AuditLog {
     input: { actor: string; action: string; target?: string; detail?: unknown },
     options: { at?: Date } = {},
   ): AuditEntry {
+    this.#loadTail();
     if (this.#broken !== undefined) throw new Error(`audit log tail is broken, refusing to append: ${this.#broken}`);
     const at = options.at ?? new Date();
     const ts = at.toISOString();
@@ -153,6 +155,8 @@ export class AuditLog {
 
   // Find the last entry: the last line of the newest day file that has any content.
   #loadTail(): void {
+    this.#tail = undefined;
+    this.#broken = undefined;
     for (const day of this.#days().reverse()) {
       const text = readFileSync(resolveInside(this.#home, `audit/${day}.jsonl`), "utf8");
       const { lines, torn } = splitLines(text);
