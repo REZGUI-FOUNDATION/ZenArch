@@ -15,7 +15,7 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 | P6-003 | Server: a second listener on the address the user picks, off by default, phone sign-in required; the `127.0.0.1` listener unchanged (board Q1: A) | feat | 🟢 ready | any | P6-001, P6-012, P6-004 | [design](../docs/design/P6-001-phone-access.md) |
 | P6-004 | Core: paired phones in the control state (pair with a code shown on the PC screen, list, revoke), human source only, audited | feat | ✅ done | any | P6-001, P5-011 | [design](../docs/design/P6-001-phone-access.md) |
 | P6-005 | UI: phone layout of the cockpit: Needs you first, the decision card at full width | feat | 🎨 design | any | P6-001, P2-044 | - |
-| P6-006 | UI: web app manifest and a service worker that caches the UI shell only, never data | feat | 🟢 ready | any | P6-002 | [design](../docs/design/P6-002-web-app-push.md) |
+| P6-006 | UI: web app manifest and a service worker that caches the UI shell only, never data | feat | ✅ done | any | P6-002 | [design](../docs/design/P6-002-web-app-push.md) |
 | P6-007 | Push: one push when Needs you changes, its content limited by the send gate (board Q2: A) | feat | 🟢 ready | any | P6-002, P6-015, P4-028, P2-091 | [design](../docs/design/P6-002-web-app-push.md) |
 | P6-008 | The attention manager on the phone: levels and quiet hours decide which push goes out | feat | 🎨 design | any | P6-007, P2-092 | - |
 | P6-009 | Test: a decision answered from a phone-size browser through the second listener, audited with the human source and the paired phone (milestone M6-A) | test | 🎨 design | any | P6-003, P6-004, P6-005, P6-013 | - |
