@@ -33,3 +33,4 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | P4-038 | [#315](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/315) | merged | docs/autonomy.md |
 | P4-039 | [#316](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/316) | merged | Budget rules; 3 tests |
 | P4-040 | [#317](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/317) | merged | Budget counters; 2 tests |
+| P4-043 | [#318](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/318) | merged | Post-write secret check in the observer hook |

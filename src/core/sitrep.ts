@@ -12,6 +12,7 @@ import type { DirectContact } from "./contact.ts";
 import type { CompanyAgents } from "./agents.ts";
 import type { JournalRecord } from "./journal.ts";
 import { needsYouItem, needsYouList } from "./needs-you.ts";
+import { type SecretWritten, secretLine, secretsWritten } from "./secrets-written.ts";
 import type { NeedsYouItem } from "./needs-you.ts";
 import { foldStatus } from "./status.ts";
 import type { SessionRow, SessionState, StatusOptions } from "./status.ts";
@@ -51,6 +52,8 @@ export interface Sitrep {
   quota: QuotaCell;
   /** Permission requests that wait for an answer in ZenArch (P2-070), oldest first; absent when there are none. */
   decisions?: SitrepDecision[];
+  /** Files an agent wrote that hold a secret (P4-044), oldest first; absent when there are none. */
+  secretsWritten?: SecretWritten[];
 }
 
 /** A pending permission request in the report: no tool input and no full path, only what and how long. */
@@ -197,6 +200,8 @@ export function buildSitrep(records: Iterable<JournalRecord>, input: { from: Dat
   const report: Sitrep = { from: from.toISOString(), to: to.toISOString(), sessions, needsYou: needsYouList(rows, to), agents: foldAgents(upToEnd), autoRuns: activeAutoRuns(upToEnd, to), contacts: directContacts(upToEnd, from, to), quota: quotaCell(input.rateLimits) };
   const decisions = (input.decisions ?? []).map((d) => sitrepDecision(d, toMs));
   if (decisions.length > 0) report.decisions = decisions;
+  const secrets = secretsWritten(upToEnd, from, to, input.paths === true);
+  if (secrets.length > 0) report.secretsWritten = secrets;
   return report;
 }
 
@@ -264,7 +269,8 @@ function quotaLine(q: QuotaCell): string {
 export function sitrepMarkdown(s: Sitrep): string {
   const lines = [`# Situation report ${s.from} to ${s.to}`, "", "## Needs you", ""];
   const companyNeeds = s.agents.flatMap(companyAsks);
-  if (s.needsYou.length === 0 && companyNeeds.length === 0) lines.push("Nothing needs you.");
+  if (s.needsYou.length === 0 && companyNeeds.length === 0 && s.secretsWritten === undefined) lines.push("Nothing needs you.");
+  for (const x of s.secretsWritten ?? []) lines.push(secretLine(x));
   for (const item of s.needsYou) lines.push(askLine(item));
   lines.push(...companyNeeds);
   if (s.decisions !== undefined) lines.push("", "## Pending decisions", "", ...s.decisions.map((d) => `- ${d.tool}${d.project !== undefined ? ` in ${d.project}` : ""}${d.session !== undefined ? ` (${d.session})` : ""}: waiting ${Math.round(d.waitingMs / 1000)} s since ${d.since}`));
