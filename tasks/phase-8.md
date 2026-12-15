@@ -26,12 +26,13 @@ Rows are coarse: they are split again when phase 7 ends. A build row stays `desi
 
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
-| P8-020 | Radar: which sources, who starts a scan and how often, what is sent (nothing about the user), what a finding holds | design | 🟢 ready | any | - | [Q13](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P8-021 | Core: the Radar source list in the control state, human source only, audited | feat | 🎨 design | any | P8-020 | - |
-| P8-022 | Plugin: Radar fetcher, isolated, network only to the listed hosts, started as the board picks (Q13) | feat | 🙋 board | any | P8-021, P4-015 | [Q13](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P8-023 | Core: a found tool becomes a candidate in the registry list, sorted by family and sector, never installed by the Radar | feat | 🎨 design | any | P8-022, P8-042 | - |
-| P8-024 | Test: a new tool from a fixture source reaches the registry list (milestone M8-B) | test | 🎨 design | any | P8-023 | - |
-| P8-025 | Docs: `docs/radar.md` (sources, what leaves the PC, how to turn it off) | docs | 🎨 design | any | P8-024 | - |
+| P8-020 | Radar: which sources, who starts a scan and how often, what is sent (nothing about the user), what a finding holds | design | ✅ done | any | - | [design](../docs/design/P8-020-radar.md) |
+| P8-021 | Core: the Radar source list in the control state, human source only, audited | feat | 🟢 ready | any | P8-020 | [design](../docs/design/P8-020-radar.md) |
+| P8-022 | Plugin: Radar fetcher, isolated, network only to the listed hosts, started as the board picks (Q13) | feat | 🟢 ready | any | P8-021, P4-015, P8-026, P3-040 | [design](../docs/design/P8-020-radar.md), [Q13](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P8-023 | Core: a found tool becomes a candidate in the registry list, sorted by family and sector, never installed by the Radar | feat | 🟢 ready | any | P8-022, P8-042 | [design](../docs/design/P8-020-radar.md) |
+| P8-024 | Test: a new tool from a fixture source reaches the registry list (milestone M8-B) | test | 🟢 ready | any | P8-023 | [design](../docs/design/P8-020-radar.md) |
+| P8-025 | Docs: `docs/radar.md` (sources, what leaves the PC, how to turn it off) | docs | 🟢 ready | any | P8-024 | [design](../docs/design/P8-020-radar.md) |
+| P8-026 | Core: `fetchListed`, a fetch that refuses any host not on the list, before each request and each redirect, with size and time caps | feat | 🟢 ready | any | P8-020 | [design](../docs/design/P8-020-radar.md) |
 
 ## C. Plugin registry (M8-C)
 

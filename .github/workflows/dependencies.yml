@@ -6,13 +6,19 @@ name: dependencies
 
 on:
   pull_request:
+    paths: ["**/package.json", "**/package-lock.json", ".github/workflows/**"]
   push:
     branches: [main]
+    paths: ["**/package.json", "**/package-lock.json", ".github/workflows/**"]
   schedule:
     - cron: "12 4 * * 1"
   workflow_dispatch:
 
 permissions: {}
+
+concurrency:
+  group: dependencies-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   review:

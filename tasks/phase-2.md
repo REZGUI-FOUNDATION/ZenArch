@@ -55,6 +55,8 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | P2-116 | Setup: `zenarch setup --policy` (off by default until the live check P2-117) adds the policy hook with `onFailure: "block"` and the `permissions.deny` rules of D1 and D2 | feat | 🟢 ready | any | P2-110, P2-035 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-117 | Live check on a real PC: deny and ask in both modes, and the time the hook adds to each call | test | 🙋 board | board | P2-115, P2-116, P2-118 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-118 | How the decision hook knows an answer came from the server and not from an agent (#331); must be settled before the hooks are installed | design | 🎨 design | any | P2-030 | #331 |
+| P2-120 | `zenarch doctor` reads who can open the data home on Windows and warns when another user or group can; tested on the Windows runner | feat | 🟢 ready | any | - | #332 |
+| P2-121 | `zenarch token rotate`: a new server token, old cookies refused, an audit line; a shorter cookie life renewed while the UI is open | feat | 🟢 ready | any | - | #333 |
 
 ## D. Needs-you tab
 
