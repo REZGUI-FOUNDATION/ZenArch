@@ -1,0 +1,1 @@
+Design note for the plugin SDK v1 (P8-041): types and helpers drawn from the real adapters, an `sdk` major in the manifest, and declarative plugin cards drawn by the core with no plugin script in the page (thanks @reztahardz)

@@ -125,7 +125,7 @@ The page has a strict Content Security Policy today.
 - B. Yes, in a sandboxed frame per plugin.
 - C. No plugin cards.
 
-Your answer:
+Your answer: A. Yes, as declarative cards (a fixed set of elements in JSON) that the core draws; no plugin script runs in the page (board 15/12/2026, by its standing answer)
 
 ## Phase 9: Life, business and the physical world
 
