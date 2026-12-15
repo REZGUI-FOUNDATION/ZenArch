@@ -85,3 +85,11 @@ Design: [P3-001](P3-001-tasks-tab.md). The seat level is the light view (docs/ui
 - C. The seat shows every section.
 
 Your answer: A. The Operations room and Headquarters show Tasks; the seat stays as it is (board 15/12/2026, by its standing answer).
+
+## Q11. What happens when the policy engine says "ask" for an action from an agent? (P3-040)
+Design: [P3-004](P3-004-actions.md). The engine sees a ZenArch action as an MCP tool call (L2, kind `call-mcp-tool`), so in normal mode an agent's action asks unless an autonomy rule allows it. A decision card for actions does not exist yet.
+- **A. The action stops, is audited as `action.ask`, and the agent is told that the human must allow it; the human allows the kind for that agent in the autonomy rules, or does the action from the browser. An ask from the human's own request counts as the human's answer. Damaged policy settings refuse.** (Recommended: fails closed and needs nothing new.)
+- B. The action waits as a decision card in Needs you (a new row).
+- C. In the policy state `watching`, an ask lets the action run and is only counted.
+
+Your answer: A. The action stops and is audited; the human allows it in the autonomy rules or acts from the browser (board 15/12/2026, by its standing answer).

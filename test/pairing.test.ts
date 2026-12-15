@@ -8,7 +8,7 @@ import path from "node:path";
 import { describe, it } from "node:test";
 
 import { connectionForToken, listConnections } from "../src/core/connections.ts";
-import { PAIR_TTL_MS, PairingBook } from "../src/core/pairing.ts";
+import { MAX_PENDING, PAIR_TTL_MS, PairingBook } from "../src/core/pairing.ts";
 import { connectRoute } from "../src/server/connect-route.ts";
 import { connectionsRoute } from "../src/server/connections-route.ts";
 import { startServer } from "../src/server/http.ts";
@@ -54,6 +54,14 @@ describe("pairing a bridged tool (P5-012)", () => {
     assert.throws(() => book.confirm(r.id, r.code), /expired/);
     assert.throws(() => book.request("", "tool"), /needs a name/);
     assert.throws(() => book.request("x", "admin"), /known kind/);
+  });
+
+  it("at most MAX_PENDING requests wait at once; a refused one frees its place", () => {
+    const book = new PairingBook(temp());
+    const asked = Array.from({ length: MAX_PENDING }, (_, i) => book.request(`tool ${i}`, "tool"));
+    assert.throws(() => book.request("one more", "tool"), /too many pairings/);
+    book.refuse(asked[0]!.id);
+    assert.equal(book.request("one more", "tool").name, "one more");
   });
 
   it("end to end: tool asks, screen lists, human confirms, tool claims; web pages are refused", async () => {

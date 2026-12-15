@@ -16,9 +16,9 @@ ZenArch grows past one PC and one human without losing its rules: the core stays
 | ID | Milestone | What you get | Done when | Status | Tasks |
 |---|---|---|---|---|---|
 | M10-A | Sync | End-to-end encrypted sync between one user's devices | Two devices stay in step | 🔨 doing | P10-001 to P10-009 |
-| M10-B | Single-file binary | ZenArch as one file | Runs on a clean machine | 🟢 ready | P10-020 to P10-024 |
-| M10-C | Many humans | Roles, multi-approval, an identity and connection manager (never a password vault) | Two people approve one action | 🟢 ready | P10-040 to P10-047 |
-| M10-D | Edge nodes | The control plane apart from the data plane | A remote node reports to the cockpit | 🟢 ready | P10-060 to P10-065 |
+| M10-B | Single-file binary | ZenArch as one file | Runs on a clean machine | 🔨 doing | P10-020 to P10-025 |
+| M10-C | Many humans | Roles, multi-approval, an identity and connection manager (never a password vault) | Two people approve one action | 🔨 doing | P10-040 to P10-048 |
+| M10-D | Edge nodes | The control plane apart from the data plane | A remote node reports to the cockpit | 🔨 doing | P10-060 to P10-066 |
 | M10-E | Phase exit | The maintainers decide the phase is complete | The maintainers' decision | 🙋 board | P10-080 |
 
 ## Exit condition
