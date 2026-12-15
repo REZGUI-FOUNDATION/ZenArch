@@ -63,6 +63,20 @@ export function pin(sim: Sim, key: string, at: [number, number] | undefined, hel
   return true;
 }
 
+/**
+ * Drops a body where it is (board 5a, P1-085: a dragged centre stays where it is dropped): its spot becomes its new
+ * home and it stops, so it never springs back nor flies on. Returns the new home, or undefined for an unknown key.
+ */
+export function drop(sim: Sim, key: string): [number, number] | undefined {
+  const b = sim.bodies[sim.index.get(key) ?? -1];
+  if (b === undefined) return undefined;
+  b.hx = b.x;
+  b.hy = b.y;
+  b.vx = 0;
+  b.vy = 0;
+  return [b.x, b.y];
+}
+
 /** Moves the simulation by `dt` seconds (capped, so a slow frame never blows it up). Returns the total motion. */
 export function step(sim: Sim, dt: number, held: ReadonlySet<string> = new Set()): number {
   const h = Math.min(Math.max(dt, 0), 1 / 30);

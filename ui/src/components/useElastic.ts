@@ -1,5 +1,6 @@
 // The elastic map (P1-078; board 14/12/2026): drag any body, the ZenArch centre included, and its links pull
-// like rubber strings; the linked bodies follow, push apart when they crowd, and settle back. The loop runs on
+// like rubber strings; the linked bodies follow, push apart when they crowd, and settle back. A dropped centre stays
+// where it is dropped (board 5a, P1-085); the links to it take their new length at rest. The loop runs on
 // requestAnimationFrame only while something moves and stops at rest (no idle CPU on a dual-core laptop).
 // Under prefers-reduced-motion there is no simulation: a drag on a body moves the view, as on the background.
 import { useEffect, useRef, useState } from "react";
@@ -7,14 +8,14 @@ import type { End } from "../lib/curve.ts";
 import type { MapLayout, MapNode } from "../lib/map.ts";
 import { turn } from "../lib/rotate.ts";
 import type { Box } from "../lib/rotate.ts";
-import { buildSim, pin, settled, step } from "../lib/springs.ts";
+import { buildSim, drop, pin, settled, step } from "../lib/springs.ts";
 import type { Point, Sim } from "../lib/springs.ts";
 
 export const CENTRE = "#centre"; // never a row key (those start with s: or a:) nor a tool key
 
-/** The bodies and links of the map as drawn: the centre, the hubs, and the nodes that are shown (open tool and containers). */
-function world(m: MapLayout, seen: (n: MapNode) => boolean): { points: Point[]; links: [string, string][] } {
-  const points: Point[] = [{ key: CENTRE, x: 0, y: 0, r: 64 }, ...m.hubs.map((h) => ({ key: h.key, x: h.x, y: h.y, r: 40 }))];
+/** The bodies and links of the map as drawn: the centre (at its home, `c`), the hubs, and the nodes that are shown (open tool and containers). */
+function world(m: MapLayout, seen: (n: MapNode) => boolean, c: readonly [number, number]): { points: Point[]; links: [string, string][] } {
+  const points: Point[] = [{ key: CENTRE, x: c[0], y: c[1], r: 64 }, ...m.hubs.map((h) => ({ key: h.key, x: h.x, y: h.y, r: 40 }))];
   const links: [string, string][] = m.hubs.map((h) => [CENTRE, h.key]);
   for (const n of m.nodes) {
     if (!seen(n)) continue;
@@ -30,11 +31,12 @@ export function useElastic(base: MapLayout, seen: (n: MapNode) => boolean) {
   const grip = useRef<{ key: string; x: number; y: number; bx: number; by: number; moved: boolean }>(undefined);
   const frame = useRef(0);
   const [pos, setPos] = useState<ReadonlyMap<string, End>>();
-  const shape = JSON.stringify(world(base, seen)); // rebuilds only when the drawn bodies or links change
+  const [home, setHome] = useState<readonly [number, number]>([0, 0]); // where the centre rests: where it was last dropped (P1-085)
+  const shape = JSON.stringify(world(base, seen, home)); // rebuilds only when the drawn bodies or links change
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; // no simulation: the layout as it is
-    const w = world(base, seen);
+    const w = world(base, seen, home);
     const first = sim.current === undefined; // the first shape is drawn as laid out; later ones glide
     sim.current = buildSim(w.points, w.links, sim.current); // keep places and speeds: a data update never jumps
     if (!first && !frame.current) loop(); // glide to the new rest shape (an opened container blooms from its node), then stop
@@ -68,7 +70,7 @@ export function useElastic(base: MapLayout, seen: (n: MapNode) => boolean) {
   /** Starts holding a body; false under reduced motion, so the caller pans the view instead. */
   const grab = (key: string, x: number, y: number): boolean => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-    const at = pos?.get(key) ?? [{ key: CENTRE, x: 0, y: 0 }, ...base.hubs, ...base.nodes].find((p) => p.key === key);
+    const at = pos?.get(key) ?? [{ key: CENTRE, x: home[0], y: home[1] }, ...base.hubs, ...base.nodes].find((p) => p.key === key);
     if (at === undefined) return false;
     grip.current = { key, x, y, bx: at.x, by: at.y, moved: false };
     return true;
@@ -81,7 +83,7 @@ export function useElastic(base: MapLayout, seen: (n: MapNode) => boolean) {
     if (!g.moved && Math.hypot(x - g.x, y - g.y) < 4) return true;
     if (!g.moved) {
       g.moved = true;
-      const w = world(base, seen);
+      const w = world(base, seen, home);
       sim.current = buildSim(w.points, w.links, sim.current);
       if (!frame.current) loop();
     }
@@ -97,6 +99,10 @@ export function useElastic(base: MapLayout, seen: (n: MapNode) => boolean) {
     grip.current = undefined;
     if (!g) return false;
     if (sim.current) pin(sim.current, g.key, undefined, held.current);
+    if (g.moved && g.key === CENTRE && sim.current) { // the centre stays where it is dropped; the links take their new rest length
+      const at = drop(sim.current, CENTRE);
+      if (at !== undefined) setHome(at);
+    }
     return g.moved;
   };
 
@@ -113,5 +119,5 @@ export function useElastic(base: MapLayout, seen: (n: MapNode) => boolean) {
   /** A body as a link end, with its speed (for the curve); the fallback before the first drag. */
   const end = (key: string, p: End): End => pos?.get(key) ?? p;
 
-  return { grab, drag, release, shift, end, held: () => grip.current?.moved === true };
+  return { grab, drag, release, shift, end, held: () => grip.current?.moved === true, centre: home };
 }
