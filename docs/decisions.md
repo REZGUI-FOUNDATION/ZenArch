@@ -6,12 +6,13 @@ Phase 2, milestone M2-A ([#177](https://github.com/REZGUI-FOUNDATION/ZenArch/iss
 
 ## How a request reaches the card
 1. Claude Code runs the decision hook `src/sensors/decide.mjs` as a `PermissionRequest` command hook. Docs (read 14/12/2026): https://code.claude.com/docs/en/hooks, sections "PermissionRequest input" and "PermissionRequest decision control".
-2. The hook writes one redacted file, `<home>/decisions/pending/<id>.json` (temp file + rename, owner-only), then waits for `<home>/decisions/answers/<id>.json`, checking every 250 ms.
-3. The server lists the waiting requests at `GET /api/decisions` (expired and answered ones hidden) and sends a `decisions` event on the live stream when one appears, is answered or ends.
-4. The card shows the tool, one short line of its input (the command, the file, the address), the project, the session and the seconds left.
-5. **Allow** sends `POST /api/decisions/answer` with `{ id, behavior: "allow" }`. **Deny** opens a short note to the agent (optional, up to 500 characters); Enter sends `{ id, behavior: "deny", message }`.
-6. The server checks the request (same origin, JSON, 16 KiB, a pending id that has not expired and has no answer yet), writes the audit entry, then the answer file.
-7. The hook reads the answer, prints the decision for Claude Code, removes both files and exits 0.
+2. The hook first asks the policy engine (P2-036): when the engine allows (a remembered approval, an autonomy rule, godmode) it prints allow at once; when the engine refuses (a deny list) it prints deny. Only an `ask` goes on.
+3. The hook writes one redacted file, `<home>/decisions/pending/<id>.json` (temp file + rename, owner-only), then waits for `<home>/decisions/answers/<id>.json`, checking every 250 ms.
+4. The server lists the waiting requests at `GET /api/decisions` (expired and answered ones hidden) and sends a `decisions` event on the live stream when one appears, is answered or ends.
+5. The card shows the tool, one short line of its input (the command, the file, the address), the project, the session and the seconds left.
+6. **Allow** sends `POST /api/decisions/answer` with `{ id, behavior: "allow" }`. **Deny** opens a short note to the agent (optional, up to 500 characters); Enter sends `{ id, behavior: "deny", message }`.
+7. The server checks the request (same origin, JSON, 16 KiB, a pending id that has not expired and has no answer yet), writes the audit entry, then the answer file.
+8. The hook reads the answer, prints the decision for Claude Code, removes both files and exits 0.
 
 The hook prints only `{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"allow"}}}`, or the same with `"deny"` and an optional `message`. It never prints `updatedInput` or `updatedPermissions`: ZenArch never changes a tool call and never grants itself a standing permission.
 
