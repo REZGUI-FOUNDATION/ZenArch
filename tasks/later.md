@@ -152,7 +152,7 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P5-006 | Adapter template with sample events and tests | design | ✅ done | any | - | [design](../docs/design/P5-006-adapter-template.md) |
 | P5-007 | The ZenArch acceptance suite (multi-step task, resume after a cut, refusals, injection) | design | ✅ done | any | - | [design](../docs/design/P5-007-acceptance-suite.md) |
 | P5-010 | Core: the bridge event format v1 and its parser, with redaction (pure) | feat | ✅ done | any | P5-003 | - |
-| P5-011 | Core: connections in the control state (pair, list, revoke), audited | feat | 🟢 ready | any | P5-010 | - |
+| P5-011 | Core: connections in the control state (pair, list, revoke), audited | feat | ✅ done | any | P5-010 | - |
 | P5-012 | Server: `/connect/pair` with the human's confirm on screen (board question Q7) | feat | 🙋 board | board | P5-011 | [Q7](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P5-013 | Server: `/connect/events` and `/connect/heartbeat` with a connection token; rate limit; quiet after three missed beats | feat | 🟢 ready | any | P5-011 | - |
 | P5-014 | CLI: `zenarch bridge -- <command>` forwards only event-format lines | feat | 🟢 ready | any | P5-010 | - |
