@@ -4,7 +4,7 @@
 // Escape goes back.
 import { useState } from "react";
 import { useNow } from "../hooks/useNow.ts";
-import { answerDecision, MESSAGE_MAX, project, secondsLeft } from "../lib/decisions.ts";
+import { answerDecision, effectOf, MESSAGE_MAX, project, secondsLeft } from "../lib/decisions.ts";
 import type { Decision } from "../lib/decisions.ts";
 import type { T } from "../lib/i18n.ts";
 import { Shape } from "./Status.tsx";
@@ -17,6 +17,7 @@ function Card({ d, t, now }: { d: Decision; t: T; now: number }) {
   const [note, setNote] = useState<string | undefined>();
   const left = secondsLeft(d, now);
   const name = project(d.cwd);
+  const effect = effectOf(d.tool);
   const answer = async (behavior: "allow" | "deny", message?: string) => {
     setBusy(true);
     setWhy(undefined);
@@ -34,10 +35,12 @@ function Card({ d, t, now }: { d: Decision; t: T; now: number }) {
         {t("decision.title", { tool: d.tool })}
         <span className="ms-auto shrink-0 whitespace-nowrap text-xs font-normal tabular-nums text-stone">{left > 0 ? t("decision.left", { s: left }) : t("decision.over")}</span>
       </p>
+      <p className="mt-1 text-sm">{t(effect.key, effect.vars)}</p>
       {d.input !== "" && <pre dir="ltr" className="mt-2 overflow-x-auto whitespace-pre-wrap break-all rounded-md bg-raised px-2 py-1.5 font-mono text-xs">{d.input}</pre>}
-      <p className="mt-2 flex items-baseline gap-2 text-sm">
-        {name !== undefined && <bdi>{name}</bdi>}
-        {d.session !== undefined && <bdi className="font-mono text-xs text-stone">{d.session.slice(0, 8)}</bdi>}
+      <p className="mt-2 flex flex-wrap items-baseline gap-x-2 text-sm text-stone">
+        <span>{name !== undefined ? t("decision.from", { project: name }) : t("decision.fromSession")}</span>
+        {d.session !== undefined && <bdi className="font-mono text-xs">{d.session.slice(0, 8)}</bdi>}
+        {d.mode !== undefined && d.mode !== "default" && <span className="text-xs">{t("decision.mode", { mode: d.mode })}</span>}
       </p>
       {note === undefined ? (
         <div className="mt-3 flex gap-2">
