@@ -5,6 +5,8 @@ import { activityView } from "../server/activity-route.ts";
 import { currentSitrep } from "../server/source.ts";
 import { replyTool } from "./channel.ts";
 import { ArgError, type Tool, type ToolSet } from "./protocol.ts";
+import { auditHeld, gateText } from "../core/send-gate.ts";
+import { DESTINATIONS } from "../core/sensitivity.ts";
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
 
@@ -80,6 +82,16 @@ export function makeTools(home: string, version: string, chatSession?: string): 
       },
     },
   ];
+  // P4-032: every tool result passes the send gate on its way to the agent session; a held one is audited.
+  const dest = DESTINATIONS["mcp-tools"]!;
+  for (const tool of tools) {
+    const run = tool.run;
+    tool.run = (args) => {
+      const out = gateText(run(args), "status", dest);
+      if (out.held) auditHeld(home, dest, out.held, { tool: tool.name });
+      return out.text;
+    };
+  }
   if (chatSession === undefined) return { version, tools };
   return { version, tools: [...tools, replyTool(home, chatSession)], channel: true };
 }
