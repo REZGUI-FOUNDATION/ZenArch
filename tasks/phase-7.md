@@ -10,16 +10,19 @@ Rows are coarse: they are split again when phase 6 ends. A build row stays `desi
 
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
-| P7-001 | Multi-level delegation: depth limit, who may delegate further, how briefs go down and reports come up, locks and the lead cap at each level | design | 🟢 ready | any | - | [Q7](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P7-002 | Teams with a lead: the team record, members from the agent register, one lead per team | design | 🟢 ready | any | - | - |
-| P7-003 | Core: delegation records with a parent and a depth; a delegation past the depth limit refused and audited (pure) | feat | 🎨 design | any | P7-001, P3-031 | - |
-| P7-004 | Core: a lead may delegate one level down when the board's rule allows it (Q7), through the policy engine | feat | 🙋 board | any | P7-003, P2-032 | [Q7](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P7-005 | Core: teams in the control state (create, members, lead), human source only, audited | feat | 🎨 design | any | P7-002, P3-023, P3-025 | - |
-| P7-006 | Core: reports roll up: each level's report joins its parent's with links, receipts kept per level | feat | 🎨 design | any | P7-003, P3-034, P3-057 | - |
-| P7-007 | Dispatcher: the lead cap counts the leads of every level; extra work stays queued | feat | 🎨 design | any | P7-003, P3-064 | - |
-| P7-008 | UI: the delegation tree of a task, level by level, with the state of each level | feat | 🎨 design | any | P7-006 | - |
-| P7-009 | Test: a fake task goes down three levels and comes back with a report that links the receipt of every level (milestone M7-A) | test | 🎨 design | any | P7-004, P7-006, P7-007 | - |
-| P7-010 | Docs: `docs/delegation.md` for several levels and teams | docs | 🎨 design | any | P7-009, P3-038 | - |
+| P7-001 | Multi-level delegation: depth limit, who may delegate further, how briefs go down and reports come up, locks and the lead cap at each level | design | ✅ done | any | - | [design](../docs/design/P7-001-multi-level-delegation.md) |
+| P7-002 | Teams with a lead: the team record, members from the agent register, one lead per team | design | ✅ done | any | - | [design](../docs/design/P7-002-teams.md) |
+| P7-003 | Core: delegation records with a parent and a depth; a delegation past the depth limit refused and audited (pure) | feat | 🟢 ready | any | P7-001, P3-031 | - |
+| P7-004 | Core: a lead may delegate one level down when the board's rule allows it (Q7), through the policy engine | feat | 🟢 ready | any | P7-003, P7-005, P7-011, P2-032 | [Q7](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P7-005 | Core: teams in the control state (create, members, lead), human source only, audited | feat | 🟢 ready | any | P7-002, P3-023, P3-025 | - |
+| P7-006 | Core: reports roll up: each level's report joins its parent's with links, receipts kept per level | feat | 🟢 ready | any | P7-003, P3-034, P3-057 | - |
+| P7-007 | Dispatcher: the lead cap counts the leads of every level; extra work stays queued | feat | 🟢 ready | any | P7-003, P3-064 | - |
+| P7-008 | UI: the delegation tree of a task, level by level, with the state of each level | feat | 🟢 ready | any | P7-006 | - |
+| P7-009 | Test: a fake task goes down three levels and comes back with a report that links the receipt of every level (milestone M7-A) | test | 🟢 ready | any | P7-004, P7-006, P7-007 | - |
+| P7-010 | Docs: `docs/delegation.md` for several levels and teams | docs | 🟢 ready | any | P7-009, P3-038 | - |
+| P7-011 | Core: the brief of a lower level: the parent task, "level N of 3", and whether it may delegate again (pure) | feat | 🟢 ready | any | P7-003 | - |
+| P7-012 | Server: `GET /api/teams` and the human write route, audited `team.change` | feat | 🟢 ready | any | P7-005 | - |
+| P7-013 | UI: teams in the Agents tab, lead first, members with their heartbeat (read only) | feat | 🟢 ready | any | P7-012 | - |
 
 ## B. Review gate (M7-B)
 
