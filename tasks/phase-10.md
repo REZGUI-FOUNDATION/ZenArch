@@ -55,7 +55,7 @@ Rows are coarse: they are split again when phase 9 ends. A build row stays `desi
 | P10-063 | UI: each node on the network map, linked only to the centre | feat | 🟢 ready | any | P10-061, P1-050 | - |
 | P10-064 | Test: a second process as a remote node reports to the cockpit; an unsigned command is refused (milestone M10-D) | test | 🟢 ready | any | P10-061 | - |
 | P10-065 | Docs: `docs/edge-nodes.md` | docs | 🟢 ready | any | P10-064 | - |
-| P10-066 | Core: connection kind `node` and the pure forward queue of a node (order, cap, count of dropped events) | feat | 🟢 ready | any | P10-060, P5-011 | [design](../docs/design/P10-060-edge-nodes.md) |
+| P10-066 | Core: connection kind `node` and the pure forward queue of a node (order, cap, count of dropped events) | feat | ✅ done | any | P10-060, P5-011 | [design](../docs/design/P10-060-edge-nodes.md) |
 
 ## E. Phase exit (M10-E)
 
