@@ -18,6 +18,7 @@ export const PLUGIN_KINDS = [
   "adapter-harness",
   "adapter-provider",
   "adapter-bot",
+  "adapter-device",
   "lead-role",
   "ui",
   "domain-pack",
