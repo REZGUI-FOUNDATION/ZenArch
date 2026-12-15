@@ -14,4 +14,5 @@ One line per task taken by the unattended cloud run `phase-9-10` (board brief of
 | P9-002 | [#478](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/478) | merged | Calendar events from iCalendar text, the occurrences of one day; 6 tests |
 | P9-003 | [#493](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/493) | merged | Mail headers from local `.eml` files or one mbox file, never a body; 4 tests |
 | P9-004 | [#502](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/502) | merged | One-off reminders: the rule `{ once }`, run once by the recurring scheduler, then archived; 3 tests |
-| P9-062 | (this PR) | open | Manifest kind `adapter-device`; device events checked and folded, observe only; vehicles and machines read only; 4 tests |
+| P9-062 | [#511](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/511) | merged | Manifest kind `adapter-device`; device events checked and folded, observe only; vehicles and machines read only; 4 tests |
+| P9-072 | (this PR) | open | Device action levels: L4 for safety kinds, vehicles, machines and disable or override words; L3 otherwise; 4 tests |

@@ -1,0 +1,1 @@
+Second Brain facts: a fact with no source is refused; each source names a journal record, an audit entry, a receipt, the human or an https address, and must exist when it can be looked up (thanks @reztahardz)
