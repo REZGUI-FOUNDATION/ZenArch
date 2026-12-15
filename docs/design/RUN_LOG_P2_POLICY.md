@@ -7,4 +7,5 @@ One line per task of the unattended run of 15/12/2026. Plan: the policy engine r
 | P2-021 | done | #390 | `src/sensors/risk.mjs`, `test/risk.test.ts` (7 tests pass) |
 | P2-111 | done | #411 | `src/sensors/shell.mjs`, `shell-risk.mjs`, `test/shell-risk.test.ts` (12 tests pass) |
 | P2-022 | done | [TO COMPLETE] | `test/fixtures/policy/classify.json` (44 cases), `test/classify-fixtures.test.ts` (45 tests pass) |
-| P2-032 | done | [TO COMPLETE] | `src/sensors/policy-engine.mjs`, `deny-list.mjs`, `autonomy-rules.mjs` (moved from `src/core/autonomy.ts`, which re-exports it); `test/policy-engine.test.ts` (11 tests pass) |
+| P2-032 | done | #436 | `src/sensors/policy-engine.mjs`, `deny-list.mjs`, `autonomy-rules.mjs` (moved from `src/core/autonomy.ts`, which re-exports it); `test/policy-engine.test.ts` (11 tests pass) |
+| P2-034 | done | [TO COMPLETE] | `src/sensors/policy-settings.mjs` (mode and settings as the hook reads them), `src/core/policy-store.ts` (human only, audited); `test/policy-settings.test.ts` (4 tests pass) |
