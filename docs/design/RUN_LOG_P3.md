@@ -39,4 +39,5 @@ One line per task taken by the unattended cloud run (board brief of 15/12/2026).
 | P3-025 | #388 | merged | `src/core/leads.ts` (control document `leads.json`, human only) and `POST /api/agents/lead` (audited); register rows show `mayLead` (board answer Q4); milestone M3-B done |
 | P3-064 | #393 | merged | `src/core/limits.ts`: lead cap in `control/limits.json` (1 until measured), human only; `leadSlots` gives the free slots from running delegations |
 | P3-065 | #400 | merged | `scripts/measure-leads.mjs`: memory and CPU of the ZenArch server and each interactive session once a second, from the process list only; peaks and worst free memory at the end |
-| P3-068 | (this PR) | open | Settings row "Leads at once": the lead cap, running and free slots; `GET` and `POST /api/agents/limits`, each change audited as `limits.change` |
+| P3-068 | #415 | merged | Settings row "Leads at once": the lead cap, running and free slots; `GET` and `POST /api/agents/limits`, each change audited as `limits.change` |
+| P3-019 | (this PR) | open | Tasks tab: Kanban with six columns, cancelled hidden, a "Move to" menu per card (board answer Q3); in the Operations room and Headquarters (Q10, standing answer) |

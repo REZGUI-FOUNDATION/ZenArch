@@ -50,3 +50,8 @@ export function stepFrom(list: readonly Entry[], key: string | undefined, step: 
   const i = Math.min(list.length - 1, Math.max(0, (at < 0 ? 0 : at + step)));
   return list[i]?.key;
 }
+
+/** The browser tab's title (P2-042): the open decisions first, so they show in a row of tabs, then the page. */
+export function pageTitle(open: number, page: string): string {
+  return `${open > 0 ? `(${open}) ` : ""}${page} · ZenArch`;
+}

@@ -87,6 +87,7 @@ The human's inbox as a page of its own (`ui/src/components/NeedsTab.tsx`, design
 - **Desktop:** the list on one side (title, risk mark, who, wait) and a pane with the selected item on the other. A request is answered in the pane (Allow, or Deny with a note). Another ask says where to answer it.
 - **Selection:** stays on its item while it waits; once it is answered, the item that took its place is selected, so the human can answer one after another (`ui/src/lib/inbox.ts`).
 - **Risk:** the mark has its place but no value until the policy engine sets one (P2-021, P2-023). It says so in words; nothing is guessed.
+- **Count** (P2-042): the number of what waits is next to the tab name (sidebar and phone tabs) and first in the browser tab title, for example "(3) Needs you · ZenArch". The bell opens this tab.
 - Right to left mirrors the two panes.
 
 ## Three view levels
@@ -101,7 +102,7 @@ The same data, three levels of detail. One button switches between them. The UI 
 
 - Drag, reorder and saved layouts are built in **phase 1** (part 1.9), not later.
 - Drag and drop uses no library: our own small pointer-and-keyboard code (`ui/src/components/Board.tsx`), decided in #68. A panel moves by its grip (pointer capture, one pointer at a time) or by its arrow buttons; the order is saved in the browser at once and can be reset.
-- Tabs by level: the seat shows Command, Needs you, Sessions, Agents, Cost and quota, and Settings; the Operations room adds Security and audit, and its command screen adds the full sessions view and the quota in detail; Headquarters shows every section as a panel.
+- Tabs by level: the seat shows Command, Needs you, Sessions, Agents, Cost and quota, and Settings; the Operations room adds Tasks and Security and audit, and its command screen adds the full sessions view and the quota in detail; Headquarters shows every section as a panel.
 - Every tab can be turned off.
 
 ## Phase 1 tabs

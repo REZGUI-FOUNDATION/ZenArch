@@ -10,6 +10,7 @@ import { Security } from "./components/Security.tsx";
 import { Sessions } from "./components/Sessions.tsx";
 import { ShortcutsHelp } from "./components/ShortcutsHelp.tsx";
 import { Settings } from "./components/Settings.tsx";
+import { Tasks } from "./components/Tasks.tsx";
 import { Sidebar } from "./components/Sidebar.tsx";
 import { TopBar } from "./components/TopBar.tsx";
 import { UpdateBanner } from "./components/UpdateBanner.tsx";
@@ -22,8 +23,9 @@ import { useTab } from "./hooks/useTab.ts";
 import { useUpdate } from "./hooks/useUpdate.ts";
 import { clock } from "./lib/format.ts";
 import { browserLang, dirOf, translate } from "./lib/i18n.ts";
-import type { T } from "./lib/i18n.ts";
+import type { Key, T } from "./lib/i18n.ts";
 import { toAsks, waitingCount } from "./lib/needs.ts";
+import { pageTitle } from "./lib/inbox.ts";
 import { splitMuted, toggleId } from "./lib/pins.ts";
 import type { Pins } from "./lib/pins.ts";
 import { visibleTabs } from "./lib/prefs.ts";
@@ -66,6 +68,8 @@ export function App() {
   const rows = s ? toRows(s) : [];
   const sessions = rows.filter((r) => r.key.startsWith("s:")).length;
   const needs = s ? waitingCount(s, live.decisions) : 0;
+  const page = t(`tab.${tab}` as Key);
+  useEffect(() => { document.title = pageTitle(needs, page); }, [needs, page]); // P2-042: the count in the browser tab
   // Opt-in notification and beep for a NEW Needs-you item (nothing leaves this machine).
   useAlerts(s ? splitMuted(toAsks(s), prefs.muted).shown.map((a) => a.key) : undefined, prefs, (n) => t("top.waitSome", { n }));
   const pins: Pins = { muted: prefs.muted, pinned: prefs.pinned, onMute: (id) => setPrefs({ muted: toggleId(prefs.muted, id) }), onPin: (id) => setPrefs({ pinned: toggleId(prefs.pinned, id) }) };
@@ -90,6 +94,7 @@ export function App() {
           {chosen && tab === "sessions" && s && <Sessions s={s} t={t} lang={lang} pins={pins} />}
           {chosen && tab === "agents" && s && <Agents s={s} t={t} lang={lang} />}
           {chosen && tab === "agents" && <Connections t={t} lang={lang} version={s?.to ?? ""} />}
+          {chosen && tab === "tasks" && <Tasks t={t} version={s?.to ?? ""} />}
           {chosen && tab === "quota" && s && <Quota quota={s.quota} t={t} lang={lang} now={now} />}
           {chosen && tab === "security" && <Security t={t} lang={lang} version={s?.to ?? ""} />}
         </main>

@@ -6,4 +6,5 @@ One line per task of the phase 6 cloud run (`phase-6` in [tasks/runs.md](../../t
 |---|---|---|---|
 | P6-001 | [#397](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/397) | merged | Design note phone access; board Q1 answered A by the standing answer; split into P6-012 to P6-014 |
 | P6-002 | [#405](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/405) | merged | Design note web app and push; secure-context facts [TO VERIFY]; Q2 answered A by the board (#402); split adds P6-015 |
-| P6-020 | [TO COMPLETE] | open | Design note chat channel: contract, paired chats, reply grammar, no L3 from a chat; split adds P6-028, P6-029 |
+| P6-020 | [#414](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/414) | merged | Design note chat channel: contract, paired chats, reply grammar, no L3 from a chat; split adds P6-028, P6-029 |
+| P6-021 | [TO COMPLETE] | open | Design note bots lead: one marked agent with a may-lead mark, messages only, never a permission; split adds P6-030 |

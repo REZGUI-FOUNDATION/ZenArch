@@ -7,16 +7,15 @@ import type { TabId } from "../lib/prefs.ts";
 import { Mark } from "./Mark.tsx";
 import { ReportProblem } from "./ReportProblem.tsx";
 
-export const TAB_ICON: Record<TabId, LucideIcon> = { command: Compass, needs: Inbox, sessions: SquareTerminal, agents: Network, quota: Gauge, security: ShieldCheck, settings: Settings2 };
+export const TAB_ICON: Record<TabId, LucideIcon> = { command: Compass, needs: Inbox, sessions: SquareTerminal, agents: Network, tasks: KanbanSquare, quota: Gauge, security: ShieldCheck, settings: Settings2 };
 const GROUPS: { title?: Key; tabs: TabId[] }[] = [
   { tabs: ["command", "needs"] },
-  { title: "nav.watch", tabs: ["sessions", "agents", "quota"] },
+  { title: "nav.watch", tabs: ["sessions", "agents", "tasks", "quota"] },
   { title: "nav.trust", tabs: ["security", "settings"] },
 ];
 // Phases from ROADMAP.md (version 1 and after 1.0 tables).
 const ROAD: { key: Key; icon: LucideIcon; phase: number }[] = [
   { key: "road.decisions", icon: MessageSquareReply, phase: 2 },
-  { key: "road.tasks", icon: KanbanSquare, phase: 3 },
   { key: "road.models", icon: Bot, phase: 7 },
   { key: "road.brain", icon: Brain, phase: 8 },
 ];

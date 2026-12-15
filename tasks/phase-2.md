@@ -62,7 +62,7 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 |---|---|---|---|---|---|---|
 | P2-040 | Needs-you tab layout: two options for the board (R-40) | design | ✅ done | board | - | [design](../docs/design/P2-decisions.md) |
 | P2-041 | UI: Needs-you tab, one list of decisions and waiting sessions, oldest first | feat | ✅ done | any | P2-040, P2-007 | [design](../docs/design/P2-decisions.md) |
-| P2-042 | Count of open decisions in the tab name and the page title | feat | 🟢 ready | any | P2-041 | [design](../docs/design/P2-decisions.md) |
+| P2-042 | Count of open decisions in the tab name and the page title | feat | ✅ done | any | P2-041 | [design](../docs/design/P2-decisions.md) |
 | P2-043 | Keyboard: allow, deny and next with single keys, shown in the shortcuts help | feat | 🟢 ready | any | P2-041 | [design](../docs/design/P2-decisions.md) |
 | P2-044 | Phone layout of the decision card | feat | 🟢 ready | any | P2-041 | [design](../docs/design/P2-decisions.md) |
 | P2-045 | Script: share of permission requests answered from Needs-you over the last 7 days (from the audit) | feat | ✅ done | any | P2-005 | - |

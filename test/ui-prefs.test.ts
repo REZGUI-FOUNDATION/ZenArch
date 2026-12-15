@@ -18,7 +18,8 @@ test("preferences fall back field by field and Settings cannot be turned off", (
 test("each level shows its tabs; turned-off tabs are hidden, Settings never", () => {
   assert.deepEqual(visibleTabs("seat", []), ["command", "needs", "sessions", "agents", "quota", "settings"]);
   assert.ok(visibleTabs("ops", []).includes("security"));
-  assert.deepEqual(visibleTabs("hq", ["agents", "quota"]), ["command", "needs", "sessions", "security", "settings"]);
+  assert.deepEqual(visibleTabs("hq", ["agents", "quota"]), ["command", "needs", "sessions", "tasks", "security", "settings"]);
+  assert.ok(visibleTabs("ops", []).includes("tasks") && !visibleTabs("seat", []).includes("tasks"), "the seat stays light");
 });
 
 test("assistant choice: only a known value is kept", () => {
