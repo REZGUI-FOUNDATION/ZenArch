@@ -61,7 +61,7 @@ test("tasks routes: create, edit, move, archive, recurring; project by index onl
     assert.equal((await post("/api/tasks/recurring", { fields: { title: "x" }, rule: { every: "day", at: "09:00" }, timeZone: "No/Where" })).status, 400);
 
     const audit = readdirSync(path.join(home, "audit")).map((f) => readFileSync(path.join(home, "audit", f), "utf8")).join("");
-    for (const a of ["task.create", "task.edit", "task.move", "task.archive", "task.recurring.create", "task.recurring.archive"]) assert.match(audit, new RegExp(`"${a.replace(/\./g, "\\.")}"`), a);
+    for (const a of ["task.create", "task.edit", "task.move", "task.archive", "task.recurring.create", "task.recurring.archive"]) assert.ok(audit.includes(`"action":"${a}"`), a);
     assert.equal(audit.includes("secret goal text"), false, "the goal text stays out of the audit log");
     const records = readFileSync(path.join(home, "control", "tasks.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l) as { source: { kind: string } });
     assert.ok(records.every((x) => x.source.kind === "human"));
