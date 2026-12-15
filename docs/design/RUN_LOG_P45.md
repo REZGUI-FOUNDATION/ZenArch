@@ -53,3 +53,4 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | P4-058 | [#338](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/338) | merged | Internal security review by checklist; no critical or high finding; issues #331-#333 |
 | P5-010 | [#339](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/339) | merged | Bridge event format v1 |
 | P5-011 | [#340](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/340) | merged | Connections in the control state, human only, token hashes |
+| P5-013 | [#341](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/341) | merged | /connect door: connection token only, web pages refused |

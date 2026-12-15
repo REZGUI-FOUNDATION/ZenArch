@@ -10,6 +10,7 @@ import { runMcp } from "./mcp.ts";
 import { runPlugins } from "./plugins.ts";
 import { runRun } from "./run.ts";
 import { runDemo } from "./demo.ts";
+import { runBridge } from "./bridge.ts";
 import { runDoctor } from "./doctor.ts";
 import { runForget } from "./forget.ts";
 import { runServe } from "./serve.ts";
@@ -42,6 +43,7 @@ const COMMANDS: Record<string, Command> = {
   plugins: { summary: "Check a plugin folder, or accept it into the lock (--yes writes)", run: runPlugins },
   backup: { summary: "Copy the data home to a new folder (keys left out)", run: runBackup },
   restore: { summary: "Restore a checked backup; the current data is kept aside (--yes writes)", run: runRestore },
+  bridge: { summary: "Run a tool and forward its bridge events to ZenArch (ZENARCH_CONNECTION)", run: runBridge },
   forget: { summary: "Forget one session's data; the audit keeps that it happened (--yes writes)", run: runForget },
   update: { summary: "Check for a newer version (--yes installs)", run: runUpdate },
   uninstall: { summary: "Undo autostart, the icon and our Claude Code hooks (--yes writes)", run: (args, io) => runUninstall(args, io) },
