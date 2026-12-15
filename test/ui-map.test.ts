@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { layout, ringAngle } from "../ui/src/lib/map.ts";
+import { layout, leadOf, ringAngle } from "../ui/src/lib/map.ts";
+import { hubOf } from "../ui/src/lib/rows.ts";
 import type { Row } from "../ui/src/lib/rows.ts";
 
 const row = (key: string, kind: Row["kind"], group?: string): Row => ({ key, name: key, id: key.slice(2, 6), kind, paused: false, tool: key.startsWith("s:") ? "session" : "agents:paperclip", ...(group ? { group } : {}) });
@@ -76,4 +77,20 @@ test("map: the add slot takes the widest gap and moves when a tool connects", ()
   assert.notDeepEqual(more.add, two.add, "the slot moved to the new widest gap");
   for (const h of more.hubs) assert.notDeepEqual([h.x, h.y], [more.add.x, more.add.y]);
   assert.deepEqual(layout([...rows].reverse()).add, two.add, "same data, same slot");
+});
+
+test("map: two containers of one tool get two hubs; the container name and its top agent are on the hub", () => {
+  const a = (key: string, container: string, group: string, reportsTo?: string): Row => ({ key, name: key, kind: "idle", paused: false, tool: "agents:paperclip", container, group, ...(reportsTo ? { reportsTo } : {}) });
+  const m = layout([a("a:p:x:ceo", "x", "Lab"), a("a:p:x:dev", "x", "Lab", "a:p:x:ceo"), a("a:p:y:lead", "y", "Studio"), a("a:p:y:solo", "y", "Studio")]);
+  assert.deepEqual(m.hubs.map((h) => [h.key, h.label, h.container, h.lead, h.count]).sort(), [
+    ["agents:paperclip/x", "agents:paperclip", "Lab", "a:p:x:ceo", 2],
+    ["agents:paperclip/y", "agents:paperclip", "Studio", "a:p:y:lead", 2],
+  ]);
+  assert.equal(hubOf({ tool: "session" }), "session");
+});
+
+test("map: the lead is the top agent with the largest tree, ties by key", () => {
+  assert.equal(leadOf([]), undefined);
+  assert.equal(leadOf([{ key: "b" }, { key: "a" }]), "a");
+  assert.equal(leadOf([{ key: "a" }, { key: "b" }, { key: "c", reportsTo: "b" }]), "b");
 });

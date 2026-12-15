@@ -5,6 +5,8 @@
 // P1-078: drag a hub or an agent and the map stretches like rubber, then settles (useElastic).
 // Board 14/12/2026: the centre drags too, links are elastic curves, and an open hub shows its agents as plain linked nodes.
 // Board 15/12/2026: the centre glows in the overall state (lib/glow.ts), the most urgent wins; the word is in its title and the legend.
+// Board 15/12/2026: one hub per container (an agent company), so two containers of one tool never mix; the container's
+// name sits above its top agent (or under a closed hub), apart from the agent's own name, clipped with the full name in the title.
 // P1-073: Shift+drag, right-drag or a two-finger twist turns the map; [ ] turn by 15 degrees; the compass or N goes back to north.
 import { Maximize2, Minus, Plus, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -22,7 +24,7 @@ import { isOpen } from "../lib/tree.ts";
 import { angleAt, norm, northAt, turnView, turnedBox } from "../lib/rotate.ts";
 import type { Box } from "../lib/rotate.ts";
 import { isLive } from "../lib/contact.ts";
-import { COMPANY_TOOL, SESSION_TOOL } from "../lib/rows.ts";
+import { COMPANY_TOOL, SESSION_TOOL, hubOf } from "../lib/rows.ts";
 import type { Kind, Row } from "../lib/rows.ts";
 import { Mark } from "./Mark.tsx";
 import { CENTRE, useElastic } from "./useElastic.ts";
@@ -30,6 +32,8 @@ import { BEND, curve, middle } from "../lib/curve.ts";
 import type { Tint } from "./Mark.tsx";
 
 const NONE: ReadonlyMap<string, number> = new Map();
+/** A long name cut to `n` characters with an ellipsis; the full name goes in the title. */
+export const clip = (s: string, n = 22): string => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 const ADD = "+"; // the `tool` value while the add picker is open (no tool key is "+")
 const TINT: Record<Kind, Tint> = { needs: "torii", working: "moss", stuck: "ochre", idle: "stone" };
 const WORD: Record<Kind, Key> = { needs: "state.needs", working: "state.working", stuck: "state.stuck", idle: "state.idle" };
@@ -182,9 +186,15 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
   const adding = tool === ADD && faint.length > 0;
   const pickAdd = () => setTool(tool === ADD ? undefined : ADD);
   const ghostState = (e: CatalogEntry) => (e.status === "planned" ? t("map.ghostPlanned", { n: e.phase }) : t("map.ghostNotConnected"));
-  const mine = rows.filter((r) => r.tool === tool);
+  const mine = rows.filter((r) => hubOf(r) === tool);
   const at = tool === undefined ? undefined : contact.get(tool);
-  const toolName = (key: string) => (key === SESSION_TOOL ? t("map.toolSessions") : key.slice(COMPANY_TOOL.length));
+  const hubAt = new Map(m.hubs.map((h) => [h.key, h]));
+  const toolName = (key: string) => {
+    const h = hubAt.get(key);
+    const base = key === SESSION_TOOL ? t("map.toolSessions") : (h?.label ?? key).slice(COMPANY_TOOL.length);
+    return h?.container === undefined ? base : `${base} · ${h.container}`;
+  };
+  const leads = new Map(m.hubs.flatMap((h) => (h.lead !== undefined && h.container !== undefined ? [[h.lead, h.container] as const] : [])));
   const btn = "grid size-8 place-items-center rounded-md border border-hairline bg-raised text-stone hover:text-ink active:scale-[0.97]";
   return (
     <section aria-labelledby="map-title" className="overflow-hidden rounded-xl border border-hairline bg-raised">
@@ -229,7 +239,8 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
               <rect x="-17" y="-17" width="34" height="34" rx="9" className={`fill-sunken stroke-${TINT[h.kind]}`} strokeWidth="1.6" />
               <circle r="4" className="fill-stone" />
               <g transform="translate(15 -15)"><circle r="6.5" className="fill-raised stroke-hairline" /><Badge kind={h.kind} /></g>
-              <text y="34" textAnchor="middle" fontSize="12" fontWeight="600" className="fill-ink">{toolName(h.key)}</text>
+              <text y="34" textAnchor="middle" fontSize="12" fontWeight="600" className="fill-ink">{(h.key === SESSION_TOOL ? t("map.toolSessions") : h.label.slice(COMPANY_TOOL.length))}</text>
+              {h.container !== undefined && !open(h.key) && <text y="48" textAnchor="middle" fontSize="10.5" fontStyle="italic" className="fill-stone">{clip(h.container)}</text>}
             </g>
           ))}
           {m.hubs.map((h) => { // the +/- toggle above each hub; a closed hub shows how many it hides
@@ -260,7 +271,11 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
           )}
           {shown.map((n) => (
             <g key={n.key} transform={`translate(${n.x} ${n.y}) rotate(${-rot})`} className="map-in cursor-grab" onPointerDown={grab(n.key)}>
-              <title>{`${n.label} · ${t(WORD[n.kind])}`}</title>
+              <title>{`${n.label} · ${t(WORD[n.kind])}${leads.has(n.key) ? ` · ${t("map.container", { name: leads.get(n.key) ?? "" })}` : ""}`}</title>
+              {leads.has(n.key) && ( // the container's name above its top agent, set apart from the agent's own name
+                <g transform="translate(0 -27.5)" aria-hidden><rect x={-(clip(leads.get(n.key) ?? "").length * 2.9 + 8)} y="-7.5" width={clip(leads.get(n.key) ?? "").length * 5.8 + 16} height="15" rx="7.5" className="fill-sunken stroke-hairline" />
+                <text y="3.4" textAnchor="middle" fontSize="10" fontStyle="italic" className="fill-stone">{clip(leads.get(n.key) ?? "")}</text></g>
+              )}
               {n.kind === "needs" && <circle r="16" fill="none" className="map-pulse stroke-torii" strokeWidth="1.5" />}
               <circle r="17" className={`fill-raised stroke-${TINT[n.kind]}`} strokeOpacity=".5" />
               <g transform="translate(-11 -12)" className={n.kind === "working" ? "map-breathe" : undefined}><Mark size={22} tint={TINT[n.kind]} /></g>
