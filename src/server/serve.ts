@@ -7,6 +7,7 @@ import { createClaudeCodePlugin } from "../adapters/claude-code/plugin.ts";
 import { createPaperclipPlugin } from "../adapters/paperclip/plugin.ts";
 import { AuditLog } from "../core/audit.ts";
 import { startDecisionCleaner } from "../core/decisions-clean.ts";
+import { startPolicyInbox } from "../core/policy-audit.ts";
 import { EventBus } from "../core/events.ts";
 import { PairingBook } from "../core/pairing.ts";
 import { startRecurring } from "../core/recurring.ts";
@@ -18,8 +19,10 @@ import { activityRoute } from "./activity-route.ts";
 import { assistantRoute } from "./assistant-route.ts";
 import { auditRoute } from "./audit-route.ts";
 import { tasksRoute } from "./tasks-route.ts";
+import { handoffRoute } from "./handoff-route.ts";
 import { agentsRoute } from "./agents-route.ts";
 import { locksRoute } from "./locks-route.ts";
+import { attentionRoute } from "./attention-route.ts";
 import { chatRoute } from "./chat-route.ts";
 import { folderRoute } from "./folder-route.ts";
 import { launchRoute } from "./launch-route.ts";
@@ -73,6 +76,8 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   }
   const stream = createStream(options.home);
   const cleaner = startDecisionCleaner(options.home);
+  // Policy decisions the hooks wrote to their inbox go to the audit log every two seconds (P2-037).
+  const policyInbox = startPolicyInbox(options.home);
   // Recurring tasks (P3-015): due tasks are created once a minute while the server runs, each audited.
   const schedulerAudit = new AuditLog(options.home);
   const recurring = startRecurring(options.home, (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
@@ -81,7 +86,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   const port = options.port;
   const activity: Activity = { inFlight: 0, lastEnd: 0 };
   const pairing = new PairingBook(options.home);
-  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), agentsRoute(options.home), locksRoute(options.home), catalogRoute()];
+  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), handoffRoute(options.home), agentsRoute(options.home), locksRoute(options.home), attentionRoute(options.home), catalogRoute()];
   let restart = (): void => undefined;
   const current = options.currentVersion;
   const checker = current === undefined ? undefined : createUpdateChecker({ home: options.home, current, activity, restart: () => restart() });
@@ -113,6 +118,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
     async stop() {
       checker?.stop();
       cleaner.stop();
+      policyInbox.stop();
       recurring.stop();
       secrets.stop();
       stream.close();

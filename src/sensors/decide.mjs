@@ -3,6 +3,8 @@
 // by ZenArch with temp file + rename) and prints only allow or deny (+ message), never updatedInput or
 // updatedPermissions: ZenArch never grants itself a permission. It FAILS OPEN: no valid answer in time, or
 // any error, means no output and exit 0. No network. Not installed yet (part 4). No dependencies.
+// It asks the policy engine first (P2-036): allow when the engine allows (a remembered approval, an autonomy
+// rule, godmode), deny when it refuses, else the card.
 // Docs (read 14/12/2026): https://code.claude.com/docs/en/hooks , "PermissionRequest input" and
 // "PermissionRequest decision control" (exit code 2 is not a decision here; default timeout 600 s).
 // [TO VERIFY] that exit 0 with no output falls through to the native prompt on this event (the page says
@@ -10,10 +12,14 @@
 
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
+import { homedir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { redactDeep } from "./secrets.mjs";
 import { dataHome, truncateStrings } from "./observe.mjs";
+import { evaluate } from "./policy-engine.mjs";
+import { appendInbox, inboxEntry } from "./policy-inbox.mjs";
+import { loadPolicySettings, modeOf } from "./policy-settings.mjs";
 
 const MAX_INPUT_BYTES = 1024 * 1024;
 const DEFAULT_WAIT_MS = 25_000;
@@ -69,6 +75,29 @@ export function hookOutput(text) {
   return { hookSpecificOutput: { hookEventName: "PermissionRequest", decision } };
 }
 
+/**
+ * The policy engine's answer first (P2-036): `allow` when the engine allows, `deny` when it refuses, else
+ * undefined and the request goes to the card. Returns `{ output, entry }`. Any error means undefined (fail open).
+ */
+export function engineAnswer(text, data, userHome = homedir(), now = new Date()) {
+  try {
+    const p = JSON.parse(text);
+    if (p === null || typeof p !== "object" || p.hook_event_name !== "PermissionRequest" || typeof p.tool_name !== "string") return undefined;
+    const { policy, settings, damaged } = loadPolicySettings(data);
+    if (damaged.includes("deny")) return undefined;
+    const mode = modeOf(p.permission_mode, policy);
+    const cwd = typeof p.cwd === "string" ? p.cwd : "/";
+    const r = evaluate({ source: "agent", project: path.basename(cwd), trusted: false, mode, tool: p.tool_name, input: p.tool_input, cwd, home: userHome, data }, settings);
+    if (r.decision === "ask") return undefined;
+    const decision = r.decision === "allow" ? { behavior: "allow" } : { behavior: "deny", message: `ZenArch: ${r.why}`.slice(0, MAX_MESSAGE) };
+    const logged = r.decision === "deny" || r.rule.startsWith("approval:");
+    const entry = logged ? inboxEntry(r, { session: p.session_id, tool: p.tool_name, mode, source: "agent", hook: "PermissionRequest" }, now) : undefined;
+    return { output: { hookSpecificOutput: { hookEventName: "PermissionRequest", decision } }, entry };
+  } catch {
+    return undefined;
+  }
+}
+
 function writePending(home, record) {
   const dir = path.join(home, "decisions", "pending");
   mkdirSync(dir, { recursive: true, mode: 0o700 });
@@ -90,6 +119,16 @@ function main() {
     const home = dataHome();
     const wait = waitMs();
     const id = randomUUID();
+    const engine = home === undefined || wait === 0 || size > MAX_INPUT_BYTES ? undefined : engineAnswer(Buffer.concat(chunks).toString("utf8"), home);
+    if (engine !== undefined) {
+      try {
+        if (engine.entry !== undefined) appendInbox(home, engine.entry);
+      } catch {
+        // the answer still holds; only its audit line is lost
+      }
+      process.stdout.write(`${JSON.stringify(engine.output)}\n`);
+      process.exit(0);
+    }
     const record = home === undefined || size > MAX_INPUT_BYTES ? undefined : pendingRequest(Buffer.concat(chunks).toString("utf8"), id, new Date(), wait);
     if (record === undefined || wait === 0) process.exit(0);
     const pending = path.join(home, "decisions", "pending", `${id}.json`);

@@ -1,9 +1,11 @@
 // The Arabic words of the UI; split from i18n.ts to keep files small. Every key of the English list must exist here.
 import type { Key } from "./i18n.ts";
+import { attentionAr } from "./i18n-attention.ts";
 import { inboxAr } from "./i18n-inbox.ts";
 
 export const ar: Record<Key, string> = {
   ...inboxAr,
+  ...attentionAr,
   "tab.command": "القيادة",
   "tab.sessions": "الجلسات",
   "tab.agents": "الوكلاء",
@@ -146,6 +148,11 @@ export const ar: Record<Key, string> = {
   "conn.revoked": "ملغاة",
   "conn.never": "لا تقرير بعد",
   "conn.failed": "لم ينجح ذلك: {error}",
+  "conn.pending": "أدوات تطلب الاتصال",
+  "conn.pendingHelp": "تأكّد أن الأداة تعرض الرمز نفسه، ثم أكّد. لا يحصل أي شيء آخر على رمز.",
+  "conn.code": "الرمز",
+  "conn.confirm": "تأكيد",
+  "conn.refuse": "رفض",
   "nav.label": "الأقسام",
   "level.label": "مستوى العرض",
   "settings.local": "تُحفظ في هذا المتصفح فقط. لا يُرسل شيء إلى أي مكان.",

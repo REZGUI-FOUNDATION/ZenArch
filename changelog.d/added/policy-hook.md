@@ -1,0 +1,1 @@
+Add the policy hook for every tool call, godmode included: it prints only deny or ask, needs no running server, and stops the action with a clear reason when it cannot check it; not installed by default (thanks @reztahardz)

@@ -166,13 +166,15 @@ The entity model leaves safety-critical control to the device's own safety syste
 - B. All device actions are L4 in phase 9; observe only.
 - C. The user marks each device action as L3 or L4.
 
-Your answer:
+Your answer: A. L4: disabling, overriding or changing any safety function, any motion of a vehicle or machine, and anything the device's own safety system guards; L3 with approval: ordinary actions within the device's own limits (board 15/12/2026, by its standing answer)
 
 ## Q20. How far may a device plugin reach? (P9-064)
 The REST bridge of phase 5 polls loopback only (Q8 of phases 4 and 5).
 - **A. Loopback, and one hub on the local network that the user names (for example a home hub); no vendor cloud account.** (Recommended: the home stays local.)
 - B. Also the vendor's cloud service with the user's own token, after an amendment to rule 4.
 - C. Loopback only.
+
+Note (run `phase-9-10`, 15/12/2026): a home hub usually needs a token, which rule 4 forbids storing, so the standing answer does not cover this question; P9-064 waits. See [P9-061](P9-061-device-family.md).
 
 Your answer:
 
@@ -199,14 +201,14 @@ Your answer:
 - B. One approver always, until the owner sets a rule.
 - C. Two approvers for every L2 and L3 action.
 
-Your answer:
+Your answer: A. When more than one human has the approver role, L3 needs two approvers and L2 one; the owner may raise this per kind of action, never below one (board 15/12/2026, by its standing answer)
 
 ## Q24. May the cockpit send commands to an edge node? (P10-062)
 - **A. Not in phase 10: edge nodes report only; commands come later, after a design of their own.** (Recommended: the control plane stays in one place while the data plane is proven.)
 - B. Yes, signed, after the cockpit's policy engine, audited on both sides.
 - C. Yes, and the node also checks its own local policy.
 
-Your answer:
+Your answer: A. Not in phase 10: edge nodes report only; commands come later, after a design of their own (board 15/12/2026, by its standing answer)
 
 ## Q25. What is the enterprise edition? (no rows yet)
 ROADMAP.md: the core stays MIT; paid offers, if any, are optional services or add-ons, never a locked core. [TO COMPLETE] by the board.

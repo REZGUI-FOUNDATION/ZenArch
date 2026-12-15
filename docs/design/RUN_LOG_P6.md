@@ -11,4 +11,10 @@ One line per task of the phase 6 cloud run (`phase-6` in [tasks/runs.md](../../t
 | P6-040 | [#427](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/427) | merged | Design note webhooks: incoming through the connections door, board Q4 answered A by the standing answer; outgoing by board Q5 A; split adds P6-048 |
 | P6-041 | [#438](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/438) | merged | Design note inbox: a pure fold over stored items plus a read-state log; split adds P6-049 |
 | P6-060 | [#445](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/445) | merged | Design note bot profile format v1; split adds P6-069 |
-| P6-061 | [TO COMPLETE] | open | Design note capture; board Q6 answered A by the standing answer; split adds P6-070 |
+| P6-061 | [#451](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/451) | merged | Design note capture; board Q6 answered A by the standing answer; split adds P6-070 |
+| P6-004 | [#459](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/459) | merged | Paired phones: 8-digit code, 5 minutes, one use, 5 tries; token hash only; 4 tests |
+| P6-006 | [#466](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/466) | merged | Manifest and shell-only service worker; checked in Chromium on 127.0.0.1: registered, shell cached, no /api/ |
+| P6-012 | [#470](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/470) | merged | Phone settings in phone.json, off by default; private address on an interface only; 5 tests |
+| P6-003 | - | waiting | serve.ts is changed by open PRs #469 and #464 of other runs; taken after they merge |
+| P6-069 | [#476](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/476) | merged | Pure check of a bot profile, format v1; 4 tests |
+| P6-025 | [TO COMPLETE] | open | Bots lead mark in bots-lead.json: one agent, needs a may-lead mark, human only, audited; 3 tests |
