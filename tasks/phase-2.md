@@ -82,7 +82,7 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
 | P2-060 | When to wake the lead session, and the brief format | design | ✅ done | board | - | [design](../docs/design/P2-decisions.md) |
-| P2-061 | Core: build the brief from the situation report (pure, Markdown) | feat | 🟢 ready | any | P2-060 | [design](../docs/design/P2-decisions.md) |
+| P2-061 | Core: build the brief from the situation report (pure, Markdown) | feat | ✅ done | any | P2-060 | [design](../docs/design/P2-decisions.md) |
 | P2-062 | Wake the lead session with the brief (uses the existing launch) | feat | 🟢 ready | any | P2-061 | [design](../docs/design/P2-decisions.md) |
 | P2-063 | The rule for replacing a lead session by a fresh one as its context grows | design | ✅ done | board | P2-060 | [design](../docs/design/P2-decisions.md) |
 | P2-064 | Core: write the hand-over brief between the old and the new lead session | feat | 🟢 ready | any | P2-063, P2-061 | [design](../docs/design/P2-decisions.md) |
