@@ -2,7 +2,7 @@
 #   irm https://rezgui-foundation.github.io/ZenArch/install.ps1 | iex
 # It checks for Node.js 24 or newer. With no Node.js at all it asks once (Y/n) and installs the LTS with winget;
 # without winget, or with an older Node.js, it stops with the exact command to get it. $env:ZENARCH_YES = '1' answers yes.
-# Then it runs `npm install -g zenarch`, or installs the GitHub Release package if zenarch is not on npm yet.
+# Then it installs the package of the GitHub Release. zenarch is not on npm yet, so it never asks npm for that name.
 # $env:ZENARCH_PACKAGE = <file, URL or npm spec> installs that instead (for testing a local `npm pack` output).
 # At the end it starts ZenArch: the desktop icon, autostart at login, and the cockpit opens in your browser (P1-060).
 # $env:ZENARCH_NO_START = '1' skips that last step (CI and tests).
@@ -74,13 +74,7 @@
   Show-Mark
   Done 'Node.js' (node -v)
 
-  $source = 'zenarch'
-  if ($env:ZENARCH_PACKAGE) { $source = $env:ZENARCH_PACKAGE }
-  else { npm view zenarch version *> $null }
-  if (-not $env:ZENARCH_PACKAGE -and $LASTEXITCODE -ne 0) {
-    Put '  zenarch is not on npm yet: installing the GitHub Release package.' dim -End
-    $source = $tarball
-  }
+  $source = if ($env:ZENARCH_PACKAGE) { $env:ZENARCH_PACKAGE } else { $tarball }
 
   Step 'ZenArch'
   $out = npm install -g $source --no-fund --no-audit --loglevel=error 2>&1

@@ -8,7 +8,7 @@ Phase 1 (parts 1.1 to 1.10) is built. This file holds the 0.1.0 release steps an
 |---|---|---|---|---|---|---|
 | P1-001 | Board test of the 0.1.0 package on Windows | test | ✅ done | board | - | #111 |
 | P1-002 | Final yes from the board to publish 0.1.0 (given 15/12/2026, answer 6a; released without P1-066 and P1-020, answers 1b and 2c) | design | ✅ done | board | P1-015, P1-019, P1-045, P1-046, P1-047, P1-060, P1-061, P1-062, P1-063, P1-065, P1-067, P1-068 | #111 |
-| P1-003 | Publish to npm, tag v0.1.0, GitHub Release | chore | 🙋 board | board | P1-002 | #111 |
+| P1-003 | Tag v0.1.0 and publish the GitHub pre-release (15/12/2026) | chore | ✅ done | board | P1-002 | #111 |
 | P1-004 | Seven days of real use (phase 1 exit condition), frictions filed as issues | test | 🙋 board | board | P1-003 | ROADMAP.md |
 | P1-081 | The "Needs you" tile showed 0 while a company approval waited (the header said 1): the tile counted only rows; header, tile and the Needs you panel now share one count | bug | ✅ done | any | - | - |
 | P1-082 | Timing test "a hanging user command is stopped by the timeout" (statusline) took 8025 ms against its 8000 ms limit once on a busy dual-core Windows PC; passes alone in about 3 s. Measure the margin and make the limit fit a slow machine | test | ✅ done | any | - | - |
@@ -74,6 +74,7 @@ Phase 1 (parts 1.1 to 1.10) is built. This file holds the 0.1.0 release steps an
 | P1-067 | Release notes say plainly that macOS and Linux were not tried live yet (P1-017, P1-018) | docs | ✅ done | any | - | #111 |
 | P1-068 | Flaky CI tests on Node 24: local model routes (ubuntu) and cockpit-to-channel (macOS) failed once on #197 and passed on rerun | bug | ✅ done | any | - | #197 |
 | P1-069 | Reserve the ZenArch names the board chooses (npm org, other registries) before or with the release | chore | 🙋 board | board | - | #111 |
+| P1-101 | Publish on npm: on hold until the board asks for it (15/12/2026); the same PR sets `ON_NPM` to true and points the installers at npm | chore | 🙋 board | board | P1-069 | #111 |
 | P1-070 | The chat reply works when ZenArch runs as a Claude Code plugin: the instructions name no fixed tool prefix, and `setup` also allows `mcp__plugin_zenarch_zenarch__zenarch_reply` | bug | ✅ done | any | - | Live test 14/12/2026: the message arrived, the answer stayed in the terminal |
 | P1-071 | A new chat launches with `--channels plugin:zenarch@zenarch-local` when the plugin is installed, allowed by managed settings and not shadowed by a hand-registered `zenarch` server; else the old development flag | feat | ✅ done | any | P1-070 | Claude Code suppresses a plugin server that duplicates a manual one (debug log 14/12/2026) |
 | P1-072 | Installer: add the local marketplace and the `zenarch` plugin, then allow its channel in managed settings with one admin prompt; merge into an existing managed-settings.json, never overwrite it; remove a hand-registered `zenarch` server after a backup | feat | ✅ done | any | P1-071 | Board OK for one admin question (14/12/2026) |
