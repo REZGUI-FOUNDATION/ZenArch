@@ -4,3 +4,4 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 
 | Task | PR | State | Result |
 |---|---|---|---|
+| P4-001, P4-002 | [#273](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/273) | merged | Design notes; split into P4-010 to P4-023; board Q1, Q2 |
