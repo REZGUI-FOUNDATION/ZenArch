@@ -16,8 +16,8 @@ ZenArch is safe to trust with more autonomy: third-party plugins run isolated, t
 
 | ID | Milestone | What you get | Done when | Status | Tasks |
 |---|---|---|---|---|---|
-| M4-A | Plugin isolation | Third-party plugins in their own process under Node's permission model | An undeclared write by a plugin is refused (test) | 🎨 design | P4-001 |
-| M4-B | Plugin check | Security and license check, sha256 manifest, pinned versions, one-command rollback | A changed plugin file is detected; rollback works | 🎨 design | P4-002 |
+| M4-A | Plugin isolation | Third-party plugins in their own process under Node's permission model | An undeclared write by a plugin is refused (test) | 🔨 doing | P4-001, P4-010 to P4-016 |
+| M4-B | Plugin check | Security and license check, sha256 manifest, pinned versions, one-command rollback | A changed plugin file is detected; rollback works | 🔨 doing | P4-002, P4-017 to P4-023 |
 | M4-C | Audit verification | A command that verifies the hash chain | A tampered audit line is detected (test) | 🎨 design | P4-003 |
 | M4-D | Sensitivity levels | Data marked by sensitivity, enforced before any send | A sensitive item is held back in a test | 🎨 design | P4-004 |
 | M4-E | Autonomy ladder | Autonomy per agent, project and kind of action, never one global switch | The system never grants itself a permission (test) | 🎨 design | P4-005 |
