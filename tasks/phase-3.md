@@ -47,7 +47,7 @@ The tasks of phase 3, one pull request each. What the phase delivers and its mil
 | P3-041 | CLI: `zenarch task add`, `move`, `list` as callers of `requestAction`, with the source `agent` (board 15/12/2026, Q6) | feat | ✅ done | any | P3-040 | [Q6](../docs/design/BOARD_QUESTIONS_P3.md) |
 | P3-042 | MCP: write tools listed only in channel mode, each one a `requestAction` with the agent source | feat | ✅ done | any | P3-040 | - |
 | P3-043 | Test: an action the policy denies is refused and writes only its audit line (milestone M3-D) | test | ✅ done | any | P3-040 | - |
-| P3-044 | Docs: `docs/actions.md` (kinds, sources, the one path down) | docs | 🟢 ready | any | P3-040 | - |
+| P3-044 | Docs: `docs/actions.md` (kinds, sources, the one path down) | docs | ✅ done | any | P3-040 | - |
 | P3-045 | Core: lock files `control/locks/<sha256>.json` taken with an exclusive create, a 10-minute lease, renewal and take-over of an expired lock (pure parts tested) | feat | ✅ done | any | P3-005, P3-010 | - |
 | P3-046 | Sensor: `lock.mjs` PreToolUse hook on the file-edit tools: take or renew, or deny when another session holds the file; fails open; within the hook speed budget | feat | ✅ done | any | P3-045 | - |
 | P3-047 | Test: a second session on a locked file is refused, then gets it after release or lease end (milestone M3-E) | test | ✅ done | any | P3-046 | - |
