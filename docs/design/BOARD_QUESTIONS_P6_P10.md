@@ -10,7 +10,7 @@ Rule 6: the server binds `127.0.0.1`; a wider binding must require authenticatio
 - B. Only the agent tool's native remote control. ZenArch adds no listener; decisions of other tools stay on the PC.
 - C. A public tunnel service the user sets up. Not recommended: the cockpit becomes reachable from the internet.
 
-Your answer:
+Your answer: A. A private network the user already runs; a second listener on the address the user picks, off by default, a phone paired from the PC screen (board 15/12/2026, by its standing answer)
 
 ## Q2. What may a phone push carry? (P6-007)
 A web push passes through the browser maker's push service, so it leaves the PC (rule 5). Push and the service worker may need a secure context (HTTPS) on a private-network address [TO VERIFY] in P6-002.
