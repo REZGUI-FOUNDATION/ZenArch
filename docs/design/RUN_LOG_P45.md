@@ -15,3 +15,4 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | P4-016 | [#289](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/289) | merged | docs/plugin-isolation.md (its AGENTS.md line landed in the next PR) |
 | P4-024 | [#291](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/291) | merged | zenarch audit verify; 3 tests |
 | P4-025 | [#293](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/293) | merged | Milestone test M4-C; 6 tamper cases |
+| P4-026 | [#294](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/294) | merged | --head option; cut tail detected |
