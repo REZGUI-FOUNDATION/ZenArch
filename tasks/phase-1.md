@@ -39,7 +39,7 @@ Phase 1 (parts 1.1 to 1.10) is built. This file holds the 0.1.0 release steps an
 | P1-032 | Split the chosen chat design into build rows (P1-033 to P1-037) | design | ✅ done | any | P1-031 | - |
 | P1-033 | Composer like Claude's chat: + menu, mic and send in the box; footer with project, Local, branch, model and mode; features not built yet shown grey with their phase | feat | ✅ done | any | P1-032 | - |
 | P1-034 | Model and source picker in the footer, like Claude's model menu: Claude session or a local gateway model, switched in one click | feat | ✅ done | any | P1-033 | - |
-| P1-035 | Several saved local gateways (for example FreeLLMAPI and OmniRoute), each with its models in the picker | feat | 🟢 ready | any | P1-034 | - |
+| P1-035 | Several saved local gateways (for example FreeLLMAPI and OmniRoute), each with its models in the picker: split into P1-094 to P1-098 | feat | 🎨 design | any | P1-034 | #247 |
 | P1-036 | Footer shows the git branch of the session's folder (read only) | feat | 🟢 ready | any | P1-033 | - |
 | P1-037 | Follow Claude's chat: at each tech watch, compare its composer with ours and add a row for each change | chore | 🟢 ready | day | P1-033 | - |
 | P1-038 | CI: the macos-26-intel jobs were cancelled after 15-20 minutes without starting (no runner) on #190 and #191; check the runner label or drop the Intel leg | bug | ✅ done | any | - | #190 |
@@ -54,6 +54,11 @@ Phase 1 (parts 1.1 to 1.10) is built. This file holds the 0.1.0 release steps an
 | P1-047 | A new chat starts quietly: its terminal opens minimized, nothing to type, the chat appears in the cockpit | feat | ✅ done | any | P1-071 | The plugin channel (`--channels plugin:zenarch@zenarch-local`, allowed by managed settings) starts with no confirmation: tried live 14/12/2026. `QUIET_START` follows the plugin check |
 | P1-048 | The chat box is always on: with no open chat, the first message starts a new Claude chat in the last folder and is sent when it is ready | feat | ✅ done | any | P1-043 | - |
 | P1-049 | Godmode: Bypass permissions in the permission menu, after a warning, audited (board amendment to rule 4, 14/12/2026) | feat | ✅ done | board | P1-046 | - |
+| P1-094 | Core: `assistant.json` keeps a list of saved gateways (id, name, endpoint, images), each with its own owner-only key file, and the active gateway and model; the old single gateway is read as the first one, `readSettings().local` stays the active one | feat | 🟢 ready | any | P1-034 | #247 |
+| P1-095 | Server: `/api/assistant` lists the saved gateways (key set or not, never the key), adds, edits, removes one and picks the active gateway and model; a saved key goes only to its own gateway; every change audited | feat | 🟢 ready | any | P1-094 | #247 |
+| P1-096 | UI: the Local model card lists the saved gateways, with add, edit, test and remove for each | feat | 🟢 ready | any | P1-095 | #247 |
+| P1-097 | UI: the model picker shows each saved gateway as a source with its own models; one click switches gateway and model | feat | 🟢 ready | any | P1-095 | #247 |
+| P1-098 | Docs: several saved gateways in `docs/local-model.md` | docs | 🟢 ready | any | P1-096, P1-097 | #247 |
 
 ## Easy install (board 14/12/2026: install and launch must suit non-technical users, no manual steps)
 
