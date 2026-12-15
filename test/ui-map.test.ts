@@ -68,7 +68,7 @@ test("map: with no tool the add slot points straight up from the centre", () => 
 test("map: the add slot takes the widest gap and moves when a tool connects", () => {
   const one = layout([row("s:aaaa1", "idle")]);
   slotInWidestGap(one);
-  assert.ok(one.add.y > 0, "one hub at the top: the slot goes to the bottom");
+  assert.ok(one.add.x > 0, "one hub on the left: the slot goes to the right");
   const two = layout(rows);
   slotInWidestGap(two);
   const more = layout([...rows, { ...row("s:x", "idle"), key: "x:1", tool: "agents:other" }]);

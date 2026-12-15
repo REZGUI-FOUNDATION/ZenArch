@@ -28,7 +28,7 @@ export interface MapLayout {
   box: { x: number; y: number; w: number; h: number };
 }
 
-const LEAF = 34; // room around a row node: neighbours never closer than 68, past their push radius (30 + 30)
+const LEAF = 40; // room around a row node: neighbours never closer than 80, past their push radius (30 + 30), so labels clear
 const OWN_BOX = 30; // room around a container node
 const OWN_HUB = 40; // room around a tool node (its push radius)
 const CLEAR = 110; // room kept around the centre (its push radius 64, plus labels)
@@ -59,7 +59,7 @@ export function layout(rows: readonly Row[], max = 30, open: (key: string, count
   const nodes: MapNode[] = [];
   const room = (key: string, n: number, own: number) => (open(key, n) ? flower(n, LEAF, own).extent : own);
   keys.forEach((key, i) => {
-    const a = -Math.PI / 2 + (2 * Math.PI * i) / keys.length;
+    const a = Math.PI + (2 * Math.PI * i) / keys.length; // the first tool on the left: the panel is wide, so two tools sit side by side
     const members = [...(groups.get(key) ?? [])].sort(byKey);
     const head = members[0];
     const hub: MapHub = { key, label: head?.tool ?? key, x: 0, y: 0, kind: "idle", needs: members.filter((r) => r.kind === "needs").length, count: members.length, kids: members.length, reach: 0, tree: key.startsWith(COMPANY_TOOL) };
