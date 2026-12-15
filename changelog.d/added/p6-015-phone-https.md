@@ -1,0 +1,1 @@
+HTTPS for phone access: the human can give the paths of a certificate and key they already have, and the phone listener then serves https and marks the phone cookie Secure; ZenArch makes no certificate (thanks @reztahardz)

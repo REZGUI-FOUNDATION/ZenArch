@@ -1,0 +1,1 @@
+Core: ask the human once per delegation tree: an agent's first child task in a tree always asks, even with an autonomy rule that allows it; once the human approves the tree, later children go to the autonomy rules. (thanks @reztahardz)
