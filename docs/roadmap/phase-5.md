@@ -14,7 +14,7 @@ Four agents of different kinds run from the same screen, a developer adds a new 
 | ID | Milestone | What you get | Done when | Status | Tasks |
 |---|---|---|---|---|---|
 | M5-A | Second orchestrator | Another agent company next to Paperclip | Its agents show with status in a test | ✅ done | P5-001, P5-021 to P5-025 |
-| M5-B | Generic ACP adapter | More interactive agent CLIs without one adapter each | Two ACP tools show in a test [TO VERIFY] which ones | 🔨 doing | P5-002, P5-026 to P5-030 |
+| M5-B | Generic ACP adapter | More interactive agent CLIs without one adapter each | Two ACP tools show in a test [TO VERIFY] which ones | ✅ done | P5-002, P5-026 to P5-030 |
 | M5-C | Bridges and `/connect` | stdio, HTTP and REST bridges, a connection screen, heartbeats | A bridged tool connects, reports and goes quiet in tests | ✅ done | P5-003, P5-010 to P5-016 |
 | M5-D | Cost per agent | What each agent costs, honestly labelled | Every cell is a value, zero or "not recorded" with the reason | ✅ done | P5-004, P5-017 to P5-020 |
 | M5-E | Two-command install | Install on a clean machine in two commands | Passes on clean Windows, macOS and Linux in CI | 🔨 doing | P5-005, P5-031 to P5-037 |

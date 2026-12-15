@@ -15,6 +15,7 @@ import { refusedEntry, readAcpAgents } from "./agents.ts";
 import { ACP } from "./fold.ts";
 import { askHuman } from "./permission.ts";
 import { AcpLink } from "./rpc.ts";
+import { AcpBoard } from "./snapshot.ts";
 
 export interface AcpSession {
   /** ZenArch's id for this run (the journal key). */
@@ -29,6 +30,8 @@ export interface LaunchOptions {
   spawn?: typeof nodeSpawn;
   /** Wait for a human answer to a permission request (permission.ts default). */
   waitMs?: number;
+  /** Shared by every launch of this process, so the register sees all ACP sessions (P5-030). */
+  board?: AcpBoard;
 }
 
 /** The child's environment: the user's, without ZenArch's own variables. */
@@ -44,8 +47,10 @@ export async function launchAcp(home: string, name: string, folder: string, o: L
   if (why !== undefined) throw new Error(why);
   const session = randomUUID();
   const journal = new Journal(home);
+  const board = o.board;
   const log = (type: string, data: Record<string, unknown>): void => {
-    journal.append(type, { session, ...data }, { source: "acp" });
+    const record = journal.append(type, { session, ...data }, { source: "acp" });
+    board?.note(record);
   };
   new AuditLog(home).append({ actor: "human", action: "acp.launch", target: session, detail: { agent: name, command: entry.command, args: entry.args, folder } });
   const child: ChildProcess = (o.spawn ?? nodeSpawn)(entry.command, entry.args, { cwd: folder, env: agentEnv(), shell: false, stdio: ["pipe", "pipe", "ignore"], windowsHide: true });

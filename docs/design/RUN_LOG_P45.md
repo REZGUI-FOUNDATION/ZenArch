@@ -95,4 +95,5 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | P5-024 | [#491](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/491) | merged | Gateway shared secret: owner-only file, human only, audited without the value, left out of backups |
 | P5-048 | [#497](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/497) | merged | OpenClaw opt-in: serve --openclaw with a loopback address; openclaw secret from stdin |
 | P5-025 | [#506](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/506) | merged | OpenClaw setup and limits; milestone M5-A done |
-| P5-029 | (this PR) | done | ACP launch from the human's list, never Claude; audited; an unanswered permission is rejected |
+| P5-029 | [#513](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/513) | merged | ACP launch from the human's list, never Claude; audited; an unanswered permission is rejected |
+| P5-030 | (this PR) | done | Two fake ACP agents show in the register; milestone M5-B done |
