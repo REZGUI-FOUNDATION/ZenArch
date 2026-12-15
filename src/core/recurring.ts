@@ -7,7 +7,7 @@
 import { randomBytes } from "node:crypto";
 import { appendRecord, readRecords } from "./control.ts";
 import type { Source } from "./control.ts";
-import { nextRun, parseRecurrence } from "./recurrence.ts";
+import { nextRun, parseRecurrence, runAfter } from "./recurrence.ts";
 import type { Recurrence } from "./recurrence.ts";
 import { checkFields, createTask } from "./tasks.ts";
 import type { TaskFields } from "./tasks.ts";
@@ -75,10 +75,10 @@ export function tick(home: string, now: Date, audit: AuditFn = () => undefined, 
   for (const t of readTemplates(home)) {
     if (t.archived) continue;
     const due: Date[] = [];
-    let at = nextRun(t.rule, new Date(t.last), t.timeZone);
-    while (at.getTime() <= now.getTime() && due.length < MAX_COUNT) {
+    let at = runAfter(t.rule, new Date(t.last), t.timeZone);
+    while (at !== undefined && at.getTime() <= now.getTime() && due.length < MAX_COUNT) {
       due.push(at);
-      at = nextRun(t.rule, at, t.timeZone);
+      at = runAfter(t.rule, at, t.timeZone);
     }
     const latest = due.at(-1);
     if (latest === undefined) continue;
@@ -95,6 +95,8 @@ export function tick(home: string, now: Date, audit: AuditFn = () => undefined, 
       audit({ action: "task.recurring.run", target: t.id, detail: { task: task.id, at: latest.toISOString(), ...(catchUp ? { catchUp: true } : {}) } });
       created.push(task.id);
     } else appendRecord(home, RECURRING_LOG, { source, op: "recurring.skip", id: t.id, data: { at: latest.toISOString(), count: missed } }, now);
+    // A one-off reminder has no later run: it archives itself once handled (P9-004).
+    if ("once" in t.rule) appendRecord(home, RECURRING_LOG, { source, op: "recurring.archive", id: t.id }, now);
   }
   return created;
 }
@@ -130,7 +132,7 @@ export function runsBetween(templates: readonly Template[], from: Date, to: Date
   const out: { id: string; title: string; at: string }[] = [];
   for (const t of templates) {
     if (t.archived) continue;
-    for (let at = nextRun(t.rule, start, t.timeZone); at.getTime() < to.getTime() && out.length < CALENDAR_MAX_RUNS; at = nextRun(t.rule, at, t.timeZone)) {
+    for (let at = runAfter(t.rule, start, t.timeZone); at !== undefined && at.getTime() < to.getTime() && out.length < CALENDAR_MAX_RUNS; at = runAfter(t.rule, at, t.timeZone)) {
       out.push({ id: t.id, title: t.fields.title ?? "", at: at.toISOString() });
     }
   }
