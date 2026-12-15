@@ -1,13 +1,14 @@
 // zenarch shortcut on|off (#169): a "ZenArch" icon that opens the cockpit with no window left open.
 // Windows: desktop + Start menu .lnk (PowerShell, WScript.Shell). Linux: .desktop in the menu and on the desktop.
-// macOS: ~/Applications/ZenArch.app (no icon yet [TO COMPLETE]). Per user only, no admin rights.
+// macOS: ~/Applications/ZenArch.app with the brand icon (Contents/Resources/ZenArch.icns, P1-016). Per user only, no admin rights.
 // The icon runs `zenarch --no-wait` (on Windows through wscript.exe and assets/zenarch-launch.js, no window); the first `zenarch` adds it once (marker <home>/shortcut-added).
 import { execFileSync } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cliBin, desktopArg, type Platform } from "./autostart.ts";
+import { appIcns } from "./icns.ts";
 import type { Io } from "./main.ts";
 import { say } from "./say.ts";
 
@@ -46,6 +47,11 @@ export function windowsScript(on: boolean, node: string, bin: string, icon: stri
   return [...lines, "}"].join("\n");
 }
 
+/** Info.plist of ZenArch.app; CFBundleIconFile names Contents/Resources/ZenArch.icns. Pure. */
+export function macInfoPlist(): string {
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<plist version="1.0"><dict><key>CFBundleName</key><string>ZenArch</string><key>CFBundleExecutable</key><string>ZenArch</string><key>CFBundleIconFile</key><string>ZenArch</string><key>CFBundlePackageType</key><string>APPL</string></dict></plist>\n`;
+}
+
 /** Linux .desktop entry or the macOS app launcher script. Pure. */
 export function launcherContent(platform: Exclude<Platform, "win32">, node: string, bin: string, icon: string): string {
   if (platform === "darwin") return `#!/bin/sh\nexec '${node.replace(/'/g, "'\\''")}' '${bin.replace(/'/g, "'\\''")}' --no-wait\n`;
@@ -74,7 +80,9 @@ export function applyShortcut(on: boolean, platform: Platform = currentPlatform(
     else if (platform === "darwin") {
       const exe = path.posix.join(file, "Contents", "MacOS", "ZenArch");
       mkdirSync(path.posix.dirname(exe), { recursive: true });
-      writeFileSync(path.posix.join(file, "Contents", "Info.plist"), `<?xml version="1.0" encoding="UTF-8"?>\n<plist version="1.0"><dict><key>CFBundleName</key><string>ZenArch</string><key>CFBundleExecutable</key><string>ZenArch</string><key>CFBundlePackageType</key><string>APPL</string></dict></plist>\n`);
+      writeFileSync(path.posix.join(file, "Contents", "Info.plist"), macInfoPlist());
+      mkdirSync(path.posix.join(file, "Contents", "Resources"), { recursive: true });
+      writeFileSync(path.posix.join(file, "Contents", "Resources", "ZenArch.icns"), appIcns(readFileSync(iconFile("png"))));
       writeFileSync(exe, launcherContent(platform, node, bin, ""));
       chmodSync(exe, 0o755);
     } else {
