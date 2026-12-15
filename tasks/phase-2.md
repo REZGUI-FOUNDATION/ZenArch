@@ -41,7 +41,7 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | P2-032 | Core: policy engine module (pure) with the fixed deny list D1 to D6; it cannot be replaced by a plugin | feat | ✅ done | any | P2-021, P2-030, P2-031 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-033 | `normal` and `godmode`: what each mode allows without asking (board 15/12/2026) | design | ✅ done | board | P2-020, P2-030 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-034 | Core: modes in settings and in the policy engine | feat | ✅ done | any | P2-032, P2-033 | [design](../docs/design/P2-030-policy-engine.md) |
-| P2-035 | Test: every deny-list case refused in both modes (exit condition) | test | 🟢 ready | any | P2-034 | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-035 | Test: every deny-list case refused in both modes (exit condition) | test | ✅ done | any | P2-034 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-036 | The decision hook asks the policy engine first: allow when the engine allows, else the card | feat | ✅ done | any | P2-034, P2-003 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-037 | Audit: every policy decision with its rule, mode and source; the server moves the hook's inbox lines to the audit log | feat | ✅ done | any | P2-032 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-038 | UI: mode switch in the godmode bar, with a clear word for the current mode | feat | 🟢 ready | any | P2-034 | [design](../docs/design/P2-030-policy-engine.md) |
@@ -115,7 +115,7 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 |---|---|---|---|---|---|---|
 | P2-090 | Five attention levels, quiet hours and "why now?" (board approves) | design | ✅ done | board | - | [design](../docs/design/P2-decisions.md) |
 | P2-091 | Core: the attention level of each alert (pure) | feat | ✅ done | any | P2-090 | [design](../docs/design/P2-decisions.md) |
-| P2-092 | Settings: quiet hours | feat | 🔨 doing | any | P2-091 | [design](../docs/design/P2-decisions.md) |
+| P2-092 | Settings: quiet hours | feat | ✅ done | any | P2-091 | [design](../docs/design/P2-decisions.md) |
 | P2-093 | UI: "why now?" on every alert | feat | 🟢 ready | any | P2-091 | [design](../docs/design/P2-decisions.md) |
 | P2-094 | Test: quiet hours hold back alerts below the chosen level | test | 🟢 ready | any | P2-092 | [design](../docs/design/P2-decisions.md) |
 

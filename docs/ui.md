@@ -48,7 +48,7 @@ The first screen is the command screen. Its spirit is "the human talks to the le
 - **Command map:** see the next section.
 - **Activity:** the newest events from `GET /api/activity` in words (ran Bash, edited a file, asked permission). The server sends allow-listed fields only, never prompts or commands.
 - **Jump box:** Ctrl+K (Cmd+K) or the "Jump to" button: pages, sessions and agents, filtered as you type.
-- **Bell:** the count of what needs you, on a `torii` circle. Browser notifications are opt-in in Settings, off by default, shown by the browser only.
+- **Bell:** the count of what needs you, on a `torii` circle. Browser notifications are opt-in in Settings, off by default, shown by the browser only. Quiet hours (P2-092), off until set, hold them except critical alerts (or down to the level the human picks) and send one digest notification when the hours end; the held count lives in the open tab only.
 - **Command bar:** talks to the selected session when that session has a live ZenArch channel (#115): pick a session in the rows, type, Enter sends, Shift+Enter adds a line. The conversation shows above the bar as plain text. Any other session stays read only and the bar says why.
 - **Phone:** below `lg`, Needs you and Activity come before the map, the map is shorter and the tiles take two columns.
 

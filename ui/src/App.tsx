@@ -17,6 +17,8 @@ import { UpdateBanner } from "./components/UpdateBanner.tsx";
 import { useAlerts } from "./hooks/useAlerts.ts";
 import { useLive } from "./hooks/useLive.ts";
 import { useNow } from "./hooks/useNow.ts";
+import { useQuiet } from "./hooks/useQuiet.ts";
+import { isQuietAt } from "./lib/quiet.ts";
 import { useAssistantSync } from "./hooks/useAssistantSync.ts";
 import { usePrefs } from "./hooks/usePrefs.ts";
 import { useTab } from "./hooks/useTab.ts";
@@ -71,7 +73,9 @@ export function App() {
   const page = t(`tab.${tab}` as Key);
   useEffect(() => { document.title = pageTitle(needs, page); }, [needs, page]); // P2-042: the count in the browser tab
   // Opt-in notification and beep for a NEW Needs-you item (nothing leaves this machine).
-  useAlerts(s ? splitMuted(toAsks(s), prefs.muted).shown.map((a) => a.key) : undefined, prefs, (n) => t("top.waitSome", { n }));
+  const [quiet, setQuiet] = useQuiet();
+  useAlerts(s ? splitMuted(toAsks(s), prefs.muted).shown.map((a) => a.key) : undefined, prefs, (n) => t("top.waitSome", { n }),
+    { now: isQuietAt(quiet, new Date(now)), passes: quiet.passes, digest: (n) => t("quiet.digest", { n }) });
   const pins: Pins = { muted: prefs.muted, pinned: prefs.pinned, onMute: (id) => setPrefs({ muted: toggleId(prefs.muted, id) }), onPin: (id) => setPrefs({ pinned: toggleId(prefs.pinned, id) }) };
   const dark = prefs.theme === "dark" || (prefs.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
   return (
@@ -88,7 +92,7 @@ export function App() {
             <ChooseAssistant t={t} noticeSeen={prefs.launchNoticeSeen === true} onNoticeSeen={() => setPrefs({ launchNoticeSeen: true })}
               onPick={(assistant, session) => { setFresh(session); setPrefs({ assistant }); }} />
           )}
-          {tab === "settings" && <Settings prefs={prefs} set={setPrefs} t={t} onKeys={() => setHelp(true)} update={update} onUpdate={refreshUpdate} />}
+          {tab === "settings" && <Settings prefs={prefs} set={setPrefs} t={t} onKeys={() => setHelp(true)} quiet={quiet} onQuiet={setQuiet} update={update} onUpdate={refreshUpdate} />}
           {chosen && tab === "command" && s && <Command s={s} live={live} now={now} t={t} lang={lang} level={prefs.level} voice={speechSupported(window as unknown as SpeechHost)} voiceOn={prefs.voice} onVoiceOn={() => setPrefs({ voice: true })} assistant={prefs.assistant} onAssistant={(assistant) => setPrefs({ assistant })} pins={pins} noticeSeen={prefs.launchNoticeSeen === true} onNoticeSeen={() => setPrefs({ launchNoticeSeen: true })} initialSession={fresh} />}
           {chosen && tab === "needs" && s && <NeedsTab s={s} live={live} t={t} lang={lang} pins={pins} />}
           {chosen && tab === "sessions" && s && <Sessions s={s} t={t} lang={lang} pins={pins} />}
