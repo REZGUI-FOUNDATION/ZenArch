@@ -5,7 +5,7 @@ import { isLive, lastContact, LIVE_MS } from "../ui/src/lib/contact.ts";
 
 const agent = { nativeStatus: "idle", openIssues: 0, liveRuns: 0, paused: false, ended: false, state: "idle" as const };
 const s: Sitrep = {
-  from: "", to: "", sessions: [], needsYou: [], quota: { recorded: false, why: "t" },
+  from: "", to: "", sessions: [], needsYou: [], autoRuns: [], quota: { recorded: false, why: "t" },
   agents: [{ company: "c", source: "paperclip", seenAt: "2026-12-14T10:05:00.000Z", pendingApprovals: 0, agents: [
     { ...agent, agent: "a", name: "A", lastHeartbeatAt: "2026-12-14T10:00:10.000Z" },
     { ...agent, agent: "b", name: "B", lastHeartbeatAt: "2026-12-14T10:00:40.000Z" },

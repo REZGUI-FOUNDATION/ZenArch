@@ -4,6 +4,8 @@
 // the state comes from folding ALL records up to `to`. It never invents a number.
 
 import { foldAgents } from "./agents.ts";
+import { activeAutoRuns } from "./autorun.ts";
+import type { AutoRun } from "./autorun.ts";
 import type { CompanyAgents } from "./agents.ts";
 import type { JournalRecord } from "./journal.ts";
 import { needsYouItem, needsYouList } from "./needs-you.ts";
@@ -37,6 +39,8 @@ export interface Sitrep {
   needsYou: NeedsYouItem[];
   /** Agent companies (orchestrators): the latest snapshot of each, up to `to`. */
   agents: CompanyAgents[];
+  /** Auto runs active at `to`: the assistant carries tasks on its own (P1-089). */
+  autoRuns: AutoRun[];
   quota: QuotaCell;
 }
 
@@ -169,7 +173,7 @@ export function buildSitrep(records: Iterable<JournalRecord>, input: { from: Dat
     if (ask) s.ask = ask;
     return s;
   });
-  return { from: from.toISOString(), to: to.toISOString(), sessions, needsYou: needsYouList(rows, to), agents: foldAgents(upToEnd), quota: quotaCell(input.rateLimits) };
+  return { from: from.toISOString(), to: to.toISOString(), sessions, needsYou: needsYouList(rows, to), agents: foldAgents(upToEnd), autoRuns: activeAutoRuns(upToEnd, to), quota: quotaCell(input.rateLimits) };
 }
 
 function minutes(ms: number): string {
@@ -239,6 +243,7 @@ export function sitrepMarkdown(s: Sitrep): string {
   if (quiet.length > 0) lines.push(`- ${quiet.length} idle ${quiet.length === 1 ? "session" : "sessions"}`);
   if (live.length === 0) lines.push("No sessions.");
   if (s.agents.length > 0) lines.push("", "## Agent companies", "", ...s.agents.flatMap(companyLines));
+  if (s.autoRuns.length > 0) lines.push("", "## Auto runs", "", ...s.autoRuns.map((r) => `- ${r.by}${r.task !== undefined ? ` on ${r.task}` : ""}: since ${r.startedAt}, counts until ${r.until} without an end`));
   lines.push("", quotaLine(s.quota), "");
   return lines.join("\n");
 }

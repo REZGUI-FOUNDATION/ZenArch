@@ -5,7 +5,7 @@ import { askCount, toAsks, waitingCount } from "../ui/src/lib/needs.ts";
 
 const agent = { nativeStatus: "pending_approval", openIssues: 0, liveRuns: 0, paused: false, ended: false, state: "idle" as const };
 const report: Sitrep = {
-  from: "a", to: "b", sessions: [], quota: { recorded: false, why: "t" },
+  from: "a", to: "b", sessions: [], autoRuns: [], quota: { recorded: false, why: "t" },
   needsYou: [
     { session: "11111111-x", project: "zen", reason: "permission", tool: "Bash", since: "2026-12-13T09:00:00.000Z", waitingMs: 600_000 },
     { session: "22222222-y", reason: "idle-prompt", message: "Done.", since: "2026-12-13T09:30:00.000Z", waitingMs: 60_000 },
