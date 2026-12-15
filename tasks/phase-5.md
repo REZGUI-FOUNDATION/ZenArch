@@ -25,7 +25,7 @@ The tasks of phase 5, one pull request each. What the phase delivers and its mil
 | P5-021 | OpenClaw adapter: normalizer and redacted fixture (pure) | feat | ✅ done | any | P5-001 | - |
 | P5-022 | OpenClaw adapter: loopback WebSocket client with a read-only method list | feat | ✅ done | any | P5-021 | [Q13](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P5-023 | OpenClaw adapter: plugin, journal on change, outage and recovery (milestone M5-A) | feat | ✅ done | any | P5-022 | [Q13](../docs/design/BOARD_QUESTIONS_P45.md) |
-| P5-024 | OpenClaw adapter: shared-secret auth, owner-only key file, loopback only, never logged or sent to the browser (board 15/12/2026, Q10) | feat | 🟢 ready | any | P5-022 | [Q10](../docs/design/BOARD_QUESTIONS_P45.md) |
+| P5-024 | OpenClaw adapter: shared-secret auth, owner-only key file, loopback only, never logged or sent to the browser (board 15/12/2026, Q10) | feat | ✅ done | any | P5-022 | [Q10](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P5-025 | Docs: OpenClaw adapter setup and limits | docs | 🟢 ready | any | P5-023 | [Q13](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P5-026 | ACP: stdio JSON-RPC client with line limits and refused methods | feat | ✅ done | any | P5-002 | - |
 | P5-027 | ACP: pure fold of `session/update` to session states | feat | ✅ done | any | P5-002 | - |
