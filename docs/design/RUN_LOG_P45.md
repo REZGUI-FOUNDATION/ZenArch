@@ -19,3 +19,4 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | P4-027 | [#296](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/296) | merged | docs/audit.md; milestone M4-C done |
 | P4-017 | [#298](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/298) | merged | Tree hash; 3 tests |
 | P4-018 | [#300](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/300) | merged | Plugin check report; 6 tests |
+| P4-020 | [#302](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/302) | merged | Plugin lock and zenarch plugins check/accept; 4 tests |
