@@ -7,6 +7,7 @@ import { postMode } from "../lib/update.ts";
 import type { UpdateInfo, UpdateMode } from "../lib/update.ts";
 import type { Assistant, Prefs, Theme } from "../lib/prefs.ts";
 import { ClearUploads } from "./ClearUploads.tsx";
+import { LeadCapSetting } from "./LeadCapSetting.tsx";
 import { LocalModelCard } from "./LocalModelCard.tsx";
 import { VoiceSetting } from "./VoiceSetting.tsx";
 import { beep } from "../lib/sound.ts";
@@ -42,6 +43,7 @@ export function Settings({ prefs, set, t, onKeys, update, onUpdate }: { prefs: P
         options={ASSISTANTS.map((a): [Assistant, string] => [a, t(a === "local" ? "welcome.local" : "welcome.channels")])} />
       <LocalModelCard t={t} />
       <ClearUploads t={t} />
+      <LeadCapSetting t={t} />
       <VoiceSetting t={t} on={prefs.voice} onChange={(voice) => set({ voice })} />
       <Choice<Theme> legend={t("settings.theme")} value={prefs.theme} onPick={(theme) => set({ theme })}
         options={[["system", t("settings.system")], ["light", t("settings.light")], ["dark", t("settings.dark")]]} />
