@@ -9,6 +9,8 @@ import type { Assistant, Prefs, Theme } from "../lib/prefs.ts";
 import { ClearUploads } from "./ClearUploads.tsx";
 import { LeadCapSetting } from "./LeadCapSetting.tsx";
 import { LocalModelCard } from "./LocalModelCard.tsx";
+import { QuietSetting } from "./QuietSetting.tsx";
+import type { Quiet } from "../lib/quiet.ts";
 import { VoiceSetting } from "./VoiceSetting.tsx";
 import { beep } from "../lib/sound.ts";
 import { ReportProblem } from "./ReportProblem.tsx";
@@ -29,7 +31,7 @@ function Choice<V extends string>({ legend, value, options, onPick, bare }: { le
   );
 }
 
-export function Settings({ prefs, set, t, onKeys, update, onUpdate }: { prefs: Prefs; set: SetPrefs; t: T; onKeys: () => void; update?: UpdateInfo | undefined; onUpdate?: () => void }) {
+export function Settings({ prefs, set, t, onKeys, update, onUpdate, quiet, onQuiet }: { prefs: Prefs; set: SetPrefs; t: T; onKeys: () => void; update?: UpdateInfo | undefined; onUpdate?: () => void; quiet: Quiet; onQuiet: (q: Quiet) => void }) {
   const [saveFailed, setSaveFailed] = useState(false);
   const pickUpdate = (mode: UpdateMode) => void postMode(mode).then((r) => { setSaveFailed(!r.ok); if (r.ok) onUpdate?.(); });
   const pickLang = (v: Lang | "auto") => set(v === "auto" ? { lang: undefined } : { lang: v });
@@ -78,6 +80,7 @@ export function Settings({ prefs, set, t, onKeys, update, onUpdate }: { prefs: P
         </label>
         <p className="mt-2 text-xs text-stone">{t("settings.soundHint")}</p>
       </fieldset>
+      <QuietSetting t={t} quiet={quiet} onSaved={onQuiet} />
       <div className="border-b border-hairline py-5">
         <button type="button" disabled={prefs.muted.length + prefs.pinned.length === 0} onClick={() => set({ muted: [], pinned: [] })}
           className="rounded-md border border-strong px-3 py-1.5 text-sm hover:border-ink disabled:opacity-50">{t("pins.reset")}</button>

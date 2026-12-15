@@ -1,0 +1,1 @@
+Settings: a quiet hours row (on, from, to, the level that still alerts); during the hours a new Needs-you item makes no sound or notification unless decisions may pass, and one digest notification counts what waited when the hours end (thanks @reztahardz)
