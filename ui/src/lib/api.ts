@@ -87,7 +87,12 @@ export interface Sitrep {
   /** The latest direct contact of each agent (P1-077). */
   contacts: DirectContact[];
   quota: QuotaCell;
+  /** Open human steps of tasks (P3-053), oldest first; absent when there are none. */
+  humanSteps?: HumanStep[];
 }
+
+/** A step of a task only the human can do (P3-053). The text may come from a lead: shown escaped, never run. */
+export interface HumanStep { task: string; title: string; step: string; text: string; asked: { kind: "human" | "agent" | "automation" | "device"; id?: string }; since: string; waitingMs: number }
 
 /** The report from JSON text, or undefined when it is not one (a bad message never replaces a good picture). */
 export function parseSitrep(text: string): Sitrep | undefined {

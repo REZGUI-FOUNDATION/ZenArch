@@ -62,3 +62,14 @@ export async function moveTask(id: string, status: TaskStatus, doFetch: typeof f
   try { const e = (JSON.parse(text) as Record<string, unknown> | null)?.["error"]; if (typeof e === "string" && e !== "") why = e.slice(0, 200); } catch { /* none */ }
   return { ok: false, why: why ?? `HTTP ${res.status}` };
 }
+
+/** The human's answer to a step (P3-053): done with an optional note, or declined with a reason. */
+export async function answerStep(id: string, step: string, answer: "done" | "declined", note: string, doFetch: typeof fetch = fetch): Promise<boolean> {
+  const body = note.trim() === "" ? { id, step, answer } : { id, step, answer, note: note.trim() };
+  try {
+    const res = await doFetch("/api/tasks/step/answer", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}

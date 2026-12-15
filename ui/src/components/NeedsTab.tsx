@@ -36,7 +36,7 @@ export function NeedsTab({ s, live, t, lang, pins }: { s: Sitrep; live: LiveStat
   const now = useNow(1000);
   const decisions = live.decisions ?? [];
   const asks = splitMuted(withoutCarded(toAsks(s), decisions), pins.muted).shown;
-  const list = inbox(decisions, asks, now, (a) => (a.item ? waited(a.item, live, now).ms : undefined));
+  const list = inbox(decisions, asks, now, (a) => (a.item ? waited(a.item, live, now).ms : a.step?.waitingMs));
   const [sel, setSel] = useState<string>();
   const before = useRef<Entry[]>([]);
   const cur = sel === undefined ? list[0]?.key : follow(before.current, list, sel); // until the human picks, the oldest
@@ -103,7 +103,7 @@ export function NeedsTab({ s, live, t, lang, pins }: { s: Sitrep; live: LiveStat
           ) : (
             <>
               <ul><AskCard ask={picked.ask} t={t} lang={lang} live={live} now={now} pins={pins} /></ul>
-              <p className="text-xs text-stone">{t("inbox.answerThere")}</p>
+              {picked.ask.step === undefined && <p className="text-xs text-stone">{t("inbox.answerThere")}</p>}
             </>
           )}
         </div>

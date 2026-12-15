@@ -42,4 +42,5 @@ One line per task taken by the unattended cloud run (board brief of 15/12/2026).
 | P3-068 | #415 | merged | Settings row "Leads at once": the lead cap, running and free slots; `GET` and `POST /api/agents/limits`, each change audited as `limits.change` |
 | P3-019 | #422 | merged | Tasks tab: Kanban with six columns, cancelled hidden, a "Move to" menu per card (board answer Q3); in the Operations room and Headquarters (Q10, standing answer) |
 | P3-020 | #430 | merged | Tasks tab: a Board / Calendar switch; the month view lists the coming runs of recurring tasks (`GET /api/tasks/calendar`, computed, never stored) and the tasks created each day |
-| P3-049 | (this PR) | open | Sessions tab: locked files per session, with a Release button (asks first); `GET /api/locks` sends names only, `POST /api/locks/release` is audited as `lock.release`; milestone M3-E done |
+| P3-049 | #439 | merged | Sessions tab: locked files per session, with a Release button (asks first); `GET /api/locks` sends names only, `POST /api/locks/release` is audited as `lock.release`; milestone M3-E done |
+| P3-053 | (this PR) | open | Needs you: each open human step is a "Your step" card with Done (note) and Can't do (reason); only the local UI gets the steps; the live stream also follows the control folder |
