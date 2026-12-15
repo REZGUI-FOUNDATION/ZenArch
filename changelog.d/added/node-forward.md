@@ -1,0 +1,1 @@
+Edge nodes, first part: a connection kind node, and the queue a node uses to forward its events in order after a cut-off, at most ten a second, keeping the last 10,000 and counting the rest (thanks @reztahardz)
