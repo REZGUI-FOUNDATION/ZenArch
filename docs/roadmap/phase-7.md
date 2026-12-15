@@ -14,7 +14,7 @@ A task can go several levels down and come back with a report the human can trus
 
 | ID | Milestone | What you get | Done when | Status | Tasks |
 |---|---|---|---|---|---|
-| M7-A | Multi-level delegation | Teams with a lead, three levels down | The exit task passes | 🔨 doing | P7-001 to P7-013 |
+| M7-A | Multi-level delegation | Teams with a lead, three levels down | The exit task passes | 🔨 doing | P7-001 to P7-015 |
 | M7-B | Review gate | Independent review and evidence receipts before "done" | A weak result is sent back | 🔨 doing | P7-020 to P7-029 |
 | M7-C | Models tab | An orchestra lead over model gateways, model-free evals | Work routed and checked by rules | 🔨 doing | P7-040 to P7-050 |
 | M7-D | Linked operations | Checkpoints and compensation; a context bridge between sessions | A failed step is undone in a test | 🔨 doing | P7-060 to P7-070 |
