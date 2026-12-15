@@ -18,6 +18,7 @@ import { runSetup } from "./setup.ts";
 import { runShortcut } from "./shortcut.ts";
 import { runStatus } from "./status.ts";
 import { runOpenClaw } from "./openclaw.ts";
+import { runTask } from "./task.ts";
 import { runUninstall } from "./uninstall.ts";
 import { runUpdate } from "./update.ts";
 
@@ -40,6 +41,7 @@ const COMMANDS: Record<string, Command> = {
   autostart: { summary: "Start ZenArch at login: on, off or status (--yes writes)", run: runAutostart },
   demo: { summary: "Serve fake demo data with a live writer", run: runDemo },
   run: { summary: "Record an auto run: start or end (the blue glow of the map)", run: (args, io) => runRun(args, io) },
+  task: { summary: "Add, move or list tasks; writes go through the policy engine as an agent", run: (args, io) => runTask(args, io) },
   audit: { summary: "Check the audit log's hash chain: verify (read only)", run: runAudit },
   plugins: { summary: "Check a plugin folder, or accept it into the lock (--yes writes)", run: runPlugins },
   backup: { summary: "Copy the data home to a new folder (keys left out)", run: runBackup },
