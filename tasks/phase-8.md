@@ -33,7 +33,7 @@ Rows are coarse: they are split again when phase 7 ends. A build row stays `desi
 | P8-023 | Core: a found tool becomes a candidate in the registry list, sorted by family and sector, never installed by the Radar | feat | 🟢 ready | any | P8-022, P8-042 | [design](../docs/design/P8-020-radar.md) |
 | P8-024 | Test: a new tool from a fixture source reaches the registry list (milestone M8-B) | test | 🟢 ready | any | P8-023 | [design](../docs/design/P8-020-radar.md) |
 | P8-025 | Docs: `docs/radar.md` (sources, what leaves the PC, how to turn it off) | docs | 🟢 ready | any | P8-024 | [design](../docs/design/P8-020-radar.md) |
-| P8-026 | Core: `fetchListed`, a fetch that refuses any host not on the list, before each request and each redirect, with size and time caps | feat | 🟢 ready | any | P8-020 | [design](../docs/design/P8-020-radar.md) |
+| P8-026 | Core: `fetchListed`, a fetch that refuses any host not on the list, before each request and each redirect, with size and time caps | feat | ✅ done | any | P8-020 | [design](../docs/design/P8-020-radar.md) |
 
 ## C. Plugin registry (M8-C)
 
