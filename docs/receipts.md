@@ -31,4 +31,12 @@ Receipts live in `<home>/control/receipts.jsonl` (see [control-state.md](control
 - ZenArch shows the line to copy and never runs it. Running it would be a new action, through the policy engine.
 - Paths are quoted for a POSIX shell (macOS, Linux, Git Bash on Windows). PowerShell and cmd quote differently.
 
-Code: `src/core/receipts.ts`, `src/core/proof.ts`, `src/core/undo.ts`, and the gate in `moveTask` (`src/core/tasks.ts`).
+## Where you see a receipt
+On the Tasks tab, a card in `review` or `done` has a **Receipts** fold. It shows each receipt of the task, newest first, in this order:
+1. **What the lead says**: the claim, the summary and the Markdown report as plain text.
+2. **What ZenArch saw**: the proof, meaning the commit range, the edited files (marked when a file is gone now), and the commands that ran or failed. An empty proof says so.
+3. **Effect**, then **Undo**: the line to copy, with a note that ZenArch never runs it.
+
+The fold reads `GET /api/tasks/receipts?task=<id>` (read only). It returns that task's receipts as stored.
+
+Code: `src/core/receipts.ts`, `src/core/proof.ts`, `src/core/undo.ts`, the gate in `moveTask` (`src/core/tasks.ts`), and the panel `ui/src/components/ReceiptPanel.tsx`.

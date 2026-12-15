@@ -28,7 +28,7 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 |---|---|---|---|---|---|---|
 | P2-020 | Define L0-L4 for agent actions, with examples (board 15/12/2026) | design | ✅ done | board | - | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-021 | Core: classify a tool request into L0-L4 (pure, table driven) | feat | ✅ done | any | P2-020 | [design](../docs/design/P2-030-policy-engine.md) |
-| P2-022 | Test fixtures: classification of common tools (shell, edit, write, web fetch, MCP tools) | test | 🟢 ready | any | P2-021 | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-022 | Test fixtures: classification of common tools (shell, edit, write, web fetch, MCP tools) | test | ✅ done | any | P2-021 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-023 | Card shows the risk level with its shape and word, not colour alone | feat | 🟢 ready | any | P2-021, P2-007 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-024 | Card shows the effect (what changes) and the source (who asked) of each command | feat | ✅ done | any | P2-007 | - |
 
@@ -107,7 +107,7 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | P2-080 | What the simple Daily Review shows (board picks from a short list) | design | ✅ done | board | - | [design](../docs/design/P2-decisions.md) |
 | P2-081 | Core: daily summary from the journal and the audit (decisions, sessions, quota) | feat | ✅ done | any | P2-080 | [design](../docs/design/P2-decisions.md) |
 | P2-082 | UI: Daily Review view | feat | 🟢 ready | any | P2-081 | [design](../docs/design/P2-decisions.md) |
-| P2-083 | Save the Daily Review as a Markdown file in the data home | feat | 🟢 ready | any | P2-081 | [design](../docs/design/P2-decisions.md) |
+| P2-083 | Save the Daily Review as a Markdown file in the data home | feat | ✅ done | any | P2-081 | [design](../docs/design/P2-decisions.md) |
 
 ## I. Attention manager
 
@@ -116,8 +116,8 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | P2-090 | Five attention levels, quiet hours and "why now?" (board approves) | design | ✅ done | board | - | [design](../docs/design/P2-decisions.md) |
 | P2-091 | Core: the attention level of each alert (pure) | feat | ✅ done | any | P2-090 | [design](../docs/design/P2-decisions.md) |
 | P2-092 | Settings: quiet hours | feat | ✅ done | any | P2-091 | [design](../docs/design/P2-decisions.md) |
-| P2-093 | UI: "why now?" on every alert | feat | 🟢 ready | any | P2-091 | [design](../docs/design/P2-decisions.md) |
-| P2-094 | Test: quiet hours hold back alerts below the chosen level | test | 🟢 ready | any | P2-092 | [design](../docs/design/P2-decisions.md) |
+| P2-093 | UI: "why now?" on every alert | feat | ✅ done | any | P2-091 | [design](../docs/design/P2-decisions.md) |
+| P2-094 | Test: quiet hours hold back alerts below the chosen level | test | ✅ done | any | P2-092 | [design](../docs/design/P2-decisions.md) |
 
 ## J. Phase exit and release
 

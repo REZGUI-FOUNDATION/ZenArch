@@ -1,0 +1,1 @@
+Paired chats: the human shows a code on the PC, the chat that sends it is paired (only a hash of its id is kept), the human revokes it, and a message from an unpaired chat is dropped and audited (thanks @reztahardz)

@@ -1,6 +1,6 @@
 // The hand-off of a task to a live lead session (P3-003, P3-032). It runs only as the handler of the action
 // `task.handoff` with `to: "live"`, after the bus, the policy engine and the audit log (request-action.ts).
-// The session must be live on the channel and marked "may lead" by the human (board answer Q4), a lead slot
+// Only the human picks a live session (board answer Q5). The session must be live on the channel and marked "may lead" by the human (board answer Q4), a lead slot
 // must be free (lead cap), and a lead may not hand work on (one level, delegations.ts). The brief goes in as a
 // channel message, the way the chat already reaches a session; a long brief is saved and pointed to.
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -42,6 +42,8 @@ export function markHanded(home: string, action: ActionEnvelope, task: Task, lea
 /** Hand a task to a live session marked as lead: delegation record, brief on the channel, task to doing. */
 export function handoffLive(home: string, action: ActionEnvelope, now: Date): HandoffResult {
   if (isActiveLead(home, action.source)) throw new OneLevelError();
+  // A live session takes a task only when the human picks it (board answer Q5); other sources get a new session.
+  if (action.source.kind !== "human") throw new Error("only the human hands a task to a live session; ask for a new session instead");
   const task = openTask(home, action.target);
   const session = String(action.params["session"]).replace(/^session:/, "");
   if (!isValidSessionId(session)) throw new Error("the session id is not valid");
