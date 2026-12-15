@@ -39,6 +39,7 @@ An arc sits above three equal dots: the human in command above the agents. It is
 | `moss` | #2F7350 | #5FC08A | Status: working (filled dot). |
 | `ochre` | #8A5A00 | #E4A84A | Status: stuck (triangle). |
 | `ai` | #3B5998 | #8EA6E6 | Status: done (check mark). `ai` is Japanese indigo. |
+| `auto` | #1F6690 | #72BDE6 | Status: auto run, the assistant carrying tasks on its own (board 15/12/2026). A calm sky blue of our own, kept apart from the `ai` indigo. |
 
 Contrast, WCAG 2 (checked on `paper` / `surface-raised`):
 
@@ -52,9 +53,9 @@ Rules: text is `ink` or `stone` on `paper` or `surface-raised`. Use `torii` once
 
 Status colours (decided 13/12/2026, #88, replacing "no status colours" of 11/12/2026). They come from the same Japanese-garden family as `torii` and are tuned to the brand:
 
-- `moss` = working, `ochre` = stuck, `ai` = done, `stone` = idle, `torii` = needs you and nothing else.
+- `moss` = working, `ochre` = stuck, `ai` = done, `stone` = idle, `torii` = needs you and nothing else, `auto` = auto run (the assistant carries tasks on its own without the board; a night run is one example). `auto` is shown only from a real signal that such a run is working, never guessed.
 - Each colour always travels with its shape and its word (filled dot, triangle, check mark, hollow dot, arc), so status reads without colour and with colour blindness.
-- Contrast on `paper` / `surface-raised`: `moss` 5.18 / 5.69 light, 8.02 / 7.21 dark; `ochre` 5.39 / 5.93 light, 8.54 / 7.67 dark; `ai` 6.23 / 6.84 light, 7.47 / 6.71 dark. All pass 4.5:1 for text in both themes. A tinted chip background is the hue at about 8% opacity on the surface.
+- Contrast on `paper` / `surface-raised`: `moss` 5.18 / 5.69 light, 8.02 / 7.21 dark; `ochre` 5.39 / 5.93 light, 8.54 / 7.67 dark; `ai` 6.23 / 6.84 light, 7.47 / 6.71 dark; `auto` 5.68 / 6.25 light, 8.66 / 7.78 dark (5.20 on `surface-sunken` light, 6.94 on `surface-overlay` dark). All pass 4.5:1 for text in both themes. A tinted chip background is the hue at about 8% opacity on the surface.
 - `surface-sunken`: `ink` 14.91:1 light, 17.06:1 dark. On light, `stone` (4.20:1) and `border-strong` (2.92:1) fail there, so no small `stone` text and no control edge on `surface-sunken` in light.
 - `surface-overlay` dark: `ink` 13.09:1, `stone` 5.46:1, `moss` 6.44:1, `ochre` 6.85:1, `ai` 5.99:1.
 

@@ -33,8 +33,11 @@ const NONE: ReadonlyMap<string, number> = new Map();
 const ADD = "+"; // the `tool` value while the add picker is open (no tool key is "+")
 const TINT: Record<Kind, Tint> = { needs: "torii", working: "moss", stuck: "ochre", idle: "stone" };
 const WORD: Record<Kind, Key> = { needs: "state.needs", working: "state.working", stuck: "state.stuck", idle: "state.idle" };
+/** The glow's colour and word: the row states, plus the blue auto run (board 15/12/2026). */
+const GLOW_TINT: Record<Glow, string> = { ...TINT, autorun: "auto" };
+const GLOW_WORD: Record<Glow, Key> = { ...WORD, autorun: "state.autorun" };
 /** Peak opacity of each centre glow: soft, and idle barely there. */
-const GLOW: Record<Glow, number> = { needs: 0.3, stuck: 0.26, working: 0.22, idle: 0.08 };
+const GLOW: Record<Glow, number> = { needs: 0.3, stuck: 0.26, autorun: 0.24, working: 0.22, idle: 0.08 };
 const UNKNOWN: QuotaCell = { recorded: false, why: "" };
 
 /** The small status badge: shape and colour together, so colour never comes alone. */
@@ -49,8 +52,8 @@ export function Badge({ kind }: { kind: Kind }) {
 
 /** `direct`: row key to the time the assistant last contacted that agent directly (P1-077; nothing feeds it yet). */
 export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota = UNKNOWN, now, t, lang, onAssistant }: { rows: Row[]; catalog?: readonly CatalogEntry[]; contact: ReadonlyMap<string, number>; direct?: ReadonlyMap<string, number>; quota?: QuotaCell; now: number; t: T; lang: Lang; onAssistant: () => void }) {
-  const glow = overall(rows, quota, now);
-  const glowWord = t("map.glow", { state: t(WORD[glow]) });
+  const glow = overall(rows, quota, now); // no auto-run signal exists yet (P1-089): never blue until one does
+  const glowWord = t("map.glow", { state: t(GLOW_WORD[glow]) });
   const faint = useMemo(() => notConnected(catalog, rows), [catalog, rows]);
   const base = useMemo(() => layout(rows, 30), [rows]);
   const [rot, setRot] = useState(0); // degrees, clockwise; 0 is north
@@ -194,7 +197,7 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
           onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onContextMenu={(e) => e.preventDefault()} role="group" aria-label={t("map.title")}>
           <defs>
             {(Object.keys(GLOW) as Glow[]).map((g) => (
-              <radialGradient key={g} id={`map-glow-${g}`}><stop offset=".45" stopColor={`var(--${TINT[g]})`} stopOpacity={GLOW[g]} /><stop offset="1" stopColor={`var(--${TINT[g]})`} stopOpacity="0" /></radialGradient>
+              <radialGradient key={g} id={`map-glow-${g}`}><stop offset=".45" stopColor={`var(--${GLOW_TINT[g]})`} stopOpacity={GLOW[g]} /><stop offset="1" stopColor={`var(--${GLOW_TINT[g]})`} stopOpacity="0" /></radialGradient>
             ))}
           </defs>
           <g transform={`rotate(${rot})`}>
@@ -326,7 +329,7 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
         ))}
         {faint.length > 0 && <span className="flex items-center gap-1.5"><svg viewBox="-9 -9 18 18" width="14" height="14" aria-hidden><rect x="-7" y="-7" width="14" height="14" rx="3" fill="none" className="stroke-stone" strokeWidth="1.2" strokeDasharray="3 2" /><path d="M-3.5 0H3.5M0-3.5V3.5" className="stroke-stone" strokeWidth="1.2" /></svg>{t("map.addLegend")}</span>}
         <span className="flex items-center gap-1.5"><svg viewBox="0 0 22 6" width="22" height="6" aria-hidden><line x1="1" y1="3" x2="21" y2="3" className="stroke-stone" strokeWidth="1.4" strokeDasharray="5 4" /></svg>{t("map.live")}</span>
-        <span className="flex items-center gap-1.5"><svg viewBox="-7 -7 14 14" width="14" height="14" aria-hidden><circle r="6.5" fill={`url(#map-glow-${glow})`} /><circle r="2.5" className={`fill-${TINT[glow]}`} /></svg>{t("map.glowLegend", { state: t(WORD[glow]) })}</span>
+        <span className="flex items-center gap-1.5"><svg viewBox="-7 -7 14 14" width="14" height="14" aria-hidden><circle r="6.5" fill={`url(#map-glow-${glow})`} /><circle r="2.5" fill={`var(--${GLOW_TINT[glow]})`} /></svg>{t("map.glowLegend", { state: t(GLOW_WORD[glow]) })}</span>
         <span>{t("map.legendNote")}</span>
       </footer>
     </section>

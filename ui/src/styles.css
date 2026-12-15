@@ -18,6 +18,7 @@
   --color-moss: var(--moss);
   --color-ochre: var(--ochre);
   --color-ai: var(--ai);
+  --color-auto: var(--auto);
 }
 
 /* No manual choice: follow the system. Same values as the dark block of tokens.css. */
@@ -36,6 +37,7 @@
     --moss: #5fc08a;
     --ochre: #e4a84a;
     --ai: #8ea6e6;
+    --auto: #72bde6;
   }
 }
 

@@ -17,6 +17,7 @@ const en = {
   "state.stuck": "Stuck",
   "state.done": "Done",
   "state.needs": "Needs you",
+  "state.autorun": "Auto run",
   "state.paused": "Paused",
   "link.connecting": "Connecting",
   "link.live": "Live",

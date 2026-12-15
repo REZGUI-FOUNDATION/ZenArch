@@ -91,6 +91,8 @@ The home map becomes the network map: ZenArch in the centre, every tool a node l
 | P1-078 | Elastic map: drag a hub or an agent and its links pull like rubber strings; linked nodes follow and settle back (own spring simulation, runs only while something moves); static under reduced motion | feat | ✅ done | any | P1-076 | - |
 | P1-079 | Force-graph look: the centre drags too and the whole map follows; links are elastic curves that trail motion and settle; an open hub shows its agents as plain linked nodes (no circle), with a light push so nodes never overlap; no idle loop, static under reduced motion | feat | ✅ done | any | P1-078 | - |
 | P1-087 | Centre glow in the overall state, the most urgent wins: red needs you or an agent error, yellow stuck or quota near the limit, green working, grey idle; opacity-only, static under reduced motion, the word in the title and legend | feat | ✅ done | any | P1-050 | - |
+| P1-088 | A calm blue token `auto` (own value, WCAG AA in both themes) and the rule: blue = the assistant carries tasks on its own without the board, shown only from a real signal | design | ✅ done | any | P1-087 | - |
+| P1-089 | A real auto-run signal for the blue glow: the assistant (or a night run from the task board) records that it carries tasks on its own, with start and end, through the event bus and audit log; the map passes it to `overall()` | feat | 🟢 ready | any | P1-088 | - |
 
 ## Map notes after 0.1.0 (board 15/12/2026, target 1.0.x)
 
