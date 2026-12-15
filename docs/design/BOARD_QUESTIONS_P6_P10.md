@@ -34,7 +34,7 @@ An incoming webhook is an event: it never acts by itself (ENTITY-MODEL section 3
 - B. Also a public tunnel the user sets up, with the per-hook token.
 - C. Loopback only.
 
-Your answer:
+Your answer: A. Loopback, and the private-network listener of Q1 when it is on; one token per hook; off until the human adds a hook (board 15/12/2026, by its standing answer)
 
 ## Q5. May ZenArch send outgoing webhooks? (P6-043)
 An outgoing webhook sends data off the PC: it is an action through the policy engine and the send gate.
