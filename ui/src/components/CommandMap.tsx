@@ -5,9 +5,8 @@
 // P1-078: drag a hub or an agent and the map stretches like rubber, then settles (useElastic).
 // Board 14/12/2026: the centre drags too, links are elastic curves, and an open hub shows its agents as plain linked nodes.
 // Board 15/12/2026: the centre glows in the overall state (lib/glow.ts), the most urgent wins; the word is in its title and the legend.
-// Board 15/12/2026: one hub per container (an agent company), so two containers of one tool never mix; the container's
-// name sits above its top agent (or under a closed hub), apart from the agent's own name, clipped with the full name in the title.
-// Board 15/12/2026: sessions in two or more project folders hang from one folder node each (map.ts); one folder adds no level.
+// Board 15/12/2026: one node per tool; its containers (each agent company, or each project folder of sessions when there
+// are two or more) branch from it with their name, and their rows hang from them. Each tool and container has a +/- toggle.
 // P1-073: Shift+drag, right-drag or a two-finger twist turns the map; [ ] turn by 15 degrees; the compass or N goes back to north.
 import { Maximize2, Minus, Plus, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -16,7 +15,7 @@ import { duration } from "../lib/format.ts";
 import type { Key, Lang, T } from "../lib/i18n.ts";
 import { notConnected } from "../lib/catalog.ts";
 import type { CatalogEntry } from "../lib/catalog.ts";
-import { layout } from "../lib/map.ts";
+import { layout, shownWith } from "../lib/map.ts";
 import { overall } from "../lib/glow.ts";
 import type { Glow } from "../lib/glow.ts";
 import type { QuotaCell } from "../lib/api.ts";
@@ -25,7 +24,7 @@ import { isOpen } from "../lib/tree.ts";
 import { angleAt, norm, northAt, turnView, turnedBox } from "../lib/rotate.ts";
 import type { Box } from "../lib/rotate.ts";
 import { isLive } from "../lib/contact.ts";
-import { COMPANY_TOOL, SESSION_TOOL, hubOf } from "../lib/rows.ts";
+import { COMPANY_TOOL, SESSION_TOOL } from "../lib/rows.ts";
 import type { Kind, Row } from "../lib/rows.ts";
 import { Mark } from "./Mark.tsx";
 import { CENTRE, useElastic } from "./useElastic.ts";
@@ -67,13 +66,14 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
   const view = vb ?? fit; // follows the data until the user moves the map
   const [tool, setTool] = useState<string>();
   const [chosen, setChosen] = useState<ReadonlyMap<string, boolean>>(new Map()); // per hub, in memory only
-  const counts = new Map(base.hubs.map((h) => [h.key, h.count]));
+  const counts = new Map([...base.hubs.map((h) => [h.key, h.kids] as const), ...base.nodes.flatMap((n) => (n.holds === undefined ? [] : [[n.key, n.holds] as const]))]);
   const open = (key: string) => isOpen(key, counts.get(key) ?? 0, chosen);
-  const el = useElastic(base, open);
+  const seen = shownWith(base, open);
+  const el = useElastic(base, seen);
   const m = el.shift(base); // the layout with each body where the springs hold it now
   const flip = (key: string) => setChosen(new Map(chosen).set(key, !open(key)));
   const nodeAt = new Map(m.nodes.map((n) => [n.key, n]));
-  const shown = m.nodes.filter((n) => open(n.hub));
+  const shown = m.nodes.filter(seen);
   const svg = useRef<SVGSVGElement>(null);
   const drag = useRef<{ x: number; y: number; vb: Box; moved: boolean; spin: boolean }>(undefined);
   const pts = useRef(new Map<number, [number, number]>()); // pointers down, for the two-finger twist
@@ -187,15 +187,25 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
   const adding = tool === ADD && faint.length > 0;
   const pickAdd = () => setTool(tool === ADD ? undefined : ADD);
   const ghostState = (e: CatalogEntry) => (e.status === "planned" ? t("map.ghostPlanned", { n: e.phase }) : t("map.ghostNotConnected"));
-  const mine = rows.filter((r) => hubOf(r) === tool);
+  const mine = rows.filter((r) => r.tool === tool);
   const at = tool === undefined ? undefined : contact.get(tool);
   const hubAt = new Map(m.hubs.map((h) => [h.key, h]));
-  const toolName = (key: string) => {
-    const h = hubAt.get(key);
-    const base = key === SESSION_TOOL ? t("map.toolSessions") : (h?.label ?? key).slice(COMPANY_TOOL.length);
-    return h?.container === undefined ? base : `${base} · ${h.container}`;
+  const toolName = (key: string) => (key === SESSION_TOOL ? t("map.toolSessions") : (hubAt.get(key)?.label ?? key).slice(COMPANY_TOOL.length));
+  // The +/- toggle above a tool or a container; a closed one shows how many it hides.
+  const toggle = (key: string, name: string, n: number, x: number, y: number, dy: number) => {
+    const o = open(key);
+    const label = t(o ? "map.collapse" : "map.expand", { name, n });
+    return (
+      <g key={`x:${key}`} transform={`translate(${x} ${y}) rotate(${-rot}) translate(0 ${dy})`} className="cursor-pointer" role="button" tabIndex={0}
+        aria-expanded={o} aria-label={label} onClick={() => flip(key)}
+        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(key); } }}>
+        <title>{label}</title>
+        <g className="map-press"><circle r="7" className="fill-raised stroke-strong" strokeWidth="1" />
+        <path d={o ? "M-3.5 0H3.5" : "M-3.5 0H3.5M0-3.5V3.5"} className="stroke-ink" strokeWidth="1.4" strokeLinecap="round" /></g>
+        {!o && <g transform="translate(17 0)"><rect x="-8" y="-6.5" width="16" height="13" rx="6.5" className="fill-sunken stroke-hairline" /><text y="3.5" textAnchor="middle" fontSize="9.5" fontWeight="700" className="fill-ink">{n}</text></g>}
+      </g>
+    );
   };
-  const leads = new Map(m.hubs.flatMap((h) => (h.lead !== undefined && h.container !== undefined ? [[h.lead, h.container] as const] : [])));
   const btn = "grid size-8 place-items-center rounded-md border border-hairline bg-raised text-stone hover:text-ink active:scale-[0.97]";
   return (
     <section aria-labelledby="map-title" className="overflow-hidden rounded-xl border border-hairline bg-raised">
@@ -229,7 +239,7 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
             const p = (n.parent === undefined ? undefined : nodeAt.get(n.parent)) ?? h;
             return <path key={`t:${n.key}`} d={curve(end(p), end(n), BEND * 0.75)} fill="none" className={`stroke-${TINT[h.kind]}`} strokeOpacity=".55" strokeWidth="1.1" strokeLinecap="round" />;
           })}
-          {directLinks(m, direct, now, open).map((d) => ( // a short way on screen, yet still a route through ZenArch (rule 14)
+          {directLinks(m, direct, now, seen).map((d) => ( // a short way on screen, yet still a route through ZenArch (rule 14)
             <path key={`d:${d.key}`} d={curve(c, d, BEND / 2)} fill="none" className="stroke-torii map-flow" strokeWidth="2" strokeDasharray="6 4" role="img" aria-label={t("map.direct", { name: d.label })} />
           ))}
           {m.hubs.map((h) => (
@@ -241,23 +251,9 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
               <circle r="4" className="fill-stone" />
               <g transform="translate(15 -15)"><circle r="6.5" className="fill-raised stroke-hairline" /><Badge kind={h.kind} /></g>
               <text y="34" textAnchor="middle" fontSize="12" fontWeight="600" className="fill-ink">{(h.key === SESSION_TOOL ? t("map.toolSessions") : h.label.slice(COMPANY_TOOL.length))}</text>
-              {h.container !== undefined && !open(h.key) && <text y="48" textAnchor="middle" fontSize="10.5" fontStyle="italic" className="fill-stone">{clip(h.container)}</text>}
             </g>
           ))}
-          {m.hubs.map((h) => { // the +/- toggle above each hub; a closed hub shows how many it hides
-            const o = open(h.key);
-            const label = t(o ? "map.collapse" : "map.expand", { name: toolName(h.key), n: h.count });
-            return (
-              <g key={`x:${h.key}`} transform={`translate(${h.x} ${h.y}) rotate(${-rot}) translate(0 -31)`} className="cursor-pointer" role="button" tabIndex={0}
-                aria-expanded={o} aria-label={label} onClick={() => flip(h.key)}
-                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(h.key); } }}>
-                <title>{label}</title>
-                <g className="map-press"><circle r="7" className="fill-raised stroke-strong" strokeWidth="1" />
-                <path d={o ? "M-3.5 0H3.5" : "M-3.5 0H3.5M0-3.5V3.5"} className="stroke-ink" strokeWidth="1.4" strokeLinecap="round" /></g>
-                {!o && <g transform="translate(17 0)"><rect x="-8" y="-6.5" width="16" height="13" rx="6.5" className="fill-sunken stroke-hairline" /><text y="3.5" textAnchor="middle" fontSize="9.5" fontWeight="700" className="fill-ink">{h.count}</text></g>}
-              </g>
-            );
-          })}
+          {m.hubs.map((h) => toggle(h.key, toolName(h.key), h.count, h.x, h.y, -31))}
           {faint.length > 0 && (
             <g>
               <path d={curve(c, m.add)} fill="none" className="stroke-stone" strokeOpacity=".7" strokeWidth=".9" strokeDasharray="2 4" role="img" aria-label={t("map.addTool")} />
@@ -270,7 +266,15 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
               </g>
             </g>
           )}
-          {shown.map((n) => n.folder ? ( // a project folder: a small folder shape in its loudest session's colour, its name under it
+          {shown.map((n) => n.holds !== undefined && !n.folder ? ( // a container (an agent company): a small square with three dots, its name under it
+            <g key={n.key} transform={`translate(${n.x} ${n.y}) rotate(${-rot})`} className="map-in cursor-grab" onPointerDown={grab(n.key)}>
+              <title>{`${n.label} · ${t(WORD[n.kind])}`}</title>
+              <rect x="-14" y="-14" width="28" height="28" rx="7" className={`fill-sunken stroke-${TINT[n.kind]}`} strokeWidth="1.4" />
+              {[-6, 0, 6].map((dx) => <circle key={dx} cx={dx} r="2.2" className="fill-stone" />)}
+              <g transform="translate(14 -14)"><circle r="6.5" className="fill-raised stroke-hairline" /><Badge kind={n.kind} /></g>
+              <text y="29" textAnchor="middle" fontSize="11.5" fontWeight="600" className="fill-ink">{clip(n.label, 20)}</text>
+            </g>
+          ) : n.folder ? ( // a project folder: a small folder shape in its loudest session's colour, its name under it
             <g key={n.key} transform={`translate(${n.x} ${n.y}) rotate(${-rot})`} className="map-in cursor-grab" onPointerDown={grab(n.key)}>
               <title>{`${t("map.folder", { name: n.label })} · ${t(WORD[n.kind])}`}</title>
               <path d="M-14-10h9l3 3.5h16v16.5h-28Z" strokeLinejoin="round" className={`fill-raised stroke-${TINT[n.kind]}`} strokeWidth="1.4" />
@@ -279,11 +283,7 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
             </g>
           ) : (
             <g key={n.key} transform={`translate(${n.x} ${n.y}) rotate(${-rot})`} className="map-in cursor-grab" onPointerDown={grab(n.key)}>
-              <title>{`${n.label} · ${t(WORD[n.kind])}${leads.has(n.key) ? ` · ${t("map.container", { name: leads.get(n.key) ?? "" })}` : ""}`}</title>
-              {leads.has(n.key) && ( // the container's name above its top agent, set apart from the agent's own name
-                <g transform="translate(0 -27.5)" aria-hidden><rect x={-(clip(leads.get(n.key) ?? "").length * 2.9 + 8)} y="-7.5" width={clip(leads.get(n.key) ?? "").length * 5.8 + 16} height="15" rx="7.5" className="fill-sunken stroke-hairline" />
-                <text y="3.4" textAnchor="middle" fontSize="10" fontStyle="italic" className="fill-stone">{clip(leads.get(n.key) ?? "")}</text></g>
-              )}
+              <title>{`${n.label} · ${t(WORD[n.kind])}`}</title>
               {n.kind === "needs" && <circle r="16" fill="none" className="map-pulse stroke-torii" strokeWidth="1.5" />}
               <circle r="17" className={`fill-raised stroke-${TINT[n.kind]}`} strokeOpacity=".5" />
               <g transform="translate(-11 -12)" className={n.kind === "working" ? "map-breathe" : undefined}><Mark size={22} tint={TINT[n.kind]} /></g>
@@ -291,6 +291,7 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
               <text y="31" textAnchor="middle" fontSize="11.5" className="fill-stone">{n.label}</text>
             </g>
           ))}
+          {shown.map((n) => (n.holds === undefined ? null : toggle(n.key, n.label, n.holds, n.x, n.y, -26)))}
           <g transform={`translate(${c.x} ${c.y}) rotate(${-rot})`} className="cursor-pointer" role="button" tabIndex={0} aria-label={`${t("map.assistant")}: ${t("map.open")} · ${glowWord}`}
             onPointerDown={grab(CENTRE)} onClick={tap(onAssistant)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onAssistant(); } }}>
             <title>{`${t("map.assistant")} · ${glowWord}`}</title>
