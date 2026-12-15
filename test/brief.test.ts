@@ -23,3 +23,16 @@ test("a goal that looks like ZenArch's own sections stays inside the quote", () 
   assert.ok(briefFor({ ...task, goal: "" }).includes("> Fix the login page"), "an empty goal quotes the title");
   assert.ok(!briefFor({ ...task, title: "a\nb" }).startsWith("# Task from ZenArch: a\n"), "a title stays on one line");
 });
+
+test("a child brief names its parent and its level; level 3 may not delegate again (P7-011)", () => {
+  const parent = { id: "t-00000001", title: "Ship the blog\nnow" };
+  const two = briefFor(task, { level: 2, parent });
+  assert.ok(two.includes("## Parent task\n\nThis task is part of `t-00000001`: Ship the blog now."));
+  assert.ok(two.includes("- Level 2 of 3: you may ask ZenArch for a child task with `zenarch_delegate`"));
+  const three = briefFor(task, { level: 3, parent });
+  assert.ok(three.includes("- Level 3 of 3: do not delegate again."));
+  assert.ok(!three.includes("zenarch_delegate"));
+  assert.ok(briefFor(task).includes("- One level: do not ask ZenArch"), "a level-1 brief is unchanged");
+  assert.ok(!briefFor(task).includes("## Parent task"));
+  assert.equal(briefFor(task, { level: 2, parent }), two);
+});
