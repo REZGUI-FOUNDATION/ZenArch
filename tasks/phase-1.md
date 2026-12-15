@@ -11,7 +11,7 @@ Phase 1 (parts 1.1 to 1.10) is built. This file holds the 0.1.0 release steps an
 | P1-003 | Publish to npm, tag v0.1.0, GitHub Release | chore | 🙋 board | board | P1-002 | #111 |
 | P1-004 | Seven days of real use (phase 1 exit condition), frictions filed as issues | test | 🙋 board | board | P1-003 | ROADMAP.md |
 | P1-081 | The "Needs you" tile showed 0 while a company approval waited (the header said 1): the tile counted only rows; header, tile and the Needs you panel now share one count | bug | ✅ done | any | - | - |
-| P1-082 | Timing test "a hanging user command is stopped by the timeout" (statusline) took 8025 ms against its 8000 ms limit once on a busy dual-core Windows PC; passes alone in about 3 s. Measure the margin and make the limit fit a slow machine | test | 🟢 ready | any | - | - |
+| P1-082 | Timing test "a hanging user command is stopped by the timeout" (statusline) took 8025 ms against its 8000 ms limit once on a busy dual-core Windows PC; passes alone in about 3 s. Measure the margin and make the limit fit a slow machine | test | ✅ done | any | - | - |
 
 ## One-click open ([#169](https://github.com/REZGUI-FOUNDATION/ZenArch/issues/169))
 
@@ -39,7 +39,7 @@ Phase 1 (parts 1.1 to 1.10) is built. This file holds the 0.1.0 release steps an
 | P1-032 | Split the chosen chat design into build rows (P1-033 to P1-037) | design | ✅ done | any | P1-031 | - |
 | P1-033 | Composer like Claude's chat: + menu, mic and send in the box; footer with project, Local, branch, model and mode; features not built yet shown grey with their phase | feat | ✅ done | any | P1-032 | - |
 | P1-034 | Model and source picker in the footer, like Claude's model menu: Claude session or a local gateway model, switched in one click | feat | ✅ done | any | P1-033 | - |
-| P1-035 | Several saved local gateways (for example FreeLLMAPI and OmniRoute), each with its models in the picker | feat | 🟢 ready | any | P1-034 | - |
+| P1-035 | Several saved local gateways (for example FreeLLMAPI and OmniRoute), each with its models in the picker: split into P1-094 to P1-098 | feat | 🎨 design | any | P1-034 | #247 |
 | P1-036 | Footer shows the git branch of the session's folder (read only) | feat | 🟢 ready | any | P1-033 | - |
 | P1-037 | Follow Claude's chat: at each tech watch, compare its composer with ours and add a row for each change | chore | 🟢 ready | day | P1-033 | - |
 | P1-038 | CI: the macos-26-intel jobs were cancelled after 15-20 minutes without starting (no runner) on #190 and #191; check the runner label or drop the Intel leg | bug | ✅ done | any | - | #190 |
@@ -54,6 +54,11 @@ Phase 1 (parts 1.1 to 1.10) is built. This file holds the 0.1.0 release steps an
 | P1-047 | A new chat starts quietly: its terminal opens minimized, nothing to type, the chat appears in the cockpit | feat | ✅ done | any | P1-071 | The plugin channel (`--channels plugin:zenarch@zenarch-local`, allowed by managed settings) starts with no confirmation: tried live 14/12/2026. `QUIET_START` follows the plugin check |
 | P1-048 | The chat box is always on: with no open chat, the first message starts a new Claude chat in the last folder and is sent when it is ready | feat | ✅ done | any | P1-043 | - |
 | P1-049 | Godmode: Bypass permissions in the permission menu, after a warning, audited (board amendment to rule 4, 14/12/2026) | feat | ✅ done | board | P1-046 | - |
+| P1-094 | Core: `assistant.json` keeps a list of saved gateways (id, name, endpoint, images), each with its own owner-only key file, and the active gateway and model; the old single gateway is read as the first one, `readSettings().local` stays the active one | feat | 🟢 ready | any | P1-034 | #247 |
+| P1-095 | Server: `/api/assistant` lists the saved gateways (key set or not, never the key), adds, edits, removes one and picks the active gateway and model; a saved key goes only to its own gateway; every change audited | feat | 🟢 ready | any | P1-094 | #247 |
+| P1-096 | UI: the Local model card lists the saved gateways, with add, edit, test and remove for each | feat | 🟢 ready | any | P1-095 | #247 |
+| P1-097 | UI: the model picker shows each saved gateway as a source with its own models; one click switches gateway and model | feat | 🟢 ready | any | P1-095 | #247 |
+| P1-098 | Docs: several saved gateways in `docs/local-model.md` | docs | 🟢 ready | any | P1-096, P1-097 | #247 |
 
 ## Easy install (board 14/12/2026: install and launch must suit non-technical users, no manual steps)
 
@@ -97,6 +102,7 @@ The home map becomes the network map: ZenArch in the centre, every tool a node l
 | P1-091 | Sessions grouped by project folder on the map: tool, one node per folder, its sessions; one folder adds no level; the label is the folder name | feat | ✅ done | any | P1-050 | - |
 | P1-092 | Full folder path in the folder node title: the situation report carries only the last path segment by design ("never the full path"), so this needs a privacy decision first; it would also keep apart two folders with the same name | design | 🙋 board | board | P1-091 | - |
 | P1-093 | One node per tool, then its containers: each tool is one node linked to the centre; its containers (agent companies, project folders) branch from it with their name, agents in their reportsTo tree under their container; +/− per tool and per container, a container with more than 8 rows starts closed | feat | ✅ done | any | P1-090 | - |
+| P1-094 | Centre glow as a tight ring on the edge of the centre circle, not a wide faint halo; same state colours, opacity-only crossfade and needs-you breathing (board note 15/12/2026) | feat | ✅ done | any | P1-087 | - |
 
 ## Map notes after 0.1.0 (board 15/12/2026, target 1.0.x)
 
