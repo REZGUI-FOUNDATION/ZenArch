@@ -150,7 +150,7 @@ Your answer: A. A local speech plugin the user installs, isolated, off by defaul
 - B. Everything except reading is L3.
 - C. Follow the connected tool's own rules only.
 
-Your answer:
+Your answer: A. L4 (never): typing a password or payment details, changing account security settings, and every deny-list case. L3 (approval with the effect shown): payments, purchases, sending messages, submitting forms with personal data (board 15/12/2026, by its standing answer)
 
 ## Q19. Which device control is safety-critical (L4)? (P9-063)
 The entity model leaves safety-critical control to the device's own safety system.
