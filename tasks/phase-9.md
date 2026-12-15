@@ -26,7 +26,7 @@ Rows are coarse: they are split again when phase 8 ends. A build row stays `desi
 | P9-005 | UI: the day view (events, reminders, tasks, mail count), simple mode first | feat | 🟢 ready | any | P9-009 | - |
 | P9-006 | Test: a day planned from fixtures: events, reminders and tasks in one view, nothing sent (milestone M9-A) | test | 🟢 ready | any | P9-005, P9-003 | - |
 | P9-007 | Docs: `docs/life.md` (what is read, what never leaves the PC) | docs | 🟢 ready | any | P9-006 | - |
-| P9-008 | Core: life sources in the control document `life.json` (calendar folders, mail folders or one mbox file), human source only, audited `life.change` | feat | 🟢 ready | any | P9-001, P3-025 | - |
+| P9-008 | Core: life sources in the control document `life.json` (calendar folders, mail folders or one mbox file), human source only, audited `life.change` | feat | ✅ done | any | P9-001, P3-025 | - |
 | P9-009 | Server: `GET /api/life/day` (events, reminders, tasks, mail count) and the human route for sources, gated S2 | feat | 🟢 ready | any | P9-002, P9-003, P9-004, P9-008 | - |
 
 ## B. Voice and camera (M9-B)
@@ -48,7 +48,7 @@ Rows are coarse: they are split again when phase 8 ends. A build row stays `desi
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
 | P9-040 | Browser and computer control through the connected model's native tools; ZenArch never drives a screen itself; every action passes the policy engine at its level | design | ✅ done | any | - | [design](../docs/design/P9-040-computer-control.md) |
-| P9-041 | Core: classify browser and computer actions into L0 to L4 (read, navigate, click, type, submit, download, pay) (pure table) | feat | 🟢 ready | any | P9-040, P2-021 | - |
+| P9-041 | Core: classify browser and computer actions into L0 to L4 (read, navigate, click, type, submit, download, pay) (pure table) | feat | ✅ done | any | P9-040, P2-021 | - |
 | P9-042 | The decision hook covers the permission requests of the native browser and computer tools ([TO VERIFY] which tools ask through hooks) | feat | 🟢 ready | any | P9-040, P2-036 | - |
 | P9-043 | Policy: passwords, payment details and account security at the level the board picks (Q18) | feat | 🟢 ready | any | P9-041, P2-032 | [Q18](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 | P9-044 | Card: the page or app, the action and its effect before approval | feat | 🟢 ready | any | P9-042, P9-047, P2-024 | - |

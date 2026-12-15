@@ -10,11 +10,18 @@ export interface Tool {
   run(args: Record<string, unknown>): string;
 }
 
+/** A write tool (P3-042): it runs an action through requestAction, which is async. Listed only in channel mode. */
+export interface ActionTool extends Omit<Tool, "run"> {
+  run(args: Record<string, unknown>): Promise<string>;
+}
+
 export interface ToolSet {
   version: string;
   tools: Tool[];
   /** Channel mode (#115): the server declares the claude/channel capability and says how to answer the board. */
   channel?: boolean;
+  /** Write tools, channel mode only (P3-042). */
+  actions?: ActionTool[];
 }
 
 const READ_ONLY_TEXT = "ZenArch is read only: these tools only report what your agents are doing and never change anything.";
@@ -23,7 +30,8 @@ const CHANNEL_TEXT =
   "this terminal: text you write here never reaches them. Always answer each message by calling the zenarch_reply tool " +
   "(its full name ends with zenarch_reply: mcp__plugin_zenarch_zenarch__zenarch_reply when ZenArch runs as a plugin, mcp__zenarch__zenarch_reply " +
   "when it is registered by hand; if it is deferred, load it with tool search first) with the chat_id from the tag and your full answer. " +
-  "Do the work the message asks for, then reply. The other ZenArch tools are read only.";
+  "Do the work the message asks for, then reply. The other ZenArch tools that write (tasks and locks) go through ZenArch's policy engine: " +
+  "an action it does not allow is not run, and the tool says why.";
 
 /** Thrown by a tool when its arguments are invalid (reported as JSON-RPC -32602). */
 export class ArgError extends Error {}
@@ -50,9 +58,31 @@ function ok(id: Id, result: unknown): object {
   return { jsonrpc: "2.0", id, result };
 }
 
-function describe(t: Tool): object {
+function describe(t: Tool | ActionTool): object {
   const { run: _run, ...rest } = t;
   return rest;
+}
+
+const failed = (id: Id, e: unknown): object => {
+  if (e instanceof ArgError) return errorReply(id, INVALID_PARAMS, e.message);
+  const text = e instanceof Error ? e.message : String(e);
+  return ok(id, { isError: true, content: [{ type: "text", text: `Tool failed: ${text}` }] });
+};
+
+/** The reply to a call of a write tool, or undefined when the message is not one (handleMessage answers it). */
+export async function handleAction(msg: unknown, set: ToolSet): Promise<object | undefined> {
+  if (!isObject(msg) || msg["method"] !== "tools/call" || !("id" in msg) || !isObject(msg["params"])) return undefined;
+  const id = msg["id"];
+  const params = msg["params"];
+  const tool = set.actions?.find((t) => t.name === params["name"]);
+  if (tool === undefined || !(typeof id === "string" || typeof id === "number")) return undefined;
+  const args = params["arguments"] ?? {};
+  if (!isObject(args)) return errorReply(id, INVALID_PARAMS, "params.arguments must be an object");
+  try {
+    return ok(id, { content: [{ type: "text", text: await tool.run(args) }] });
+  } catch (e) {
+    return failed(id, e);
+  }
 }
 
 function callTool(id: Id, params: unknown, set: ToolSet): object {
@@ -64,9 +94,7 @@ function callTool(id: Id, params: unknown, set: ToolSet): object {
   try {
     return ok(id, { content: [{ type: "text", text: tool.run(args) }] });
   } catch (e) {
-    if (e instanceof ArgError) return errorReply(id, INVALID_PARAMS, e.message);
-    const text = e instanceof Error ? e.message : String(e);
-    return ok(id, { isError: true, content: [{ type: "text", text: `Tool failed: ${text}` }] });
+    return failed(id, e);
   }
 }
 
@@ -95,7 +123,7 @@ export function handleMessage(msg: unknown, tools: ToolSet): object | undefined 
     case "ping":
       return ok(id, {});
     case "tools/list":
-      return ok(id, { tools: tools.tools.map(describe) });
+      return ok(id, { tools: [...tools.tools, ...(tools.actions ?? [])].map(describe) });
     case "tools/call":
       return callTool(id, params, tools);
     default:

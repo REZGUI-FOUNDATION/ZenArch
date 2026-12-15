@@ -1,0 +1,1 @@
+Browser and computer control: a pure table gives each action a level from the tool input only (read L0, navigate L1, click or type L2, submit or send L3, a typed secret or card number L4), and the human marked payments and security hosts raise it (thanks @reztahardz)

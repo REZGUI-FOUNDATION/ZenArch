@@ -5,11 +5,13 @@ import { ar } from "./i18n-ar.ts";
 import { attentionEn } from "./i18n-attention.ts";
 import { inboxEn } from "./i18n-inbox.ts";
 import { reviewEn } from "./i18n-review.ts";
+import { wizardEn } from "./i18n-wizard.ts";
 
 export type Lang = "en" | "ar";
 
 const en = {
   ...inboxEn, ...reviewEn,
+  ...wizardEn,
   ...attentionEn,
   "tab.command": "Command",
   "tab.sessions": "Sessions",

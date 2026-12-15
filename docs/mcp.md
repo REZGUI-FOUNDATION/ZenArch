@@ -1,6 +1,6 @@
-# ZenArch as an MCP server (read only, except zenarch_reply in channel mode)
+# ZenArch as an MCP server (read only, except in channel mode)
 
-`zenarch mcp [--home <dir>]` starts a Model Context Protocol server on stdio. It lets an agent ask ZenArch what is going on. It is **read only, except `zenarch_reply` in channel mode** (see below): no other tool changes anything, and it does not create the data home. It speaks over **stdio only** (newline-delimited JSON-RPC, one message per line); there is no network listener. Spec: https://modelcontextprotocol.io/specification/2025-11-25 (see the lifecycle and transports pages).
+`zenarch mcp [--home <dir>]` starts a Model Context Protocol server on stdio. It lets an agent ask ZenArch what is going on. It is **read only, except in channel mode** (see below): outside channel mode no tool changes anything, and it does not create the data home. It speaks over **stdio only** (newline-delimited JSON-RPC, one message per line); there is no network listener. Spec: https://modelcontextprotocol.io/specification/2025-11-25 (see the lifecycle and transports pages).
 
 ## Tools
 | Tool | Arguments | Returns |
@@ -22,7 +22,9 @@ claude mcp add zenarch -- zenarch mcp
 ```
 
 ## Channel mode
-With `ZENARCH_CHAT=1` and a `CLAUDE_CODE_SESSION_ID` in the environment, the same process also links to its Claude Code session, forwards messages from the cockpit chat as `notifications/claude/channel`, and offers one more tool, `zenarch_reply`, which appends a reply to the chat outbox of that session. Without `ZENARCH_CHAT=1` none of this runs. How to start it and what it stores: [chat.md](chat.md).
+With `ZENARCH_CHAT=1` and a `CLAUDE_CODE_SESSION_ID` in the environment, the same process also links to its Claude Code session, forwards messages from the cockpit chat as `notifications/claude/channel`, and offers one more tool, `zenarch_reply`, which appends a reply to the chat outbox of that session.
+
+Channel mode also lists the write tools `zenarch_task_create`, `zenarch_task_edit`, `zenarch_task_move`, `zenarch_lock_take` and `zenarch_lock_release` (P3-042), and `zenarch_report_task` (P3-034), which only the session a task was handed to may call. Each one is an action with the source `agent` and its Claude Code session id as the agent id: it goes through the event bus, the policy engine and the audit log, and runs only when the policy allows it. With no autonomy rule the policy asks, so the tool writes nothing and says so; a refused call returns the rule and the reason. Without `ZENARCH_CHAT=1` none of this runs. How to start it and what it stores: [chat.md](chat.md).
 
 ## Privacy
 The tool results are returned to the calling agent, which may send them to its model provider. The situation report can name your projects and sessions. ZenArch itself sends nothing anywhere.

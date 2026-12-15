@@ -34,9 +34,9 @@ export function gateText(text: string, kind: ContentKind, destination: Destinati
 }
 
 /** Audit one hold: the level and reason (secret kinds), never the content. A broken audit never stops the send path. */
-export function auditHeld(home: string, destination: Destination, held: { label: Label }, detail: Record<string, unknown> = {}): void {
+export function auditHeld(home: string, destination: Destination, held: { label: Label }, detail: Record<string, unknown> = {}, at?: Date): void {
   try {
-    new AuditLog(home).append({ actor: "zenarch", action: "send.held", target: destination.id, detail: { level: held.label.level, reason: held.label.reason, ...detail } });
+    new AuditLog(home).append({ actor: "zenarch", action: "send.held", target: destination.id, detail: { level: held.label.level, reason: held.label.reason, ...detail } }, at === undefined ? {} : { at });
   } catch {
     // The hold already happened; only its record is lost.
   }

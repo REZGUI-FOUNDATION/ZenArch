@@ -5,12 +5,12 @@
 import type { Source } from "./control.ts";
 import { checkFields, STATUSES } from "./tasks.ts";
 
-export const ACTION_KINDS = ["task.create", "task.edit", "task.move", "task.handoff", "task.report", "task.ask", "lock.take", "lock.release", "task.delegate"] as const;
+export const ACTION_KINDS = ["task.create", "task.edit", "task.move", "task.handoff", "task.report", "task.ask", "lock.take", "lock.release", "channel.send", "task.delegate"] as const;
 export type ActionKind = (typeof ACTION_KINDS)[number];
 
 export interface ActionEnvelope {
   kind: ActionKind;
-  /** A task id (`t-` and 8 hex digits), an absolute file path for a lock, or "" for `task.create`. */
+  /** A task id (`t-` and 8 hex digits), an absolute file path for a lock, a channel name, or "" for `task.create`. */
   target: string;
   params: Record<string, unknown>;
   source: Source;
@@ -23,6 +23,9 @@ export const MAX_EVIDENCE = 50;
 export const MAX_EVIDENCE_ITEM = 500;
 export const MAX_PATH = 1000;
 export const MAX_SESSION = 200;
+/** A message to a chat channel (P6-022): the length the design allows a channel message. */
+export const MAX_CHANNEL_TEXT = 2000;
+export const CHANNEL_NAME = /^[a-z][a-z0-9-]{0,39}$/;
 const TASK_ID = /^t-[0-9a-f]{8}$/;
 const CONTROL = /[\u0000-\u001f\u007f]/;
 const SOURCES = ["human", "agent", "automation", "device"];
@@ -101,11 +104,19 @@ const PARAMS: Record<ActionKind, (p: Record<string, unknown>) => Check> = {
     const bad = onlyFields(p, []);
     return bad === undefined ? { params: {} } : { error: bad };
   },
+  "channel.send": (p) => {
+    const chat = p["chat"];
+    const bad = onlyFields(p, ["chat", "text"]) ?? text(p["text"], MAX_CHANNEL_TEXT, "the message");
+    if (bad !== undefined) return { error: bad };
+    if (!(Number.isSafeInteger(chat) || text(chat, 100, "x", true) === undefined)) return { error: "the chat is the service's chat id" };
+    return { params: { chat: String(chat), text: p["text"] } };
+  },
 };
 
 function targetError(kind: ActionKind, target: unknown): string | undefined {
   if (kind === "task.create") return target === undefined || target === "" ? undefined : "a new task has no target";
   if (kind.startsWith("task.")) return typeof target === "string" && TASK_ID.test(target) ? undefined : "the target is a task id";
+  if (kind === "channel.send") return typeof target === "string" && CHANNEL_NAME.test(target) ? undefined : "the target is a channel name";
   const bad = text(target, MAX_PATH, "the file path", true);
   if (bad !== undefined) return bad;
   return /^(\/|[a-z]:[\\/])/i.test(target as string) ? undefined : "the file path is absolute";
