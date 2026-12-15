@@ -24,4 +24,5 @@ One line per task of the phase 6 cloud run (`phase-6` in [tasks/runs.md](../../t
 | P6-070 | [#518](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/518) | merged | Capture store in captures/<id>/: photo, screenshot, voice, link; first-byte checks, size limits, S2 or S3; 4 tests |
 | P6-003 | [#533](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/533) | merged | Second listener on the private address from phone.json, off by default; own Host, Origin and cross-site guard; paired-phone cookie only, never the start token; 3 tests |
 | P6-013 | - | waiting | serve.ts and guard.ts are changed by open PRs #527 and #528 of another run; taken after they merge |
-| P6-022 | [TO COMPLETE] | open | Channel contract: channel.message events in; channel.send action (send-message, L2) through requestAction and the send gate, to that channel's plugin only; 3 tests |
+| P6-022 | [#541](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/541) | merged | Channel contract: channel.message events in; channel.send action (send-message, L2) through requestAction and the send gate, to that channel's plugin only; 3 tests |
+| P6-024 | [TO COMPLETE] | open | allow REF / deny REF reason from a paired chat: same writeAnswer, audit first with the chat as source, never L3, reply through channel.send; 3 tests |

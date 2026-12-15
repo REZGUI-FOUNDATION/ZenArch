@@ -1,0 +1,1 @@
+Answer a decision from a paired chat: allow REF or deny REF with a reason, written like a cockpit answer and audited with the chat as its source; L3 and above still need the cockpit (thanks @reztahardz)

@@ -55,14 +55,15 @@ export function sendToChannel(home: string, bus: EventBus, input: { channel: str
   return requestAction({ kind: "channel.send", target: input.channel, params: { chat: input.chat, text: input.text }, source }, { home, bus, now, handlers: { ...HANDLERS, "channel.send": channelSendHandler(bus) } });
 }
 
-export interface ChannelMessage { chat: Chat; text: string; label: Label; at: string }
+/** A paired chat's message: the chat record, the service's own chat id (to reply), the text and its label. */
+export interface ChannelMessage { chat: Chat; chatId: string; text: string; label: Label; at: string }
 
 /** Listen to every channel: pair the chat that sends the live code, hand a paired chat's message to
  *  `onMessage`, drop the rest. Returns the disposer. */
 export function listenChannels(home: string, bus: EventBus, codes: PairingCodes, onMessage: (m: ChannelMessage) => void | Promise<void>, unpaired = new UnpairedLog(), clock: () => Date = () => new Date()): Disposer {
   return bus.on(CHANNEL_MESSAGE, async (m) => {
     const known = chatFor(home, m.channel, m.chat);
-    if (known !== undefined) return onMessage({ chat: known, text: m.text, label: labelText(m.text, "chat"), at: m.at });
+    if (known !== undefined) return onMessage({ chat: known, chatId: String(m.chat), text: m.text, label: labelText(m.text, "chat"), at: m.at });
     const now = clock();
     if (pairChat(home, codes, { channel: m.channel, chat: m.chat, text: m.text }, now) === undefined) unpaired.drop(home, m.channel, m.chat, now);
   });
