@@ -9,6 +9,7 @@ import type { Plugin, PluginContext } from "../../core/registry.ts";
 import { loopbackUrl, readGateway } from "./client.ts";
 import { loadDevice } from "./device.ts";
 import { toSnapshot } from "./normalize.ts";
+import { readGatewaySecret } from "./secret.ts";
 
 /** The port of the Control UI in OpenClaw's configuration docs [TO VERIFY that the gateway uses it by default]. */
 export const DEFAULT_URL = "ws://127.0.0.1:18789";
@@ -39,7 +40,10 @@ export function createOpenClawPlugin(options: OpenClawPluginOptions): Plugin {
       const journal = new Journal(options.home);
       const read =
         options.read ??
-        (async (u: string) => (await readGateway(u, loadDevice(options.home), ["sessions.list"]))["sessions.list"]);
+        (async (u: string) => {
+          const token = readGatewaySecret(options.home);
+          return (await readGateway(u, loadDevice(options.home), ["sessions.list"], token !== undefined ? { token } : {}))["sessions.list"];
+        });
       const fromCtx = ctx.options["pollMs"];
       const pollMs = typeof fromCtx === "number" && Number.isFinite(fromCtx) && fromCtx >= 1000 ? fromCtx : Math.max(1000, options.pollMs ?? 30_000);
       let last: string | undefined;
