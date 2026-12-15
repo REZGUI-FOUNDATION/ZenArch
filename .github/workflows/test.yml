@@ -106,3 +106,34 @@ jobs:
           zenarch status --home "$RUNNER_TEMP/empty" || test $? -eq 1
       - name: Acceptance test (event to screen)
         run: npm run acceptance
+
+  install-without-node:
+    # A clean machine has no Node.js (P5-031). The installer must stop with exit 1 and print how to get
+    # Node.js 24, never half-install. Node.js is hidden: the installer runs with a PATH that holds only
+    # the two programs it needs before its Node.js check (sh and uname).
+    name: install without Node.js (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-26-intel]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run the installer with Node.js hidden
+        shell: bash
+        run: |
+          bin="$RUNNER_TEMP/no-node-bin"
+          mkdir -p "$bin"
+          for t in sh uname; do ln -s "$(command -v "$t")" "$bin/$t"; done
+          set +e
+          out="$(PATH="$bin" sh site/install.sh 2>&1)"
+          code=$?
+          set -e
+          printf '%s\n' "$out"
+          test "$code" -eq 1
+          printf '%s' "$out" | grep -q "Node.js was not found"
+          printf '%s' "$out" | grep -q "https://nodejs.org/"
+          if [ "$RUNNER_OS" = "macOS" ]; then printf '%s' "$out" | grep -q "brew install node"; fi
