@@ -14,7 +14,7 @@ ZenArch loads a plugin from a local folder (`src/core/loader.ts`). Nothing recor
 
 ## Recommendation
 1. **Tree hash** (pure): list every file under the plugin folder, sorted, with `/` separators; skip nothing but `.git/`. Hash each file with sha256, then hash the lines `<path>\0<file hash>\n`. Symlinks are refused, not followed.
-2. **Lock file** `<home>/plugins/lock.json` (owner-only): per plugin its name, version, folder, tree hash, license and the time it was accepted. Written only by `zenarch plugins accept <folder>`, after the user saw the check report. Every write is audited.
+2. **Lock file** `<home>/control/plugin-lock.json` (owner-only control state, P3-007; first planned as `<home>/plugins/lock.json`): per plugin its name, version, folder, tree hash, license and the time it was accepted. Written only by `zenarch plugins accept <folder>`, after the user saw the check report. Every write is audited.
 3. **Check report** (`zenarch plugins check <folder>`, read only), each line pass, warn or fail:
    - manifest valid (existing zod schema);
    - tree hash equals the lock (fail when it differs, "new" when not locked yet);
@@ -27,7 +27,7 @@ ZenArch loads a plugin from a local folder (`src/core/loader.ts`). Nothing recor
 5. **Rollback**: `accept` copies the accepted folder to `<home>/plugins/previous/<name>@<version>/` before it replaces the lock line. `zenarch plugins rollback <name>` restores that copy and its lock line, audited. One previous version is kept per plugin, so the disk stays small.
 
 ## Entity changes
-- New file `<home>/plugins/lock.json` (control state: never rebuilt from the journal, included in backups, P4-007).
+- New file `<home>/control/plugin-lock.json` (control state: never rebuilt from the journal, included in backups, P4-007).
 - Audit actions: `plugin.accept`, `plugin.check.mismatch`, `plugin.rollback`.
 
 ## Security under the policy engine and rule 14
