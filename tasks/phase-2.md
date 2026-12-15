@@ -43,7 +43,7 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | P2-034 | Core: modes in settings and in the policy engine | feat | ✅ done | any | P2-032, P2-033 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-035 | Test: every deny-list case refused in both modes (exit condition) | test | 🟢 ready | any | P2-034 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-036 | The decision hook asks the policy engine first: allow when the engine allows, else the card | feat | 🟢 ready | any | P2-034, P2-003 | [design](../docs/design/P2-030-policy-engine.md) |
-| P2-037 | Audit: every policy decision with its rule, mode and source; the server moves the hook's inbox lines to the audit log | feat | 🟢 ready | any | P2-032 | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-037 | Audit: every policy decision with its rule, mode and source; the server moves the hook's inbox lines to the audit log | feat | ✅ done | any | P2-032 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-038 | UI: mode switch in the godmode bar, with a clear word for the current mode | feat | 🟢 ready | any | P2-034 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-039 | Docs: `docs/policy.md` (modes, deny list, what never changes) | docs | 🟢 ready | any | P2-034 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-110 | Sensor: `policy.mjs`, a `PreToolUse` hook that prints only `deny` or `ask`, works with no server, and stays in the hook speed budget | feat | 🟢 ready | any | P2-034 | [design](../docs/design/P2-030-policy-engine.md) |
@@ -89,7 +89,7 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | P2-061 | Core: build the brief from the situation report (pure, Markdown) | feat | ✅ done | any | P2-060 | [design](../docs/design/P2-decisions.md) |
 | P2-062 | Wake the lead session with the brief (uses the existing launch) | feat | ✅ done | any | P2-061 | [design](../docs/design/P2-decisions.md) |
 | P2-063 | The rule for replacing a lead session by a fresh one as its context grows | design | ✅ done | board | P2-060 | [design](../docs/design/P2-decisions.md) |
-| P2-064 | Core: write the hand-over brief between the old and the new lead session | feat | 🟢 ready | any | P2-063, P2-061 | [design](../docs/design/P2-decisions.md) |
+| P2-064 | Core: write the hand-over brief between the old and the new lead session | feat | ✅ done | any | P2-063, P2-061 | [design](../docs/design/P2-decisions.md) |
 | P2-065 | Test: the replacement rule and the hand-over brief (exit condition) | test | 🟢 ready | any | P2-064 | [design](../docs/design/P2-decisions.md) |
 
 ## G. Situation report
@@ -114,7 +114,7 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
 | P2-090 | Five attention levels, quiet hours and "why now?" (board approves) | design | ✅ done | board | - | [design](../docs/design/P2-decisions.md) |
-| P2-091 | Core: the attention level of each alert (pure) | feat | 🟢 ready | any | P2-090 | [design](../docs/design/P2-decisions.md) |
+| P2-091 | Core: the attention level of each alert (pure) | feat | ✅ done | any | P2-090 | [design](../docs/design/P2-decisions.md) |
 | P2-092 | Settings: quiet hours | feat | 🟢 ready | any | P2-091 | [design](../docs/design/P2-decisions.md) |
 | P2-093 | UI: "why now?" on every alert | feat | 🟢 ready | any | P2-091 | [design](../docs/design/P2-decisions.md) |
 | P2-094 | Test: quiet hours hold back alerts below the chosen level | test | 🟢 ready | any | P2-092 | [design](../docs/design/P2-decisions.md) |
