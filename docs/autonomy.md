@@ -16,7 +16,7 @@ Autonomy says, for one agent, one project and one kind of action, whether a requ
 ## Which rule wins
 1. The most specific rule that matches: agent and project, then agent only, then project only, then kind only.
 2. Two rules equally specific: the strictest wins (`deny`, then `ask`, then `allow`).
-3. No rule: `ask`. The default table is a board question ([Q4](design/BOARD_QUESTIONS_P45.md)).
+3. No rule: the default table (board answer [Q4](design/BOARD_QUESTIONS_P45.md)). `read` is allowed; `edit-project-files` is allowed in a project the human marked as trusted; everything else asks. Only the human edits the trusted list (`trustedProjects` in the autonomy document); each change is audited as `autonomy.trusted`.
 4. **Floors**: `change-security-settings`, `change-autonomy` and `publish` are never below `ask`, whatever a rule says. The deny list (level L4) is always `deny`.
 
 The code is `src/core/autonomy.ts` (pure) and its tests are in `test/autonomy.test.ts`.
