@@ -81,9 +81,9 @@ export function layout(rows: readonly Row[], max = 30, open: (key: string, count
       if (rank[r.kind] < rank[b.kind]) b.kind = r.kind;
       boxes.set(k, b);
     }
-    // The tool's children, loudest first so they sit nearest: containers (each with its own flower) and loose rows.
+    // The tool's children, in a stable order: containers (each with its own flower) and loose rows.
     const kids = [...[...boxes].map(([k, b]) => ({ key: k, kind: b.kind, room: room(k, b.rows.length, OWN_BOX) })), ...loose.map((r) => ({ key: r.key, kind: r.kind, room: LEAF }))]
-      .sort((p, q) => rank[p.kind] - rank[q.kind] || byKey(p, q));
+      .sort(byKey); // by key, never by state: a state change must not move nodes (no motion, no CPU)
     hub.kids = kids.length;
     const cell = Math.max(LEAF, ...kids.map((k) => k.room));
     hub.reach = open(key, kids.length) ? flower(kids.length, cell, OWN_HUB).extent : OWN_HUB;
@@ -103,10 +103,10 @@ export function layout(rows: readonly Row[], max = 30, open: (key: string, count
       if (r !== undefined) { put({ key: r.key, label: hub.tree ? r.name : r.key.startsWith("s:") && r.group !== undefined ? (r.id ?? r.name) : r.name, kind: r.kind, hub: key, x, y, depth: 0 }); return; }
       if (b === undefined) return;
       put({ key: kid.key, label: b.label, kind: b.kind, hub: key, x, y, depth: 0, holds: b.rows.length, ...(hub.tree ? {} : { folder: true as const }), ...(b.path === undefined ? {} : { path: b.path }) });
-      // Its rows around it, the top of each reportsTo tree nearest (never across containers), then the loudest.
+      // Its rows around it, the top of each reportsTo tree nearest (never across containers).
       const up = parents(b.rows.map((m) => (m.reportsTo === undefined ? { key: m.key } : { key: m.key, reportsTo: m.reportsTo })));
       const depth = (m: string): number => { let d = 0; for (let at = up.get(m); at !== undefined && d < 64; at = up.get(at)) d++; return d; };
-      const order = [...b.rows].sort((p, q) => depth(p.key) - depth(q.key) || rank[p.kind] - rank[q.kind] || byKey(p, q));
+      const order = [...b.rows].sort((p, q) => depth(p.key) - depth(q.key) || byKey(p, q));
       const shown = open(kid.key, order.length);
       const inner = flower(order.length, LEAF, OWN_BOX, Math.atan2(y, x)).spots;
       order.forEach((m, n) => {

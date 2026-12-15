@@ -67,14 +67,16 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
   const [chosen, setChosen] = useState<ReadonlyMap<string, boolean>>(new Map()); // per tool and container, in memory only
   const base = useMemo(() => layout(rows, 30, (k, n) => isOpen(k, n, chosen)), [rows, chosen]); // a closed tool or container keeps no room
   const [rot, setRot] = useState(0); // degrees, clockwise; 0 is north
-  const fit = turnedBox(base.box, rot);
   const [vb, setVb] = useState<Box>();
-  const view = vb ?? fit; // follows the data until the user moves the map
   const [tool, setTool] = useState<string>();
   const counts = new Map([...base.hubs.map((h) => [h.key, h.kids] as const), ...base.nodes.flatMap((n) => (n.holds === undefined ? [] : [[n.key, n.holds] as const]))]);
   const open = (key: string) => isOpen(key, counts.get(key) ?? 0, chosen);
   const seen = shownWith(base, open);
   const el = useElastic(base, seen);
+  const [hx, hy] = el.centre; // a dropped centre stays put (P1-085): fit still holds it
+  const room = { x: Math.min(base.box.x, hx - 120), y: Math.min(base.box.y, hy - 120) };
+  const fit = turnedBox({ ...room, w: Math.max(base.box.x + base.box.w, hx + 120) - room.x, h: Math.max(base.box.y + base.box.h, hy + 120) - room.y }, rot);
+  const view = vb ?? fit; // follows the data until the user moves the map
   const m = el.shift(base); // the layout with each body where the springs hold it now
   const flip = (key: string) => setChosen(new Map(chosen).set(key, !open(key)));
   const nodeAt = new Map(m.nodes.map((n) => [n.key, n]));

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildSim, pin, REST, settled, spots, step } from "../ui/src/lib/springs.ts";
+import { buildSim, drop, pin, REST, settled, spots, step } from "../ui/src/lib/springs.ts";
 
 const points = [{ key: "c", x: 0, y: 0, fixed: true }, { key: "hub", x: 100, y: 0 }, { key: "a", x: 200, y: 0 }, { key: "b", x: 200, y: 80 }];
 const links: [string, string][] = [["c", "hub"], ["hub", "a"], ["hub", "b"], ["hub", "missing"]];
@@ -67,4 +67,18 @@ test("springs: a new body starts on the body it hangs from, at rest, then settle
   a.bodies[0]!.x = 5;
   const b = buildSim([{ key: "hub", x: 0, y: 0 }, { key: "kid", x: 100, y: 0 }], [["hub", "kid"]], a);
   assert.deepEqual([b.bodies[1]!.x, b.bodies[1]!.y, b.bodies[1]!.vx, b.bodies[1]!.hx], [5, 0, 0, 100]);
+});
+
+test("springs: a dropped body stays where it is dropped; the others settle home around it (P1-085)", () => {
+  const sim = buildSim([{ key: "c", x: 0, y: 0 }, { key: "hub", x: 100, y: 0 }], [["c", "hub"]]);
+  const held = new Set<string>();
+  pin(sim, "c", [40, 30], held);
+  pin(sim, "c", undefined, held);
+  assert.deepEqual(drop(sim, "c"), [40, 30]);
+  assert.equal(drop(sim, "nope"), undefined);
+  const again = buildSim([{ key: "c", x: 40, y: 30 }, { key: "hub", x: 100, y: 0 }], [["c", "hub"]], sim); // the map rebuilds with the new home
+  for (let i = 0; i < 600; i++) step(again, 1 / 60, held);
+  const at = spots(again);
+  assert.deepEqual(at.get("c")?.map(Math.round), [40, 30], "no spring back");
+  assert.deepEqual(at.get("hub")?.map(Math.round), [100, 0], "the hub keeps its own spot, its link at rest");
 });
