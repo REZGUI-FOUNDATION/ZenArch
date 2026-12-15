@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, test } from "node:test";
@@ -39,5 +39,20 @@ describe("zenarch audit verify (P4-024)", () => {
       assert.equal(r.code, 2, argv.join(" "));
       assert.match(r.err, /Usage: zenarch audit verify/);
     }
+  });
+
+  test("--head catches lines cut from the end", async () => {
+    const home = tempHome();
+    const log = new AuditLog(home);
+    for (let i = 0; i < 4; i++) log.append({ actor: "test", action: "demo.step" });
+    const kept = log.head()!;
+    const arg = `${kept.seq}:${kept.hash.slice(0, 12)}`;
+    assert.equal((await run(["audit", "verify", "--home", home, "--head", arg])).code, 0);
+    const file = path.join(home, "audit", readdirSync(path.join(home, "audit"))[0]!);
+    writeFileSync(file, readFileSync(file, "utf8").split("\n").slice(0, 2).join("\n") + "\n");
+    assert.equal((await run(["audit", "verify", "--home", home])).code, 0, "a shorter chain is still a chain");
+    const r = await run(["audit", "verify", "--home", home, "--head", arg]);
+    assert.deepEqual([r.code, r.out], [1, "broken: cut or changed at or before seq 4 (2 entries checked)"]);
+    assert.equal((await run(["audit", "verify", "--home", home, "--head", "4:abc"])).code, 2, "a short prefix is a usage error");
   });
 });
