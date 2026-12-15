@@ -11,7 +11,7 @@ Phase 1 (parts 1.1 to 1.10) is built. This file holds the 0.1.0 release steps an
 | P1-003 | Publish to npm, tag v0.1.0, GitHub Release | chore | 🙋 board | board | P1-002 | #111 |
 | P1-004 | Seven days of real use (phase 1 exit condition), frictions filed as issues | test | 🙋 board | board | P1-003 | ROADMAP.md |
 | P1-081 | The "Needs you" tile showed 0 while a company approval waited (the header said 1): the tile counted only rows; header, tile and the Needs you panel now share one count | bug | ✅ done | any | - | - |
-| P1-082 | Timing test "a hanging user command is stopped by the timeout" (statusline) took 8025 ms against its 8000 ms limit once on a busy dual-core Windows PC; passes alone in about 3 s. Measure the margin and make the limit fit a slow machine | test | 🟢 ready | any | - | - |
+| P1-082 | Timing test "a hanging user command is stopped by the timeout" (statusline) took 8025 ms against its 8000 ms limit once on a busy dual-core Windows PC; passes alone in about 3 s. Measure the margin and make the limit fit a slow machine | test | ✅ done | any | - | - |
 
 ## One-click open ([#169](https://github.com/REZGUI-FOUNDATION/ZenArch/issues/169))
 

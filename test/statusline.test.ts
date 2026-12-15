@@ -107,11 +107,16 @@ describe("statusline wrapper", () => {
     assert.equal(result.stdout.length, 0);
   });
 
+  // P1-082: the command hangs for 60 s and the wrapper stops it after 2 s. Measured: about 2.05 s on Linux, about 3 s
+  // on Windows, 8.025 s once on a busy dual-core Windows PC (an 8 s limit failed there). Half the hang still proves the
+  // kill, with room for a slow machine.
+  const HANG_MS = 60000;
   test("a hanging user command is stopped by the timeout", () => {
     const started = Date.now();
-    const result = run(tempHome(), JSON.stringify(payload), `${node} -e "setTimeout(()=>{},60000)"`, null);
+    const result = run(tempHome(), JSON.stringify(payload), `${node} -e "setTimeout(()=>{},${HANG_MS})"`, null);
+    const elapsed = Date.now() - started;
     assert.equal(result.status, 0);
-    assert.ok(Date.now() - started < 8000);
+    assert.ok(elapsed < HANG_MS / 2, `took ${elapsed} ms`);
   });
 
   test("a save that fails does not stop the user's line", () => {
