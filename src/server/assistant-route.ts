@@ -6,6 +6,8 @@ import { AuditLog } from "../core/audit.ts";
 import { appendInbox, appendOutbox, MAX_TEXT, readMessages } from "../core/chat.ts";
 import { chatCompletion, listModels } from "../core/local-model-client.ts";
 import { publicSettings, readKey, readSettings, saveSettings } from "../core/local-model.ts";
+import { gateTurns } from "../core/send-gate.ts";
+import { DESTINATIONS } from "../core/sensitivity.ts";
 import { gatewaysRoute, hideKey } from "./gateways-route.ts";
 import type { SettingsPatch } from "../core/local-model.ts";
 import { SECURITY_HEADERS } from "./guard.ts";
@@ -130,7 +132,10 @@ export function assistantRoute(home: string): Route {
       };
       line({ message: sent });
       try {
-        const full = await chatCompletion({ endpoint: s.endpoint, key, model: s.model, messages: [{ role: "system", content: REPLY_LANGUAGE }, ...historyFor(home, thread, id).slice(0, -1), { role: "user", content: attached.content }], onDelta: (delta) => line({ delta }), signal: abort.signal });
+        // P4-030: protected data (S3) never reaches the model; a held turn is replaced and audited, never its text.
+        const gated = gateTurns([{ role: "system", content: REPLY_LANGUAGE }, ...historyFor(home, thread, id).slice(0, -1), { role: "user", content: attached.content }], DESTINATIONS["local-model"]!);
+        for (const h of gated.held) log({ action: "send.held", target: "local-model", detail: { level: h.label.level, reason: h.label.reason, turn: h.index, thread } });
+        const full = await chatCompletion({ endpoint: s.endpoint, key, model: s.model, messages: gated.turns, onDelta: (delta) => line({ delta }), signal: abort.signal });
         line({ reply: appendOutbox(home, session, id, full) });
       } catch (e) {
         line({ error: hideKey(e, key) });
