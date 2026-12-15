@@ -62,7 +62,7 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P3-054 | Delegation: after a human step the lead gets the note on the channel and the task goes on | feat | ⛔ blocked | any | P3-052, P3-034 | Waits for P3-034 |
 | P3-055 | Test: a task waits for the human step and goes on after it; an agent-source close is refused (milestone M3-F) | test | ✅ done | any | P3-052 | - |
 | P3-056 | Docs: the human as an executor | docs | 🟢 ready | any | P3-053 | - |
-| P3-057 | Core: receipts in `control/receipts.jsonl` and their pure fold; the claim and the proof kept in separate fields | feat | 🟢 ready | any | P3-008, P3-010 | - |
+| P3-057 | Core: receipts in `control/receipts.jsonl` and their pure fold; the claim and the proof kept in separate fields | feat | ✅ done | any | P3-008, P3-010 | - |
 | P3-058 | Core: proof from signals: the file edits and commands of the assigned session between hand-off and report, read from the journal | feat | 🟢 ready | any | P3-057, P3-031 | - |
 | P3-059 | Core: the done gate: a move to done without a proof item is refused and audited (milestone M3-H) | feat | 🟢 ready | any | P3-057, P3-013 | - |
 | P3-060 | Core: the undo line of each effect (file edits: the git command to show; other effects: none), shown, never run | feat | 🟢 ready | any | P3-057 | - |
