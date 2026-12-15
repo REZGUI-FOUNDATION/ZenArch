@@ -6,4 +6,5 @@ The run takes its rows with `node scripts/tasks.mjs next --run alerts`. P2-091 t
 
 | Task | PR | State | Result |
 |---|---|---|---|
-| P2-091 | (this PR) | open | `src/core/attention.ts`: the board's five levels with each example kind, what each level does (sound, notification, silent, card, Activity), `adjust()` never lowers a security alert, `route()` lets only critical through in quiet hours, `alertsFromSitrep()` turns a report into alerts with a one-line "why now?" |
+| P2-091 | #457 | merged | `src/core/attention.ts`: the board's five levels with each example kind, what each level does (sound, notification, silent, card, Activity), `adjust()` never lowers a security alert, `route()` lets only critical through in quiet hours, `alertsFromSitrep()` turns a report into alerts with a one-line "why now?" |
+| P2-092, part 1 | (this PR) | open | `src/core/quiet-hours.ts`: the settings in `control/quiet-hours.json` (off until set, local "HH:MM", past midnight allowed), the level that still passes (critical by default; critical always passes), `routeAt()` and `quietEnd()` for the digest; `/api/attention/quiet` GET and POST, human only, audited. Part 2: the Settings row and the hold in the browser alerts |
