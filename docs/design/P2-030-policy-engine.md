@@ -85,6 +85,7 @@ The policy starts in the state `watching`. The deny lists are enforced from the 
 - The engine reads the command text. A script that opens a file by itself can pass. Claude Code says the same of its own shell rules: they are not a security boundary. The policy stops mistakes and most direct attempts, not a program built to get around it.
 - `spend` is known only for tools and commands that the table or the human marks as spending. Other purchases look like any other call.
 - It covers only sessions that run the hooks.
+- An agent runs as the same user as ZenArch, so it could forge an answer file (issue #331). P2-118 settles this before the hooks are installed.
 - [TO VERIFY] in a live session: a `PreToolUse` `deny` and `ask` in `bypassPermissions`, and the time the hook adds to each call on a dual-core laptop.
 
 ## Entity changes

@@ -53,7 +53,8 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | P2-114 | UI: Settings lists for the personal deny list and the remembered approvals, with remove | feat | 🟢 ready | any | P2-112, P2-113 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-115 | Core and UI: the three days of watching: fixed list enforced, asks only counted, then the human turns the policy on | feat | 🟢 ready | any | P2-110, P2-037 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-116 | Setup: `zenarch setup` adds the policy hook with `onFailure: "block"` and the `permissions.deny` rules of D1 and D2 | feat | 🟢 ready | any | P2-110, P2-035 | [design](../docs/design/P2-030-policy-engine.md) |
-| P2-117 | Live check on a real PC: deny and ask in both modes, and the time the hook adds to each call | test | 🙋 board | board | P2-115, P2-116 | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-117 | Live check on a real PC: deny and ask in both modes, and the time the hook adds to each call | test | 🙋 board | board | P2-115, P2-116, P2-118 | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-118 | How the decision hook knows an answer came from the server and not from an agent (#331); must be settled before the hooks are installed | design | 🎨 design | any | P2-030 | #331 |
 
 ## D. Needs-you tab
 
