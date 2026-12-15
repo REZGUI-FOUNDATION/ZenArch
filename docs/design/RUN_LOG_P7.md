@@ -33,4 +33,5 @@ The run takes its rows with `node scripts/tasks.mjs next --run phase-7` (PR #395
 | P7-015 | #577 | merged | zenarch_delegate in channel mode: a task.delegate request with the channel's session; 2 tests pass |
 | P7-028 | #579 | merged | action kind task.review (handler: verdict then send back) and the MCP tool zenarch_review_task; 2 tests pass |
 | P7-006 | #580 | merged | roll-up.ts: a child's report is announced to the parent's lead (gated), and the parent's report links each child's report and receipt; 2 tests pass |
-| P7-009 | (this PR) | open | test/three-levels.test.ts: down three levels with zenarch_delegate, level 4 refused, back up with reports that link each level's receipt; 1 test passes |
+| P7-009 | #582 | merged | test/three-levels.test.ts: down three levels with zenarch_delegate, level 4 refused, back up with reports that link each level's receipt; 1 test passes |
+| P7-010 | (this PR) | open | docs/delegation.md: several levels, ask once per tree, reports up, teams |
