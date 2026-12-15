@@ -18,8 +18,8 @@ You give a goal in plain words. ZenArch turns it into a brief, hands it to a del
 | ID | Milestone | What you get | Done when | Status | Tasks |
 |---|---|---|---|---|---|
 | M3-A | Tasks tab | Kanban and recurring tasks with a calendar | A recurring task runs 7 days unattended | 🔨 doing | P3-001, P3-013 to P3-022 |
-| M3-B | Agent register | Every agent with its heartbeat and its queue | Agents appear, go quiet and come back in tests | 🎨 design | P3-002 |
-| M3-C | Delegation | A goal goes to a lead and returns a summary and a report | 5 real tasks go from goal to report without opening another tool | 🎨 design | P3-003 |
+| M3-B | Agent register | Every agent with its heartbeat and its queue | Agents appear, go quiet and come back in tests | 🔨 doing | P3-002, P3-023 to P3-029 |
+| M3-C | Delegation | A goal goes to a lead and returns a summary and a report | 5 real tasks go from goal to report without opening another tool | 🔨 doing | P3-003, P3-030 to P3-038 |
 | M3-D | Actions through policy | CLI and MCP actions, each through the policy engine | An unauthorised action is refused in a test | 🎨 design | P3-004 |
 | M3-E | Resource locks | No two agents on one file | A second agent on a locked file waits or is refused (test) | 🎨 design | P3-005 |
 | M3-F | Human as executor | A task step can be yours, with its own card | A task waits for your step and goes on after it | 🎨 design | P3-006 |
