@@ -8,7 +8,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 import { MAX_EVENT_BYTES, parseBridgeEvent } from "../core/bridge-event.ts";
-import { connectionForToken } from "../core/connections.ts";
+import { connectionForToken, WEBHOOK_KIND } from "../core/connections.ts";
 import type { PairingBook } from "../core/pairing.ts";
 import { Journal } from "../core/journal.ts";
 import type { Route } from "./http.ts";
@@ -52,7 +52,7 @@ export function connectRoute(home: string, clock: () => number = Date.now, pairi
     if (req.headers.origin !== undefined) return reply(res, 403, { error: "tools only: requests from a web page are refused" });
     if (pairPath) return pair(req, res, url, pairing, allow);
     const connection = connectionForToken(home, headerOf(req, CONNECTION_HEADER));
-    if (connection === undefined) return reply(res, 401, { error: "unknown or revoked connection" });
+    if (connection === undefined || connection.kind === WEBHOOK_KIND) return reply(res, 401, { error: "unknown or revoked connection" });
     if (!allow(connection.id)) return reply(res, 429, { error: `at most ${RATE_PER_SECOND} messages per second` });
     const source = `bridge:${connection.id}`;
     if (url.pathname === CONNECT_HEARTBEAT) {

@@ -1,0 +1,1 @@
+Webhook connections: the human can add a connection of kind webhook, whose token is refused on the bridge door, and a pure check keeps a webhook body only redacted, labelled S2 or S3 and cut at 16 KiB (thanks @reztahardz)
