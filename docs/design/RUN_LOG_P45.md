@@ -90,4 +90,5 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | P4-042 | [#423](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/423) | merged | Default budgets: none; a warn-only line at 80 % of the 5-hour limit |
 | P5-012 | [#431](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/431) | merged | Pairing: a six-digit code on screen; the token only after the human confirms |
 | P5-049 | [#441](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/441) | merged | Pending pairings on the Connections screen: name, code, Confirm, Refuse |
-| P5-022 | (this PR) | done | Loopback OpenClaw client with a signed device key and a read-only method list; checked against a real gateway |
+| P5-022 | [#479](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/479) | merged | Loopback OpenClaw client with a signed device key and a read-only method list; checked against a real gateway |
+| P5-023 | (this PR) | done | OpenClaw plugin: polls the gateway, journals on change, reports outage and recovery |
