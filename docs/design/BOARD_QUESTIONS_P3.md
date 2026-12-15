@@ -77,3 +77,11 @@ Design: [P3-009](P3-009-lead-cap.md). Until the measure on a dual-core 8 GB lapt
 - C. A fixed 2, measured or not.
 
 Your answer: **A. The largest number whose peak memory leaves at least 2 GB free, from the measured table.** (board 15/12/2026)
+
+## Q10. Which levels show the Tasks tab? (P3-019)
+Design: [P3-001](P3-001-tasks-tab.md). The seat level is the light view (docs/ui.md); it already shows Command, Needs you, Sessions, Agents, Cost and quota, and Settings.
+- **A. The Operations room and Headquarters show Tasks; the seat stays as it is, and you switch level in the top bar.** (Recommended: the seat stays light.)
+- B. The seat shows Tasks in place of Cost and quota.
+- C. The seat shows every section.
+
+Your answer: A. The Operations room and Headquarters show Tasks; the seat stays as it is (board 15/12/2026, by its standing answer).

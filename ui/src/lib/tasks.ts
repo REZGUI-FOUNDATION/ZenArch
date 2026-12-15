@@ -1,0 +1,63 @@
+// The Tasks tab (P3-019): ZenArch's own tasks from GET /api/tasks, shown as a Kanban with six columns
+// (board answer Q3); cancelled tasks are hidden. A move goes through POST /api/tasks/move, audited there.
+export const COLUMNS = ["inbox", "ready", "doing", "waiting", "review", "done"] as const;
+export type Column = (typeof COLUMNS)[number];
+export type TaskStatus = Column | "cancelled";
+
+export interface TaskCard {
+  id: string;
+  title: string;
+  status: TaskStatus;
+  project?: string;
+  assignee?: { kind: "human" } | { kind: "lead"; agent: string };
+  recurring?: string;
+  noEvidence?: true;
+  updated: string;
+}
+
+const STATUSES: readonly string[] = [...COLUMNS, "cancelled"];
+
+/** The cards the server sent, without the broken ones. Pure. */
+export function parseTasks(v: unknown): TaskCard[] {
+  const list = typeof v === "object" && v !== null ? (v as Record<string, unknown>)["tasks"] : undefined;
+  if (!Array.isArray(list)) return [];
+  return list.filter((t): t is TaskCard => {
+    if (typeof t !== "object" || t === null) return false;
+    const o = t as Record<string, unknown>;
+    return typeof o["id"] === "string" && typeof o["title"] === "string" && typeof o["status"] === "string" && STATUSES.includes(o["status"]) && typeof o["updated"] === "string";
+  });
+}
+
+/** The cards of each column, the most recently changed first; cancelled cards are left out. Pure. */
+export function columnsOf(tasks: readonly TaskCard[]): Record<Column, TaskCard[]> {
+  const out = Object.fromEntries(COLUMNS.map((c) => [c, [] as TaskCard[]])) as Record<Column, TaskCard[]>;
+  for (const t of tasks) if (t.status !== "cancelled") out[t.status].push(t);
+  for (const c of COLUMNS) out[c].sort((a, b) => (a.updated < b.updated ? 1 : a.updated > b.updated ? -1 : 0));
+  return out;
+}
+
+/** The last part of a folder path, as the rest of the UI shows a project. Pure. */
+export const folderName = (p: string): string => p.split(/[\\/]/).filter((x) => x !== "").pop() ?? p;
+
+export async function fetchTasks(doFetch: typeof fetch = fetch): Promise<TaskCard[] | undefined> {
+  try {
+    const res = await doFetch("/api/tasks", { cache: "no-store", credentials: "same-origin" });
+    return res.ok ? parseTasks(await res.json()) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export async function moveTask(id: string, status: TaskStatus, doFetch: typeof fetch = fetch): Promise<{ ok: true } | { ok: false; why?: string }> {
+  let res: Response;
+  try {
+    res = await doFetch("/api/tasks/move", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, status }) });
+  } catch {
+    return { ok: false };
+  }
+  if (res.ok) return { ok: true };
+  const text = await res.text().catch(() => "");
+  let why: string | undefined;
+  try { const e = (JSON.parse(text) as Record<string, unknown> | null)?.["error"]; if (typeof e === "string" && e !== "") why = e.slice(0, 200); } catch { /* none */ }
+  return { ok: false, why: why ?? `HTTP ${res.status}` };
+}
