@@ -117,7 +117,7 @@ export async function requestAction(input: unknown, ctx: ActionContext): Promise
   // Audit first: when the audit log refuses the line, the handler does not run.
   write("action.allow", env.target, detail);
   try {
-    return { outcome: "done", rule: verdict.rule, result: handler(home, env, now) };
+    return { outcome: "done", rule: verdict.rule, result: await handler(home, env, now) };
   } catch (error) {
     const why = error instanceof Error ? error.message.slice(0, 300) : "the action failed";
     try {

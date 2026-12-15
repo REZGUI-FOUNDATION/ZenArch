@@ -16,4 +16,6 @@ One line per task of the phase 6 cloud run (`phase-6` in [tasks/runs.md](../../t
 | P6-006 | [#466](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/466) | merged | Manifest and shell-only service worker; checked in Chromium on 127.0.0.1: registered, shell cached, no /api/ |
 | P6-012 | [#470](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/470) | merged | Phone settings in phone.json, off by default; private address on an interface only; 5 tests |
 | P6-003 | - | waiting | serve.ts is changed by open PRs #469 and #464 of other runs; taken after they merge |
-| P6-069 | [TO COMPLETE] | open | Pure check of a bot profile, format v1; 4 tests |
+| P6-069 | [#476](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/476) | merged | Pure check of a bot profile, format v1; 4 tests |
+| P6-025 | [#486](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/486) | merged | Bots lead mark in bots-lead.json: one agent, needs a may-lead mark, human only, audited; 3 tests |
+| P6-029 | [TO COMPLETE] | open | Notice text and 6-letter decision references, titles through the send gate (pure); 4 tests |
