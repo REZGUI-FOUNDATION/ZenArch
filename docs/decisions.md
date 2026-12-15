@@ -9,7 +9,7 @@ Phase 2, milestone M2-A ([#177](https://github.com/REZGUI-FOUNDATION/ZenArch/iss
 2. The hook first asks the policy engine (P2-036): when the engine allows (a remembered approval, an autonomy rule, godmode) it prints allow at once; when the engine refuses (a deny list) it prints deny. Only an `ask` goes on.
 3. The hook writes one redacted file, `<home>/decisions/pending/<id>.json` (temp file + rename, owner-only), then waits for `<home>/decisions/answers/<id>.json`, checking every 250 ms.
 4. The server lists the waiting requests at `GET /api/decisions` (expired and answered ones hidden) and sends a `decisions` event on the live stream when one appears, is answered or ends.
-5. The card shows the tool, one short line of its input (the command, the file, the address), the project, the session and the seconds left.
+5. The card shows the tool, its risk level (L0 to L4, from the policy engine, as a circle filled one quarter per level, the level and a word, so it never relies on colour), one short line of its input (the command, the file, the address), the project, the session and the seconds left.
 6. **Allow** sends `POST /api/decisions/answer` with `{ id, behavior: "allow" }`. **Deny** opens a short note to the agent (optional, up to 500 characters); Enter sends `{ id, behavior: "deny", message }`.
 7. The server checks the request (same origin, JSON, 16 KiB, a pending id that has not expired and has no answer yet), writes the audit entry, then the answer file, signed with its answer key (below).
 8. The hook checks the signature, prints the decision for Claude Code, removes both files and exits 0.
@@ -36,4 +36,4 @@ The hook never blocks Claude Code's own prompt for longer than its wait:
 - The situation report lists pending requests with their age and their risk level L0 to L4 from the classifier (P2-072); no tool input, no full path and no reason, since the reason can quote the input. The MCP tool `zenarch_pending_decisions` lists them for agents, read only ([mcp.md](mcp.md)).
 
 ## Not yet
-- Installing the hook (P2-011), the risk level of each request (L0 to L4, section B of [tasks/phase-2.md](../tasks/phase-2.md)) and the policy engine with its deny list.
+- Installing the hook (P2-011).
