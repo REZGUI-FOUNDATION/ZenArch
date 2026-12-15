@@ -19,4 +19,5 @@ The run takes its rows with `node scripts/tasks.mjs next --run phase-7` (PR #395
 | P7-045 | #456 | merged | `src/core/eval-runner.ts`: pure `judge` of an eval task's checks (the review checks, file exists, file contains, command ran) on the target's proof and files inside the folder; `eval.result` through the bus, the audit log and the journal, with no goal or report text |
 | P7-050 | #474 | merged | `src/core/evals.ts`: eval sets in the control document `evals.json` (name, folder, tasks with checks by rules), human source only, audited `eval.change` with the set id only; paths stay inside the set's folder |
 | P7-062 | #485 | merged | `src/core/operations.ts`: control log `operations`, pure fold; the human creates or accepts, a lead proposes; only ZenArch records steps and compensations, and only in order; out-of-order or wrong-source records are problems, never applied |
-| P7-067 | (this PR) | open | compensationFor and nextCompensation; 3 tests pass |
+| P7-067 | #489 | merged | compensationFor and nextCompensation; 3 tests pass |
+| P7-044 | (this PR) | open | routing.json, routeFor and setRouting (human only, audited routing.change); 4 tests pass |
