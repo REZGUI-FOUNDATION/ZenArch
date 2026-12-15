@@ -6,4 +6,5 @@ The run takes its rows with `node scripts/tasks.mjs next --run lead-review`. It 
 
 | Task | PR | State | Result |
 |---|---|---|---|
-| P2-061 | (this PR) | open | `src/core/wake-brief.ts`: `wakeBrief()` turns a situation report and the wake reason into one page of Markdown (question, what changed, what waits for the human, what broke, quota); an empty section says so; the question is quoted |
+| P2-061 | #428 | merged | `src/core/wake-brief.ts`: `wakeBrief()` turns a situation report and the wake reason into one page of Markdown (question, what changed, what waits for the human, what broke, quota); an empty section says so; the question is quoted |
+| P2-062, part 1 | (this PR) | open | `src/core/wake.ts`: the board's limits (one automatic wake per 30 minutes unless critical, none at 90 % of the 5-hour limit, the human always), the brief saved in `<home>/briefs/`, a channel message to a live session the human marked as lead, else a prompt for the launch; each wake and each refusal audited. `launch.ts` takes a first message as `claude "query"` ([CLI reference](https://code.claude.com/docs/en/cli-reference), read 15/12/2026); with the channel flags on a real PC [TO VERIFY]. Part 2: the route |
