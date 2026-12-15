@@ -71,3 +71,4 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | P5-016 | [#358](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/358) | merged | Connected tools screen |
 | P5-019 | [#359](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/359) | merged | Cost column, labelled an estimate |
 | P5-031 | [#360](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/360) | merged | Installer checked with Node.js hidden (Ubuntu, macOS) |
+| P5-032 | [#361](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/361) | merged | Windows installer checked with Node.js hidden (one fix commit: reset LASTEXITCODE) |

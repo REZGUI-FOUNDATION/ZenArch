@@ -185,3 +185,27 @@ jobs:
           if ($out -notmatch 'Node\.js was not found') { throw 'missing: the help after the failure' }
           # The fake winget left $LASTEXITCODE at 1; GitHub ends a pwsh step with `exit $LASTEXITCODE`.
           $global:LASTEXITCODE = 0
+
+  clean-linux:
+    # P5-033: a fresh Linux container with no Node.js reaches a running `zenarch doctor` in two commands
+    # (get Node.js 24 from nodejs.org, then run the installer). The package is packed here, on the runner.
+    name: clean install (Linux container)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Pack
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm ci --prefix ui --ignore-scripts --no-audit --no-fund
+          npm pack
+      - name: Two commands in a container with no Node.js
+        # buildpack-deps:bookworm-curl is Debian with curl and CA certificates, and no Node.js.
+        run: |
+          docker run --rm -v "$PWD:/src:ro" -w /src -e HOME=/tmp/home buildpack-deps:bookworm-curl \
+            sh -c 'mkdir -p "$HOME" && sh scripts/ci/clean-install.sh /src/zenarch-*.tgz'
