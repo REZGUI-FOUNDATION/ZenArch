@@ -56,7 +56,7 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P3-048 | Setup: `zenarch setup` installs the lock hook, on by default (board 15/12/2026, Q7) | feat | 🟢 ready | any | P3-046 | [Q7](../docs/design/BOARD_QUESTIONS_P3.md) |
 | P3-049 | Server and UI: locks listed per session, and a human release, audited | feat | 🟢 ready | any | P3-045 | - |
 | P3-050 | Docs: `docs/locks.md` (what is locked, lease, fail open) | docs | ✅ done | any | P3-047 | - |
-| P3-051 | Core: human steps in the task log (open, done, declined with a note); an open step puts the task in waiting | feat | 🟢 ready | any | P3-006, P3-013 | - |
+| P3-051 | Core: human steps in the task log (open, done, declined with a note); an open step puts the task in waiting | feat | ✅ done | any | P3-006, P3-013 | - |
 | P3-052 | Server: the human step answer route (done with a note, or can't do with a reason), human source only, audited | feat | 🟢 ready | any | P3-051 | - |
 | P3-053 | Needs you lists open human steps; UI card "Your step" with Done and Can't do | feat | 🟢 ready | any | P3-052 | - |
 | P3-054 | Delegation: after a human step the lead gets the note on the channel and the task goes on | feat | ⛔ blocked | any | P3-052, P3-034 | Waits for P3-034 |
