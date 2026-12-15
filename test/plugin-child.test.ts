@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { type ChildProcess, fork } from "node:child_process";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
@@ -13,7 +13,7 @@ const shim = fileURLToPath(new URL("../src/core/plugin-child.mjs", import.meta.u
 type Msg = { t: string; name?: string; message?: string; code?: string; payload?: unknown };
 
 function setup(code: string, fs: string[] = [], extra: Record<string, unknown> = {}) {
-  const root = mkdtempSync(path.join(tmpdir(), "zen-child-"));
+  const root = realpathSync(mkdtempSync(path.join(tmpdir(), "zen-child-")));
   const pluginDir = path.join(root, "plugin");
   const dataDir = path.join(root, "data");
   mkdirSync(pluginDir);
