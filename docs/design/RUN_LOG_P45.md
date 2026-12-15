@@ -22,3 +22,4 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | P4-020 | [#302](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/302) | merged | Plugin lock and zenarch plugins check/accept; 4 tests |
 | P4-021 | [#304](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/304) | merged | Loader gate; changed code never runs |
 | P4-022 | [#306](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/306) | merged | Rollback from a kept copy; milestone M4-B test |
+| P4-023 | [#307](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/307) | merged | docs/plugin-check.md |
