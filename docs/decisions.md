@@ -28,6 +28,7 @@ The hook never blocks Claude Code's own prompt for longer than its wait:
 - Secrets in the tool input are redacted by the hook before anything is written, and long strings are cut.
 - The audit log gets one `decision.answer` entry per answer (actor `board`, target the request id; detail: `behavior`, `source: "cockpit"`, `tool`, `session`, `message: true|false`). The note's text is not in the log.
 - The server removes stale pending and answer files (older than the longest wait plus one minute) at start and every minute.
+- `node scripts/decision-share.ts [--days 7] [--home <dir>] [--json]` prints how many permission requests the observer hook recorded and how many were answered from ZenArch, with the share (the phase 2 exit condition). Read only.
 - The situation report lists pending requests with their age (no tool input, no full path). The MCP tool `zenarch_pending_decisions` lists them for agents, read only ([mcp.md](mcp.md)).
 
 ## Not yet
