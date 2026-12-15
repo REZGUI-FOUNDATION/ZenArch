@@ -184,7 +184,7 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P5-040 | Docs: `docs/adapters.md` (families, allowed signals, fixtures) | docs | ✅ done | any | P5-038 | - |
 | P5-041 | Volunteer trial: add a tool from the template in under an hour (milestone M5-F) | research | 🟢 ready | any | P5-040 | - |
 | P5-042 | Acceptance: multi-step task with a fake agent | test | ✅ done | any | P5-007 | - |
-| P5-043 | Acceptance: resume after the server is killed mid-task | test | 🟢 ready | any | P5-007 | - |
+| P5-043 | Acceptance: resume after the server is killed mid-task | test | ✅ done | any | P5-007 | - |
 | P5-044 | Core: file claims, a second claim on the same file refused, through the policy engine | feat | ⛔ blocked | any | P5-007, P2-032 | Waits for the policy engine (P2-032) |
 | P5-045 | Acceptance: an unauthorised command is refused and audited | test | ⛔ blocked | any | P5-007, P2-032 | Waits for the policy engine (P2-032) |
 | P5-046 | Sensor: injection pattern scanner (no model) and the mark on forwarded text | feat | 🟢 ready | any | P5-007 | - |
