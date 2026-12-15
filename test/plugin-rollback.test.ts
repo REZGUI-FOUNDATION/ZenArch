@@ -7,6 +7,7 @@ import { describe, it } from "node:test";
 
 import { AuditLog } from "../src/core/audit.ts";
 import { main } from "../src/cli/main.ts";
+import { EventBus } from "../src/core/events.ts";
 import { loadPluginDir } from "../src/core/loader.ts";
 import { acceptPlugin, readLock, rollbackPlugin } from "../src/core/plugin-lock.ts";
 
@@ -37,7 +38,7 @@ describe("plugin rollback (P4-022, milestone M4-B)", () => {
     const now = readLock(home).plugins["rb"]!;
     assert.equal(now.version, "1.0.0");
     assert.equal(now.treeHash, first.treeHash);
-    const plugin = await loadPluginDir(now.folder, { lockHome: home });
+    const plugin = await loadPluginDir(now.folder, { lockHome: home, isolate: { bus: new EventBus(), events: [] } });
     assert.equal((plugin.manifest as { version: string }).version, "1.0.0");
     assert.match(readFileSync(path.join(dir, "index.mjs"), "utf8"), /2\.0\.0/, "the user's folder is untouched");
     assert.deepEqual(new AuditLog(home).verify(), { ok: true, count: 3 });
