@@ -37,19 +37,19 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P3-029 | Docs: the agent register, heartbeat states and queues | docs | ✅ done | any | P3-027 | - |
 | P3-030 | Core: the brief of a task (pure Markdown: goal quoted, folder, limits, evidence asked, report format, the rewrite-and-skills instruction of 14/12) | feat | ✅ done | any | P3-013 | - |
 | P3-031 | Core: delegation records in `control/delegations.jsonl`; a delegation request from a lead source is refused and audited (one level) | feat | ✅ done | any | P3-010, P3-013 | - |
-| P3-032 | Server: hand a task to a live lead session as a channel message, through the policy engine | feat | ⛔ blocked | any | P3-030, P3-031, P2-032 | Waits for the policy engine (P2-032) |
-| P3-033 | Server: hand a task to a new session in a visible terminal (launch flow, brief as the first message), through the policy engine | feat | ⛔ blocked | any | P3-030, P3-031, P2-032 | Waits for the policy engine (P2-032) |
-| P3-034 | MCP: `zenarch_report_task` in channel mode, accepted only from the assigned session; report saved in `reports/`, task to review | feat | ⛔ blocked | any | P3-031, P2-032 | Waits for the policy engine (P2-032) |
-| P3-035 | MCP: `zenarch_ask_human`: the task waits, the question shows in Needs you, the answer goes back on the channel | feat | ⛔ blocked | any | P3-034 | Waits for P3-034 |
+| P3-032 | Server: hand a task to a live lead session as a channel message, through the policy engine | feat | 🟢 ready | any | P3-030, P3-031, P2-032 | - |
+| P3-033 | Server: hand a task to a new session in a visible terminal (launch flow, brief as the first message), through the policy engine | feat | 🟢 ready | any | P3-030, P3-031, P2-032 | - |
+| P3-034 | MCP: `zenarch_report_task` in channel mode, accepted only from the assigned session; report saved in `reports/`, task to review | feat | 🟢 ready | any | P3-031, P2-032 | - |
+| P3-035 | MCP: `zenarch_ask_human`: the task waits, the question shows in Needs you, the answer goes back on the channel | feat | 🟢 ready | any | P3-034 | - |
 | P3-036 | Default hand-off: a new session in a visible terminal; a live marked session only when the human picks it (board 15/12/2026, Q5) | feat | 🟢 ready | any | P3-032, P3-033 | [Q5](../docs/design/BOARD_QUESTIONS_P3.md) |
 | P3-037 | Live check: 5 real tasks from goal to report without another tool (milestone M3-C) | test | 🟢 ready | day | P3-034, P3-019 | - |
 | P3-038 | Docs: `docs/delegation.md` (brief, hand-off, one level, report) | docs | 🟢 ready | any | P3-034 | - |
 | P3-039 | Core: action envelope and the closed list of phase 3 action kinds, each with its pure parameter check | feat | 🟢 ready | any | P3-004 | - |
-| P3-040 | Core: `requestAction`: parameters, then the bus, the policy engine and the audit log, then the core handler; refused actions write only their audit line | feat | ⛔ blocked | any | P3-039, P2-032 | Waits for the policy engine (P2-032) |
+| P3-040 | Core: `requestAction`: parameters, then the bus, the policy engine and the audit log, then the core handler; refused actions write only their audit line | feat | 🟢 ready | any | P3-039, P2-032 | - |
 | P3-041 | CLI: `zenarch task add`, `move`, `list` as callers of `requestAction`, with the source `agent` (board 15/12/2026, Q6) | feat | 🟢 ready | any | P3-040 | [Q6](../docs/design/BOARD_QUESTIONS_P3.md) |
-| P3-042 | MCP: write tools listed only in channel mode, each one a `requestAction` with the agent source | feat | ⛔ blocked | any | P3-040 | Waits for P3-040 |
-| P3-043 | Test: an action the policy denies is refused and writes only its audit line (milestone M3-D) | test | ⛔ blocked | any | P3-040 | Waits for P3-040 |
-| P3-044 | Docs: `docs/actions.md` (kinds, sources, the one path down) | docs | ⛔ blocked | any | P3-040 | Waits for P3-040 |
+| P3-042 | MCP: write tools listed only in channel mode, each one a `requestAction` with the agent source | feat | 🟢 ready | any | P3-040 | - |
+| P3-043 | Test: an action the policy denies is refused and writes only its audit line (milestone M3-D) | test | 🟢 ready | any | P3-040 | - |
+| P3-044 | Docs: `docs/actions.md` (kinds, sources, the one path down) | docs | 🟢 ready | any | P3-040 | - |
 | P3-045 | Core: lock files `control/locks/<sha256>.json` taken with an exclusive create, a 10-minute lease, renewal and take-over of an expired lock (pure parts tested) | feat | ✅ done | any | P3-005, P3-010 | - |
 | P3-046 | Sensor: `lock.mjs` PreToolUse hook on the file-edit tools: take or renew, or deny when another session holds the file; fails open; within the hook speed budget | feat | ✅ done | any | P3-045 | - |
 | P3-047 | Test: a second session on a locked file is refused, then gets it after release or lease end (milestone M3-E) | test | ✅ done | any | P3-046 | - |
@@ -59,13 +59,13 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P3-051 | Core: human steps in the task log (open, done, declined with a note); an open step puts the task in waiting | feat | ✅ done | any | P3-006, P3-013 | - |
 | P3-052 | Server: the human step answer route (done with a note, or can't do with a reason), human source only, audited | feat | ✅ done | any | P3-051 | - |
 | P3-053 | Needs you lists open human steps; UI card "Your step" with Done and Can't do | feat | 🟢 ready | any | P3-052 | - |
-| P3-054 | Delegation: after a human step the lead gets the note on the channel and the task goes on | feat | ⛔ blocked | any | P3-052, P3-034 | Waits for P3-034 |
+| P3-054 | Delegation: after a human step the lead gets the note on the channel and the task goes on | feat | 🟢 ready | any | P3-052, P3-034 | - |
 | P3-055 | Test: a task waits for the human step and goes on after it; an agent-source close is refused (milestone M3-F) | test | ✅ done | any | P3-052 | - |
 | P3-056 | Docs: the human as an executor | docs | 🟢 ready | any | P3-053 | - |
 | P3-057 | Core: receipts in `control/receipts.jsonl` and their pure fold; the claim and the proof kept in separate fields | feat | ✅ done | any | P3-008, P3-010 | - |
 | P3-058 | Core: proof from signals: the file edits and commands of the assigned session between hand-off and report, read from the journal | feat | ✅ done | any | P3-057, P3-031 | - |
 | P3-059 | Core: the done gate: a move to done without a proof item is refused and audited (milestone M3-H) | feat | ✅ done | any | P3-057, P3-013 | - |
-| P3-060 | Core: the undo line of each effect (file edits: the git command to show; other effects: none), shown, never run | feat | 🟢 ready | any | P3-057 | - |
+| P3-060 | Core: the undo line of each effect (file edits: the git command to show; other effects: none), shown, never run | feat | ✅ done | any | P3-057 | - |
 | P3-061 | The human may close a task without evidence; the card keeps the label "closed by you, no evidence" (board 15/12/2026, Q8) | feat | ✅ done | any | P3-059 | [Q8](../docs/design/BOARD_QUESTIONS_P3.md) |
 | P3-062 | UI: receipt panel: the claim, then the proof, then the effect and the undo | feat | 🟢 ready | any | P3-059, P3-060 | - |
 | P3-063 | Docs: `docs/receipts.md` (claim and proof, the done gate, honest undo) | docs | 🟢 ready | any | P3-059 | - |
@@ -163,10 +163,10 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P5-019 | UI and report: a cost column per agent, labelled API-equivalent where it is | feat | ✅ done | any | P5-018 | - |
 | P5-020 | Price table estimates: the board said no; only costs a tool reports (board 15/12/2026, Q9) | feat | ✅ done | board | P5-018 | [Q9](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P5-021 | OpenClaw adapter: normalizer and redacted fixture (pure) | feat | ✅ done | any | P5-001 | - |
-| P5-022 | OpenClaw adapter: loopback WebSocket client with a read-only method list | feat | 🙋 board | board | P5-021 | [Q13](../docs/design/BOARD_QUESTIONS_P45.md) |
-| P5-023 | OpenClaw adapter: plugin, journal on change, outage and recovery (milestone M5-A) | feat | 🙋 board | board | P5-022 | [Q13](../docs/design/BOARD_QUESTIONS_P45.md) |
+| P5-022 | OpenClaw adapter: loopback WebSocket client with a read-only method list | feat | 🟢 ready | any | P5-021 | [Q13](../docs/design/BOARD_QUESTIONS_P45.md) |
+| P5-023 | OpenClaw adapter: plugin, journal on change, outage and recovery (milestone M5-A) | feat | 🟢 ready | any | P5-022 | [Q13](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P5-024 | OpenClaw adapter: shared-secret auth, owner-only key file, loopback only, never logged or sent to the browser (board 15/12/2026, Q10) | feat | 🟢 ready | any | P5-022 | [Q10](../docs/design/BOARD_QUESTIONS_P45.md) |
-| P5-025 | Docs: OpenClaw adapter setup and limits | docs | 🙋 board | board | P5-023 | [Q13](../docs/design/BOARD_QUESTIONS_P45.md) |
+| P5-025 | Docs: OpenClaw adapter setup and limits | docs | 🟢 ready | any | P5-023 | [Q13](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P5-026 | ACP: stdio JSON-RPC client with line limits and refused methods | feat | ✅ done | any | P5-002 | - |
 | P5-027 | ACP: pure fold of `session/update` to session states | feat | ✅ done | any | P5-002 | - |
 | P5-028 | ACP: permission requests become decision cards; no answer means reject | feat | ✅ done | any | P5-026 | - |
@@ -185,7 +185,7 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P5-041 | Volunteer trial: add a tool from the template in under an hour (milestone M5-F) | research | ⛔ blocked | any | P5-040 | Needs a human volunteer, not an agent |
 | P5-042 | Acceptance: multi-step task with a fake agent | test | ✅ done | any | P5-007 | - |
 | P5-043 | Acceptance: resume after the server is killed mid-task | test | ✅ done | any | P5-007 | - |
-| P5-044 | Core: file claims, a second claim on the same file refused, through the policy engine | feat | ⛔ blocked | any | P5-007, P2-032 | Waits for the policy engine (P2-032) |
-| P5-045 | Acceptance: an unauthorised command is refused and audited | test | ⛔ blocked | any | P5-007, P2-032 | Waits for the policy engine (P2-032) |
+| P5-044 | Core: file claims, a second claim on the same file refused, through the policy engine | feat | 🟢 ready | any | P5-007, P2-032 | - |
+| P5-045 | Acceptance: an unauthorised command is refused and audited | test | 🟢 ready | any | P5-007, P2-032 | - |
 | P5-046 | Sensor: injection pattern scanner (no model) and the mark on forwarded text | feat | ✅ done | any | P5-007 | - |
-| P5-047 | Acceptance: injection detected, plus two agents on one file refused (milestone M5-G) | test | ⛔ blocked | any | P5-044, P5-046 | Waits for P5-044 (file claims, which wait for P2-032) |
+| P5-047 | Acceptance: injection detected, plus two agents on one file refused (milestone M5-G) | test | 🟢 ready | any | P5-044, P5-046 | - |

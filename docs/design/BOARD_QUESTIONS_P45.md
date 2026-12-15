@@ -102,4 +102,4 @@ Design: [P5-001](P5-001-second-orchestrator.md), "Checked on a real gateway". Op
 - B. Yes, as A, and also keep the device token to reconnect without signing.
 - C. No: drop the OpenClaw adapter and pick another orchestrator for milestone M5-A.
 
-Your answer:
+Your answer: **A. Yes: one key in an owner-only file, loopback only, read only, and the device token is not kept.** (board 15/12/2026)

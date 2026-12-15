@@ -31,4 +31,5 @@ One line per task taken by the unattended cloud run (board brief of 15/12/2026).
 | P3-045 (fix) | #374 | merged (all CI green, Windows included) | `locks.mjs`: EPERM, EBUSY and EACCES from another process count as busy and are retried, never thrown; the race test flaked once on Windows in #373 |
 | P3-057 | #376 | merged | `src/core/receipts.ts`: control log `receipts`, claim and proof apart, a record from any source but ZenArch is a problem |
 | P3-058 | #377 | merged | `src/core/proof.ts`: proof from the journal (edits that succeeded, Bash ok or failed) for one session in a time window; paths relative to the project |
-| P3-059, P3-061 | (this PR) | open | Done gate in `moveTask`: no proof receipt, a non-human done is refused and audited (`task.done.refused`, milestone M3-H); the human may close it, labelled `noEvidence` for good (board answer Q8) |
+| P3-059, P3-061 | #378 | merged | Done gate in `moveTask`: no proof receipt, a non-human done is refused and audited (`task.done.refused`, milestone M3-H); the human may close it, labelled `noEvidence` for good (board answer Q8) |
+| P3-060 | (this PR) | open | `src/core/undo.ts`: effect line and undo line (git revert of a range, git restore of edited files, POSIX-quoted, or none), shown and never run |
