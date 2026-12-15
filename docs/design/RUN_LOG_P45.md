@@ -58,3 +58,4 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | P5-015 | [#343](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/343) | merged | REST bridge plugin, loopback GET only |
 | P5-017 | [#344](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/344) | merged | Status line cost estimate kept per session |
 | P5-018 | [#345](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/345) | merged | Cost cells: value with source and kind, or not recorded with the reason |
+| P5-026 | [#346](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/346) | merged | ACP stdio JSON-RPC link, client methods only |
