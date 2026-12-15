@@ -181,7 +181,7 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P5-037 | UI: install wizard (questions, steps, "ready" only when tests pass) | feat | 🟢 ready | any | P5-036 | - |
 | P5-038 | Template: `templates/adapter/` with client, normalizer, plugin, fixture and tests | feat | ✅ done | any | P5-006 | - |
 | P5-039 | CI: type-check and test the template | test | ✅ done | any | P5-038 | - |
-| P5-040 | Docs: `docs/adapters.md` (families, allowed signals, fixtures) | docs | 🟢 ready | any | P5-038 | - |
+| P5-040 | Docs: `docs/adapters.md` (families, allowed signals, fixtures) | docs | ✅ done | any | P5-038 | - |
 | P5-041 | Volunteer trial: add a tool from the template in under an hour (milestone M5-F) | research | 🟢 ready | any | P5-040 | - |
 | P5-042 | Acceptance: multi-step task with a fake agent | test | 🟢 ready | any | P5-007 | - |
 | P5-043 | Acceptance: resume after the server is killed mid-task | test | 🟢 ready | any | P5-007 | - |
