@@ -11,4 +11,5 @@ One line per task taken by the unattended cloud run (board brief of 15/12/2026).
 | P3-001, P3-007 | #281 | merged | Design notes; rows P3-010 to P3-022; board questions Q2 and Q3 |
 | P3-010 | #283 | merged | `src/core/control.ts`: documents with temp file + rename, record logs with seq and source, torn lines reported |
 | P3-011, P3-012 | #285 | merged | Milestone M3-G test (index rebuild leaves `control/` byte for byte the same) and `docs/control-state.md` |
-| P3-013 | (this PR) | open | `src/core/tasks.ts`: task records in `control/tasks.jsonl`, seven statuses, pure fold with problems reported |
+| P3-013 | #287 | merged | `src/core/tasks.ts`: task records in `control/tasks.jsonl`, seven statuses, pure fold with problems reported |
+| P3-014 | (this PR) | open | `src/core/recurrence.ts`: day/week/month rule at a local time, pure `nextRun`, daylight-saving tests |
