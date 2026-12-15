@@ -34,6 +34,7 @@ import { reportRoute } from "./report-route.ts";
 import { reviewRoute } from "./review-route.ts";
 import { catalogRoute } from "./catalog-route.ts";
 import { decisionsRoute } from "./decisions-route.ts";
+import { approvalsRoute } from "./approvals-route.ts";
 import { denyRoute } from "./deny-route.ts";
 import { createStream } from "./sse.ts";
 import { staticRoute } from "./static.ts";
@@ -110,7 +111,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   const port = options.port;
   const activity: Activity = { inFlight: 0, lastEnd: 0 };
   const pairing = new PairingBook(options.home);
-  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), reviewRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), denyRoute(options.home), policyRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), handoffRoute(options.home), agentsRoute(options.home), locksRoute(options.home), attentionRoute(options.home), catalogRoute(), recipesRoute(options.home)];
+  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), reviewRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), denyRoute(options.home), approvalsRoute(options.home), policyRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), handoffRoute(options.home), agentsRoute(options.home), locksRoute(options.home), attentionRoute(options.home), catalogRoute(), recipesRoute(options.home)];
   let restart = (): void => undefined;
   const current = options.currentVersion;
   const checker = current === undefined ? undefined : createUpdateChecker({ home: options.home, current, activity, restart: () => restart() });

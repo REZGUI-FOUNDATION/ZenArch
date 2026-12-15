@@ -9,6 +9,7 @@ import type { Assistant, Prefs, Theme } from "../lib/prefs.ts";
 import { ClearUploads } from "./ClearUploads.tsx";
 import { LeadCapSetting } from "./LeadCapSetting.tsx";
 import { LocalModelCard } from "./LocalModelCard.tsx";
+import { PolicyLists } from "./PolicyLists.tsx";
 import { PolicyCard } from "./PolicyCard.tsx";
 import { QuietSetting } from "./QuietSetting.tsx";
 import type { Quiet } from "../lib/quiet.ts";
@@ -49,6 +50,7 @@ export function Settings({ prefs, set, t, onKeys, update, onUpdate, quiet, onQui
       <PolicyCard t={t} />
       <ClearUploads t={t} />
       <LeadCapSetting t={t} />
+      <PolicyLists t={t} />
       <VoiceSetting t={t} on={prefs.voice} onChange={(voice) => set({ voice })} />
       <Choice<Theme> legend={t("settings.theme")} value={prefs.theme} onPick={(theme) => set({ theme })}
         options={[["system", t("settings.system")], ["light", t("settings.light")], ["dark", t("settings.dark")]]} />
