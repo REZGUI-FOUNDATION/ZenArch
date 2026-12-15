@@ -26,7 +26,7 @@ export const MAX_DEPTH = 3;
 export const MAX_CHILDREN = 20;
 export const MAX_TREE = 100;
 export type EndReason = "report" | "cancel" | "gone" | "parent-ended";
-export type RefusalReason = "depth" | "cycle" | "not-a-lead" | "children" | "tree";
+export type RefusalReason = "depth" | "cycle" | "not-a-lead" | "children" | "tree" | "not-marked" | "not-in-team" | "cap";
 const TASK_ID = /^t-[0-9a-f]{8}$/;
 
 export class DelegationRefused extends Error {
@@ -99,7 +99,8 @@ export function checkChild(all: readonly Delegation[], input: { parent: string; 
   return undefined;
 }
 
-function refuse(home: string, source: Source, task: string, reason: RefusalReason, now?: Date): never {
+/** Audit a refused delegation (`delegation.refused`, the reason only) and throw DelegationRefused. */
+export function refuseDelegation(home: string, source: Source, task: string, reason: RefusalReason, now?: Date): never {
   try {
     new AuditLog(home).append({ actor: source.id === undefined ? source.kind : `${source.kind}:${source.id}`, action: "delegation.refused", target: task, detail: { reason } }, now === undefined ? {} : { at: now });
   } catch {
@@ -119,10 +120,10 @@ export function startDelegation(home: string, source: Source, input: { task: str
   const all = readDelegations(home);
   if (all.some((d) => d.task === input.task && d.ended === undefined)) throw new Error("this task is already with a lead");
   if (input.parent !== undefined) {
-    const asker = source.kind === "agent" && source.id !== undefined ? `session:${source.id}` : undefined;
-    if (source.kind !== "human" && asker === undefined) refuse(home, source, input.task, "not-a-lead", now);
+    const asker = source.kind === "agent" && source.id !== undefined ? `session:${source.id.replace(/^session:/, "")}` : undefined;
+    if (source.kind !== "human" && asker === undefined) refuseDelegation(home, source, input.task, "not-a-lead", now);
     const reason = checkChild(all, { parent: input.parent, lead: input.lead, ...(asker === undefined ? {} : { asker }) });
-    if (reason !== undefined) refuse(home, source, input.task, reason, now);
+    if (reason !== undefined) refuseDelegation(home, source, input.task, reason, now);
   }
   const data = input.parent === undefined ? { lead: input.lead, via: input.via } : { lead: input.lead, via: input.via, parent: input.parent };
   appendRecord(home, DELEGATION_LOG, { source, op: "delegation.start", id: input.task, data }, now);
