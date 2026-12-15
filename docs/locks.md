@@ -1,0 +1,34 @@
+# File locks
+
+Two agent sessions should not edit the same file at the same time. ZenArch keeps one lock per file. A session takes the lock on its first edit, and any other session that tries to edit the file is refused until the lock is free. Design: [design/P3-005-locks.md](design/P3-005-locks.md).
+
+**Status: built, not installed.** Board question Q7 decides whether the hook is installed and whether it is on by default (row P3-048). Until then, no hook runs, and nothing is ever refused.
+
+## Where the locks live
+- Each lock is one file: `<home>/control/locks/<sha256 of the full path>.json`, holding `{ path, holder, taken, until }`. The holder is the session id.
+- A lock lasts 10 minutes. Each edit by the holder renews it.
+- An expired lock counts as free: the next session takes it over.
+- The folder is control state (see [control-state.md](control-state.md)), so an index rebuild never touches it.
+- Code: `src/sensors/locks.mjs`. It has no dependencies, so the hook can run it directly.
+
+## The hook
+`src/sensors/lock.mjs` is a Claude Code command hook. Claude Code runs it as `node <file>`, with the hook input on stdin.
+
+- **PreToolUse on `Edit`, `Write` or `NotebookEdit`.** It takes or renews the lock of `tool_input.file_path` (for a notebook, `tool_input.notebook_path`).
+  - If another session holds the lock, the hook prints a `deny` decision. The reason names the file and the time the lock ends, and it tells the agent to work on something else or ask the human.
+  - A file outside the session's folder (`cwd`) is neither locked nor refused.
+- **SessionEnd.** It releases every lock the session holds.
+- **It fails open.** Bad input, a relative `ZENARCH_HOME`, any file error, or more than 1 second of run time: the hook prints nothing and exits 0, and Claude Code's normal permission flow goes on.
+- **Speed.** It must stay within the hook budget that `node scripts/bench-hook.mjs` checks for the journal hook.
+
+The input and output fields come from the Claude Code hooks reference, read on 15/12/2026: https://code.claude.com/docs/en/hooks ("PreToolUse decision control" and "SessionEnd").
+
+## A sample hook setting (only once Q7 says so)
+```json
+{
+  "hooks": {
+    "PreToolUse": [{ "matcher": "Edit|Write|NotebookEdit", "hooks": [{ "type": "command", "command": "node /path/to/zenarch/src/sensors/lock.mjs" }] }],
+    "SessionEnd": [{ "hooks": [{ "type": "command", "command": "node /path/to/zenarch/src/sensors/lock.mjs" }] }]
+  }
+}
+```

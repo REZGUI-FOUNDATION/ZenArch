@@ -32,7 +32,7 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P3-024 | Core: heartbeat state live, quiet or gone from the last signal (pure); test: an agent appears, goes quiet and comes back (milestone M3-B) | feat | ✅ done | any | P3-023 | - |
 | P3-025 | Core: "may lead" marks in the control document `leads.json`, human source only, audited; no agent may lead before a mark (board 15/12/2026, Q4) | feat | 🟢 ready | any | P3-010, P3-023 | [Q4](../docs/design/BOARD_QUESTIONS_P3.md) |
 | P3-026 | Core: queue per agent derived from the task fold (its ready tasks, oldest first) | feat | ✅ done | any | P3-013, P3-023 | - |
-| P3-027 | Server and MCP: register read route and read tool `zenarch_agents` with heartbeat and queue length | feat | 🟢 ready | any | P3-024, P3-026 | - |
+| P3-027 | Server and MCP: register read route and read tool `zenarch_agents` with heartbeat and queue length | feat | ✅ done | any | P3-024, P3-026 | - |
 | P3-028 | UI: heartbeat dot and queue count on the Agents tab rows | feat | 🟢 ready | any | P3-027 | - |
 | P3-029 | Docs: the agent register, heartbeat states and queues | docs | 🟢 ready | any | P3-027 | - |
 | P3-030 | Core: the brief of a task (pure Markdown: goal quoted, folder, limits, evidence asked, report format, the rewrite-and-skills instruction of 14/12) | feat | ✅ done | any | P3-013 | - |
@@ -51,11 +51,11 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P3-043 | Test: an action the policy denies is refused and writes only its audit line (milestone M3-D) | test | ⛔ blocked | any | P3-040 | Waits for P3-040 |
 | P3-044 | Docs: `docs/actions.md` (kinds, sources, the one path down) | docs | ⛔ blocked | any | P3-040 | Waits for P3-040 |
 | P3-045 | Core: lock files `control/locks/<sha256>.json` taken with an exclusive create, a 10-minute lease, renewal and take-over of an expired lock (pure parts tested) | feat | ✅ done | any | P3-005, P3-010 | - |
-| P3-046 | Sensor: `lock.mjs` PreToolUse hook on the file-edit tools: take or renew, or deny when another session holds the file; fails open; within the hook speed budget | feat | 🟢 ready | any | P3-045 | - |
-| P3-047 | Test: a second session on a locked file is refused, then gets it after release or lease end (milestone M3-E) | test | 🟢 ready | any | P3-046 | - |
+| P3-046 | Sensor: `lock.mjs` PreToolUse hook on the file-edit tools: take or renew, or deny when another session holds the file; fails open; within the hook speed budget | feat | ✅ done | any | P3-045 | - |
+| P3-047 | Test: a second session on a locked file is refused, then gets it after release or lease end (milestone M3-E) | test | ✅ done | any | P3-046 | - |
 | P3-048 | Setup: `zenarch setup` installs the lock hook, on by default (board 15/12/2026, Q7) | feat | 🟢 ready | any | P3-046 | [Q7](../docs/design/BOARD_QUESTIONS_P3.md) |
 | P3-049 | Server and UI: locks listed per session, and a human release, audited | feat | 🟢 ready | any | P3-045 | - |
-| P3-050 | Docs: `docs/locks.md` (what is locked, lease, fail open) | docs | 🟢 ready | any | P3-047 | - |
+| P3-050 | Docs: `docs/locks.md` (what is locked, lease, fail open) | docs | ✅ done | any | P3-047 | - |
 | P3-051 | Core: human steps in the task log (open, done, declined with a note); an open step puts the task in waiting | feat | 🟢 ready | any | P3-006, P3-013 | - |
 | P3-052 | Server: the human step answer route (done with a note, or can't do with a reason), human source only, audited | feat | 🟢 ready | any | P3-051 | - |
 | P3-053 | Needs you lists open human steps; UI card "Your step" with Done and Can't do | feat | 🟢 ready | any | P3-052 | - |
@@ -162,7 +162,7 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P5-018 | Core: `costCells` fold: value, unit, source, kind, or "not recorded" with a reason (pure) | feat | ✅ done | any | P5-017 | - |
 | P5-019 | UI and report: a cost column per agent, labelled API-equivalent where it is | feat | ✅ done | any | P5-018 | - |
 | P5-020 | Price table estimates: the board said no; only costs a tool reports (board 15/12/2026, Q9) | feat | ✅ done | board | P5-018 | [Q9](../docs/design/BOARD_QUESTIONS_P45.md) |
-| P5-021 | OpenClaw adapter: normalizer and redacted fixture (pure) | feat | ⛔ blocked | any | P5-001 | Needs a recorded, redacted fixture from a real OpenClaw gateway (P5-001); none could run in the phase 4/5 cloud run |
+| P5-021 | OpenClaw adapter: normalizer and redacted fixture (pure) | feat | ✅ done | any | P5-001 | - |
 | P5-022 | OpenClaw adapter: loopback WebSocket client with a read-only method list | feat | ⛔ blocked | any | P5-021 | Waits for P5-021 |
 | P5-023 | OpenClaw adapter: plugin, journal on change, outage and recovery (milestone M5-A) | feat | ⛔ blocked | any | P5-022 | Waits for P5-022 |
 | P5-024 | OpenClaw adapter: shared-secret auth, owner-only key file, loopback only, never logged or sent to the browser (board 15/12/2026, Q10) | feat | 🟢 ready | any | P5-022 | [Q10](../docs/design/BOARD_QUESTIONS_P45.md) |
