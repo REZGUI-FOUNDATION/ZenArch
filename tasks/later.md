@@ -111,7 +111,7 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P4-030 | Local model chat through the gate: a held item is replaced and audited (milestone M4-D) | feat | ✅ done | any | P4-029 | - |
 | P4-031 | Default ceilings for S2 data per destination (board question Q3) | feat | 🙋 board | any | P4-028 | [Q3](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P4-032 | MCP tools and the chat channel through the gate | feat | ✅ done | any | P4-030 | - |
-| P4-033 | Core: autonomy rules and their pure resolution (most specific wins, strictest on a tie, fixed floors) | feat | 🟢 ready | any | P4-005 | - |
+| P4-033 | Core: autonomy rules and their pure resolution (most specific wins, strictest on a tie, fixed floors) | feat | ✅ done | any | P4-005 | - |
 | P4-034 | Core: autonomy rules in the control state; a change from any source but the human is refused and audited (milestone M4-E) | feat | 🟢 ready | any | P4-033 | - |
 | P4-035 | Policy engine reads the autonomy rule of each request | feat | 🟢 ready | any | P4-034, P2-032 | - |
 | P4-036 | Default autonomy table (board question Q4) | feat | 🙋 board | any | P4-034 | [Q4](../docs/design/BOARD_QUESTIONS_P45.md) |
