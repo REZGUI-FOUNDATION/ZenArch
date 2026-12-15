@@ -10,4 +10,5 @@ One line per task of the unattended run of 15/12/2026. Plan: the policy engine r
 | P2-034 | done | #446 | `src/sensors/policy-settings.mjs` (mode and settings as the hook reads them), `src/core/policy-store.ts` (human only, audited); `test/policy-settings.test.ts` (4 tests pass) |
 | P2-037 | done | #461 | `src/sensors/policy-inbox.mjs` (hook side, no command text), `src/core/policy-audit.ts` (server moves lines to the audit log every 2 s); `test/policy-audit.test.ts` (3 tests pass) |
 | P2-110 | done | #475 | `src/sensors/policy.mjs` (PreToolUse, prints only deny or ask, fails closed), `test/policy-hook.test.ts` (6 tests pass); `node scripts/bench-hook.mjs policy`: median 46 ms, p95 54 ms in the cloud container (limit 150 ms). Live check: P2-117 |
-| P2-036 | done | [TO COMPLETE] | `src/sensors/decide.mjs` `engineAnswer`: allow when the engine allows, deny when it refuses, else the card; `test/decide-engine.test.ts` (4 tests pass) |
+| P2-036 | done | #483 | `src/sensors/decide.mjs` `engineAnswer`: allow when the engine allows, deny when it refuses, else the card; `test/decide-engine.test.ts` (4 tests pass) |
+| P2-035 | done | [TO COMPLETE] | `test/deny-list.test.ts`: 48 cases of D1 to D5, each refused in normal and godmode, with and without loose autonomy rules (49 tests pass) |
