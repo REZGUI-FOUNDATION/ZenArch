@@ -45,11 +45,12 @@ export function parseLive(text: string): string[] | undefined {
 }
 
 /** The conversation of one session, oldest first, from the body of GET /api/chat?session=. */
-export function parseConversation(text: string): { live: boolean; cwd: string | null; line: SessionLine | undefined; messages: ChatMessage[] } | undefined {
+export function parseConversation(text: string): { live: boolean; cwd: string | null; branch: string | null; line: SessionLine | undefined; messages: ChatMessage[] } | undefined {
   const v = json(text);
   if (!v || typeof v["live"] !== "boolean" || !Array.isArray(v["messages"]) || !v["messages"].every(isMessage)) return undefined;
   const cwd = typeof v["cwd"] === "string" && v["cwd"] !== "" ? v["cwd"] : null;
-  return { live: v["live"], cwd, line: parseLine(v["line"]), messages: [...(v["messages"] as ChatMessage[])].sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0)) };
+  const branch = typeof v["branch"] === "string" && v["branch"] !== "" ? v["branch"] : null;
+  return { live: v["live"], cwd, branch, line: parseLine(v["line"]), messages: [...(v["messages"] as ChatMessage[])].sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0)) };
 }
 
 export type SendResult = { ok: true; message: ChatMessage } | { ok: false; why?: string };

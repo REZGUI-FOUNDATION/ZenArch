@@ -40,7 +40,7 @@ Phase 1 (parts 1.1 to 1.10) is built. This file holds the 0.1.0 release steps an
 | P1-033 | Composer like Claude's chat: + menu, mic and send in the box; footer with project, Local, branch, model and mode; features not built yet shown grey with their phase | feat | ✅ done | any | P1-032 | - |
 | P1-034 | Model and source picker in the footer, like Claude's model menu: Claude session or a local gateway model, switched in one click | feat | ✅ done | any | P1-033 | - |
 | P1-035 | Several saved local gateways (for example FreeLLMAPI and OmniRoute), each with its models in the picker: split into P1-095 to P1-099 | feat | 🎨 design | any | P1-034 | #247 |
-| P1-036 | Footer shows the git branch of the session's folder (read only) | feat | 🟢 ready | any | P1-033 | - |
+| P1-036 | Footer shows the git branch of the session's folder (read only) | feat | ✅ done | any | P1-033 | - |
 | P1-037 | Follow Claude's chat: at each tech watch, compare its composer with ours and add a row for each change | chore | 🟢 ready | day | P1-033 | - |
 | P1-038 | CI: the macos-26-intel jobs were cancelled after 15-20 minutes without starting (no runner) on #190 and #191; check the runner label or drop the Intel leg | bug | ✅ done | any | - | #190 |
 | P1-039 | A new Claude chat starts with the model and effort picked under the box (`--model`, `--effort`, allow-listed) | feat | ✅ done | any | P1-034 | - |
