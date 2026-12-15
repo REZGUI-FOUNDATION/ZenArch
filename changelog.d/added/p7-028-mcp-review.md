@@ -1,0 +1,1 @@
+MCP: `zenarch_review_task` in channel mode: the assigned reviewer gives its verdict through the policy engine (`task.review`); the verdict is kept in a receipt and a failed review goes back to the lead. (thanks @reztahardz)

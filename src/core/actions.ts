@@ -5,7 +5,7 @@
 import type { Source } from "./control.ts";
 import { checkFields, STATUSES } from "./tasks.ts";
 
-export const ACTION_KINDS = ["task.create", "task.edit", "task.move", "task.handoff", "task.report", "task.ask", "lock.take", "lock.release", "channel.send", "webhook.send", "task.delegate"] as const;
+export const ACTION_KINDS = ["task.create", "task.edit", "task.move", "task.handoff", "task.report", "task.ask", "lock.take", "lock.release", "channel.send", "webhook.send", "task.delegate", "task.review"] as const;
 export type ActionKind = (typeof ACTION_KINDS)[number];
 
 export interface ActionEnvelope {
@@ -96,6 +96,12 @@ const PARAMS: Record<ActionKind, (p: Record<string, unknown>) => Check> = {
     if (bad !== undefined) return { error: bad };
     if (typeof p["lead"] !== "string" || !/^session:[A-Za-z0-9-]{1,100}$/.test(p["lead"])) return { error: "the lead is a session of the register" };
     return { params: { ...p } };
+  },
+  "task.review": (p) => {
+    const bad = onlyFields(p, ["verdict", "reasons"]) ?? (p["reasons"] === undefined ? undefined : typeof p["reasons"] === "string" && p["reasons"].length <= 2000 ? undefined : "the reasons are at most 2000 characters");
+    if (bad !== undefined) return { error: bad };
+    if (p["verdict"] !== "pass" && p["verdict"] !== "fail") return { error: "the verdict is pass or fail" };
+    return { params: { verdict: p["verdict"], reasons: p["reasons"] ?? "" } };
   },
   "lock.take": (p) => {
     const bad = onlyFields(p, []);
