@@ -13,6 +13,7 @@ import path from "node:path";
 
 import { LONGEST_WAIT_MS } from "../../core/decisions-clean.ts";
 import { resolveInside } from "../../core/paths.ts";
+import { macMatches, readKey } from "../../sensors/answer-mac.mjs";
 import { redactDeep } from "../../sensors/secrets.mjs";
 
 /** The decision cleaner removes cards older than the hook's longest wait plus a grace minute, so an ACP
@@ -50,13 +51,14 @@ export function writeAcpPending(home: string, params: unknown, now: Date = new D
   return id;
 }
 
-/** The human's answer once written: "allow", "deny", or undefined while none. */
+/** The human's answer once written: "allow", "deny", or undefined while none. An allow counts only with the
+ * server's mac (P2-119, #331); any other answer is a deny. */
 export function readAnswer(home: string, id: string): "allow" | "deny" | undefined {
   const file = resolveInside(home, `decisions/answers/${id}.json`);
   if (!existsSync(file)) return undefined;
   try {
-    const b = (JSON.parse(readFileSync(file, "utf8")) as { behavior?: unknown }).behavior;
-    return b === "allow" || b === "deny" ? b : "deny";
+    const a = JSON.parse(readFileSync(file, "utf8")) as { behavior?: unknown; message?: unknown; mac?: unknown };
+    return a.behavior === "allow" && macMatches(readKey(home), id, a.behavior, a.message, a.mac) ? "allow" : "deny";
   } catch {
     return "deny";
   }

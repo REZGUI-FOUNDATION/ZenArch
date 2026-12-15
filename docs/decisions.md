@@ -10,8 +10,11 @@ Phase 2, milestone M2-A ([#177](https://github.com/REZGUI-FOUNDATION/ZenArch/iss
 3. The server lists the waiting requests at `GET /api/decisions` (expired and answered ones hidden) and sends a `decisions` event on the live stream when one appears, is answered or ends.
 4. The card shows the tool, one short line of its input (the command, the file, the address), the project, the session and the seconds left.
 5. **Allow** sends `POST /api/decisions/answer` with `{ id, behavior: "allow" }`. **Deny** opens a short note to the agent (optional, up to 500 characters); Enter sends `{ id, behavior: "deny", message }`.
-6. The server checks the request (same origin, JSON, 16 KiB, a pending id that has not expired and has no answer yet), writes the audit entry, then the answer file.
-7. The hook reads the answer, prints the decision for Claude Code, removes both files and exits 0.
+6. The server checks the request (same origin, JSON, 16 KiB, a pending id that has not expired and has no answer yet), writes the audit entry, then the answer file, signed with its answer key (below).
+7. The hook checks the signature, prints the decision for Claude Code, removes both files and exits 0.
+
+## The answer proof (P2-119, #331)
+The server makes a fresh 32-byte key at each start in `<home>/decisions/answer.key` (owner-only). Each answer carries `mac`, an HMAC-SHA256 over its id, behavior and message. The hook obeys only an answer whose mac matches the key; any other answer is treated as no answer (the native prompt), and the hook adds one journal line `decision.refused` with the request id and the reason (`no-key`, `malformed` or `bad-mac`), never the file's content. An agent that runs as the same user can still read the key and sign an answer: the design note [P2-118](design/P2-118-answer-proof.md) says what this does and does not stop. The ACP adapter checks the same mac: an allow without it counts as a deny.
 
 The hook prints only `{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"allow"}}}`, or the same with `"deny"` and an optional `message`. It never prints `updatedInput` or `updatedPermissions`: ZenArch never changes a tool call and never grants itself a standing permission.
 
