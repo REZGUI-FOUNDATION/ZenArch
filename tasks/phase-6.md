@@ -1,0 +1,70 @@
+# Phase 6: Field communications (after 1.0)
+
+The same cockpit on the phone, the first chat channel, webhooks, one inbox for every channel, a bots registry and capture. Scope and exit condition: [ROADMAP.md](../ROADMAP.md), phase 6. Milestones: [docs/roadmap/phase-6.md](../docs/roadmap/phase-6.md). Rules and columns: [README.md](README.md). Board questions: [BOARD_QUESTIONS_P6_P10.md](../docs/design/BOARD_QUESTIONS_P6_P10.md).
+
+Exit condition: a full working day decided from the phone.
+
+Rows are coarse: they are split again when phase 5 ends. A build row stays `design` until its design row is done. Rules that bind this phase: the server binds `127.0.0.1` and any wider binding needs authentication and is off by default (rule 6); nothing leaves the PC silently, and every send passes the send gate (rule 5, P4-028); no API key or token without a board amendment (rule 4); every request between plugins passes the bus, the policy engine and the audit log (rule 14). An incoming message or webhook is an event: it never acts by itself.
+
+## A. Phone (M6-A)
+
+| ID | Task | Type | Status | Lane | Needs | Link |
+|---|---|---|---|---|---|---|
+| P6-001 | Phone access: how the phone reaches the cockpit (a private network the user chooses, or the agent tool's native remote control), pairing a phone, sign-in, off by default | design | 🟢 ready | any | - | [Q1](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P6-002 | Installable web app and push: manifest, service worker, what a push may carry; whether a private-network address is a secure context for them [TO VERIFY] | design | 🟢 ready | any | - | [Q2](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P6-003 | Server: a second listener on the address the user picks, off by default, phone sign-in required; the `127.0.0.1` listener unchanged (board Q1) | feat | 🙋 board | any | P6-001 | [Q1](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P6-004 | Core: paired phones in the control state (pair with a code shown on the PC screen, list, revoke), human source only, audited | feat | 🎨 design | any | P6-001, P5-011 | - |
+| P6-005 | UI: phone layout of the cockpit: Needs you first, the decision card at full width | feat | 🎨 design | any | P6-001, P2-044 | - |
+| P6-006 | UI: web app manifest and a service worker that caches the UI shell only, never data | feat | 🎨 design | any | P6-002 | - |
+| P6-007 | Push: one push when Needs you changes, its content limited by the send gate (board Q2) | feat | 🙋 board | any | P6-002, P4-028, P2-091 | [Q2](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P6-008 | The attention manager on the phone: levels and quiet hours decide which push goes out | feat | 🎨 design | any | P6-007, P2-092 | - |
+| P6-009 | Test: a decision answered from a phone-size browser through the second listener, audited with the human source and the paired phone (milestone M6-A) | test | 🎨 design | any | P6-003, P6-004, P6-005 | - |
+| P6-010 | Live check on a real phone: pair, install, answer a decision, revoke [TO VERIFY] which phone browsers to cover | test | 🎨 design | day | P6-009 | - |
+| P6-011 | Docs: `docs/phone.md` (how the phone reaches the cockpit, what leaves the PC, how to revoke a phone) | docs | 🎨 design | any | P6-009 | - |
+
+## B. First chat channel (M6-B)
+
+| ID | Task | Type | Status | Lane | Needs | Link |
+|---|---|---|---|---|---|---|
+| P6-020 | Chat channel: Telegram as the first example; its bot token and rule 4; what a message may carry; how a reply becomes an answer | design | 🟢 ready | any | - | [Q3](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P6-021 | The bots lead: what it is (an agent the human marks to lead bots, never ZenArch itself), what it may do, at which risk levels | design | 🟢 ready | any | - | - |
+| P6-022 | Core: the channel contract of `adapter-bot` plugins: a message in is an event; a message out is an action through the policy engine and the send gate | feat | 🎨 design | any | P6-020, P3-040, P4-028 | - |
+| P6-023 | Plugin: Telegram channel, isolated, its token kept like the local gateway key, never logged or sent to the browser (board Q3) | feat | 🙋 board | any | P6-022, P4-015 | [Q3](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P6-024 | A decision answered from the channel: allow or deny from the paired chat only, human source and channel in the audit | feat | 🎨 design | any | P6-022, P2-003 | - |
+| P6-025 | Core: the bots lead mark, human source only, audited, like the "may lead" mark | feat | 🎨 design | any | P6-021, P3-025 | - |
+| P6-026 | Test: a decision answered from a fake channel; a reply from an unpaired chat refused and audited (milestone M6-B) | test | 🎨 design | any | P6-024 | - |
+| P6-027 | Docs: `docs/channels.md` (the contract, what leaves the PC, the bots lead) | docs | 🎨 design | any | P6-026 | - |
+
+## C. One inbox (M6-C)
+
+| ID | Task | Type | Status | Lane | Needs | Link |
+|---|---|---|---|---|---|---|
+| P6-040 | Webhooks: incoming (who may reach them, a token per hook, limits) and outgoing (destinations, send gate, risk level) | design | 🟢 ready | any | - | [Q4, Q5](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P6-041 | One inbox: which items (decisions, human steps, channel messages, webhooks, captures), their order, and read state in the control state | design | 🟢 ready | any | - | - |
+| P6-042 | Server: incoming webhook route, a token per hook, body and rate limits, secret redaction; reach beyond loopback as the board picks (Q4) | feat | 🙋 board | any | P6-040, P5-013 | [Q4](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P6-043 | Core: outgoing webhooks as actions through the policy engine and the send gate, audited (board Q5) | feat | 🙋 board | any | P6-040, P3-040, P4-028 | [Q5](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P6-044 | Core: the inbox fold: one list from Needs you, human steps, channel messages and webhooks, read state in the control state (pure) | feat | 🎨 design | any | P6-041, P2-041, P3-053 | - |
+| P6-045 | UI: the inbox view, with a filter by channel | feat | 🎨 design | any | P6-044 | - |
+| P6-046 | Test: one item from each channel lands once in the inbox (milestone M6-C) | test | 🎨 design | any | P6-044, P6-024, P6-042 | - |
+| P6-047 | Docs: `docs/webhooks.md` and the inbox | docs | 🎨 design | any | P6-046 | - |
+
+## D. Bots registry and capture (M6-D)
+
+| ID | Task | Type | Status | Lane | Needs | Link |
+|---|---|---|---|---|---|---|
+| P6-060 | Bot profile format v1: name, channel, owner, capabilities, autonomy, risk ceiling; versioned like the plugin contract | design | 🟢 ready | any | - | - |
+| P6-061 | Universal capture: photo, link, voice file, screenshot; where it is stored; its sensitivity label; who sorts it into a project | design | 🟢 ready | any | - | [Q6](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P6-062 | Core: bot profiles in the control state, checked and audited; bots join the agent register | feat | 🎨 design | any | P6-060, P3-023 | - |
+| P6-063 | UI: the bots registry in the Agents tab | feat | 🎨 design | any | P6-062 | - |
+| P6-064 | Server: capture upload route (photo, screenshot, voice file, link), size limits, label S2, kept in the data home | feat | 🎨 design | any | P6-061, P4-029 | - |
+| P6-065 | Core: sort a capture into a project by the rule the board picks (Q6) | feat | 🙋 board | any | P6-064 | [Q6](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P6-066 | UI: a capture button on the phone layout, with the project chosen or suggested | feat | 🎨 design | any | P6-064, P6-005 | - |
+| P6-067 | Test: a capture reaches the right project (milestone M6-D) | test | 🎨 design | any | P6-065 | - |
+| P6-068 | Docs: `docs/capture.md` and the bot profile format | docs | 🎨 design | any | P6-067 | - |
+
+## E. Phase exit (M6-E)
+
+| ID | Task | Type | Status | Lane | Needs | Link |
+|---|---|---|---|---|---|---|
+| P6-080 | A full working day decided from the phone (exit condition) | test | 🙋 board | board | P6-010, P6-026, P6-046, P6-067 | - |
+| P6-081 | Release of phase 6: changelog, notes, package (version number: board) | chore | 🙋 board | board | P6-080 | - |
