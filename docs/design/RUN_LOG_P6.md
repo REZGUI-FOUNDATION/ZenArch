@@ -22,4 +22,6 @@ One line per task of the phase 6 cloud run (`phase-6` in [tasks/runs.md](../../t
 | P6-048 | [#512](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/512) | merged | Connection kind webhook (human adds it; not for /connect/events, not by self-pairing) and the pure redact, label and cut of a body; 5 tests |
 | P6-042 | [#525](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/525) | merged | POST /connect/hook: webhook token only, no web page, JSON or text, 64 KiB, 30 a minute, one redacted webhook.received record; 2 tests |
 | P6-070 | [#518](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/518) | merged | Capture store in captures/<id>/: photo, screenshot, voice, link; first-byte checks, size limits, S2 or S3; 4 tests |
-| P6-003 | [TO COMPLETE] | open | Second listener on the private address from phone.json, off by default; own Host, Origin and cross-site guard; paired-phone cookie only, never the start token; 3 tests |
+| P6-003 | [#533](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/533) | merged | Second listener on the private address from phone.json, off by default; own Host, Origin and cross-site guard; paired-phone cookie only, never the start token; 3 tests |
+| P6-013 | - | waiting | serve.ts and guard.ts are changed by open PRs #527 and #528 of another run; taken after they merge |
+| P6-022 | [TO COMPLETE] | open | Channel contract: channel.message events in; channel.send action (send-message, L2) through requestAction and the send gate, to that channel's plugin only; 3 tests |

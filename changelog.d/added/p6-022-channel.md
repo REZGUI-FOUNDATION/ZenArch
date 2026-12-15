@@ -1,0 +1,1 @@
+The chat channel contract: a channel plugin's messages come in as events that never act, and a message out is the action channel.send, which passes the policy engine, the audit log and the send gate before only that channel's plugin gets it (thanks @reztahardz)
