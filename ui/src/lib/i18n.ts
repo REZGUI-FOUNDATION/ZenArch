@@ -4,13 +4,15 @@
 import { ar } from "./i18n-ar.ts";
 import { attentionEn } from "./i18n-attention.ts";
 import { inboxEn } from "./i18n-inbox.ts";
+import { policyEn } from "./i18n-policy.ts";
 import { reviewEn } from "./i18n-review.ts";
 import { wizardEn } from "./i18n-wizard.ts";
 
 export type Lang = "en" | "ar";
 
 const en = {
-  ...inboxEn, ...reviewEn,
+  ...inboxEn,
+  ...policyEn, ...reviewEn,
   ...wizardEn,
   ...attentionEn,
   "tab.command": "Command",
