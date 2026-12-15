@@ -12,6 +12,7 @@ import { readTrustedProjects } from "./autonomy-store.ts";
 import type { Source } from "./control.ts";
 import { defineEvent, EventBus } from "./events.ts";
 import { handoffHandler } from "./handoff.ts";
+import { reportHandler } from "./report.ts";
 import { createTask, editTask, moveTask, readTasks } from "./tasks.ts";
 import { releaseLock, takeLock } from "../sensors/locks.mjs";
 import { evaluate } from "../sensors/policy-engine.mjs";
@@ -35,7 +36,7 @@ export interface ActionContext { home: string; bus?: EventBus; now?: Date; handl
 
 const holder = (s: Source): string => (s.id ?? s.kind).replace(/^session:/, "");
 
-/** The core handlers. Kinds with no handler yet (report, ask) are refused before the bus. */
+/** The core handlers. Kinds with no handler yet (ask) are refused before the bus. */
 export const HANDLERS: Partial<Record<ActionKind, Handler>> = {
   "task.create": (home, a, now) => {
     const { status, ...fields } = a.params;
@@ -44,6 +45,7 @@ export const HANDLERS: Partial<Record<ActionKind, Handler>> = {
   "task.edit": (home, a, now) => editTask(home, a.source, a.target, a.params, now),
   "task.move": (home, a, now) => moveTask(home, a.source, a.target, a.params["status"], now),
   "task.handoff": handoffHandler,
+  "task.report": reportHandler,
   "lock.take": (home, a, now) => {
     const got = takeLock(home, a.target, holder(a.source), now);
     if (!got.ok) throw new Error("another session holds this file");
