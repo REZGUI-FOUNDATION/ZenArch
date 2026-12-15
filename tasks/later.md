@@ -169,7 +169,7 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P5-025 | Docs: OpenClaw adapter setup and limits | docs | 🟢 ready | any | P5-023 | - |
 | P5-026 | ACP: stdio JSON-RPC client with line limits and refused methods | feat | ✅ done | any | P5-002 | - |
 | P5-027 | ACP: pure fold of `session/update` to session states | feat | ✅ done | any | P5-002 | - |
-| P5-028 | ACP: permission requests become decision cards; no answer means reject | feat | 🟢 ready | any | P5-026 | - |
+| P5-028 | ACP: permission requests become decision cards; no answer means reject | feat | ✅ done | any | P5-026 | - |
 | P5-029 | ACP: launch an allowed agent command from the cockpit (board question Q11) | feat | 🙋 board | board | P5-027, P5-028 | [Q11](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P5-030 | Test: two fake ACP agents show in the register (milestone M5-B) | test | 🟢 ready | any | P5-029 | - |
 | P5-031 | CI: install job with Node.js hidden on Ubuntu and macOS (prints the command, stops) | test | 🟢 ready | any | P5-005 | - |
