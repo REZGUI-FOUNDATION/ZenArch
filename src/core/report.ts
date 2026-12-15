@@ -31,11 +31,17 @@ export function reportText(task: Pick<Task, "id" | "title">, p: { summary: strin
   return [`# Report on ${task.id}: ${task.title.replace(/[\r\n]/g, " ")}`, "", `From \`${by}\` at ${at}. The text below is the lead's, as given.`, "", "## Summary", "", p.summary, ...evidence, "", "## Report", "", p.report ?? "(none)", ""].join("\n");
 }
 
-/** The handler of `task.report`: the assigned session's report is saved, a receipt written, the task goes to review. */
-export function reportHandler(home: string, action: ActionEnvelope, now: Date): ReportResult {
+/** The running delegation of the action's task, when the asker is the session that holds it; else a thrown sentence. */
+export function heldBy(home: string, action: ActionEnvelope, verb: string): { task: Task; lead: string; started: string } {
   const task = openTask(home, action.target);
   const held = activeDelegation(home, task.id);
-  if (action.source.kind !== "agent" || held === undefined || held.lead !== `session:${action.source.id}`) throw new Error("only the session this task was handed to may report on it");
+  if (action.source.kind !== "agent" || held === undefined || held.lead !== `session:${action.source.id}`) throw new Error(`only the session this task was handed to may ${verb}`);
+  return { task, lead: held.lead, started: held.started };
+}
+
+/** The handler of `task.report`: the assigned session's report is saved, a receipt written, the task goes to review. */
+export function reportHandler(home: string, action: ActionEnvelope, now: Date): ReportResult {
+  const { task, ...held } = heldBy(home, action, "report on it");
   const p = action.params as { summary: string; report?: string; evidence?: string[] };
   mkdirSync(resolveInside(home, "reports"), { recursive: true, mode: 0o700 });
   const file = resolveInside(home, `reports/${task.id}.md`);

@@ -38,7 +38,7 @@ The tasks of phase 3, one pull request each. What the phase delivers and its mil
 | P3-032 | Server: hand a task to a live lead session as a channel message, through the policy engine | feat | ✅ done | any | P3-030, P3-031, P2-032 | - |
 | P3-033 | Server: hand a task to a new session in a visible terminal (launch flow, brief as the first message), through the policy engine | feat | ✅ done | any | P3-030, P3-031, P2-032 | - |
 | P3-034 | MCP: `zenarch_report_task` in channel mode, accepted only from the assigned session; report saved in `reports/`, task to review | feat | ✅ done | any | P3-031, P2-032 | - |
-| P3-035 | MCP: `zenarch_ask_human`: the task waits, the question shows in Needs you, the answer goes back on the channel | feat | 🟢 ready | any | P3-034 | - |
+| P3-035 | MCP: `zenarch_ask_human`: the task waits, the question shows in Needs you, the answer goes back on the channel | feat | ✅ done | any | P3-034 | - |
 | P3-036 | Default hand-off: a new session in a visible terminal; a live marked session only when the human picks it (board 15/12/2026, Q5) | feat | ✅ done | any | P3-032, P3-033 | [Q5](../docs/design/BOARD_QUESTIONS_P3.md) |
 | P3-037 | Live check: 5 real tasks from goal to report without another tool (milestone M3-C) | test | 🟢 ready | day | P3-034, P3-019 | - |
 | P3-038 | Docs: `docs/delegation.md` (brief, hand-off, one level, report) | docs | 🟢 ready | any | P3-034 | - |
