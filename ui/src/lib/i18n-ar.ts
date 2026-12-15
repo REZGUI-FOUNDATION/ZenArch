@@ -437,7 +437,7 @@ export const ar: Record<Key, string> = {
   "picker.local": "البوابة المحلية",
   "picker.loading": "قراءة النماذج…",
   "picker.edit": "إعدادات البوابة",
-  "picker.more": "بوابات أخرى (FreeLLMAPI وOmniRoute…)",
+  "picker.more": "أضف بوابات أو عدّلها",
   "picker.model": "النموذج",
   "picker.default": "الافتراضي",
   "picker.notSet": "غير مُعدّة",
