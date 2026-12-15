@@ -64,9 +64,9 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P3-056 | Docs: the human as an executor | docs | 🟢 ready | any | P3-053 | - |
 | P3-057 | Core: receipts in `control/receipts.jsonl` and their pure fold; the claim and the proof kept in separate fields | feat | ✅ done | any | P3-008, P3-010 | - |
 | P3-058 | Core: proof from signals: the file edits and commands of the assigned session between hand-off and report, read from the journal | feat | ✅ done | any | P3-057, P3-031 | - |
-| P3-059 | Core: the done gate: a move to done without a proof item is refused and audited (milestone M3-H) | feat | 🟢 ready | any | P3-057, P3-013 | - |
+| P3-059 | Core: the done gate: a move to done without a proof item is refused and audited (milestone M3-H) | feat | ✅ done | any | P3-057, P3-013 | - |
 | P3-060 | Core: the undo line of each effect (file edits: the git command to show; other effects: none), shown, never run | feat | 🟢 ready | any | P3-057 | - |
-| P3-061 | The human may close a task without evidence; the card keeps the label "closed by you, no evidence" (board 15/12/2026, Q8) | feat | 🟢 ready | any | P3-059 | [Q8](../docs/design/BOARD_QUESTIONS_P3.md) |
+| P3-061 | The human may close a task without evidence; the card keeps the label "closed by you, no evidence" (board 15/12/2026, Q8) | feat | ✅ done | any | P3-059 | [Q8](../docs/design/BOARD_QUESTIONS_P3.md) |
 | P3-062 | UI: receipt panel: the claim, then the proof, then the effect and the undo | feat | 🟢 ready | any | P3-059, P3-060 | - |
 | P3-063 | Docs: `docs/receipts.md` (claim and proof, the done gate, honest undo) | docs | 🟢 ready | any | P3-059 | - |
 | P3-064 | Core: the lead cap in the control document `limits.json` (1 until board question Q9), human source only; the dispatcher keeps the rest queued | feat | 🟢 ready | any | P3-009, P3-010, P3-026 | - |

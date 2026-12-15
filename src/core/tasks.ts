@@ -3,6 +3,8 @@
 import { randomBytes } from "node:crypto";
 import { appendRecord, readRecords } from "./control.ts";
 import type { ControlRecord, Source } from "./control.ts";
+import { AuditLog } from "./audit.ts";
+import { hasProof, readReceipts } from "./receipts.ts";
 import { applyStep, STEP_ID, STEP_OPS, stepNoteError, stepTextError } from "./steps.ts";
 import type { Step } from "./steps.ts";
 
@@ -25,6 +27,8 @@ export interface Task {
   created: string;
   updated: string;
   createdBy: Source;
+  /** Set for good when the human closed it with no proof (P3-061, board answer Q8). */
+  noEvidence?: true;
   /** Human steps (P3-051), oldest first; absent when the task never had one. */
   steps?: Step[];
 }
@@ -100,7 +104,10 @@ export function foldTasks(records: readonly ControlRecord[]): { tasks: Task[]; p
       const f = checkFields(data, false);
       if ("error" in f) { problems.push(`seq ${r.seq}: bad edit`); continue; }
       apply(t, f);
-    } else if (r.op === "task.move" && isStatus(data["status"])) t.status = data["status"];
+    } else if (r.op === "task.move" && isStatus(data["status"])) {
+      t.status = data["status"];
+      if (data["status"] === "done" && data["noEvidence"] === true) t.noEvidence = true;
+    }
     else if (r.op === "task.archive") t.archived = true;
     else if ((STEP_OPS as readonly string[]).includes(r.op)) {
       const problem = applyStep(t, r);
@@ -143,11 +150,39 @@ export function editTask(home: string, source: Source, id: string, input: unknow
   return find(home, id);
 }
 
+export class NoEvidenceError extends Error {
+  constructor() {
+    super("no evidence: ZenArch recorded no file edit, command or diff for this task");
+  }
+}
+
+/** True when a receipt of the task holds at least one proof item ZenArch recorded itself. */
+export function taskHasProof(home: string, id: string): boolean {
+  return readReceipts(home).receipts.some((r) => r.task === id && hasProof(r.proof));
+}
+
+/**
+ * Move a task. The done gate (P3-059): a move to done needs a receipt with proof. Without one, a move from
+ * any source but the human is refused and audited; the human may close it, and the task keeps the label
+ * "closed by you, no evidence" for good (P3-061, board answer Q8).
+ */
 export function moveTask(home: string, source: Source, id: string, status: unknown, now?: Date): Task {
   const t = find(home, id);
   if (!isStatus(status)) throw new Error(`the status is one of ${STATUSES.join(", ")}`);
   if (t.archived) throw new Error("the task is archived");
-  appendRecord(home, TASK_LOG, { source, op: "task.move", id, data: { status } }, now);
+  const data: Record<string, unknown> = { status };
+  if (status === "done" && t.status !== "done" && !taskHasProof(home, id)) {
+    if (source.kind !== "human") {
+      try {
+        new AuditLog(home).append({ actor: source.id === undefined ? source.kind : `${source.kind}:${source.id}`, action: "task.done.refused", target: id, detail: { reason: "no evidence" } }, now === undefined ? {} : { at: now });
+      } catch {
+        // The refusal stands even when the audit log cannot take the entry.
+      }
+      throw new NoEvidenceError();
+    }
+    data["noEvidence"] = true;
+  }
+  appendRecord(home, TASK_LOG, { source, op: "task.move", id, data }, now);
   return find(home, id);
 }
 

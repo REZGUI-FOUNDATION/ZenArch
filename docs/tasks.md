@@ -58,6 +58,13 @@ All writes need the start token, a same-origin request and a JSON body of at mos
 | `POST /api/tasks/step` | Ask for a human step: `{ id, text }` (at most 2000 characters). The task waits. |
 | `POST /api/tasks/step/answer` | `{ id, step, answer, note? }`. `answer` is `done` or `declined`; a decline needs a reason in `note`. |
 
+## The done gate
+A task reaches `done` only with proof that ZenArch recorded itself: a receipt of the task with at least one file edit, command or commit range read from the hooks. The lead's own report is a claim, never proof.
+- A move to `done` from any source but you, with no proof, is refused. The task stays where it was, and the audit log gets `task.done.refused`.
+- You may close a task without proof. The task then keeps the label "closed by you, no evidence" for good (board, 15/12/2026). The audit entry of that move says `noEvidence: true`.
+
+Design: [design/P3-008-receipts.md](design/P3-008-receipts.md).
+
 ## Human steps
 Some steps only you can do: sign in somewhere, plug in a device, approve a payment. A step can be opened by you or, later, by the lead that holds the task. While a step is open, the task is in `waiting`. When you answer its last open step, the task goes back to `doing`. Only you can close a step: a close from any other source is refused and never applied. The audit log keeps the step id and the sizes of the text and the note, not the text itself. Design: [design/P3-006-human-executor.md](design/P3-006-human-executor.md).
 
