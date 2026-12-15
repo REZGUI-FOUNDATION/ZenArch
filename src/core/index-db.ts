@@ -3,6 +3,7 @@
 // and can be deleted at any time. If its schema_version differs from this code's, its tables are
 // dropped and created again, empty, ready for rebuild(). WAL mode; every statement binds its parameters.
 
+import { readdirSync, rmSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 
 import type { Journal, JournalRecord } from "./journal.ts";
@@ -45,6 +46,27 @@ export class EventIndex {
       db.close();
       throw error;
     }
+  }
+
+  /**
+   * Open the index and rebuild it from the journal (task P4-052). A file that is not a usable SQLite
+   * database (garbage after a crash, a disk error) is deleted with its WAL files and built again: the
+   * index holds nothing the journal does not hold.
+   */
+  static openAndRebuild(home: string, journal: Journal): { index: EventIndex; recreated: boolean } {
+    let recreated = false;
+    let index: EventIndex | undefined;
+    try {
+      index = EventIndex.open(home);
+      index.count();
+    } catch {
+      index?.close(); // Windows cannot delete an open file
+      for (const name of readdirSync(home).filter((n) => /^index\.db(-wal|-shm|-journal)?$/.test(n))) rmSync(resolveInside(home, name), { force: true });
+      index = EventIndex.open(home);
+      recreated = true;
+    }
+    index.rebuild(journal);
+    return { index, recreated };
   }
 
   /** Add one record; a record with the same id is left as it is. */

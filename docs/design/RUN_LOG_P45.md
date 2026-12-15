@@ -43,3 +43,4 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | P4-049 | [#325](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/325) | merged | Forget a session; milestone M4-G second half |
 | P4-050 | [#326](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/326) | merged | Forget from the CLI and a confirmed server route |
 | P4-051 | [#327](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/327) | merged | Backup, restore and forget docs; milestone M4-G done |
+| P4-053 | [#328](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/328) | merged | Torn journal line no longer swallows the next record (bug found and fixed) |
