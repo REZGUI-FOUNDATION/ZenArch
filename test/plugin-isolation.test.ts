@@ -23,7 +23,7 @@ export default { async activate(ctx) {
 
 describe("plugin isolation milestone (P4-014)", () => {
   it("refuses an undeclared write and allows the declared ones", async () => {
-    const root = realpathSync(mkdtempSync(path.join(tmpdir(), "zen-iso-")));
+    const root = realpathSync.native(mkdtempSync(path.join(tmpdir(), "zen-iso-")));
     const pluginDir = path.join(root, "plugin");
     const dataDir = path.join(root, "data");
     const outside = path.join(root, "outside");
