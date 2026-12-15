@@ -98,4 +98,5 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | P5-029 | [#513](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/513) | merged | ACP launch from the human's list, never Claude; audited; an unanswered permission is rejected |
 | P5-030 | [#522](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/522) | merged | Two fake ACP agents show in the register; milestone M5-B done |
 | P5-035 | [#529](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/529) | merged | Recipe runner: confirm for PC changes, audit, reverse undo, ready only when tests pass |
-| P5-036 | (this PR) | done | Claude Code recipe: three steps, setup --check as its test |
+| P5-036 | [#534](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/534) | merged | Claude Code recipe: three steps, setup --check as its test |
+| P5-050 | (this PR) | done | Install wizard routes: list, run, answer a step; one run at a time; confirm required |
