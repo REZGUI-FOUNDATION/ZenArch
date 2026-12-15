@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { answerDecision, parseDecisions, project, secondsLeft, shortInput } from "../ui/src/lib/decisions.ts";
+import { answerDecision, MESSAGE_MAX, parseDecisions, project, secondsLeft, shortInput } from "../ui/src/lib/decisions.ts";
 import { INITIAL, reduce } from "../ui/src/lib/stream.ts";
 
 const row = { id: "a", ts: "2026-12-15T03:00:00.000Z", expires: "2026-12-15T03:00:25.000Z", tool_name: "Bash", tool_input: { command: "npm  test\n --x", description: "run" }, session_id: "s1234567890", cwd: "D:\\work\\zen" };
@@ -54,4 +54,11 @@ test("a sitrep message or a reconnect keeps the decisions list (only a decisions
   assert.deepEqual(s.decisions, list);
   s = reduce(s, { type: "open" });
   assert.deepEqual(s.decisions, list);
+});
+
+test("a deny carries its trimmed message; the limit matches the server's", async () => {
+  let sent: RequestInit | undefined;
+  await answerDecision("a", "deny", "use the script", (async (_u: unknown, init?: RequestInit) => { sent = init; return new Response("{}", { status: 200 }); }) as typeof fetch);
+  assert.equal(sent?.body, JSON.stringify({ id: "a", behavior: "deny", message: "use the script" }));
+  assert.equal(MESSAGE_MAX, 500);
 });
