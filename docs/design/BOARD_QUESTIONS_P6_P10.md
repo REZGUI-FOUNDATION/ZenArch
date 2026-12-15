@@ -158,13 +158,15 @@ The entity model leaves safety-critical control to the device's own safety syste
 - B. All device actions are L4 in phase 9; observe only.
 - C. The user marks each device action as L3 or L4.
 
-Your answer:
+Your answer: A. L4: disabling, overriding or changing any safety function, any motion of a vehicle or machine, and anything the device's own safety system guards; L3 with approval: ordinary actions within the device's own limits (board 15/12/2026, by its standing answer)
 
 ## Q20. How far may a device plugin reach? (P9-064)
 The REST bridge of phase 5 polls loopback only (Q8 of phases 4 and 5).
 - **A. Loopback, and one hub on the local network that the user names (for example a home hub); no vendor cloud account.** (Recommended: the home stays local.)
 - B. Also the vendor's cloud service with the user's own token, after an amendment to rule 4.
 - C. Loopback only.
+
+Note (run `phase-9-10`, 15/12/2026): a home hub usually needs a token, which rule 4 forbids storing, so the standing answer does not cover this question; P9-064 waits. See [P9-061](P9-061-device-family.md).
 
 Your answer:
 
