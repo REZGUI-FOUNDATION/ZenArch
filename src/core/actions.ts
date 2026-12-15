@@ -5,12 +5,12 @@
 import type { Source } from "./control.ts";
 import { checkFields, STATUSES } from "./tasks.ts";
 
-export const ACTION_KINDS = ["task.create", "task.edit", "task.move", "task.handoff", "task.report", "task.ask", "lock.take", "lock.release", "channel.send"] as const;
+export const ACTION_KINDS = ["task.create", "task.edit", "task.move", "task.handoff", "task.report", "task.ask", "lock.take", "lock.release", "channel.send", "webhook.send"] as const;
 export type ActionKind = (typeof ACTION_KINDS)[number];
 
 export interface ActionEnvelope {
   kind: ActionKind;
-  /** A task id (`t-` and 8 hex digits), an absolute file path for a lock, a channel name, or "" for `task.create`. */
+  /** A task id (`t-` and 8 hex digits), an absolute file path for a lock, a channel name, a webhook destination id, or "" for `task.create`. */
   target: string;
   params: Record<string, unknown>;
   source: Source;
@@ -27,6 +27,7 @@ export const MAX_SESSION = 200;
 export const MAX_CHANNEL_TEXT = 2000;
 export const CHANNEL_NAME = /^[a-z][a-z0-9-]{0,39}$/;
 const TASK_ID = /^t-[0-9a-f]{8}$/;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const CONTROL = /[\u0000-\u001f\u007f]/;
 const SOURCES = ["human", "agent", "automation", "device"];
 const ENVELOPE_FIELDS = ["kind", "target", "params", "source"];
@@ -105,12 +106,17 @@ const PARAMS: Record<ActionKind, (p: Record<string, unknown>) => Check> = {
     if (!(Number.isSafeInteger(chat) || text(chat, 100, "x", true) === undefined)) return { error: "the chat is the service's chat id" };
     return { params: { chat: String(chat), text: p["text"] } };
   },
+  "webhook.send": (p) => {
+    const bad = onlyFields(p, ["text"]) ?? text(p["text"], MAX_CHANNEL_TEXT, "the message");
+    return bad === undefined ? { params: { text: p["text"] } } : { error: bad };
+  },
 };
 
 function targetError(kind: ActionKind, target: unknown): string | undefined {
   if (kind === "task.create") return target === undefined || target === "" ? undefined : "a new task has no target";
   if (kind.startsWith("task.")) return typeof target === "string" && TASK_ID.test(target) ? undefined : "the target is a task id";
   if (kind === "channel.send") return typeof target === "string" && CHANNEL_NAME.test(target) ? undefined : "the target is a channel name";
+  if (kind === "webhook.send") return typeof target === "string" && UUID.test(target) ? undefined : "the target is a webhook destination id";
   const bad = text(target, MAX_PATH, "the file path", true);
   if (bad !== undefined) return bad;
   return /^(\/|[a-z]:[\\/])/i.test(target as string) ? undefined : "the file path is absolute";
