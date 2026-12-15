@@ -47,7 +47,7 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | P2-038 | UI: mode switch in the godmode bar, with a clear word for the current mode | feat | 🟢 ready | any | P2-034 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-039 | Docs: `docs/policy.md` (modes, deny list, what never changes) | docs | 🟢 ready | any | P2-034 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-110 | Sensor: `policy.mjs`, a `PreToolUse` hook that prints only `deny` or `ask`, works with no server, and stays in the hook speed budget | feat | 🟢 ready | any | P2-034 | [design](../docs/design/P2-030-policy-engine.md) |
-| P2-111 | Core: splits compound shell commands (Bash and PowerShell) into parts for the classifier; what cannot be split is L2 or higher | feat | 🟢 ready | any | P2-020 | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-111 | Core: splits compound shell commands (Bash and PowerShell) into parts for the classifier; what cannot be split is L2 or higher | feat | ✅ done | any | P2-020 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-112 | Core: personal deny list in `control/deny.json`, human source only, audited, empty at start | feat | 🟢 ready | any | P2-032 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-113 | Core and card: "always allow" for the same command in the same project, never for L3, human source only | feat | 🟢 ready | any | P2-032, P2-007 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-114 | UI: Settings lists for the personal deny list and the remembered approvals, with remove | feat | 🟢 ready | any | P2-112, P2-113 | [design](../docs/design/P2-030-policy-engine.md) |
@@ -55,6 +55,8 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | P2-116 | Setup: `zenarch setup --policy` (off by default until the live check P2-117) adds the policy hook with `onFailure: "block"` and the `permissions.deny` rules of D1 and D2 | feat | 🟢 ready | any | P2-110, P2-035 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-117 | Live check on a real PC: deny and ask in both modes, and the time the hook adds to each call | test | 🙋 board | board | P2-115, P2-116, P2-118 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-118 | How the decision hook knows an answer came from the server and not from an agent (#331); must be settled before the hooks are installed | design | 🎨 design | any | P2-030 | #331 |
+| P2-120 | `zenarch doctor` reads who can open the data home on Windows and warns when another user or group can; tested on the Windows runner | feat | 🟢 ready | any | - | #332 |
+| P2-121 | `zenarch token rotate`: a new server token, old cookies refused, an audit line; a shorter cookie life renewed while the UI is open | feat | 🟢 ready | any | - | #333 |
 
 ## D. Needs-you tab
 
@@ -82,7 +84,7 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
 | P2-060 | When to wake the lead session, and the brief format | design | ✅ done | board | - | [design](../docs/design/P2-decisions.md) |
-| P2-061 | Core: build the brief from the situation report (pure, Markdown) | feat | 🟢 ready | any | P2-060 | [design](../docs/design/P2-decisions.md) |
+| P2-061 | Core: build the brief from the situation report (pure, Markdown) | feat | ✅ done | any | P2-060 | [design](../docs/design/P2-decisions.md) |
 | P2-062 | Wake the lead session with the brief (uses the existing launch) | feat | 🟢 ready | any | P2-061 | [design](../docs/design/P2-decisions.md) |
 | P2-063 | The rule for replacing a lead session by a fresh one as its context grows | design | ✅ done | board | P2-060 | [design](../docs/design/P2-decisions.md) |
 | P2-064 | Core: write the hand-over brief between the old and the new lead session | feat | 🟢 ready | any | P2-063, P2-061 | [design](../docs/design/P2-decisions.md) |

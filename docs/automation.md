@@ -8,10 +8,11 @@ Every workflow follows the same supply-chain rules: actions pinned to a full com
 | What | Tool | File | Blocks merge? |
 |---|---|---|---|
 | Changelog fragments, README length, file size (warning over 600 lines, error over 800) | own scripts | `.github/workflows/checks.yml` | yes |
-| Type check and tests on Windows, macOS and Linux, Node 24 and 26 | `tsc`, `node:test` | `.github/workflows/test.yml` | not yet [TO COMPLETE]: add to the ruleset |
+| Type check and tests on Windows and Linux, Node 24 and 26 | `tsc`, `node:test` | `.github/workflows/test.yml` | yes |
+| macOS tests, the packed package and the installers | `node:test`, own scripts | `.github/workflows/platforms.yml` | no: every three hours on `main`, and on changes to the package, the installers or the CLI |
 | DCO sign-off on every human commit | own script | `.github/workflows/checks.yml` | yes |
 | Secrets in the full git history | [gitleaks](https://github.com/gitleaks/gitleaks) CLI | `.github/workflows/gitleaks.yml` | yes |
-| Code vulnerabilities | [CodeQL](https://codeql.github.com) | `.github/workflows/codeql.yml` | yes |
+| Code vulnerabilities | [CodeQL](https://codeql.github.com) | `.github/workflows/codeql.yml` | no; skipped when only docs change |
 | Workflow security (permissions, injection, pinning) | [zizmor](https://github.com/zizmorcore/zizmor) | `.github/workflows/workflow-security.yml` | on workflow changes |
 | New dependencies: advisories and licences | [dependency-review-action](https://github.com/actions/dependency-review-action) | `.github/workflows/dependencies.yml` | when a manifest changes (needs the repository's Dependency graph turned on) |
 | Known vulnerabilities (osv.dev) | [OSV-Scanner](https://github.com/google/osv-scanner-action) | `.github/workflows/dependencies.yml` | when lockfiles exist |

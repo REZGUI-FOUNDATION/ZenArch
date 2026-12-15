@@ -20,7 +20,7 @@ Never the text on a screen (AGENTS.md rule 13), never a model guess, and never a
 
 ## A bridge instead of an adapter
 A tool you control can report itself with no adapter: it sends `{ "v": 1, "state": "working" | "idle" | "stuck" | "needs-you", "message"?: "...", "at"?: "<UTC time>" }`.
-- Over HTTP: `POST /connect/events` and `/connect/heartbeat` with its own connection token in `x-zenarch-connection`. Pairing a tool with the human's confirm waits for board question Q7.
+- Over HTTP: `POST /connect/events` and `/connect/heartbeat` with its own connection token in `x-zenarch-connection`. To get that token, the tool sends `POST /connect/pair` with `{"name", "kind"}` and shows the six-digit code it gets back. The same code and the tool's name appear on the connections screen; once you confirm, the tool's `POST /connect/pair/claim` with `{"pairing": id}` returns the token, once (board 15/12/2026, Q7). A pairing not confirmed within 5 minutes expires.
 - Over stdout: run it as `ZENARCH_CONNECTION=<token> zenarch bridge -- <command>`; only lines in the event format are forwarded.
 - Over a status URL on this PC: the REST bridge plugin polls it (GET, loopback only).
 

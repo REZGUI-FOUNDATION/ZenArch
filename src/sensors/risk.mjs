@@ -36,7 +36,8 @@ export function normPath(p, cwd = "/", home = "/") {
 }
 
 function slashes(p) {
-  return String(p).replace(/\\/g, "/").replace(/\/+$/, "") || "/";
+  const s = String(p).replace(/\\/g, "/").replace(/\/+$/, "") || "/";
+  return /^[a-z]:$/i.test(s) ? `${s}/` : s;
 }
 
 /** True when `p` is `dir` or inside it. Windows drive paths compare without case. Both from normPath. */

@@ -34,7 +34,7 @@ An incoming webhook is an event: it never acts by itself (ENTITY-MODEL section 3
 - B. Also a public tunnel the user sets up, with the per-hook token.
 - C. Loopback only.
 
-Your answer:
+Your answer: A. Loopback, and the private-network listener of Q1 when it is on; one token per hook; off until the human adds a hook (board 15/12/2026, by its standing answer)
 
 ## Q5. May ZenArch send outgoing webhooks? (P6-043)
 An outgoing webhook sends data off the PC: it is an action through the policy engine and the send gate.
@@ -109,7 +109,7 @@ The Radar fetches from the internet, so it leaves the PC (rule 5), even if it se
 - B. A scheduled scan once a week, same source list, opt-in.
 - C. No Radar in the official bundle; a community plugin.
 
-Your answer:
+Your answer: A. Off by default; the human starts each scan; only the sources on the human's list; nothing about the user is sent (board 15/12/2026, by its standing answer)
 
 ## Q14. Where does the plugin registry live? (P8-043)
 Popularity may use voluntary signals only (ROADMAP.md, plugin adoption path), so the registry cannot count installs silently.
