@@ -2,6 +2,7 @@
 import { listPending } from "../core/decisions.ts";
 import { sitrepMarkdown } from "../core/sitrep.ts";
 import { activityView } from "../server/activity-route.ts";
+import { registerView } from "../server/agents-route.ts";
 import { currentSitrep } from "../server/source.ts";
 import { replyTool } from "./channel.ts";
 import { ArgError, type Tool, type ToolSet } from "./protocol.ts";
@@ -79,6 +80,17 @@ export function makeTools(home: string, version: string, chatSession?: string): 
         const limit = args["limit"] ?? 30;
         if (typeof limit !== "number" || !Number.isInteger(limit) || limit < 1 || limit > 100) throw new ArgError("limit must be an integer from 1 to 100");
         return JSON.stringify(activityView(home, limit), null, 2);
+      },
+    },
+    {
+      name: "zenarch_agents",
+      title: "Agent register",
+      description: "Every agent ZenArch can see (interactive sessions and agent-company agents), with its heartbeat (live, quiet or gone, from its last signal) and the number of ready tasks in its queue. Read only.",
+      inputSchema: schema({}),
+      annotations: READ_ONLY,
+      run(args) {
+        only(args, []);
+        return JSON.stringify(registerView(home), null, 2);
       },
     },
   ];

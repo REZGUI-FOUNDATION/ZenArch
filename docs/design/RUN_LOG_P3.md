@@ -22,4 +22,9 @@ One line per task taken by the unattended cloud run (board brief of 15/12/2026).
 | P3-023, P3-024, P3-026 | #303 | merged | `src/core/register.ts`: one pure register of sessions and company agents, heartbeat from the last signal, queue from the task fold |
 | P3-030, P3-031 | #305 | merged (main had moved; merged origin/main, AGENTS.md conflict resolved by hand) | `src/core/brief.ts` (pure brief, goal quoted line by line) and `src/core/delegations.ts` (control log `delegations`, one level: a running lead cannot delegate again) |
 | P3-045 | #364 | merged | `src/sensors/locks.mjs`: zero-dependency lock files with a 10-minute lease; a complete temp file is linked in so two takers cannot both win; a race test with 8 processes |
-| P3-046, P3-047, P3-050 | (this PR) | open | `src/sensors/lock.mjs` PreToolUse and SessionEnd hook, fails open; milestone M3-E test; `docs/locks.md`; not installed (Q7) |
+| P3-046, P3-047, P3-050 | #365 | merged | `src/sensors/lock.mjs` PreToolUse and SessionEnd hook, fails open; milestone M3-E test; `docs/locks.md`; not installed (Q7) |
+| P3-027 | #367 | merged | `GET /api/agents` and MCP read tool `zenarch_agents`: register rows with heartbeat and queue length, project name only |
+| P3-028 | #370 | merged | Agents tab rows: heartbeat word and dot, queue column; seen in `zenarch demo` in English and Arabic (demo agents have no heartbeat time, so the dots were not seen) |
+| P3-029 | #371 | merged | `docs/agent-register.md` |
+| P3-051 | #372 | merged | `src/core/steps.ts` (pure) and `openStep` / `answerStep` in `tasks.ts`: an open step puts the task in waiting; only a human record closes it |
+| P3-052, P3-055 | (this PR) | open | `POST /api/tasks/step` and `/api/tasks/step/answer` (human source, audited without text); milestone M3-F tests labelled in `test/steps.test.ts` |

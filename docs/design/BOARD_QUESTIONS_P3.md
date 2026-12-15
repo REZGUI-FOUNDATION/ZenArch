@@ -12,7 +12,7 @@ AGENTS.md says an agent never signs off on its own behalf, and the brief asks fo
 
 Recommendation: **B** for the next runs; keep A for this one, so the work keeps moving.
 
-Your answer:
+Your answer: **B, for the next runs. Commits already merged stay as they are.** (board 15/12/2026)
 
 ## Q2. Runs missed while ZenArch was off (P3-017)
 Design: [P3-001](P3-001-tasks-tab.md). A recurring task runs only while ZenArch runs. Until you answer, missed runs are skipped and one audit line says how many.
@@ -20,7 +20,7 @@ Design: [P3-001](P3-001-tasks-tab.md). A recurring task runs only while ZenArch 
 - B. Skip every missed run; wait for the next time.
 - C. One run per missed time.
 
-Your answer:
+Your answer: **A. One catch-up run at start, however many were missed.** (board 15/12/2026)
 
 ## Q3. Layout of the Tasks tab (P3-019, P3-020)
 Design: [P3-001](P3-001-tasks-tab.md). Statuses: inbox, ready, doing, waiting, review, done (cancelled hidden).
@@ -28,7 +28,7 @@ Design: [P3-001](P3-001-tasks-tab.md). Statuses: inbox, ready, doing, waiting, r
 - B. Kanban with four columns (To do = inbox + ready, Doing, Waiting for you, Done; review shown as a badge on Doing), calendar as a side panel.
 - C. A plain list grouped by status, calendar as a second tab.
 
-Your answer:
+Your answer: **A. Six columns, with a Calendar switch at the top.** (board 15/12/2026)
 
 ## Q4. Which agents may take delegated work before you mark any? (P3-025)
 Design: [P3-002](P3-002-agent-register.md). A mark is a permission: only you set it.
@@ -36,7 +36,7 @@ Design: [P3-002](P3-002-agent-register.md). A mark is a permission: only you set
 - B. Any live interactive session in a project folder you opened from ZenArch.
 - C. Any live interactive session.
 
-Your answer:
+Your answer: **A. No agent, until the human marks it "may lead".** (board 15/12/2026)
 
 ## Q5. How does a task reach its lead by default? (P3-036)
 Design: [P3-003](P3-003-delegation.md). Both ways are interactive sessions (rule 4).
@@ -44,7 +44,7 @@ Design: [P3-003](P3-003-delegation.md). Both ways are interactive sessions (rule
 - B. The first live session marked as lead, else a new session.
 - C. Always ask at hand-off time.
 
-Your answer:
+Your answer: **A. A new session in a visible terminal; a live marked session only when the human picks it.** (board 15/12/2026)
 
 ## Q6. What source does a write from the `zenarch` command line carry? (P3-041)
 Design: [P3-004](P3-004-actions.md). An agent can run `zenarch` from its own shell, so the command line cannot prove that you typed it.
@@ -52,7 +52,7 @@ Design: [P3-004](P3-004-actions.md). An agent can run `zenarch` from its own she
 - B. `human` when no agent session variable is set in the environment, else `agent`.
 - C. Always `human`.
 
-Your answer:
+Your answer: **A. `agent`.** (board 15/12/2026)
 
 ## Q7. Is the lock hook installed and on by default? (P3-048)
 Design: [P3-005](P3-005-locks.md). The hook refuses an edit of a file another session holds; it fails open on any error.
@@ -60,7 +60,7 @@ Design: [P3-005](P3-005-locks.md). The hook refuses an edit of a file another se
 - B. Installed but off; a switch in Settings turns it on.
 - C. Not installed; a separate `zenarch setup --locks`.
 
-Your answer:
+Your answer: **A. Installed by `zenarch setup` and on.** (board 15/12/2026)
 
 ## Q8. May you close a task without evidence? (P3-061)
 Design: [P3-008](P3-008-receipts.md). A lead's "done" with no proof is always refused.
@@ -68,7 +68,7 @@ Design: [P3-008](P3-008-receipts.md). A lead's "done" with no proof is always re
 - B. No: a task without proof can only be cancelled.
 - C. Yes, with no label.
 
-Your answer:
+Your answer: **A. Yes, labelled "closed by you, no evidence" for good.** (board 15/12/2026)
 
 ## Q9. Default number of leads at once (P3-067)
 Design: [P3-009](P3-009-lead-cap.md). Until the measure on a dual-core 8 GB laptop (P3-066), the cap is 1. Extra work waits in the queue.
@@ -76,4 +76,4 @@ Design: [P3-009](P3-009-lead-cap.md). Until the measure on a dual-core 8 GB lapt
 - B. Keep 1 until users ask for more.
 - C. A fixed 2, measured or not.
 
-Your answer:
+Your answer: **A. The largest number whose peak memory leaves at least 2 GB free, from the measured table.** (board 15/12/2026)

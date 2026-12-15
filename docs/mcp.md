@@ -9,8 +9,9 @@
 | `zenarch_needs_you` | none | JSON: sessions that need a human, and companies with pending approvals |
 | `zenarch_pending_decisions` | none | JSON: permission requests that wait for an answer in ZenArch, oldest first, with their age in seconds (tool input as redacted by the hook; project name only, no full path) |
 | `zenarch_recent_activity` | `limit`: integer 1 to 100 (default 30) | JSON: the newest activity items |
+| `zenarch_agents` | none | JSON: the agent register: each interactive session and agent-company agent, its heartbeat (`live`, `quiet` or `gone`, from its last signal) and the number of ready tasks in its queue (project name only, no full path) |
 
-All four carry `readOnlyHint: true`. A bad argument is a JSON-RPC error (-32602); a tool that fails returns a normal result with `isError: true`. Batches are refused (-32600).
+Every tool above carries `readOnlyHint: true`. A bad argument is a JSON-RPC error (-32602); a tool that fails returns a normal result with `isError: true`. Batches are refused (-32600).
 
 ## Protocol versions
 The server answers `initialize` with the client's requested version when it is one of `2025-11-25`, `2025-06-18`, `2025-03-26`, `2024-11-05`, and with `2025-11-25` otherwise. It declares the `tools` capability only.

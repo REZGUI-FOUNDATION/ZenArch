@@ -3,6 +3,8 @@
 import { randomBytes } from "node:crypto";
 import { appendRecord, readRecords } from "./control.ts";
 import type { ControlRecord, Source } from "./control.ts";
+import { applyStep, STEP_ID, STEP_OPS, stepNoteError, stepTextError } from "./steps.ts";
+import type { Step } from "./steps.ts";
 
 export const TASK_LOG = "tasks";
 export const STATUSES = ["inbox", "ready", "doing", "waiting", "review", "done", "cancelled"] as const;
@@ -23,6 +25,8 @@ export interface Task {
   created: string;
   updated: string;
   createdBy: Source;
+  /** Human steps (P3-051), oldest first; absent when the task never had one. */
+  steps?: Step[];
 }
 
 export interface TaskFields { title?: string; goal?: string; project?: string; assignee?: Assignee | null }
@@ -98,6 +102,10 @@ export function foldTasks(records: readonly ControlRecord[]): { tasks: Task[]; p
       apply(t, f);
     } else if (r.op === "task.move" && isStatus(data["status"])) t.status = data["status"];
     else if (r.op === "task.archive") t.archived = true;
+    else if ((STEP_OPS as readonly string[]).includes(r.op)) {
+      const problem = applyStep(t, r);
+      if (problem !== undefined) { problems.push(`seq ${r.seq}: ${problem}`); continue; }
+    }
     else { problems.push(`seq ${r.seq}: unknown change ${r.op}`); continue; }
     t.updated = r.ts;
   }
@@ -146,5 +154,27 @@ export function moveTask(home: string, source: Source, id: string, status: unkno
 export function archiveTask(home: string, source: Source, id: string, now?: Date): Task {
   find(home, id);
   appendRecord(home, TASK_LOG, { source, op: "task.archive", id }, now);
+  return find(home, id);
+}
+
+/** Ask the human to do one step of a task; the task waits for it. Returns the task. */
+export function openStep(home: string, source: Source, id: string, text: unknown, now?: Date): Task {
+  const t = find(home, id);
+  const bad = stepTextError(text);
+  if (bad !== undefined) throw new Error(bad);
+  if (t.archived || t.status === "done" || t.status === "cancelled") throw new Error("the task is closed");
+  const step = `s-${randomBytes(4).toString("hex")}`;
+  appendRecord(home, TASK_LOG, { source, op: "step.open", id, data: { step, text: (text as string).trim() } }, now);
+  return find(home, id);
+}
+
+/** The human's answer to an open step: done, or declined with a reason. Any other source is refused. */
+export function answerStep(home: string, source: Source, id: string, step: unknown, answer: "done" | "declined", note?: unknown, now?: Date): Task {
+  if (source.kind !== "human") throw new Error("only the human closes a step");
+  const t = find(home, id);
+  if (typeof step !== "string" || !STEP_ID.test(step) || !t.steps?.some((s) => s.id === step && s.state === "open")) throw new Error("no open step with this id");
+  const bad = stepNoteError(note);
+  if (bad !== undefined) throw new Error(bad);
+  appendRecord(home, TASK_LOG, { source, op: `step.${answer}`, id, data: note === undefined || note === "" ? { step } : { step, note } }, now);
   return find(home, id);
 }
