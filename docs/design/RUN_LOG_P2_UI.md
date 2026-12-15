@@ -11,8 +11,8 @@ One line per task taken by the unattended cloud run (board brief of 15/12/2026):
 | P2-042 | [#417](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/417) | merged | Count in the tab title, on the phone tab and the bell |
 | P2-043 | [#425](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/425) | merged | J/K or arrows move, A allows, D denies with a note; one press answers one request (checked in the audit log) |
 | P2-044 | [#435](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/435) | merged | Phone: one card at a time, "i of n", Previous and Next (turned in Arabic), 44 px buttons |
-| P2-072 | this pull request | open | The situation report shows each pending decision's risk level, never the reason |
+| P2-072 | [#452](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/452) | merged | The situation report shows each pending decision's risk level, never the reason |
 | P2-091 to P2-094 | - | not taken | Moved to the run `alerts` (board, 15/12/2026). This run had built them locally before the split; it opened no pull request for them |
 | P2-061, P2-062, P2-064, P2-065, P2-081 to P2-083 | - | not taken | Moved to the run `lead-review` (board, 15/12/2026). Same: built locally before the split, no pull request |
 
-macOS: from #392 to #425 the macOS jobs were still queued at merge (not required, rule in `tasks/runs.md`); each pull request names them. No macOS job ran on the last run of #435.
+macOS: from #392 to #425 the macOS jobs were still queued at merge (not required, rule in `tasks/runs.md`); each pull request names them. No macOS job ran on the last runs of #435 and #452. #435 and #452 each had one conflict with `main` (milestone rows, and the report call in `src/server/source.ts`), merged with both sides kept.
