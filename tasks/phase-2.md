@@ -43,7 +43,7 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | P2-034 | Core: modes in settings and in the policy engine | feat | ✅ done | any | P2-032, P2-033 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-035 | Test: every deny-list case refused in both modes (exit condition) | test | 🟢 ready | any | P2-034 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-036 | The decision hook asks the policy engine first: allow when the engine allows, else the card | feat | 🟢 ready | any | P2-034, P2-003 | [design](../docs/design/P2-030-policy-engine.md) |
-| P2-037 | Audit: every policy decision with its rule, mode and source; the server moves the hook's inbox lines to the audit log | feat | 🟢 ready | any | P2-032 | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-037 | Audit: every policy decision with its rule, mode and source; the server moves the hook's inbox lines to the audit log | feat | ✅ done | any | P2-032 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-038 | UI: mode switch in the godmode bar, with a clear word for the current mode | feat | 🟢 ready | any | P2-034 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-039 | Docs: `docs/policy.md` (modes, deny list, what never changes) | docs | 🟢 ready | any | P2-034 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-110 | Sensor: `policy.mjs`, a `PreToolUse` hook that prints only `deny` or `ask`, works with no server, and stays in the hook speed budget | feat | 🟢 ready | any | P2-034 | [design](../docs/design/P2-030-policy-engine.md) |
