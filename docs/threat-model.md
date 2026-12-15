@@ -43,4 +43,4 @@ The internal review (P4-058, [security-review-internal.md](security-review-inter
 4. **Redaction is pattern based.** `src/sensors/secrets.mjs` finds known key shapes; an unknown shape passes. The send gate's S3 rule depends on it.
 5. **The cookie lasts a year** (`Max-Age=31536000`). Anyone who copies the browser profile gets the server. Deleting `auth-token` signs every browser out; there is no rotate command. Issue [#333](https://github.com/REZGUI-FOUNDATION/ZenArch/issues/333).
 6. **Fail-open hooks** trade safety for availability: a broken decision hook means the native prompt, never an automatic "allow".
-7. **Outside review** has not happened (board question Q6).
+7. **Outside review** has not happened; it comes before 1.0 (board question Q6, answered 15/12/2026).

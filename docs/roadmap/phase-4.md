@@ -24,7 +24,7 @@ ZenArch is safe to trust with more autonomy: third-party plugins run isolated, t
 | M4-F | Budgets and secret check | Budgets, and a secret check after every write | Over-budget work is stopped; a written secret is caught | 🔨 doing | P4-006, P4-039 to P4-045, P4-060 |
 | M4-G | Backup and forget | Backup, restore and "forget this" | A restore brings back the same state; forgotten data is gone | ✅ done | P4-007, P4-046 to P4-051 |
 | M4-H | Chaos tests | Network cut, killed session, corrupt index | ZenArch recovers; force-stopping it never stops an agent tool | ✅ done | P4-008, P4-052 to P4-056 |
-| M4-I | Security review | An outside-eyes review of the whole core | No critical or high finding | 🔨 doing | P4-009, P4-057 to P4-059 |
+| M4-I | Security review | An internal review for 0.4.0, then an outside-eyes review of the whole core before 1.0 (board 15/12/2026) | No critical or high finding | 🔨 doing | P4-009, P4-057 to P4-059 |
 
 ## Exit conditions
 From [ROADMAP.md](../../ROADMAP.md), phase 4: no critical or high finding (M4-I); an undeclared plugin write refused (M4-A); a tampered audit line detected (M4-C); autonomy per agent, project and kind of action (M4-E); stopping ZenArch never stops an agent tool (M4-H).
