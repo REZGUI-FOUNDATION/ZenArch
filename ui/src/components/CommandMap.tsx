@@ -18,6 +18,7 @@ import type { Key, Lang, T } from "../lib/i18n.ts";
 import { notConnected } from "../lib/catalog.ts";
 import type { CatalogEntry } from "../lib/catalog.ts";
 import { layout, shownWith } from "../lib/map.ts";
+import { alertPaths } from "../lib/alert-path.ts";
 import { overall } from "../lib/glow.ts";
 import type { Glow } from "../lib/glow.ts";
 import type { QuotaCell } from "../lib/api.ts";
@@ -82,6 +83,10 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
   const flip = (key: string) => setChosen(new Map(chosen).set(key, !open(key)));
   const nodeAt = new Map(m.nodes.map((n) => [n.key, n]));
   const shown = m.nodes.filter(seen);
+  const paths = alertPaths(m); // P1-086: the links from the centre to each node that needs you or is stuck, in its colour
+  // An alerting row glows softly in its colour; so does a closed container that hides one (opacity only, no motion).
+  const glows = (n: { key: string; kind: Kind; holds?: number }) => (n.kind === "needs" || n.kind === "stuck") && (n.holds === undefined || !open(n.key))
+    ? <circle r="30" fill={`url(#map-node-glow-${n.kind})`} /> : null;
   const svg = useRef<SVGSVGElement>(null);
   const drag = useRef<{ x: number; y: number; vb: Box; moved: boolean; spin: boolean }>(undefined);
   const pts = useRef(new Map<number, [number, number]>()); // pointers down, for the two-finger twist
@@ -250,15 +255,19 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
             {(Object.keys(GLOW) as Glow[]).map((g) => (
               <radialGradient key={g} id={`map-glow-${g}`}><stop offset=".74" stopColor={`var(--${GLOW_TINT[g]})`} stopOpacity={GLOW[g]} /><stop offset="1" stopColor={`var(--${GLOW_TINT[g]})`} stopOpacity="0" /></radialGradient>
             ))}
+            {(["needs", "stuck"] as const).map((k) => (
+              <radialGradient key={k} id={`map-node-glow-${k}`}><stop offset=".5" stopColor={`var(--${TINT[k]})`} stopOpacity=".32" /><stop offset="1" stopColor={`var(--${TINT[k]})`} stopOpacity="0" /></radialGradient>
+            ))}
           </defs>
           <g transform={`rotate(${rot})`}>
           {m.hubs.map((h) => {
             const hot = h.needs > 0;
+            const al = paths.get(h.key);
             const live = isLive(contact.get(h.key), now);
             const [bx, by] = middle(c, end(h), BEND * side(h.key));
             return (
               <g key={h.key}>
-                <path d={curve(c, end(h), BEND * side(h.key))} fill="none" className={`${live ? `stroke-${TINT[h.kind]} map-flow` : hot ? "stroke-torii" : "stroke-strong"}`} strokeOpacity={live || hot ? 0.9 : 0.55} strokeWidth="1.4" strokeDasharray={live || hot ? "5 4" : undefined} />
+                <path d={curve(c, end(h), BEND * side(h.key))} fill="none" className={`${live ? `stroke-${TINT[h.kind]} map-flow` : al ? `stroke-${TINT[al]}` : "stroke-strong"}`} strokeOpacity={live || al ? 0.9 : 0.55} strokeWidth={al ? 1.8 : 1.4} strokeDasharray={live || al === "needs" ? "5 4" : undefined} />
                 {hot && <g transform={`translate(${bx} ${by}) rotate(${-rot})`}><title>{t("map.needsOn", { n: h.needs })}</title><circle r="9" className="fill-raised stroke-torii" /><text y="3.5" textAnchor="middle" fontSize="10.5" fontWeight="700" className="fill-torii">{h.needs}</text></g>}
               </g>
             );
@@ -267,7 +276,8 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
             const h = m.hubs.find((x) => x.key === n.hub);
             if (!h) return null;
             const p = (n.parent === undefined ? undefined : nodeAt.get(n.parent)) ?? h;
-            return <path key={`t:${n.key}`} d={curve(end(p), end(n), BEND * 0.8 * side(n.key))} fill="none" className={`stroke-${TINT[h.kind]}`} strokeOpacity=".55" strokeWidth="1.1" strokeLinecap="round" />;
+            const al = paths.get(n.key);
+            return <path key={`t:${n.key}`} d={curve(end(p), end(n), BEND * 0.8 * side(n.key))} fill="none" className={al ? `stroke-${TINT[al]}` : "stroke-strong"} strokeOpacity={al ? 0.85 : 0.5} strokeWidth={al ? 1.6 : 1.1} strokeLinecap="round" />;
           })}
           {directLinks(m, direct, now, seen).map((d) => ( // a short way on screen, yet still a route through ZenArch (rule 14)
             <path key={`d:${d.key}`} d={curve(c, d, BEND / 2)} fill="none" className="stroke-torii map-flow" strokeWidth="2" strokeDasharray="6 4" role="img" aria-label={t("map.direct", { name: d.label })} />
@@ -302,6 +312,7 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
             <g key={n.key} transform={`translate(${n.x} ${n.y}) rotate(${-rot})`} className="map-in cursor-grab" onPointerDown={grab(n.key)}>
               <title>{`${n.label} · ${t(WORD[n.kind])}`}</title>
               <g transform={sc}>
+              {glows(n)}
               <rect x="-14" y="-14" width="28" height="28" rx="7" className={`fill-sunken stroke-${TINT[n.kind]}`} strokeWidth="1.4" />
               {[-6, 0, 6].map((dx) => <circle key={dx} cx={dx} r="2.2" className="fill-stone" />)}
               <g transform="translate(14 -14)"><circle r="6.5" className="fill-raised stroke-hairline" /><Badge kind={n.kind} /></g>
@@ -312,6 +323,7 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
             <g key={n.key} transform={`translate(${n.x} ${n.y}) rotate(${-rot})`} className="map-in cursor-grab" onPointerDown={grab(n.key)}>
               <title>{`${t("map.folder", { name: n.path ?? n.label })} · ${t(WORD[n.kind])}`}</title>
               <g transform={sc}>
+              {glows(n)}
               <path d="M-14-10h9l3 3.5h16v16.5h-28Z" strokeLinejoin="round" className={`fill-raised stroke-${TINT[n.kind]}`} strokeWidth="1.4" />
               <g transform="translate(14 -10)"><circle r="6.5" className="fill-raised stroke-hairline" /><Badge kind={n.kind} /></g>
               </g>
@@ -321,6 +333,7 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
             <g key={n.key} transform={`translate(${n.x} ${n.y}) rotate(${-rot})`} className="map-in cursor-grab" onPointerDown={grab(n.key)}>
               <title>{`${n.label} · ${t(WORD[n.kind])}`}</title>
               <g transform={sc}>
+              {glows(n)}
               {n.kind === "needs" && <circle r="16" fill="none" className="map-pulse stroke-torii" strokeWidth="1.5" />}
               <circle r="17" className={`fill-raised stroke-${TINT[n.kind]}`} strokeOpacity=".5" />
               <g transform="translate(-11 -12)" className={n.kind === "working" ? "map-breathe" : undefined}><Mark size={22} tint={TINT[n.kind]} /></g>

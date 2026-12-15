@@ -115,4 +115,4 @@ Later work from the board's look at the network map. Never before 0.1.0: each ro
 | P1-083 | Nodes and labels are too small when the map is fit to the panel: keep them readable at the fit zoom | bug | ✅ done | any | P1-003 | - |
 | P1-084 | Links still look nearly straight: a more rubbery network look | feat | ✅ done | any | P1-003 | - |
 | P1-085 | A dragged centre stays where it is dropped (board 5a, 15/12/2026): it does not spring back, the other nodes keep their elastic behaviour around it, fit still holds it | feat | ✅ done | any | P1-078 | - |
-| P1-086 | Links coloured along the path from the centre to an alerting node, plus that node's own glow (board 15/12/2026) | feat | 🟢 ready | any | P1-003 | - |
+| P1-086 | Links coloured along the path from the centre to an alerting node, plus that node's own glow (board 15/12/2026) | feat | ✅ done | any | P1-003 | - |
