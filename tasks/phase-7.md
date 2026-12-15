@@ -24,7 +24,7 @@ Rows are coarse: they are split again when phase 6 ends. A build row stays `desi
 | P7-012 | Server: `GET /api/teams` and the human write route, audited `team.change` | feat | 🟢 ready | any | P7-005 | - |
 | P7-013 | UI: teams in the Agents tab, lead first, members with their heartbeat (read only) | feat | 🟢 ready | any | P7-012 | - |
 | P7-014 | Core: ask the human once per tree: the human's approval of the first child of a root task lets the later children of that tree go to the autonomy rules (Q7) | feat | ✅ done | any | P7-004 | [Q7](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P7-015 | MCP: `zenarch_delegate` in channel mode: the holding lead asks for a child task; the request goes to `task.delegate` with the channel's own session as the source | feat | 🟢 ready | any | P7-004, P3-034 | - |
+| P7-015 | MCP: `zenarch_delegate` in channel mode: the holding lead asks for a child task; the request goes to `task.delegate` with the channel's own session as the source | feat | ✅ done | any | P7-004, P3-034 | - |
 
 ## B. Review gate (M7-B)
 
