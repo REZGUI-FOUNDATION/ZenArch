@@ -1,16 +1,6 @@
-# Phases 7 to 10: after 1.0
+# Phases 8 to 10: after 1.0
 
-**State:** later. These milestones get tasks when their phase comes near; a phase with tasks moves to its own file (phase 6: [phase-6.md](phase-6.md)). Each phase keeps its exit condition from [ROADMAP.md](../../ROADMAP.md). Levels and statuses: [README.md](README.md).
-
-## Phase 7: Chain of command and orchestra
-Exit: a task goes down three levels and comes back with a correct report.
-
-| ID | Milestone | What you get | Done when | Status | Tasks |
-|---|---|---|---|---|---|
-| M7-A | Multi-level delegation | Teams with a lead, three levels down | The exit task passes | ⏳ later | - |
-| M7-B | Review gate | Independent review and evidence receipts before "done" | A weak result is sent back | ⏳ later | - |
-| M7-C | Models tab | An orchestra lead over model gateways, model-free evals | Work routed and checked by rules | ⏳ later | - |
-| M7-D | Linked operations | Checkpoints and compensation; a context bridge between sessions | A failed step is undone in a test | ⏳ later | - |
+**State:** later. These milestones get tasks when their phase comes near; a phase with tasks moves to its own file, listed in [README.md](README.md). Each phase keeps its exit condition from [ROADMAP.md](../../ROADMAP.md). Levels and statuses: [README.md](README.md).
 
 ## Phase 8: Headquarters and marketplace
 Exit: a user shapes ZenArch with a profile and a community plugin, without a developer.
