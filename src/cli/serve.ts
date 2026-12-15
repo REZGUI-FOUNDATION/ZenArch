@@ -1,6 +1,7 @@
 // zenarch serve: start the ZenArch server on 127.0.0.1, read only (part 1.10, #104).
 // Prints the start URL once: open it in your browser; it swaps the token for a cookie.
 // `zenarch` with no command runs this with --open (#111).
+import { loopbackUrl } from "../adapters/openclaw/client.ts";
 import { ensureHome, zenarchHome } from "../core/paths.ts";
 import { serve, TOKEN_ENV } from "../server/serve.ts";
 import { candidatePorts, findRunning, portFree, removeServerFile, stableToken, startUrlFor, writeServerFile } from "../server/server-file.ts";
@@ -10,21 +11,31 @@ import { openBrowser } from "./open.ts";
 import { say } from "./say.ts";
 import { showStartError } from "./start-error.ts";
 
-const USAGE = "Usage: zenarch [serve] [--port <n>] [--no-paperclip] [--open | --no-open]";
+const USAGE = "Usage: zenarch [serve] [--port <n>] [--no-paperclip] [--openclaw <ws://127.0.0.1:port>] [--open | --no-open]";
 
 /** Resolves only after Ctrl+C (or SIGTERM) has stopped the server. */
 export async function runServe(args: string[], io: Io): Promise<number> {
   let port: number | undefined;
   let open = false;
   let paperclip = true;
+  let openclaw: string | undefined;
   for (let i = 0; i < args.length; i++) {
     const a = args[i]!;
     if (a === "--port" && args[i + 1] !== undefined) port = Number(args[++i]);
     else if (a === "--no-paperclip") paperclip = false;
+    else if (a === "--openclaw" && args[i + 1] !== undefined) openclaw = args[++i]!;
     else if (a === "--open") open = true;
     else if (a === "--no-open") open = false;
     else {
       io.err(USAGE);
+      return 2;
+    }
+  }
+  if (openclaw !== undefined) {
+    try {
+      loopbackUrl(openclaw);
+    } catch (e) {
+      io.err(`--openclaw: ${(e as Error).message}`);
       return 2;
     }
   }
@@ -58,7 +69,7 @@ export async function runServe(args: string[], io: Io): Promise<number> {
   }
   let running: Awaited<ReturnType<typeof serve>>;
   try {
-    running = await serve({ home, port: chosen, paperclip, currentVersion: version(), token });
+    running = await serve({ home, port: chosen, paperclip, ...(openclaw !== undefined ? { openclaw } : {}), currentVersion: version(), token });
   } catch (e) {
     // Started from the icon or at login: no terminal shows this, so the browser does (#169).
     if (open) showStartError(home, (e as Error).message);

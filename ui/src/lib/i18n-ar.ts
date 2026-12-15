@@ -1,9 +1,11 @@
 // The Arabic words of the UI; split from i18n.ts to keep files small. Every key of the English list must exist here.
 import type { Key } from "./i18n.ts";
+import { attentionAr } from "./i18n-attention.ts";
 import { inboxAr } from "./i18n-inbox.ts";
 
 export const ar: Record<Key, string> = {
   ...inboxAr,
+  ...attentionAr,
   "tab.command": "القيادة",
   "tab.sessions": "الجلسات",
   "tab.agents": "الوكلاء",

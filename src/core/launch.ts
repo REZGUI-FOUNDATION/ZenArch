@@ -24,7 +24,12 @@ export const EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const;
  * allowed by the board amendment of 14/12/2026 to rule 4 (picked by the board after a warning, audited). Never dontAsk
  * (it silently refuses what the board would want to see). */
 export const MODES = ["manual", "acceptEdits", "plan", "auto", "bypassPermissions"] as const;
-export interface ClaudeChoice { model?: (typeof CLAUDE_MODELS)[number]; effort?: (typeof EFFORTS)[number]; mode?: (typeof MODES)[number] }
+export interface ClaudeChoice {
+  model?: (typeof CLAUDE_MODELS)[number]; effort?: (typeof EFFORTS)[number]; mode?: (typeof MODES)[number];
+  /** A session id ZenArch picks for a hand-off (P3-033), as `--session-id <uuid>` (https://code.claude.com/docs/en/cli-reference, read 15/12/2026). */
+  session?: string;
+}
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /** A model or effort from untrusted input, or undefined when absent; throws on any other value. */
 export function parseChoice(model: unknown, effort: unknown, mode?: unknown): ClaudeChoice {
@@ -46,7 +51,8 @@ export function parseChoice(model: unknown, effort: unknown, mode?: unknown): Cl
 
 /** The extra flags for a choice, with a leading space, or "". */
 export function choiceFlags(c: ClaudeChoice = {}): string {
-  return `${c.model === undefined ? "" : ` --model ${c.model}`}${c.effort === undefined ? "" : ` --effort ${c.effort}`}${c.mode === undefined ? "" : ` --permission-mode ${c.mode}`}`;
+  const session = c.session !== undefined && UUID.test(c.session) ? ` --session-id ${c.session}` : "";
+  return `${c.model === undefined ? "" : ` --model ${c.model}`}${c.effort === undefined ? "" : ` --effort ${c.effort}`}${c.mode === undefined ? "" : ` --permission-mode ${c.mode}`}${session}`;
 }
 
 export interface LaunchPlan {

@@ -75,9 +75,10 @@ export function oneLine(text: string): string {
   return flat.length <= WHY_MAX ? flat : `${flat.slice(0, WHY_MAX - 1)}…`;
 }
 
-/** Quiet hours: only critical passes; the rest waits for the digest after the quiet hours. */
-export function route(level: AttentionLevel, quiet: boolean): "now" | "digest" {
-  return !quiet || level === "critical" ? "now" : "digest";
+/** Quiet hours: only critical passes, or down to the level the human chose (`passes`); the rest waits
+ * for the digest after the quiet hours. Critical always passes. */
+export function route(level: AttentionLevel, quiet: boolean, passes: AttentionLevel = "critical"): "now" | "digest" {
+  return !quiet || level === "critical" || rank(level) <= rank(passes) ? "now" : "digest";
 }
 
 function alert(kind: AlertKind, why: string, at: string, session?: string, project?: string): Alert {

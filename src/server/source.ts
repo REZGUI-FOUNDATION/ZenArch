@@ -1,5 +1,6 @@
 // Where the server's read-only data comes from (part 1.8, #61): the journal and the quota file.
 import { existsSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { isValidSessionId } from "../core/chat.ts";
 import { sessionCost } from "../core/cost.ts";
 import { listPending } from "../core/decisions.ts";
@@ -49,7 +50,7 @@ export function readSessionLine(home: string, session: string): unknown {
  * only for the local UI (the page and its live stream on 127.0.0.1); the MCP tools, the CLI and the copied report leave it out. */
 export function currentSitrep(home: string, now: Date = new Date(), paths = false): Sitrep {
   const { from, to } = sitrepWindow(now);
-  const report = buildSitrep(recordsSince(home, from, to), { from, to, rateLimits: readRateLimits(home), paths, decisions: listPending(home, to), costOf: (id) => sessionCost(isValidSessionId(id) ? readSessionLine(home, id) : undefined) });
+  const report = buildSitrep(recordsSince(home, from, to), { from, to, rateLimits: readRateLimits(home), paths, decisions: listPending(home, to), home: homedir(), costOf: (id) => sessionCost(isValidSessionId(id) ? readSessionLine(home, id) : undefined) });
   if (!paths) return report;
   // Human steps (P3-053) are the human's own work: only the local UI gets them, never the MCP tools or the CLI.
   const steps = openHumanSteps(readTasks(home).tasks, to);

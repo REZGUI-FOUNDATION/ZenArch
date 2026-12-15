@@ -14,7 +14,7 @@ import { openBrowser } from "./open.ts";
 import { say } from "./say.ts";
 import { applyShortcut, shortcutOnFirstRun } from "./shortcut.ts";
 
-const USAGE = "Usage: zenarch [--port <n>] [--no-paperclip] [--no-open] [--no-wait] [--verbose]";
+const USAGE = "Usage: zenarch [--port <n>] [--no-paperclip] [--openclaw <ws://127.0.0.1:port>] [--no-open] [--no-wait] [--verbose]";
 const LOG_LIMIT = 1024 * 1024;
 
 export interface StartDeps {
@@ -92,6 +92,7 @@ export async function runStart(args: string[], io: Io, deps: StartDeps = realDep
     else if (a === "--verbose") verbose = true;
     else if (a === "--no-wait") wait = false;
     else if (a === "--no-paperclip") pass.push(a);
+    else if (a === "--openclaw" && args[i + 1] !== undefined) pass.push(a, args[++i]!);
     else if (a === "--port" && /^\d{1,5}$/.test(args[i + 1] ?? "")) pass.push(a, (port = args[++i]!));
     else {
       io.err(USAGE);

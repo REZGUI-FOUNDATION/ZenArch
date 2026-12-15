@@ -15,6 +15,7 @@ import { toAsks, withoutCarded } from "../lib/needs.ts";
 import { splitMuted } from "../lib/pins.ts";
 import type { Pins } from "../lib/pins.ts";
 import { waited } from "../lib/stream.ts";
+import { whyNow } from "../lib/why-now.ts";
 import { isTypingTarget } from "../lib/welcome.ts";
 import type { LiveState } from "../lib/stream.ts";
 import { DecisionCard } from "./Decisions.tsx";
@@ -104,6 +105,7 @@ export function NeedsTab({ s, live, t, lang, pins }: { s: Sitrep; live: LiveStat
             <button type="button" onClick={() => setSel(stepFrom(list, cur, 1))} disabled={list[list.length - 1]?.key === cur}
               className="flex min-h-11 items-center gap-1 rounded-md border border-strong px-3 text-sm font-medium active:scale-[0.97] disabled:opacity-40">{t("inbox.next")}<ChevronRight size={18} className="rtl:rotate-180" aria-hidden /></button>
           </nav>
+          <p className="text-sm"><span className="font-semibold">{t("why.label")}</span> {whyNow(picked, t, lang)}</p>
           {picked.type === "decision" ? (
             <>
               <p className="flex items-center gap-2 text-sm"><span className="text-stone">{t("inbox.risk")}</span><RiskMark t={t} wide /></p>
