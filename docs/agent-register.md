@@ -33,6 +33,12 @@ No agent may take delegated work until you mark it "may lead" (board, 15/12/2026
 - The marks live in `<home>/control/leads.json`. A missing or broken file means no agent may lead.
 - Each register row says `mayLead: true` or `false`.
 
+## How many lead at once
+The lead cap says how many delegated leads may work at the same time. It starts at 1 until it is measured on a real laptop. Work over the cap is not refused: it waits in the agent's queue.
+- **Settings tab:** the row "Leads at once" shows the cap, how many leads run and how many slots are free.
+- `GET /api/agents/limits` gives `{ cap, running, free, max }`. `POST /api/agents/limits` with `{ leads }` changes the cap. Only you change it; each change is audited as `limits.change`.
+- The cap lives in `<home>/control/limits.json`.
+
 ## Not built yet
 - Handing a task to a lead (rows P3-032 to P3-035) waits for the policy engine (P2-032).
 
