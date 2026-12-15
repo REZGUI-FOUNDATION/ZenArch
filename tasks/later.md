@@ -9,9 +9,9 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P3-001 | Tasks tab: Kanban and recurring tasks with a calendar | design | ✅ done | any | - | [design](../docs/design/P3-001-tasks-tab.md) |
 | P3-002 | Agent register, heartbeat and queue | design | ✅ done | any | - | [design](../docs/design/P3-002-agent-register.md) |
 | P3-003 | One-level delegation that returns a summary and a Markdown report | design | ✅ done | any | - | [design](../docs/design/P3-003-delegation.md) |
-| P3-004 | CLI and MCP actions through the policy engine | design | 🎨 design | any | - | - |
-| P3-005 | Resource locks: no two agents on one file | design | 🎨 design | any | - | - |
-| P3-006 | The human as an executor inside a task | design | 🎨 design | any | - | - |
+| P3-004 | CLI and MCP actions through the policy engine | design | ✅ done | any | - | [design](../docs/design/P3-004-actions.md) |
+| P3-005 | Resource locks: no two agents on one file | design | ✅ done | any | - | [design](../docs/design/P3-005-locks.md) |
+| P3-006 | The human as an executor inside a task | design | ✅ done | any | - | [design](../docs/design/P3-006-human-executor.md) |
 | P3-007 | Control state kept apart from the rebuildable index | design | ✅ done | any | - | [design](../docs/design/P3-007-control-state.md) |
 | P3-008 | Receipts with effect and undo; "done" refused without evidence | design | 🎨 design | any | - | - |
 | P3-009 | Default cap on concurrent delegated leads, measured on a dual-core 8 GB laptop | research | 🎨 design | day | - | - |
@@ -44,6 +44,24 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P3-036 | Default hand-off: live lead session or new session (board question Q5) | feat | 🙋 board | any | P3-032, P3-033 | [Q5](../docs/design/BOARD_QUESTIONS_P3.md) |
 | P3-037 | Live check: 5 real tasks from goal to report without another tool (milestone M3-C) | test | 🟢 ready | day | P3-034, P3-019 | - |
 | P3-038 | Docs: `docs/delegation.md` (brief, hand-off, one level, report) | docs | 🟢 ready | any | P3-034 | - |
+| P3-039 | Core: action envelope and the closed list of phase 3 action kinds, each with its pure parameter check | feat | 🟢 ready | any | P3-004 | - |
+| P3-040 | Core: `requestAction`: parameters, then the bus, the policy engine and the audit log, then the core handler; refused actions write only their audit line | feat | ⛔ blocked | any | P3-039, P2-032 | Waits for the policy engine (P2-032) |
+| P3-041 | CLI: `zenarch task add`, `move`, `list` as callers of `requestAction`, with the source of board question Q6 | feat | 🙋 board | any | P3-040 | [Q6](../docs/design/BOARD_QUESTIONS_P3.md) |
+| P3-042 | MCP: write tools listed only in channel mode, each one a `requestAction` with the agent source | feat | ⛔ blocked | any | P3-040 | Waits for P3-040 |
+| P3-043 | Test: an action the policy denies is refused and writes only its audit line (milestone M3-D) | test | ⛔ blocked | any | P3-040 | Waits for P3-040 |
+| P3-044 | Docs: `docs/actions.md` (kinds, sources, the one path down) | docs | ⛔ blocked | any | P3-040 | Waits for P3-040 |
+| P3-045 | Core: lock files `control/locks/<sha256>.json` taken with an exclusive create, a 10-minute lease, renewal and take-over of an expired lock (pure parts tested) | feat | 🟢 ready | any | P3-005, P3-010 | - |
+| P3-046 | Sensor: `lock.mjs` PreToolUse hook on the file-edit tools: take or renew, or deny when another session holds the file; fails open; within the hook speed budget | feat | 🟢 ready | any | P3-045 | - |
+| P3-047 | Test: a second session on a locked file is refused, then gets it after release or lease end (milestone M3-E) | test | 🟢 ready | any | P3-046 | - |
+| P3-048 | Setup: install the lock hook with `zenarch setup`, on or off by default (board question Q7) | feat | 🙋 board | any | P3-046 | [Q7](../docs/design/BOARD_QUESTIONS_P3.md) |
+| P3-049 | Server and UI: locks listed per session, and a human release, audited | feat | 🟢 ready | any | P3-045 | - |
+| P3-050 | Docs: `docs/locks.md` (what is locked, lease, fail open) | docs | 🟢 ready | any | P3-047 | - |
+| P3-051 | Core: human steps in the task log (open, done, declined with a note); an open step puts the task in waiting | feat | 🟢 ready | any | P3-006, P3-013 | - |
+| P3-052 | Server: the human step answer route (done with a note, or can't do with a reason), human source only, audited | feat | 🟢 ready | any | P3-051 | - |
+| P3-053 | Needs you lists open human steps; UI card "Your step" with Done and Can't do | feat | 🟢 ready | any | P3-052 | - |
+| P3-054 | Delegation: after a human step the lead gets the note on the channel and the task goes on | feat | ⛔ blocked | any | P3-052, P3-034 | Waits for P3-034 |
+| P3-055 | Test: a task waits for the human step and goes on after it; an agent-source close is refused (milestone M3-F) | test | 🟢 ready | any | P3-052 | - |
+| P3-056 | Docs: the human as an executor | docs | 🟢 ready | any | P3-053 | - |
 
 ## Phase 4: Hardening
 

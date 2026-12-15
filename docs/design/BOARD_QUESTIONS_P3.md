@@ -45,3 +45,19 @@ Design: [P3-003](P3-003-delegation.md). Both ways are interactive sessions (rule
 - C. Always ask at hand-off time.
 
 Your answer:
+
+## Q6. What source does a write from the `zenarch` command line carry? (P3-041)
+Design: [P3-004](P3-004-actions.md). An agent can run `zenarch` from its own shell, so the command line cannot prove that you typed it.
+- **A. `agent`, like an MCP call: the policy engine treats it as an agent request.** (Recommended: no way around the policy engine through a shell.)
+- B. `human` when no agent session variable is set in the environment, else `agent`.
+- C. Always `human`.
+
+Your answer:
+
+## Q7. Is the lock hook installed and on by default? (P3-048)
+Design: [P3-005](P3-005-locks.md). The hook refuses an edit of a file another session holds; it fails open on any error.
+- **A. Installed by `zenarch setup` and on, because it only refuses when two sessions edit one file.** (Recommended.)
+- B. Installed but off; a switch in Settings turns it on.
+- C. Not installed; a separate `zenarch setup --locks`.
+
+Your answer:

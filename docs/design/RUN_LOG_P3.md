@@ -16,4 +16,5 @@ One line per task taken by the unattended cloud run (board brief of 15/12/2026).
 | P3-002, P3-003 | #290 | merged | Design notes; rows P3-023 to P3-038 (four blocked on the policy engine P2-032); board questions Q4 and Q5 |
 | P3-015 | #292 | merged | `src/core/recurring.ts`: templates, a minute tick that creates each due task once; missed runs skipped and counted until board Q2; wired in `serve.ts` |
 | P3-016 | #295 | merged | Milestone M3-A test on a fake clock: a daily and a weekly task over 7 days with a stop in the middle, each run once |
-| P3-018, P3-022 | (this PR) | open | `/api/tasks` read and write routes (human source, audited, project by index) and `docs/tasks.md` |
+| P3-018, P3-022 | #297 | merged (CodeQL flagged a regex in the test; fixed in the PR) | `/api/tasks` read and write routes (human source, audited, project by index) and `docs/tasks.md` |
+| P3-004, P3-005, P3-006 | (this PR) | open | Design notes; rows P3-039 to P3-056; board questions Q6 and Q7 |
