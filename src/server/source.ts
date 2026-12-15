@@ -1,5 +1,7 @@
 // Where the server's read-only data comes from (part 1.8, #61): the journal and the quota file.
 import { existsSync, readFileSync } from "node:fs";
+import { isValidSessionId } from "../core/chat.ts";
+import { sessionCost } from "../core/cost.ts";
 import { listPending } from "../core/decisions.ts";
 import { Journal, utcDay } from "../core/journal.ts";
 import type { JournalRecord } from "../core/journal.ts";
@@ -45,5 +47,5 @@ export function readSessionLine(home: string, session: string): unknown {
  * only for the local UI (the page and its live stream on 127.0.0.1); the MCP tools, the CLI and the copied report leave it out. */
 export function currentSitrep(home: string, now: Date = new Date(), paths = false): Sitrep {
   const { from, to } = sitrepWindow(now);
-  return buildSitrep(recordsSince(home, from, to), { from, to, rateLimits: readRateLimits(home), paths, decisions: listPending(home, to) });
+  return buildSitrep(recordsSince(home, from, to), { from, to, rateLimits: readRateLimits(home), paths, decisions: listPending(home, to), costOf: (id) => sessionCost(isValidSessionId(id) ? readSessionLine(home, id) : undefined) });
 }
