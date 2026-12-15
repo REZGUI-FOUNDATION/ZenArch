@@ -45,7 +45,7 @@ The tasks of phase 3, one pull request each. What the phase delivers and its mil
 | P3-039 | Core: action envelope and the closed list of phase 3 action kinds, each with its pure parameter check | feat | ✅ done | any | P3-004 | - |
 | P3-040 | Core: `requestAction`: parameters, then the bus, the policy engine and the audit log, then the core handler; refused actions write only their audit line | feat | ✅ done | any | P3-039, P2-032 | - |
 | P3-041 | CLI: `zenarch task add`, `move`, `list` as callers of `requestAction`, with the source `agent` (board 15/12/2026, Q6) | feat | ✅ done | any | P3-040 | [Q6](../docs/design/BOARD_QUESTIONS_P3.md) |
-| P3-042 | MCP: write tools listed only in channel mode, each one a `requestAction` with the agent source | feat | 🟢 ready | any | P3-040 | - |
+| P3-042 | MCP: write tools listed only in channel mode, each one a `requestAction` with the agent source | feat | ✅ done | any | P3-040 | - |
 | P3-043 | Test: an action the policy denies is refused and writes only its audit line (milestone M3-D) | test | ✅ done | any | P3-040 | - |
 | P3-044 | Docs: `docs/actions.md` (kinds, sources, the one path down) | docs | 🟢 ready | any | P3-040 | - |
 | P3-045 | Core: lock files `control/locks/<sha256>.json` taken with an exclusive create, a 10-minute lease, renewal and take-over of an expired lock (pure parts tested) | feat | ✅ done | any | P3-005, P3-010 | - |
