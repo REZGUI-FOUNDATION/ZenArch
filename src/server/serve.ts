@@ -4,6 +4,7 @@ import { spawn } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createClaudeCodePlugin } from "../adapters/claude-code/plugin.ts";
+import { createOpenClawPlugin } from "../adapters/openclaw/plugin.ts";
 import { createPaperclipPlugin } from "../adapters/paperclip/plugin.ts";
 import { AuditLog } from "../core/audit.ts";
 import { startDecisionCleaner } from "../core/decisions-clean.ts";
@@ -29,6 +30,7 @@ import { folderRoute } from "./folder-route.ts";
 import { launchRoute } from "./launch-route.ts";
 import { leadRoute } from "./lead-route.ts";
 import { reportRoute } from "./report-route.ts";
+import { reviewRoute } from "./review-route.ts";
 import { catalogRoute } from "./catalog-route.ts";
 import { decisionsRoute } from "./decisions-route.ts";
 import { createStream } from "./sse.ts";
@@ -52,6 +54,8 @@ export interface ServeOptions {
   port?: number;
   /** Read agent companies from the local orchestrator (default true). */
   paperclip?: boolean;
+  /** Read a loopback OpenClaw gateway at this ws:// address (off when absent; docs/openclaw.md). */
+  openclaw?: string;
   /** Claude Code projects folder (default: the real one). */
   projectsDir?: string;
   uiDir?: string;
@@ -75,6 +79,10 @@ export async function serve(options: ServeOptions): Promise<Serving> {
     registry.register(createPaperclipPlugin({ home: options.home }));
     await registry.enable("paperclip");
   }
+  if (options.openclaw !== undefined) {
+    registry.register(createOpenClawPlugin({ home: options.home, url: options.openclaw }));
+    await registry.enable("openclaw");
+  }
   const stream = createStream(options.home);
   const cleaner = startDecisionCleaner(options.home);
   newKey(options.home); // a fresh answer key at each start (P2-119): answers signed before no longer count
@@ -88,7 +96,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   const port = options.port;
   const activity: Activity = { inFlight: 0, lastEnd: 0 };
   const pairing = new PairingBook(options.home);
-  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), handoffRoute(options.home), agentsRoute(options.home), locksRoute(options.home), attentionRoute(options.home), catalogRoute()];
+  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), reviewRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), handoffRoute(options.home), agentsRoute(options.home), locksRoute(options.home), attentionRoute(options.home), catalogRoute()];
   let restart = (): void => undefined;
   const current = options.currentVersion;
   const checker = current === undefined ? undefined : createUpdateChecker({ home: options.home, current, activity, restart: () => restart() });
@@ -125,7 +133,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
       secrets.stop();
       stream.close();
       await server.close();
-      for (const name of ["paperclip", "claude-code"]) if (registry.state(name) === "enabled") await registry.disable(name);
+      for (const name of ["openclaw", "paperclip", "claude-code"]) if (registry.state(name) === "enabled") await registry.disable(name);
     },
   };
   return serving;
