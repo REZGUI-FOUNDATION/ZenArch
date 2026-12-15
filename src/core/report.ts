@@ -3,6 +3,7 @@
 // to may report; any other source fails, and its audit line says so. The report is untrusted text: saved as
 // given in `<home>/reports/<task>.md` (owner-only), shown escaped, never followed. A receipt keeps the lead's
 // claim apart from ZenArch's own proof, read from the journal for the time the lead held the task (P3-008).
+// A child's report is announced to its parent's lead, and a parent's report links its children (P7-006).
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import type { ActionEnvelope } from "./actions.ts";
 import { activeDelegation, endDelegation } from "./delegations.ts";
@@ -12,6 +13,7 @@ import type { JournalRecord } from "./journal.ts";
 import { resolveInside } from "./paths.ts";
 import { proofFrom } from "./proof.ts";
 import { writeReceipt } from "./receipts.ts";
+import { readChildLinks, rollUpSection, tellParent } from "./roll-up.ts";
 import { moveTask } from "./tasks.ts";
 import type { Task } from "./tasks.ts";
 import { effectLine, undoLine } from "./undo.ts";
@@ -45,12 +47,13 @@ export function reportHandler(home: string, action: ActionEnvelope, now: Date): 
   const p = action.params as { summary: string; report?: string; evidence?: string[] };
   mkdirSync(resolveInside(home, "reports"), { recursive: true, mode: 0o700 });
   const file = resolveInside(home, `reports/${task.id}.md`);
-  writeFileSync(file, reportText(task, p, held.lead, now.toISOString()), { mode: 0o600 });
+  writeFileSync(file, reportText(task, p, held.lead, now.toISOString()) + rollUpSection(readChildLinks(home, task.id)), { mode: 0o600 });
   const window = { session: held.lead.slice("session:".length), from: held.started, to: now.toISOString(), ...(task.project === undefined ? {} : { project: task.project }) };
   const proof = proofFrom(journalBetween(home, new Date(held.started), now), window, existsSync);
   const claim = p.report === undefined ? { summary: p.summary } : { summary: p.summary, report: p.report };
   const receipt = writeReceipt(home, { task: task.id, action: "task.report", askedBy: action.source, ran: { kind: "task.report", target: task.id }, claim, proof, effect: effectLine(proof), undo: undoLine(proof) }, now);
   endDelegation(home, action.source, task.id, "report", now);
+  tellParent(home, task.id, p.summary, receipt.id, now);
   moveTask(home, action.source, task.id, "review", now);
   return { task: task.id, file, receipt: receipt.id };
 }
