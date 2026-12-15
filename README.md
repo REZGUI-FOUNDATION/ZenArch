@@ -117,11 +117,20 @@ The installers check for Node.js, run npm, then start ZenArch: the desktop icon,
 zenarch demo      # fake sessions and a fake company, live; nothing here is real
 zenarch doctor    # one-screen check: Node, data folder, sensors, port, UI
 zenarch setup     # connect Claude Code: shows the change; add --yes to write it (backup first)
-zenarch           # start the cockpit on http://127.0.0.1:3700 and open the browser
+zenarch           # start ZenArch in the background and open the cockpit (http://127.0.0.1:3700)
 zenarch status    # the situation report in your terminal
 zenarch update      # check for a newer version (only when you run it)
 ```
 `zenarch setup --remove --yes` takes the sensors out again. What ZenArch reads and keeps: [PRIVACY.md](PRIVACY.md).
+
+### Open, stop, icon and autostart
+- `zenarch` starts the server in the background and returns at once; no terminal has to stay open. `--no-open` skips the browser, `--verbose` prints the address, the log file and how to stop. `zenarch serve` keeps the server in the terminal instead.
+- `zenarch stop` stops the background server.
+- The first `zenarch` adds a ZenArch icon and turns on autostart at login. The icon opens the cockpit with no window left open. Windows: desktop and Start menu. Linux: a `.desktop` entry in the menu and on the desktop. macOS: `~/Applications/ZenArch.app` (no brand icon yet, P1-016).
+- `zenarch shortcut on` or `off` adds or removes the icon. `zenarch autostart off --yes` stops the start at login (`on --yes` brings it back, `status` shows it). Per user only, no admin rights.
+- Server output goes to `~/.zenarch/logs/server.log`. If ZenArch does not start, the message names that file.
+- Messages are short and in English. `ZENARCH_LANG=ar` shows them in Arabic.
+- Tried live on Windows only. macOS and Linux are not checked live yet (P1-017, P1-018).
 
 ### Chat with Claude from the cockpit
 <p align="center"><img src="docs/assets/screens/zenarch-demo.webp" width="100%" alt="Animated demo of zenarch demo with fake data: the cockpit overview, switching the chat to a local model, typing a question, the reply streaming in with a code block, then a new Needs you card appearing."></p>
