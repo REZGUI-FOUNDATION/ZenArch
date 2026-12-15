@@ -1,1 +1,0 @@
-The network map is a living force graph: drag the ZenArch centre or any node and the map follows, links bend like elastic strings and settle, and an open tool shows its agents as plain linked nodes without the circle (thanks @reztahardz)

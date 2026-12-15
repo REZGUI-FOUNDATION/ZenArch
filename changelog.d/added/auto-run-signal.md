@@ -1,1 +1,0 @@
-The map glows blue while an auto run is active: `zenarch run start` and `zenarch run end` record it through the event bus, the audit log and the journal, and the situation report lists it (thanks @reztahardz)

@@ -1,1 +1,0 @@
-The network map shows one "+" add slot in the widest gap of the ring instead of faint floating tools; it opens a picker of the tools not connected yet, with their role, status and official page (thanks @reztahardz)

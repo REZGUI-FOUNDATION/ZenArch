@@ -1,1 +1,0 @@
-A new chat from the cockpit starts minimized with no prompt when the ZenArch channel plugin is installed and allowed by managed settings (`--channels plugin:zenarch@zenarch-local`); otherwise it keeps the development flag in a visible terminal (thanks @reztahardz)
