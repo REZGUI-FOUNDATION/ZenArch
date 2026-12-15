@@ -16,6 +16,7 @@ import { handoffHandler } from "./handoff.ts";
 import { askHandler } from "./ask.ts";
 import { reportHandler } from "./report.ts";
 import { createTask, editTask, moveTask, readTasks } from "./tasks.ts";
+import { reviewTask } from "./send-back.ts";
 import { rootOf, treeApproved } from "./tree-approvals.ts";
 import { releaseLock, takeLock } from "../sensors/locks.mjs";
 import { evaluate } from "../sensors/policy-engine.mjs";
@@ -51,6 +52,7 @@ export const HANDLERS: Partial<Record<ActionKind, Handler>> = {
   "task.report": reportHandler,
   "task.ask": askHandler,
   "task.delegate": delegateChild,
+  "task.review": (home, a, now) => reviewTask(home, a.source, { task: a.target, verdict: a.params["verdict"], reasons: a.params["reasons"] }, now),
   "lock.take": (home, a, now) => {
     const got = takeLock(home, a.target, holder(a.source), now);
     if (!got.ok) throw new Error("another session holds this file");

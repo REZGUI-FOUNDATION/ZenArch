@@ -38,7 +38,7 @@ Rows are coarse: they are split again when phase 6 ends. A build row stays `desi
 | P7-025 | Test: a weak result (no test run, or a file outside the folder) is sent back (milestone M7-B) | test | ✅ done | any | P7-021, P7-023 | - |
 | P7-026 | Docs: `docs/review-gate.md` (what is checked, who reviews, what "done" means now) | docs | 🟢 ready | any | P7-025 | - |
 | P7-027 | Core: the review settings in the control document `review.json` (on or off, test commands, default reviewers), off by default, human source only, audited | feat | ✅ done | any | P7-020, P3-010 | - |
-| P7-028 | MCP: `zenarch_review_task` in channel mode, accepted only from the assigned reviewer; the verdict to the review step | feat | 🟢 ready | any | P7-022, P3-034 | - |
+| P7-028 | MCP: `zenarch_review_task` in channel mode, accepted only from the assigned reviewer; the verdict to the review step | feat | ✅ done | any | P7-022, P3-034 | - |
 | P7-029 | Core: when the review gate is on, a non-human "done" of a delegated task needs proof, no failed check and a reviewer "pass" newer than the last report; else refused and audited `task.done.refused` reason `review` | feat | ✅ done | any | P7-022, P7-027 | [Q8](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 
 ## C. Models tab (M7-C)
