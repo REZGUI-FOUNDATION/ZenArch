@@ -65,7 +65,7 @@ Rows are coarse: they are split again when phase 8 ends. A build row stays `desi
 | P9-062 | Core: the `device` resource and its events in the entity model, observe only | feat | ✅ done | any | P9-061 | - |
 | P9-063 | Policy: the deny list grows with safety-critical device control as the board fixes it (Q19); it is never a plugin | feat | 🟢 ready | any | P9-060, P9-072, P2-032 | [Q19](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 | P9-064 | Plugin: home hub adapter, read only, isolated, network reach as the board picks (Q20) | feat | 🙋 board | any | P9-061, P4-015 | [Q20](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P9-065 | Core: desired and actual state per device (pure fold), and a read-only digital twin of a place | feat | 🟢 ready | any | P9-062 | - |
+| P9-065 | Core: desired and actual state per device (pure fold), and a read-only digital twin of a place | feat | ✅ done | any | P9-062 | - |
 | P9-066 | UI: places view: devices by room, state, last signal, or "not recorded" with the reason | feat | 🟢 ready | any | P9-065, P9-075 | - |
 | P9-067 | Core: a device action is L3 or higher: the card shows the device, the action, the desired state and the effect; approval each time | feat | 🟢 ready | any | P9-063, P9-065, P9-074 | - |
 | P9-068 | Core: an approved action that does not reach the desired state in time is reported, never retried alone | feat | 🟢 ready | any | P9-067 | - |
