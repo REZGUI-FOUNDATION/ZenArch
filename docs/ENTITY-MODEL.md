@@ -57,7 +57,7 @@ Two agents must not edit the same file at once. A resource can be **locked** for
 
 ## 7. Two kinds of stored data
 - **The index** is rebuildable: delete it and ZenArch rebuilds it from the append-only journal.
-- **The control state** is not: your tasks, approvals, policies and links between resources. It is kept apart from the index, is exportable, and is never lost by a rebuild. Decided before phase 3.
+- **The control state** is not: your tasks, approvals, policies and links between resources. It is kept apart from the index, is exportable, and is never lost by a rebuild. *Built* (`src/core/control.ts`, `<home>/control/`; see [control-state.md](control-state.md)).
 
 ## 8. What each adapter really supports
 Every adapter declares an honest **compatibility matrix**: discover, observe, start, stop, continue, approve, rollback. Each cell is yes, no, or "not recorded" with the reason. The connection screen (phase 5) shows it, so nobody is promised what a tool cannot do.
