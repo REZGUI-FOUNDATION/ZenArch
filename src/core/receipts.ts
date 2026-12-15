@@ -4,6 +4,7 @@
 import { randomBytes } from "node:crypto";
 import { appendRecord, readRecords } from "./control.ts";
 import type { ControlRecord, Source } from "./control.ts";
+import type { CheckResult } from "./review-checks.ts";
 
 export const RECEIPT_LOG = "receipts";
 /** The only source a receipt record may carry: a record from any other source is a problem, never a receipt. */
@@ -37,8 +38,12 @@ export interface Receipt {
   effect: string;
   /** The native undo of the tool, shown to copy, never run; "none" when there is none. */
   undo: string;
+  /** A review receipt (P7-022): the checks by rule and the verdict of the reviewer that did not do the work. */
+  review?: Review;
   at: string;
 }
+
+export interface Review { checks: CheckResult[]; verdict?: "pass" | "fail"; by?: string }
 
 export type ReceiptInput = Omit<Receipt, "id" | "at">;
 
@@ -75,6 +80,22 @@ function checkProof(v: unknown): Proof | undefined {
   return out;
 }
 
+const CHECK_IDS = ["test-ran", "diff-exists", "paths-in-folder"];
+const RESULTS = ["pass", "fail", "not-recorded"];
+
+function checkReview(v: unknown): Review | undefined | "bad" {
+  if (v === undefined) return undefined;
+  const r = obj(v);
+  if (r === undefined || !Array.isArray(r["checks"]) || r["checks"].length > CHECK_IDS.length) return "bad";
+  const checks = r["checks"].map(obj);
+  if (checks.some((c) => c === undefined || !CHECK_IDS.includes(c["id"] as string) || !RESULTS.includes(c["result"] as string) || !isText(c["why"]))) return "bad";
+  if ((r["verdict"] !== undefined && r["verdict"] !== "pass" && r["verdict"] !== "fail") || (r["by"] !== undefined && !isText(r["by"], 200))) return "bad";
+  const out: Review = { checks: checks.map((c) => ({ id: c!["id"], result: c!["result"], why: c!["why"] }) as CheckResult) };
+  if (r["verdict"] !== undefined) out.verdict = r["verdict"] as "pass" | "fail";
+  if (r["by"] !== undefined) out.by = r["by"] as string;
+  return out;
+}
+
 function checkClaim(v: unknown): Claim | undefined | "bad" {
   if (v === undefined) return undefined;
   const c = obj(v);
@@ -97,9 +118,12 @@ export function checkReceipt(v: unknown): ReceiptInput | { error: string } {
   const claim = checkClaim(r["claim"]);
   if (claim === "bad") return { error: `the claim is { summary (at most ${MAX_SUMMARY} characters), report? }` };
   if (!isText(r["effect"]) || !isText(r["undo"])) return { error: "effect and undo are short texts" };
+  const review = checkReview(r["review"]);
+  if (review === "bad") return { error: "the review is { checks, verdict?, by? }" };
   const out: ReceiptInput = { action: r["action"], askedBy: askedBy["id"] === undefined ? { kind: askedBy["kind"] as Source["kind"] } : { kind: askedBy["kind"] as Source["kind"], id: askedBy["id"] as string }, ran: { kind: ran["kind"] as string, target: ran["target"] as string }, proof, effect: r["effect"], undo: r["undo"] };
   if (r["task"] !== undefined) out.task = r["task"] as string;
   if (claim !== undefined) out.claim = claim;
+  if (review !== undefined) out.review = review;
   return out;
 }
 
