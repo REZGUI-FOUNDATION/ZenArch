@@ -58,7 +58,7 @@ Rows are coarse: they are split again when phase 7 ends. A build row stays `desi
 |---|---|---|---|---|---|---|
 | P8-060 | Profiles and domain packs: what a profile holds (tabs, plugins, autonomy within the floors, attention levels, advanced modes), never a secret | design | ✅ done | any | - | [design](../docs/design/P8-060-profiles.md) |
 | P8-061 | Onboarding wizard for a non-developer: its questions, the profile pick, the first tools through the install wizard | design | ✅ done | any | - | [design](../docs/design/P8-061-onboarding.md) |
-| P8-062 | Core: profile format and its check; a profile never lowers a fixed floor or touches the deny list | feat | 🟢 ready | any | P8-060, P4-033 | [design](../docs/design/P8-060-profiles.md) |
+| P8-062 | Core: profile format and its check; a profile never lowers a fixed floor or touches the deny list | feat | ✅ done | any | P8-060, P4-033 | [design](../docs/design/P8-060-profiles.md) |
 | P8-063 | Core: the diff of a profile as a list of shown changes, and the undo snapshot (pure) | feat | 🟢 ready | any | P8-062 | [design](../docs/design/P8-060-profiles.md) |
 | P8-064 | Ready-made profiles and domain packs: "Careful", "Solo developer" and "Agent company" (board Q26) | feat | 🟢 ready | any | P8-062 | [design](../docs/design/P8-060-profiles.md), [Q26](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 | P8-065 | UI: onboarding wizard, built on the install wizard | feat | 🟢 ready | any | P8-061, P8-068, P8-069, P5-037 | [design](../docs/design/P8-061-onboarding.md) |
