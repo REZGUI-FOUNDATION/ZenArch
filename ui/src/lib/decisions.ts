@@ -12,7 +12,15 @@ export interface Decision {
   cwd?: string;
   /** The session's permission mode when it asked (default, acceptEdits, plan...). */
   mode?: string;
+  /** The risk level from the policy engine (P2-023); absent from an older server. */
+  risk?: RiskLevel;
 }
+
+export type RiskLevel = "L0" | "L1" | "L2" | "L3" | "L4";
+const RISK_LEVELS: readonly string[] = ["L0", "L1", "L2", "L3", "L4"];
+
+/** The level's place on its scale, 0 to 4: the shape of the mark is filled that far (never colour alone). */
+export const riskStep = (level: RiskLevel): number => RISK_LEVELS.indexOf(level);
 
 const SHORT = 160;
 /** The server and the hook cut a deny message at this length. */
@@ -50,6 +58,7 @@ export function parseDecisions(text: string): Decision[] | undefined {
     if (typeof r["session_id"] === "string") d.session = r["session_id"];
     if (typeof r["cwd"] === "string") d.cwd = r["cwd"];
     if (typeof r["permission_mode"] === "string") d.mode = r["permission_mode"];
+    if (typeof r["risk"] === "string" && RISK_LEVELS.includes(r["risk"])) d.risk = r["risk"] as RiskLevel;
     out.push(d);
   }
   return out;
@@ -62,7 +71,7 @@ const EFFECTS: Record<string, EffectKey> = {
   Read: "effect.read", WebFetch: "effect.fetch", WebSearch: "effect.search",
 };
 
-/** What the request would change, from the tool name only (a fixed table; the risk level is P2-021). */
+/** What the request would change, from the tool name only (a fixed table; the risk level comes from the server, P2-023). */
 export function effectOf(tool: string): { key: EffectKey; vars: Record<string, string> } {
   const known = EFFECTS[tool];
   if (known !== undefined) return { key: known, vars: {} };

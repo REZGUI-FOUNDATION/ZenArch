@@ -1,5 +1,5 @@
 // Permission requests answered from the cockpit (P2-007, #177): one card per request, with the tool, the
-// short input, the session, the project and the time left before the agent's own prompt takes over.
+// risk level (P2-023), the short input, the session, the project and the time left before the agent's own prompt takes over.
 // Deny opens a short note to the agent (P2-008): Enter sends it (empty is fine), Shift+Enter is a new line,
 // Escape goes back.
 import { useEffect, useState } from "react";
@@ -7,6 +7,7 @@ import { useNow } from "../hooks/useNow.ts";
 import { answerDecision, effectOf, MESSAGE_MAX, project, secondsLeft } from "../lib/decisions.ts";
 import type { Decision } from "../lib/decisions.ts";
 import type { T } from "../lib/i18n.ts";
+import { RiskMark } from "./RiskMark.tsx";
 import { Shape } from "./Status.tsx";
 
 const button = "min-h-11 lg:min-h-9 rounded-md px-3 text-sm font-medium focus-visible:outline-2 transition-transform duration-150 active:scale-[0.97] disabled:opacity-50";
@@ -41,7 +42,7 @@ export function DecisionCard({ d, t, now, order }: { d: Decision; t: T; now: num
         {t("decision.title", { tool: d.tool })}
         <span className="ms-auto shrink-0 whitespace-nowrap text-xs font-normal tabular-nums text-stone">{left > 0 ? t("decision.left", { s: left }) : t("decision.over")}</span>
       </p>
-      <p className="mt-1 text-sm">{t(effect.key, effect.vars)}</p>
+      <p className="mt-1 flex flex-wrap items-center gap-2 text-sm"><RiskMark level={d.risk} t={t} wide /><span>{t(effect.key, effect.vars)}</span></p>
       {d.input !== "" && <pre dir="ltr" className="mt-2 overflow-x-auto whitespace-pre-wrap break-all rounded-md bg-raised px-2 py-1.5 font-mono text-xs">{d.input}</pre>}
       <p className="mt-2 flex flex-wrap items-baseline gap-x-2 text-sm text-stone">
         <span>{name !== undefined ? t("decision.from", { project: name }) : t("decision.fromSession")}</span>
