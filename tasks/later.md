@@ -156,7 +156,7 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P5-012 | Server: `/connect/pair` with the human's confirm on screen (board question Q7) | feat | 🙋 board | board | P5-011 | [Q7](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P5-013 | Server: `/connect/events` and `/connect/heartbeat` with a connection token; rate limit; quiet after three missed beats | feat | ✅ done | any | P5-011 | - |
 | P5-014 | CLI: `zenarch bridge -- <command>` forwards only event-format lines | feat | ✅ done | any | P5-010 | - |
-| P5-015 | Plugin: REST bridge, loopback GET poll (remote hosts: board question Q8) | feat | 🟢 ready | any | P5-010 | - |
+| P5-015 | Plugin: REST bridge, loopback GET poll (remote hosts: board question Q8) | feat | ✅ done | any | P5-010 | - |
 | P5-016 | UI: connection screen (name, kind, state, last event, last beat, revoke) | feat | 🟢 ready | any | P5-013 | - |
 | P5-017 | Sensor: the status line saves its cost object next to `rate_limits` (fields read from the official docs) | feat | 🟢 ready | any | P5-004 | - |
 | P5-018 | Core: `costCells` fold: value, unit, source, kind, or "not recorded" with a reason (pure) | feat | 🟢 ready | any | P5-017 | - |
