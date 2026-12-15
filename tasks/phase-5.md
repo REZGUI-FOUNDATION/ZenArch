@@ -23,7 +23,7 @@ The tasks of phase 5, one pull request each. What the phase delivers and its mil
 | P5-019 | UI and report: a cost column per agent, labelled API-equivalent where it is | feat | ✅ done | any | P5-018 | - |
 | P5-020 | Price table estimates: the board said no; only costs a tool reports (board 15/12/2026, Q9) | feat | ✅ done | board | P5-018 | [Q9](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P5-021 | OpenClaw adapter: normalizer and redacted fixture (pure) | feat | ✅ done | any | P5-001 | - |
-| P5-022 | OpenClaw adapter: loopback WebSocket client with a read-only method list | feat | 🟢 ready | any | P5-021 | [Q13](../docs/design/BOARD_QUESTIONS_P45.md) |
+| P5-022 | OpenClaw adapter: loopback WebSocket client with a read-only method list | feat | ✅ done | any | P5-021 | [Q13](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P5-023 | OpenClaw adapter: plugin, journal on change, outage and recovery (milestone M5-A) | feat | 🟢 ready | any | P5-022 | [Q13](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P5-024 | OpenClaw adapter: shared-secret auth, owner-only key file, loopback only, never logged or sent to the browser (board 15/12/2026, Q10) | feat | 🟢 ready | any | P5-022 | [Q10](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P5-025 | Docs: OpenClaw adapter setup and limits | docs | 🟢 ready | any | P5-023 | [Q13](../docs/design/BOARD_QUESTIONS_P45.md) |
