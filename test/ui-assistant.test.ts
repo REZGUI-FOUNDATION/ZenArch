@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { applyEvent, getLocalChat, parseLocalLine, parseSettings, parseTest, saveAssistant, sendLocal, splitLines, testConnection } from "../ui/src/lib/assistant.ts";
+import { applyEvent, getLocalChat, parseLocalLine, parseSettings, parseTest, removeGateway, saveAssistant, saveGateway, sendLocal, splitLines, testConnection, useGateway } from "../ui/src/lib/assistant.ts";
 import type { LocalEvent } from "../ui/src/lib/assistant.ts";
 
 const msg = (id: string, dir: "in" | "out", text = "hi <b>x</b>") => ({ id, dir, text, at: "2026-12-13T10:00:00Z" });
 const FAKE = ["fake", "local", "SECRET", "value"].join("-");
 
 test("settings and test answers are checked for shape", () => {
-  const s = { choice: "local", local: { enabled: true, endpoint: "http://127.0.0.1:1/v1", model: "m", keySet: true, images: false } };
+  const s = { choice: "local", local: { enabled: true, endpoint: "http://127.0.0.1:1/v1", model: "m", keySet: true, images: false }, gateways: [] };
   assert.deepEqual(parseSettings(s), s);
   assert.deepEqual(parseSettings({ local: { enabled: false, endpoint: "", model: "", keySet: false } })?.choice, undefined);
   assert.equal(parseSettings({ choice: "other", local: s.local }), undefined);
@@ -86,4 +86,21 @@ test("a failed settings call gives the server's reason, and the chat read checks
   assert.equal(r.ok && r.value.messages.length, 1);
   const bad = (async () => new Response(JSON.stringify({ enabled: true, model: "m", messages: [{ id: 1 }] }), { status: 200 })) as unknown as typeof fetch;
   assert.equal((await getLocalChat(bad)).ok, false);
+});
+
+test("saved gateways: the list is checked row by row, and each call goes to its own route", async () => {
+  const g = { id: "g-1", name: "A", endpoint: "http://127.0.0.1:1/v1", images: true, keySet: true };
+  const base = { local: { enabled: false, endpoint: "", model: "", keySet: false } };
+  assert.deepEqual(parseSettings({ ...base, gateways: [g, { id: 2 }, "x"], active: "g-1" })?.gateways, [g]);
+  assert.equal(parseSettings({ ...base, gateways: [g], active: "g-1" })?.active, "g-1");
+  const calls: { url: string; body: unknown }[] = [];
+  const f = (async (url: string, init?: RequestInit) => {
+    calls.push({ url, body: JSON.parse(String(init?.body)) });
+    return new Response(JSON.stringify({ ...base, gateways: [g] }), { status: 200 });
+  }) as unknown as typeof fetch;
+  assert.equal((await saveGateway({ name: "A", endpoint: g.endpoint, key: FAKE }, f)).ok, true);
+  await removeGateway("g-1", f);
+  await useGateway("g-1", "m", f);
+  assert.deepEqual(calls.map((c) => c.url), ["/api/assistant/gateways", "/api/assistant/gateways/remove", "/api/assistant/use"]);
+  assert.deepEqual(calls.slice(1).map((c) => c.body), [{ id: "g-1" }, { id: "g-1", model: "m" }]);
 });
