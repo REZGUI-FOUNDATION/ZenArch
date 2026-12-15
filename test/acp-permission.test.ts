@@ -1,6 +1,6 @@
 // Task P5-028: ACP permission requests become decision cards; never allow by default, never a lasting grant.
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
@@ -36,6 +36,16 @@ describe("ACP permission requests (P5-028)", () => {
     assert.equal(readFileSync(path.join(home, "decisions", "pending", `${card!.id}.json`), "utf8").includes(key), false, "secrets redacted");
     assert.equal(writeAnswer(home, card!.id, "allow", undefined), "ok");
     assert.deepEqual(await asked, { outcome: { outcome: "selected", optionId: "once" } });
+  });
+
+  it("an allow without the server's mac is a deny (P2-119, #331)", async () => {
+    const home = mkdtempSync(path.join(tmpdir(), "zen-acp-perm-"));
+    const asked = askHuman(home, params, { pollMs: 10 });
+    await new Promise((r) => setTimeout(r, 30));
+    const [card] = listPending(home);
+    mkdirSync(path.join(home, "decisions", "answers"), { recursive: true });
+    writeFileSync(path.join(home, "decisions", "answers", `${card!.id}.json`), '{"v":1,"behavior":"allow"}');
+    assert.deepEqual(await asked, { outcome: { outcome: "selected", optionId: "no" } });
   });
 
   it("a card never outlives the decision cleaner's limit", () => assert.ok(DEFAULT_WAIT_MS <= LONGEST_WAIT_MS));

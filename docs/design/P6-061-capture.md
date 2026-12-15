@@ -16,7 +16,7 @@ On the move the human sees something worth keeping: a photo, a link, a voice not
 | Kind | Accepted | Checked by | Limit |
 |---|---|---|---|
 | `photo`, `screenshot` | PNG, JPEG, WebP | first bytes, as chat uploads (`src/core/uploads.ts`) | 10 MiB |
-| `voice` | Ogg, MP4 audio (`.m4a`), WAV, MP3 [TO VERIFY] the first bytes of each before the row is merged | first bytes | 20 MiB |
+| `voice` | Ogg, MP4 audio (`.m4a`), WAV, MP3; first bytes checked 15/12/2026 on files written by ffmpeg and named by `file` (P6-070) | first bytes | 20 MiB |
 | `link` | one `http://` or `https://` URL, at most 2000 characters, and an optional note | URL parse | 4 KiB |
 
 ZenArch never fetches the link, never transcribes the voice note, never reads text in the image. It keeps what it was given.
