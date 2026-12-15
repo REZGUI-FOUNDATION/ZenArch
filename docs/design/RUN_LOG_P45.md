@@ -80,5 +80,6 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | P5-025 | - | blocked | Waits for P5-023 |
 | P5-041 | - | blocked | Needs a human volunteer, not an agent |
 | P5-047 | - | blocked | Waits for P5-044 (file claims, which wait for P2-032) |
-| P5-021 | (this PR) | done | Fixture recorded from a real loopback OpenClaw 2026.12.12 gateway; the gateway needs a signed Ed25519 device key even with auth none |
+| P5-021 | [#368](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/368) | merged | Fixture recorded from a real loopback OpenClaw 2026.12.12 gateway; the gateway needs a signed Ed25519 device key even with auth none |
 | bookkeeping | [#363](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/363) | merged | Blocked rows set with reasons |
+| P5-022, P5-023, P5-025 | (this PR) | board | Q13: the gateway needs a device key even with auth none |

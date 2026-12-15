@@ -24,8 +24,8 @@ Phase 1 lets you see. Phase 2 lets you decide from the same screen. Decisions, r
 |---|---|---|---|---|---|
 | M2-2.1 | Cockpit chat | Chat with a live Claude Code session from the cockpit, and with a local model gateway | Built and documented ([#115](https://github.com/REZGUI-FOUNDATION/ZenArch/issues/115), [docs/chat.md](../chat.md)) | ✅ done | - |
 | M2-A | Decision hook | A permission request shows as a card; Allow or Deny there answers the agent | A fake request goes from hook to card to answer in a test, and a live session is not delayed | 🔨 doing | P2-001 to P2-012 |
-| M2-B | Risk per action | Each request carries a level L0 to L4, its effect and its source | Common tools are classified by a tested table; the card shows the level by shape and word | 🔨 doing | P2-020 to P2-024 |
-| M2-C | Policy engine and modes | Deny-list cases refused at once; `normal` and `godmode` decide what needs you | Every deny-list case is refused in both modes (test); every decision is in the audit with its rule | 🙋 board | P2-030 to P2-039 |
+| M2-B | Risk per action | Each request carries a level L0 to L4, its effect and its source | Common tools are classified by a tested table; the card shows the level by shape and word | 🔨 doing | P2-020 to P2-024, P2-111 |
+| M2-C | Policy engine and modes | Deny-list cases refused at once; `normal` and `godmode` decide what needs you | Every deny-list case is refused in both modes (test); every decision is in the audit with its rule | 🔨 doing | P2-030 to P2-039, P2-110, P2-112 to P2-118 |
 | M2-D | Needs-you tab | One list of everything waiting for you, oldest first, usable by keyboard and phone | The share of requests answered from Needs-you is measured by a script from the audit | 🔨 doing | P2-040 to P2-045 |
 | M2-E | Emergency stop | One button (and one command) denies every pending and new request until you resume | The stop takes effect in under one second (test); agent tools are never killed | 🙋 board | P2-050 to P2-054 |
 | M2-F | Lead session and hand-over | The lead session is woken with a ready brief, and replaced by a fresh one with a hand-over brief when its context grows | The replacement rule and the brief are written and tested | 🙋 board | P2-060 to P2-065 |
@@ -46,7 +46,6 @@ From [ROADMAP.md](../../ROADMAP.md), phase 2.
 
 ## Decisions waiting for the maintainers
 They block most of the phase; each one is a short proposal in its task's issue, then a choice.
-- P2-020 the L0-L4 levels · P2-031 the fixed deny list · P2-033 what each mode allows
 - P2-040 the Needs-you layout · P2-050 what the stop does and never does
 - P2-060 when to wake the lead and the brief format · P2-063 the replacement rule
 - P2-080 what the Daily Review shows · P2-090 the attention levels and quiet hours
