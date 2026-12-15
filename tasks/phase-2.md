@@ -52,7 +52,7 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | P2-113 | Core and card: "always allow" for the same command in the same project, never for L3, human source only | feat | 🟢 ready | any | P2-032, P2-007 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-114 | UI: Settings lists for the personal deny list and the remembered approvals, with remove | feat | 🟢 ready | any | P2-112, P2-113 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-115 | Core and UI: the three days of watching: fixed list enforced, asks only counted, then the human turns the policy on | feat | 🟢 ready | any | P2-110, P2-037 | [design](../docs/design/P2-030-policy-engine.md) |
-| P2-116 | Setup: `zenarch setup` adds the policy hook with `onFailure: "block"` and the `permissions.deny` rules of D1 and D2 | feat | 🟢 ready | any | P2-110, P2-035 | [design](../docs/design/P2-030-policy-engine.md) |
+| P2-116 | Setup: `zenarch setup --policy` (off by default until the live check P2-117) adds the policy hook with `onFailure: "block"` and the `permissions.deny` rules of D1 and D2 | feat | 🟢 ready | any | P2-110, P2-035 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-117 | Live check on a real PC: deny and ask in both modes, and the time the hook adds to each call | test | 🙋 board | board | P2-115, P2-116, P2-118 | [design](../docs/design/P2-030-policy-engine.md) |
 | P2-118 | How the decision hook knows an answer came from the server and not from an agent (#331); must be settled before the hooks are installed | design | 🎨 design | any | P2-030 | #331 |
 
@@ -60,33 +60,33 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
-| P2-040 | Needs-you tab layout: two options for the board (R-40) | design | 🙋 board | board | - | - |
-| P2-041 | UI: Needs-you tab, one list of decisions and waiting sessions, oldest first | feat | 🎨 design | any | P2-040, P2-007 | - |
-| P2-042 | Count of open decisions in the tab name and the page title | feat | 🎨 design | any | P2-041 | - |
-| P2-043 | Keyboard: allow, deny and next with single keys, shown in the shortcuts help | feat | 🎨 design | any | P2-041 | - |
-| P2-044 | Phone layout of the decision card | feat | 🎨 design | any | P2-041 | - |
+| P2-040 | Needs-you tab layout: two options for the board (R-40) | design | ✅ done | board | - | [design](../docs/design/P2-decisions.md) |
+| P2-041 | UI: Needs-you tab, one list of decisions and waiting sessions, oldest first | feat | 🟢 ready | any | P2-040, P2-007 | [design](../docs/design/P2-decisions.md) |
+| P2-042 | Count of open decisions in the tab name and the page title | feat | 🟢 ready | any | P2-041 | [design](../docs/design/P2-decisions.md) |
+| P2-043 | Keyboard: allow, deny and next with single keys, shown in the shortcuts help | feat | 🟢 ready | any | P2-041 | [design](../docs/design/P2-decisions.md) |
+| P2-044 | Phone layout of the decision card | feat | 🟢 ready | any | P2-041 | [design](../docs/design/P2-decisions.md) |
 | P2-045 | Script: share of permission requests answered from Needs-you over the last 7 days (from the audit) | feat | ✅ done | any | P2-005 | - |
 
 ## E. Emergency stop
 
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
-| P2-050 | What the stop does and never does (it never kills the agent tools, rule 9) | design | 🙋 board | board | - | - |
-| P2-051 | Core and server: stop = deny every pending request and every new one until resume | feat | 🎨 design | any | P2-050, P2-036 | - |
-| P2-052 | CLI: `zenarch stop --all` or another name the board picks, and resume | feat | 🎨 design | any | P2-051 | - |
-| P2-053 | UI: stop button, always visible, one confirm, resume | feat | 🎨 design | any | P2-051 | - |
-| P2-054 | Test: stop takes effect in under one second (exit condition) | test | 🎨 design | any | P2-051 | - |
+| P2-050 | What the stop does and never does (it never kills the agent tools, rule 9) | design | ✅ done | board | - | [design](../docs/design/P2-decisions.md) |
+| P2-051 | Core and server: stop = deny every pending request and every new one until resume | feat | 🟢 ready | any | P2-050, P2-036, P2-110 | [design](../docs/design/P2-decisions.md) |
+| P2-052 | CLI: `zenarch halt` and `zenarch resume` | feat | 🟢 ready | any | P2-051 | [design](../docs/design/P2-decisions.md) |
+| P2-053 | UI: stop button, always visible, one confirm, resume | feat | 🟢 ready | any | P2-051 | [design](../docs/design/P2-decisions.md) |
+| P2-054 | Test: stop takes effect in under one second (exit condition) | test | 🟢 ready | any | P2-051 | [design](../docs/design/P2-decisions.md) |
 
 ## F. Lead session and hand-over brief
 
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
-| P2-060 | When to wake the lead session, and the brief format | design | 🙋 board | board | - | - |
-| P2-061 | Core: build the brief from the situation report (pure, Markdown) | feat | 🎨 design | any | P2-060 | - |
-| P2-062 | Wake the lead session with the brief (uses the existing launch) | feat | 🎨 design | any | P2-061 | - |
-| P2-063 | The rule for replacing a lead session by a fresh one as its context grows | design | 🙋 board | board | P2-060 | - |
-| P2-064 | Core: write the hand-over brief between the old and the new lead session | feat | 🎨 design | any | P2-063, P2-061 | - |
-| P2-065 | Test: the replacement rule and the hand-over brief (exit condition) | test | 🎨 design | any | P2-064 | - |
+| P2-060 | When to wake the lead session, and the brief format | design | ✅ done | board | - | [design](../docs/design/P2-decisions.md) |
+| P2-061 | Core: build the brief from the situation report (pure, Markdown) | feat | 🟢 ready | any | P2-060 | [design](../docs/design/P2-decisions.md) |
+| P2-062 | Wake the lead session with the brief (uses the existing launch) | feat | 🟢 ready | any | P2-061 | [design](../docs/design/P2-decisions.md) |
+| P2-063 | The rule for replacing a lead session by a fresh one as its context grows | design | ✅ done | board | P2-060 | [design](../docs/design/P2-decisions.md) |
+| P2-064 | Core: write the hand-over brief between the old and the new lead session | feat | 🟢 ready | any | P2-063, P2-061 | [design](../docs/design/P2-decisions.md) |
+| P2-065 | Test: the replacement rule and the hand-over brief (exit condition) | test | 🟢 ready | any | P2-064 | [design](../docs/design/P2-decisions.md) |
 
 ## G. Situation report
 
@@ -100,20 +100,20 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
-| P2-080 | What the simple Daily Review shows (board picks from a short list) | design | 🙋 board | board | - | - |
-| P2-081 | Core: daily summary from the journal and the audit (decisions, sessions, quota) | feat | 🎨 design | any | P2-080 | - |
-| P2-082 | UI: Daily Review view | feat | 🎨 design | any | P2-081 | - |
-| P2-083 | Save the Daily Review as a Markdown file in the data home | feat | 🎨 design | any | P2-081 | - |
+| P2-080 | What the simple Daily Review shows (board picks from a short list) | design | ✅ done | board | - | [design](../docs/design/P2-decisions.md) |
+| P2-081 | Core: daily summary from the journal and the audit (decisions, sessions, quota) | feat | 🟢 ready | any | P2-080 | [design](../docs/design/P2-decisions.md) |
+| P2-082 | UI: Daily Review view | feat | 🟢 ready | any | P2-081 | [design](../docs/design/P2-decisions.md) |
+| P2-083 | Save the Daily Review as a Markdown file in the data home | feat | 🟢 ready | any | P2-081 | [design](../docs/design/P2-decisions.md) |
 
 ## I. Attention manager
 
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
-| P2-090 | Five attention levels, quiet hours and "why now?" (board approves) | design | 🙋 board | board | - | - |
-| P2-091 | Core: the attention level of each alert (pure) | feat | 🎨 design | any | P2-090 | - |
-| P2-092 | Settings: quiet hours | feat | 🎨 design | any | P2-091 | - |
-| P2-093 | UI: "why now?" on every alert | feat | 🎨 design | any | P2-091 | - |
-| P2-094 | Test: quiet hours hold back alerts below the chosen level | test | 🎨 design | any | P2-092 | - |
+| P2-090 | Five attention levels, quiet hours and "why now?" (board approves) | design | ✅ done | board | - | [design](../docs/design/P2-decisions.md) |
+| P2-091 | Core: the attention level of each alert (pure) | feat | 🟢 ready | any | P2-090 | [design](../docs/design/P2-decisions.md) |
+| P2-092 | Settings: quiet hours | feat | 🟢 ready | any | P2-091 | [design](../docs/design/P2-decisions.md) |
+| P2-093 | UI: "why now?" on every alert | feat | 🟢 ready | any | P2-091 | [design](../docs/design/P2-decisions.md) |
+| P2-094 | Test: quiet hours hold back alerts below the chosen level | test | 🟢 ready | any | P2-092 | [design](../docs/design/P2-decisions.md) |
 
 ## J. Phase exit and release
 

@@ -53,7 +53,7 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P3-045 | Core: lock files `control/locks/<sha256>.json` taken with an exclusive create, a 10-minute lease, renewal and take-over of an expired lock (pure parts tested) | feat | ✅ done | any | P3-005, P3-010 | - |
 | P3-046 | Sensor: `lock.mjs` PreToolUse hook on the file-edit tools: take or renew, or deny when another session holds the file; fails open; within the hook speed budget | feat | ✅ done | any | P3-045 | - |
 | P3-047 | Test: a second session on a locked file is refused, then gets it after release or lease end (milestone M3-E) | test | ✅ done | any | P3-046 | - |
-| P3-048 | Setup: `zenarch setup` installs the lock hook, on by default (board 15/12/2026, Q7) | feat | 🟢 ready | any | P3-046 | [Q7](../docs/design/BOARD_QUESTIONS_P3.md) |
+| P3-048 | Setup: `zenarch setup` installs the lock hook, on by default (board 15/12/2026, Q7) | feat | ✅ done | any | P3-046 | [Q7](../docs/design/BOARD_QUESTIONS_P3.md) |
 | P3-049 | Server and UI: locks listed per session, and a human release, audited | feat | 🟢 ready | any | P3-045 | - |
 | P3-050 | Docs: `docs/locks.md` (what is locked, lease, fail open) | docs | ✅ done | any | P3-047 | - |
 | P3-051 | Core: human steps in the task log (open, done, declined with a note); an open step puts the task in waiting | feat | ✅ done | any | P3-006, P3-013 | - |
@@ -93,7 +93,7 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P4-012 | Core: plugin host: fork with the flags, memory cap and a short env; relay through the bus; dispose, then kill | feat | ✅ done | any | P4-011 | - |
 | P4-013 | Core: `crashed` plugin state, at most 3 restarts with a growing wait, audited | feat | ✅ done | any | P4-012 | - |
 | P4-014 | Test: an undeclared plugin write is refused, a declared one works (milestone M4-A) | test | ✅ done | any | P4-012 | - |
-| P4-015 | Loader: third-party plugins run isolated by default, bundled plugins in the core's process (board 15/12/2026, Q1) | feat | 🟢 ready | any | P4-012 | [Q1](../docs/design/BOARD_QUESTIONS_P45.md) |
+| P4-015 | Loader: third-party plugins run isolated by default, bundled plugins in the core's process (board 15/12/2026, Q1) | feat | ✅ done | any | P4-012 | [Q1](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P4-016 | Docs: plugin isolation, what it stops and what it does not | docs | ✅ done | any | P4-012 | - |
 | P4-017 | Core: tree hash of a plugin folder (pure; symlinks refused) | feat | ✅ done | any | P4-002 | - |
 | P4-018 | Core: plugin check report: manifest, pinned versions, install scripts, secrets, permissions | feat | ✅ done | any | P4-017 | - |
