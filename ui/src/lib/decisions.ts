@@ -10,6 +10,8 @@ export interface Decision {
   input: string;
   session?: string;
   cwd?: string;
+  /** The session's permission mode when it asked (default, acceptEdits, plan...). */
+  mode?: string;
 }
 
 const SHORT = 160;
@@ -47,9 +49,26 @@ export function parseDecisions(text: string): Decision[] | undefined {
     const d: Decision = { id: r["id"], ts: r["ts"], expires: r["expires"], tool: r["tool_name"], input: shortInput(r["tool_input"]) };
     if (typeof r["session_id"] === "string") d.session = r["session_id"];
     if (typeof r["cwd"] === "string") d.cwd = r["cwd"];
+    if (typeof r["permission_mode"] === "string") d.mode = r["permission_mode"];
     out.push(d);
   }
   return out;
+}
+
+export type EffectKey = "effect.shell" | "effect.write" | "effect.edit" | "effect.read" | "effect.fetch" | "effect.search" | "effect.mcp" | "effect.other";
+
+const EFFECTS: Record<string, EffectKey> = {
+  Bash: "effect.shell", PowerShell: "effect.shell", Write: "effect.write", Edit: "effect.edit", MultiEdit: "effect.edit", NotebookEdit: "effect.edit",
+  Read: "effect.read", WebFetch: "effect.fetch", WebSearch: "effect.search",
+};
+
+/** What the request would change, from the tool name only (a fixed table; the risk level is P2-021). */
+export function effectOf(tool: string): { key: EffectKey; vars: Record<string, string> } {
+  const known = EFFECTS[tool];
+  if (known !== undefined) return { key: known, vars: {} };
+  const mcp = /^mcp__(.+?)__(.+)$/.exec(tool);
+  if (mcp) return { key: "effect.mcp", vars: { server: mcp[1]!, tool: mcp[2]! } };
+  return { key: "effect.other", vars: { tool } };
 }
 
 /** Whole seconds until the hook gives up and the native prompt takes over (0 when past). */

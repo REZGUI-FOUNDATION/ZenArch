@@ -30,7 +30,7 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | P2-021 | Core: classify a tool request into L0-L4 (pure, table driven) | feat | 🎨 design | any | P2-020 | - |
 | P2-022 | Test fixtures: classification of common tools (shell, edit, write, web fetch, MCP tools) | test | 🎨 design | any | P2-021 | - |
 | P2-023 | Card shows the risk level with its shape and word, not colour alone | feat | 🎨 design | any | P2-021, P2-007 | - |
-| P2-024 | Card shows the effect (what changes) and the source (who asked) of each command | feat | 🟢 ready | any | P2-007 | - |
+| P2-024 | Card shows the effect (what changes) and the source (who asked) of each command | feat | ✅ done | any | P2-007 | - |
 
 ## C. Policy engine and modes
 
