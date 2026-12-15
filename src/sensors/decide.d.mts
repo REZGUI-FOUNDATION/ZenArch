@@ -12,3 +12,5 @@ export function waitMs(env?: Record<string, string | undefined>): number;
 export function pendingRequest(text: string, id: string, now?: Date, wait?: number): PendingRequest | undefined;
 /** The hook output for an answer file's text, or undefined unless it is a clean allow or deny. */
 export function hookOutput(text: string): HookOutput | undefined;
+/** The policy engine's allow or deny before the card (P2-036), with its inbox line; undefined means the card. */
+export function engineAnswer(text: string, data: string, userHome?: string, now?: Date): { output: HookOutput; entry: import("./policy-inbox.mjs").InboxEntry | undefined } | undefined;
