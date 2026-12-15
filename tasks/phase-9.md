@@ -54,7 +54,7 @@ Rows are coarse: they are split again when phase 8 ends. A build row stays `desi
 | P9-044 | Card: the page or app, the action and its effect before approval | feat | 🟢 ready | any | P9-042, P9-047, P2-024 | - |
 | P9-045 | Test: every browser and computer action in a fixture passes a card at its risk level (milestone M9-C) | test | 🟢 ready | any | P9-043, P9-044 | - |
 | P9-046 | Docs: `docs/computer-control.md` (what ZenArch sees, what it never does) | docs | 🟢 ready | any | P9-045 | - |
-| P9-047 | Core: the host list in the control document `computer.json` (payments, account security), human source only, audited `computer.change` | feat | 🟢 ready | any | P9-040, P3-025 | [design](../docs/design/P9-040-computer-control.md) |
+| P9-047 | Core: the host list in the control document `computer.json` (payments, account security), human source only, audited `computer.change` | feat | ✅ done | any | P9-040, P3-025 | [design](../docs/design/P9-040-computer-control.md) |
 
 ## D. Devices and places (M9-D)
 
@@ -73,8 +73,8 @@ Rows are coarse: they are split again when phase 8 ends. A build row stays `desi
 | P9-070 | Vehicles and machines: read-only adapters only in this phase; no action row | design | ✅ done | any | - | [design](../docs/design/P9-070-vehicles-machines.md) |
 | P9-071 | Docs: `docs/devices.md` (the safety model, what ZenArch never controls) | docs | 🟢 ready | any | P9-069 | - |
 | P9-072 | Core: device action levels, a pure table `src/sensors/device-levels.mjs`: L4 for safety kinds, vehicles, machines and disable or override capabilities; L3 otherwise; a plugin can only raise | feat | ✅ done | any | P9-060, P9-062 | [design](../docs/design/P9-060-device-safety.md) |
-| P9-073 | Test fixture: a fake home plugin (lamp, thermostat, door contact, smoke sensor, meter, car) with seven days of recorded states, isolated, no `net`, no `exec` | test | 🟢 ready | any | P9-062, P4-015 | [design](../docs/design/P9-061-device-family.md) |
-| P9-074 | Core: device settings in `devices.json` (actions per device kind, all off) and the seven-day observe check, human source only, audited `device.change` | feat | 🟢 ready | any | P9-060, P9-062 | [design](../docs/design/P9-060-device-safety.md) |
+| P9-073 | Test fixture: a fake home plugin (lamp, thermostat, door contact, smoke sensor, meter, car) with seven days of recorded states, isolated, no `net`, no `exec` | test | ✅ done | any | P9-062, P4-015 | [design](../docs/design/P9-061-device-family.md) |
+| P9-074 | Core: device settings in `devices.json` (actions per device kind, all off) and the seven-day observe check, human source only, audited `device.change` | feat | ✅ done | any | P9-060, P9-062 | [design](../docs/design/P9-060-device-safety.md) |
 | P9-075 | Server: `GET /api/devices`, read only | feat | 🟢 ready | any | P9-062 | [design](../docs/design/P9-061-device-family.md) |
 
 ## E. Phase exit (M9-E)

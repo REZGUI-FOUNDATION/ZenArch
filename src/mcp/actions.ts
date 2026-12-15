@@ -21,6 +21,8 @@ const SPECS: Spec[] = [
     properties: { task: TASK, status: { type: "string" } }, required: ["task", "status"] },
   { name: "zenarch_report_task", title: "Report on your task", description: "Report on the task ZenArch handed to this session: a short summary, the Markdown report and the evidence (changed files, test results, a diff). Only the session the task was handed to may report; the task then waits for the human's review.", kind: "task.report", target: "task",
     properties: { task: TASK, summary: { type: "string", maxLength: 1000 }, report: { type: "string" }, evidence: { type: "array", items: { type: "string" }, maxItems: 50 } }, required: ["task", "summary"] },
+  { name: "zenarch_ask_human", title: "Ask the human", description: "Ask the human one question about the task ZenArch handed to this session. The task waits; the answer comes back to you on the channel.", kind: "task.ask", target: "task",
+    properties: { task: TASK, question: { type: "string", maxLength: 2000 } }, required: ["task", "question"] },
   { name: "zenarch_lock_take", title: "Lock a file", description: "Take the lock of one file (absolute path) for this session, so no other session edits it.", kind: "lock.take", target: "path",
     properties: { path: { type: "string" } }, required: ["path"] },
   { name: "zenarch_lock_release", title: "Release a file lock", description: "Release this session's lock of one file (absolute path).", kind: "lock.release", target: "path",
@@ -28,6 +30,7 @@ const SPECS: Spec[] = [
 ];
 
 function text(result: unknown): string {
+  if (typeof result === "object" && result !== null && "step" in result && "task" in result) return `Asked: ${String((result as { task: string }).task)} waits for the human; the answer comes back on the channel.`;
   if (typeof result === "object" && result !== null && "receipt" in result && "task" in result) return `Report saved: ${String((result as { task: string }).task)} now waits for the human's review.`;
   if (typeof result === "object" && result !== null && "id" in result && "status" in result) {
     const t = result as Task;

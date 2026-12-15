@@ -13,6 +13,7 @@ import type { Source } from "./control.ts";
 import { delegateChild } from "./delegate.ts";
 import { defineEvent, EventBus } from "./events.ts";
 import { handoffHandler } from "./handoff.ts";
+import { askHandler } from "./ask.ts";
 import { reportHandler } from "./report.ts";
 import { createTask, editTask, moveTask, readTasks } from "./tasks.ts";
 import { releaseLock, takeLock } from "../sensors/locks.mjs";
@@ -37,7 +38,7 @@ export interface ActionContext { home: string; bus?: EventBus; now?: Date; handl
 
 const holder = (s: Source): string => (s.id ?? s.kind).replace(/^session:/, "");
 
-/** The core handlers. Kinds with no handler yet (ask) are refused before the bus. */
+/** The core handlers. A kind with no handler is refused before the bus (`ctx.handlers` may leave one out). */
 export const HANDLERS: Partial<Record<ActionKind, Handler>> = {
   "task.create": (home, a, now) => {
     const { status, ...fields } = a.params;
@@ -47,6 +48,7 @@ export const HANDLERS: Partial<Record<ActionKind, Handler>> = {
   "task.move": (home, a, now) => moveTask(home, a.source, a.target, a.params["status"], now),
   "task.handoff": handoffHandler,
   "task.report": reportHandler,
+  "task.ask": askHandler,
   "task.delegate": delegateChild,
   "lock.take": (home, a, now) => {
     const got = takeLock(home, a.target, holder(a.source), now);

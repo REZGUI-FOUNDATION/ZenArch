@@ -1,0 +1,1 @@
+Devices: the human turns actions on per device kind (all off at first; safety devices, vehicles and machines never), and a device may be offered an action only after seven days of observing and once placed in a room (thanks @reztahardz)

@@ -1,6 +1,6 @@
 # P1-064: connect Claude Code from the cockpit in one click
 
-Task [P1-064](../../tasks/phase-1.md), easy install. Status: design, written 15/12/2026 by the cloud run `lead-review`. The build waits for the board's answer (question L1 below).
+Task [P1-064](../../tasks/phase-1.md), easy install. Status: design, written 15/12/2026 by the cloud run `lead-review`. The board answered L1 with A on 15/12/2026; the build rows are ready.
 
 ## Problem
 Today the user connects Claude Code from a terminal: `zenarch setup` shows the change to Claude Code's user `settings.json` (hooks, status line wrapper, the lock hook, the reply allow rules), and `--yes` writes it after a backup. `zenarch channel` does the same for the channel plugin and asks one administrator question for the managed settings. A user who only opens the cockpit never sees these commands. The board wants it in one click, but the server only reads Claude Code's files today.
@@ -45,7 +45,7 @@ Today the user connects Claude Code from a terminal: `zenarch setup` shows the c
 - B. Only show the commands to copy.
 - C. Leave it to the installers.
 
-Your answer:
+Your answer: **A. One click after the plan is shown, with a backup and undo; the administrator step stays with the installer.** (board 15/12/2026)
 
 ## Split (after the answer)
-Rows P1-102 to P1-105 in [tasks/phase-1.md](../../tasks/phase-1.md), all `board` until the answer: the plan route, the write route with backup and audit, the card in the UI, undo and the docs.
+Rows P1-102 to P1-105 in [tasks/phase-1.md](../../tasks/phase-1.md): the plan route, the write route with backup and audit, the card in the UI, undo and the docs.

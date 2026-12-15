@@ -11,8 +11,8 @@ One JSON file, at most 64 KiB:
 ```json
 { "v": 1, "id": "solo-coder", "name": "Solo developer",
   "summary": "One person, a few coding agents.",
-  "level": "central-command",
-  "tabs": { "off": ["cost"] },
+  "level": "seat",
+  "tabs": { "off": ["quota"] },
   "plugins": [ { "name": "zenarch-plugin-example", "version": "1.2.0", "from": "registry" } ],
   "autonomy": [ { "kind": "edit-project-files", "decision": "allow" } ],
   "attention": { "quietHours": null },
@@ -21,7 +21,7 @@ One JSON file, at most 64 KiB:
 
 | Part | Meaning | Limit |
 |---|---|---|
-| `level` | one of the three levels of `docs/ui.md` | default `central-command` |
+| `level` | one of the three levels of `docs/ui.md`, by the page's ids: `seat` (Central Command), `ops`, `hq` | default `seat` |
 | `tabs.off` | tabs turned off (every tab can be turned off, `docs/ui.md`), except Settings: the profile's undo lives there | known tab ids only |
 | `plugins` | plugins to propose for install; each still goes through the registry install and the human's accept (P8-043) | at most 20 |
 | `autonomy` | autonomy rules (P4-033 shape) | see the check |
