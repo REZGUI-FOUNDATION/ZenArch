@@ -11,6 +11,9 @@ import { LEASE_MS, listLocks, lockDir, lockName, lockState, parseLock, releaseLo
 const tmp = (): string => mkdtempSync(path.join(tmpdir(), "zen-locks-"));
 const t0 = new Date("2026-12-15T10:00:00Z");
 const later = (ms: number): Date => new Date(t0.getTime() + ms);
+// On a loaded machine takeLock may give up with "busy" (the hook then fails open). A racer asks again, so the
+// tests still count exactly one winner.
+const PATIENT = `const patient = (take) => { for (;;) { try { return take(); } catch (e) { if (!/busy/.test(String(e))) throw e; } } };`;
 
 test("one holder at a time; the holder renews; another is refused until release", () => {
   const home = tmp();
@@ -79,7 +82,7 @@ test("eight processes race for one expired lock: exactly one wins", async () => 
   try {
     takeLock(home, file, "old", new Date("2020-01-01T00:00:00Z")); // expired long ago at the real clock
     const code = `import { takeLock } from ${JSON.stringify(pathToFileURL(mod).href)};` +
-      `process.stdout.write(String(takeLock(process.argv[1], process.argv[2], process.argv[3]).ok));`;
+      `${PATIENT} process.stdout.write(String(patient(() => takeLock(process.argv[1], process.argv[2], process.argv[3])).ok));`;
     const run = (holder: string): Promise<string> =>
       new Promise((resolve, reject) => {
         const child = spawn(process.execPath, ["--input-type=module", "-e", code, home, file, holder]);
@@ -107,12 +110,12 @@ test("four threads start together on each of 100 expired locks: one winner every
     for (let r = 0; r < rounds; r++) takeLock(home, file(r), "old", new Date("2020-01-01T00:00:00Z"));
     const gate = new Int32Array(new SharedArrayBuffer(4));
     const wins = new Int32Array(new SharedArrayBuffer(4 * rounds));
-    const code = `const { workerData: d } = require("node:worker_threads");
+    const code = `${PATIENT} const { workerData: d } = require("node:worker_threads");
       import(d.mod).then(({ takeLock }) => {
         d.files.forEach((f, r) => {
           Atomics.add(d.gate, 0, 1);
           while (Atomics.load(d.gate, 0) < (r + 1) * d.threads) {}
-          if (takeLock(d.home, f, d.holder).ok) Atomics.add(d.wins, r, 1);
+          if (patient(() => takeLock(d.home, f, d.holder)).ok) Atomics.add(d.wins, r, 1);
         });
       });`;
     const files = Array.from({ length: rounds }, (_, r) => file(r));
