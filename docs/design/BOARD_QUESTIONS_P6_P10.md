@@ -85,3 +85,44 @@ Today the undo line is shown, never run (P3-060).
 - C. Never run; only shown.
 
 Your answer:
+
+## Phase 8: Headquarters and marketplace
+
+## Q11. Where do the Second Brain notes live? (P8-003)
+- **A. In a folder the user picks (for example an existing Obsidian vault); ZenArch writes only in its own subfolder and reads the rest only when asked.** (Recommended: the user's notes stay theirs, in a format they can open elsewhere.)
+- B. Inside the ZenArch home only.
+- C. Both: the ZenArch home by default, a vault folder as an option.
+
+Your answer:
+
+## Q12. What may "self-learning" do? (P8-007)
+ZenArch ships no model (intent list). Learning here means rules over the journal and the audit.
+- **A. Propose only: a card such as "you always allow this here: make it a rule?"; nothing changes until the human accepts, and every accepted change has one-click undo.** (Recommended: the system never grants itself a permission, phase 4 exit condition.)
+- B. The lead session writes memory notes through actions; proposals as in A.
+- C. No self-learning in phase 8.
+
+Your answer:
+
+## Q13. How does the Radar look for new tools? (P8-022)
+The Radar fetches from the internet, so it leaves the PC (rule 5), even if it sends nothing about the user.
+- **A. Off by default; the human starts a scan; only the sources on a list the human edits; nothing about the user is sent.** (Recommended.)
+- B. A scheduled scan once a week, same source list, opt-in.
+- C. No Radar in the official bundle; a community plugin.
+
+Your answer:
+
+## Q14. Where does the plugin registry live? (P8-043)
+Popularity may use voluntary signals only (ROADMAP.md, plugin adoption path), so the registry cannot count installs silently.
+- **A. An index file in a public Git repository of the project, read on demand; entries added by pull request; no account and no tracking.** (Recommended: no server to run, reviewable history.)
+- B. A hosted registry service.
+- C. The npm registry search, with a keyword.
+
+Your answer:
+
+## Q15. May a plugin add its own cards to the screen? (P8-046)
+The page has a strict Content Security Policy today.
+- **A. Yes, as declarative cards (a fixed set of elements in JSON) that the core draws; no plugin script runs in the page.** (Recommended.)
+- B. Yes, in a sandboxed frame per plugin.
+- C. No plugin cards.
+
+Your answer:

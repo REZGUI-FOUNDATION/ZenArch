@@ -1,16 +1,6 @@
-# Phases 8 to 10: after 1.0
+# Phases 9 to 10: after 1.0
 
 **State:** later. These milestones get tasks when their phase comes near; a phase with tasks moves to its own file, listed in [README.md](README.md). Each phase keeps its exit condition from [ROADMAP.md](../../ROADMAP.md). Levels and statuses: [README.md](README.md).
-
-## Phase 8: Headquarters and marketplace
-Exit: a user shapes ZenArch with a profile and a community plugin, without a developer.
-
-| ID | Milestone | What you get | Done when | Status | Tasks |
-|---|---|---|---|---|---|
-| M8-A | Second Brain | Markdown memory, compatible with Obsidian, a graph, sources on every fact, undo | Facts traced to their source | ⏳ later | - |
-| M8-B | Radar | New tools found and sorted | A new tool reaches the registry list | ⏳ later | - |
-| M8-C | Plugin registry | Open registry, adoption path, SDK, four sectors | A community plugin installed by a user | ⏳ later | - |
-| M8-D | Profiles and onboarding | Ready-made profiles, domain packs, a setup wizard | A non-developer sets up ZenArch alone | ⏳ later | - |
 
 ## Phase 9: Life, business and the physical world
 Exit: observe a home for a week from ZenArch, then one approved action end to end.
