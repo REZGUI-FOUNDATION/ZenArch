@@ -163,10 +163,10 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P5-019 | UI and report: a cost column per agent, labelled API-equivalent where it is | feat | ✅ done | any | P5-018 | - |
 | P5-020 | Price table estimates (board question Q9) | feat | 🙋 board | board | P5-018 | [Q9](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P5-021 | OpenClaw adapter: normalizer and redacted fixture (pure) | feat | ✅ done | any | P5-001 | - |
-| P5-022 | OpenClaw adapter: loopback WebSocket client with a read-only method list | feat | ⛔ blocked | any | P5-021 | Waits for P5-021 |
-| P5-023 | OpenClaw adapter: plugin, journal on change, outage and recovery (milestone M5-A) | feat | ⛔ blocked | any | P5-022 | Waits for P5-022 |
+| P5-022 | OpenClaw adapter: loopback WebSocket client with a read-only method list | feat | 🙋 board | board | P5-021 | [Q13](../docs/design/BOARD_QUESTIONS_P45.md) |
+| P5-023 | OpenClaw adapter: plugin, journal on change, outage and recovery (milestone M5-A) | feat | 🙋 board | board | P5-022 | [Q13](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P5-024 | OpenClaw adapter: shared-secret auth (board question Q10) | feat | 🙋 board | board | P5-022 | [Q10](../docs/design/BOARD_QUESTIONS_P45.md) |
-| P5-025 | Docs: OpenClaw adapter setup and limits | docs | ⛔ blocked | any | P5-023 | Waits for P5-023 |
+| P5-025 | Docs: OpenClaw adapter setup and limits | docs | 🙋 board | board | P5-023 | [Q13](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P5-026 | ACP: stdio JSON-RPC client with line limits and refused methods | feat | ✅ done | any | P5-002 | - |
 | P5-027 | ACP: pure fold of `session/update` to session states | feat | ✅ done | any | P5-002 | - |
 | P5-028 | ACP: permission requests become decision cards; no answer means reject | feat | ✅ done | any | P5-026 | - |

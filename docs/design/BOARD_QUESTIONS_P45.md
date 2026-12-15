@@ -95,3 +95,11 @@ Design: [P5-005](P5-005-install.md). Every step's exact command is shown first; 
 - C. Confirm each step, checks and tests included.
 
 Your answer:
+
+## Q13. May ZenArch keep a device key to read an OpenClaw gateway? (P5-022, P5-023, P5-025)
+Design: [P5-001](P5-001-second-orchestrator.md), "Checked on a real gateway". OpenClaw 2026.12.12 refuses any client without a signed Ed25519 device identity, even with auth `none` on loopback. On loopback it pairs the device without a prompt and returns a device token.
+- **A. Yes: ZenArch makes one Ed25519 key, keeps it in an owner-only file in the ZenArch home, never logs it or sends it to the browser, connects only to loopback, asks only `operator.read`, and does not keep the device token (it signs each connect instead).** (Recommended: the smallest credential that works; the key opens nothing but this local gateway.)
+- B. Yes, as A, and also keep the device token to reconnect without signing.
+- C. No: drop the OpenClaw adapter and pick another orchestrator for milestone M5-A.
+
+Your answer:
