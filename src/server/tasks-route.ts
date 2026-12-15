@@ -5,6 +5,7 @@
 import { AuditLog } from "../core/audit.ts";
 import type { Source } from "../core/control.ts";
 import { readFolders } from "../core/launch.ts";
+import { readReceipts } from "../core/receipts.ts";
 import { archiveTemplate, createTemplate, readTemplates, runsBetween } from "../core/recurring.ts";
 import { answerStep, archiveTask, createTask, editTask, moveTask, openStep, readTasks } from "../core/tasks.ts";
 import type { Task } from "../core/tasks.ts";
@@ -12,7 +13,7 @@ import type { Route } from "./http.ts";
 import { readJsonWrite, reply } from "./write.ts";
 
 const HUMAN: Source = { kind: "human" };
-export const TASK_PATHS = ["/api/tasks", "/api/tasks/edit", "/api/tasks/move", "/api/tasks/archive", "/api/tasks/recurring", "/api/tasks/recurring/archive", "/api/tasks/step", "/api/tasks/step/answer", "/api/tasks/calendar"] as const;
+export const TASK_PATHS = ["/api/tasks", "/api/tasks/edit", "/api/tasks/move", "/api/tasks/archive", "/api/tasks/recurring", "/api/tasks/recurring/archive", "/api/tasks/step", "/api/tasks/step/answer", "/api/tasks/calendar", "/api/tasks/receipts"] as const;
 
 function asObject(body: unknown): Record<string, unknown> {
   return typeof body === "object" && body !== null && !Array.isArray(body) ? (body as Record<string, unknown>) : {};
@@ -53,6 +54,13 @@ export function tasksRoute(home: string): Route {
       } catch (e) {
         return reply(res, 400, { error: e instanceof Error ? e.message : String(e) });
       }
+    }
+    if (p === "/api/tasks/receipts") {
+      // The receipts of one task, newest first (P3-062); read only. The claim is the lead's untrusted text.
+      if (req.method !== "GET" && req.method !== "HEAD") return reply(res, 405, { error: "GET only" });
+      const task = url.searchParams.get("task") ?? "";
+      if (!/^t-[0-9a-f]{8}$/.test(task)) return reply(res, 400, { error: "task is a task id" });
+      return reply(res, 200, { receipts: readReceipts(home).receipts.filter((r) => r.task === task).reverse() });
     }
     const body = await readJsonWrite(req, res);
     if (body === undefined) return true;

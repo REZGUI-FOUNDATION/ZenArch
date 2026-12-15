@@ -5,11 +5,15 @@ import { useCallback, useEffect, useState } from "react";
 import type { Lang, T } from "../lib/i18n.ts";
 import { COLUMNS, columnsOf, fetchTasks, folderName, moveTask } from "../lib/tasks.ts";
 import type { TaskCard, TaskStatus } from "../lib/tasks.ts";
+import { ReceiptPanel } from "./ReceiptPanel.tsx";
 import { TaskCalendar } from "./TaskCalendar.tsx";
 
 const MOVES: TaskStatus[] = [...COLUMNS, "cancelled"];
 
-function Card({ task, t, onMove }: { task: TaskCard; t: T; onMove: (status: TaskStatus) => void }) {
+/** A receipt is written when a lead reports: its button shows from review on (P3-062). */
+const HAS_RECEIPT: readonly TaskStatus[] = ["review", "done"];
+
+function Card({ task, t, onMove, onReceipt }: { task: TaskCard; t: T; onMove: (status: TaskStatus) => void; onReceipt: () => void }) {
   return (
     <li className="rounded-md border border-hairline bg-paper p-3 text-sm">
       <p className="font-semibold break-words"><bdi>{task.title}</bdi></p>
@@ -20,6 +24,7 @@ function Card({ task, t, onMove }: { task: TaskCard; t: T; onMove: (status: Task
         {task.recurring !== undefined && <span>{t("tasks.recurring")}</span>}
       </p>
       {task.noEvidence === true && <p className="mt-1 text-xs">{t("tasks.noEvidence")}</p>}
+      {HAS_RECEIPT.includes(task.status) && <button type="button" onClick={onReceipt} className="mt-2 min-h-9 rounded border border-strong px-2 text-xs hover:border-ink">{t("receipt.open")}</button>}
       <label className="mt-2 flex flex-col gap-1 text-xs text-stone">
         {t("tasks.move")}
         <select value={task.status} onChange={(e) => onMove(e.target.value as TaskStatus)} className="w-full min-w-0 rounded border border-strong bg-paper px-1 py-0.5 text-xs text-ink">
@@ -34,6 +39,7 @@ export function Tasks({ t, lang, version }: { t: T; lang: Lang; version: string 
   const [view, setView] = useState<"board" | "calendar">("board");
   const [tasks, setTasks] = useState<TaskCard[]>();
   const [error, setError] = useState<string>();
+  const [receipt, setReceipt] = useState<TaskCard>();
   const load = useCallback(() => void fetchTasks().then((v) => { if (v !== undefined) setTasks(v); }), []);
   useEffect(load, [load, version]);
   const move = async (id: string, status: TaskStatus): Promise<void> => {
@@ -58,11 +64,12 @@ export function Tasks({ t, lang, version }: { t: T; lang: Lang; version: string 
           <section key={c} aria-labelledby={`col-${c}`} className="rounded-md bg-sunken p-3">
             <h2 id={`col-${c}`} className="flex items-baseline gap-2 text-sm font-semibold">{t(`tasks.col.${c}`)}<span className="font-normal text-stone">{cols[c].length}</span></h2>
             <ul className="mt-2 flex flex-col gap-2">
-              {cols[c].map((task) => <Card key={task.id} task={task} t={t} onMove={(s) => void move(task.id, s)} />)}
+              {cols[c].map((task) => <Card key={task.id} task={task} t={t} onMove={(s) => void move(task.id, s)} onReceipt={() => setReceipt(task)} />)}
             </ul>
           </section>
         ))}
       </div>}
+      {receipt !== undefined && <ReceiptPanel task={receipt.id} title={receipt.title} t={t} lang={lang} onClose={() => setReceipt(undefined)} />}
     </section>
   );
 }

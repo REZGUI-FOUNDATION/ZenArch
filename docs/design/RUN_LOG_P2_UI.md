@@ -14,5 +14,8 @@ One line per task taken by the unattended cloud run (board brief of 15/12/2026):
 | P2-072 | [#452](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/452) | merged | The situation report shows each pending decision's risk level, never the reason |
 | P2-091 to P2-094 | - | not taken | Moved to the run `alerts` (board, 15/12/2026). This run had built them locally before the split; it opened no pull request for them |
 | P2-061, P2-062, P2-064, P2-065, P2-081 to P2-083 | - | not taken | Moved to the run `lead-review` (board, 15/12/2026). Same: built locally before the split, no pull request |
+| P3-062 | [#510](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/510) | merged | Receipt panel on Review and Done cards: the claim, then the proof (mark and word per line), then the effect and the undo to copy, never run. Moved from the run `phase-3` to this run by the board (15/12/2026) |
 
 macOS: from #392 to #425 the macOS jobs were still queued at merge (not required, rule in `tasks/runs.md`); each pull request names them. No macOS job ran on the last runs of #435 and #452. #435 and #452 each had one conflict with `main` (milestone rows, and the report call in `src/server/source.ts`), merged with both sides kept.
+
+The run ended on 15/12/2026 with every row it owned merged. The rows moved to other runs were built here before the split and never opened.

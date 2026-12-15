@@ -2,10 +2,12 @@
 import type { Key } from "./i18n.ts";
 import { attentionAr } from "./i18n-attention.ts";
 import { inboxAr } from "./i18n-inbox.ts";
+import { receiptAr } from "./i18n-receipt.ts";
 
 export const ar: Record<Key, string> = {
   ...inboxAr,
   ...attentionAr,
+  ...receiptAr,
   "tab.command": "القيادة",
   "tab.sessions": "الجلسات",
   "tab.agents": "الوكلاء",

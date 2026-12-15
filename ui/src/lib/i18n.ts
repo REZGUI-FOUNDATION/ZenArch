@@ -4,12 +4,14 @@
 import { ar } from "./i18n-ar.ts";
 import { attentionEn } from "./i18n-attention.ts";
 import { inboxEn } from "./i18n-inbox.ts";
+import { receiptEn } from "./i18n-receipt.ts";
 
 export type Lang = "en" | "ar";
 
 const en = {
   ...inboxEn,
   ...attentionEn,
+  ...receiptEn,
   "tab.command": "Command",
   "tab.sessions": "Sessions",
   "tab.agents": "Agents",

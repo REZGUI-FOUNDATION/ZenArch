@@ -31,4 +31,11 @@ Receipts live in `<home>/control/receipts.jsonl` (see [control-state.md](control
 - ZenArch shows the line to copy and never runs it. Running it would be a new action, through the policy engine.
 - Paths are quoted for a POSIX shell (macOS, Linux, Git Bash on Windows). PowerShell and cmd quote differently.
 
-Code: `src/core/receipts.ts`, `src/core/proof.ts`, `src/core/undo.ts`, and the gate in `moveTask` (`src/core/tasks.ts`).
+## On screen (P3-062)
+- A task card in Review or Done has a **Receipt** button. It opens the receipts of that task, newest first, from `GET /api/tasks/receipts?task=<id>` (read only).
+- Each receipt shows four parts, in this order: **what the lead says** (the claim), **what ZenArch saw** (the proof), the **effect**, and the **undo**.
+- The claim is marked as the lead's own words, never proof. Its report stays plain text: never rendered as Markdown, never run.
+- Each proof line has a mark and a word, never colour alone: ✓ ok, – no longer there (a file), ✗ failed (a command). The commit range comes first, then the files, then the commands.
+- The undo line has a Copy button and says that ZenArch never runs it. "none" reads as "None: this tool has no undo".
+
+Code: `src/core/receipts.ts`, `src/core/proof.ts`, `src/core/undo.ts`, and the gate in `moveTask` (`src/core/tasks.ts`); the panel in `ui/src/components/ReceiptPanel.tsx` and `ui/src/lib/receipts.ts`.
