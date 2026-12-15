@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { archiveTemplate, createTemplate, readTemplates, tick } from "../src/core/recurring.ts";
+import { archiveTemplate, createTemplate, readTemplates, startRecurring, tick } from "../src/core/recurring.ts";
 import type { AuditFn } from "../src/core/recurring.ts";
 import { readTasks } from "../src/core/tasks.ts";
 
@@ -37,7 +37,7 @@ test("a due template creates its task once, even if the tick runs again or ZenAr
   }
 });
 
-test("runs missed while ZenArch was off are skipped and counted in one audit line (until board Q2)", () => {
+test("without catch-up (any tick after the first), missed runs are skipped and counted in one audit line", () => {
   const home = tmp();
   try {
     createTemplate(home, human, { fields: { title: "Daily", assignee: { kind: "human" } }, rule: { every: "day", at: "09:00" }, timeZone: "UTC" }, t("2026-12-10T08:00:00Z"));
@@ -52,6 +52,42 @@ test("runs missed while ZenArch was off are skipped and counted in one audit lin
     // Seen one minute late is still on time; a missed run before it is counted.
     assert.equal(tick(home, t("2026-12-18T09:01:00Z"), a.log).length, 1);
     assert.deepEqual(a.entries.at(-2)?.detail, { count: 1, last: "2026-12-18T09:00:00.000Z" });
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test("at start, one catch-up run however many runs were missed (board answer Q2); never twice", () => {
+  const home = tmp();
+  try {
+    const id = createTemplate(home, human, { fields: { title: "Daily" }, rule: { every: "day", at: "09:00" }, timeZone: "UTC" }, t("2026-12-10T08:00:00Z"));
+    const a = recorder();
+    // Off from the 10th to the 15th at 12:00: six runs were missed; the first pass makes one task for the latest.
+    const made = tick(home, t("2026-12-15T12:00:00Z"), a.log, { catchUp: true });
+    assert.equal(made.length, 1);
+    assert.deepEqual(a.entries, [
+      { action: "task.recurring.missed", target: id, detail: { count: 5, last: "2026-12-15T09:00:00.000Z" } },
+      { action: "task.recurring.run", target: id, detail: { task: made[0], at: "2026-12-15T09:00:00.000Z", catchUp: true } },
+    ]);
+    assert.deepEqual(tick(home, t("2026-12-15T12:01:00Z"), a.log, { catchUp: true }), [], "a second start the same day makes nothing");
+    assert.equal(readTasks(home).tasks.length, 1);
+    // Nothing missed: the catch-up pass makes nothing extra.
+    assert.deepEqual(tick(home, t("2026-12-15T20:00:00Z"), a.log, { catchUp: true }), []);
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test("startRecurring catches up on its first pass only", () => {
+  const home = tmp();
+  try {
+    createTemplate(home, human, { fields: { title: "Nightly" }, rule: { every: "day", at: "00:00" }, timeZone: "UTC" }, new Date(Date.now() - 3 * 86_400_000));
+    const a = recorder();
+    const s = startRecurring(home, a.log, 3_600_000);
+    s.stop();
+    assert.equal(readTasks(home).tasks.length, 1, "one catch-up task at start");
+    // Just after midnight UTC the latest run is on time rather than a catch-up: either way, one run.
+    assert.equal(a.entries.filter((e) => e.action === "task.recurring.run").length, 1);
   } finally {
     rmSync(home, { recursive: true, force: true });
   }

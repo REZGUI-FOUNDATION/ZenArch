@@ -22,7 +22,7 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P3-014 | Core: recurrence rule (day, week or month at a local time; days 29 to 31 refused) and a pure `nextRun`, with daylight-saving tests | feat | ✅ done | any | P3-001 | - |
 | P3-015 | Core: recurring scheduler: a minute tick creates each due task once, audited; runs missed while off are skipped and counted in one audit line | feat | ✅ done | any | P3-013, P3-014 | - |
 | P3-016 | Test: a daily and a weekly task run 7 simulated days with a restart in the middle, no duplicate (milestone M3-A) | test | ✅ done | any | P3-015 | - |
-| P3-017 | Scheduler: one catch-up run at start for a recurring task that missed runs while ZenArch was off, however many it missed (board 15/12/2026, Q2) | feat | 🟢 ready | any | P3-015 | [Q2](../docs/design/BOARD_QUESTIONS_P3.md) |
+| P3-017 | Scheduler: one catch-up run at start for a recurring task that missed runs while ZenArch was off, however many it missed (board 15/12/2026, Q2) | feat | ✅ done | any | P3-015 | [Q2](../docs/design/BOARD_QUESTIONS_P3.md) |
 | P3-018 | Server: `/api/tasks` read route and write routes (create, edit, move, archive), same-origin JSON, every write audited | feat | ✅ done | any | P3-013 | - |
 | P3-019 | UI: Tasks tab with the Kanban: six columns, cancelled hidden (board 15/12/2026, Q3) | feat | 🟢 ready | any | P3-018 | [Q3](../docs/design/BOARD_QUESTIONS_P3.md) |
 | P3-020 | UI: calendar of recurring tasks: a Calendar switch at the top of the Tasks tab shows the month in place of the board (board 15/12/2026, Q3) | feat | 🟢 ready | any | P3-018, P3-014 | [Q3](../docs/design/BOARD_QUESTIONS_P3.md) |

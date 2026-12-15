@@ -1,7 +1,8 @@
 // Recurring tasks (P3-001, P3-015): templates in the control log `recurring`, and a scheduler that creates
-// each due task once. It runs only while ZenArch runs. Until the board answers Q2 (BOARD_QUESTIONS_P3.md),
-// runs missed while ZenArch was off are skipped and counted in one audit line; a run is "missed" when its
-// time is more than GRACE_MS before the tick that sees it. The log keeps the last run of each template, so a
+// each due task once. It runs only while ZenArch runs. A run is "missed" when its time is more than
+// GRACE_MS before the tick that sees it. Missed runs are counted in one audit line. At start, a template
+// that missed runs while ZenArch was off gets one catch-up run, however many it missed (P3-017, board answer
+// Q2 of 15/12/2026); later ticks skip missed runs. The log keeps the last run of each template, so a
 // restart never creates a task twice.
 import { randomBytes } from "node:crypto";
 import { appendRecord, readRecords } from "./control.ts";
@@ -64,8 +65,12 @@ export function archiveTemplate(home: string, source: Source, id: string, now?: 
   appendRecord(home, RECURRING_LOG, { source, op: "recurring.archive", id }, now);
 }
 
-/** One scheduler pass: create the task of each template due now, skip and count missed runs. Returns the new task ids. */
-export function tick(home: string, now: Date, audit: AuditFn = () => undefined): string[] {
+/**
+ * One scheduler pass: create the task of each template due now, and count missed runs. With `catchUp` (the
+ * first pass after start), a template whose latest run was missed still gets one task for it. Returns the
+ * new task ids.
+ */
+export function tick(home: string, now: Date, audit: AuditFn = () => undefined, options: { catchUp?: boolean } = {}): string[] {
   const created: string[] = [];
   for (const t of readTemplates(home)) {
     if (t.archived) continue;
@@ -78,14 +83,16 @@ export function tick(home: string, now: Date, audit: AuditFn = () => undefined):
     const latest = due.at(-1);
     if (latest === undefined) continue;
     const onTime = now.getTime() - latest.getTime() <= GRACE_MS;
-    const missed = onTime ? due.length - 1 : due.length;
+    const catchUp = !onTime && options.catchUp === true;
+    const missed = onTime || catchUp ? due.length - 1 : due.length;
     const source: Source = { kind: "automation", id: t.id };
     if (missed > 0) audit({ action: "task.recurring.missed", target: t.id, detail: { count: missed, last: latest.toISOString() } });
-    if (onTime) {
+    if (onTime || catchUp) {
       const status = t.fields.assignee ? "ready" : "inbox";
       const task = createTask(home, source, t.fields, { status, recurring: t.id }, now);
-      appendRecord(home, RECURRING_LOG, { source, op: "recurring.run", id: t.id, data: { at: latest.toISOString(), task: task.id } }, now);
-      audit({ action: "task.recurring.run", target: t.id, detail: { task: task.id, at: latest.toISOString() } });
+      const data = { at: latest.toISOString(), task: task.id, ...(catchUp ? { catchUp: true } : {}) };
+      appendRecord(home, RECURRING_LOG, { source, op: "recurring.run", id: t.id, data }, now);
+      audit({ action: "task.recurring.run", target: t.id, detail: { task: task.id, at: latest.toISOString(), ...(catchUp ? { catchUp: true } : {}) } });
       created.push(task.id);
     } else appendRecord(home, RECURRING_LOG, { source, op: "recurring.skip", id: t.id, data: { at: latest.toISOString(), count: missed } }, now);
   }
@@ -94,11 +101,13 @@ export function tick(home: string, now: Date, audit: AuditFn = () => undefined):
 
 /** Run `tick` now and once a minute; a failure never stops the server. */
 export function startRecurring(home: string, audit: AuditFn, everyMs: number = TICK_MS): { stop(): void } {
+  let first = true;
   const run = (): void => {
     try {
-      tick(home, new Date(), audit);
+      tick(home, new Date(), audit, { catchUp: first });
+      first = false;
     } catch {
-      // a scheduler failure never stops the server; the next tick tries again
+      // a scheduler failure never stops the server; the next tick tries again (still as the first pass)
     }
   };
   run();
