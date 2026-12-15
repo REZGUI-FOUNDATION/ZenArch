@@ -18,7 +18,7 @@ A web push passes through the browser maker's push service, so it leaves the PC 
 - B. The card title, limited to S0 by the send gate, opt-in per phone.
 - C. No push; the phone shows what is waiting only while the page is open.
 
-Your answer:
+Your answer: A. No content, only "ZenArch needs you" and a count, opt-in per phone (board 15/12/2026)
 
 ## Q3. May an official channel plugin store a bot token? (P6-023)
 Rule 4 forbids code that asks for or stores API keys or tokens; the board amended it on 13/12/2026 for a loopback model gateway only. A Telegram bot needs a token, and its messages pass Telegram's servers.
@@ -26,7 +26,7 @@ Rule 4 forbids code that asks for or stores API keys or tokens; the board amende
 - B. Channel plugins stay community plugins outside this repository; the core ships only the channel contract (P6-022) and a fake channel for tests.
 - C. No chat channel in phase 6; the phone web UI only.
 
-Your answer:
+Your answer: A. Rule 4 amended for chat channel tokens, with the limits above (board 15/12/2026; AGENTS.md rule 4)
 
 ## Q4. Who may reach an incoming webhook? (P6-042)
 An incoming webhook is an event: it never acts by itself (ENTITY-MODEL section 3).
@@ -42,7 +42,7 @@ An outgoing webhook sends data off the PC: it is an action through the policy en
 - B. Yes, but every send asks, whatever the autonomy rules say.
 - C. No outgoing webhooks in the official bundle.
 
-Your answer:
+Your answer: A. Only to destinations the human adds one by one, L2 until an autonomy rule allows it, send gate ceiling S1 (board 15/12/2026)
 
 ## Q6. Who sorts a capture into a project? (P6-065)
 ZenArch ships no model (intent list: no built-in models). A capture is S2 by default (P4-029).
