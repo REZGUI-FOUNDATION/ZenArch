@@ -43,7 +43,7 @@ Rows are coarse: they are split again when phase 9 ends. A build row stays `desi
 | P10-045 | Identity and connection manager: each connection with its tool, account name, sign-in kind and where its credential lives (the OS store or the tool), never the credential | feat | 🟢 ready | any | P10-040, P5-011 | - |
 | P10-046 | Test: two people approve one action; one approval alone is not enough; a viewer cannot approve (milestone M10-C) | test | 🟢 ready | any | P10-042, P10-044 | - |
 | P10-047 | Docs: `docs/many-humans.md` (roles, multi-approval, the connection manager) | docs | 🟢 ready | any | P10-046, P10-045 | - |
-| P10-048 | Core: the multi-approval tally (pure): how many approvers a level or kind needs, distinct humans only, a deny ends it | feat | 🟢 ready | any | P10-041 | [design](../docs/design/P10-040-many-humans.md) |
+| P10-048 | Core: the multi-approval tally (pure): how many approvers a level or kind needs, distinct humans only, a deny ends it | feat | ✅ done | any | P10-041 | [design](../docs/design/P10-040-many-humans.md) |
 
 ## D. Edge nodes (M10-D)
 
