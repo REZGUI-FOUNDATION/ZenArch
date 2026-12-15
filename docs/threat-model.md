@@ -36,7 +36,7 @@ Out of scope: an attacker who already runs code as the same user with no agent i
 | Supply chain | Pinned Actions, CodeQL, gitleaks, osv-scanner, dependency review, DCO | `.github/workflows/`, [SECURITY.md](../SECURITY.md) |
 
 ## Known open risks
-The internal review (P4-058) filed the ones it could act on as issues.
+The internal review (P4-058, [security-review-internal.md](security-review-internal.md)) filed the ones it could act on as issues.
 1. **An agent writing into the data home.** Agent tools run as the same user, so file modes do not stop them. An agent that can write files outside its project could write a decision answer (`decisions/answers/`), a control document (autonomy rules) or a lock entry. Whether the agent's own permission prompts cover such a write depends on its mode [TO VERIFY per mode]. Issue [#331](https://github.com/REZGUI-FOUNDATION/ZenArch/issues/331).
 2. **Windows file modes.** `mode: 0o600` is ignored on Windows; the data home relies on the user profile's ACL [TO VERIFY]. Issue [#332](https://github.com/REZGUI-FOUNDATION/ZenArch/issues/332).
 3. **Plugins in process.** Until the board answers Q1, a plugin runs in the ZenArch process unless isolated by flag, so its declared permissions are a promise, not a wall.
