@@ -30,6 +30,7 @@ import { createUpdateChecker } from "./update-checker.ts";
 import { updateDisabledRoute, updateRoute } from "./update-route.ts";
 import { autonomyRoute } from "./autonomy-route.ts";
 import { connectRoute } from "./connect-route.ts";
+import { connectionsRoute } from "./connections-route.ts";
 import { forgetRoute } from "./forget-route.ts";
 
 /** Env var that hands the start token to the restarted server, so the open browser tab keeps working. */
@@ -75,7 +76,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   const secrets = startSecretsAudit(options.home, (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
   const port = options.port;
   const activity: Activity = { inFlight: 0, lastEnd: 0 };
-  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), forgetRoute(options.home), tasksRoute(options.home), catalogRoute()];
+  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home), tasksRoute(options.home), catalogRoute()];
   let restart = (): void => undefined;
   const current = options.currentVersion;
   const checker = current === undefined ? undefined : createUpdateChecker({ home: options.home, current, activity, restart: () => restart() });
