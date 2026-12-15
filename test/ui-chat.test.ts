@@ -15,6 +15,9 @@ test("a conversation is sorted oldest first and keeps its text as it is", () => 
   assert.deepEqual(c?.messages.map((x) => x.id), ["1", "2"]);
   assert.equal(c?.messages[0]?.text, "hi\n<b>x</b>");
   assert.equal(parseConversation(JSON.stringify({ live: true, messages: [m("1", "sideways", "x")] })), undefined);
+  // P1-036: the folder's git branch, null when missing, empty or not text.
+  assert.equal(parseConversation(JSON.stringify({ live: true, branch: "feat/x", messages: [] }))?.branch, "feat/x");
+  for (const branch of [undefined, null, "", 3]) assert.equal(parseConversation(JSON.stringify({ live: true, branch, messages: [] }))?.branch, null);
 });
 
 test("send posts JSON; 201 gives the message, a refusal gives the plain-text reason", async () => {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { request } from "node:http";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -42,6 +42,10 @@ test("open-folder opens only a live session's cwd, audited, and GET chat shows t
     writeLink(home, { sessionId: "gone", pid: process.pid, cwd: path.join(work, "missing"), startedAt: new Date().toISOString() });
     const g = JSON.parse((await call(s.port, "GET", "/api/chat?session=s1", { "x-zenarch-token": "tok" })).body);
     assert.equal(g.cwd, work);
+    assert.equal(g.branch, null, "not a git folder");
+    mkdirSync(path.join(work, ".git"));
+    writeFileSync(path.join(work, ".git", "HEAD"), "ref: refs/heads/main\n");
+    assert.equal(JSON.parse((await call(s.port, "GET", "/api/chat?session=s1", { "x-zenarch-token": "tok" })).body).branch, "main"); // P1-036
     assert.equal(JSON.parse((await call(s.port, "GET", "/api/chat?session=none", { "x-zenarch-token": "tok" })).body).cwd, null);
     assert.equal((await post({ session: "s1" })).status, 200);
     assert.deepEqual(opened, [work]);

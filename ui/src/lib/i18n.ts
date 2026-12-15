@@ -396,6 +396,7 @@ const en = {
   "footer.local": "Local",
   "footer.localHint": "ZenArch and your agents run on this computer",
   "footer.branch": "Branch",
+  "footer.branchHint": "Git branch of the chat's folder (read only)",
   "footer.model": "Who answers",
   "footer.mode": "Permission mode",
   "plus.menu": "Add",

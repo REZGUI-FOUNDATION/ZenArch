@@ -392,6 +392,7 @@ export const ar: Record<Key, string> = {
   "footer.local": "محلي",
   "footer.localHint": "يعمل ZenArch ووكلاؤك على هذا الحاسوب",
   "footer.branch": "الفرع",
+  "footer.branchHint": "فرع git لمجلد المحادثة (للقراءة فقط)",
   "footer.model": "من يجيب",
   "footer.mode": "وضع الأذونات",
   "plus.menu": "إضافة",

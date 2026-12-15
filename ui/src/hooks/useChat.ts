@@ -11,6 +11,8 @@ export interface Chat {
   messages: ChatMessage[];
   /** The working folder of the selected session, when its channel reports one. */
   cwd: string | null;
+  /** The git branch of that folder (P1-036), or null. */
+  branch: string | null;
   /** What the session's status line last said (P1-045). */
   line: SessionLine | undefined;
   /** Read the conversation now (after a send). */
@@ -25,6 +27,7 @@ export function useChat(selected: string | undefined, signal: string): Chat {
   const [live, setLive] = useState<ReadonlySet<string>>(NONE);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [cwd, setCwd] = useState<string | null>(null);
+  const [branch, setBranch] = useState<string | null>(null);
   const [line, setLine] = useState<SessionLine>();
   const [tick, setTick] = useState(0);
   const refresh = useCallback(() => setTick((n) => n + 1), []);
@@ -43,7 +46,7 @@ export function useChat(selected: string | undefined, signal: string): Chat {
     }).catch(() => undefined);
     const readMessages = (id: string) => read(`/api/chat?session=${encodeURIComponent(id)}`).then((text) => {
       const c = text === undefined ? undefined : parseConversation(text);
-      if (alive && c) { setMessages(c.messages); setCwd(c.cwd); setLine(c.line); }
+      if (alive && c) { setMessages(c.messages); setCwd(c.cwd); setBranch(c.branch); setLine(c.line); }
     }).catch(() => undefined);
     const pass = () => {
       if (document.visibilityState !== "visible") return;
@@ -62,6 +65,6 @@ export function useChat(selected: string | undefined, signal: string): Chat {
     };
   }, [selected, capable, signal, tick]);
 
-  useEffect(() => { setMessages([]); setCwd(null); setLine(undefined); }, [selected]);
-  return { live, messages: capable ? messages : [], cwd: capable ? cwd : null, line: capable ? line : undefined, refresh, append };
+  useEffect(() => { setMessages([]); setCwd(null); setBranch(null); setLine(undefined); }, [selected]);
+  return { live, messages: capable ? messages : [], cwd: capable ? cwd : null, branch: capable ? branch : null, line: capable ? line : undefined, refresh, append };
 }
