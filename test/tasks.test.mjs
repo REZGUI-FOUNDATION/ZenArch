@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import { test } from "node:test";
-import { checkMilestones, checkTasks, deriveStatus, loadMilestones, loadTasks, nextTask, parseMilestones, parseTasks, stats, tasksOf } from "../scripts/tasks.mjs";
+import { checkMilestones, checkRuns, checkTasks, deriveStatus, loadMilestones, loadRuns, loadTasks, nextTask, parseMilestones, parseRuns, parseTasks, pick, splitRuns, stats, tasksOf } from "../scripts/tasks.mjs";
 
 const HEAD = "| ID | Task | Type | Status | Lane | Needs | Link |\n|---|---|---|---|---|---|---|\n";
 const rows = (body) => parseTasks(HEAD + body, "t.md");
@@ -52,4 +52,36 @@ test("milestone status is derived from its tasks, ranges and lists", () => {
   const p = checkMilestones(ms, r).join("\n");
   for (const want of [/tasks say "doing"/, /duplicate id/, /status "maybe"/, /unknown tasks "P9-001"/]) assert.match(p, want);
   assert.doesNotMatch(p, /M2-B: status is/);
+});
+
+const ROWS = (file) => parseTasks([
+  "| P2-001 | a | feat | ✅ done | any | - | - |",
+  "| P2-002 | b | feat | 🟢 ready | any | P2-001 | - |",
+  "| P2-003 | c | feat | 🟢 ready | any | P2-002 | - |",
+  "| P2-004 | d | feat | 🟢 ready | any | - | - |",
+].join("\n"), file);
+
+test("runs: each run gets its own next task, and the rest is free", () => {
+  const rows = ROWS("tasks/phase-2.md");
+  const runs = parseRuns("| Key | Run | Log | Rows |\n|---|---|---|---|\n| `one` | One | - | P2-001 to P2-003 |");
+  assert.deepEqual(runs.map((r) => [r.key, r.rows]), [["one", "P2-001 to P2-003"]]);
+  assert.deepEqual(checkRuns(runs, rows), []);
+  const { byRun, free } = splitRuns(runs, rows);
+  assert.equal(pick(byRun.get("one"), rows)?.id, "P2-002", "a need outside or inside the run counts");
+  assert.deepEqual(free.map((r) => r.id), ["P2-004"]);
+});
+
+test("runs: a row owned twice, an unknown row and a row in the wrong phase file are problems", () => {
+  const rows = ROWS("tasks/phase-2.md");
+  const runs = parseRuns("| `one` | One | - | P2-001 to P2-002 |\n| `two` | Two | - | P2-001, P2-002, P2-009 |");
+  const problems = checkRuns(runs, rows);
+  assert.equal(problems.length, 2, problems.join("; "));
+  assert.match(problems.join("\n"), /unknown tasks "P2-009"/);
+  assert.match(problems.join("\n"), /P2-002 also belongs to one/, "a done row may be named twice");
+  assert.match(checkTasks(ROWS("tasks/phase-3.md")).join("\n"), /P2-001: belongs in phase-2\.md/);
+});
+
+test("the runs of this repository are consistent with its tasks", () => {
+  const dir = path.resolve("tasks");
+  assert.deepEqual(checkRuns(loadRuns(dir), loadTasks(dir)), []);
 });

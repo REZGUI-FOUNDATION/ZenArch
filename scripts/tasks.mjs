@@ -3,6 +3,8 @@
 // Usage:
 //   node scripts/tasks.mjs check              validate every row (also run by npm test)
 //   node scripts/tasks.mjs next [--lane any]  the next task to build: first ready row, phase order, needs done
+//   node scripts/tasks.mjs next --run <key>   the next task of one run in tasks/runs.md
+//   node scripts/tasks.mjs runs               what each run has done and has left, and the free ready rows
 //   node scripts/tasks.mjs stats              counts per phase and status
 //   node scripts/tasks.mjs list <status>      rows with that status
 //   node scripts/tasks.mjs milestones         progress of each milestone in docs/roadmap/*.md
@@ -40,6 +42,8 @@ export function checkTasks(rows) {
     const at = `${r.file}:${r.line} ${r.id}`;
     if (r.cells !== 7) problems.push(`${at}: expected 7 cells, got ${r.cells}`);
     if (seen.has(r.id)) problems.push(`${at}: duplicate id`);
+    const own = /phase-(\d+)\.md$/.exec(r.file);
+    if (own && Number(own[1]) !== phaseOf(r.id)) problems.push(`${at}: belongs in phase-${phaseOf(r.id)}.md`);
     seen.add(r.id);
     if (!r.title) problems.push(`${at}: empty task`);
     if (!TYPES.includes(r.type)) problems.push(`${at}: type "${r.type}" is not one of ${TYPES.join(", ")}`);
@@ -55,9 +59,49 @@ const phaseOf = (id) => Number(id.slice(1, id.indexOf("-")));
 
 /** The next task to build: the first ready row (phase order, then file order) whose needs are done. Pure. */
 export function nextTask(rows, lane = "any") {
+  return pick(rows, rows, lane);
+}
+
+/** The same, among `some` of the rows; their needs may be any row. Pure. */
+export function pick(some, rows, lane = "any") {
   const done = new Set(rows.filter((r) => r.status === "done").map((r) => r.id));
-  const ordered = rows.map((r, i) => ({ r, i })).sort((a, b) => phaseOf(a.r.id) - phaseOf(b.r.id) || a.i - b.i);
+  const ordered = some.map((r, i) => ({ r, i })).sort((a, b) => phaseOf(a.r.id) - phaseOf(b.r.id) || a.i - b.i);
   return ordered.map((x) => x.r).find((r) => r.status === "ready" && (lane === "day" ? r.lane !== "board" : r.lane === lane) && r.needs.every((n) => done.has(n)));
+}
+
+/** Parses the runs of tasks/runs.md: key, name and rows ("P2-001 to P2-012, P3-004"). Pure. */
+export function parseRuns(text, file = "tasks/runs.md") {
+  const out = [];
+  text.split(/\r?\n/).forEach((line, i) => {
+    const cells = line.split("|").slice(1, -1).map((c) => c.trim());
+    const key = /^`([a-z0-9-]+)`$/.exec(cells[0] ?? "");
+    if (key && cells.length === 4) out.push({ key: key[1], name: cells[1], rows: cells[3], file, line: i + 1 });
+  });
+  return out;
+}
+
+/** Problems with the runs: unknown rows, or a row that is not done and belongs to two runs. Pure. */
+export function checkRuns(runs, rows) {
+  const problems = [];
+  const owner = new Map();
+  for (const run of runs) {
+    const at = `${run.file}:${run.line} ${run.key}`;
+    const { found, missing } = tasksOf(run.rows, rows);
+    for (const x of missing) problems.push(`${at}: unknown tasks "${x}"`);
+    for (const r of new Set(found)) {
+      const other = owner.get(r.id);
+      if (other !== undefined && other !== run.key && r.status !== "done") problems.push(`${at}: ${r.id} also belongs to ${other}`);
+      owner.set(r.id, run.key);
+    }
+  }
+  return problems;
+}
+
+/** Splits the rows between the runs and the free ones. Pure. */
+export function splitRuns(runs, rows) {
+  const byRun = new Map(runs.map((run) => [run.key, [...new Set(tasksOf(run.rows, rows).found)]]));
+  const taken = new Set([...byRun.values()].flat().map((r) => r.id));
+  return { byRun, free: rows.filter((r) => !taken.has(r.id)) };
 }
 
 /** Counts per phase and status. Pure. */
@@ -134,6 +178,15 @@ export function loadMilestones(dir) {
     .flatMap((f) => parseMilestones(readFileSync(path.join(dir, f), "utf8"), `docs/roadmap/${f}`));
 }
 
+export function loadRuns(dir) {
+  try {
+    return parseRuns(readFileSync(path.join(dir, "runs.md"), "utf8"));
+  } catch (e) {
+    if (e.code === "ENOENT") return [];
+    throw e;
+  }
+}
+
 export function loadTasks(dir) {
   return readdirSync(dir)
     .filter((f) => f.endsWith(".md") && f !== "README.md")
@@ -145,17 +198,39 @@ function cli(argv) {
   const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
   const rows = loadTasks(path.join(root, "tasks"));
   const ms = loadMilestones(path.join(root, "docs", "roadmap"));
+  const runs = loadRuns(path.join(root, "tasks"));
   const [cmd = "check", ...rest] = argv;
   if (cmd === "check") {
-    const problems = [...checkTasks(rows), ...checkMilestones(ms, rows)];
+    const problems = [...checkTasks(rows), ...checkMilestones(ms, rows), ...checkRuns(runs, rows)];
     for (const p of problems) console.error(p);
     if (problems.length === 0) console.log(`ok: ${rows.length} tasks, ${ms.length} milestones`);
     return problems.length === 0 ? 0 : 1;
   }
   if (cmd === "next") {
-    const lane = rest[0] === "--lane" ? (rest[1] ?? "any") : "any";
-    const t = nextTask(rows, lane);
-    console.log(t ? `${t.id} ${t.title} (${t.type}; ${t.file}:${t.line}${t.link ? `; ${t.link}` : ""})` : "No ready task: the board has nothing pickable now.");
+    const opt = (name) => (rest.includes(name) ? rest[rest.indexOf(name) + 1] : undefined);
+    const lane = opt("--lane") ?? "any";
+    const key = opt("--run");
+    const { byRun, free } = splitRuns(runs, rows);
+    if (rest.includes("--run") && !byRun.has(key)) {
+      console.error(`Unknown run "${key}". Runs: ${[...byRun.keys()].join(", ") || "none"}`);
+      return 2;
+    }
+    const t = pick(key === undefined ? free : byRun.get(key), rows, lane);
+    if (t) console.log(`${t.id} ${t.title} (${t.type}; ${t.file}:${t.line}${t.link ? `; ${t.link}` : ""})`);
+    else if (key !== undefined) console.log(`No ready task for run ${key} now: its other rows wait for their Needs, a person or the board.`);
+    else console.log(`No free ready task.${runs.length ? ` Rows of a run: node scripts/tasks.mjs next --run <${[...byRun.keys()].join("|")}>` : ""}`);
+    return 0;
+  }
+  if (cmd === "runs") {
+    const { byRun, free } = splitRuns(runs, rows);
+    const line = (name, list) => {
+      const open = list.filter((r) => r.status !== "done");
+      const t = pick(list, rows, "any");
+      console.log(`${name}: ${list.length - open.length} done, ${open.length} left; next ${t ? t.id : "none"}`);
+    };
+    for (const [key, list] of byRun) line(key, list);
+    const ready = free.filter((r) => r.status === "ready");
+    console.log(`free: ${ready.length} ready${ready.length ? ` (${ready.map((r) => r.id).join(", ")})` : ""}`);
     return 0;
   }
   if (cmd === "stats") {
@@ -174,7 +249,7 @@ function cli(argv) {
     }
     return 0;
   }
-  console.error("Usage: node scripts/tasks.mjs check | next [--lane any|day|board] | stats | list <status> | milestones");
+  console.error("Usage: node scripts/tasks.mjs check | next [--lane any|day|board] [--run <key>] | runs | stats | list <status> | milestones");
   return 2;
 }
 
