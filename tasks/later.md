@@ -35,8 +35,8 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P3-027 | Server and MCP: register read route and read tool `zenarch_agents` with heartbeat and queue length | feat | 🟢 ready | any | P3-024, P3-026 | - |
 | P3-028 | UI: heartbeat dot and queue count on the Agents tab rows | feat | 🟢 ready | any | P3-027 | - |
 | P3-029 | Docs: the agent register, heartbeat states and queues | docs | 🟢 ready | any | P3-027 | - |
-| P3-030 | Core: the brief of a task (pure Markdown: goal quoted, folder, limits, evidence asked, report format, the rewrite-and-skills instruction of 14/12) | feat | 🟢 ready | any | P3-013 | - |
-| P3-031 | Core: delegation records in `control/delegations.jsonl`; a delegation request from a lead source is refused and audited (one level) | feat | 🟢 ready | any | P3-010, P3-013 | - |
+| P3-030 | Core: the brief of a task (pure Markdown: goal quoted, folder, limits, evidence asked, report format, the rewrite-and-skills instruction of 14/12) | feat | ✅ done | any | P3-013 | - |
+| P3-031 | Core: delegation records in `control/delegations.jsonl`; a delegation request from a lead source is refused and audited (one level) | feat | ✅ done | any | P3-010, P3-013 | - |
 | P3-032 | Server: hand a task to a live lead session as a channel message, through the policy engine | feat | ⛔ blocked | any | P3-030, P3-031, P2-032 | Waits for the policy engine (P2-032) |
 | P3-033 | Server: hand a task to a new session in a visible terminal (launch flow, brief as the first message), through the policy engine | feat | ⛔ blocked | any | P3-030, P3-031, P2-032 | Waits for the policy engine (P2-032) |
 | P3-034 | MCP: `zenarch_report_task` in channel mode, accepted only from the assigned session; report saved in `reports/`, task to review | feat | ⛔ blocked | any | P3-031, P2-032 | Waits for the policy engine (P2-032) |
