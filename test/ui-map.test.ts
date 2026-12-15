@@ -110,6 +110,14 @@ test("map: sessions in two folders hang from one folder node each; the folder ta
   assert.equal(m.hubs.find((h) => h.key === "session")?.count, 4, "folders are not counted as sessions");
 });
 
+test("map: two folders with the same name stay two nodes, keyed by full path; the path is only in the node", () => {
+  const at = (key: string, folder: string): Row => ({ ...row(key, "idle", "api"), folder });
+  const m = layout([at("s:a1", "/work/api"), at("s:b1", "/home/me/api"), at("s:b2", "/home/me/api")]);
+  const folders = m.nodes.filter((n) => n.folder).map((n) => [n.key, n.label, n.path, n.holds]);
+  assert.deepEqual(folders.sort(), [["f:session:/home/me/api", "api", "/home/me/api", 2], ["f:session:/work/api", "api", "/work/api", 1]]);
+  assert.equal(m.nodes.find((n) => n.key === "s:b2")?.parent, "f:session:/home/me/api");
+});
+
 test("map: one folder adds no level", () => {
   const m = layout([row("s:a1", "idle", "api"), row("s:a2", "working", "api"), row("s:n1", "idle")]);
   assert.equal(m.nodes.some((n) => n.folder), false);
