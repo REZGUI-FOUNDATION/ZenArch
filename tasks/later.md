@@ -175,7 +175,7 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P5-031 | CI: install job with Node.js hidden on Ubuntu and macOS (prints the command, stops) | test | 🟢 ready | any | P5-005 | - |
 | P5-032 | CI: install job with Node.js hidden on Windows (winget path) | test | 🟢 ready | any | P5-005 | - |
 | P5-033 | CI: Linux container with no Node.js, two commands to a running `zenarch doctor` (milestone M5-E) | test | 🟢 ready | any | P5-031 | - |
-| P5-034 | Core: install recipe format and its check (forbidden patterns refused) | feat | 🟢 ready | any | P5-005 | - |
+| P5-034 | Core: install recipe format and its check (forbidden patterns refused) | feat | ✅ done | any | P5-005 | - |
 | P5-035 | Core: recipe runner with audit and reverse rollback (confirm: board question Q12) | feat | 🙋 board | board | P5-034 | [Q12](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P5-036 | Recipe: Claude Code hooks for ZenArch (what `zenarch setup` does) | feat | 🟢 ready | any | P5-035 | - |
 | P5-037 | UI: install wizard (questions, steps, "ready" only when tests pass) | feat | 🟢 ready | any | P5-036 | - |
