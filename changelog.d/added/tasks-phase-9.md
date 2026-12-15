@@ -1,0 +1,1 @@
+Task file for phase 9 (life, business and the physical world): life dashboard, voice and camera, browser and computer control, devices and places with safety first, and its board questions (thanks @reztahardz)

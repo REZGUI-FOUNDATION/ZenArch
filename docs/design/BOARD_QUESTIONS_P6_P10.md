@@ -126,3 +126,44 @@ The page has a strict Content Security Policy today.
 - C. No plugin cards.
 
 Your answer:
+
+## Phase 9: Life, business and the physical world
+
+## Q16. Where does the life dashboard read mail and calendar? (P9-002, P9-003)
+"Local only" (ROADMAP.md) and rule 4: ZenArch never stores a password.
+- **A. From files or stores that already exist on the PC (for example calendar files the user exports or a mail app's local data, [TO VERIFY] which formats), and through the user's connected agent tool's own connectors, under the policy engine.** (Recommended: no password in ZenArch.)
+- B. A community plugin that signs in with the user's own credentials.
+- C. Calendar and reminders only; no mail in phase 9.
+
+Your answer:
+
+## Q17. How is speech turned into text? (P9-022)
+No built-in models in the core. Some browser speech services send audio to a server [TO VERIFY] per browser.
+- **A. A local speech plugin the user installs, isolated, off by default; the browser's speech service only where it is shown to stay on the device.** (Recommended: local first.)
+- B. The browser's speech service, with a clear notice.
+- C. No voice in phase 9; type only.
+
+Your answer:
+
+## Q18. Which browser and computer actions are never allowed from a model? (P9-043)
+- **A. L4 (never): typing a password or payment details, changing account security settings, and every deny-list case. L3 (approval with the effect shown): payments, purchases, sending messages, submitting forms with personal data.** (Recommended.)
+- B. Everything except reading is L3.
+- C. Follow the connected tool's own rules only.
+
+Your answer:
+
+## Q19. Which device control is safety-critical (L4)? (P9-063)
+The entity model leaves safety-critical control to the device's own safety system.
+- **A. L4: disabling, overriding or changing any safety function (alarms, smoke or gas detectors, interlocks, limits), any motion of a vehicle or machine, and anything the device's own safety system guards. L3 with approval: ordinary actions within the device's own limits (a light, a thermostat set point, opening a door).** (Recommended: matches the L3 examples of ENTITY-MODEL section 4.)
+- B. All device actions are L4 in phase 9; observe only.
+- C. The user marks each device action as L3 or L4.
+
+Your answer:
+
+## Q20. How far may a device plugin reach? (P9-064)
+The REST bridge of phase 5 polls loopback only (Q8 of phases 4 and 5).
+- **A. Loopback, and one hub on the local network that the user names (for example a home hub); no vendor cloud account.** (Recommended: the home stays local.)
+- B. Also the vendor's cloud service with the user's own token, after an amendment to rule 4.
+- C. Loopback only.
+
+Your answer:
