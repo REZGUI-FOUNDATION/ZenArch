@@ -26,7 +26,7 @@ Rows are coarse: they are split again when phase 8 ends. A build row stays `desi
 | P9-005 | UI: the day view (events, reminders, tasks, mail count), simple mode first | feat | 🟢 ready | any | P9-009 | - |
 | P9-006 | Test: a day planned from fixtures: events, reminders and tasks in one view, nothing sent (milestone M9-A) | test | 🟢 ready | any | P9-005, P9-003 | - |
 | P9-007 | Docs: `docs/life.md` (what is read, what never leaves the PC) | docs | 🟢 ready | any | P9-006 | - |
-| P9-008 | Core: life sources in the control document `life.json` (calendar folders, mail folders or one mbox file), human source only, audited `life.change` | feat | 🟢 ready | any | P9-001, P3-025 | - |
+| P9-008 | Core: life sources in the control document `life.json` (calendar folders, mail folders or one mbox file), human source only, audited `life.change` | feat | ✅ done | any | P9-001, P3-025 | - |
 | P9-009 | Server: `GET /api/life/day` (events, reminders, tasks, mail count) and the human route for sources, gated S2 | feat | 🟢 ready | any | P9-002, P9-003, P9-004, P9-008 | - |
 
 ## B. Voice and camera (M9-B)
