@@ -54,3 +54,18 @@ export function applyStep(task: Task, r: ControlRecord): string | undefined {
   if (task.status === "waiting" && !steps.some((s) => s.state === "open")) task.status = "doing";
   return undefined;
 }
+
+/** An open human step as the Needs you list shows it (P3-053). */
+export interface HumanStepItem { task: string; title: string; step: string; text: string; asked: Source; since: string; waitingMs: number }
+
+/** The open steps of tasks that are not archived or cancelled, oldest first. Pure. */
+export function openHumanSteps(tasks: readonly Task[], now: Date): HumanStepItem[] {
+  const out: HumanStepItem[] = [];
+  for (const t of tasks) {
+    if (t.archived || t.status === "cancelled") continue;
+    for (const s of t.steps ?? []) {
+      if (s.state === "open") out.push({ task: t.id, title: t.title, step: s.id, text: s.text, asked: s.asked, since: s.opened, waitingMs: Math.max(0, now.getTime() - Date.parse(s.opened)) });
+    }
+  }
+  return out.sort((a, b) => (a.since < b.since ? -1 : a.since > b.since ? 1 : 0));
+}

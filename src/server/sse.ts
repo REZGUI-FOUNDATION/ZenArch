@@ -65,6 +65,10 @@ function fingerprint(dir: string): string {
 export function createStream(home: string, options: { pollMs?: number; pingMs?: number } = {}): Stream {
   const dir = resolveInside(home, "events");
   mkdirSync(dir, { recursive: true, mode: 0o700 });
+  // The control state too: a human step opened or answered in the task log changes the report (P3-053).
+  const control = resolveInside(home, "control");
+  mkdirSync(control, { recursive: true, mode: 0o700 });
+  const both = (): string => `${fingerprint(dir)}#${fingerprint(control)}`;
   const clients = new Set<ServerResponse>();
   let seq = 0;
   const message = (): string => `id: ${++seq}\nevent: sitrep\ndata: ${JSON.stringify(currentSitrep(home, new Date(), true))}\n\n`;
@@ -79,7 +83,7 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
   const decisionDirs = ["decisions/pending", "decisions/answers"].map((sub) => resolveInside(home, sub));
   for (const d of decisionDirs) mkdirSync(d, { recursive: true, mode: 0o700 });
   const watchers: FSWatcher[] = [];
-  for (const [d, c] of [[dir, coalescer], ...decisionDirs.map((d) => [d, decided] as const)] as const) {
+  for (const [d, c] of [[dir, coalescer], [control, coalescer], ...decisionDirs.map((d) => [d, decided] as const)] as const) {
     try {
       const w = watch(d, () => c.poke());
       w.on("error", () => undefined);
@@ -89,10 +93,10 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
     }
   }
   // The poll catches what the watchers miss (network drives, some editors) and is the fallback.
-  let last = fingerprint(dir);
+  let last = both();
   let lastDecisions = decisionDirs.map(fingerprint).join("#");
   const poll = setInterval(() => {
-    const now = fingerprint(dir);
+    const now = both();
     if (now !== last) { last = now; coalescer.poke(); }
     const nowDecisions = decisionDirs.map(fingerprint).join("#");
     if (nowDecisions !== lastDecisions) { lastDecisions = nowDecisions; decided.poke(); }
