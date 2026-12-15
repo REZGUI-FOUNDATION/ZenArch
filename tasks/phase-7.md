@@ -52,7 +52,7 @@ Rows are coarse: they are split again when phase 6 ends. A build row stays `desi
 | P7-047 | Docs: `docs/models.md` (the tab, routing rules, evals, what never changes in the agent tools' settings) | docs | 🟢 ready | any | P7-046 | - |
 | P7-048 | Server: `GET /api/models` and `POST /api/models/refresh` (human, one saved gateway, loopback only, no key in the answer) | feat | 🟢 ready | any | P7-042 | - |
 | P7-049 | MCP: `zenarch_route` for the orchestra lead: the kind's rule, the send gate, one completion from a saved loopback gateway, audited without the prompt | feat | 🟢 ready | any | P7-044, P3-040 | - |
-| P7-050 | Core: eval sets in the control document `evals.json`, human source only, audited; paths inside the set's folder | feat | 🟢 ready | any | P7-041, P7-045 | - |
+| P7-050 | Core: eval sets in the control document `evals.json`, human source only, audited; paths inside the set's folder | feat | ✅ done | any | P7-041, P7-045 | - |
 
 ## D. Linked operations (M7-D)
 
