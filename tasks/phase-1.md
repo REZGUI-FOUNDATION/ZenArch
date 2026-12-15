@@ -90,3 +90,13 @@ The home map becomes the network map: ZenArch in the centre, every tool a node l
 | P1-077 | A real signal for the red direct link: record when the assistant contacts a specific agent (through the event bus, policy engine and audit log, rule 14) and feed it to the map as row key to time; the drawing is ready behind `directLinks` | feat | 🟢 ready | any | P1-076 | - |
 | P1-078 | Elastic map: drag a hub or an agent and its links pull like rubber strings; linked nodes follow and settle back (own spring simulation, runs only while something moves); static under reduced motion | feat | ✅ done | any | P1-076 | - |
 | P1-079 | Force-graph look: the centre drags too and the whole map follows; links are elastic curves that trail motion and settle; an open hub shows its agents as plain linked nodes (no circle), with a light push so nodes never overlap; no idle loop, static under reduced motion | feat | ✅ done | any | P1-078 | - |
+
+## Map notes after 0.1.0 (board 15/12/2026, target 1.0.x)
+
+Later work from the board's look at the network map. Never before 0.1.0: each row needs the release (P1-003).
+
+| ID | Task | Type | Status | Lane | Needs | Link |
+|---|---|---|---|---|---|---|
+| P1-083 | Nodes and labels are too small when the map is fit to the panel: keep them readable at the fit zoom | bug | 🟢 ready | any | P1-003 | - |
+| P1-084 | Links still look nearly straight: a more rubbery network look | feat | 🟢 ready | any | P1-003 | - |
+| P1-085 | A dragged centre springs back today: decide whether it stays where it is dropped or springs back | design | 🙋 board | board | P1-003 | - |
