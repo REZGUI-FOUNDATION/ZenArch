@@ -8,4 +8,5 @@ The run takes its rows with `node scripts/tasks.mjs next --run phase-7` (PR #395
 |---|---|---|---|
 | P7-001, P7-002 | #398 | merged | Design notes for multi-level delegation and teams; rows P7-011 to P7-013; board question Q7 answered A by the standing answer |
 | P7-020 | #404 | merged | Design note for the review gate: model-free checks, an independent reviewer, "done" waits only when the human turns the gate on; rows P7-027 and P7-028; Q8 answered A by the standing answer |
-| P7-040, P7-041, P7-060, P7-061 | (this PR) | open | Design notes for the Models tab and routing, model-free evals, linked operations and the context bridge; rows P7-048 to P7-050 and P7-067 to P7-069; Q9 and Q10 answered A by the standing answer |
+| P7-040, P7-041, P7-060, P7-061 | #409 | merged | Design notes for the Models tab and routing, model-free evals, linked operations and the context bridge; rows P7-048 to P7-050 and P7-067 to P7-069; Q9 and Q10 answered A by the standing answer |
+| P7-003 | (this PR) | open | `delegations.ts`: a child delegation names its `parent`; the level comes from the chain (at most 3); past it, a cycle, or a session that does not hold the parent: refused, audited `delegation.refused`, nothing written |
