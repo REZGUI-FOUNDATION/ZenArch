@@ -127,6 +127,14 @@ The page has a strict Content Security Policy today.
 
 Your answer: A. Yes, as declarative cards (a fixed set of elements in JSON) that the core draws; no plugin script runs in the page (board 15/12/2026, by its standing answer)
 
+## Q26. Which ready-made profiles ship first? (P8-064)
+Written by the phase 8 run on 15/12/2026, after Q16 to Q25 were taken. A profile never lowers a floor, never touches the deny lists and holds no secret ([P8-060](P8-060-profiles.md)).
+- **A. Three: "Careful" (everything asks; the wizard offers it first), "Solo developer" (file edits in trusted projects run alone), "Agent company" (adds the agent company view, everything else asks).** (Recommended: each one is small, tested, and safe by default.)
+- B. A. plus a "Home observer" profile now, read only, ahead of phase 9.
+- C. No ready-made profile; users write their own.
+
+Your answer: A. Three: Careful, Solo developer, Agent company (board 15/12/2026, by its standing answer)
+
 ## Phase 9: Life, business and the physical world
 
 ## Q16. Where does the life dashboard read mail and calendar? (P9-002, P9-003)

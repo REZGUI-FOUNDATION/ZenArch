@@ -1,0 +1,1 @@
+Design note for profiles and domain packs (P8-060): a checked JSON profile that never lowers a floor, touches the deny lists or holds a secret, applied as a shown diff the human confirms, with undo (thanks @reztahardz)
