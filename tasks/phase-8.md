@@ -10,10 +10,10 @@ Rows are coarse: they are split again when phase 7 ends. A build row stays `desi
 
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
-| P8-001 | Second Brain: Markdown notes an Obsidian vault can open ([TO VERIFY] which note features we keep: front matter, wiki links), where they live, a source on every fact, undo | design | 🟢 ready | any | - | [Q11](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P8-001 | Second Brain: Markdown notes an Obsidian vault can open ([TO VERIFY] which note features we keep: front matter, wiki links), where they live, a source on every fact, undo | design | ✅ done | any | - | [design](../docs/design/P8-001-second-brain.md) |
 | P8-002 | Self-learning: what ZenArch may propose from the journal and the audit by rules, never applied without the human, one-click undo | design | 🟢 ready | any | - | [Q12](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P8-003 | Core: memory notes with front matter (source, time, author kind), written in the folder the board picks (Q11) | feat | 🙋 board | any | P8-001 | [Q11](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P8-004 | Core: a fact with no source is refused; each fact links its journal line, audit entry, receipt or web address (pure check) | feat | 🎨 design | any | P8-001 | - |
+| P8-003 | Core: memory notes with front matter (source, time, author kind), written in the folder the board picks (Q11) | feat | 🟢 ready | any | P8-001 | [design](../docs/design/P8-001-second-brain.md), [Q11](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P8-004 | Core: a fact with no source is refused; each fact links its journal line, audit entry, receipt or web address (pure check) | feat | 🟢 ready | any | P8-001 | [design](../docs/design/P8-001-second-brain.md) |
 | P8-005 | Core: memory changes are actions through the policy engine; an agent writes only through `requestAction`, audited | feat | 🎨 design | any | P8-003, P3-040 | - |
 | P8-006 | Core: undo of a memory change from its audit entry, one click, the previous note restored | feat | 🎨 design | any | P8-005 | - |
 | P8-007 | Core: proposals by rules (for example "you always allow this in this project: make it a rule?"), shown as a card, never applied alone (board Q12) | feat | 🙋 board | any | P8-002, P4-034 | [Q12](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
