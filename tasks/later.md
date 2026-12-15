@@ -30,7 +30,7 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P3-022 | Docs: `docs/tasks.md` (statuses, recurring rules, what the scheduler does and does not) | docs | ✅ done | any | P3-018 | - |
 | P3-023 | Core: agent register, a pure merge of sessions and agent-company agents into one row list (id, kind, tool, project, name, last signal) | feat | ✅ done | any | P3-002 | - |
 | P3-024 | Core: heartbeat state live, quiet or gone from the last signal (pure); test: an agent appears, goes quiet and comes back (milestone M3-B) | feat | ✅ done | any | P3-023 | - |
-| P3-025 | Core: "may lead" marks in the control document `leads.json`, human source only, audited; no agent may lead before a mark (board 15/12/2026, Q4) | feat | 🟢 ready | any | P3-010, P3-023 | [Q4](../docs/design/BOARD_QUESTIONS_P3.md) |
+| P3-025 | Core: "may lead" marks in the control document `leads.json`, human source only, audited; no agent may lead before a mark (board 15/12/2026, Q4) | feat | ✅ done | any | P3-010, P3-023 | [Q4](../docs/design/BOARD_QUESTIONS_P3.md) |
 | P3-026 | Core: queue per agent derived from the task fold (its ready tasks, oldest first) | feat | ✅ done | any | P3-013, P3-023 | - |
 | P3-027 | Server and MCP: register read route and read tool `zenarch_agents` with heartbeat and queue length | feat | ✅ done | any | P3-024, P3-026 | - |
 | P3-028 | UI: heartbeat dot and queue count on the Agents tab rows | feat | ✅ done | any | P3-027 | - |
