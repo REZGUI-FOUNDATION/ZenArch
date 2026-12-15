@@ -64,7 +64,10 @@ const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : undefined)
 /**
  * The few fields of a status line payload the cockpit shows under the chat box (P1-045), or undefined.
  * Allow-list only (same docs page): model.display_name, effort.level, context_window.used_percentage and
- * context_window_size, prompt_cache.warm and expires_at. Never paths, cost, prompts or names.
+ * context_window_size, prompt_cache.warm and expires_at, and (P5-017) cost.total_cost_usd. Never paths,
+ * prompts or names. The docs (read 15/12/2026) call total_cost_usd an "Estimated session cost in USD,
+ * computed client-side at list price ... May differ from your actual bill", reset by /clear: so ZenArch
+ * shows it as an estimate, never as money paid (design docs/design/P5-004-cost-per-agent.md).
  */
 export function extractSessionLine(text) {
   try {
@@ -76,7 +79,9 @@ export function extractSessionLine(text) {
     const size = num(p.context_window?.context_window_size);
     const warm = typeof p.prompt_cache?.warm === "boolean" ? p.prompt_cache.warm : undefined;
     const expires = num(p.prompt_cache?.expires_at);
-    return { session: p.session_id, line: { model, effort, contextPct: used, contextSize: size, cacheWarm: warm, cacheExpiresAt: expires } };
+    const cost = num(p.cost?.total_cost_usd);
+    const costUsd = cost !== undefined && cost >= 0 && cost < 1e6 ? cost : undefined;
+    return { session: p.session_id, line: { model, effort, contextPct: used, contextSize: size, cacheWarm: warm, cacheExpiresAt: expires, costUsd } };
   } catch {
     return undefined;
   }

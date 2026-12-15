@@ -55,3 +55,4 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | P5-011 | [#340](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/340) | merged | Connections in the control state, human only, token hashes |
 | P5-013 | [#341](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/341) | merged | /connect door: connection token only, web pages refused |
 | P5-014 | [#342](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/342) | merged | zenarch bridge: only event lines forwarded |
+| P5-015 | [#343](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/343) | merged | REST bridge plugin, loopback GET only |

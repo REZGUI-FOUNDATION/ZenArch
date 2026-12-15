@@ -65,7 +65,10 @@ describe("statusline wrapper", () => {
   test("extractSessionLine keeps the allow-listed fields and refuses bad ids", () => {
     const full = { session_id: "abc-1", model: { display_name: "Opus 5.5" }, effort: { level: "high" }, cost: { total_cost_usd: 3 },
       context_window: { used_percentage: 8, context_window_size: 200000 }, prompt_cache: { warm: true, expires_at: 1738425600, hit_ratio: 0.9 } };
-    assert.deepEqual(extractSessionLine(JSON.stringify(full)), { session: "abc-1", line: { model: "Opus 5.5", effort: "high", contextPct: 8, contextSize: 200000, cacheWarm: true, cacheExpiresAt: 1738425600 } });
+    assert.deepEqual(extractSessionLine(JSON.stringify(full)), { session: "abc-1", line: { model: "Opus 5.5", effort: "high", contextPct: 8, contextSize: 200000, cacheWarm: true, cacheExpiresAt: 1738425600, costUsd: 3 } });
+    // P5-017: only cost.total_cost_usd is kept, and only a finite, non-negative number.
+    for (const bad of [-1, "3", null, Infinity]) assert.equal(extractSessionLine(JSON.stringify({ ...full, cost: { total_cost_usd: bad } }))?.line.costUsd, undefined);
+    assert.equal(JSON.stringify(extractSessionLine(JSON.stringify({ ...full, cost: { total_cost_usd: 1, total_lines_added: 5 } }))).includes("lines"), false);
     assert.equal(extractSessionLine(JSON.stringify({ ...full, session_id: "../x" })), undefined);
     assert.equal(extractSessionLine(JSON.stringify({ ...full, effort: { level: "turbo" } }))?.line.effort, undefined);
     assert.equal(extractSessionLine("not json"), undefined);
