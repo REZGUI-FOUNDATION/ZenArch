@@ -1,18 +1,23 @@
 // The plugin loader: read a plugin folder from disk, and apply a merged config to the registry.
 // A plugin folder holds a package.json with a "zenarch" manifest field and a "main" entry file
 // whose default export has an activate(ctx) function. Only local folders are loaded: no download.
+// A third-party plugin is loaded with `lockHome`: its folder must hash to the line the human accepted
+// (P4-021, docs/design/P4-002-plugin-check.md), checked before any of its code runs. Bundled plugins skip it.
 
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { AuditLog } from "./audit.ts";
 import { type ConfigLayer, pluginSettings } from "./config.ts";
 import { parseManifest } from "./manifest.ts";
 import { resolveInside } from "./paths.ts";
+import { lockedHash } from "./plugin-lock.ts";
+import { treeHash } from "./plugin-tree.ts";
 import { type Plugin, PluginError, type Registry } from "./registry.ts";
 
 /** Read a plugin folder. The manifest is checked here; the entry file must stay inside the folder. */
-export async function loadPluginDir(dir: string): Promise<Plugin> {
+export async function loadPluginDir(dir: string, options: { lockHome?: string } = {}): Promise<Plugin> {
   const root = path.resolve(dir);
   const pkgFile = resolveInside(root, "package.json");
   let pkg: unknown;
@@ -27,6 +32,7 @@ export async function loadPluginDir(dir: string): Promise<Plugin> {
   if (typeof fields.main !== "string" || fields.main === "") {
     throw new PluginError(`plugin "${manifest.name}" has no "main" entry in package.json`);
   }
+  if (options.lockHome !== undefined) checkLock(options.lockHome, manifest.name, root);
   const entry = resolveInside(root, fields.main);
   const mod = (await import(pathToFileURL(entry).href)) as { default?: unknown };
   const exported = mod.default as { activate?: unknown } | undefined;
@@ -35,6 +41,16 @@ export async function loadPluginDir(dir: string): Promise<Plugin> {
   }
   const activate = exported.activate as Plugin["activate"];
   return { manifest, activate: (ctx) => activate.call(exported, ctx) };
+}
+
+// Refuse a plugin that was never accepted, or whose files changed since; a change is audited.
+function checkLock(home: string, name: string, root: string): void {
+  const want = lockedHash(home, name);
+  if (want === undefined) throw new PluginError(`plugin "${name}" was never accepted: run zenarch plugins check, then accept`);
+  const got = treeHash(root).hash;
+  if (got === want) return;
+  new AuditLog(home).append({ actor: "zenarch", action: "plugin.check.mismatch", target: name, detail: { locked: want, found: got } });
+  throw new PluginError(`plugin "${name}" changed since it was accepted (${want.slice(0, 12)} -> ${got.slice(0, 12)}); not loaded`);
 }
 
 /**
