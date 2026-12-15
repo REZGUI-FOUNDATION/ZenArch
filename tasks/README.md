@@ -29,6 +29,20 @@ The public list of every task, phase by phase. [ROADMAP.md](../ROADMAP.md) says 
 - **Needs**: IDs that must be `done` first (`-` if none).
 - **Link**: the issue or PR, if any.
 
+## Runs in progress (since 15/12/2026)
+
+Five unattended runs share the board. Each takes only its own rows, in this order. A run with nothing left to build ends with its report; it does not take rows of another run.
+
+| Run | Branch or log | Rows |
+|---|---|---|
+| Phase 3 | `claude/wizardly-franklin-25fepv` | All of [phase-3.md](phase-3.md) in lane `any`. Rows that need the policy engine (P2-032) come last |
+| Phases 4 and 5 | `claude/busy-ptolemy-1v10gx` | P4-015, P4-019, P4-031, P4-036, P4-042, P5-012, P5-022 to P5-025, P5-029, P5-030, P5-035 to P5-037 |
+| Policy engine and emergency stop | `docs/design/RUN_LOG_P2_POLICY.md` | P2-021 to P2-023, P2-032, P2-034 to P2-039, P2-110 to P2-116, P2-118, P2-051 to P2-054, then P4-035, P4-041, P5-044, P5-045, P5-047 |
+| Needs-you, alerts, lead, Daily Review | `docs/design/RUN_LOG_P2_UI.md` | P1-083, P1-084, P1-086, P2-041 to P2-044, P2-061, P2-062, P2-064, P2-065, P2-072, P2-081 to P2-083, P2-091 to P2-094 |
+| Task files | - | The task files of phases 6 to 10, then the design notes of phase 6 |
+
+The nightly run takes what `node scripts/tasks.mjs next` prints, after checking that no open PR and no run above has the row. When a run ends, its row here goes.
+
 ## How to take a task (people and agents)
 
 1. Run `node scripts/tasks.mjs next` (add `--lane day` if you can test on a real PC). It prints the first `ready` task, in phase order, whose Needs are all done.
