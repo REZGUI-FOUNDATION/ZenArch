@@ -29,6 +29,6 @@ test("legible: the loudest name wins an overlap, glyphs always stay, and input o
   const glyph = { key: "g:x", x: 0, y: 200, w: 40, h: 40, rank: 0, solid: true };
   const under = textBox("under", 0, 205, "blog", 20, 1);
   const kept = keepLabels([idle, far, needs, glyph, under]);
-  assert.deepEqual([...kept].sort(), ["far", "needs"]);
+  assert.deepEqual([...kept].sort(), ["far", "g:x", "needs"], "solid boxes are kept and named");
   assert.deepEqual(keepLabels([under, glyph, needs, far, idle]), kept);
 });

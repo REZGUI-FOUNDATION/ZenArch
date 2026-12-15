@@ -106,7 +106,7 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
   const on = (x: number, y: number) => turn(x, y, rot); // labels stay upright, so overlaps are judged on screen axes
   const named = keepLabels([
     ...[...m.hubs, ...shown].map((n) => { const [x, y] = on(n.x, n.y); return { key: `g:${n.key}`, x, y, w: 28 * g, h: 28 * g, rank: 0, solid: true as const }; }),
-    ...m.hubs.map((h) => { const [x, y] = on(h.x, h.y); return textBox(h.key, x, y + labelY(...foot(), g, gt), h.key === SESSION_TOOL ? t("map.toolSessions") : h.label.slice(COMPANY_TOOL.length), 12 * gt, 0); }),
+    ...m.hubs.map((h) => { const [x, y] = on(h.x, h.y); return { ...textBox(h.key, x, y + labelY(...foot(), g, gt), h.key === SESSION_TOOL ? t("map.toolSessions") : h.label.slice(COMPANY_TOOL.length), 12 * gt, 0), solid: true }; }), // a tool name always shows
     ...shown.map((n) => { const [x, y] = on(n.x, n.y); return textBox(n.key, x, y + labelY(...foot(n), g, gt), clip(n.label, 20), 11.5 * gt, n.holds === undefined ? RANK[n.kind] : 1); }),
   ]);
   // A name under its glyph, outside the glyph's scale so it can grow a little more (P1-083).
