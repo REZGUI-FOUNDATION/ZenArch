@@ -21,10 +21,10 @@ ZenArch is safe to trust with more autonomy: third-party plugins run isolated, t
 | M4-C | Audit verification | A command that verifies the hash chain | A tampered audit line is detected (test) | 🔨 doing | P4-003, P4-024 to P4-027 |
 | M4-D | Sensitivity levels | Data marked by sensitivity, enforced before any send | A sensitive item is held back in a test | 🔨 doing | P4-004, P4-028 to P4-032 |
 | M4-E | Autonomy ladder | Autonomy per agent, project and kind of action, never one global switch | The system never grants itself a permission (test) | 🔨 doing | P4-005, P4-033 to P4-038 |
-| M4-F | Budgets and secret check | Budgets, and a secret check after every write | Over-budget work is stopped; a written secret is caught | 🎨 design | P4-006 |
-| M4-G | Backup and forget | Backup, restore and "forget this" | A restore brings back the same state; forgotten data is gone | 🎨 design | P4-007 |
-| M4-H | Chaos tests | Network cut, killed session, corrupt index | ZenArch recovers; force-stopping it never stops an agent tool | 🎨 design | P4-008 |
-| M4-I | Security review | An outside-eyes review of the whole core | No critical or high finding | 🎨 design | P4-009 |
+| M4-F | Budgets and secret check | Budgets, and a secret check after every write | Over-budget work is stopped; a written secret is caught | 🔨 doing | P4-006, P4-039 to P4-045 |
+| M4-G | Backup and forget | Backup, restore and "forget this" | A restore brings back the same state; forgotten data is gone | 🔨 doing | P4-007, P4-046 to P4-051 |
+| M4-H | Chaos tests | Network cut, killed session, corrupt index | ZenArch recovers; force-stopping it never stops an agent tool | 🔨 doing | P4-008, P4-052 to P4-056 |
+| M4-I | Security review | An outside-eyes review of the whole core | No critical or high finding | 🔨 doing | P4-009, P4-057 to P4-059 |
 
 ## Exit conditions
 From [ROADMAP.md](../../ROADMAP.md), phase 4: no critical or high finding (M4-I); an undeclared plugin write refused (M4-A); a tampered audit line detected (M4-C); autonomy per agent, project and kind of action (M4-E); stopping ZenArch never stops an agent tool (M4-H).
