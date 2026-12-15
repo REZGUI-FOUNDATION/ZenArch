@@ -21,7 +21,7 @@ Rows are coarse: they are split again when phase 7 ends. A build row stays `desi
 | P8-009 | Test: every fact traced to its source, a fact with none refused, undo restores the note (milestone M8-A) | test | 🟢 ready | any | P8-004, P8-006 | [design](../docs/design/P8-001-second-brain.md) |
 | P8-010 | Docs: `docs/second-brain.md` (the folder, sources, proposals, undo) | docs | 🟢 ready | any | P8-009 | [design](../docs/design/P8-001-second-brain.md) |
 | P8-011 | UI: proposals card in Needs you, with accept, dismiss and undo through `requestAction` | feat | 🟢 ready | any | P8-007, P3-040 | [design](../docs/design/P8-002-self-learning.md) |
-| P8-012 | Core: the memory folder setting (Q11: a folder the user picks), read and write only under its `ZenArch/` subfolder, never over a human edit | feat | 🟢 ready | any | P8-003 | [design](../docs/design/P8-001-second-brain.md), [Q11](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P8-012 | Core: the memory folder setting (Q11: a folder the user picks), read and write only under its `ZenArch/` subfolder, never over a human edit | feat | ✅ done | any | P8-003 | [design](../docs/design/P8-001-second-brain.md), [Q11](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 
 ## B. Radar (M8-B)
 
