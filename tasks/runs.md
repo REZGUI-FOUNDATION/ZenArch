@@ -6,9 +6,9 @@ One row per unattended run (since 15/12/2026). How it works: [README.md](README.
 |---|---|---|---|
 | `orders` | Phase 3: actions and the hand-off to a lead; P3-039 first, the rest after P2-032 | `docs/design/RUN_LOG_P3_ORDERS.md` | P3-032 to P3-036, P3-038 to P3-044, P3-054 |
 | `phase-4-5` | Phases 4 and 5 | `claude/busy-ptolemy-1v10gx` | P4-010 to P4-034, P4-036 to P4-040, P4-042 to P4-060, P5-010 to P5-043, P5-046, P5-048 to P5-050 |
-| `policy` | Policy engine, the path the other runs wait for: P2-032 first, then P2-034, P2-110, P2-036, P2-037, P2-035, P2-022, P2-115, P2-116, then the emergency stop | `claude/eloquent-einstein-7thdzc` | P2-021, P2-022, P2-032, P2-034 to P2-037, P2-110, P2-111, P2-115, P2-116, P2-051, P2-052, P2-054 |
-| `policy-2` | Around the policy engine: the answer proof (#331), the card, the lists, budgets, file claims, docs | `docs/design/RUN_LOG_P2_POLICY_2.md` | P2-118, P2-119, P2-122, P2-023, P2-038, P2-039, P2-053, P2-112 to P2-114, P4-035, P4-041, P5-044, P5-045, P5-047 |
-| `needs-you` | Network map, Needs-you, situation report | `claude/dazzling-mendel-dkn782` | P1-083, P1-084, P1-086, P2-041 to P2-044, P2-072 |
+| `policy` | Policy engine, the path the other runs wait for: P2-032 first, then P2-034, P2-110, P2-036, P2-037, P2-035, P2-022, P2-115, P2-116, then the emergency stop | `claude/eloquent-einstein-7thdzc` | P2-021, P2-022, P2-032, P2-034 to P2-037, P2-110, P2-111, P2-115, P2-116, P2-051, P2-052, P2-054, P4-035, P4-041, P5-044, P5-045, P5-047 |
+| `policy-2` | Around the policy engine: the answer proof (#331), the card, the personal and remembered lists | `docs/design/RUN_LOG_P2_POLICY_2.md` | P2-118, P2-119, P2-122, P2-023, P2-112 to P2-114 |
+| `needs-you` | Network map, Needs-you, situation report; then the mode switch, the policy docs and the stop button | `claude/dazzling-mendel-dkn782` | P1-083, P1-084, P1-086, P2-041 to P2-044, P2-072, P2-038, P2-039, P2-053 |
 | `alerts` | Attention manager, then the open security findings #332 and #333 | `docs/design/RUN_LOG_P2_ALERTS.md` | P2-091 to P2-094, P2-120, P2-121 |
 | `lead-review` | The brief and the lead, Daily Review, then the design of P1-064 | `docs/design/RUN_LOG_P2_LEAD.md` | P2-061, P2-062, P2-064, P2-065, P2-081 to P2-083, P1-064 |
 | `phase-6` | Phase 6 | `docs/design/RUN_LOG_P6.md` | P6-001 to P6-081 |
