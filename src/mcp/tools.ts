@@ -4,6 +4,7 @@ import { sitrepMarkdown } from "../core/sitrep.ts";
 import { activityView } from "../server/activity-route.ts";
 import { registerView } from "../server/agents-route.ts";
 import { currentSitrep } from "../server/source.ts";
+import { actionTools } from "./actions.ts";
 import { replyTool } from "./channel.ts";
 import { ArgError, type Tool, type ToolSet } from "./protocol.ts";
 import { auditHeld, gateText } from "../core/send-gate.ts";
@@ -20,7 +21,7 @@ function only(args: Record<string, unknown>, allowed: string[]): void {
   for (const key of Object.keys(args)) if (!allowed.includes(key)) throw new ArgError(`Unknown argument: ${key}`);
 }
 
-/** With `chatSession` (channel mode) the zenarch_reply tool is added and the channel capability declared. */
+/** With `chatSession` (channel mode) the zenarch_reply tool and the write tools (P3-042) are added and the channel capability declared. */
 export function makeTools(home: string, version: string, chatSession?: string): ToolSet {
   const tools: Tool[] = [
     {
@@ -105,5 +106,5 @@ export function makeTools(home: string, version: string, chatSession?: string): 
     };
   }
   if (chatSession === undefined) return { version, tools };
-  return { version, tools: [...tools, replyTool(home, chatSession)], channel: true };
+  return { version, tools: [...tools, replyTool(home, chatSession)], channel: true, actions: actionTools(home, chatSession) };
 }

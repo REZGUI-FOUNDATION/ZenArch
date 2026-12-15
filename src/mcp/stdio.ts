@@ -1,7 +1,7 @@
 // Newline-delimited JSON-RPC over stdio (part 2 of #104). Only JSON-RPC lines go to stdout.
 import { createInterface } from "node:readline";
 import type { Readable, Writable } from "node:stream";
-import { errorReply, handleMessage, PARSE_ERROR, type ToolSet } from "./protocol.ts";
+import { errorReply, handleAction, handleMessage, PARSE_ERROR, type ToolSet } from "./protocol.ts";
 
 /** Writes one JSON line to the output. The only writer: replies and notifications never interleave. */
 export type Send = (message: object) => void;
@@ -21,7 +21,7 @@ export async function serveStdio(tools: ToolSet, input: Readable = process.stdin
       try {
         const msg: unknown = JSON.parse(line);
         if (channel !== undefined && stop === undefined && (msg as { method?: unknown } | null)?.method === "notifications/initialized") stop = channel(send);
-        reply = handleMessage(msg, tools);
+        reply = (await handleAction(msg, tools)) ?? handleMessage(msg, tools);
       } catch (e) {
         reply = e instanceof SyntaxError ? errorReply(null, PARSE_ERROR, "Parse error") : errorReply(null, -32603, "Internal error");
         if (!(e instanceof SyntaxError)) process.stderr.write(`zenarch mcp: ${e instanceof Error ? e.message : String(e)}\n`);
