@@ -23,4 +23,5 @@ The run takes its rows with `node scripts/tasks.mjs next --run phase-7` (PR #395
 | P7-044 | #495 | merged | routing.json, routeFor and setRouting (human only, audited routing.change); 4 tests pass |
 | P7-064 | #500 | merged | buildPack: brief, hand-over, receipts, reports, each labelled and gated; 64 KiB; 3 tests pass |
 | P7-063 | #509 | merged | proposeNext and answerCompensation (approve, handled, decline); git lines shown to copy, board question Q27; row P7-070 added; 2 tests pass |
-| P7-022 | (this PR) | open | review-step.ts (reviewer of another tree, human assigns, verdict receipt) and the receipt field review; row P7-029 added; 4 tests pass |
+| P7-022 | #515 | merged | review-step.ts (reviewer of another tree, human assigns, verdict receipt) and the receipt field review; row P7-029 added; 4 tests pass |
+| P7-023 | (this PR) | open | send-back.ts: a fail verdict, or a failed check with the gate on, returns the task to its lead; 3 send-backs then held; 4 tests pass |
