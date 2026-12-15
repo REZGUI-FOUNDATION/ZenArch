@@ -40,6 +40,7 @@ test("rows: each row names its tool, the sessions tool or the agent adapter's so
   const rows = toRows(report);
   assert.deepEqual(rows.filter((r) => r.session !== undefined).map((r) => r.tool), ["session", "session", "session"]);
   assert.equal(rows.find((r) => r.name === "Builder")?.tool, "agents:paperclip");
+  assert.equal(rows.find((r) => r.name === "Builder")?.container, "c1", "the company id splits the hub");
 });
 
 test("rows: an agent keeps who it reports to as the parent row key; a top agent and sessions have none", () => {

@@ -176,6 +176,7 @@ export const ar: Record<Key, string> = {
   "map.ghostLink": "الصفحة الرسمية (تفتح في تبويب جديد)",
   "map.glow": "الحالة العامة: {state}",
   "map.glowLegend": "توهّج المركز: الحالة الأكثر إلحاحًا، الآن {state}",
+  "map.container": "ضمن {name}",
   "map.legendNote": "كل عقدة تحمل شكلها وكلمتها أيضاً.",
   "map.expand": "أظهر ما تحت {name} ({n} مخفي)",
   "map.collapse": "أخفِ ما تحت {name} ({n})",

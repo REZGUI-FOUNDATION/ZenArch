@@ -93,6 +93,7 @@ The home map becomes the network map: ZenArch in the centre, every tool a node l
 | P1-087 | Centre glow in the overall state, the most urgent wins: red needs you or an agent error, yellow stuck or quota near the limit, green working, grey idle; opacity-only, static under reduced motion, the word in the title and legend | feat | ✅ done | any | P1-050 | - |
 | P1-088 | A calm blue token `auto` (own value, WCAG AA in both themes) and the rule: blue = the assistant carries tasks on its own without the board, shown only from a real signal | design | ✅ done | any | P1-087 | - |
 | P1-089 | A real auto-run signal for the blue glow: the assistant (or a night run from the task board) records that it carries tasks on its own, with start and end, through the event bus and audit log; the map passes it to `overall()` | feat | 🟢 ready | any | P1-088 | - |
+| P1-090 | One hub per container (agent company) so companies of one tool never mix; the container name above its top agent, or under a closed hub, clipped with the full name in the title | feat | ✅ done | any | P1-076 | Real Paperclip on the board PC: two companies (9 and 12 agents) were one collapsed hub named after the tool |
 
 ## Map notes after 0.1.0 (board 15/12/2026, target 1.0.x)
 

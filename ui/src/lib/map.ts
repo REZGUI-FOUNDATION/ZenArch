@@ -2,12 +2,13 @@
 // ring, and each of the tool's sessions or agents fanned out around it. Only the centre links to a tool
 // (AGENTS.md rule 14: everything goes through ZenArch). Pure and deterministic: the same rows always give
 // the same picture, whatever their order. No DOM here.
-import { COMPANY_TOOL } from "./rows.ts";
+import { COMPANY_TOOL, hubOf } from "./rows.ts";
 import type { Kind, Row } from "./rows.ts";
-import { treeSpots } from "./tree.ts";
+import { parents, treeSpots } from "./tree.ts";
 
 /** A tool node: its status is the loudest of its rows; `needs` counts the rows that wait for the human. */
-export interface MapHub { key: string; label: string; x: number; y: number; kind: Kind; needs: number; count: number; reach: number; tree: boolean }
+/** `label`: the tool key; `container`: the name of the container (an agent company), drawn above `lead`, its top agent with the largest tree. */
+export interface MapHub { key: string; label: string; x: number; y: number; kind: Kind; needs: number; count: number; reach: number; tree: boolean; container?: string; lead?: string }
 /** `parent` (company trees only, P1-076): the node it hangs from; absent for a top agent, which hangs from its hub. */
 export interface MapNode { key: string; label: string; kind: Kind; hub: string; x: number; y: number; parent?: string; depth: number }
 /** The "+" add slot (P1-074): where a new tool would go. Its dashed line to the centre is not a route (rule 14). */
@@ -37,13 +38,26 @@ export const ringAngle = (x: number, y: number, rx: number, ry: number) => Math.
 
 const byKey = (a: { key: string }, b: { key: string }) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
 
+/** The top agent with the most agents under it (ties: smallest key); undefined for no rows. */
+export function leadOf(items: readonly { key: string; reportsTo?: string }[]): string | undefined {
+  const up = parents(items);
+  const size = new Map<string, number>();
+  for (const k of up.keys()) {
+    let at: string | undefined = k;
+    let top = k;
+    while (at !== undefined) { top = at; at = up.get(at); }
+    size.set(top, (size.get(top) ?? 0) + 1);
+  }
+  return [...size].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0]?.[0];
+}
+
 export function layout(rows: readonly Row[], max = 30): MapLayout {
   // Keep the loudest rows: needs you, stuck, working, then idle; the cut only ever drops the quietest.
   const rank: Record<Kind, number> = { needs: 0, stuck: 1, working: 2, idle: 3 };
   const kept = [...rows].sort((a, b) => rank[a.kind] - rank[b.kind] || byKey(a, b)).slice(0, Math.max(0, max));
   const groups = new Map<string, Row[]>();
   for (const r of kept) {
-    groups.set(r.tool, [...(groups.get(r.tool) ?? []), r]);
+    groups.set(hubOf(r), [...(groups.get(hubOf(r)) ?? []), r]);
   }
   const keys = [...groups.keys()].sort();
   // Hubs sit on an ellipse, wider than tall, to match the wide map panel.
@@ -56,10 +70,14 @@ export function layout(rows: readonly Row[], max = 30): MapLayout {
     const hx = Math.round(Math.cos(a) * rx);
     const hy = Math.round(Math.sin(a) * ry);
     const members = [...(groups.get(key) ?? [])].sort(byKey);
-    const hub: MapHub = { key, label: key, x: hx, y: hy, kind: "idle", needs: members.filter((r) => r.kind === "needs").length, count: members.length, reach: 0, tree: key.startsWith(COMPANY_TOOL) };
+    const head = members[0];
+    const hub: MapHub = { key, label: head?.tool ?? key, x: hx, y: hy, kind: "idle", needs: members.filter((r) => r.kind === "needs").length, count: members.length, reach: 0, tree: key.startsWith(COMPANY_TOOL) };
     for (const r of members) if (rank[r.kind] < rank[hub.kind]) hub.kind = r.kind;
     hubs.push(hub);
     if (hub.tree) { // an agent company grows as a tree away from the centre, each agent under the one it reports to
+      if (head?.container !== undefined && head.group !== undefined) hub.container = head.group;
+      const lead = leadOf(members);
+      if (lead !== undefined) hub.lead = lead;
       const byRow = new Map(members.map((r) => [r.key, r]));
       for (const s of treeSpots(members, TREE_GAP, STEP, ringOf(0))) {
         const r = byRow.get(s.key);

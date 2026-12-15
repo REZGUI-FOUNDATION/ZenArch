@@ -25,12 +25,17 @@ export interface Row {
   tool: string;
   /** Agents only: the row key of the agent it reports to, as the orchestrator gave it (never guessed). Absent for a top agent. */
   reportsTo?: string;
+  /** Agents only: the id of the container the agent lives in (an agent company for an orchestrator), so two containers of one tool never mix. */
+  container?: string;
 }
 
 /** Tool key of live interactive agent sessions (the role; the screen names it through i18n). */
 export const SESSION_TOOL = "session";
 /** Tool key of the agent company that an adapter reads (the source name is the adapter's own). */
 export const COMPANY_TOOL = "agents:";
+
+/** The hub of a row on the network map: its tool, split per container (board 15/12/2026). */
+export const hubOf = (r: Pick<Row, "tool" | "container">): string => (r.container === undefined ? r.tool : `${r.tool}/${r.container}`);
 
 const RANK: Record<Kind, number> = { needs: 0, stuck: 1, working: 2, idle: 3 };
 
@@ -47,7 +52,7 @@ export function toRows(s: Sitrep): Row[] {
   for (const c of s.agents) {
     for (const a of c.agents) {
       if (a.ended) continue;
-      const row: Row = { key: `a:${c.source}:${c.company}:${a.agent}`, name: a.name, where: c.companyName ?? c.company, group: c.companyName ?? c.company, tool: COMPANY_TOOL + c.source, kind: a.needsYou ? "needs" : a.state, paused: a.paused };
+      const row: Row = { key: `a:${c.source}:${c.company}:${a.agent}`, name: a.name, where: c.companyName ?? c.company, group: c.companyName ?? c.company, tool: COMPANY_TOOL + c.source, container: c.company, kind: a.needsYou ? "needs" : a.state, paused: a.paused };
       if (a.reportsTo) row.reportsTo = `a:${c.source}:${c.company}:${a.reportsTo}`;
       if (a.state === "stuck" && a.error !== undefined) row.note = a.error;
       rows.push(row);

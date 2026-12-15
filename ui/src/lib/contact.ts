@@ -8,7 +8,7 @@ import { COMPANY_TOOL, SESSION_TOOL } from "./rows.ts";
 /** A link flows while its tool sent a signal in the last minute. */
 export const LIVE_MS = 60_000;
 
-/** Tool key to the time (ms) of its latest signal; a tool with no signal is absent. */
+/** Hub key (rows.ts hubOf) to the time (ms) of its latest signal; a hub with no signal is absent. */
 export function lastContact(s: Sitrep, activity: readonly ActivityItem[] | undefined): Map<string, number> {
   const out = new Map<string, number>();
   const note = (key: string, iso: string | undefined) => {
@@ -16,7 +16,7 @@ export function lastContact(s: Sitrep, activity: readonly ActivityItem[] | undef
     if (Number.isFinite(t) && t > (out.get(key) ?? 0)) out.set(key, t);
   };
   for (const x of activity ?? []) note(SESSION_TOOL, x.ts);
-  for (const c of s.agents) for (const a of c.agents) note(COMPANY_TOOL + c.source, a.lastHeartbeatAt);
+  for (const c of s.agents) for (const a of c.agents) note(`${COMPANY_TOOL}${c.source}/${c.company}`, a.lastHeartbeatAt); // per container hub (rows.ts hubOf)
   return out;
 }
 
