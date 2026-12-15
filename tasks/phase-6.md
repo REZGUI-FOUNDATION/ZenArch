@@ -11,12 +11,12 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
 | P6-001 | Phone access: how the phone reaches the cockpit (a private network the user chooses, or the agent tool's native remote control), pairing a phone, sign-in, off by default | design | ✅ done | any | - | [design](../docs/design/P6-001-phone-access.md) |
-| P6-002 | Installable web app and push: manifest, service worker, what a push may carry; whether a private-network address is a secure context for them [TO VERIFY] | design | 🟢 ready | any | - | [Q2](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P6-002 | Installable web app and push: manifest, service worker, what a push may carry; whether a private-network address is a secure context for them [TO VERIFY] | design | ✅ done | any | - | [design](../docs/design/P6-002-web-app-push.md) |
 | P6-003 | Server: a second listener on the address the user picks, off by default, phone sign-in required; the `127.0.0.1` listener unchanged (board Q1: A) | feat | 🟢 ready | any | P6-001, P6-012 | [design](../docs/design/P6-001-phone-access.md) |
 | P6-004 | Core: paired phones in the control state (pair with a code shown on the PC screen, list, revoke), human source only, audited | feat | 🟢 ready | any | P6-001, P5-011 | [design](../docs/design/P6-001-phone-access.md) |
 | P6-005 | UI: phone layout of the cockpit: Needs you first, the decision card at full width | feat | 🎨 design | any | P6-001, P2-044 | - |
-| P6-006 | UI: web app manifest and a service worker that caches the UI shell only, never data | feat | 🎨 design | any | P6-002 | - |
-| P6-007 | Push: one push when Needs you changes, its content limited by the send gate (board Q2) | feat | 🙋 board | any | P6-002, P4-028, P2-091 | [Q2](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P6-006 | UI: web app manifest and a service worker that caches the UI shell only, never data | feat | 🟢 ready | any | P6-002 | [design](../docs/design/P6-002-web-app-push.md) |
+| P6-007 | Push: one push when Needs you changes, its content limited by the send gate (board Q2) | feat | 🙋 board | any | P6-002, P6-015, P4-028, P2-091 | [Q2](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 | P6-008 | The attention manager on the phone: levels and quiet hours decide which push goes out | feat | 🎨 design | any | P6-007, P2-092 | - |
 | P6-009 | Test: a decision answered from a phone-size browser through the second listener, audited with the human source and the paired phone (milestone M6-A) | test | 🎨 design | any | P6-003, P6-004, P6-005, P6-013 | - |
 | P6-010 | Live check on a real phone: pair, install, answer a decision, revoke [TO VERIFY] which phone browsers to cover | test | 🎨 design | day | P6-009 | - |
@@ -24,6 +24,7 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 | P6-012 | Core: phone settings in the control document `phone.json` (off by default, address, port), the pure private-address check against the PC's interfaces, human source only, audited | feat | 🟢 ready | any | P6-001 | [design](../docs/design/P6-001-phone-access.md) |
 | P6-013 | Server: the `/pair` page and route on the second listener, the phone cookie, and the allow-list of phone writes | feat | 🟢 ready | any | P6-003, P6-004 | [design](../docs/design/P6-001-phone-access.md) |
 | P6-014 | UI: Settings, Phone: turn it on, pick the address, show a pairing code, list and revoke phones | feat | 🟢 ready | any | P6-012, P6-013 | [design](../docs/design/P6-001-phone-access.md) |
+| P6-015 | Server: HTTPS on the second listener with a certificate and key the user already has (two file paths in `phone.json`), the phone cookie then `Secure` | feat | 🟢 ready | any | P6-003 | [design](../docs/design/P6-002-web-app-push.md) |
 
 ## B. First chat channel (M6-B)
 
