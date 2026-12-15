@@ -1,6 +1,6 @@
 # P3-004: CLI and MCP actions through the policy engine
 
-Task [P3-004](../../tasks/later.md), milestone M3-D. Status: design, written 15/12/2026 by the phase 3 cloud run.
+Task [P3-004](../../tasks/phase-3.md), milestone M3-D. Status: design, written 15/12/2026 by the phase 3 cloud run.
 
 ## Problem
 Phase 3 adds things agents and the human can **do** through ZenArch: create or move a task, hand it to a lead, report on it, ask the human, take a lock. Today the MCP server is read only (plus the channel reply), and the CLI only reads or records auto runs. Each new action must pass the policy engine (ENTITY-MODEL, section 3: there is no other way down) and the audit log (rule 14), whoever asks.
@@ -37,4 +37,4 @@ Phase 3 adds things agents and the human can **do** through ZenArch: create or m
 - **Q6**: what source a CLI write carries.
 
 ## Split
-Rows P3-039 to P3-044 in [tasks/later.md](../../tasks/later.md).
+Rows P3-039 to P3-044 in [tasks/phase-3.md](../../tasks/phase-3.md).

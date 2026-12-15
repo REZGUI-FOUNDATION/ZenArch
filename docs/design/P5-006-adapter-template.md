@@ -1,6 +1,6 @@
 # P5-006: adapter template
 
-Task [P5-006](../../tasks/later.md), milestone M5-F. Status: design, written 15/12/2026 by the phase 5 cloud run.
+Task [P5-006](../../tasks/phase-5.md), milestone M5-F. Status: design, written 15/12/2026 by the phase 5 cloud run.
 
 ## Problem
 Exit condition of phase 5: a developer adds a tool in under an hour from a template [TO VERIFY by a volunteer trial]. Two real adapters exist (`src/adapters/claude-code/`, `src/adapters/paperclip/`), but nothing says which parts are the pattern and which are tool details.
@@ -23,4 +23,4 @@ The template starts read only and loopback only; a test fails if the client acce
 The template's own tests in CI; a test that the template folder has every file the README names.
 
 ## Split
-Rows P5-038 to P5-041 in [tasks/later.md](../../tasks/later.md).
+Rows P5-038 to P5-041 in [tasks/phase-5.md](../../tasks/phase-5.md).

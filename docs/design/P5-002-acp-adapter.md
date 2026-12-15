@@ -1,6 +1,6 @@
 # P5-002: a generic ACP adapter
 
-Task [P5-002](../../tasks/later.md), milestone M5-B. Status: design, written 15/12/2026 by the phase 5 cloud run.
+Task [P5-002](../../tasks/phase-5.md), milestone M5-B. Status: design, written 15/12/2026 by the phase 5 cloud run.
 
 ## Problem
 Each interactive agent CLI needs its own adapter today. The Agent Client Protocol (ACP) is one protocol many agents speak, so one adapter could cover several. Milestone M5-B: two ACP tools show in a test.
@@ -38,4 +38,4 @@ Every launch is audited with its command and folder. Permission answers go throu
 A fake ACP agent (a small Node script speaking the protocol) for: start, prompt, updates folded to states, a permission request turned into a card, no answer means reject, unknown methods refused, process exit turns idle.
 
 ## Split
-Rows P5-026 to P5-030 in [tasks/later.md](../../tasks/later.md). Launching ACP agents at all: board question Q11.
+Rows P5-026 to P5-030 in [tasks/phase-5.md](../../tasks/phase-5.md). Launching ACP agents at all: board question Q11.

@@ -1,6 +1,6 @@
 # P4-001: third-party plugins in their own process
 
-Task [P4-001](../../tasks/later.md), milestone M4-A. Status: design, written 15/12/2026 by the phase 4 cloud run.
+Task [P4-001](../../tasks/phase-4.md), milestone M4-A. Status: design, written 15/12/2026 by the phase 4 cloud run.
 
 ## Problem
 `src/core/loader.ts` imports a plugin into the core's own process. A plugin can then read and write any file the user can, start programs and open sockets. The manifest already declares `permissions.fs`, `net`, `exec` and `actions` (`src/core/manifest.ts`), but nothing enforces them. Milestone M4-A is done when an undeclared write by a plugin is refused, in a test.
@@ -42,4 +42,4 @@ A quick check on Node 22 (15/12/2026): a forked child started with `--permission
 - Host: a crashing child marks the plugin `crashed`, the host keeps running; disable kills a child that ignores `dispose`.
 
 ## Split
-Rows P4-010 to P4-016 in [tasks/later.md](../../tasks/later.md).
+Rows P4-010 to P4-016 in [tasks/phase-4.md](../../tasks/phase-4.md).

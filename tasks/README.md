@@ -2,7 +2,8 @@
 
 The public list of every task, phase by phase. [ROADMAP.md](../ROADMAP.md) says **what** each phase delivers; these files say **which small tasks** get it there and where each one stands. Any developer or AI agent can pick the next task from here without asking anyone, and everybody stays in step.
 
-- One file per phase: [phase-1.md](phase-1.md) (0.1.0 release and leftovers), [phase-2.md](phase-2.md) (Decision room, the current phase) and [later.md](later.md) (phases 3 to 5, still coarse).
+- One file per phase: [phase-1.md](phase-1.md) (0.1.0 release and leftovers), [phase-2.md](phase-2.md) (Decision room), [phase-3.md](phase-3.md) (Orders and tasks), [phase-4.md](phase-4.md) (Hardening) and [phase-5.md](phase-5.md) (Wider command). A later phase gets its own `phase-<n>.md` the same way.
+- A row lives only in the file of its phase. `later.md` is gone: if a merge brings it back, move your change to the row in the phase file and delete it.
 - One task = one pull request under 200 changed lines (AGENTS.md size ladder). Anything bigger is split here first.
 - The milestones above these tasks are in [docs/roadmap/](../docs/roadmap/README.md). A milestone's status is derived from its tasks, so a PR that changes a row may also change its milestone row; `check` says when.
 - The table is the truth. Numbers about it come only from `node scripts/tasks.mjs stats` (rule 11).

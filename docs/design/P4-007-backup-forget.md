@@ -1,6 +1,6 @@
 # P4-007: backup, restore and "forget this"
 
-Task [P4-007](../../tasks/later.md), milestone M4-G. Status: design, written 15/12/2026 by the phase 4 cloud run.
+Task [P4-007](../../tasks/phase-4.md), milestone M4-G. Status: design, written 15/12/2026 by the phase 4 cloud run.
 
 ## Problem
 Everything ZenArch keeps is in the data home (`~/.zenarch` or `ZENARCH_HOME`): the journal (`events/`), the audit log (`audit/`), settings, decisions, uploads, and the SQLite index, which is rebuildable. There is no way to back it up, bring it back, or remove one session's data on request. Milestone M4-G: a restore brings back the same state; forgotten data is gone.
@@ -35,4 +35,4 @@ All three are core actions started by the human (CLI with `--yes`, or a write ro
 - Forget: the session's lines, uploads and decision files are gone, other sessions untouched, the index has no row for it, the audit still verifies (milestone).
 
 ## Split
-Rows P4-046 to P4-051 in [tasks/later.md](../../tasks/later.md).
+Rows P4-046 to P4-051 in [tasks/phase-4.md](../../tasks/phase-4.md).

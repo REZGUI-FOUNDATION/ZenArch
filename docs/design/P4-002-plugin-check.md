@@ -1,6 +1,6 @@
 # P4-002: plugin check, sha256 lock, pinned versions and rollback
 
-Task [P4-002](../../tasks/later.md), milestone M4-B. Status: design, written 15/12/2026 by the phase 4 cloud run.
+Task [P4-002](../../tasks/phase-4.md), milestone M4-B. Status: design, written 15/12/2026 by the phase 4 cloud run.
 
 ## Problem
 ZenArch loads a plugin from a local folder (`src/core/loader.ts`). Nothing records what that folder held when the user trusted it, so a changed file goes unseen. The manifest has an optional `sha256` but nothing computes or checks it. Milestone M4-B is done when a changed plugin file is detected and rollback works.
@@ -41,4 +41,4 @@ ZenArch loads a plugin from a local folder (`src/core/loader.ts`). Nothing recor
 - Load gate: change one file after accept, the loader refuses (milestone test). Rollback restores the earlier hash.
 
 ## Split
-Rows P4-017 to P4-023 in [tasks/later.md](../../tasks/later.md).
+Rows P4-017 to P4-023 in [tasks/phase-4.md](../../tasks/phase-4.md).
