@@ -36,4 +36,5 @@ One line per task taken by the unattended cloud run (board brief of 15/12/2026).
 | P3-063 | #381 | merged | `docs/receipts.md` |
 | P3-017 | #383 | merged | One catch-up run at start (board answer Q2): `tick(..., { catchUp })`, set on the first pass of `startRecurring` only |
 | P3-048 | #385 | merged | `zenarch setup` adds the lock hook (PreToolUse on Edit, Write and NotebookEdit, sync, and SessionEnd), keeps it apart from the observer, and removes it on `--remove` (board answer Q7) |
-| P3-025 | (this PR) | open | `src/core/leads.ts` (control document `leads.json`, human only) and `POST /api/agents/lead` (audited); register rows show `mayLead` (board answer Q4); milestone M3-B done |
+| P3-025 | #388 | merged | `src/core/leads.ts` (control document `leads.json`, human only) and `POST /api/agents/lead` (audited); register rows show `mayLead` (board answer Q4); milestone M3-B done |
+| P3-064 | (this PR) | open | `src/core/limits.ts`: lead cap in `control/limits.json` (1 until measured), human only; `leadSlots` gives the free slots from running delegations |

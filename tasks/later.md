@@ -69,7 +69,7 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P3-061 | The human may close a task without evidence; the card keeps the label "closed by you, no evidence" (board 15/12/2026, Q8) | feat | ✅ done | any | P3-059 | [Q8](../docs/design/BOARD_QUESTIONS_P3.md) |
 | P3-062 | UI: receipt panel: the claim, then the proof, then the effect and the undo | feat | 🟢 ready | any | P3-059, P3-060 | - |
 | P3-063 | Docs: `docs/receipts.md` (claim and proof, the done gate, honest undo) | docs | ✅ done | any | P3-059 | - |
-| P3-064 | Core: the lead cap in the control document `limits.json` (1 until board question Q9), human source only; the dispatcher keeps the rest queued | feat | 🟢 ready | any | P3-009, P3-010, P3-026 | - |
+| P3-064 | Core: the lead cap in the control document `limits.json` (1 until board question Q9), human source only; the dispatcher keeps the rest queued | feat | ✅ done | any | P3-009, P3-010, P3-026 | - |
 | P3-065 | Script: `scripts/measure-leads.mjs` prints memory and CPU of ZenArch and each interactive session, once a second | chore | 🟢 ready | any | P3-009 | - |
 | P3-066 | Measure 1, 2 and 3 leads on a dual-core 8 GB laptop with the script | research | 🟢 ready | day | P3-065 | - |
 | P3-067 | Default lead cap: the largest number in the measured table whose peak memory leaves at least 2 GB free (board 15/12/2026, Q9) | feat | 🟢 ready | any | P3-066, P3-064 | [Q9](../docs/design/BOARD_QUESTIONS_P3.md) |
