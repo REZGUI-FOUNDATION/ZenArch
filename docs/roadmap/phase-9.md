@@ -15,7 +15,7 @@ ZenArch reaches the human's day and the physical world, safely: observe first, a
 | ID | Milestone | What you get | Done when | Status | Tasks |
 |---|---|---|---|---|---|
 | M9-A | Life dashboard | Mail, calendar and reminders, local only | A day planned from ZenArch | 🔨 doing | P9-001 to P9-009 |
-| M9-B | Voice and camera | Local voice first; camera only on request | A spoken order reaches a card | 🟢 ready | P9-020 to P9-027 |
+| M9-B | Voice and camera | Local voice first; camera only on request | A spoken order reaches a card | 🔨 doing | P9-020 to P9-028 |
 | M9-C | Browser and computer control | Through the model's native tools, under the policy engine | Every action passes a card at its risk level | 🟢 ready | P9-040 to P9-046 |
 | M9-D | Devices and places | Home, cameras, energy, network as plugins; observe first, then L3 actions with approval | The exit week passes | 🟢 ready | P9-060 to P9-071 |
 | M9-E | Phase exit | A real home observed for a week, then one approved action, then the release | The exit condition passes | 🙋 board | P9-080 to P9-081 |

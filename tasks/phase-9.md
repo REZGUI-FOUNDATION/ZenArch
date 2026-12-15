@@ -33,14 +33,15 @@ Rows are coarse: they are split again when phase 8 ends. A build row stays `desi
 
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
-| P9-020 | Voice, local first: speech to text is not bundled in the core; push to talk only, a visible sign while listening; a spoken order becomes a card, never an action | design | 🟢 ready | any | - | [Q17](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P9-021 | Camera on explicit request only: one photo or a short clip, a visible sign, labelled S2, kept in the data home | design | 🟢 ready | any | - | - |
-| P9-022 | Plugin: speech to text in the way the board picks (Q17), isolated, off by default | feat | 🙋 board | any | P9-020, P4-015 | [Q17](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P9-023 | Core: a spoken order becomes a draft card with the text shown; the human confirms before any action | feat | 🎨 design | any | P9-020, P3-039 | - |
-| P9-024 | UI: push-to-talk button with a visible sign while listening | feat | 🎨 design | any | P9-022, P9-023 | - |
-| P9-025 | UI: camera capture on request into the capture route | feat | 🎨 design | any | P9-021, P6-064 | - |
-| P9-026 | Test: a recorded spoken order reaches a card and nothing runs before the human confirms (milestone M9-B) | test | 🎨 design | any | P9-023 | - |
-| P9-027 | Docs: `docs/voice.md` (where audio goes, the camera rule) | docs | 🎨 design | any | P9-026 | - |
+| P9-020 | Voice, local first: speech to text is not bundled in the core; push to talk only, a visible sign while listening; a spoken order becomes a card, never an action | design | ✅ done | any | - | [design](../docs/design/P9-020-voice.md) |
+| P9-021 | Camera on explicit request only: one photo or a short clip, a visible sign, labelled S2, kept in the data home | design | ✅ done | any | - | [design](../docs/design/P9-021-camera.md) |
+| P9-022 | Plugin: speech to text in the way the board picks (Q17), isolated, off by default | feat | 🟢 ready | any | P9-020, P4-015 | [Q17](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P9-023 | Core: a spoken order becomes a draft card with the text shown; the human confirms before any action | feat | 🟢 ready | any | P9-020, P9-028 | - |
+| P9-024 | UI: push-to-talk button with a visible sign while listening | feat | 🟢 ready | any | P9-022, P9-023 | - |
+| P9-025 | UI: camera capture on request into the capture route | feat | 🟢 ready | any | P9-021, P6-064 | - |
+| P9-026 | Test: a recorded spoken order reaches a card and nothing runs before the human confirms (milestone M9-B) | test | 🟢 ready | any | P9-022, P9-023 | - |
+| P9-027 | Docs: `docs/voice.md` (where audio goes, the camera rule) | docs | 🟢 ready | any | P9-026 | - |
+| P9-028 | Server: `POST /api/voice/transcribe` on loopback: the clip in memory to the `speech-to-text` plugin, refused when that plugin declares `net`, size and time limits | feat | 🟢 ready | any | P9-022 | [design](../docs/design/P9-020-voice.md) |
 
 ## C. Browser and computer control (M9-C)
 

@@ -143,7 +143,7 @@ No built-in models in the core. Some browser speech services send audio to a ser
 - B. The browser's speech service, with a clear notice.
 - C. No voice in phase 9; type only.
 
-Your answer:
+Your answer: A. A local speech plugin the user installs, isolated, off by default; the browser's speech service only where it is shown to stay on the device (board 15/12/2026, by its standing answer)
 
 ## Q18. Which browser and computer actions are never allowed from a model? (P9-043)
 - **A. L4 (never): typing a password or payment details, changing account security settings, and every deny-list case. L3 (approval with the effect shown): payments, purchases, sending messages, submitting forms with personal data.** (Recommended.)
