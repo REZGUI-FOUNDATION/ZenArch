@@ -5,6 +5,7 @@
 // P1-078: drag a hub or an agent and the map stretches like rubber, then settles (useElastic).
 // Board 14/12/2026: the centre drags too, links are elastic curves, and an open hub shows its agents as plain linked nodes.
 // Board 15/12/2026: the centre glows in the overall state (lib/glow.ts), the most urgent wins; the word is in its title and the legend.
+// The glow is a tight ring on the edge of the centre circle (board note 15/12/2026), never a wide halo.
 // Board 15/12/2026: one node per tool; its containers (each agent company, or each project folder of sessions when there
 // are two or more) branch from it with their name, and their rows hang from them. Each tool and container has a +/- toggle.
 // P1-073: Shift+drag, right-drag or a two-finger twist turns the map; [ ] turn by 15 degrees; the compass or N goes back to north.
@@ -40,8 +41,10 @@ const WORD: Record<Kind, Key> = { needs: "state.needs", working: "state.working"
 /** The glow's colour and word: the row states, plus the blue auto run (board 15/12/2026). */
 const GLOW_TINT: Record<Glow, string> = { ...TINT, autorun: "auto" };
 const GLOW_WORD: Record<Glow, Key> = { ...WORD, autorun: "state.autorun" };
-/** Peak opacity of each centre glow: soft, and idle barely there. */
-const GLOW: Record<Glow, number> = { needs: 0.3, stuck: 0.26, autorun: 0.24, working: 0.22, idle: 0.08 };
+/** Peak opacity of each centre glow, at the edge of the centre circle: a tight ring (board 15/12/2026), idle barely there. */
+const GLOW: Record<Glow, number> = { needs: 0.42, stuck: 0.36, autorun: 0.34, working: 0.3, idle: 0.12 };
+/** Outer radius of the glow: it fades out 14 units past the centre circle (r 44), so it hugs the edge, never a wide halo. */
+const GLOW_R = 58;
 const UNKNOWN: QuotaCell = { recorded: false, why: "" };
 
 /** The small status badge: shape and colour together, so colour never comes alone. */
@@ -219,7 +222,7 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
           onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onContextMenu={(e) => e.preventDefault()} role="group" aria-label={t("map.title")}>
           <defs>
             {(Object.keys(GLOW) as Glow[]).map((g) => (
-              <radialGradient key={g} id={`map-glow-${g}`}><stop offset=".45" stopColor={`var(--${GLOW_TINT[g]})`} stopOpacity={GLOW[g]} /><stop offset="1" stopColor={`var(--${GLOW_TINT[g]})`} stopOpacity="0" /></radialGradient>
+              <radialGradient key={g} id={`map-glow-${g}`}><stop offset=".74" stopColor={`var(--${GLOW_TINT[g]})`} stopOpacity={GLOW[g]} /><stop offset="1" stopColor={`var(--${GLOW_TINT[g]})`} stopOpacity="0" /></radialGradient>
             ))}
           </defs>
           <g transform={`rotate(${rot})`}>
@@ -297,7 +300,7 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
             onPointerDown={grab(CENTRE)} onClick={tap(onAssistant)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onAssistant(); } }}>
             <title>{`${t("map.assistant")} · ${glowWord}`}</title>
             {(Object.keys(GLOW) as Glow[]).map((g) => ( // one layer per state, crossfaded by opacity only (composite-only, no layout)
-              <g key={g} className={g === glow && g === "needs" ? "map-glow-pulse" : undefined}><circle r="84" fill={`url(#map-glow-${g})`} className="map-glow" data-on={g === glow} /></g>
+              <g key={g} className={g === glow && g === "needs" ? "map-glow-pulse" : undefined}><circle r={GLOW_R} fill={`url(#map-glow-${g})`} className="map-glow" data-on={g === glow} /></g>
             ))}
             <g className="map-hold">
             <circle r="44" className="fill-raised stroke-torii" strokeOpacity=".6" strokeWidth="1.5" />
