@@ -3,7 +3,7 @@
 Two guards that watch what agents do without slowing them down. Design: [docs/design/P4-006-budgets-secret-check.md](design/P4-006-budgets-secret-check.md).
 
 ## Budgets
-> State (15/12/2026): the rules, the check and the counters are built. A `stop` budget does not stop anything yet: the policy engine that will deny the next request is not built (P2-032, then P4-041). No budget is set by default; that is a board question ([Q5](design/BOARD_QUESTIONS_P45.md)).
+> State (15/12/2026): the rules, the check and the counters are built. A `stop` budget does not stop anything yet: the policy engine that will deny the next request is not built (P2-032, then P4-041). By default no budget stops anything; one warn-only line appears under "Needs you" when the status line reports the 5-hour limit at 80 % or more. A rule you write for `limit-5h-percent` replaces it (board 15/12/2026, [Q5](design/BOARD_QUESTIONS_P45.md)).
 
 A budget rule:
 ```json
