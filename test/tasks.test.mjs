@@ -85,3 +85,17 @@ test("the runs of this repository are consistent with its tasks", () => {
   const dir = path.resolve("tasks");
   assert.deepEqual(checkRuns(loadRuns(dir), loadTasks(dir)), []);
 });
+
+test("two-digit phases: P10 rows and M10 milestones sort and count by number, not by text", () => {
+  const r = [
+    ...parseTasks(HEAD + "| P10-001 | a | feat | 🟢 ready | any | - | - |\n| P10-002 | b | test | 🎨 design | any | P10-001 | - |\n", "phase-10.md"),
+    ...parseTasks(HEAD + "| P9-001 | c | feat | 🟢 ready | any | - | - |\n", "phase-9.md"),
+  ];
+  assert.deepEqual(checkTasks(r), []);
+  assert.equal(nextTask(r)?.id, "P9-001");
+  assert.equal(nextTask(r.filter((x) => x.id !== "P9-001"))?.id, "P10-001");
+  assert.equal(stats(r).P10.ready, 1);
+  assert.equal(tasksOf("P10-001 to P10-002", r).found.length, 2);
+  const ms = parseMilestones(MHEAD + "| M10-A | x | y | z | 🟢 ready | P10-001 to P10-002 |\n", "m.md");
+  assert.deepEqual(checkMilestones(ms, r), []);
+});
