@@ -10,6 +10,7 @@ import type { ActionEnvelope, ActionKind } from "./actions.ts";
 import { AuditLog } from "./audit.ts";
 import { readTrustedProjects } from "./autonomy-store.ts";
 import type { Source } from "./control.ts";
+import { delegateChild } from "./delegate.ts";
 import { defineEvent, EventBus } from "./events.ts";
 import { handoffHandler } from "./handoff.ts";
 import { createTask, editTask, moveTask, readTasks } from "./tasks.ts";
@@ -44,6 +45,7 @@ export const HANDLERS: Partial<Record<ActionKind, Handler>> = {
   "task.edit": (home, a, now) => editTask(home, a.source, a.target, a.params, now),
   "task.move": (home, a, now) => moveTask(home, a.source, a.target, a.params["status"], now),
   "task.handoff": handoffHandler,
+  "task.delegate": delegateChild,
   "lock.take": (home, a, now) => {
     const got = takeLock(home, a.target, holder(a.source), now);
     if (!got.ok) throw new Error("another session holds this file");

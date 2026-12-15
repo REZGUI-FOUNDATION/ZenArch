@@ -5,7 +5,7 @@
 import type { Source } from "./control.ts";
 import { checkFields, STATUSES } from "./tasks.ts";
 
-export const ACTION_KINDS = ["task.create", "task.edit", "task.move", "task.handoff", "task.report", "task.ask", "lock.take", "lock.release"] as const;
+export const ACTION_KINDS = ["task.create", "task.edit", "task.move", "task.handoff", "task.report", "task.ask", "lock.take", "lock.release", "task.delegate"] as const;
 export type ActionKind = (typeof ACTION_KINDS)[number];
 
 export interface ActionEnvelope {
@@ -86,6 +86,12 @@ const PARAMS: Record<ActionKind, (p: Record<string, unknown>) => Check> = {
   "task.ask": (p) => {
     const bad = onlyFields(p, ["question"]) ?? text(p["question"], MAX_QUESTION, "the question");
     return bad === undefined ? { params: { question: p["question"] } } : { error: bad };
+  },
+  "task.delegate": (p) => {
+    const bad = onlyFields(p, ["title", "goal", "lead"]) ?? text(p["title"], 200, "the title", true) ?? (p["goal"] === undefined ? undefined : text(p["goal"], 16 * 1024, "the goal"));
+    if (bad !== undefined) return { error: bad };
+    if (typeof p["lead"] !== "string" || !/^session:[A-Za-z0-9-]{1,100}$/.test(p["lead"])) return { error: "the lead is a session of the register" };
+    return { params: { ...p } };
   },
   "lock.take": (p) => {
     const bad = onlyFields(p, []);
