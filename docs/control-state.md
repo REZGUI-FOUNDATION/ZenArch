@@ -35,6 +35,6 @@ Each line is one record:
 
 ## What this guarantees, and what it does not
 - **Guaranteed and tested:** deleting `index.db` and rebuilding it leaves every file in `control/` byte for byte the same (`test/control-rebuild.test.ts`, milestone M3-G).
-- **Not a backup.** The control state is the part of the home that a backup must include. Backup and restore come with phase 4 (P4-007).
+- **Not a backup.** The control state is the part of the home that a backup must include. See [backup.md](backup.md) for backup, restore and forget.
 - **Not a lock between computers.** One ZenArch process writes it. Do not share the home folder between two running ZenArch servers.
 - **Edit by hand at your own risk.** The files are plain text on purpose, so you can read them. A hand edit that breaks a line is reported and skipped, not repaired.
