@@ -56,7 +56,7 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | P2-042 | Count of open decisions in the tab name and the page title | feat | 🎨 design | any | P2-041 | - |
 | P2-043 | Keyboard: allow, deny and next with single keys, shown in the shortcuts help | feat | 🎨 design | any | P2-041 | - |
 | P2-044 | Phone layout of the decision card | feat | 🎨 design | any | P2-041 | - |
-| P2-045 | Script: share of permission requests answered from Needs-you over the last 7 days (from the audit) | feat | 🟢 ready | any | P2-005 | - |
+| P2-045 | Script: share of permission requests answered from Needs-you over the last 7 days (from the audit) | feat | ✅ done | any | P2-005 | - |
 
 ## E. Emergency stop
 
