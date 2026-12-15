@@ -179,7 +179,7 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P5-035 | Core: recipe runner with audit and reverse rollback (confirm: board question Q12) | feat | 🙋 board | board | P5-034 | [Q12](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P5-036 | Recipe: Claude Code hooks for ZenArch (what `zenarch setup` does) | feat | 🟢 ready | any | P5-035 | - |
 | P5-037 | UI: install wizard (questions, steps, "ready" only when tests pass) | feat | 🟢 ready | any | P5-036 | - |
-| P5-038 | Template: `templates/adapter/` with client, normalizer, plugin, fixture and tests | feat | 🟢 ready | any | P5-006 | - |
+| P5-038 | Template: `templates/adapter/` with client, normalizer, plugin, fixture and tests | feat | ✅ done | any | P5-006 | - |
 | P5-039 | CI: type-check and test the template | test | 🟢 ready | any | P5-038 | - |
 | P5-040 | Docs: `docs/adapters.md` (families, allowed signals, fixtures) | docs | 🟢 ready | any | P5-038 | - |
 | P5-041 | Volunteer trial: add a tool from the template in under an hour (milestone M5-F) | research | 🟢 ready | any | P5-040 | - |
