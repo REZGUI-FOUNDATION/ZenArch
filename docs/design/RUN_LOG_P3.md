@@ -8,4 +8,5 @@ One line per task taken by the unattended cloud run (board brief of 15/12/2026).
 | P1-096 | #275 | merged | Local model card lists the saved gateways with add, edit, test, remove; seen in `zenarch demo` (English only) |
 | P1-097 | #278 | merged | Model picker: one source per saved gateway with its own models; one click makes it active; seen in `zenarch demo` (English only) |
 | P1-098 | #280 | merged | `docs/local-model.md`: several saved gateways, key files, audit actions; fixed the stale "no system prompt" line; P1-035 closed |
-| P3-001, P3-007 | (this PR) | open | Design notes; rows P3-010 to P3-022; board questions Q2 and Q3 |
+| P3-001, P3-007 | #281 | merged | Design notes; rows P3-010 to P3-022; board questions Q2 and Q3 |
+| P3-010 | (this PR) | open | `src/core/control.ts`: documents with temp file + rename, record logs with seq and source, torn lines reported |

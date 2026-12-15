@@ -15,7 +15,7 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P3-007 | Control state kept apart from the rebuildable index | design | ✅ done | any | - | [design](../docs/design/P3-007-control-state.md) |
 | P3-008 | Receipts with effect and undo; "done" refused without evidence | design | 🎨 design | any | - | - |
 | P3-009 | Default cap on concurrent delegated leads, measured on a dual-core 8 GB laptop | research | 🎨 design | day | - | - |
-| P3-010 | Core: control store `src/core/control.ts`: `<home>/control/` owner-only; JSON documents with temp file + rename; JSONL record logs with seq, ts, source and op; a torn last line skipped and reported; fixed names only | feat | 🟢 ready | any | P3-007 | - |
+| P3-010 | Core: control store `src/core/control.ts`: `<home>/control/` owner-only; JSON documents with temp file + rename; JSONL record logs with seq, ts, source and op; a torn last line skipped and reported; fixed names only | feat | ✅ done | any | P3-007 | - |
 | P3-011 | Test: deleting and rebuilding the index loses no control record (milestone M3-G) | test | 🟢 ready | any | P3-010 | - |
 | P3-012 | Docs: `docs/control-state.md`, and ENTITY-MODEL section 7 marked built | docs | 🟢 ready | any | P3-011 | - |
 | P3-013 | Core: task records in `control/tasks.jsonl` and their pure fold (create, edit, move, archive; seven statuses; source on each change) | feat | 🟢 ready | any | P3-010 | - |
