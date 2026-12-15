@@ -9,6 +9,7 @@ import { AuditLog } from "../core/audit.ts";
 import { startDecisionCleaner } from "../core/decisions-clean.ts";
 import { EventBus } from "../core/events.ts";
 import { startRecurring } from "../core/recurring.ts";
+import { startSecretsAudit } from "../core/secrets-audit.ts";
 import { Registry } from "../core/registry.ts";
 import { startServer } from "./http.ts";
 import type { Activity, RunningServer } from "./http.ts";
@@ -68,6 +69,8 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   // Recurring tasks (P3-015): due tasks are created once a minute while the server runs, each audited.
   const schedulerAudit = new AuditLog(options.home);
   const recurring = startRecurring(options.home, (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
+  // Files an agent wrote with a secret in them (P4-060): one audit entry per journal line, once a minute.
+  const secrets = startSecretsAudit(options.home, (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
   const port = options.port;
   const activity: Activity = { inFlight: 0, lastEnd: 0 };
   const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), tasksRoute(options.home), catalogRoute()];
@@ -102,6 +105,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
       checker?.stop();
       cleaner.stop();
       recurring.stop();
+      secrets.stop();
       stream.close();
       await server.close();
       for (const name of ["paperclip", "claude-code"]) if (registry.state(name) === "enabled") await registry.disable(name);
