@@ -42,26 +42,32 @@ Rows are coarse: they are split again when phase 6 ends. A build row stays `desi
 
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
-| P7-040 | Models tab and the orchestra lead: what it lists, what may be routed where, by rules the human writes | design | 🟢 ready | any | - | [Q9](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P7-041 | Model-free evals: a set of tasks with checks by rules (tests, expected files), run on demand, results in the journal | design | 🟢 ready | any | - | - |
-| P7-042 | Core: the model list from signals: each session's model as its tool reports it, each saved gateway's models, or "not recorded" with the reason | feat | 🎨 design | any | P7-040, P1-095 | - |
-| P7-043 | UI: Models tab, read only | feat | 🎨 design | any | P7-042 | - |
-| P7-044 | Core: routing rules (a kind of task to a target), human source only, audited; each routed request passes the policy engine (board Q9) | feat | 🙋 board | any | P7-040, P2-032 | [Q9](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P7-045 | Core: the eval runner: a task, its checks, its result; never a model as the judge | feat | 🎨 design | any | P7-041, P7-021 | - |
-| P7-046 | Test: work routed by a rule and checked by an eval (milestone M7-C) | test | 🎨 design | any | P7-044, P7-045 | - |
-| P7-047 | Docs: `docs/models.md` (the tab, routing rules, evals, what never changes in the agent tools' settings) | docs | 🎨 design | any | P7-046 | - |
+| P7-040 | Models tab and the orchestra lead: what it lists, what may be routed where, by rules the human writes | design | ✅ done | any | - | [design](../docs/design/P7-040-models-tab.md) |
+| P7-041 | Model-free evals: a set of tasks with checks by rules (tests, expected files), run on demand, results in the journal | design | ✅ done | any | - | [design](../docs/design/P7-041-evals.md) |
+| P7-042 | Core: the model list from signals: each session's model as its tool reports it, each saved gateway's models, or "not recorded" with the reason | feat | 🟢 ready | any | P7-040, P1-095 | - |
+| P7-043 | UI: Models tab, read only | feat | 🟢 ready | any | P7-042, P7-048 | - |
+| P7-044 | Core: routing rules (a kind of task to a target), human source only, audited; each routed request passes the policy engine (board Q9) | feat | 🟢 ready | any | P7-040, P2-032 | [Q9](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P7-045 | Core: the eval runner: a task, its checks, its result; never a model as the judge | feat | 🟢 ready | any | P7-041, P7-021 | - |
+| P7-046 | Test: work routed by a rule and checked by an eval (milestone M7-C) | test | 🟢 ready | any | P7-044, P7-045, P7-049 | - |
+| P7-047 | Docs: `docs/models.md` (the tab, routing rules, evals, what never changes in the agent tools' settings) | docs | 🟢 ready | any | P7-046 | - |
+| P7-048 | Server: `GET /api/models` and `POST /api/models/refresh` (human, one saved gateway, loopback only, no key in the answer) | feat | 🟢 ready | any | P7-042 | - |
+| P7-049 | MCP: `zenarch_route` for the orchestra lead: the kind's rule, the send gate, one completion from a saved loopback gateway, audited without the prompt | feat | 🟢 ready | any | P7-044, P3-040 | - |
+| P7-050 | Core: eval sets in the control document `evals.json`, human source only, audited; paths inside the set's folder | feat | 🟢 ready | any | P7-041, P7-045 | - |
 
 ## D. Linked operations (M7-D)
 
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
-| P7-060 | Linked operations: steps with checkpoints, a compensation per step, what can be undone and what can only be shown | design | 🟢 ready | any | - | [Q10](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P7-061 | Context bridge: what moves between models and sessions (brief, hand-over brief, receipts), and the send gate on the way | design | 🟢 ready | any | - | - |
-| P7-062 | Core: operation records in the control state: steps, checkpoints, the compensation of each step (pure fold) | feat | 🎨 design | any | P7-060, P3-010 | - |
-| P7-063 | Core: after a failed step, the compensations in reverse order as actions at their own risk level (board Q10) | feat | 🙋 board | any | P7-062, P3-040, P3-060 | [Q10](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P7-064 | Core: the context bridge pack from the brief, the receipts and the report, labelled and passed through the send gate | feat | 🎨 design | any | P7-061, P2-064, P4-028 | - |
-| P7-065 | Test: a failed step is undone with fake steps, each compensation approved first (milestone M7-D) | test | 🎨 design | any | P7-063 | - |
-| P7-066 | Docs: `docs/linked-operations.md` and the context bridge | docs | 🎨 design | any | P7-065, P7-064 | - |
+| P7-060 | Linked operations: steps with checkpoints, a compensation per step, what can be undone and what can only be shown | design | ✅ done | any | - | [design](../docs/design/P7-060-linked-operations.md) |
+| P7-061 | Context bridge: what moves between models and sessions (brief, hand-over brief, receipts), and the send gate on the way | design | ✅ done | any | - | [design](../docs/design/P7-061-context-bridge.md) |
+| P7-062 | Core: operation records in the control state: steps, checkpoints, the compensation of each step (pure fold) | feat | 🟢 ready | any | P7-060, P3-010 | - |
+| P7-063 | Core: after a failed step, the compensations in reverse order as actions at their own risk level (board Q10) | feat | 🟢 ready | any | P7-062, P7-067, P3-040, P3-060 | [Q10](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
+| P7-064 | Core: the context bridge pack from the brief, the receipts and the report, labelled and passed through the send gate | feat | 🟢 ready | any | P7-061, P2-064, P4-028 | - |
+| P7-065 | Test: a failed step is undone with fake steps, each compensation approved first (milestone M7-D) | test | 🟢 ready | any | P7-063 | - |
+| P7-066 | Docs: `docs/linked-operations.md` and the context bridge | docs | 🟢 ready | any | P7-065, P7-064 | - |
+| P7-067 | Core: the compensation of one step (git from the checkpoint and the receipt, a given action, or none) and the next one to propose, in reverse order (pure) | feat | 🟢 ready | any | P7-062, P3-060 | - |
+| P7-068 | UI: an operation, step by step: checkpoint, receipt, effect, and the compensation card | feat | 🟢 ready | any | P7-063 | - |
+| P7-069 | Core: the context pack in the hand-off and in the hand-over brief | feat | 🟢 ready | any | P7-064, P2-064 | - |
 
 ## E. Phase exit (M7-E)
 

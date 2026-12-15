@@ -76,7 +76,7 @@ Rule 4 and its amendment of 13/12/2026 allow model gateways on loopback only, an
 - B. Also remote gateways with the user's own key, after a new amendment to rule 4.
 - C. No routing: the Models tab only shows.
 
-Your answer:
+Your answer: A. To the user's interactive agent sessions and to the saved loopback gateways only; remote gateways stay community plugins (board 15/12/2026, by its standing answer)
 
 ## Q10. May ZenArch run a compensation step by itself? (P7-063)
 Today the undo line is shown, never run (P3-060).
@@ -84,7 +84,7 @@ Today the undo line is shown, never run (P3-060).
 - B. By itself for L0 and L1 compensations; the rest asks.
 - C. Never run; only shown.
 
-Your answer:
+Your answer: A. Never by itself: after a failed step, each compensation is proposed as an action card at its own risk level, in reverse order (board 15/12/2026, by its standing answer)
 
 ## Phase 8: Headquarters and marketplace
 
