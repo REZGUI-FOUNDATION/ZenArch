@@ -27,3 +27,4 @@ One line per task of the phase 4 and 5 cloud run: ID, pull request, state, resul
 | P4-029 | [#309](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/309) | merged | Labels from rules; 4 tests |
 | P4-030 | [#310](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/310) | merged | Local model chat gated; milestone M4-D test |
 | P4-032 | [#311](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/311) | merged | MCP tools and channel gated |
+| P4-033 | [#312](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/312) | merged | Autonomy rules; 4 tests |
