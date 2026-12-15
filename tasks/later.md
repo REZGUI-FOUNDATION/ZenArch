@@ -121,7 +121,7 @@ The big pieces of the next phases, from [ROADMAP.md](../ROADMAP.md). Each one is
 | P4-040 | Core: counters per session from the journal (tool calls, minutes) | feat | ✅ done | any | P4-039 | - |
 | P4-041 | Policy engine denies the next request of a session over a stop budget, audited (milestone M4-F) | feat | 🟢 ready | any | P4-040, P2-032 | - |
 | P4-042 | Default budgets (board question Q5) | feat | 🙋 board | any | P4-039 | [Q5](../docs/design/BOARD_QUESTIONS_P45.md) |
-| P4-043 | Sensor: post-write secret check on file-writing tools, path and rule only, never the secret | feat | 🟢 ready | any | P4-006 | - |
+| P4-043 | Sensor: post-write secret check on file-writing tools, path and kinds only, never the secret | feat | ✅ done | any | P4-006 | - |
 | P4-044 | A written secret shows in "needs you" and in the audit (milestone M4-F) | feat | 🟢 ready | any | P4-043 | - |
 | P4-045 | Docs: budgets and the post-write secret check | docs | 🟢 ready | any | P4-044 | - |
 | P4-046 | Core: backup of the data home to a folder with a sha256 list, index left out | feat | 🟢 ready | any | P4-007 | - |

@@ -19,6 +19,7 @@ import { homedir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { redact, redactDeep } from "./secrets.mjs";
+import { writtenSecret } from "./written-secrets.mjs";
 
 const MAX_INPUT_BYTES = 1024 * 1024;
 const MAX_STRING = 2000;
@@ -111,7 +112,11 @@ function main() {
     const home = dataHome();
     if (home === undefined) process.exit(0);
     try {
-      record(home, buildEvent(Buffer.concat(chunks).toString("utf8"), tooBig));
+      const built = buildEvent(Buffer.concat(chunks).toString("utf8"), tooBig);
+      record(home, built);
+      // P4-043: a file the agent just wrote that holds a secret gets one more line (path and kinds only).
+      const found = writtenSecret(built.data);
+      if (found !== undefined) record(home, { type: "secret.written", data: found, session: built.session, event: "secret.written" });
     } catch (error) {
       logError(home, error);
     }
