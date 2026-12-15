@@ -7,6 +7,7 @@ import type { Source } from "../core/control.ts";
 import { readFolders } from "../core/launch.ts";
 import { readReceipts } from "../core/receipts.ts";
 import { archiveTemplate, createTemplate, readTemplates, runsBetween } from "../core/recurring.ts";
+import { relayStepAnswer } from "../core/step-relay.ts";
 import { answerStep, archiveTask, createTask, editTask, moveTask, openStep, readTasks } from "../core/tasks.ts";
 import type { Task } from "../core/tasks.ts";
 import type { Route } from "./http.ts";
@@ -93,6 +94,12 @@ export function tasksRoute(home: string): Route {
         if (answer === "declined" && (typeof note !== "string" || note.trim() === "")) return reply(res, 400, { error: "say why you can't do this step" });
         task = answerStep(home, HUMAN, id, b["step"], answer, note);
         log(`step.${answer}`, id, { step: b["step"], noteLength: typeof note === "string" ? note.length : 0, status: task.status });
+        // P3-054: the lead that holds the task gets the answer on the channel. The answer stands if this fails.
+        try {
+          relayStepAnswer(home, task, b["step"]);
+        } catch {
+          // nothing more to do: the step is answered and audited
+        }
       } else if (p === "/api/tasks/move") {
         task = moveTask(home, HUMAN, id, b["status"]);
         log("task.move", id, task.status === "done" && task.noEvidence === true ? { status: task.status, noEvidence: true } : { status: task.status });
