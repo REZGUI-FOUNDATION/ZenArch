@@ -12,6 +12,7 @@ import type { Sitrep } from "../lib/api.ts";
 import type { Lang, T } from "../lib/i18n.ts";
 import { lastContact } from "../lib/contact.ts";
 import { autoRunning } from "../lib/glow.ts";
+import { directFrom } from "../lib/direct.ts";
 import { toAsks, waitingCount } from "../lib/needs.ts";
 import { pinFirst } from "../lib/pins.ts";
 import type { Pins } from "../lib/pins.ts";
@@ -66,7 +67,8 @@ export function Command({ s, live, now, t, lang, level, voice, voiceOn, onVoiceO
   const feed = useActivity(s.to);
   const catalog = useCatalog();
   const contact = useMemo(() => lastContact(s, Array.isArray(feed) ? feed : undefined), [s, feed]);
-  const map = <CommandMap rows={rows} catalog={catalog} contact={contact} quota={s.quota} autorun={autoRunning(s.autoRuns, now)} now={now} t={t} lang={lang} onAssistant={() => setBrief(true)} />;
+  const direct = useMemo(() => directFrom(s), [s]);
+  const map = <CommandMap rows={rows} catalog={catalog} contact={contact} direct={direct} quota={s.quota} autorun={autoRunning(s.autoRuns, now)} now={now} t={t} lang={lang} onAssistant={() => setBrief(true)} />;
   const drawer = brief && <AssistantDrawer s={s} rows={rows} t={t} lang={lang} onClose={closeBrief} />;
   const rowsPanel = (
     <section aria-labelledby="rows-title" className="rounded-xl border border-hairline bg-raised">

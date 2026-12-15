@@ -56,6 +56,13 @@ export interface AutoRun {
   until: string;
 }
 
+export interface DirectContact {
+  /** Row key of the agent on the map. */
+  target: string;
+  via: "chat";
+  at: string;
+}
+
 export interface CompanyAgents {
   company: string;
   companyName?: string;
@@ -73,6 +80,8 @@ export interface Sitrep {
   agents: CompanyAgents[];
   /** Auto runs active at `to` (P1-089): the assistant carries tasks on its own. */
   autoRuns: AutoRun[];
+  /** The latest direct contact of each agent (P1-077). */
+  contacts: DirectContact[];
   quota: QuotaCell;
 }
 

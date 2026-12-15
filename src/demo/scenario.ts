@@ -152,10 +152,15 @@ const CYCLE: Turn[] = [
   ["demo-s1", "user-prompt-submit"],
 ];
 
-/** The n-th step (from 0) of the endless cycle the live writer appends: one hook record. */
+/** The n-th step (from 0) of the endless cycle the live writer appends: one hook record. Every other turn of
+ * the cycle, step 12 also records a direct contact with demo-s1 (P1-077, the shape the cockpit chat journals),
+ * so the red link appears for a minute and then fades. */
 export function demoStep(n: number, now: Date): DemoRecord[] {
-  const [session, event, extra] = CYCLE[((Math.trunc(n) % CYCLE.length) + CYCLE.length) % CYCLE.length]!;
-  return [hook(session, event, now, extra)];
+  const i = ((Math.trunc(n) % CYCLE.length) + CYCLE.length) % CYCLE.length;
+  const [session, event, extra] = CYCLE[i]!;
+  const out = [hook(session, event, now, extra)];
+  if (i === 12 && Math.floor(Math.trunc(n) / CYCLE.length) % 2 === 0) out.push({ type: "contact.direct", source: "zenarch", at: now, data: { target: "s:demo-s1", via: "chat" } });
+  return out;
 }
 
 export const DEMO_SESSIONS: readonly string[] = SESSIONS;

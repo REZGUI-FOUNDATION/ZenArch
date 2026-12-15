@@ -58,7 +58,7 @@ export function Badge({ kind }: { kind: Kind }) {
   }
 }
 
-/** `direct`: row key to the time the assistant last contacted that agent directly (P1-077; nothing feeds it yet). */
+/** `direct`: row key to the time the centre last contacted that agent directly (P1-077, lib/direct.ts directFrom). */
 /** `autorun`: an auto run is active (P1-089, glow.ts autoRunning). */
 export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota = UNKNOWN, autorun = false, now, t, lang, onAssistant }: { rows: Row[]; catalog?: readonly CatalogEntry[]; contact: ReadonlyMap<string, number>; direct?: ReadonlyMap<string, number>; quota?: QuotaCell; autorun?: boolean; now: number; t: T; lang: Lang; onAssistant: () => void }) {
   const glow = overall(rows, quota, now, autorun); // blue only from a recorded auto run (zenarch run start)
