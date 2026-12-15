@@ -83,7 +83,7 @@ test("damaged policy settings refuse", async () => {
 
 test("a kind with no handler yet is refused and audited", async () => {
   const home = fresh();
-  const out = await requestAction({ kind: "task.report", target: "t-0123abcd", params: { summary: "Done." }, source: human }, { home, now: at });
+  const out = await requestAction({ kind: "task.ask", target: "t-0123abcd", params: { question: "Which branch?" }, source: human }, { home, now: at });
   assert.deepEqual([out.outcome, out.rule], ["refused", "no-handler"]);
   assert.deepEqual(actions(home), ["action.deny"]);
 });
