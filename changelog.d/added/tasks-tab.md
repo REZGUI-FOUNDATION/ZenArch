@@ -1,0 +1,1 @@
+Tasks tab: the Kanban with six columns (inbox, ready, doing, waiting for you, review, done), cancelled hidden, and a "Move to" menu on each card; shown in the Operations room and Headquarters (thanks @reztahardz)

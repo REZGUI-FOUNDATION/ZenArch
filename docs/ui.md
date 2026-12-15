@@ -101,7 +101,7 @@ The same data, three levels of detail. One button switches between them. The UI 
 
 - Drag, reorder and saved layouts are built in **phase 1** (part 1.9), not later.
 - Drag and drop uses no library: our own small pointer-and-keyboard code (`ui/src/components/Board.tsx`), decided in #68. A panel moves by its grip (pointer capture, one pointer at a time) or by its arrow buttons; the order is saved in the browser at once and can be reset.
-- Tabs by level: the seat shows Command, Needs you, Sessions, Agents, Cost and quota, and Settings; the Operations room adds Security and audit, and its command screen adds the full sessions view and the quota in detail; Headquarters shows every section as a panel.
+- Tabs by level: the seat shows Command, Needs you, Sessions, Agents, Cost and quota, and Settings; the Operations room adds Tasks and Security and audit, and its command screen adds the full sessions view and the quota in detail; Headquarters shows every section as a panel.
 - Every tab can be turned off.
 
 ## Phase 1 tabs
