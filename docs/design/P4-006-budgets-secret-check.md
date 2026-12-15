@@ -1,6 +1,6 @@
 # P4-006: budgets and the post-write secret check
 
-Task [P4-006](../../tasks/later.md), milestone M4-F. Status: design, written 15/12/2026 by the phase 4 cloud run.
+Task [P4-006](../../tasks/phase-4.md), milestone M4-F. Status: design, written 15/12/2026 by the phase 4 cloud run.
 
 ## Problem
 Milestone M4-F: over-budget work is stopped, and a secret written to a file is caught. ZenArch reads agents through hooks and never runs them itself (rule 4), so "stop" can only mean: the next permission request of that session is denied with a reason, through the decision hook and the policy engine. ZenArch never kills an agent process.
@@ -39,4 +39,4 @@ Budgets only make the engine stricter; nothing here can allow what the engine de
 - Milestone: an over-budget session's next request is denied (after P2-032); a written secret shows in "needs you".
 
 ## Split
-Rows P4-039 to P4-045 in [tasks/later.md](../../tasks/later.md).
+Rows P4-039 to P4-045 in [tasks/phase-4.md](../../tasks/phase-4.md).

@@ -1,6 +1,6 @@
 # P3-007: control state kept apart from the rebuildable index
 
-Task [P3-007](../../tasks/later.md), milestone M3-G. Status: design, written 15/12/2026 by the phase 3 cloud run.
+Task [P3-007](../../tasks/phase-3.md), milestone M3-G. Status: design, written 15/12/2026 by the phase 3 cloud run.
 
 ## Problem
 ZenArch keeps two kinds of data ([ENTITY-MODEL.md](../ENTITY-MODEL.md), section 7). The **index** (`index-db.ts`) is rebuildable from the append-only journal: deleting it loses nothing. The **control state** is what ZenArch or the human decided: tasks, assignments, locks, receipts, autonomy rules. It cannot be rebuilt from anything, so it must never live in the index, and a rebuild must never touch it. Today only small settings files exist (`assistant.json`, `launch.json`), each with its own read and write code. Phase 3 adds several growing record sets; they need one small, tested way to be stored.
@@ -37,4 +37,4 @@ ZenArch keeps two kinds of data ([ENTITY-MODEL.md](../ENTITY-MODEL.md), section 
 - **Milestone M3-G:** fill the control logs, delete and rebuild the index, and find every control record unchanged (byte for byte).
 
 ## Split
-Rows P3-010 to P3-012 in [tasks/later.md](../../tasks/later.md).
+Rows P3-010 to P3-012 in [tasks/phase-3.md](../../tasks/phase-3.md).

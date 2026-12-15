@@ -17,7 +17,8 @@ A developer or an AI agent reads a phase file here to understand the plan, then 
 - [phase-3.md](phase-3.md): Orders and tasks
 - [phase-4.md](phase-4.md): Hardening
 - [phase-5.md](phase-5.md): Wider command, then 1.0
-- [after-1.0.md](after-1.0.md): phases 6 to 10
+- [phase-6.md](phase-6.md): Field communications (after 1.0)
+- [after-1.0.md](after-1.0.md): phases 7 to 10
 
 ## Milestone rows
 

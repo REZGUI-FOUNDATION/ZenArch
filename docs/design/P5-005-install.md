@@ -1,6 +1,6 @@
 # P5-005: install in two commands, and the install wizard
 
-Task [P5-005](../../tasks/later.md), milestone M5-E. Status: design, written 15/12/2026 by the phase 5 cloud run. Includes the install wizard the board added to phase 5 on 14/12/2026 ([ROADMAP.md](../../ROADMAP.md)).
+Task [P5-005](../../tasks/phase-5.md), milestone M5-E. Status: design, written 15/12/2026 by the phase 5 cloud run. Includes the install wizard the board added to phase 5 on 14/12/2026 ([ROADMAP.md](../../ROADMAP.md)).
 
 ## What exists
 - `site/install.sh` and `site/install.ps1` check Node.js, run npm and start ZenArch ([README.md](../../README.md), "Install").
@@ -30,4 +30,4 @@ Each step is an action of kind `run-command` under the policy engine (P2-032); t
 Part A: the CI jobs above. Part B: a fake recipe with a failing step rolls back in reverse; a recipe with a forbidden pattern is refused; answers with spaces or quotes reach the command as one argument; "ready" is never shown when a test step fails.
 
 ## Split
-Rows P5-031 to P5-037 in [tasks/later.md](../../tasks/later.md). Confirm per step or per recipe: board question Q12.
+Rows P5-031 to P5-037 in [tasks/phase-5.md](../../tasks/phase-5.md). Confirm per step or per recipe: board question Q12.

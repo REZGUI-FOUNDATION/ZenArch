@@ -1,0 +1,51 @@
+# Phase 5: Wider command
+
+The tasks of phase 5, one pull request each. What the phase delivers and its milestones: [docs/roadmap/phase-5.md](../docs/roadmap/phase-5.md). Rules and columns: [README.md](README.md).
+
+| ID | Task | Type | Status | Lane | Needs | Link |
+|---|---|---|---|---|---|---|
+| P5-001 | A second orchestrator adapter | design | ✅ done | any | - | [design](../docs/design/P5-001-second-orchestrator.md) |
+| P5-002 | A generic ACP adapter for more interactive agent CLIs | design | ✅ done | any | - | [design](../docs/design/P5-002-acp-adapter.md) |
+| P5-003 | stdio, HTTP and REST bridges; connection screen and `/connect` gateway with heartbeats | design | ✅ done | any | - | [design](../docs/design/P5-003-bridges-connect.md) |
+| P5-004 | Cost per agent | design | ✅ done | any | - | [design](../docs/design/P5-004-cost-per-agent.md) |
+| P5-005 | Install in two commands on clean Windows, macOS and Linux in CI | design | ✅ done | any | - | [design](../docs/design/P5-005-install.md) |
+| P5-006 | Adapter template with sample events and tests | design | ✅ done | any | - | [design](../docs/design/P5-006-adapter-template.md) |
+| P5-007 | The ZenArch acceptance suite (multi-step task, resume after a cut, refusals, injection) | design | ✅ done | any | - | [design](../docs/design/P5-007-acceptance-suite.md) |
+| P5-010 | Core: the bridge event format v1 and its parser, with redaction (pure) | feat | ✅ done | any | P5-003 | - |
+| P5-011 | Core: connections in the control state (pair, list, revoke), audited | feat | ✅ done | any | P5-010 | - |
+| P5-012 | Server: `/connect/pair`: a six-digit code and the tool's name on screen, the token only after the human confirms (board 15/12/2026, Q7) | feat | 🟢 ready | any | P5-011 | [Q7](../docs/design/BOARD_QUESTIONS_P45.md) |
+| P5-013 | Server: `/connect/events` and `/connect/heartbeat` with a connection token; rate limit; quiet after three missed beats | feat | ✅ done | any | P5-011 | - |
+| P5-014 | CLI: `zenarch bridge -- <command>` forwards only event-format lines | feat | ✅ done | any | P5-010 | - |
+| P5-015 | Plugin: REST bridge, loopback GET poll (remote hosts: board question Q8) | feat | ✅ done | any | P5-010 | - |
+| P5-016 | UI: connection screen (name, kind, state, last event, last beat, revoke) | feat | ✅ done | any | P5-013 | - |
+| P5-017 | Sensor: the status line saves its cost object next to `rate_limits` (fields read from the official docs) | feat | ✅ done | any | P5-004 | - |
+| P5-018 | Core: `costCells` fold: value, unit, source, kind, or "not recorded" with a reason (pure) | feat | ✅ done | any | P5-017 | - |
+| P5-019 | UI and report: a cost column per agent, labelled API-equivalent where it is | feat | ✅ done | any | P5-018 | - |
+| P5-020 | Price table estimates: the board said no; only costs a tool reports (board 15/12/2026, Q9) | feat | ✅ done | board | P5-018 | [Q9](../docs/design/BOARD_QUESTIONS_P45.md) |
+| P5-021 | OpenClaw adapter: normalizer and redacted fixture (pure) | feat | ✅ done | any | P5-001 | - |
+| P5-022 | OpenClaw adapter: loopback WebSocket client with a read-only method list | feat | 🟢 ready | any | P5-021 | [Q13](../docs/design/BOARD_QUESTIONS_P45.md) |
+| P5-023 | OpenClaw adapter: plugin, journal on change, outage and recovery (milestone M5-A) | feat | 🟢 ready | any | P5-022 | [Q13](../docs/design/BOARD_QUESTIONS_P45.md) |
+| P5-024 | OpenClaw adapter: shared-secret auth, owner-only key file, loopback only, never logged or sent to the browser (board 15/12/2026, Q10) | feat | 🟢 ready | any | P5-022 | [Q10](../docs/design/BOARD_QUESTIONS_P45.md) |
+| P5-025 | Docs: OpenClaw adapter setup and limits | docs | 🟢 ready | any | P5-023 | [Q13](../docs/design/BOARD_QUESTIONS_P45.md) |
+| P5-026 | ACP: stdio JSON-RPC client with line limits and refused methods | feat | ✅ done | any | P5-002 | - |
+| P5-027 | ACP: pure fold of `session/update` to session states | feat | ✅ done | any | P5-002 | - |
+| P5-028 | ACP: permission requests become decision cards; no answer means reject | feat | ✅ done | any | P5-026 | - |
+| P5-029 | ACP: launch an agent command from a list the human edits, audited; permission requests become cards, no answer means reject; never Claude (board 15/12/2026, Q11) | feat | 🟢 ready | any | P5-027, P5-028 | [Q11](../docs/design/BOARD_QUESTIONS_P45.md) |
+| P5-030 | Test: two fake ACP agents show in the register (milestone M5-B) | test | 🟢 ready | any | P5-029 | - |
+| P5-031 | CI: install job with Node.js hidden on Ubuntu and macOS (prints the command, stops) | test | ✅ done | any | P5-005 | - |
+| P5-032 | CI: install job with Node.js hidden on Windows (winget path) | test | ✅ done | any | P5-005 | - |
+| P5-033 | CI: Linux container with no Node.js, two commands to a running `zenarch doctor` (milestone M5-E) | test | ✅ done | any | P5-031 | - |
+| P5-034 | Core: install recipe format and its check (forbidden patterns refused) | feat | ✅ done | any | P5-005 | - |
+| P5-035 | Core: recipe runner with audit and reverse rollback; the human confirms each step that changes the PC (board 15/12/2026, Q12) | feat | 🟢 ready | any | P5-034 | [Q12](../docs/design/BOARD_QUESTIONS_P45.md) |
+| P5-036 | Recipe: Claude Code hooks for ZenArch (what `zenarch setup` does) | feat | 🟢 ready | any | P5-035 | - |
+| P5-037 | UI: install wizard (questions, steps, "ready" only when tests pass) | feat | 🟢 ready | any | P5-036 | - |
+| P5-038 | Template: `templates/adapter/` with client, normalizer, plugin, fixture and tests | feat | ✅ done | any | P5-006 | - |
+| P5-039 | CI: type-check and test the template | test | ✅ done | any | P5-038 | - |
+| P5-040 | Docs: `docs/adapters.md` (families, allowed signals, fixtures) | docs | ✅ done | any | P5-038 | - |
+| P5-041 | Volunteer trial: add a tool from the template in under an hour (milestone M5-F) | research | ⛔ blocked | any | P5-040 | Needs a human volunteer, not an agent |
+| P5-042 | Acceptance: multi-step task with a fake agent | test | ✅ done | any | P5-007 | - |
+| P5-043 | Acceptance: resume after the server is killed mid-task | test | ✅ done | any | P5-007 | - |
+| P5-044 | Core: file claims, a second claim on the same file refused, through the policy engine | feat | 🟢 ready | any | P5-007, P2-032 | - |
+| P5-045 | Acceptance: an unauthorised command is refused and audited | test | 🟢 ready | any | P5-007, P2-032 | - |
+| P5-046 | Sensor: injection pattern scanner (no model) and the mark on forwarded text | feat | ✅ done | any | P5-007 | - |
+| P5-047 | Acceptance: injection detected, plus two agents on one file refused (milestone M5-G) | test | 🟢 ready | any | P5-044, P5-046 | - |

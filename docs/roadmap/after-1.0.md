@@ -1,16 +1,6 @@
-# Phases 6 to 10: after 1.0
+# Phases 7 to 10: after 1.0
 
-**State:** later. These milestones get tasks when their phase comes near. Each phase keeps its exit condition from [ROADMAP.md](../../ROADMAP.md). Levels and statuses: [README.md](README.md).
-
-## Phase 6: Field communications
-Exit: a full working day decided from the phone.
-
-| ID | Milestone | What you get | Done when | Status | Tasks |
-|---|---|---|---|---|---|
-| M6-A | Phone | The same web UI on the phone, installable, with push | Decisions answered from the phone | ⏳ later | - |
-| M6-B | First chat channel | Telegram and a bots lead | A decision answered from the channel | ⏳ later | - |
-| M6-C | One inbox | Webhooks and one inbox for all channels | Every channel lands in one list | ⏳ later | - |
-| M6-D | Bots registry and capture | One profile format for bots; photo, link, voice and screenshot sorted into the right project | A capture reaches the right project | ⏳ later | - |
+**State:** later. These milestones get tasks when their phase comes near; a phase with tasks moves to its own file (phase 6: [phase-6.md](phase-6.md)). Each phase keeps its exit condition from [ROADMAP.md](../../ROADMAP.md). Levels and statuses: [README.md](README.md).
 
 ## Phase 7: Chain of command and orchestra
 Exit: a task goes down three levels and comes back with a correct report.

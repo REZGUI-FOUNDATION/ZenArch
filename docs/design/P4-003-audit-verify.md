@@ -1,6 +1,6 @@
 # P4-003: audit verification command and tamper tests
 
-Task [P4-003](../../tasks/later.md), milestone M4-C. Status: design, written 15/12/2026 by the phase 4 cloud run.
+Task [P4-003](../../tasks/phase-4.md), milestone M4-C. Status: design, written 15/12/2026 by the phase 4 cloud run.
 
 ## Problem
 The audit log (`src/core/audit.ts`) is a sha256 hash chain across day files, and `AuditLog.verify()` already walks it. The read-only view `/api/audit` shows the result. There is no command a user or a script can run, and no test that goes through the whole path: change one byte on disk, run the check, see the line named. Milestone M4-C is done when a tampered audit line is detected in a test.
@@ -35,4 +35,4 @@ Read only, no network, no plugin involved. It reads only inside the data root th
 - `--head` with the right head: exit 0; after the last 2 lines are cut: exit 1.
 
 ## Split
-Rows P4-024 to P4-027 in [tasks/later.md](../../tasks/later.md).
+Rows P4-024 to P4-027 in [tasks/phase-4.md](../../tasks/phase-4.md).

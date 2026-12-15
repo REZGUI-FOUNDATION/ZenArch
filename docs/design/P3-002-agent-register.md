@@ -1,6 +1,6 @@
 # P3-002: agent register, heartbeat and queue
 
-Task [P3-002](../../tasks/later.md), milestone M3-B. Status: design, written 15/12/2026 by the phase 3 cloud run.
+Task [P3-002](../../tasks/phase-3.md), milestone M3-B. Status: design, written 15/12/2026 by the phase 3 cloud run.
 
 ## Problem
 To hand out work (P3-003), ZenArch must know which agents exist, whether each one is alive, and what already waits for each. Today the situation report has two separate lists: interactive sessions (from Claude Code hooks, `status.ts`) and the agents of an agent company (`agents.ts`, read from the company's API with its own `lastHeartbeatAt`). Neither says "this agent may take work" or "this is its queue".
@@ -36,4 +36,4 @@ To hand out work (P3-003), ZenArch must know which agents exist, whether each on
 - **Q4**: which agents may take delegated work before the human marks any.
 
 ## Split
-Rows P3-023 to P3-029 in [tasks/later.md](../../tasks/later.md).
+Rows P3-023 to P3-029 in [tasks/phase-3.md](../../tasks/phase-3.md).

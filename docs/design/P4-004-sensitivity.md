@@ -1,6 +1,6 @@
 # P4-004: sensitivity levels enforced before any send
 
-Task [P4-004](../../tasks/later.md), milestone M4-D. Status: design, written 15/12/2026 by the phase 4 cloud run.
+Task [P4-004](../../tasks/phase-4.md), milestone M4-D. Status: design, written 15/12/2026 by the phase 4 cloud run.
 
 ## Problem
 The manifest declares a sensitivity from S0 to S3 (`src/core/manifest.ts`), but no data item carries a level and nothing checks a level before data leaves the core. Today data leaves the core towards: the browser UI on `127.0.0.1`, the MCP tools over stdio, the chat channel to a Claude Code session, and the local model gateway (loopback only, docs/local-model.md). Later phases add bots and remote channels. Milestone M4-D is done when a sensitive item is held back in a test.
@@ -41,4 +41,4 @@ The gate is part of the core, next to the policy engine; a plugin cannot replace
 - Local model chat: a message holding a fake key is replaced and audited; the key never reaches the fake gateway (milestone test).
 
 ## Split
-Rows P4-028 to P4-032 in [tasks/later.md](../../tasks/later.md).
+Rows P4-028 to P4-032 in [tasks/phase-4.md](../../tasks/phase-4.md).
