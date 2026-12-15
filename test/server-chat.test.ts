@@ -9,6 +9,7 @@ import { appendOutbox, MAX_TEXT, writeLink } from "../src/core/chat.ts";
 import { startServer } from "../src/server/http.ts";
 import { auditView } from "../src/server/audit-route.ts";
 import { chatRoute } from "../src/server/chat-route.ts";
+import { currentSitrep } from "../src/server/source.ts";
 
 type Res = { status: number; body: string };
 function call(port: number, method: string, p: string, headers: Record<string, string>, body?: string): Promise<Res> {
@@ -48,12 +49,13 @@ test("POST sends a message to a live chat and audits it without the text", () =>
     assert.equal(message.dir, "in");
     assert.equal(message.text, "hello");
     const entries = auditView(home).entries;
-    assert.equal(entries.length, 1);
-    assert.equal(entries[0]!.action, "chat.send");
-    assert.equal(entries[0]!.target, "s1");
-    assert.deepEqual(entries[0]!.detail, { message: message.id, length: 5 });
+    assert.deepEqual(entries.map((e) => e.action).sort(), ["chat.send", "contact.direct"]); // P1-077: the red link's signal
+    const sent = entries.find((e) => e.action === "chat.send")!;
+    assert.equal(sent.target, "s1");
+    assert.deepEqual(sent.detail, { message: message.id, length: 5 });
     assert.ok(!JSON.stringify(entries).includes("hello"));
-    assert.deepEqual(new AuditLog(home).verify(), { ok: true, count: 1 });
+    assert.deepEqual(new AuditLog(home).verify(), { ok: true, count: 2 });
+    assert.deepEqual(currentSitrep(home).contacts.map((c) => [c.target, c.via]), [["s:s1", "chat"]]);
     appendOutbox(home, "s1", message.id, "hi");
     const g = JSON.parse((await call(port, "GET", "/api/chat?session=s1", { "x-zenarch-token": "tok" })).body);
     assert.equal(g.live, true);

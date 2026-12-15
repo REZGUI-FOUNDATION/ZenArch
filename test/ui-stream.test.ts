@@ -4,7 +4,7 @@ import { parseSitrep } from "../ui/src/lib/api.ts";
 import type { Sitrep } from "../ui/src/lib/api.ts";
 import { INITIAL, reduce, waited } from "../ui/src/lib/stream.ts";
 
-const pic = (to: string): Sitrep => ({ from: "2026-12-13T00:00:00.000Z", to, sessions: [], needsYou: [], agents: [], autoRuns: [], quota: { recorded: false, why: "test" } });
+const pic = (to: string): Sitrep => ({ from: "2026-12-13T00:00:00.000Z", to, sessions: [], needsYou: [], agents: [], autoRuns: [], contacts: [], quota: { recorded: false, why: "test" } });
 const A = pic("2026-12-13T10:00:00.000Z");
 const B = pic("2026-12-13T10:00:05.000Z");
 const C = pic("2026-12-13T10:00:09.000Z");
