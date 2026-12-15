@@ -42,6 +42,8 @@ import { updateDisabledRoute, updateRoute } from "./update-route.ts";
 import { autonomyRoute } from "./autonomy-route.ts";
 import { policyRoute } from "./policy-route.ts";
 import { connectRoute } from "./connect-route.ts";
+import { addressProblem, localAddresses, readPhoneSettings } from "../core/phone.ts";
+import { type PhoneListener, phoneSitrepRoute, startPhoneListener } from "./phone-listener.ts";
 import { connectionsRoute } from "./connections-route.ts";
 import { forgetRoute } from "./forget-route.ts";
 
@@ -69,6 +71,8 @@ export interface ServeOptions {
 
 export interface Serving {
   server: RunningServer;
+  /** The phone listener (P6-003), only while phone access is on and its address is on this PC. */
+  phone?: PhoneListener;
   stop(): Promise<void>;
 }
 
@@ -118,6 +122,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
     connect: connectRoute(options.home, undefined, pairing),
     routes: [...routes, staticRoute(options.uiDir ?? UI_DIR)],
   });
+  const phone = await startPhone(options.home, options.uiDir ?? UI_DIR, (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
   // After an install: stop this server (frees the port), start a detached one with the same
   // port and token, then exit. If the new one cannot start, nothing else is left running.
   restart = () => {
@@ -133,7 +138,9 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   checker?.start();
   const serving: Serving = {
     server,
+    ...(phone === undefined ? {} : { phone }),
     async stop() {
+      await phone?.close();
       checker?.stop();
       cleaner.stop();
       policyInbox.stop();
@@ -145,4 +152,24 @@ export async function serve(options: ServeOptions): Promise<Serving> {
     },
   };
   return serving;
+}
+
+/** The phone listener (P6-003, board Q1: A): off by default; on only with a private address on this PC.
+ *  A failed start is audited and leaves the 127.0.0.1 listener running alone. */
+async function startPhone(home: string, uiDir: string, audit: (e: { action: string; detail: Record<string, unknown> }) => void): Promise<PhoneListener | undefined> {
+  const settings = readPhoneSettings(home);
+  if (!settings.on || settings.address === undefined) return undefined;
+  const problem = addressProblem(settings.address, localAddresses());
+  if (problem !== undefined) {
+    audit({ action: "phone.listen-failed", detail: { reason: problem } });
+    return undefined;
+  }
+  try {
+    const listener = await startPhoneListener({ home, address: settings.address, port: settings.port, routes: [phoneSitrepRoute(home), staticRoute(uiDir)] });
+    audit({ action: "phone.listen", detail: { address: settings.address, port: listener.port } });
+    return listener;
+  } catch (e) {
+    audit({ action: "phone.listen-failed", detail: { reason: (e as Error).message } });
+    return undefined;
+  }
 }
