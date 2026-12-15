@@ -74,6 +74,8 @@ export interface PlanInput {
   quiet?: boolean;
   /** The channel plugin is ready (P1-071): launch with PLUGIN_ARGS. */
   plugin?: boolean;
+  /** The first message of the new session (P2-062), as `claude "query"` (https://code.claude.com/docs/en/cli-reference, read 15/12/2026). */
+  prompt?: string;
 }
 
 /** The PowerShell line a Windows terminal runs. */
@@ -101,22 +103,28 @@ export function psQuote(value: string): string {
 }
 
 /** The PowerShell line for a launch: the home (when given) as ZENARCH_HOME, then the command. */
-export function windowsLine(home?: string, choice?: ClaudeChoice, plugin = false): string {
-  const cmd = `$env:ZENARCH_CHAT='1'; claude ${channelArgs(plugin)}${choiceFlags(choice)}`;
+export function windowsLine(home?: string, choice?: ClaudeChoice, plugin = false, prompt?: string): string {
+  const cmd = `$env:ZENARCH_CHAT='1'; claude ${firstMessage(prompt, psQuote)}${channelArgs(plugin)}${choiceFlags(choice)}`;
   return home === undefined ? cmd : `$env:ZENARCH_HOME=${psQuote(home)}; ${cmd}`;
 }
 
+/** The first message, quoted, with a trailing space, or "". It comes right after `claude`, before the channel flag
+ * that takes a value. One line only: a newline is turned into a space. */
+export function firstMessage(prompt: string | undefined, quote: (v: string) => string): string {
+  return prompt === undefined || prompt.trim() === "" ? "" : `${quote(prompt.replace(/[\r\n]+/g, " "))} `;
+}
+
 /** The sh script macOS and Linux terminals run. */
-export function scriptText(folder: string, home?: string, choice?: ClaudeChoice, plugin = false): string {
+export function scriptText(folder: string, home?: string, choice?: ClaudeChoice, plugin = false, prompt?: string): string {
   const env = home === undefined ? "" : `ZENARCH_HOME=${shQuote(home)} `;
-  return `#!/bin/sh\ncd ${shQuote(folder)} || exit 1\n${env}ZENARCH_CHAT=1 exec claude ${channelArgs(plugin)}${choiceFlags(choice)}\n`;
+  return `#!/bin/sh\ncd ${shQuote(folder)} || exit 1\n${env}ZENARCH_CHAT=1 exec claude ${firstMessage(prompt, shQuote)}${channelArgs(plugin)}${choiceFlags(choice)}\n`;
 }
 
 /** What to spawn for a launch. The folder is the cwd (and wt's -d), never part of a command string. */
 export function launchPlan(platform: NodeJS.Platform, input: PlanInput): LaunchPlan {
   const { folder } = input;
   if (platform === "win32") {
-    const enc = encodeCommand(windowsLine(input.home, input.choice, input.plugin === true));
+    const enc = encodeCommand(windowsLine(input.home, input.choice, input.plugin === true, input.prompt));
     if (input.wt && input.quiet !== true) return { cmd: "wt.exe", args: ["-w", "new", "-d", folder, "powershell.exe", "-NoExit", "-EncodedCommand", enc], cwd: folder, ...(input.home === undefined ? {} : { home: input.home }) };
     return { cmd: "cmd.exe", args: ["/d", "/c", "start", "", ...(input.quiet === true ? ["/min"] : []), "powershell.exe", "-NoExit", "-EncodedCommand", enc], cwd: folder, ...(input.home === undefined ? {} : { home: input.home }) };
   }
@@ -189,10 +197,10 @@ export function saveFolder(home: string, folder: string): string[] {
 }
 
 /** Write the launch script (macOS and Linux) to <home>/launch/zenarch-chat.command, mode 0700. */
-export function writeScript(home: string, folder: string, passHome = false, choice?: ClaudeChoice, plugin = false): string {
+export function writeScript(home: string, folder: string, passHome = false, choice?: ClaudeChoice, plugin = false, prompt?: string): string {
   const file = resolveInside(home, "launch/zenarch-chat.command");
   mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
-  writeFileSync(file, scriptText(folder, passHome ? home : undefined, choice, plugin), { mode: 0o700 });
+  writeFileSync(file, scriptText(folder, passHome ? home : undefined, choice, plugin, prompt), { mode: 0o700 });
   return file;
 }
 
