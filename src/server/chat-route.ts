@@ -12,6 +12,7 @@ import { appendInbox, isLive, isValidSessionId, listLiveChats, readLink, MAX_TEX
 import type { Route } from "./http.ts";
 import { readJsonWrite, reply } from "./write.ts";
 import { readSessionLine } from "./source.ts";
+import { readBranch } from "../core/git-branch.ts";
 
 export function chatRoute(home: string): Route {
   let audit: AuditLog | undefined;
@@ -25,7 +26,9 @@ export function chatRoute(home: string): Route {
       // The working folder (#142) only while the session runs: its link.json is the source.
       const cwd = live ? (readLink(home, session)?.cwd ?? null) : null;
       const line = live ? (readSessionLine(home, session) ?? null) : null;
-      return reply(res, 200, { session, live, cwd, line, messages: readMessages(home, session) });
+      // P1-036: the folder's git branch for the footer, read from its .git files.
+      const branch = typeof cwd === "string" ? (readBranch(cwd) ?? null) : null;
+      return reply(res, 200, { session, live, cwd, branch, line, messages: readMessages(home, session) });
     }
     // POST (guard.ts lets nothing else through on this path)
     const body = await readJsonWrite(req, res);
