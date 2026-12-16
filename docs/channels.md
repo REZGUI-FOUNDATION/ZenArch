@@ -11,7 +11,7 @@ A channel is an `adapter-bot` plugin that does two things and nothing else (`src
 A chat counts only after you pair it. You show a code on the PC (the one in Settings, Phone); you send that code to the bot; the first message that is the code pairs that chat (`control/chats.json`, which keeps a hash of the chat id, never the id). You can revoke a chat at any time. A message from a chat that is not paired is dropped, with one audit line `channel.unpaired` per chat per hour.
 
 ## What you can do from a chat
-- **Notice:** when something needs you, one message to each paired chat: how many wait, and for each new decision a 6-letter reference and a short title. The title goes through the send gate: above S1 it is replaced by "held back". It never holds a command, a path, a diff or a session id.
+- **Notice (designed, not sent yet in 0.2):** when something needs you, one message to each paired chat: how many wait, and for each new decision a 6-letter reference and a short title. The title goes through the send gate: above S1 it is replaced by "held back". It never holds a command, a path, a diff or a session id.
 - **Answer:** `allow REF` or `deny REF reason`. ZenArch maps the reference to the decision and writes the same signed answer as the cockpit, with the source `chat:<chat id>` and the channel in the audit line. Anything else gets a one-line help.
 - **Never L3.** A decision with a hard-to-undo effect is not answered from a chat; the reply says to open the cockpit.
 - **Free text** is not a command. It is journaled for the inbox as a message from that chat (the chat name and label, never the text) and, only if you turned forwarding on, goes to the bots lead.

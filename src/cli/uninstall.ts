@@ -3,13 +3,18 @@
 // Shows the plan first; changes only with --yes. The data folder stays; npm removes the program.
 import { existsSync, rmSync } from "node:fs";
 import { homedir } from "node:os";
+import path from "node:path";
 import { forgetAccepted } from "../adapters/claude-code/sensors-accepted.ts";
 import { planRemove, readSettings, writeSettings } from "../adapters/claude-code/setup.ts";
+import { MARKETPLACE, PLUGIN_ID } from "../adapters/claude-code/channel-plugin.ts";
 import { zenarchHome } from "../core/paths.ts";
 import { autostartFile, legacyAutostartFile, type Platform } from "./autostart.ts";
 import type { Io } from "./main.ts";
 import { claudeSettingsFile } from "./setup.ts";
 import { applyShortcut } from "./shortcut.ts";
+
+/** The folder `zenarch channel` writes: there only when the chat plugin was set up. */
+const MARKETPLACE_DIR = "claude-marketplace";
 
 const USAGE = "Usage: zenarch uninstall [--yes]";
 
@@ -76,6 +81,9 @@ export function runUninstall(args: string[], io: Io, deps: UninstallDeps = realD
     forgetAccepted(deps.home); // a later install must not put back what the human removed now
     return `backup: ${backup}`;
   });
+  if (existsSync(path.join(deps.home, MARKETPLACE_DIR))) {
+    io.out(`You also used "zenarch channel". To remove the chat plugin: claude plugin uninstall ${PLUGIN_ID}, then claude plugin marketplace remove ${MARKETPLACE}. The two lines it added to Claude Code's managed settings stay until you remove them as admin (a backup is next to that file).`);
+  }
   io.out(`Last steps, if you want them: zenarch stop, then npm uninstall -g zenarch. Delete ${deps.home} to remove your data.`);
   return failed > 0 ? 1 : 0;
 }
