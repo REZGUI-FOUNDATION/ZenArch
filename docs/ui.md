@@ -124,7 +124,7 @@ The same data, three levels of detail. One button switches between them. The UI 
 
 - Drag, reorder and saved layouts are built in **phase 1** (part 1.9), not later.
 - Drag and drop uses no library: our own small pointer-and-keyboard code (`ui/src/components/Board.tsx`), decided in #68. A panel moves by its grip (pointer capture, one pointer at a time) or by its arrow buttons; the order is saved in the browser at once and can be reset.
-- Tabs by level: the seat shows Command, Needs you, Sessions, Agents, Cost and quota, and Settings; the Operations room adds Tasks and Security and audit, and its command screen adds the full sessions view and the quota in detail; Headquarters shows every section as a panel.
+- Tabs by level: the seat shows Command, Needs you, Sessions, Agents, Cost and quota, and Settings; the Operations room adds Tasks, Health, and Security and audit, and its command screen adds the full sessions view and the quota in detail; Headquarters shows every section as a panel.
 - Every tab can be turned off.
 
 ## Phase 1 tabs
@@ -204,6 +204,14 @@ The theme follows the operating system (light or dark), with a manual switch in 
 - While everything is stopped the switch says "off (stopped)" and cannot change; after a resume godmode is off until you turn it on.
 - A failed request says so and the word stays as the server last said it. Nothing is shown before the server has answered.
 
+## The Health page (phase 6)
+- It shows the object of `GET /api/health`, which also comes with the live stream (design: [P6-090](design/P6-090-self-repair.md), part 4). The words for the codes are in `ui/src/lib/i18n-repair.ts`; a code without a word is shown as it is.
+- **Order:** what waits for you, the parts (what is wrong first), the last repairs, what ZenArch learned, the repairs of the community, and the setting for repairs outside ZenArch.
+- A repair that waits says what will happen and its level before **Repair** and **Not now**. A repair by itself is one line; its tries, steps, and the state before and after open below it.
+- What lets more happen later asks first in a dialog that says what it allows: let one repair run alone, turn on the repairs of the community, repair outside ZenArch while godmode is allowed. Taking it back is one click.
+- **The sign:** a short link under the title in the top bar, only when a part is weak or broken, or a repair waits. Nothing is shown while all is well.
+- On the PC only. The phone layout and a paired phone never show it, and the live stream never sends it to a phone.
+
 ## Connection
 - The header of both layouts says the state in one word with its shape: Connecting, Live, Lost, Repairing, Restored, Needs you, Signed out, Stopped. The place keeps one width, so nothing in the bar moves.
 - While there is no connection, a card under the header says it in a sentence: "Connection lost, try 2 of 3", then "ZenArch is repairing itself", then what you can do. **Retry** tries at once and shows "Trying..." for at least half a second. The card lies over the page and pushes nothing.
@@ -212,4 +220,5 @@ The theme follows the operating system (light or dark), with a manual switch in 
 - A phone keeps three pages live. When a fourth opens, the oldest one says "This page waits" and that another page of this phone is live: calm, with the empty circle, not a fault, and with no tries. It goes on when you look at it, or with **Retry**.
 - `zenarch stop` and Ctrl+C send the event `bye` first, so the page says "ZenArch was stopped" at once, with how to start it, and not "Connection lost". It goes on trying every 5 s. An update, a crash and a freeze send no `bye`. On Windows a server without its guardian is ended at once and cannot say it: the page then takes it for a lost connection.
 - A refused sign-in is not a lost connection: the tries stop, and the bar says how to sign in.
+- Every other connection that shows a state uses the same words and the same Retry: an orchestrator that does not answer, a connected tool that is quiet, the local model after a test. Retry asks an orchestrator or the local model again. A connected tool reports by itself, so there Retry only looks again, and the page says so.
 - A screen reader hears each change of state once, not each try. The states are a pure machine in `ui/src/lib/link.ts`; `ui/src/lib/reconnect.ts` drives the stream.

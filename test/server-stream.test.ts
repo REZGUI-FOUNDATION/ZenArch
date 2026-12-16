@@ -8,6 +8,8 @@ import { writeAnswer } from "../src/core/decisions.ts";
 import { Journal } from "../src/core/journal.ts";
 import { pendingRequest } from "../src/sensors/decide.mjs";
 import { startServer } from "../src/server/http.ts";
+import type { Route } from "../src/server/http.ts";
+import { phoneOf } from "../src/server/phone-request.ts";
 import { Coalescer, createStream } from "../src/server/sse.ts";
 
 test("coalescer: 250 ms after the last poke, never more than 1 s after the first", () => {
@@ -88,6 +90,29 @@ test("stream: a wanted stop says bye before the end, a plain close does not (P6-
       await s.close();
       rmSync(home, { recursive: true, force: true });
     }
+  }
+});
+
+test("stream: the health goes to the PC and never to a phone (P6-109)", async () => {
+  const home = mkdtempSync(path.join(tmpdir(), "zen-sse-health-"));
+  const stream = createStream(home, { pollMs: 60_000, health: () => ({ v: 1 }) });
+  const mark: Route = (req) => { if (req.headers["x-test-phone"] !== undefined) phoneOf.set(req, { id: "p1", name: "phone" } as never); return false; };
+  const s = await startServer({ home, port: 0, token: "t", routes: [mark, stream.route] });
+  const first = (headers: Record<string, string>) => new Promise<string>((resolve, reject) => {
+    let buf = "";
+    const req = request({ host: "127.0.0.1", port: s.port, path: "/api/stream", headers: { host: `127.0.0.1:${s.port}`, "x-zenarch-token": "t", ...headers } }, (res) => {
+      res.on("data", (chunk) => { buf += chunk; if (buf.includes("event: ping")) { req.destroy(); resolve(buf); } });
+    });
+    req.on("error", reject);
+    req.end();
+  });
+  try {
+    assert.match(await first({}), /event: health/);
+    assert.doesNotMatch(await first({ "x-test-phone": "1" }), /event: health/);
+  } finally {
+    stream.close();
+    await s.close();
+    rmSync(home, { recursive: true, force: true });
   }
 });
 
