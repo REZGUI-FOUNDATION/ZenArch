@@ -41,9 +41,11 @@ export const REMEDIES: readonly Remedy[] = [
   ...(["sensors-missing", "sensors-partial", "sensors-moved"] as const).flatMap((symptom): Remedy[] => [
     { id: "sensors-put-back", symptom, cause: "entries-removed", when: { accepted: "yes" }, steps: ["sensors.restore"] },
     { id: "sensors-install", symptom, cause: "entries-changed", when: { accepted: "changed" }, steps: ["sensors.install"] },
-    { id: "sensors-install", symptom, cause: "entries-removed", when: { accepted: "unknown" }, steps: ["sensors.install"] },
+    // No record of a yes: an older version wrote them, and this one wants more. Nobody removed anything.
+    { id: "sensors-install", symptom, cause: symptom === "sensors-partial" ? "entries-new" : "entries-removed", when: { accepted: "unknown" }, steps: ["sensors.install"] },
   ]),
   { id: "sensors-tell", symptom: "sensors-silent", cause: "no-event", steps: [] },
+  { id: "sensors-other-tell", symptom: "sensors-other-copy", cause: "other-copy", steps: [] },
   { id: "settings-tell", symptom: "settings-unreadable", cause: "settings-not-json", steps: [] },
   { id: "plugin-start", symptom: "plugin-stopped", cause: "crashed-too-often", steps: ["plugin.start"] },
   { id: "adapter-retry", symptom: "adapter-silent", cause: "no-answer", when: { silent: true }, steps: ["adapter.retry"] },

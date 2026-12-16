@@ -112,6 +112,8 @@ const sensors: Check = (ctx) => {
   // Never installed, or removed by the human, is a choice. No entry, but they were accepted or an event once came:
   // something else took them away.
   if (e.state === "none") return accepted === "no" || (accepted === "unknown" && beat === undefined) ? [{ part: "sensors", state: "ok", evidence }] : say("broken", "sensors-missing");
+  // They run another copy of ZenArch on this PC. Writing ours would take them away from it: only the human chooses.
+  if (e.other > 0 && e.state !== "installed") return say("weak", "sensors-other-copy");
   if (e.state === "moved") return say("broken", "sensors-moved");
   if (e.state === "partial") return say("weak", "sensors-partial");
   const seen = ctx.live.agentSeenAt?.getTime();
