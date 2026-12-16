@@ -7,5 +7,7 @@ export function parsePolicy(value: unknown): PolicyDoc | undefined;
 export const HALT_MESSAGE: string;
 export function parseHalt(value: unknown): { halted: boolean; since?: string; by?: string } | undefined;
 export function modeOf(permissionMode: unknown, policy: PolicyDoc | undefined): Mode;
-export function loadPolicySettings(data: string): { policy: PolicyDoc; settings: Required<Pick<PolicySettings, "autonomy" | "approvals" | "deny" | "halted">>; damaged: string[] };
+export function loadPolicySettings(data: string): { policy: PolicyDoc; settings: Required<Pick<PolicySettings, "autonomy" | "approvals" | "deny" | "halted" | "stops">>; damaged: string[] };
 export function agentOf(sessionId: unknown): { agent?: string };
+export const MAX_STOPS_BYTES: number;
+export function parseStops(value: unknown): Record<string, string> | undefined;

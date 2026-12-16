@@ -4,7 +4,7 @@
 // halt.json (the emergency stop, P2-051).
 // Zero dependencies. A missing file means its default; a damaged one is named in `damaged` and never widens
 // what an agent may do: a damaged policy.json turns godmode off, damaged rules or approvals are ignored.
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
 /** The policy document's defaults: watching (P2-115), godmode sessions keep the godmode rules. */
@@ -52,6 +52,17 @@ function readJson(file) {
   }
 }
 
+/** The budget stops file is read only up to this size (P4-041): the server writes at most 100 short entries. */
+export const MAX_STOPS_BYTES = 64 * 1024;
+
+/** The stops from parsed JSON: `{ v: 1, stops: { "session:<id>": reason } }`; undefined when it is not one. Pure. */
+export function parseStops(value) {
+  if (value === null || typeof value !== "object" || value.v !== 1 || value.stops === null || typeof value.stops !== "object" || Array.isArray(value.stops)) return undefined;
+  const out = {};
+  for (const [agent, reason] of Object.entries(value.stops)) if (typeof reason === "string" && reason !== "") out[agent] = reason.slice(0, 200);
+  return out;
+}
+
 /** The register id of a Claude Code session, which an autonomy rule names as its `agent` (P4-035): `{ agent: "session:<id>" }`, or nothing. */
 export function agentOf(sessionId) {
   return typeof sessionId === "string" && sessionId !== "" && sessionId.length <= 190 ? { agent: `session:${sessionId}` } : {};
@@ -79,5 +90,14 @@ export function loadPolicySettings(data) {
   const deny = read("deny", (v) => list(v, "entries"), []);
   // A damaged stop file reads as stopped: it fails safe.
   const halted = read("halt", parseHalt, { halted: false })?.halted ?? true;
-  return { policy, settings: { autonomy, approvals, deny: deny ?? [], halted }, damaged };
+  // The stops of the budgets (P4-041): one bounded read; a missing, too large or damaged file stops nobody.
+  let stops = {};
+  try {
+    const file = path.join(dir, "budget-stops.json");
+    if (statSync(file).size <= MAX_STOPS_BYTES) stops = parseStops(JSON.parse(readFileSync(file, "utf8"))) ?? {};
+    else damaged.push("budget-stops");
+  } catch (err) {
+    if (err?.code !== "ENOENT") damaged.push("budget-stops");
+  }
+  return { policy, settings: { autonomy, approvals, deny: deny ?? [], halted, stops }, damaged };
 }

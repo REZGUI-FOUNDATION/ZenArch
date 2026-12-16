@@ -3,17 +3,24 @@
 Two guards that watch what agents do without slowing them down. Design: [docs/design/P4-006-budgets-secret-check.md](design/P4-006-budgets-secret-check.md).
 
 ## Budgets
-> State (15/12/2026): the rules, the check and the counters are built. A `stop` budget does not stop anything yet: the policy engine that will deny the next request is not built (P2-032, then P4-041). By default no budget stops anything; one warn-only line appears under "Needs you" when the status line reports the 5-hour limit at 80 % or more. A rule you write for `limit-5h-percent` replaces it (board 15/12/2026, [Q5](design/BOARD_QUESTIONS_P45.md)).
+> State (16/12/2026): the rules, the check, the counters and the stop are built. A `stop` budget makes the policy engine deny the session's next request, with the reason, and audits it. By default no budget stops anything; one warn-only line appears under "Needs you" when the status line reports the 5-hour limit at 80 % or more. A rule you write for `limit-5h-percent` replaces it. There is no screen to write the rules yet (`saveBudgets()` takes them from the human source only).
 
 A budget rule:
 ```json
 { "project": "site", "metric": "tool-calls", "limit": 500, "action": "stop" }
 ```
 - `metric`: `tool-calls` (the session's `PreToolUse` lines), `minutes` (since the session started) or `limit-5h-percent` (the share of the 5-hour limit, when the status line reports it). Money is not a metric: ZenArch records no cost.
-- `action`: `warn` adds a line for you; `stop` will make the policy engine deny the session's next permission request, with the reason. **ZenArch never kills an agent process.**
+- `action`: `warn` adds a line for you; `stop` makes the policy engine deny the session's next request, with the reason, in normal mode and in godmode. **ZenArch never kills an agent process.**
 - `agent` and `project` are optional. For each metric and action, the most specific rule that matches applies, so a project rule can be looser or stricter than the general one. On a tie the lowest limit wins.
 
-Code: `src/core/budgets.ts` (the check) and `src/core/budget-counters.ts` (counters from the journal).
+### How a stop works
+- The rules are in `<home>/control/budgets.json`. Only the human changes them; a change from another source is refused and audited (`budgets.refused`), and each accepted one is audited (`budgets.change`).
+- The server counts each session from today's and yesterday's journal every 10 seconds and writes the sessions over a `stop` budget to `<home>/control/budget-stops.json` (at most 100 short entries). A new stop is one audit entry, `budget.stop`.
+- The policy hooks read that one file (at most 64 KiB; a missing, larger or damaged file stops nobody). The engine answers `deny` with the rule `budget` and the reason, after the fixed deny list and the stop, before the autonomy rules. A budget can only add a refusal; it never allows anything. The denial shows in the policy inbox and the audit like any other.
+- A session can pass its limit by the calls made before the next 10-second count; the stop then holds from the next request. A session older than two days is counted from the start of yesterday.
+- The 5-hour limit is shared: a `stop` rule on it stops every session while the status line reports it over the limit.
+
+Code: `src/core/budgets.ts` (the check), `src/core/budget-counters.ts` (counters from the journal), `src/core/budget-store.ts` (the rules) and `src/core/budget-stop.ts` (the stops).
 
 ## The post-write secret check
 After Claude Code runs `Write` or `Edit`, the observer hook reads the file it just wrote (at most 1 MB, text only) and runs the same secret scanner that redacts the journal (`src/sensors/written-secrets.mjs`). If it finds a key, a token or a password:
