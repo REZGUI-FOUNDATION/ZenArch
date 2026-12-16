@@ -3,7 +3,11 @@
 // and requests without the start token. Nothing here touches the network.
 import { createHash, timingSafeEqual } from "node:crypto";
 
+/** The old cookie name, shared by every port of one host. Still read, never written (P6-085). */
 export const COOKIE_NAME = "zenarch_token";
+
+/** One cookie name per port: a browser shares cookies between ports of one host, so a second ZenArch (the demo) must not sign the first one out (P6-085). */
+export const cookieName = (port: number): string => `${COOKIE_NAME}_${port}`;
 export const TOKEN_HEADER = "x-zenarch-token";
 
 /** Loopback host names a browser may send for a server bound to 127.0.0.1. */
@@ -53,9 +57,12 @@ export function readCookie(header: string | undefined, name: string): string | u
   return undefined;
 }
 
-/** The Set-Cookie value that replaces the start URL token. It lasts a year: the token is stable (#166). */
-export function tokenCookie(token: string): string {
-  return `${COOKIE_NAME}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000`;
+/** How long the cookie lives, in seconds: 7 days, renewed by every request the open cockpit makes (P2-121, #333). */
+export const COOKIE_LIFE_S = 7 * 24 * 3600;
+
+/** The Set-Cookie value that replaces the start URL token. */
+export function tokenCookie(token: string, port: number): string {
+  return `${cookieName(port)}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${COOKIE_LIFE_S}`;
 }
 
 /** The strict Content Security Policy: our own files only, no inline code, no framing. */

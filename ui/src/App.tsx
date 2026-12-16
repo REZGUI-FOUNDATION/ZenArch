@@ -5,6 +5,7 @@ import { DailyReview } from "./components/DailyReview.tsx";
 import { ChooseAssistant } from "./components/ChooseAssistant.tsx";
 import { Command } from "./components/Command.tsx";
 import { JumpBox } from "./components/JumpBox.tsx";
+import { InboxView } from "./components/InboxView.tsx";
 import { NeedsTab } from "./components/NeedsTab.tsx";
 import { Quota } from "./components/Quota.tsx";
 import { Security } from "./components/Security.tsx";
@@ -67,7 +68,7 @@ export function App() {
   }, [lang]);
   const linkWord = live.status === "lost" && live.lostAt !== undefined
     ? t("link.lost", { time: clock(new Date(live.lostAt).toISOString(), lang) })
-    : t(live.status === "live" ? "link.live" : live.status === "denied" ? "link.denied" : "link.connecting");
+    : t(live.status === "live" ? "link.live" : live.status === "denied" ? "link.deniedShort" : "link.connecting");
   const s = live.sitrep;
   const rows = s ? toRows(s) : [];
   const sessions = rows.filter((r) => r.key.startsWith("s:")).length;
@@ -85,6 +86,7 @@ export function App() {
     <div className="grid min-h-dvh lg:grid-cols-[15rem_minmax(0,1fr)]">
       <Sidebar tabs={tabs} tab={tab} counts={{ sessions, agents: rows.length - sessions }} needs={needs} t={t} />
       <div className="min-w-0">
+        {live.status === "denied" && <p role="alert" className="border-b-2 border-torii bg-raised px-4 py-3 text-sm font-semibold sm:px-6">{t("link.denied")}</p>}
         <UpdateBanner info={update} t={t} />
         <TopBar tabs={tabs} tab={tab} level={prefs.level} onLevel={(level) => setPrefs({ level })} link={live.status} linkWord={linkWord}
           needs={needs} onJump={() => setJump(true)} dark={dark} onTheme={() => setPrefs({ theme: dark ? "light" : "dark" })} t={t} />
@@ -99,6 +101,7 @@ export function App() {
           {tab === "settings" && <Settings prefs={prefs} set={setPrefs} t={t} onKeys={() => setHelp(true)} quiet={quiet} onQuiet={setQuiet} update={update} onUpdate={refreshUpdate} />}
           {chosen && tab === "command" && s && <Command s={s} live={live} now={now} t={t} lang={lang} level={prefs.level} voice={speechSupported(window as unknown as SpeechHost)} voiceOn={prefs.voice} onVoiceOn={() => setPrefs({ voice: true })} assistant={prefs.assistant} onAssistant={(assistant) => setPrefs({ assistant })} pins={pins} noticeSeen={prefs.launchNoticeSeen === true} onNoticeSeen={() => setPrefs({ launchNoticeSeen: true })} initialSession={fresh} />}
           {chosen && tab === "needs" && s && <NeedsTab s={s} live={live} t={t} lang={lang} pins={pins} />}
+          {chosen && tab === "needs" && <InboxView t={t} lang={lang} version={s?.to ?? ""} />}
           {chosen && tab === "sessions" && s && <Sessions s={s} t={t} lang={lang} pins={pins} />}
           {chosen && tab === "agents" && s && <Agents s={s} t={t} lang={lang} />}
           {chosen && tab === "agents" && <Connections t={t} lang={lang} version={s?.to ?? ""} />}
