@@ -10,6 +10,10 @@ const EDIT_TOOLS = new Set(["Edit", "MultiEdit", "Write", "NotebookEdit"]);
 const HOME_WORD = String.raw`(~|\$HOME|\$\{HOME\}|%USERPROFILE%|\$env:USERPROFILE)`;
 const CREDENTIALS_WORD = new RegExp(String.raw`(^|[=@:'"])${HOME_WORD}[\\/]+\.claude[\\/]+\.credentials\.json`, "i");
 const ROUTES = /^(https?:\/\/)?(127\.0\.0\.1|localhost|\[::1\])(:\d+)?\/api\/(decisions\/answer|autonomy|policy|resume)\b/i;
+// P2-122: the answer key and the server token. A read of either is a D2 case (see secretRead).
+const SECRET_NAME = /[^\s'"`;|&()<>,=@]*(?:auth-token|answer\.key)(?![\w.-])/gi;
+const DATA_WORD = /(\$\{?ZENARCH_HOME\}?|%ZENARCH_HOME%|\$env:ZENARCH_HOME)(?=[\\/]|$)/gi;
+const SWEEPERS = new Set(["grep", "egrep", "fgrep", "rg", "ag", "ack", "findstr", "select-string", "sls", "cp", "copy", "xcopy", "robocopy", "copy-item", "tar", "zip", "7z", "rsync", "scp"]);
 const CD = new Set(["cd", "pushd", "set-location", "sl", "chdir"]);
 const DELETE = new Set(["rm", "rmdir", "del", "erase", "rd", "remove-item", "ri"]);
 const DISK = new Set(["mkfs", "wipefs", "format-volume", "clear-disk", "diskpart"]);
@@ -30,7 +34,7 @@ export function facts(request) {
       const name = commandName(words[0]);
       const level = classifyWords(c.words, c.redirects, here, home).level;
       const paths = [...words.slice(1), ...c.redirects].map((p) => normPath(p, here, home));
-      parts.push({ words, name, redirects: c.redirects, reads: level === "L0", paths });
+      parts.push({ words, name, redirects: c.redirects, reads: level === "L0", paths, here });
       const to = words.slice(1).filter((w) => !w.startsWith("-"));
       if (CD.has(name) && to.length === 1) here = normPath(to[0], here, home);
     }
@@ -46,6 +50,8 @@ export function facts(request) {
     written, removed,
     url: typeof input.url === "string" ? input.url : "",
     credentials: norm(`${home}/.claude/.credentials.json`),
+    data,
+    secrets: [...new Set([data, norm(`${home}/.zenarch`)])].flatMap((d) => [`${d}/decisions/answer.key`, `${d}/auth-token`]),
     protectedDirs: ["control", "decisions", "audit", "policy"].map((d) => `${data}/${d}`),
   };
 }
@@ -60,6 +66,26 @@ const isRoot = (p, home) => {
   return t === "/" || /^[a-z]:\/$/i.test(t) || same(t, normPath(home, "/", home));
 };
 
+/**
+ * P2-122: does this request read the answer key or the server token? File tools: the file itself, or (Grep, Glob)
+ * the data home or the decisions folder that holds it. Shell: any word that names it, in any spelling normPath
+ * knows (`~`, `$HOME`, `%USERPROFILE%`, `$env:USERPROFILE`, ZENARCH_HOME), also inside a quoted script such as
+ * `python -c "open('...')"`; and a recursive reader or copier aimed at a folder that holds it. A pattern check
+ * cannot see a path built at run time, a wildcard (`auth-t*`) or what a script does inside; see docs/policy.md.
+ */
+function secretRead(f) {
+  const is = (p) => f.secrets.some((s) => same(p, s));
+  if (f.file !== undefined && is(f.file)) return true;
+  if ((f.tool === "Grep" || f.tool === "Glob") && f.file !== undefined && f.secrets.some((s) => isInside(s, f.file) && isInside(f.file, f.data))) return true;
+  return f.parts.some((p) => {
+    if (p.paths.some(is) || p.paths.some((x) => SWEEPERS.has(p.name) && f.secrets.some((s) => isInside(s, x)))) return true;
+    return p.words.some((w) => {
+      const text = w.replace(DATA_WORD, f.data);
+      return (text.match(SECRET_NAME) ?? []).some((m) => is(normPath(m, p.here, f.home)));
+    });
+  });
+}
+
 /** The six cases, in order. `match(facts)` is true when the request must be refused. */
 export const DENY_LIST = Object.freeze([
   {
@@ -71,8 +97,8 @@ export const DENY_LIST = Object.freeze([
   },
   {
     id: "D2",
-    why: "writes or deletes ZenArch's control state, pending decisions, answers or audit log",
-    match: (f) => writesTo(f, (p) => f.protectedDirs.some((d) => isInside(p, d))),
+    why: "writes or deletes ZenArch's control state, pending decisions, answers or audit log, or reads its answer key or server token",
+    match: (f) => writesTo(f, (p) => f.protectedDirs.some((d) => isInside(p, d))) || secretRead(f),
   },
   {
     id: "D3",

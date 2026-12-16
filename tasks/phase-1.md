@@ -80,8 +80,8 @@ Phase 1 (parts 1.1 to 1.10) is built. This file holds the 0.1.0 release steps an
 | P1-072 | Installer: add the local marketplace and the `zenarch` plugin, then allow its channel in managed settings with one admin prompt; merge into an existing managed-settings.json, never overwrite it; remove a hand-registered `zenarch` server after a backup | feat | ✅ done | any | P1-071 | Board OK for one admin question (14/12/2026) |
 | P1-102 | Server: `GET /api/connect-claude` shows the plan of `zenarch setup` and a plan id; no write | feat | ✅ done | any | P1-064 | [design](../docs/design/P1-064-connect-claude-code.md) |
 | P1-103 | Server: `POST /api/connect-claude` writes only the plan shown (409 when the file changed), human source only, backup first, audited `claude.connect` | feat | ✅ done | any | P1-102 | [design](../docs/design/P1-064-connect-claude-code.md) |
-| P1-104 | UI: the "Connect Claude Code" card shows the changes, then Connect; the administrator step stays a command to copy | feat | 🟢 ready | any | P1-103 | [design](../docs/design/P1-064-connect-claude-code.md) |
-| P1-105 | Undo from the backup while the file still matches, audited `claude.connect-undo`; docs in `docs/chat.md` | feat | 🟢 ready | any | P1-103 | [design](../docs/design/P1-064-connect-claude-code.md) |
+| P1-104 | UI: the "Connect Claude Code" card shows the changes, then Connect; the administrator step stays a command to copy | feat | ✅ done | any | P1-103 | [design](../docs/design/P1-064-connect-claude-code.md) |
+| P1-105 | Undo from the backup while the file still matches, audited `claude.connect-undo`; docs in `docs/chat.md` | feat | ✅ done | any | P1-103 | [design](../docs/design/P1-064-connect-claude-code.md) |
 | P1-106 | Live check on the board PC: connect, undo and connect again from the cockpit, with the real Claude Code settings | test | 🙋 board | board | P1-104, P1-105 | [design](../docs/design/P1-064-connect-claude-code.md) |
 
 ## Network map (board 14/12/2026)
