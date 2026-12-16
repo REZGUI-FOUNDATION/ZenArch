@@ -10,7 +10,9 @@ Read on 16/12/2026. Sharing what agents learn is not new, so ZenArch must not cl
 - [Evolver and EvoMap](https://github.com/EvoMap/evolver): agents publish learned assets to a hub. The hub is off until it is configured; the README says version 2 then publishes by itself unless told otherwise. A [study of the network](https://arxiv.org/pdf/2605.25815) describes a central hub and scores that agents give themselves.
 - [SkillClaw](https://github.com/AMAP-ML/SkillClaw): a group shares a store of skills, and a model rewrites them from the collected sessions ([paper](https://arxiv.org/pdf/2604.08377)).
 
-Both are on our list to study in depth before P6-102 is built.
+The study before P6-102 is done (16/12/2026), from the public README pages of both projects only, not from their code. Ideas only: nothing was copied or installed.
+- **What we take:** an incoming repair waits in its own place. It never replaces or outranks a local remedy with the same id.
+- **What we refuse:** a pool of raw sessions, publishing to a hub by itself, and commands inside a shared asset.
 
 What ZenArch does differently: the score is a measured check and not the agent's own word; a person reviews every shared repair; there is no hub and no data collection; what is shared is data from a fixed list of steps, never code.
 
@@ -54,9 +56,25 @@ Nothing leaves before one of these two choices. There is no counting of people w
 - Automatic checks: the schema, the secret scanner, and a test that causes the fault in a temporary home, runs the repair, checks the result, then makes the check fail and sees the rollback.
 - A maintainer reads and merges. Nothing is merged by a machine alone. The contributor is credited as for any other contribution.
 
+### The file, as built (P6-102)
+`src/core/repair/shared.ts` holds one checker, `checkShared`, for the loader, the maker and the CI script. Every field is a name from the core's own lists, a boolean or a count:
+
+| Field | Holds |
+|---|---|
+| `v`, `id` | 1, and the symptom with 8 hex digits computed from the cause, the conditions and the steps: the same repair has the same id on every PC |
+| `part`, `check`, `symptom`, `cause` | Names ZenArch knows; they must belong together |
+| `when` | Optional: `copy`, `cut`, `far`, `silent`, each true or false |
+| `steps`, `rollback` | 1 to 5 steps of that part, level 2 at most, never one that always asks, never the step of the policy documents; the rollback is always `undo-steps` |
+| `counts` | `tries`, `successes` (5 to 20), `rollbacks`; they must add up |
+| `version`, `os`, `node` | The major version of the part, the system family, the Node major version |
+| `title`, `reason` | Plain English words, at most 200 characters: no digit, slash, symbol, address or long token, and the secret scanner |
+
+The text must be exactly what ZenArch writes, so nothing hides in spaces, double fields or escapes. The maker builds it from the codes of the repair and the counts of its lesson, after five checked successes. The remedy's own id, its part's name and every time stay on the PC.
+
 ## Coming out
 - Shared repairs arrive only inside a release, with the checks that protect a release. Never a live download.
 - On a new PC a shared repair starts as "asks", whatever its record elsewhere. Its record elsewhere only decides the order among remedies that ask. Local results decide the rest (P6-090, part 5).
+- As built: `src/core/repair/shared-load.ts` reads `repairs/` of the package once at start. A bad file is left out and listed on the Health page with the reason. A shared repair is tried after ZenArch's own cures. The switch is `POST /api/policy/repair/shared` with `{ on, id? }` (human only, audited; on also needs `confirm: true`). A damaged switch means off.
 - The Health page says "learned here" or "from the community", with the link to the discussion. One click turns one off, or all of them.
 - A repair that turns out to be bad is withdrawn in the next release, and any PC demotes it by itself after two failures.
 

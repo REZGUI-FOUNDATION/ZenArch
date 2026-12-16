@@ -17,6 +17,7 @@ import type { Lesson, Now } from "../src/core/repair/learning.ts";
 import { answerLesson, LESSONS_DOC, lessonsView, majorOf, recordOutcome } from "../src/core/repair/lessons.ts";
 import { decideRepair, REPAIR_SOURCE, STEPS } from "../src/core/repair/levels.ts";
 import type { Remedy } from "../src/core/repair/remedies.ts";
+import { SharedRepairs } from "../src/core/repair/shared-load.ts";
 import { IncidentHistory } from "../src/core/repair/history.ts";
 import { fixedDeny } from "../src/sensors/deny-list.mjs";
 import { WRITE_PATHS } from "../src/server/guard.ts";
@@ -228,7 +229,7 @@ describe("learning, in the engine and on the route (P6-100)", () => {
 
   it("five yeses that worked make a proposal; one more yes lets this repair run alone; one click takes it back", async () => {
     const t = world([R], () => true);
-    const s = await startServer({ home: t.home, port: 0, token: "tok", routes: [healthRoute(t.home, t.engine, new IncidentHistory(t.home), () => t.w.now)] });
+    const s = await startServer({ home: t.home, port: 0, token: "tok", routes: [healthRoute(t.home, t.engine, new IncidentHistory(t.home), new SharedRepairs(t.home, { repairs: [], problems: [] }), () => t.w.now)] });
     const origin = `http://127.0.0.1:${s.port}`;
     const post = async (body: object) => {
       const res = await fetch(origin + REPAIR_LESSON_PATH, { method: "POST", headers: { "x-zenarch-token": "tok", origin, "sec-fetch-site": "same-origin", "content-type": "application/json" }, body: JSON.stringify(body) });
@@ -245,7 +246,7 @@ describe("learning, in the engine and on the route (P6-100)", () => {
       assert.equal((await post({ ...lesson, op: "raise" })).status, 400);
       assert.equal((await post({ ...lesson, remedy: "other", op: "undo" })).status, 404);
       const up = await post({ ...lesson, op: "promote", confirm: true });
-      assert.deepEqual([up.status, up.lesson], [200, { symptom, remedy: "put-back", cause: "entries-removed", level: 3, state: "promoted", proposed: false, tries: 5, successes: 5, successesInARow: 5, failuresInARow: 0, last: { at: at(4).toISOString(), ok: true } }]);
+      assert.deepEqual([up.status, up.lesson], [200, { symptom, remedy: "put-back", cause: "entries-removed", level: 3, origin: "core", state: "promoted", proposed: false, tries: 5, successes: 5, successesInARow: 5, failuresInARow: 0, last: { at: at(4).toISOString(), ok: true } }]);
       await t.fault(5);
       assert.deepEqual([t.w.ran, t.engine.state()[0]!.state], [["sensors.restore"], "ok"], "alone now");
       assert.equal((await post({ ...lesson, op: "undo" })).lesson?.["state"], "none");

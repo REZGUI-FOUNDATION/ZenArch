@@ -57,12 +57,11 @@ export function useLive(): Live {
     const l = reconnect({
       ask,
       cause,
-      open({ alive: heard, beat, replaced }) {
+      open({ alive: heard, beat }) {
         const source = new EventSource("/api/stream");
         const on = (name: string, fn: (e: MessageEvent<string>) => void) => source.addEventListener(name, (e: MessageEvent<string>) => { heard(); fn(e); });
         source.addEventListener("open", () => dispatch({ type: "open" }));
         on("ping", beat);
-        on("replaced", replaced); // too many live pages on this phone: this one, the oldest, waits
         on("sitrep", (e) => {
           const sitrep = parseSitrep(e.data);
           if (sitrep) dispatch({ type: "message", id: Number(e.lastEventId), sitrep, at: Date.now() });
@@ -75,12 +74,12 @@ export function useLive(): Live {
       },
       onLink(next, e) {
         setLink(next);
-        if (e.type === "lost" || e.type === "failed" || e.type === "parked") dispatch({ type: "error", at: Date.now() });
+        if (e.type === "lost" || e.type === "failed") dispatch({ type: "error", at: Date.now() });
         else if (e.type === "denied") dispatch({ type: "denied" });
       },
     });
     line.current = l;
-    const back = () => { if (document.visibilityState === "visible") l.wake(); };
+    const back = () => { if (document.visibilityState === "visible") l.again(); };
     const online = () => l.again();
     let seen = Date.now();
     const tick = setInterval(() => {

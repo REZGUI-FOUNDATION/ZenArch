@@ -6,7 +6,6 @@ import { count } from "../lib/format.ts";
 import type { Key, Lang, T } from "../lib/i18n.ts";
 import { pinFirst } from "../lib/pins.ts";
 import type { Pins } from "../lib/pins.ts";
-import { usePace } from "../hooks/usePace.ts";
 import { SessionLocks } from "./SessionLocks.tsx";
 import { SessionTools } from "./SessionTools.tsx";
 import { Status } from "./Status.tsx";
@@ -18,7 +17,6 @@ export const NUM = new Set<Key>(["col.prompts", "col.tools", "col.failed", "col.
 export const td = "px-3 py-2 align-top";
 
 export function Sessions({ s, t, lang, pins }: { s: Sitrep; t: T; lang: Lang; pins: Pins }) {
-  const version = usePace(s.to);
   const [ended, setEnded] = useState(false);
   const all = pinFirst([...s.sessions].sort((a, b) => RANK[kindOf(a)] - RANK[kindOf(b)] || b.toolCalls - a.toolCalls), pins.pinned, (x) => x.session);
   const list = ended ? all : all.filter((x) => !x.ended);
@@ -61,7 +59,7 @@ export function Sessions({ s, t, lang, pins }: { s: Sitrep; t: T; lang: Lang; pi
         </table>
         {list.length === 0 && <p className="p-4 text-sm text-stone">{t("rows.empty")}</p>}
       </div>
-      <SessionLocks t={t} lang={lang} sessions={s.sessions} version={version} />
+      <SessionLocks t={t} lang={lang} sessions={s.sessions} version={s.to} />
     </section>
   );
 }

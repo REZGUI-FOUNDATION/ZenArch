@@ -69,9 +69,7 @@ self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   event.waitUntil((async () => {
     const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-    const open = all.find((c) => "focus" in c);
-    if (open === undefined) return self.clients.openWindow("/#needs");
-    open.postMessage("zenarch-needs"); // the page goes to Needs you itself, without a reload (lib/push.ts)
-    return open.focus();
+    for (const c of all) if ("focus" in c) return c.focus();
+    return self.clients.openWindow("/");
   })());
 });

@@ -13,6 +13,7 @@ import type { Check } from "../src/core/repair/check.ts";
 import { checkContext } from "../src/core/repair/checks.ts";
 import { RepairEngine } from "../src/core/repair/engine.ts";
 import { IncidentHistory } from "../src/core/repair/history.ts";
+import { SharedRepairs } from "../src/core/repair/shared-load.ts";
 import { INCIDENT } from "../src/core/repair/incident.ts";
 import type { Incident } from "../src/core/repair/incident.ts";
 import { fixedDeny } from "../src/sensors/deny-list.mjs";
@@ -42,10 +43,11 @@ async function setup() {
   const health = new Health(ctx, { disk: none, audit: none, control: none, index: none, plugin: none, adapter: none, sensors });
   const engine = new RepairEngine(ctx, health, { confirmMs: 0, remedies: [{ id: "put-back", symptom: "sensors-missing", cause: "entries-removed", steps: ["sensors.restore"] }], steps: { "sensors.restore": () => ((world.broken = !world.works), () => undefined) } });
   const history = new IncidentHistory(home);
-  const stream = createStream(home, { pollMs: 60_000, health: () => healthView(home, engine, history) });
+  const shared = new SharedRepairs(home, { repairs: [], problems: [] });
+  const stream = createStream(home, { pollMs: 60_000, health: () => healthView(home, engine, history, shared) });
   engine.onRecord = (d, at) => { history.add(d, at); stream.healthChanged(); };
   engine.onRound = () => stream.healthChanged();
-  const s = await startServer({ home, port: 0, token: "tok", routes: [stream.route, healthRoute(home, engine, history)] });
+  const s = await startServer({ home, port: 0, token: "tok", routes: [stream.route, healthRoute(home, engine, history, shared)] });
   const call = (method: string, at: string, body?: object, headers: Record<string, string> = {}) =>
     new Promise<{ status: number; body: Record<string, unknown> & { health: HealthView } }>((resolve, reject) => {
       const h = { "x-zenarch-token": "tok", origin: `http://127.0.0.1:${s.port}`, "sec-fetch-site": "same-origin", "content-type": "application/json", ...headers };
@@ -68,12 +70,12 @@ describe("the health route (P6-099)", () => {
       assert.equal(((await t.call("GET", HEALTH_PATH)).body as unknown as HealthView).state, "unknown", "before the first round");
       await t.engine.round();
       const v = (await t.call("GET", HEALTH_PATH)).body as unknown as HealthView;
-      assert.deepEqual(Object.keys(v), ["v", "state", "parts", "waiting", "incidents", "lessons", "setting"]);
+      assert.deepEqual(Object.keys(v), ["v", "state", "parts", "waiting", "incidents", "lessons", "shared", "setting"]);
       assert.equal(v.state, "broken");
       assert.equal(v.parts[0]!.repair, "waiting");
       const { since, ...w } = v.waiting[0]!;
       assert.ok(!Number.isNaN(Date.parse(since)));
-      assert.deepEqual(w, { part: "sensors", symptom: "sensors-missing", evidence: { missing: 3 }, remedy: "put-back", cause: "entries-removed", level: 3 });
+      assert.deepEqual(w, { part: "sensors", symptom: "sensors-missing", evidence: { missing: 3 }, remedy: "put-back", cause: "entries-removed", level: 3, origin: "core" });
       assert.deepEqual(v.incidents.map((i) => [i.result, i.interrupted]), [["asked", false]]);
       assert.deepEqual(v.setting, { repairOutside: "ask", aloneNow: false });
 

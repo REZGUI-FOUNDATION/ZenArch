@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "id": "document-damaged-96d24e15",
+  "part": "control",
+  "version": "0.1",
+  "symptom": "document-damaged",
+  "cause": "write-cut-short",
+  "when": {
+    "cut": true
+  },
+  "steps": [
+    "document.uncut"
+  ],
+  "check": "control",
+  "rollback": "undo-steps",
+  "counts": {
+    "tries": 5,
+    "successes": 5,
+    "rollbacks": 0
+  },
+  "os": "linux",
+  "node": 24,
+  "title": "Repair for document damaged",
+  "reason": "The cause is write cut short. The steps are document uncut. The check confirmed each success."
+}
