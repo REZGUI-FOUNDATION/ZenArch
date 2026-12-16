@@ -60,7 +60,7 @@ export const httpsPost: Post = (url, headers) =>
 export interface PushResult { sent: number; gone: number; failed: number; held: boolean }
 
 /** Send one empty push to every phone that opted in. Returns the counts; audits them. */
-export async function sendNeedsYouPush(home: string, now: Date = new Date(), post: Post = httpsPost): Promise<PushResult> {
+export async function sendNeedsYouPush(home: string, now: Date = new Date(), post: Post = httpsPost, urgency: "high" | "normal" | "low" = "normal"): Promise<PushResult> {
   const result: PushResult = { sent: 0, gone: 0, failed: 0, held: false };
   const targets = pushTargets(home);
   if (targets.length === 0) return result;
@@ -72,7 +72,7 @@ export async function sendNeedsYouPush(home: string, now: Date = new Date(), pos
       result.failed += 1;
       continue;
     }
-    const status = await post(endpoint, { authorization: vapidAuthorization(endpoint, vapid, now), ttl: String(PUSH_TTL_S), urgency: "normal" });
+    const status = await post(endpoint, { authorization: vapidAuthorization(endpoint, vapid, now), ttl: String(PUSH_TTL_S), urgency });
     if (status >= 200 && status < 300) result.sent += 1;
     else if (status === 404 || status === 410) {
       result.gone += 1;

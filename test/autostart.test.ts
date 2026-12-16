@@ -22,14 +22,14 @@ describe("autostart paths and content (pure)", () => {
   test("macOS: LaunchAgents plist with RunAtLoad", () => {
     assert.equal(autostartFile("darwin", {}, "/Users/a"), "/Users/a/Library/LaunchAgents/io.github.rezgui-foundation.zenarch.plist");
     const c = autostartContent("darwin", "/usr/local/bin/node", "/opt/z & co/zenarch.js");
-    assert.match(c, /<string>\/usr\/local\/bin\/node<\/string>\n\s+<string>\/opt\/z &amp; co\/zenarch\.js<\/string>\n\s+<string>serve<\/string>/);
+    assert.match(c, /<string>\/usr\/local\/bin\/node<\/string>\n\s+<string>\/opt\/z &amp; co\/zenarch\.js<\/string>\n\s+<string>serve<\/string>\n\s+<string>--guardian<\/string>/);
     assert.match(c, /<key>RunAtLoad<\/key>\n  <true\/>/);
   });
   test("Linux: XDG autostart entry, XDG_CONFIG_HOME respected", () => {
     assert.equal(autostartFile("linux", {}, "/home/a"), "/home/a/.config/autostart/zenarch.desktop");
     assert.equal(autostartFile("linux", { XDG_CONFIG_HOME: "/cfg" }, "/home/a"), "/cfg/autostart/zenarch.desktop");
     const c = autostartContent("linux", "/usr/bin/node", "/opt/my dir/zenarch.js");
-    assert.match(c, /^Exec="\/usr\/bin\/node" "\/opt\/my dir\/zenarch\.js" serve$/m);
+    assert.match(c, /^Exec="\/usr\/bin\/node" "\/opt\/my dir\/zenarch\.js" serve --guardian$/m);
     assert.match(c, /^X-GNOME-Autostart-enabled=true$/m);
   });
   test("ZENARCH_AUTOSTART_DIR replaces the folder only", () => {

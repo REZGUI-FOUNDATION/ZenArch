@@ -3,6 +3,10 @@
 // Each message carries an increasing id, so the browser never lets an old update win.
 // A second event, `decisions` (P2-004, #177), carries the pending permission requests whenever a request
 // appears, is answered or ends (the decision folders change), and once when a client connects.
+// A paired phone gets the same two events (P6-018), its report without full folder paths; the stream ends
+// instead of sending once the phone is revoked. One phone keeps at most MAX_PHONE_STREAMS open: a new one ends the
+// oldest, since a phone that lost its network leaves dead streams behind, and refusing would lock its live page out.
+// The ended page is told with a `replaced` event, so it waits until it is looked at again instead of reconnecting.
 import { mkdirSync, readdirSync, statSync, watch } from "node:fs";
 import type { FSWatcher } from "node:fs";
 import type { ServerResponse } from "node:http";
@@ -11,12 +15,18 @@ import { withRisk } from "../core/decision-risk.ts";
 import { listPending } from "../core/decisions.ts";
 import { endMovedOn } from "../core/decisions-moved.ts";
 import { resolveInside } from "../core/paths.ts";
+import { phoneLive } from "../core/phones.ts";
 import { SECURITY_HEADERS } from "./guard.ts";
 import type { Route } from "./http.ts";
+import { phoneOf } from "./phone-request.ts";
 import { currentSitrep } from "./source.ts";
 
 export const QUIET_MS = 250;
 export const MAX_WAIT_MS = 1000;
+/** Live streams one paired phone may hold at once (P6-120). */
+export const MAX_PHONE_STREAMS = 3;
+/** "I am alive", as an event the page can hear (P6-092): a comment line never reaches it. Sent at the start, then every 25 s. */
+const PING = "event: ping\ndata:\n\n";
 
 /** Calls flush once a burst of pokes goes quiet, but never later than maxMs after the first poke. */
 export class Coalescer {
@@ -73,16 +83,27 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
   const control = resolveInside(home, "control");
   mkdirSync(control, { recursive: true, mode: 0o700 });
   const both = (): string => `${fingerprint(dir)}#${fingerprint(control)}`;
-  const clients = new Set<ServerResponse>();
+  // Each open response, with the id of its phone when the request came through the phone listener.
+  const clients = new Map<ServerResponse, string | undefined>();
   let seq = 0;
-  const message = (): string => `id: ${++seq}\nevent: sitrep\ndata: ${JSON.stringify(currentSitrep(home, new Date(), true))}\n\n`;
+  const message = (phone = false): string => `id: ${++seq}\nevent: sitrep\ndata: ${JSON.stringify(currentSitrep(home, new Date(), !phone, true))}\n\n`;
   const decisions = (): string => `id: ${++seq}\nevent: decisions\ndata: ${JSON.stringify({ pending: withRisk(listPending(home), home) })}\n\n`;
   // The third event, `health` (P6-099): the same object as GET /api/health, after each record or round of the repairs.
-  const health = (): string => (options.health === undefined ? "" : `id: ${++seq}\nevent: health\ndata: ${JSON.stringify(options.health())}\n\n`);
-  const broadcast = (make: () => string) => () => {
-    if (clients.size === 0) return;
-    const text = make();
-    for (const res of clients) res.write(text);
+  // For the PC only, like the route: a phone gets nothing.
+  const health = (phone = false): string => (phone || options.health === undefined ? "" : `id: ${++seq}\nevent: health\ndata: ${JSON.stringify(options.health())}\n\n`);
+  const broadcast = (make: (phone: boolean) => string) => () => {
+    const made = new Map<boolean, string>(); // one text for the PC, one for the phones, each made once and only if needed
+    for (const [res, phone] of clients) {
+      const isPhone = phone !== undefined;
+      if (isPhone && !phoneLive(home, phone)) {
+        clients.delete(res);
+        res.end();
+        continue;
+      }
+      const text = made.get(isPhone) ?? make(isPhone);
+      made.set(isPhone, text);
+      if (text !== "") res.write(text);
+    }
   };
   const coalescer = new Coalescer(broadcast(message));
   const decided = new Coalescer(broadcast(decisions));
@@ -111,15 +132,21 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
     if (nowDecisions !== lastDecisions) { lastDecisions = nowDecisions; decided.poke(); }
   }, options.pollMs ?? 1000);
   poll.unref();
-  const ping = setInterval(() => { for (const res of clients) res.write(": ping\n\n"); }, options.pingMs ?? 25_000);
+  const ping = setInterval(broadcast(() => PING), options.pingMs ?? 25_000);
   ping.unref();
 
   const route: Route = (req, res, url) => {
     if (url.pathname !== "/api/stream") return false;
     res.writeHead(200, { ...SECURITY_HEADERS, "content-type": "text/event-stream; charset=utf-8", connection: "keep-alive" });
     if (req.method === "HEAD") { res.end(); return true; }
-    res.write(`retry: 2000\n${message()}${decisions()}${health()}`);
-    clients.add(res);
+    const phone = phoneOf.get(req)?.id;
+    const own = phone === undefined ? [] : [...clients].filter(([, id]) => id === phone).map(([r]) => r); // oldest first
+    for (const old of own.slice(0, Math.max(0, own.length - MAX_PHONE_STREAMS + 1))) {
+      clients.delete(old);
+      old.end("event: replaced\ndata: {}\n\n");
+    }
+    res.write(`retry: 2000\n${message(phone !== undefined)}${decisions()}${health(phone !== undefined)}${PING}`);
+    clients.set(res, phone);
     req.on("close", () => clients.delete(res));
     return true;
   };
@@ -133,7 +160,7 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
       clearInterval(poll);
       clearInterval(ping);
       for (const w of watchers) w.close();
-      for (const res of clients) res.end();
+      for (const res of clients.keys()) res.end();
       clients.clear();
     },
   };

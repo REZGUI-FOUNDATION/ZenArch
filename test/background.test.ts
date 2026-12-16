@@ -52,7 +52,7 @@ test("no server: spawns one detached, waits for it, keeps the token out of the o
   const find = async (): Promise<ServerInfo | undefined> => (++calls > 2 ? info : undefined);
   const code = await runStart(["--no-paperclip"], r.io, deps({ find, spawnServer: (_h, a) => ((args = a), { exited: () => false }) }, opened));
   assert.equal(code, 0);
-  assert.deepEqual(args, ["--no-paperclip"]);
+  assert.deepEqual(args, ["--no-paperclip", "--guardian"]);
   assert.equal(opened.length, 1);
   assert.ok(!r.out.join("\n").includes(info.token));
 });
