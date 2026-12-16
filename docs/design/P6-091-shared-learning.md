@@ -7,8 +7,10 @@ A repair learned on one PC helps only that PC. The easy way to share, a server t
 
 ## What others do
 Read on 16/12/2026. Sharing what agents learn is not new, so ZenArch must not claim to be the first.
-- [Evolver and EvoMap](https://github.com/EvoMap/evolver): agents can publish learned assets to a hub, opt-in. A [study of the network](https://arxiv.org/pdf/2605.25815) describes a central hub and scores that agents give themselves.
-- SkillClaw ([listing](https://hermesatlas.com/projects/AMAP-ML/SkillClaw)): pools skills across several agent tools `[TO VERIFY]` in its own repository.
+- [Evolver and EvoMap](https://github.com/EvoMap/evolver): agents publish learned assets to a hub. The hub is off until it is configured; the README says version 2 then publishes by itself unless told otherwise. A [study of the network](https://arxiv.org/pdf/2605.25815) describes a central hub and scores that agents give themselves.
+- [SkillClaw](https://github.com/AMAP-ML/SkillClaw): a group shares a store of skills, and a model rewrites them from the collected sessions ([paper](https://arxiv.org/pdf/2604.08377)).
+
+Both are on our list to study in depth before P6-102 is built.
 
 What ZenArch does differently: the score is a measured check and not the agent's own word; a person reviews every shared repair; there is no hub and no data collection; what is shared is data from a fixed list of steps, never code.
 
@@ -37,9 +39,15 @@ Every field has a fixed set of values or a number. Only the title and the reason
 
 ## Consent
 1. **Each time (default).** A card says "this repair could help others", shows the exact file, and has Share, Not now and Never. Share opens the project's contribution page in the human's browser, already filled in. The human presses the last button there, signed in as themself. ZenArch holds no GitHub key and sends nothing.
-2. **Always share (later, off by default).** For people who turn it on in Settings: ZenArch sends through the GitHub tool the human already signed in to, tells what it sent, and keeps the list. It waits for the board and for experience with the first way.
+2. **Always share (the board, 16/12/2026).** For people who want to help without a question each time. The human turns it on once, in Settings or on the card; it is off until then.
+   - ZenArch sends through the GitHub tool (`gh`) the human already signed in to, under their own name. It stores no key. With no such tool it falls back to the first way, never to another channel.
+   - Only a file that passes every automatic check is sent, at most 3 a week. A file with edited free text, or any finding of the secret scanner, waits for the human.
+   - Each sending is an action in the policy engine and the audit log, with a notice that shows the exact file. Settings lists everything that was sent, with its link.
+   - One click turns it off at once. The emergency stop also stops it.
 
-Nothing is prepared or shown until the human turns the feature on or meets the first card. There is no counting of people who refuse.
+The place in Settings is called **Help develop ZenArch**: what is shared and what never is, the three choices (Ask me each time, Always share, Never), and the list of what was sent. The setup wizard mentions it once, with nothing chosen in advance.
+
+Nothing leaves before one of these two choices. There is no counting of people who refuse.
 
 ## Getting in
 - A contribution is one file, `repairs/<part>/<id>.json`, with a schema. The file holds step names from the core's list. It cannot hold a command, a path, an address or a level above 2. A level 3 or 4 repair is never accepted from outside.
