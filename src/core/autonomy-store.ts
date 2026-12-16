@@ -23,6 +23,11 @@ export class AutonomyRefused extends Error {
 function readDocValue(home: string): DocValue {
   const raw = readDoc(home, AUTONOMY_DOC);
   if (raw === undefined) return { v: 1, rules: [] };
+  return parseAutonomy(raw);
+}
+
+/** The document in its full shape; throws when it is not one. Pure; a repair checks a copy with it (P6-098). */
+export function parseAutonomy(raw: unknown): DocValue {
   const parsed = Doc.safeParse(raw);
   if (!parsed.success) throw new Error(`the autonomy rules are damaged: ${parsed.error.issues[0]?.message ?? "unknown"}`);
   return parsed.data;

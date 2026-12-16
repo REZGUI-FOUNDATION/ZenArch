@@ -3,6 +3,7 @@
 import { AuditLog } from "../audit.ts";
 import { startSegment } from "../audit-segment.ts";
 import type { CheckContext } from "./check.ts";
+import { DOCUMENT_STEPS } from "./documents.ts";
 
 export interface StepContext extends CheckContext { part: string }
 /** Puts back exactly what the step changed. */
@@ -19,4 +20,5 @@ export const STEP_FUNCTIONS: Readonly<Record<string, Step>> = Object.freeze({
       throw new Error("an audit segment stays");
     };
   },
+  ...DOCUMENT_STEPS,
 });

@@ -14,6 +14,7 @@ import { AuditLog } from "../audit.ts";
 import { parseDoc } from "../control.ts";
 import { resolveInside } from "../paths.ts";
 import type { Area, Check, CheckContext, Finding } from "./check.ts";
+import { copyFacts } from "./documents.ts";
 import { LiveParts } from "./live.ts";
 
 const MB = 1024 * 1024;
@@ -64,7 +65,7 @@ const control: Check = async (ctx) => {
   // The documents of the policy must also have the right shape: the engine refuses every action without it.
   for (const name of loadPolicySettings(ctx.home, ctx.now()).damaged) if (!bad.has(name)) bad.set(name, "wrong-shape");
   if (bad.size === 0) return [{ part: "control", state: "ok", evidence: { documents: names.length, tooLarge: large } }];
-  return [...bad].map(([name, how]): Finding => ({ part: `control:${name}`, state: "broken", symptom: "document-damaged", evidence: { document: name, how } }));
+  return [...bad].map(([name, how]): Finding => ({ part: `control:${name}`, state: "broken", symptom: "document-damaged", evidence: { document: name, how, ...copyFacts(ctx.home, name, ctx.now()) } }));
 };
 
 const index: Check = (ctx) => {
