@@ -1,6 +1,6 @@
 // zenarch autostart on|off|status: start the ZenArch server at login (opt-in, #111).
 // Per user only: no admin rights, nothing system-wide, no scheduled task, no systemd.
-// `zenarch serve` never opens the browser, so it is the right command to run at login.
+// `zenarch serve` never opens the browser, so it is the right command to run at login, with its guardian (P6-093).
 // Tests only: ZENARCH_AUTOSTART_DIR replaces the folder that holds the autostart file.
 // Windows (P1-080): a Startup shortcut runs wscript.exe with assets/zenarch-launch.js, like the icon (P1-019),
 // so login shows no console and no taskbar button. The old ZenArch.cmd flashed a cmd and a node window.
@@ -39,10 +39,10 @@ export const launcherFile = (): string => path.resolve(path.dirname(fileURLToPat
 export function autostartContent(platform: Platform, node: string, bin: string, launcher: string = launcherFile()): string {
   if (platform === "win32") return `Shortcut: wscript.exe //E:JScript "${launcher}" "${node}" "${bin}" --no-open --no-wait (no window)\n`;
   if (platform === "darwin") {
-    const args = [node, bin, "serve"].map((a) => `    <string>${xml(a)}</string>`).join("\n");
+    const args = [node, bin, "serve", "--guardian"].map((a) => `    <string>${xml(a)}</string>`).join("\n");
     return `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0">\n<dict>\n  <key>Label</key>\n  <string>${MAC_LABEL}</string>\n  <key>ProgramArguments</key>\n  <array>\n${args}\n  </array>\n  <key>RunAtLoad</key>\n  <true/>\n</dict>\n</plist>\n`;
   }
-  return `[Desktop Entry]\nType=Application\nName=ZenArch\nComment=ZenArch local cockpit\nExec=${desktopArg(node)} ${desktopArg(bin)} serve\nTerminal=false\nX-GNOME-Autostart-enabled=true\n`;
+  return `[Desktop Entry]\nType=Application\nName=ZenArch\nComment=ZenArch local cockpit\nExec=${desktopArg(node)} ${desktopArg(bin)} serve --guardian\nTerminal=false\nX-GNOME-Autostart-enabled=true\n`;
 }
 
 /** The running CLI entry: zenarch.ts in the sources, zenarch.js in the built package. */

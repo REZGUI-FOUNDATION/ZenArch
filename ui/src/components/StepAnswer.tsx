@@ -20,8 +20,8 @@ export function StepAnswer({ step, t }: { step: HumanStep; t: T }) {
         <textarea value={note} maxLength={2000} rows={2} onChange={(e) => setNote(e.target.value)} className="rounded border border-strong bg-paper px-2 py-1 text-sm text-ink" />
       </label>
       <div className="flex flex-wrap gap-2">
-        <button type="button" disabled={state === "busy"} onClick={() => void send("done")} className="rounded-md bg-ink px-3 py-1 text-sm text-paper disabled:opacity-50">{t("step.done")}</button>
-        <button type="button" disabled={state === "busy"} onClick={() => void send("declined")} className="rounded-md border border-strong px-3 py-1 text-sm disabled:opacity-50">{t("step.cantDo")}</button>
+        <button type="button" disabled={state === "busy"} onClick={() => void send("done")} className="rounded-md bg-ink px-3 py-1 text-sm max-sm:min-h-14 max-sm:flex-1 max-sm:text-base text-paper disabled:opacity-50">{t("step.done")}</button>
+        <button type="button" disabled={state === "busy"} onClick={() => void send("declined")} className="rounded-md border border-strong px-3 py-1 text-sm max-sm:min-h-14 max-sm:flex-1 max-sm:text-base disabled:opacity-50">{t("step.cantDo")}</button>
       </div>
       {state === "needReason" && <p role="alert" className="text-xs text-torii">{t("step.needReason")}</p>}
       {state === "failed" && <p role="alert" className="text-xs text-torii">{t("step.failed")}</p>}

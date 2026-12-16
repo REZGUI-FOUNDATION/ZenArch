@@ -47,12 +47,13 @@ export function readSessionLine(home: string, session: string): unknown {
 }
 
 /** The situation report for the last 24 hours, as the server shows it. `paths`: add each session's full folder path,
- * only for the local UI (the page and its live stream on 127.0.0.1); the MCP tools, the CLI and the copied report leave it out. */
-export function currentSitrep(home: string, now: Date = new Date(), paths = false): Sitrep {
+ * only for the local UI (the page and its live stream on 127.0.0.1); the MCP tools, the CLI and the copied report leave it out.
+ * `steps`: add the open human steps; the local UI and a paired phone, which answers them (P6-016, P6-018). */
+export function currentSitrep(home: string, now: Date = new Date(), paths = false, steps = paths): Sitrep {
   const { from, to } = sitrepWindow(now);
   const report = buildSitrep(recordsSince(home, from, to), { from, to, rateLimits: readRateLimits(home), paths, decisions: listPending(home, to), home: homedir(), costOf: (id) => sessionCost(isValidSessionId(id) ? readSessionLine(home, id) : undefined) });
-  if (!paths) return report;
-  // Human steps (P3-053) are the human's own work: only the local UI gets them, never the MCP tools or the CLI.
-  const steps = openHumanSteps(readTasks(home).tasks, to);
-  return steps.length === 0 ? report : { ...report, humanSteps: steps };
+  if (!steps) return report;
+  // Human steps (P3-053) are the human's own work: only the human's screens get them, never the MCP tools or the CLI.
+  const open = openHumanSteps(readTasks(home).tasks, to);
+  return open.length === 0 ? report : { ...report, humanSteps: open };
 }

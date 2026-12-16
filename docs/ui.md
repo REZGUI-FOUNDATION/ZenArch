@@ -50,7 +50,7 @@ The first screen is the command screen. Its spirit is "the human talks to the le
 - **Jump box:** Ctrl+K (Cmd+K) or the "Jump to" button: pages, sessions and agents, filtered as you type.
 - **Bell:** the count of what needs you, on a `torii` circle. Browser notifications are opt-in in Settings, off by default, shown by the browser only. Quiet hours (P2-092), off until set, hold them except critical alerts (or down to the level the human picks) and send one digest notification when the hours end; the held count lives in the open tab only. Every Needs-you item and notification says "why now?" in one line: the level, what asked and how long it waited (P2-093).
 - **Command bar:** talks to the selected session when that session has a live ZenArch channel (#115): pick a session in the rows, type, Enter sends, Shift+Enter adds a line. The conversation shows above the bar as plain text. Any other session stays read only and the bar says why.
-- **Phone:** below `lg`, Needs you and Activity come before the map, the map is shorter and the tiles take two columns.
+- **Below `lg`:** Needs you and Activity come before the map, the map is shorter and the tiles take two columns.
 
 ## The command map
 
@@ -85,12 +85,24 @@ The human's inbox as a page of its own (`ui/src/components/NeedsTab.tsx`, design
 
 - **One list:** permission requests from the decision hook and every other ask (a session that waits, an agent or a company approval), oldest first; an item with no recorded wait goes last. Muted sessions stay out, as on the command screen.
 - **Desktop:** the list on one side (title, risk mark, who, wait) and a pane with the selected item on the other. A request is answered in the pane (Allow, or Deny with a note). Another ask says where to answer it.
-- **Phone** (P2-044): below `lg`, one card at a time with its place ("2 of 5"), Previous and Next (the arrows follow the reading direction), and Allow and Deny on 44 px targets.
+- **Below `lg`** (P2-044): one card at a time with its place ("2 of 5"), Previous and Next (the arrows follow the reading direction), and Allow and Deny on 44 px targets. On a phone, see the next section.
 - **Selection:** stays on its item while it waits; once it is answered, the item that took its place is selected, so the human can answer one after another (`ui/src/lib/inbox.ts`).
 - **Risk:** the mark has its place but no value until the policy engine sets one (P2-021, P2-023). It says so in words; nothing is guessed.
 - **Count** (P2-042): the number of what waits is next to the tab name (sidebar and phone tabs) and first in the browser tab title, for example "(3) Needs you · ZenArch". The bell opens this tab.
 - **Keys** (P2-043): J or ↓ next, K or ↑ previous, A allows the selected request, D opens its deny note (Enter sends, Escape goes back). Never with Ctrl, Cmd or Alt, while typing, or under a dialog. A key press acts only on the item it was pressed on, never on the next one after an answer. They are in the shortcuts help (?).
 - Right to left mirrors the two panes.
+
+## The phone layout (phase 6, board 16/12/2026: layout A)
+
+Below 640 px (`sm`) the same app, components and data take a phone layout (`ui/src/lib/places.ts`, `PhoneShell.tsx`, `PhoneMore.tsx`).
+
+- **Four places** in a bar at the bottom: Needs you (opens by default), Command, Inbox, More. Counts sit on Needs you and Inbox (unread). The current place has a filled icon, a heavier word and `aria-current`. Places are addresses (`#inbox`), so the back button and links work; on a wide screen `#inbox` opens the Needs-you tab, where the inbox is.
+- **More** holds every other tab of the view level, the jump box, the view level, the theme, the language, the godmode switch and "Report a problem".
+- **Top bar:** the title, the link state, the + button that keeps a capture ([capture.md](capture.md)), and Stop, always in view. A tab under More has a way back.
+- **Decision card:** edge to edge; Allow and Deny share the width, 56 px high, just above the bar however long the request is. A tap in the first 0.4 seconds of a new card is ignored, so a second tap on the last card never answers the next one. Deny shows the note field without opening the keyboard. "Always allow here" is not offered on a phone.
+- **Keyboard:** while a text field has the focus on a touch screen, the bottom bar steps aside. Fields use 16 px text, so the page does not zoom.
+- **A paired phone** (the second listener) has no routes for chats, tasks, the audit log and the policy, so those are not shown and More says where they are.
+- Turned on its side, a phone is wider than 640 px and gets the layout with the tabs on top.
 
 ## The Daily Review (phase 2, board decision 5 of 15/12/2026)
 
@@ -191,3 +203,11 @@ The theme follows the operating system (light or dark), with a manual switch in 
 - Allowing godmode asks one confirm that says what still asks (spending, permission and hook changes, autonomy changes) and what is always refused (the fixed deny list). Turn off is one click. Both are `POST /api/policy` with `confirm: true`, human source, audited as `policy.change`.
 - While everything is stopped the switch says "off (stopped)" and cannot change; after a resume godmode is off until you turn it on.
 - A failed request says so and the word stays as the server last said it. Nothing is shown before the server has answered.
+
+## Connection
+- The header of both layouts says the state in one word with its shape: Connecting, Live, Lost, Repairing, Restored, Needs you, Signed out. The place keeps one width, so nothing in the bar moves.
+- While there is no connection, a card under the header says it in a sentence: "Connection lost, try 2 of 3", then "ZenArch is repairing itself", then what you can do. **Retry** tries at once and shows "Trying..." for at least half a second. The card lies over the page and pushes nothing.
+- The page waits 1, 2 and 4 s between its tries, then 5 s, each up to a third longer. After 60 s with no answer it says "Needs you" and goes on trying. Coming back to the page, waking the PC and the browser's `online` event try at once.
+- When the connection is back, the card says so with the cause for six seconds, or "not known".
+- A refused sign-in is not a lost connection: the tries stop, and the bar says how to sign in.
+- A screen reader hears each change of state once, not each try. The states are a pure machine in `ui/src/lib/link.ts`; `ui/src/lib/reconnect.ts` drives the stream.

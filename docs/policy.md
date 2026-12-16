@@ -18,7 +18,7 @@ L0 reads only. L1 is an easy local change (an edit in a trusted project). L2 rea
 |---|---|---|
 | When | the agent tool runs in any other mode | the agent tool runs in `bypassPermissions` and godmode is on in the policy |
 | L0 reads | allowed | allowed |
-| Edits | allowed in a [trusted folder](autonomy.md#trusted-folders), else ask | allowed |
+| Edits | allowed in a [trusted folder](autonomy.md#trusted-folders), except files that other programs run or load later; else ask | allowed |
 | L2 | asks, unless an autonomy rule or a remembered approval allows it | allowed |
 | L3 | always asks | allowed, except the three kinds below |
 | Still asks | | `spend`, `change-security-settings`, `change-autonomy` |
@@ -26,6 +26,8 @@ L0 reads only. L1 is an easy local change (an edit in a trusted project). L2 rea
 godmode is per session, from that session's permission mode. When godmode is off in the policy, a session in `bypassPermissions` gets the normal rules. The `publish` floor holds in normal mode only (board answer 3).
 
 ## Order of evaluation
+An action that a bot asks ZenArch for (source `bot:<id>`) meets the bot's own limits first. It is refused when the bot is unknown or removed, when the kind is not in its list, or when the level is above its ceiling. A bot set to `ask` asks even where a rule allows. These limits never allow anything, and they cover only actions that go through ZenArch, not what a bot does elsewhere. The rest of the order is the same for everyone:
+
 1. The fixed deny list: deny.
 2. The emergency stop ([halt.md](halt.md)): deny, in both modes.
 3. The personal deny list, then an autonomy rule that says deny ([autonomy.md](autonomy.md)): deny, in both modes.

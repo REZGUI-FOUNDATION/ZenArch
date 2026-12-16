@@ -79,6 +79,9 @@ describe("a capture reaches the right project (M6-D, P6-067)", () => {
       assert.deepEqual(suggestion(plainLink.id), { project: site, why: "last-opened" });
       assert.deepEqual(suggestion(photo.id), { project: site, why: "last-opened" }, "a file has no host: the newest folder");
 
+      const onPhone = (await call(phoneServer.port, "GET", "/api/captures")).body["captures"] as { suggestion: { project: string } | null }[];
+      assert.deepEqual(new Set(onPhone.map((c) => c.suggestion?.project)), new Set(["docs", "site"]), "a phone reads folder names, never a full path (P6-066)");
+
       // The human takes the suggestions for two and picks another project for the photo; the pick wins.
       await call(s.port, "POST", "/api/captures/sort", { id: ruleLink.id, project: docs });
       await call(phoneServer.port, "POST", "/api/captures/sort", { id: plainLink.id, project: site });
