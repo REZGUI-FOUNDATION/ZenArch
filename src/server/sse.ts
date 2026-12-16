@@ -77,7 +77,7 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
   // Each open response, with the id of its phone when the request came through the phone listener.
   const clients = new Map<ServerResponse, string | undefined>();
   let seq = 0;
-  const message = (phone = false): string => `id: ${++seq}\nevent: sitrep\ndata: ${JSON.stringify(currentSitrep(home, new Date(), !phone))}\n\n`;
+  const message = (phone = false): string => `id: ${++seq}\nevent: sitrep\ndata: ${JSON.stringify(currentSitrep(home, new Date(), !phone, true))}\n\n`;
   const decisions = (): string => `id: ${++seq}\nevent: decisions\ndata: ${JSON.stringify({ pending: withRisk(listPending(home), home) })}\n\n`;
   const broadcast = (make: (phone: boolean) => string) => () => {
     const made = new Map<boolean, string>(); // one text for the PC, one for the phones, each made once and only if needed
