@@ -9,6 +9,8 @@ import type { ShareView as Server } from "../src/server/share-route.ts";
 import { translate } from "../ui/src/lib/i18n.ts";
 import type { T } from "../ui/src/lib/i18n.ts";
 import { faultText, willSteps } from "../ui/src/lib/health-words.ts";
+import type { Health } from "../ui/src/lib/health.ts";
+import { INITIAL, reduce } from "../ui/src/lib/stream.ts";
 import { editedText, hasNews, isForm, offerOf, postShare, symptomOf, takeWanted, wantShare } from "../ui/src/lib/share.ts";
 import type { Offer, Sent, ShareView } from "../ui/src/lib/share.ts";
 
@@ -51,11 +53,20 @@ test("the fault and the steps of a repair have plain words in both languages", (
   }
 });
 
+test("an answer brings only its own part: what the stream sent meanwhile stays", () => {
+  const whole = { state: "ok", parts: [{ part: "disk" }], share: { mode: "ask" } } as unknown as Health;
+  const state = reduce(INITIAL, { type: "health", health: whole });
+  const newer = reduce(state, { type: "health", health: { ...whole, state: "broken" } as Health });
+  const after = reduce(newer, { type: "health", health: { share: { mode: "never" } } as Partial<Health> });
+  assert.deepEqual([after.health?.state, after.health?.share?.mode], ["broken", "never"]);
+  assert.equal(reduce(INITIAL, { type: "health", health: { share: { mode: "never" } } as Partial<Health> }).health, undefined);
+});
+
 test("only the project's form on GitHub is opened", async () => {
   const offer = file();
   const form = shareUrl(offer.id, offer.text);
   assert.ok(isForm(form.url));
-  for (const bad of ["javascript:alert(1)", "http://github.com/x", "https://github.com.example.org/", 7, undefined]) assert.equal(isForm(bad), false);
+  for (const bad of ["javascript:alert(1)", "http://github.com/x", "https://github.com.example.org/", "https://github.com/someone/else/issues/new?x=1", 7, undefined]) assert.equal(isForm(bad), false);
   const reply = (status: number, body: unknown) => (async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch;
   const good = await postShare({ op: "open", id: offer.id }, reply(200, { ok: true, ...form, text: offer.text, share: view }));
   assert.deepEqual(good.ok && good.opened, { ...form, text: offer.text });
