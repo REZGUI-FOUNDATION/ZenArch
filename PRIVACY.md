@@ -1,52 +1,92 @@
 # Privacy
 
-ZenArch is a local cockpit. It is read only, except the optional chat with a Claude Code session or with a local model gateway you run yourself (see Cockpit chat and Local model chat). This page says what it reads, writes and keeps.
-It is written from the code. Where the code does not settle a fact, it says `[TO VERIFY]`.
+ZenArch is a local cockpit above your AI agents. It reads what your agents do, and it can also act: it answers permission requests, keeps tasks, starts a chat, and can open a door for your phone. This page says what it reads, writes, keeps and sends.
+It is written from the source code of `main`, not from memory. Where the code does not settle a fact, it says `[TO VERIFY]`.
+ZenArch 0.2 is a **preview**. Some parts have not been tried live: see "Not tried live" at the end.
 
 ## Summary
 
-- No telemetry. No analytics. No account. No update check.
-- Everything stays on your PC, in one folder you can delete.
-- Unless you choose to share a repair (see Network), the only network traffic is on your own machine: the browser talking to the ZenArch server, the server reading a local Paperclip, and, only if you turn it on, the server talking to your own local model gateway (see Network).
-- ZenArch never changes your agents' files or sessions. The one thing it changes in Claude Code is your settings file, and only when you run the setup command.
+- No telemetry. No analytics. No account. No automatic update (see Update checks).
+- Everything is stored on your PC, in one folder you can delete (plus a few small entries outside it, listed below).
+- Nothing leaves your PC unless you turned on a feature that needs it. The table "Outgoing connections" lists every one, with its default.
+- Out of the box, the only connection is the server reading a local Paperclip on `127.0.0.1:3100` (turn it off with `--no-paperclip`).
+- A few things are on after the first plain `zenarch` run (see "Outside the home folder"): an autostart entry and a desktop icon.
+- It changes your agents' files and sessions only in ways you can see: Claude Code settings (when you connect), and the sessions you start from ZenArch.
 
 ## What ZenArch reads
 
-- **Hook events from Claude Code.** After you install the sensors, Claude Code starts `src/sensors/observe.mjs` on 14 events (list: `OBSERVED_EVENTS`, `src/adapters/claude-code/setup.ts:46`). It reads the hook JSON from stdin (at most 1 MB, `observe.mjs:23`).
-- **Session transcripts.** The watcher reads `<Claude config dir>/projects/<project>/<session>.jsonl` (`watcher.ts`, `discover.ts`). The config dir is `CLAUDE_CONFIG_DIR` or `~/.claude`. It keeps only a pointer per new line (session, project, file, offset, size, kind, time), never the text (`plugin.ts:2`).
-- **Status line numbers.** `src/sensors/statusline.mjs` keeps only the `rate_limits` object (your 5-hour and 7-day usage) and a time (`statusline.mjs:3`).
-- **Claude Code settings.** `discover.ts` parses `settings.json` only to see which keys exist.
-- **Paperclip, if it runs locally.** See Network.
+- **Hook events from Claude Code.** After you connect Claude Code, it starts `src/sensors/observe.mjs` on 14 events (list: `OBSERVED_EVENTS` in `src/adapters/claude-code/setup.ts`). It reads the hook JSON from stdin (at most 1 MB).
+- **Session transcripts.** The watcher reads `<Claude config dir>/projects/<project>/<session>.jsonl`. The config dir is `CLAUDE_CONFIG_DIR` or `~/.claude`. It keeps only a pointer per new line (session, project, file, offset, size, kind, time), never the text.
+- **Status line.** `src/sensors/statusline.mjs` keeps the `rate_limits` object (your 5-hour and 7-day usage) and, per session, an allow-listed line: model name, effort, context percent and size, prompt cache state, and Claude Code's estimated session cost. No path, no prompt.
+- **Claude Code settings.** `discover.ts` parses `settings.json` to see which keys exist. The connect plan reads it to show what would change.
+- **Paperclip, if it runs locally**, and **OpenClaw, if you pass `--openclaw`**. See Network.
+- **Your own input:** chat messages, attachments, captures (photos, voice notes, links), tasks, and the answers you give.
 
 ## What it writes and where
 
-The home folder is `~/.zenarch` (on Windows `%USERPROFILE%\.zenarch`), or the absolute path in `ZENARCH_HOME` (`src/core/paths.ts:11`). Every path is checked to stay inside it (`resolveInside`, also through links).
-On POSIX, folders are `0700` and files `0600`. On Windows, Node can only change the write permission and has no owner, group or others (https://nodejs.org/api/fs.html#file-modes), so these modes do not restrict access there. The home folder sits in your user profile (`C:\Users\<you>`), which Windows by default lets only you, administrators and the system read.
+The home folder is `~/.zenarch` (on Windows `%USERPROFILE%\.zenarch`), or the absolute path in `ZENARCH_HOME`. Every path is checked to stay inside it (`resolveInside`, also through links).
+On POSIX, folders are `0700` and files `0600`. On Windows, Node can only change the write permission, so these modes do not restrict access there. The home folder sits in your user profile, which Windows by default lets only you, administrators and the system read. `zenarch doctor` reads the folder's ACL and warns if others may read it; it never changes it.
 
-| Path under the home folder | Holds | Written by |
+| Path under the home folder | Holds |
+| --- | --- |
+| `events/YYYY-MM-DD.jsonl` | The journal, source of truth: one JSON line per event (hooks, adapters, bridges, webhooks, chat messages from a channel, as labels) |
+| `sensors/` | `heartbeat.json`, `rate-limits.json`, `lines/<session>.json` (status line fields), `errors.log` (short redacted hook errors) |
+| `adapters/claude-code/cursors.json` | Byte position in each transcript |
+| `index.db` | SQLite index rebuilt from the journal; safe to delete |
+| `audit/` | Hash-chained audit log (who did what; see below) |
+| `control/` | Your decisions and state as JSON documents and logs: tasks, delegations, autonomy rules, policy, deny list, remembered approvals, budgets, stops, phones, paired chats, connections, bots, leads, locks, captures rules, repair and share state, plugin lock, and more. `control/last-good/` keeps the last good copy of each document |
+| `decisions/` | Permission requests that wait (`pending/`) and their answers (`answers/`); `answer.key` signs the answers. Stale files are removed after a few minutes |
+| `policy/inbox.jsonl` | What the policy hook decided; moved into the audit log by the server |
+| `chat/<session>/` | Cockpit chat: `link.json`, `inbox.jsonl` (your messages, with text), `outbox.jsonl` (replies, with text). `chat/_local/` is the same for the local model |
+| `chat-uploads/<session>/` | Chat attachments with a small metadata file (no content) |
+| `captures/<id>/` | A capture: the photo or voice file, or a link and a note, plus metadata. A link is stored, never fetched. A note or link holding a secret is stored redacted |
+| `briefs/`, `reports/`, `reviews/` | Hand-off briefs for tasks, task reports, review files |
+| `push/vapid.json` | Phone notifications: the private key of this PC (see Secrets) |
+| `assistant.json` | Your assistant choice, gateway endpoints and models. No secret |
+| `update.json`, `update.log` | Update mode and last check; rollback commands |
+| `logs/server.log` (and `.1`) | What the background server prints. Rotated at 1 MB. It holds the start URL with the server token (see Secrets) |
+| `launch.json`, `launch/` | Folders you picked for New chat (at most 8), and on macOS and Linux the start script the terminal runs |
+| `claude-marketplace/` | The local plugin folder made by `zenarch channel` |
+| `plugins/`, `plugins-data/` | Plugin folders you accepted, and the data of an isolated plugin |
+| `shortcut-added`, `managed-settings.next.json` | A marker that the first-run icon was added; the file `zenarch channel` copies to the managed settings |
+| `config/config.json` | Your settings, only if you create it |
+
+What the journal holds from a hook event: the whole payload Claude Code sends, after secret redaction, with every string cut at 2000 characters. It includes the working folder, the session id and the transcript path. Tool events carry the tool input and output, so file paths, commands and file contents can appear (truncated). `UserPromptSubmit` carries the prompt you typed, so your prompts are kept too, redacted and cut the same way. `decisions/pending/` holds the redacted tool input of a request that waits. **The journal is sensitive. Treat it like your shell history.**
+
+The audit log has a reader and a hash check (`zenarch audit verify`). Entries name an actor, an action and counts or ids. They are written for the actions that pass through ZenArch (decisions, tasks, settings, phone, push, pairing, share, updates, forget, backup and more). Chat messages are never in it, only ids and lengths. It is never rewritten.
+
+### Outside the home folder
+
+ZenArch writes these places outside its home folder. Each one has a way back.
+
+| Where | What | When | Undo |
+| --- | --- | --- | --- |
+| Claude Code `settings.json` (`CLAUDE_CONFIG_DIR` or `~/.claude`) | Observer hooks on 14 events, a status line wrapper, a file-lock hook (edits), a decision hook (permission requests), and the allow rules for the chat reply tool only. With `zenarch setup --policy` also the policy hook and deny rules. A copy `settings.json.zenarch-backup-<time>-<id>` is made first | `zenarch setup --yes`, or the Connect button after a confirmation | `zenarch setup --remove --yes`, the Undo button, or `zenarch uninstall --yes` |
+| Autostart entry | Windows: `ZenArch.lnk` in the Startup folder. macOS: a LaunchAgent `.plist`. Linux: `~/.config/autostart/zenarch.desktop` | **On after the first plain `zenarch` run** (the run says so), or `zenarch autostart on --yes` | `zenarch autostart off --yes`, or `zenarch uninstall --yes` |
+| Desktop icon | Windows: `ZenArch.lnk` on the desktop and in the Start menu. Linux: `.desktop` files. macOS: `~/Applications/ZenArch.app` | **Added by the first plain `zenarch` run** | `zenarch shortcut off`, or `zenarch uninstall --yes` |
+| Claude Code plugins (`~/.claude/plugins`) and `~/.claude.json` | The local plugin `zenarch@zenarch-local` and its marketplace entry, made by the `claude` command. A hand-registered `zenarch` MCP server is removed after a backup `~/.claude.json.zenarch-backup-<time>` | `zenarch channel --yes` | `claude plugin uninstall zenarch@zenarch-local` and `claude plugin marketplace remove zenarch-local`. `zenarch uninstall` does not do this |
+| Claude Code managed settings (Windows `C:\Program Files\ClaudeCode\managed-settings.json`; macOS `/Library/Application Support/ClaudeCode/`; Linux `/etc/claude-code/`) | `channelsEnabled: true` and our plugin in `allowedChannelPlugins`, merged into your file. A backup `managed-settings.json.zenarch-backup-<time>` is made first. This is a system-wide file | `zenarch channel --yes`, after one admin prompt (UAC or sudo) | Remove the two entries by hand (or restore the backup) with admin rights. `zenarch uninstall` does not do this |
+| Your Second Brain folder | The code to write notes exists, but no screen or command sets the folder in this version [TO VERIFY] | n/a | n/a |
+| Backups you make | A copy of the home folder where you say | `zenarch backup <folder>` | Delete the folder |
+
+Without `--yes`, `zenarch setup`, `zenarch channel`, `zenarch autostart` and `zenarch uninstall` only show what they would change.
+
+## Secrets ZenArch keeps
+
+| Secret | File (under the home folder) | Notes |
 | --- | --- | --- |
-| `events/YYYY-MM-DD.jsonl` | The journal: one JSON line per event, source of truth | `observe.mjs`, adapters |
-| `sensors/heartbeat.json` | Time, last event name, session id | `observe.mjs` |
-| `sensors/rate-limits.json` | Your usage limits and a time | `statusline.mjs` |
-| `sensors/errors.log` | Short, redacted error lines from the hook (300 chars max) | `observe.mjs` |
-| `adapters/claude-code/cursors.json` | Byte position in each transcript | `cursor.ts` |
-| `index.db` | SQLite index rebuilt from the journal; safe to delete | `index-db.ts` |
-| `audit/YYYY-MM-DD.jsonl` | Hash-chained audit log (who did what) | `audit.ts` |
-| `chat/<session>/` | Cockpit chat: `link.json` (pid, folder, start time; removed when the session ends), `inbox.jsonl` (your messages, with text), `outbox.jsonl` (Claude's replies, with text) | the server (inbox), the MCP process (link, outbox) |
-| `chat/_local/` | Local model chat: `inbox.jsonl` (your messages, with text), `outbox.jsonl` (the model's replies, with text) | the server |
-| `assistant.json` | Your assistant choice (Claude Code session or local model), the gateway endpoint, model and on/off switch. No secret | the server, from Settings |
-| `local-model.key` | The gateway key, only if you saved one. Alone in its file, `0600` on POSIX | the server, from Settings |
-| `chat-uploads/<session>/` | Chat attachments (#142): each file as `<id>-<name>` plus a `<id>.json` with its metadata (no content); owner-only | the server |
-| `launch.json` | The working folders you picked with the folder dialog for New chat (at most 8, paths) | the server, from New chat |
-| `launch/zenarch-chat.command` | macOS and Linux only: the small start script the terminal runs (folder and the `claude` command) | the server, from New chat |
-| `config/config.json` | Your settings, only if you create it | you |
+| Server token | `auth-token`, and `server.json` (with pid and port) | Needed to open the cockpit and to stop the guardian. Also printed once as the start URL, so it is in `logs/server.log` when the server runs in the background. `zenarch token rotate` makes a new one |
+| Answer key | `decisions/answer.key` | New at each start. Signs the answers to permission requests |
+| Local model keys | `local-model.key`, `local-model.<id>.key` | Only if you saved one. Never sent to the browser |
+| Telegram bot token | `telegram-bot.key` | Only if you set it with `zenarch telegram token` |
+| OpenClaw gateway token and device key | `openclaw-gateway.key`, `openclaw-device.key` | The token only if you set it. The device key is made when you use `--openclaw` |
+| Web push key (VAPID) | `push/vapid.json` | Made when the first phone turns notifications on |
+| Phone sign-ins, connection tokens, webhook tokens | `control/phones.json`, `control/connections.json` | Only a SHA-256 hash of each token. The phone's push address is also in `phones.json` |
+| Paired chats | `control/chats.json` | A hash of each chat id, never the id |
+| Outgoing webhook addresses | `control/hook-targets.json` | The full URL, which can hold a secret. No screen shows it back |
+| HTTPS certificate and key for the phone door | `control/phone.json` | Only the two file paths, never the files |
 
-What the journal holds from a hook event: the whole payload Claude Code sends, after secret redaction, with every string cut at 2000 characters (`observe.mjs:23-24`). Claude Code's hook payloads include the working folder, the session id and the transcript path. Tool events also carry the tool input and output, so file paths, commands and file contents can appear (truncated). The `UserPromptSubmit` event carries the prompt you typed (field `prompt`, per the Claude Code hooks reference: https://code.claude.com/docs/en/hooks), so your prompts are kept too, redacted and cut the same way. The journal is therefore sensitive. Treat it like your shell history.
-
-Outside the home folder, ZenArch writes one thing: Claude Code's `settings.json`, only when you run `zenarch setup --yes`. It adds the observer hooks, the status line wrapper and one allow rule, `mcp__zenarch__zenarch_reply` (the cockpit chat reply tool only, never a wildcard). Before it writes, it copies the old file to `settings.json.zenarch-backup-<time>-<id>` next to it (`setup.ts:198`).
-Without `--yes`, `zenarch setup` only shows what it would change and writes nothing.
-
-The audit log has a reader and a hash check (`/api/audit`). Each message you send from the cockpit chat adds an entry `chat.send` (message id, session id and length, never the text). Each message to a local model adds `chat.local.send` (message id, model name and length, never the text), and each Settings save adds `assistant.settings` (what changed, never the key or the endpoint). New chat adds `chat.pick-folder` (the folder dialog was opened) and `chat.launch` (the terminal kind), never the path. More actions will follow from phase 2 on.
+All of these are created with mode `0600` on POSIX (the `.key` files and `vapid.json` are written with `0600` and a `chmod`). On Windows see the note above. Two points to know: `zenarch backup` leaves out `*.key`, `auth-token` and `server.json`, but it **does** copy `push/vapid.json` and the hash files, so keep backups private. And a hook or agent running as your user can read any of these files; the policy deny list refuses an agent reading `auth-token` and `answer.key` when the policy hook is on.
 
 ## Secret redaction
 
@@ -58,68 +98,97 @@ Before the journal is written, `src/sensors/secrets.mjs` replaces secrets with `
 - JWTs, Bearer and Basic authorization values;
 - values after names like `password`, `secret`, `api_key`, `access_token`.
 
-Also, any field whose name ends in password, secret, token, apikey, authorization or cookie is replaced whole (`isSecretKey`, `redactDeep`).
-It errs on the side of hiding too much. It is pattern based, so it cannot catch every secret. A secret in a form it does not know can reach the journal. Do not rely on it as your only protection.
+Also, any field whose name ends in password, secret, token, apikey, authorization or cookie is replaced whole. The same scanner runs on captures, webhook bodies and the text in a decision card.
+It errs on the side of hiding too much. It is pattern based, so it cannot catch every secret. A secret in a form it does not know can reach the journal. Do not rely on it as your only protection. Chat messages and attachments are **not** redacted.
 
 ## Network
 
-- The server binds `127.0.0.1` only (`BIND_HOST`, `http.ts:10`), default port 3700. Any other host is refused in code (`http.ts:58`).
-- It accepts only loopback Host and Origin values, refuses cross-site requests, and answers only GET and HEAD (`guard.ts`), with these exceptions: `POST /api/chat`, `POST /api/chat/local`, `POST /api/assistant` and `POST /api/assistant/test` (see Cockpit chat and Local model chat).
-- Access needs a random start token (`randomBytes(32)`, `http.ts:59`). It is printed once in your terminal and kept in memory only, not on disk. Opening the start URL swaps it for an `HttpOnly`, `SameSite=Strict` cookie `zenarch_token` (no `Expires` or `Max-Age`, so it is a session cookie under RFC 6265; some browsers restore session cookies when they reopen tabs).
-- Every response carries a strict Content Security Policy (own files only, no framing), `no-store` and `no-referrer` (`guard.ts:62-84`).
-- **Outgoing connections: one.** The Paperclip adapter sends GET requests to `http://127.0.0.1:3100/api` (companies, agents, issues, live runs, approvals), every 30 s by default (`client.ts`, `plugin.ts:37`). It refuses any non-loopback address, sends no key or cookie, and keeps only allow-listed fields: ids, names, roles, titles, statuses, the last heartbeat time, the manager id, and an error reason cut to 100 characters (`normalize.ts`). Start the server with `--no-paperclip` to turn it off.
-- **Local model gateway (off by default).** Only when you turn it on in Settings, or press Test connection, the server sends requests to the OpenAI-compatible endpoint you typed: `GET <endpoint>/models` and `POST <endpoint>/chat/completions` with the last 20 messages of the local conversation (at most 24000 characters). The endpoint must be `127.0.0.1`, `::1` or `localhost`; any other host and any redirect are refused in code (`local-model.ts`, `local-model-client.ts`). Your key goes only in the `Authorization` header of those requests. It is never written to a log, the journal or the audit, and never sent back to the browser, which only learns whether a key is saved. Note: what your gateway does next is up to the gateway; many forward your messages to an online model provider. ZenArch never changes Claude Code's settings or `ANTHROPIC_BASE_URL`.
-- **An unknown fault (only after a yes each time).** When ZenArch cannot repair itself, it can hand the fault to a lead session you marked. It shows you the exact text first: codes, numbers and short words, no path, no message and no secret. That session is your own agent tool, so the text goes where that tool sends its work ([design](docs/design/P6-090-self-repair.md)).
-- **Sharing a repair (off until you say yes).** When ZenArch learned a repair that could help others, it shows you the exact file: fixed names and counts, no path, no name, no time and no message. With Share it opens the project's public form on GitHub in your browser, and you send it there yourself. Only if you choose "Always share" does ZenArch start `gh`, the GitHub tool you signed in to, to open a public issue under your name, at most 3 a week. It reads and stores no token. `control/share.json` keeps the list of what was sent, and one click turns it off. Nothing is counted when you refuse ([design](docs/design/P6-091-shared-learning.md)).
-- The sensors and the Claude Code adapter use no network (`observe.mjs:5`, `statusline.mjs:6`, `plugin.ts:6`). `statusline.mjs` runs your own status line command if you had one, the same as before.
+### Listeners
+
+| Listener | Where | Default | Protection |
+| --- | --- | --- | --- |
+| The cockpit server | `127.0.0.1`, port 3700 (or the next free one up to 3719) | On when ZenArch runs | Only loopback `Host` and `Origin`; cross-site requests refused; the server token or its cookie; strict Content Security Policy, `no-store`, `no-referrer`. A change is a `POST` on a fixed list of write routes (`WRITE_PATHS` in `guard.ts`), each with a same-origin check; the others answer GET and HEAD only. Any other bind address is refused in code |
+| The tool door `/connect/*` | Same port | On | Does not take the server token. Takes a connection token (its own, per tool) and refuses any request with an `Origin`. A tool can only report; webhook tokens work only on `/connect/hook` |
+| The phone door | A private address of this PC that you pick, port 3701 | **Off.** Only on if you turn it on in Settings | Only a private address on an interface of this PC (never public, wildcard or loopback). Every path but `/pair` needs the cookie of a paired phone. The start token is refused here. Short list of routes, 60 data requests a minute per phone. Plain HTTP unless you give a certificate (see [docs/phone.md](docs/phone.md)) |
+| The guardian | A named pipe (Windows) or `guardian.sock` in the home folder (macOS, Linux); no network port | On when started with the guardian (the default for plain `zenarch`) | To stop it a caller must answer a random number with an HMAC made from the server token. Anyone on the PC who can open the pipe can read the process numbers it announces `[TO VERIFY on Windows: pipe permissions]` |
+| The safe page | Same port as the server, served by the guardian when the server cannot start | Only after repeated failed starts | Same door and same write checks as the server; no plugin, no phone door, none of your data |
+| `zenarch demo` | `127.0.0.1`, own folder in the temp directory | Only when you run it | Fake data; refuses your real home folder |
+
+The cookie is `zenarch_token_<port>`: `HttpOnly`, `SameSite=Strict`, `Max-Age` 7 days, renewed while the cockpit is open. A paired phone's cookie lasts 30 days (`Secure` with HTTPS). The start URL holds the token in its query once; your browser history may keep that URL.
+
+### Outgoing connections
+
+This is every outgoing connection the code can make.
+
+| To | When | What is sent | Default | Turn off |
+| --- | --- | --- | --- | --- |
+| Paperclip, `http://127.0.0.1:3100/api` (GET) | Every 30 s while ZenArch runs | Nothing about you; no key or cookie. Reads companies, agents, issues, runs, approvals; keeps allow-listed fields only | **On** (if Paperclip is not running, the adapter only records that it is unreachable) | `--no-paperclip` |
+| OpenClaw gateway, `ws://` on loopback | Every 30 s | Reads `sessions.list` and `agents.list` with your device key (and the token, if you set one) | Off | Do not pass `--openclaw` |
+| Local model gateway, loopback only | When you turn it on or press Test connection, and for each local chat message | `GET <endpoint>/models`; `POST <endpoint>/chat/completions` with the last 20 messages of the local chat (at most 24000 characters), attachments you added, and your key in the `Authorization` header | Off | Settings. What the gateway does next is up to it; many forward to an online provider |
+| Telegram, `https://api.telegram.org` | Only when you saved a bot token: a long poll about every 25 s, and replies | The bot token inside the URL (as Telegram requires). Out: only replies to a chat you paired (a decision answer, help text, or a message from the bots lead you allowed), through the send gate (ceiling S1). Telegram sees every message | Off | `zenarch telegram token --remove` |
+| A browser maker's push service (the address your phone's browser gave) | Only for a phone that turned notifications on, when more things wait for you, at most once a minute | An **empty** message with a VAPID header. No text, no number. The service learns that your PC sent something to that phone, and when. Addresses that are IP numbers or local names are refused | Off | Turn it off on the phone, revoke the phone, or turn phone access off |
+| GitHub, through `gh` on your PC | Only if you chose "Always share" in Help develop ZenArch, and a repair is ready. At most 3 a week | `gh auth status`, `gh issue list`, `gh issue create` under your name, on the project's public repository. The issue holds the exact file you could see before: fixed names and counts, no path, no name, no time, no message. ZenArch reads and stores no token and removes token variables from the `gh` environment | Off (the default is "Ask me each time") | Settings, Help develop ZenArch, "Never" or "Ask" |
+| GitHub, in your browser | When you press Share, or "Report a problem" | Your browser opens the project's issue form. The shared file (at most about 6000 characters) or the version, OS and Node version are in the page address, so GitHub receives them when the page loads, before you press Submit. Nothing is sent by ZenArch itself | Only on your click | Do not press it |
+| `registry.npmjs.org` (GET, `zenarch/latest`) | Only if update mode is `notify` or `auto` | Nothing about you. **In this version the code is blocked** (`ON_NPM` is `false` in `src/core/update.ts`, until the package is published), so it makes no call and installs nothing | Off | `zenarch update --auto off` |
+| ZenArch itself, `127.0.0.1` | `zenarch bridge`, finding a running server | Bridge events and the sign-in check, to the local server only | n/a | n/a |
+
+These parts exist in the code, but nothing in this version starts them (no caller found in `src/`), so they send nothing: outgoing webhooks (`hook-targets.ts`), the REST bridge poller, the ACP agent launcher, the allow-listed fetch for the radar and registry (`fetch-listed.ts`) [TO VERIFY before each release].
+
+Also outside ZenArch's own traffic:
+- **Claude Code and its model provider.** A chat message, a task brief or a lead wake-up reaches a Claude Code session, so it goes to that session's provider, like anything you type there. The report that `zenarch mcp` returns may also go to the provider.
+- **An unknown fault (only after a yes each time).** ZenArch shows the exact text first: codes, numbers and short words, no path, no message and no secret. It goes to a session you marked as lead, so it goes where that tool sends its work ([design](docs/design/P6-090-self-repair.md)).
+- **Voice dictation** uses your browser (see below).
+- **Sharing a repair:** a person reads each shared repair before it enters ZenArch; it reaches others only with a release, and there it asks first ([design](docs/design/P6-091-shared-learning.md)).
+- The sensors and the Claude Code adapter use no network. `statusline.mjs` runs your own status line command if you had one, the same as before.
 
 ## The browser UI
 
-- No call goes to another host: only `/api/sitrep`, `/api/stream`, `/api/activity` and `/api/audit` on the same origin. No `https://` address is in `ui/src`.
-- Fonts (Inter, IBM Plex Sans Arabic, JetBrains Mono) are bundled npm packages served by the local server (`ui/src/fonts.css`). No font CDN.
-- `localStorage` keys: `zenarch.prefs.v1` (your settings) and `zenarch.layout.v1` (panel order). They hold no session data.
-- Browser notifications are off until you tick the box in Settings and allow the browser prompt. They show only a count of sessions waiting for you (`App.tsx:52`).
-- The Activity panel gets a short, allow-listed feed: time, kind, 8 characters of the session id, project folder name, tool name, file name. Prompts, commands and tool output are not sent to the browser (`activity-route.ts:1`).
+- No call goes to another host. Fonts (Inter, IBM Plex Sans Arabic, JetBrains Mono) are bundled and served by the local server. No font CDN. The only `https://` links are the GitHub ones above, opened on your click.
+- `localStorage` keys: `zenarch.prefs.v1` (your settings), `zenarch.layout.v1` (panel order) and `zenarch.review.v1` (review state). `sessionStorage` keeps an unsent draft. They hold no session data.
+- A service worker caches only the page's own files (never `/api/`, `/pair` or `/connect/`). The browser registers it in a secure context: the local page on `127.0.0.1` and an HTTPS phone page. It is not registered on a plain HTTP phone page.
+- Browser notifications are off until you tick the box in Settings and allow the browser prompt. They show only a count.
+- The Activity panel gets a short, allow-listed feed: time, kind, 8 characters of the session id, project folder name, tool name, file name. Prompts, commands and tool output are not sent to it. The phone gets the report without full folder paths.
 
 ## The MCP server and CLI
 
-`zenarch status` and the read-only MCP server (`zenarch mcp`, part 1.10) print the same situation report. The MCP server talks only over stdio to the agent tool that started it and opens no network port. Note: an agent that calls it may send that report to its model provider, like any other text in its context.
+`zenarch status` and `zenarch mcp` print the situation report. The MCP server talks only over stdio to the agent tool that started it and opens no network port. Without `ZENARCH_CHAT=1` it only reads. With it (channel mode), it also forwards cockpit chat, and offers task, lock and ask tools that only the session a task was handed to may call: each goes through the policy engine and the audit log ([docs/mcp.md](docs/mcp.md)). An agent that calls it may send the report to its model provider.
 
-`zenarch demo` serves fake data from its own folder in the temp directory (marked with a `DEMO` file); it refuses your real home folder and reads none of your sessions.
+`zenarch demo` serves fake data from its own folder in the temp directory (marked with a `DEMO` file); it refuses your real home folder.
 
-## Cockpit chat
+## Chat, attachments and voice
 
-Chat is off unless you start a Claude Code session on purpose with `ZENARCH_CHAT=1` (guide: [docs/chat.md](docs/chat.md)).
+Chat is off unless you start a Claude Code session with `ZENARCH_CHAT=1` or from New chat (guide: [docs/chat.md](docs/chat.md)).
 
-- **What it writes.** The text of each message you send goes to `chat/<session>/inbox.jsonl`, and each reply from Claude to `outbox.jsonl`, in plain text, not redacted. The audit entry `chat.send` holds the message id and the length, never the text. Old messages stay until you delete the folder `chat/<session>/`.
-- **Where messages go.** A message reaches the Claude Code session, so it goes to that session's model provider, like anything you type there. ZenArch itself sends nothing anywhere.
-- **The one write route.** The server now accepts `POST /api/chat`. It needs the start token or cookie, a loopback Host, a same-origin Origin, a JSON body of at most 16 KiB and a live linked session (`chat-route.ts`). Every other path stays GET and HEAD only.
-- **New chat launches a terminal.** `POST /api/chat/launch` opens a visible terminal on this computer that runs your interactive `claude` with the channel flag, in a folder you picked yourself with the system folder dialog (`POST /api/chat/pick-folder`). The browser sends only an index into `launch.json`, never a path. Same token, Host and Origin checks, one launch per 5 s, audited. It never runs `claude -p`. It passes the model, effort and permission mode you picked; Bypass permissions (godmode) is only used when you pick it and confirm the warning. It sends nothing over the network.
+- **What it writes.** Each message you send goes to `chat/<session>/inbox.jsonl`, each reply to `outbox.jsonl`, in plain text, not redacted. The audit entry holds ids and lengths, never the text. Old messages stay until you delete the folder or use Forget.
+- **Where messages go.** To that Claude Code session and so to its provider. ZenArch sends nothing itself.
+- **New chat launches a terminal.** `POST /api/chat/launch` opens a visible terminal on this computer that runs your interactive `claude` in a folder you picked with the system dialog. It never runs `claude -p`. It passes the model, effort and permission mode you chose; Bypass permissions (godmode) only when you pick it and confirm. The same applies to a task hand-off to a new session. It sends nothing over the network.
+- **Attachments** are kept in `chat-uploads/<session>/` until you press "Clear uploads" or delete the folder. A Claude Code session reads an attached file through its own tools. With the local model, the content of a text file (and of an image, only if you turned on "Model accepts images") goes to your loopback gateway.
+- **Voice dictation** is off by default (Settings; turn it off there at any time). It uses the speech service of your browser. In Chrome and Edge your voice is sent to the browser maker's servers to be turned into text; other browsers may differ [TO VERIFY]. ZenArch never receives the audio, only the text you then send.
 
-## Chat attachments
+## Phone, chat channels, webhooks and bridges
 
-Files you attach in the chat are kept in `<home>/chat-uploads/<session>/` (the local model chat uses `_local`), readable by you only. They stay until you press "Clear uploads" or delete that folder. The audit log records the upload id, size and kind, never the file name or content. A Claude Code session reads an attached file from disk through its own file tools, so its content goes to that session's model provider like anything Claude reads. With the local model, the content of a text file (and of an image, only if you turned on "Model accepts images") goes to your loopback gateway and nowhere else. ZenArch itself sends nothing anywhere.
+Details: [docs/phone.md](docs/phone.md), [docs/channels.md](docs/channels.md), [docs/webhooks.md](docs/webhooks.md), [docs/openclaw.md](docs/openclaw.md).
 
-## Voice dictation
-
-Off by default (Settings, Voice dictation; turn it off there at any time). Dictation uses the speech API that belongs to your browser. In Chrome and Edge your voice is sent to the browser maker's servers (Google or Microsoft) to be turned into text; other browsers may differ [TO VERIFY]. ZenArch never receives or stores the audio: it only receives the text that you then send, like any typed message.
+- **Phone.** Off by default. Pairing needs an 8-digit code shown on the PC (works once, 5 minutes, five wrong tries end it). A phone can read the report, answer a waiting request once, answer a step, mark the inbox, keep a capture and press Stop. Plain HTTP is not encrypted: on a shared network others could read what the phone shows. Revoke a phone in Settings; its next request is refused.
+- **Telegram.** Off until you save a token. A chat counts only after you pair it by sending the code; other chats are dropped. Free text from a paired chat is journaled as a label (chat name, never the text); only if you turned forwarding on does it go to the bots lead's session. A decision of high risk (L3 and above) is never answered from a chat. A "needs you" notice to chats is built in code but not sent by the server in this version [TO VERIFY].
+- **Incoming webhooks and bridges.** Nothing exists until you add a connection. A call adds one journal record (the body redacted and cut at 16 KiB for a webhook) and never acts. Webhooks and `/connect/*` are on the `127.0.0.1` door only.
+- **Captures and inbox.** Kept in the home folder as above. ZenArch never fetches a link, transcribes a voice note or reads an image.
+- **Leads and bots.** A lead session is an interactive Claude Code session you marked. ZenArch starts none by itself; it can open a visible terminal for a hand-off only after the policy allows it.
 
 ## Retention
 
-ZenArch deletes nothing by itself. There is no rotation, no expiry and no size limit on the journal, the audit log or the cursors (no delete call exists in `src/`). The journal grows by one file a day. Delete old day files by hand if you want. `index.db` is rebuilt from the journal.
-The transcripts are Claude Code's, not ours. Claude Code deletes old ones after its own `cleanupPeriodDays` setting (`watcher.ts:6`).
+ZenArch deletes very little by itself. There is no rotation, expiry or size limit on the journal, the audit log or the cursors. The journal grows by one file a day. Delete old day files by hand if you want; `index.db` is rebuilt.
+What it does remove: stale decision files after a few minutes, the chat `link.json` when a session ends, files you clear (uploads, forgotten sessions), the old `server.log.1` when it rotates, and the index when it repairs it. `zenarch forget <session>` removes one session from the journal, chat, uploads and decision files; the audit log stays (its hash chain must stay valid), and old backups still hold the session.
+The transcripts are Claude Code's, not ours. Claude Code deletes old ones after its own `cleanupPeriodDays` setting.
 
 ## How to remove everything
 
-1. Remove the sensors from Claude Code (gives your own status line back, keeps a backup):
-   ```
-   zenarch setup --remove --yes
-   ```
-   Without `--yes` it only shows what it would change.
-2. Stop the server (Ctrl+C).
-3. Delete the home folder: `rm -rf ~/.zenarch` (PowerShell: `Remove-Item -Recurse -Force "$HOME\.zenarch"`), or the folder in `ZENARCH_HOME`.
-4. Delete the backup files `settings.json.zenarch-backup-*` in your Claude config dir, if you no longer want them. They hold a copy of your old settings.
-5. In your browser, clear site data for `127.0.0.1:3700` (removes the two `localStorage` keys and the cookie).
+1. `zenarch uninstall --yes`: removes autostart, the icon and our Claude Code hooks (with a backup). Without `--yes` it only shows the plan.
+2. If you used the chat plugin: `claude plugin uninstall zenarch@zenarch-local`, `claude plugin marketplace remove zenarch-local`, and remove our two entries from the managed settings file (admin rights).
+3. `zenarch stop`, then `npm uninstall -g zenarch`.
+4. Delete the home folder: `rm -rf ~/.zenarch` (PowerShell: `Remove-Item -Recurse -Force "$HOME\.zenarch"`), or the folder in `ZENARCH_HOME`.
+5. Delete the backup files `settings.json.zenarch-backup-*` in your Claude config dir, `~/.claude.json.zenarch-backup-*`, and any `zenarch backup` folders, if you no longer want them. They hold copies of your old settings or data.
+6. Revoke the phone (or the whole door) first if you paired one; in your browser clear site data for `127.0.0.1:3700` and for the phone address. If you shared repairs with `gh`, the issues stay in your GitHub account until you close them.
 
 ## Reporting a privacy problem
 
@@ -127,6 +196,15 @@ If ZenArch keeps or sends something this page does not list, that is a bug. Foll
 
 ## Update checks
 
-ZenArch contacts registry.npmjs.org only when you run `zenarch update`, or when you set automatic checks to notify or on (`zenarch update --auto notify|on`; off by default). It sends a plain GET for the latest version of the zenarch package and sends nothing about you or your sessions. `update.json` in the home folder keeps only the mode, the latest version number and the time of the last check. `update.log` keeps the rollback command of each `zenarch update --yes`.
+Update mode is `off` by default. `zenarch update` and the modes `notify` and `auto` would send one plain GET to registry.npmjs.org for the latest version of the `zenarch` package and send nothing about you. In this version that call is blocked in code (`ON_NPM` is `false`) because the package is not published yet, so no mode contacts the registry. When it is published, notify and auto check at most once a day, and auto mode runs `npm install -g zenarch@latest` and restarts the server, never while a write or chat ran in the last 30 seconds. The rollback command is written to `update.log` first, and each mode change is audited. Change the mode in Settings or with `zenarch update --auto on|notify|off`. `update.json` keeps the mode, the latest version number and the time of the last check.
 
-In notify or auto mode the running server checks at most once a day (at start if the last check is over 24 hours old, then once a day); in off mode it never checks. In auto mode, when a newer version exists, the server runs `npm install -g zenarch@latest` and restarts itself, never while a write or chat is in progress (it waits until none has run for 30 seconds). The rollback command is written to `update.log` before each install, and each mode change or install request is recorded in the audit log. You can change the mode from Settings (Updates: Off, Notify me, Install automatically; in notify mode a banner offers "Update now") or with `zenarch update --auto on|notify|off`.
+## Not tried live
+
+ZenArch 0.2 is a preview. This page was checked against the code and the tests, not against every real setup. These parts have **not** been tried live:
+
+- macOS and Linux desktop integration (autostart, icon, folder dialog, terminal launch);
+- a real phone (pairing, the camera and file picker, a real push notification, HTTPS with a real certificate);
+- a real Telegram bot;
+- a real GitHub share (`gh`), and the browser Share form with a real account;
+- the Claude Code channel plugin with managed settings on a machine other than the author's [TO VERIFY];
+- a real OpenClaw or Paperclip beyond the versions named in their guides.
