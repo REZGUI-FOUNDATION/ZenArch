@@ -5,6 +5,8 @@ import { parseDecisions } from "../lib/decisions.ts";
 import { INITIAL, reduce } from "../lib/stream.ts";
 import type { LiveState } from "../lib/stream.ts";
 
+const PROBE_MS = 30_000;
+
 export function useLive(): LiveState {
   const [state, dispatch] = useReducer(reduce, INITIAL);
   useEffect(() => {
@@ -27,9 +29,25 @@ export function useLive(): LiveState {
       const decisions = parseDecisions(e.data);
       if (decisions) dispatch({ type: "decisions", decisions });
     });
-    source.onerror = () => dispatch({ type: "error", at: Date.now() });
+    // P2-121: a cookie the server refuses (a rotated token, an expired cookie) is told in words, and the stream stops.
+    const probe = () => {
+      fetch("/api/halt", { credentials: "same-origin", cache: "no-store" })
+        .then((res) => {
+          if (res.status === 401 && alive) {
+            source.close();
+            dispatch({ type: "denied" });
+          }
+        })
+        .catch(() => undefined);
+    };
+    source.onerror = () => {
+      dispatch({ type: "error", at: Date.now() });
+      probe();
+    };
+    const timer = setInterval(probe, PROBE_MS);
     return () => {
       alive = false;
+      clearInterval(timer);
       source.close();
     };
   }, []);

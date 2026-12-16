@@ -8,6 +8,7 @@ import { connectEn } from "./i18n-connect.ts";
 import { haltEn } from "./i18n-halt.ts";
 import { inboxEn } from "./i18n-inbox.ts";
 import { phoneEn } from "./i18n-phone.ts";
+import { modeEn } from "./i18n-mode.ts";
 import { policyEn } from "./i18n-policy.ts";
 import { reviewEn } from "./i18n-review.ts";
 import { wizardEn } from "./i18n-wizard.ts";
@@ -15,8 +16,7 @@ import { wizardEn } from "./i18n-wizard.ts";
 export type Lang = "en" | "ar";
 
 const en = {
-  ...inboxEn, ...haltEn,
-  ...phoneEn, ...policyEn, ...reviewEn,
+  ...inboxEn, ...haltEn, ...phoneEn, ...policyEn, ...reviewEn, ...modeEn,
   ...wizardEn,
   ...attentionEn, ...botsEn, ...connectEn,
   "tab.command": "Command",
@@ -77,7 +77,8 @@ const en = {
   "link.connecting": "Connecting",
   "link.live": "Live",
   "link.lost": "Link lost at {time}. This is the last picture.",
-  "link.denied": "This browser has no access yet. Open the start URL that npm run serve printed.",
+  "link.deniedShort": "Signed out",
+  "link.denied": "ZenArch refused this browser: its sign-in was removed or has expired. Run zenarch in a terminal to open the cockpit signed in again.",
   "level.seat": "Central Command",
   "level.ops": "Operations room",
   "level.hq": "Headquarters",
