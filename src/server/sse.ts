@@ -24,6 +24,8 @@ export const QUIET_MS = 250;
 export const MAX_WAIT_MS = 1000;
 /** Live streams one paired phone may hold at once (P6-120). */
 export const MAX_PHONE_STREAMS = 3;
+/** "I am alive", as an event the page can hear (P6-092): a comment line never reaches it. Sent at the start, then every 25 s. */
+const PING = "event: ping\ndata:\n\n";
 
 /** Calls flush once a burst of pokes goes quiet, but never later than maxMs after the first poke. */
 export class Coalescer {
@@ -121,7 +123,7 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
     if (nowDecisions !== lastDecisions) { lastDecisions = nowDecisions; decided.poke(); }
   }, options.pollMs ?? 1000);
   poll.unref();
-  const ping = setInterval(broadcast(() => ": ping\n\n"), options.pingMs ?? 25_000);
+  const ping = setInterval(broadcast(() => PING), options.pingMs ?? 25_000);
   ping.unref();
 
   const route: Route = (req, res, url) => {
@@ -134,7 +136,7 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
       clients.delete(old);
       old.end("event: replaced\ndata: {}\n\n");
     }
-    res.write(`retry: 2000\n${message(phone !== undefined)}${decisions()}`);
+    res.write(`retry: 2000\n${message(phone !== undefined)}${decisions()}${PING}`);
     clients.set(res, phone);
     req.on("close", () => clients.delete(res));
     return true;
