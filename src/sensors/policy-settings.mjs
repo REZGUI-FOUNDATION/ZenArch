@@ -52,6 +52,11 @@ function readJson(file) {
   }
 }
 
+/** The register id of a Claude Code session, which an autonomy rule names as its `agent` (P4-035): `{ agent: "session:<id>" }`, or nothing. */
+export function agentOf(sessionId) {
+  return typeof sessionId === "string" && sessionId !== "" && sessionId.length <= 190 ? { agent: `session:${sessionId}` } : {};
+}
+
 const list = (value, key) => (value !== null && typeof value === "object" && value.v === 1 && Array.isArray(value[key]) ? value[key] : undefined);
 
 /** Read the four documents under `<data>/control/`. Never throws. */
