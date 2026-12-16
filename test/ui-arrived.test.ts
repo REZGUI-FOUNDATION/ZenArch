@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { channelsOf, fetchArrived, filterChannel, groupsOf, markArrived, parseArrived, splitChannel } from "../ui/src/lib/arrived.ts";
+import type { ArrivedItem, ItemKind } from "../ui/src/lib/arrived.ts";
 
-const item = (id: string, kind: string, channel: string, todo = false, read = false) => ({ id, kind, channel, title: `T ${id}`, at: "2026-12-16T10:00:00Z", label: "S2", todo, read });
+const item = (id: string, kind: ItemKind, channel: string, todo = false, read = false): ArrivedItem => ({ id, kind, channel, title: `T ${id}`, at: "2026-12-16T10:00:00Z", label: "S2", todo, read });
 const all = [item("decision:1", "decision", "decisions", true), item("message:a", "message", "channel:telegram"), item("webhook:b", "webhook", "hook:ci", false, true), item("capture:c", "capture", "capture:phone"), item("message:d", "message", "channel:telegram", false, true)];
 
 test("parse keeps good rows and drops broken ones; not an inbox is undefined", () => {
