@@ -34,7 +34,7 @@ Every answer passes the same checks as one from the PC. The audit log names the 
 ## What leaves the PC
 
 - **To your phone, over your private network:** what the screens above show. That includes the text of a waiting request (for example a command or a file path), the session's folder for that request, project names, your steps and the titles in the inbox. The report itself leaves out full folder paths.
-- **To anyone else: nothing, unless you turn on notifications** (next point). ZenArch sends none of this to a server.
+- **To anyone else: nothing, unless you turn on notifications** (next point). Phone access sends none of this to a server. A chat channel such as Telegram is a separate part with its own switch, off by default; this guide does not cover it.
 - **With notifications on:** your PC sends an empty message to the push service of your phone's browser maker each time more things wait for you, at most once a minute. It holds no text and no number. That service does learn that your PC sent something to this phone, and when. The phone then shows "ZenArch needs you" and asks your PC for the count, over your private network; away from that network it shows the words without the count.
 - **Your browser keeps** the page's own files (and, with HTTPS, a copy of them for opening without a network). ZenArch never stores your data in that copy.
 - Without HTTPS this door is **not encrypted**. On a shared network, others could read what your phone shows. A private mesh network that encrypts its traffic protects the path; a plain Wi-Fi network does so only as far as its own password does.
