@@ -2,14 +2,15 @@
 // <home>/decisions/pending/<id>.json, waits a bounded time for <home>/decisions/answers/<id>.json (written
 // by ZenArch with temp file + rename) and prints only allow or deny (+ message), never updatedInput or
 // updatedPermissions: ZenArch never grants itself a permission. It FAILS OPEN: no valid answer in time, or
-// any error, means no output and exit 0. No network. Not installed yet (part 4). No dependencies.
-// It asks the policy engine first (P2-036): allow when the engine allows (a remembered approval, an autonomy
-// rule, godmode), deny when it refuses, else the card.
+// any error, means no output and exit 0. No network. Installed by `zenarch setup` (P2-011). No dependencies.
+// It asks the policy engine first (P2-036): allow when a choice of the human allows (a remembered approval, an
+// autonomy rule, godmode), deny when the engine refuses, else the card.
 // Docs (read 14/12/2026): https://code.claude.com/docs/en/hooks , "PermissionRequest input" and
 // "PermissionRequest decision control" (exit code 2 is not a decision here; default timeout 600 s).
 // P2-119 (#331): an answer counts only with the server's mac (answer-mac.mjs); a refused one is one journal line.
-// [TO VERIFY] that exit 0 with no output falls through to the native prompt on this event (the page says
-// so for PreToolUse), and whether the native prompt shows while the hook is still waiting.
+// Checked live (P2-010, 16/12/2026, Claude Code 2.1.346 on Windows 11): the native prompt is on screen about 2 s
+// after the hook starts, while it still waits; exit 0 with no output leaves that prompt as it is; an answer from
+// the card ends it. [TO VERIFY] what Claude Code does with a waiting hook once the human answers the native prompt.
 
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
@@ -26,12 +27,14 @@ import { agentOf, loadPolicySettings, modeOf } from "./policy-settings.mjs";
 import { replaceFile } from "./replace-file.mjs";
 
 const MAX_INPUT_BYTES = 1024 * 1024;
-const DEFAULT_WAIT_MS = 25_000;
+// As long as the code allows: the native prompt is never delayed, so a long wait costs nothing at the PC, and an
+// answer from a phone needs the time. The hook entry's timeout (setup.ts) stays above it.
 const MAX_WAIT_MS = 120_000;
+const DEFAULT_WAIT_MS = MAX_WAIT_MS;
 const POLL_MS = 250;
 const MAX_MESSAGE = 500;
 
-/** The wait in ms: ZENARCH_DECIDE_WAIT_MS when it is a whole number from 0 to 120000, else 25000. */
+/** The wait in ms: ZENARCH_DECIDE_WAIT_MS when it is a whole number from 0 to 120000, else 120000. */
 export function waitMs(env = process.env) {
   const raw = env.ZENARCH_DECIDE_WAIT_MS?.trim();
   if (!raw || !/^\d{1,6}$/.test(raw)) return DEFAULT_WAIT_MS;
@@ -54,6 +57,7 @@ export function pendingRequest(text, id, now = new Date(), wait = DEFAULT_WAIT_M
     ts: now.toISOString(),
     expires: new Date(now.getTime() + wait).toISOString(),
     session_id: pick(parsed.session_id, 200),
+    agent_id: pick(parsed.agent_id, 200),
     cwd: pick(parsed.cwd, 1000),
     permission_mode: pick(parsed.permission_mode, 50),
     tool_name: pick(parsed.tool_name, 200) ?? "unknown",
@@ -99,9 +103,18 @@ export function logRefused(home, id, reason, now = new Date()) {
   appendLine(path.join(dir, `${entry.ts.slice(0, 10)}.jsonl`), `${JSON.stringify(entry)}\n`);
 }
 
+/** A plan or a question is the human's to answer: no rule, mode or approval says yes to it. */
+const HUMAN_ONLY = new Set(["ExitPlanMode", "AskUserQuestion"]);
+
 /**
- * The policy engine's answer first (P2-036): `allow` when the engine allows, `deny` when it refuses, else
- * undefined and the request goes to the card. Returns `{ output, entry }`. Any error means undefined (fail open).
+ * True when an engine `allow` comes from the human's own choice. The default table ("it only reads") does not count:
+ * the agent tool was about to ask, by the human's rules there, so only another rule of theirs may answer for them.
+ */
+const chosen = (rule) => rule === "mode:godmode" || rule.startsWith("approval:") || rule.startsWith("autonomy:");
+
+/**
+ * The policy engine's answer first (P2-036): `allow` when a choice of the human allows, `deny` when the engine
+ * refuses, else undefined and the request goes to the card. Returns `{ output, entry }`. Any error means undefined (fail open).
  */
 export function engineAnswer(text, data, userHome = homedir(), now = new Date()) {
   try {
@@ -112,7 +125,7 @@ export function engineAnswer(text, data, userHome = homedir(), now = new Date())
     const mode = modeOf(p.permission_mode, policy);
     const cwd = typeof p.cwd === "string" ? p.cwd : "/";
     const r = evaluate({ source: "agent", ...agentOf(p.session_id), project: path.basename(cwd), trusted: false, mode, tool: p.tool_name, input: p.tool_input, cwd, home: userHome, data }, settings);
-    if (r.decision === "ask") return undefined;
+    if (r.decision === "ask" || (r.decision === "allow" && (HUMAN_ONLY.has(p.tool_name) || !chosen(r.rule)))) return undefined;
     const decision = r.decision === "allow" ? { behavior: "allow" } : { behavior: "deny", message: `ZenArch: ${r.why}`.slice(0, MAX_MESSAGE) };
     const logged = r.decision === "deny" || r.rule.startsWith("approval:");
     const entry = logged ? inboxEntry(r, { session: p.session_id, tool: p.tool_name, mode, source: "agent", hook: "PermissionRequest" }, now) : undefined;
@@ -154,7 +167,10 @@ function main() {
       process.exit(0);
     }
     const record = home === undefined || size > MAX_INPUT_BYTES ? undefined : pendingRequest(Buffer.concat(chunks).toString("utf8"), id, new Date(), wait);
-    if (record === undefined || wait === 0) process.exit(0);
+    // A question needs its own answer, which Allow or Deny cannot give: it stays in the session.
+    if (record === undefined || wait === 0 || record.tool_name === "AskUserQuestion") process.exit(0);
+    // The server ends the card when this process is gone (decisions-moved.ts).
+    record.pid = process.pid;
     const pending = path.join(home, "decisions", "pending", `${id}.json`);
     const answer = path.join(home, "decisions", "answers", `${id}.json`);
     const done = (output) => {
@@ -170,6 +186,8 @@ function main() {
     const deadline = Date.now() + wait;
     const tick = () => {
       try {
+        // The server took the request away: the session moved on, so nobody waits for this answer.
+        if (!existsSync(pending)) return done(undefined);
         if (existsSync(answer)) {
           const result = verifiedOutput(readFileSync(answer, "utf8"), id, readKey(home));
           if (result.reason !== undefined) logRefused(home, id, result.reason);

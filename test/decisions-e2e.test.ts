@@ -73,7 +73,7 @@ test("hook to card to answer to hook output, with the audit entry", async () => 
 
     const log = new AuditLog(home);
     assert.deepEqual(log.verify(), { ok: true, count: 1 });
-    assert.deepEqual(await answerDecision(card.id, "allow", undefined, browserFetch), { ok: false, why: "unknown" });
+    assert.deepEqual(await answerDecision(card.id, "allow", undefined, browserFetch), { ok: false, why: "Nothing was sent: this request is over. It was answered in the session, or the session went on." });
   } finally {
     stream.close();
     await s.close();
