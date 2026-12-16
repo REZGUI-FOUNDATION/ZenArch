@@ -1,4 +1,4 @@
-// The question "which project is it for?" of a capture (P6-066, P6-111): after keeping one, and later from the list.
+// The question "which project is it for?" of a capture (P6-066, P6-122): after keeping one, and later from the list.
 // ZenArch only suggests; nothing is put anywhere before the human presses the button.
 import { useState } from "react";
 import { sortInto } from "../lib/capture.ts";

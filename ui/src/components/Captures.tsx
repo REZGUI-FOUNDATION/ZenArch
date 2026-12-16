@@ -1,4 +1,4 @@
-// The list of kept things (P6-111): kind, age and project of each capture, a small picture only for images, and the way to
+// The list of kept things (P6-122): kind, age and project of each capture, a small picture only for images, and the way to
 // open it or to pick its project later. Reached from the inbox, and from More on a phone. A link opens in a new tab without
 // telling the site where it came from; a voice note or a HEIC photo is saved as a file; nothing is played or run here.
 import { ChevronLeft, File, Image, Link, Mic } from "lucide-react";

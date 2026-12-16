@@ -44,7 +44,7 @@ export class CaptureError extends Error {
   }
 }
 
-// HEIC is what some phones take photos in (P6-111). It is kept as it came: browsers differ in showing it, so the screen
+// HEIC is what some phones take photos in (P6-122). It is kept as it came: browsers differ in showing it, so the screen
 // offers it as a file and shows no picture.
 const IMAGE_MIMES: Readonly<Record<string, string>> = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", heic: "image/heic", heif: "image/heic" };
 const HEIC_BRANDS = new Set(["heic", "heix", "heim", "heis", "mif1", "msf1"]);

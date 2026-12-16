@@ -56,7 +56,7 @@ test("the suggestion comes first, each folder name once, and only folder names a
   assert.equal(projectChoices(undefined, "abcdefghijkl".split("")).length, 8);
 });
 
-test("the list: newest first, broken rows dropped, and only safe ways to open a capture (P6-111)", async () => {
+test("the list: newest first, broken rows dropped, and only safe ways to open a capture (P6-122)", async () => {
   const id = (n: number) => `${String(n).repeat(8)}-1111-4111-8111-111111111111`;
   const at = (h: number) => `2026-12-16T0${h}:00:00.000Z`;
   const rows = parseCaptures({ captures: [
@@ -75,7 +75,7 @@ test("the list: newest first, broken rows dropped, and only safe ways to open a 
   assert.deepEqual(await fetchCaptures((async () => new Response("busy", { status: 429 })) as typeof fetch), { ok: false, why: "HTTP 429" });
 });
 
-test("every refusal of the server that the screen can cause has Arabic words (P6-111)", () => {
+test("every refusal of the server that the screen can cause has Arabic words (P6-122)", () => {
   const home = mkdtempSync(path.join(tmpdir(), "zen-ui-capture-"));
   const bytes = Uint8Array.from([1, 2, 3]);
   const tries: (() => unknown)[] = [

@@ -5,7 +5,7 @@ import type { TabId } from "./prefs.ts";
 
 export const PLACES = ["needs", "command", "inbox", "more"] as const;
 export type PlaceId = (typeof PLACES)[number];
-/** What the page shows: a tab, one of the two screens only the phone layout has, or the list of kept things (P6-111). */
+/** What the page shows: a tab, one of the two screens only the phone layout has, or the list of kept things (P6-122). */
 export type Screen = TabId | "inbox" | "more" | "captures";
 
 /** The phone layout starts below this width; the same line as Tailwind's `sm`. */

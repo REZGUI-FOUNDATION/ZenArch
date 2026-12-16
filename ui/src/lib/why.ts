@@ -1,4 +1,4 @@
-// Turns a failed request into words (P6-110). The libraries give one short text: the server's reason code when it sent
+// Turns a failed request into words (P6-121). The libraries give one short text: the server's reason code when it sent
 // one, "HTTP 404" when it did not, or "offline". Pure.
 import type { T } from "./i18n.ts";
 import { whyEn } from "./i18n-why.ts";

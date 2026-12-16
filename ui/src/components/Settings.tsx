@@ -40,7 +40,7 @@ export function Choice<V extends string>({ legend, value, options, onPick, bare 
   );
 }
 
-export function Settings({ prefs, set, t, onKeys, update, onUpdate, quiet, onQuiet, on }: { /** Where this page runs; undefined until the server answered. A paired phone gets only what it can use (P6-110). */ on: "pc" | "phone" | undefined; prefs: Prefs; set: SetPrefs; t: T; onKeys: () => void; update?: UpdateInfo | undefined; onUpdate?: () => void; quiet: Quiet; onQuiet: (q: Quiet) => void }) {
+export function Settings({ prefs, set, t, onKeys, update, onUpdate, quiet, onQuiet, on }: { /** Where this page runs; undefined until the server answered. A paired phone gets only what it can use (P6-121). */ on: "pc" | "phone" | undefined; prefs: Prefs; set: SetPrefs; t: T; onKeys: () => void; update?: UpdateInfo | undefined; onUpdate?: () => void; quiet: Quiet; onQuiet: (q: Quiet) => void }) {
   const [saveFailed, setSaveFailed] = useState(false);
   const pickUpdate = (mode: UpdateMode) => void postMode(mode).then((r) => { setSaveFailed(!r.ok); if (r.ok) onUpdate?.(); });
   const pickLang = (v: Lang | "auto") => set(v === "auto" ? { lang: undefined } : { lang: v });

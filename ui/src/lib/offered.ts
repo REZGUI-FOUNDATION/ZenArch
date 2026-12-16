@@ -1,4 +1,4 @@
-// Reading the parts of the cockpit that a paired phone may not have (P6-109). The phone listener answers 404 for them,
+// Reading the parts of the cockpit that a paired phone may not have (P6-120). The phone listener answers 404 for them,
 // and a phone has 60 requests a minute: a path that answered 404 once is not asked again until the page is opened anew.
 const absent = new Set<string>();
 

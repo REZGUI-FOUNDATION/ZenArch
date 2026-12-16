@@ -37,7 +37,7 @@ The cockpit listens on `127.0.0.1` only (rule 6). A phone cannot reach it. A wid
 - The allow-list of item 5 gains `POST /api/halt`: the stop only makes things safer. `/api/resume` stays off the list.
 - The limit of item 7 counts `/api/` requests only, not the page's own files: opening the page twice in a minute used most of it, and the stream was then refused. A refused stream is opened again after 10 seconds.
 
-## Added by P6-109 (16/12/2026)
+## Added by P6-120 (16/12/2026)
 - One phone holds at most 3 live streams. A new one ends the oldest: a phone that lost its network leaves dead streams behind, and refusing the new one would lock its live page out. The ended page gets a `replaced` event and waits until it is looked at again.
 - The page does not ask again for a path that answered 404 on the phone's door, and on a phone it reads the parts beside the report at most every 30 seconds.
 

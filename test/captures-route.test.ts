@@ -44,7 +44,7 @@ describe("capture routes (P6-064)", () => {
       const file = await call(s.port, "GET", `/api/captures/${id}`);
       assert.deepEqual([file.status, file.type, file.raw.equals(png), file.disposition], [200, "image/png", true, "inline"]);
       const voice = await call(s.port, "POST", "/api/captures?kind=voice&name=my%20note.mp3", "application/octet-stream", Buffer.from("ID3 x"));
-      assert.match((await call(s.port, "GET", `/api/captures/${(voice.body["capture"] as { id: string }).id}`)).disposition, /^attachment; filename="[\w.-]+\.mp3"$/, "only a picture opens in the browser (P6-111)");
+      assert.match((await call(s.port, "GET", `/api/captures/${(voice.body["capture"] as { id: string }).id}`)).disposition, /^attachment; filename="[\w.-]+\.mp3"$/, "only a picture opens in the browser (P6-122)");
       assert.equal((await call(s.port, "GET", `/api/captures/${"0".repeat(8)}-0000-4000-8000-${"0".repeat(12)}`)).status, 404);
       assert.equal((await call(s.port, "POST", "/api/captures?kind=photo&name=x.png", "application/octet-stream", Buffer.from("not a png"))).status, 415);
       assert.equal((await call(s.port, "POST", "/api/captures?kind=link&name=x", "application/octet-stream", png)).status, 400);

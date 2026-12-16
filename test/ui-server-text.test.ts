@@ -27,7 +27,7 @@ test("blockers: known sentences are translated, unknown text is kept", () => {
   assert.equal(blockerText("something else", ar), "something else");
 });
 
-test("inbox titles from the real fold are translated, names and hosts are kept (P6-111)", () => {
+test("inbox titles from the real fold are translated, names and hosts are kept (P6-122)", () => {
   const at = "2026-12-16T10:00:00.000Z";
   const rec = (id: string, type: string, data: unknown) => ({ v: 1 as const, id, ts: at, type, data });
   const cap = (n: number, kind: "photo" | "screenshot" | "voice" | "link", url?: string) => ({ id: `${n}`, kind, at, from: "pc", label: { level: "S2" as const, reason: "capture" }, ...(url === undefined ? {} : { url }) });

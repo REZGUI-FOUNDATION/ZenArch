@@ -20,7 +20,7 @@ test("a wide screen keeps its tabs: the inbox is under Needs you, and there is n
   assert.equal(screenOf("inbox", seat, false), "needs");
   assert.equal(screenOf("inbox", visibleTabs("seat", ["needs"]), false), "command");
   assert.equal(screenOf("more", seat, false), "command");
-  for (const phone of [true, false]) assert.equal(screenOf("captures", seat, phone), "captures", "the list of kept things (P6-111)");
+  for (const phone of [true, false]) assert.equal(screenOf("captures", seat, phone), "captures", "the list of kept things (P6-122)");
 });
 
 test("every other tab is under More, so nothing is lost on a phone", () => {

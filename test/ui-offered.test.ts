@@ -1,4 +1,4 @@
-// Task P6-109: a paired phone does not ask again for what its listener does not have, and reads the rest slowly.
+// Task P6-120: a paired phone does not ask again for what its listener does not have, and reads the rest slowly.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { PHONE_PACE_MS, paceWait, readOffered } from "../ui/src/lib/offered.ts";

@@ -105,7 +105,7 @@ test("saved gateways: the list is checked row by row, and each call goes to its 
   assert.deepEqual(calls.slice(1).map((c) => c.body), [{ id: "g-1" }, { id: "g-1", model: "m" }]);
 });
 
-test("the phone's door is known by its answer, also when it says too many requests (P6-110)", async () => {
+test("the phone's door is known by its answer, also when it says too many requests (P6-121)", async () => {
   const door = async (status: number, body: string) => { const r = await getAssistant((async () => new Response(body, { status })) as typeof fetch); return !r.ok && isPhoneDoor(r.error); };
   assert.equal(await door(404, "Not found.\n"), true);
   assert.equal(await door(429, "Too many requests from this phone: wait a minute.\n"), true);
