@@ -58,6 +58,7 @@ Nothing leaves before one of these two choices. There is no counting of people w
 - **Always share opens an issue, not a pull request from a fork.** A pull request would put a copy of the repository and a branch in the person's account, and it needs the right to write code there. An issue needs the least and leaves one line in their account. A maintainer turns a good one into the file.
 - **How it starts `gh`:** `gh auth status` first, then a search for an issue with the same id, then `gh issue create`. The arguments are a list, without a shell, and the text goes in through the standard input. The token variables of ZenArch's own environment are taken out, so only the person's own sign-in counts. ZenArch never asks `gh` for the token and keeps nothing of what it says about the account.
 - **The decision:** each sending is the action `repair.share`, a publish of level 3, to this one repository. The stop, the deny lists and a rule of the person win. A publish always asks. For the person the click is the answer. For ZenArch the standing choice is, for this kind and this repository only, and it ends with the choice.
+- **On screen (P6-103):** "Help develop ZenArch" in Settings, with one card at most. The Health page shows only a line that leads there. See [docs/ui.md](../ui.md).
 - **Never twice by itself.** The record is written before `gh` starts. A crash or a timeout in the middle is kept as "unknown". A failed one comes back as a question.
 
 | Route | Does |

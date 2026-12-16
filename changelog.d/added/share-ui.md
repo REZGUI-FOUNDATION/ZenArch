@@ -1,0 +1,1 @@
+"Help develop ZenArch" in Settings: what is shared and what never is, the choice to ask each time, always share or never, one card with the exact file that you can share, put off or refuse, and the list of what was sent with its links (thanks @reztahardz)
