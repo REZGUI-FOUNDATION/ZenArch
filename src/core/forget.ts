@@ -4,13 +4,14 @@
 // is dropped so it rebuilds from the journal without the session. The audit log is never rewritten (its
 // hash chain must stay valid; entries name sessions and actions, never content); the forget itself is
 // audited with counts only. Started only by the human (CLI with --yes, or a confirmed write route).
-import { existsSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { AuditLog } from "./audit.ts";
 import { isValidSessionId } from "./chat.ts";
 import { splitLines } from "./journal.ts";
 import { resolveInside } from "./paths.ts";
+import { replaceFile } from "../sensors/replace-file.mjs";
 
 export interface ForgetResult { journalLines: number; files: number }
 
@@ -40,7 +41,7 @@ function forgetJournal(home: string, id: string): number {
     removed += lines.length - keep.length;
     const temp = `${file}.forget.tmp`;
     writeFileSync(temp, keep.map((l) => `${l}\n`).join(""), { mode: 0o600 });
-    renameSync(temp, file);
+    replaceFile(temp, file);
   }
   return removed;
 }

@@ -77,7 +77,7 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 | P6-070 | Core: the capture store in `<home>/captures/` (photo, screenshot, voice file, link), type checks by first bytes, size limits, label S2 or S3 | feat | ✅ done | any | P6-061 | [design](../docs/design/P6-061-capture.md) |
 | P6-071 | Server: `POST /api/captures/sort` and the capture rules routes (`GET` and `POST` `/api/captures/rules`, `POST /api/captures/rules/remove`), human only, with the suggestion in the capture list | feat | ✅ done | any | P6-065 | [design](../docs/design/P6-061-capture.md) |
 | P6-072 | Server: the bots registry routes (`GET` and `POST /api/bots`, `POST /api/bots/change`, `POST /api/bots/remove`), human only, audited | feat | ✅ done | any | P6-062 | [design](../docs/design/P6-060-bot-profile.md) |
-| P6-073 | UI: add or change a bot profile from the Agents tab (name, channel, capabilities, when it asks, highest level) | feat | 🟢 ready | any | P6-063 | [design](../docs/design/P6-060-bot-profile.md) |
+| P6-073 | UI: add or change a bot profile from the Agents tab (name, channel, capabilities, when it asks, highest level) | feat | ✅ done | any | P6-063 | [design](../docs/design/P6-060-bot-profile.md) |
 
 ## E. Phase exit (M6-E)
 
@@ -91,9 +91,10 @@ Found while trying `main` on a real PC on 16/12/2026. Built after the other rows
 
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
-| P6-082 | The Security tab (`security.readOnly`) and the start line of `zenarch serve` still say "read only"; say what is true now: which writes exist, human only, audited | bug | 🟢 ready | any | - | - |
+| P6-082 | The Security tab (`security.readOnly`) and the start line of `zenarch serve` still say "read only"; say what is true now: which writes exist, human only, audited | bug | ✅ done | any | - | - |
 | P6-083 | UI: an "Add a task" button and form in the Tasks tab; today a task can only be added from the CLI or by a lead | feat | ✅ done | any | - | - |
 | P6-084 | UI: the Command page at the Headquarters level is wider than a 1024 px window (the sessions table, LTR and RTL); no horizontal page scroll | bug | ✅ done | any | - | - |
 | P6-085 | The cookie `zenarch_token` is shared by every port of one host, so a second ZenArch (the demo) signs the first one out; a cookie name per port, the old name still read once | bug | ✅ done | any | P2-121 | - |
-| P6-086 | CI: the workflows `pr hygiene` and `dependabot auto-merge` end in `startup_failure` on every run since 11/12/2026; find the cause and fix it, or remove them | bug | 🟢 ready | any | - | - |
+| P6-086 | CI: the workflows `pr hygiene` and `dependabot auto-merge` end in `startup_failure` on every run since 11/12/2026; find the cause and fix it, or remove them | bug | ✅ done | any | - | - |
 | P6-087 | Flaky test `test/approvals-store.test.ts`: the random id or hash can contain `e2e`; check the command text only in the detail fields | bug | ✅ done | any | - | - |
+| P6-108 | Windows: saving a file fails with EPERM while another program reads it; try again for a short time, in the core and in the hooks | bug | ✅ done | any | - | - |

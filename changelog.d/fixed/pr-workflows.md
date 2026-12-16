@@ -1,0 +1,1 @@
+CI: the pull request title check, path labels, Dependabot auto-merge and the first issue welcome run again; they no longer use the `pull_request_target` trigger that GitHub blocks (thanks @reztahardz)
