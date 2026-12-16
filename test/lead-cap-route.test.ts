@@ -35,7 +35,7 @@ test("GET and POST /api/agents/limits: the cap, the free slots, audited changes 
     assert.equal(readLeadCap(home), 3, "a refused value changes nothing");
     const put = await call(s.port, "PUT", {});
     assert.equal(put.status, 405);
-    assert.match(put.text, /lead cap/);
+    assert.match(put.text, /GET and HEAD only/);
     const audit = readdirSync(path.join(home, "audit")).map((f) => readFileSync(path.join(home, "audit", f), "utf8")).join("");
     assert.equal(audit.split('"action":"limits.change"').length - 1, 1, "one change, one audit entry");
     assert.ok(audit.includes('"from":1') && audit.includes('"to":3'));
