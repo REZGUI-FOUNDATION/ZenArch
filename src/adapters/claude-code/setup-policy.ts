@@ -28,13 +28,15 @@ export function rulePath(dir: string): string {
   return `/${p}`;
 }
 
-/** The deny rules for the file cases of D1 (sign-in file) and D2 (control state, decisions, audit, policy inbox). */
+/** The deny rules for the file cases of D1 (sign-in file) and D2 (control state, decisions, audit, policy inbox; reads of the answer key and the server token, P2-122). */
 export function policyDenyRules(dataHome: string): string[] {
   const data = rulePath(dataHome);
   return [
     "Read(~/.claude/.credentials.json)",
     "Edit(~/.claude/.credentials.json)",
     ...["control", "decisions", "audit", "policy"].map((d) => `Edit(${data}/${d}/**)`),
+    `Read(${data}/decisions/answer.key)`,
+    `Read(${data}/auth-token)`,
   ];
 }
 
