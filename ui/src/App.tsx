@@ -104,7 +104,7 @@ export function App() {
       <div className="min-w-0">
         {live.status === "denied" && <p role="alert" className="border-b-2 border-torii bg-raised px-4 py-3 text-sm font-semibold sm:px-6">{t("link.denied")}</p>}
         <UpdateBanner info={update} t={t} />
-        {phone ? <PhoneHeader screen={screen} link={live.status} linkWord={linkWord} needs={needs} t={t} /> : <TopBar tabs={tabs} tab={tab} level={prefs.level} onLevel={(level) => setPrefs({ level })} link={live.status} linkWord={linkWord}
+        {phone ? <PhoneHeader screen={screen} link={live.status} linkWord={linkWord} needs={needs} projects={s?.sessions.map((x) => x.project) ?? []} onKept={() => void arrived.load()} t={t} /> : <TopBar tabs={tabs} tab={tab} level={prefs.level} onLevel={(level) => setPrefs({ level })} link={live.status} linkWord={linkWord}
           needs={needs} onJump={() => setJump(true)} dark={dark} onTheme={() => setPrefs({ theme: dark ? "light" : "dark" })} t={t} />}
         {jump && <JumpBox tabs={tabs} rows={rows} t={t} onClose={() => setJump(false)} />}
         {help && <ShortcutsHelp t={t} onClose={() => setHelp(false)} />}
