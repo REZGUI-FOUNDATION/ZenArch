@@ -3,7 +3,11 @@
 // and requests without the start token. Nothing here touches the network.
 import { createHash, timingSafeEqual } from "node:crypto";
 
+/** The old cookie name, shared by every port of one host. Still read, never written (P6-085). */
 export const COOKIE_NAME = "zenarch_token";
+
+/** One cookie name per port: a browser shares cookies between ports of one host, so a second ZenArch (the demo) must not sign the first one out (P6-085). */
+export const cookieName = (port: number): string => `${COOKIE_NAME}_${port}`;
 export const TOKEN_HEADER = "x-zenarch-token";
 
 /** Loopback host names a browser may send for a server bound to 127.0.0.1. */
@@ -57,8 +61,8 @@ export function readCookie(header: string | undefined, name: string): string | u
 export const COOKIE_LIFE_S = 7 * 24 * 3600;
 
 /** The Set-Cookie value that replaces the start URL token. */
-export function tokenCookie(token: string): string {
-  return `${COOKIE_NAME}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${COOKIE_LIFE_S}`;
+export function tokenCookie(token: string, port: number): string {
+  return `${cookieName(port)}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${COOKIE_LIFE_S}`;
 }
 
 /** The strict Content Security Policy: our own files only, no inline code, no framing. */
@@ -98,7 +102,7 @@ export interface RequestFacts {
 export const WRITE_PATH = "/api/chat";
 
 /** The only paths that accept a write: the chat, the local model chat and settings (#132), the update switch and install button (#111), the decision answer (P2-003), and the board's own control routes. */
-export const WRITE_PATHS: readonly string[] = [WRITE_PATH, "/api/chat/local", "/api/chat/open-folder", "/api/chat/launch", "/api/chat/pick-folder", "/api/chat/upload", "/api/chat/uploads/clear", "/api/assistant", "/api/assistant/test", "/api/assistant/gateways", "/api/assistant/gateways/remove", "/api/assistant/use", "/api/update/mode", "/api/update/install", "/api/decisions/answer", "/api/tasks", "/api/tasks/edit", "/api/tasks/move", "/api/tasks/archive", "/api/tasks/recurring", "/api/tasks/recurring/archive", "/api/tasks/step", "/api/tasks/step/answer", "/api/tasks/handoff", "/api/agents/lead", "/api/agents/limits", "/api/attention/quiet", "/api/lead/wake", "/api/locks/release", "/api/autonomy", "/api/autonomy/trusted", "/api/policy", "/api/halt", "/api/resume", "/api/policy/deny", "/api/policy/approvals", "/api/sessions/forget", "/connect/events", "/connect/heartbeat", "/api/connections", "/api/connections/revoke", "/connect/pair", "/connect/pair/claim", "/connect/hook", "/api/connections/pair", "/api/recipes/run", "/api/recipes/step", "/api/phone", "/api/phone/code", "/api/phone/revoke", "/api/inbox/read", "/api/captures", "/api/captures/sort", "/api/captures/rules", "/api/captures/rules/remove", "/api/bots", "/api/bots/change", "/api/bots/remove", "/api/connect-claude", "/api/connect-claude/undo"];
+export const WRITE_PATHS: readonly string[] = [WRITE_PATH, "/api/chat/local", "/api/chat/open-folder", "/api/chat/launch", "/api/chat/pick-folder", "/api/chat/upload", "/api/chat/uploads/clear", "/api/assistant", "/api/assistant/test", "/api/assistant/gateways", "/api/assistant/gateways/remove", "/api/assistant/use", "/api/update/mode", "/api/update/install", "/api/decisions/answer", "/api/tasks", "/api/tasks/edit", "/api/tasks/move", "/api/tasks/archive", "/api/tasks/recurring", "/api/tasks/recurring/archive", "/api/tasks/step", "/api/tasks/step/answer", "/api/tasks/handoff", "/api/agents/lead", "/api/agents/limits", "/api/attention/quiet", "/api/lead/wake", "/api/locks/release", "/api/autonomy", "/api/autonomy/trusted", "/api/policy", "/api/halt", "/api/resume", "/api/policy/deny", "/api/policy/approvals", "/api/sessions/forget", "/connect/events", "/connect/heartbeat", "/api/connections", "/api/connections/revoke", "/connect/pair", "/connect/pair/claim", "/connect/hook", "/api/connections/pair", "/api/recipes/run", "/api/recipes/step", "/api/phone", "/api/phone/code", "/api/phone/revoke", "/api/inbox/read", "/api/captures", "/api/captures/sort", "/api/captures/rules", "/api/captures/rules/remove", "/api/bots", "/api/bots/change", "/api/bots/remove", "/api/connect-claude", "/api/connect-claude/undo", "/api/budgets"];
 
 /** Read only except those routes: GET and HEAD pass everywhere, POST passes only for WRITE_PATHS. */
 export function methodAllowed(method: string | undefined, path?: string): boolean {

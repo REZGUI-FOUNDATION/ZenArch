@@ -9,13 +9,13 @@ const tmp = (): string => mkdtempSync(path.join(tmpdir(), "zen-review-"));
 const human = { kind: "human" as const };
 const audit = (home: string): string => readdirSync(path.join(home, "audit")).map((f) => readFileSync(path.join(home, "audit", f), "utf8")).join("");
 
-test("the review gate is off by default, and a broken document reads as the defaults", () => {
+test("the review gate is off by default, a damaged document is an error and a bad field falls back", () => {
   const home = tmp();
   try {
     assert.deepEqual(readReview(home), DEFAULT_REVIEW);
     mkdirSync(path.join(home, "control"), { recursive: true });
     writeFileSync(path.join(home, "control", "review.json"), "{ broken");
-    assert.deepEqual(readReview(home), DEFAULT_REVIEW);
+    assert.throws(() => readReview(home), /damaged/, "a damaged file never turns the gate off in silence (P4-064)");
     assert.deepEqual(parseReview({ v: 1, on: "yes", testCommands: ["a\nb"], reviewers: { "/p": "../x" } }), DEFAULT_REVIEW, "each bad field falls back");
   } finally {
     rmSync(home, { recursive: true, force: true });

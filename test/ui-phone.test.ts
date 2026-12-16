@@ -1,0 +1,38 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { getPhone, newPairCode, parsePhoneView, revokePhone, setPhoneAccess } from "../ui/src/lib/phone.ts";
+
+const view = { settings: { on: false, port: 3701 }, addresses: ["192.168.1.5"], phones: [{ id: "p1", name: "Ana", paired: "2026-12-16T10:00:00Z" }, { id: 2 }, null], listening: false, secure: false };
+const answer = (status: number, body: unknown) => (async () => new Response(JSON.stringify(body), { status })) as typeof fetch;
+
+test("the view keeps good phones, drops broken rows, and never needs a token", () => {
+  const v = parsePhoneView(view)!;
+  assert.deepEqual(v.phones.map((p) => p.id), ["p1"]);
+  assert.equal(v.settings.on, false);
+  assert.equal(v.settings.address, undefined);
+  for (const bad of [null, {}, { settings: { on: "yes", port: 1 }, addresses: [], phones: [] }, { ...view, phones: "x" }]) assert.equal(parsePhoneView(bad), undefined);
+});
+
+test("the routes: read, turn on with an address, turn off, a pairing code, a revoke", async () => {
+  const seen: string[] = [];
+  const f = (async (url: string | URL | Request, init?: RequestInit) => {
+    seen.push(`${String(url)} ${init?.method ?? "GET"} ${init?.body ?? ""}`);
+    const u = String(url);
+    return new Response(JSON.stringify(u.endsWith("/code") ? { code: "12345678", expires: "2026-12-16T10:05:00Z" } : u.endsWith("/revoke") ? { phone: { id: "p1" } } : view));
+  }) as typeof fetch;
+  assert.equal((await getPhone(f)).ok, true);
+  assert.equal((await setPhoneAccess({ on: true, address: "192.168.1.5" }, f)).ok, true);
+  assert.equal((await setPhoneAccess({ on: false }, f)).ok, true);
+  assert.deepEqual(await newPairCode(f), { ok: true, value: { code: "12345678", expires: "2026-12-16T10:05:00Z" } });
+  assert.deepEqual(await revokePhone("p1", f), { ok: true, value: true });
+  assert.deepEqual(seen.map((s) => s.split(" ").slice(0, 2).join(" ")), ["/api/phone GET", "/api/phone POST", "/api/phone POST", "/api/phone/code POST", "/api/phone/revoke POST"]);
+  assert.match(seen[1]!, /"on":true,"address":"192.168.1.5"/);
+});
+
+test("a refusal keeps the server's reason; a broken answer or a dead network is a failure", async () => {
+  assert.deepEqual(await setPhoneAccess({ on: true, address: "8.8.8.8" }, answer(400, { error: "only a private-network address is allowed" })), { ok: false, why: "only a private-network address is allowed" });
+  assert.deepEqual(await getPhone(answer(200, { nope: 1 })), { ok: false, why: "unexpected answer" });
+  assert.deepEqual(await newPairCode(answer(500, {})), { ok: false, why: "HTTP 500" });
+  const down = (async () => { throw new Error("offline"); }) as typeof fetch;
+  assert.deepEqual(await revokePhone("p1", down), { ok: false, why: "offline" });
+});

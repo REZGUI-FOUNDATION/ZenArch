@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { Lang, T } from "../lib/i18n.ts";
 import { COLUMNS, columnsOf, fetchTasks, folderName, moveTask } from "../lib/tasks.ts";
 import type { TaskCard, TaskStatus } from "../lib/tasks.ts";
+import { AddTask } from "./AddTask.tsx";
 import { ReceiptPanel } from "./ReceiptPanel.tsx";
 import { TaskCalendar } from "./TaskCalendar.tsx";
 
@@ -53,6 +54,7 @@ export function Tasks({ t, lang, version }: { t: T; lang: Lang; version: string 
   return (
     <section aria-labelledby="tasks-title" className="py-6">
       <h1 id="tasks-title" className="text-2xl font-semibold">{t("tab.tasks")}</h1>
+      <div className="mt-3"><AddTask t={t} onAdded={load} /></div>
       {tasks !== undefined && tasks.length === 0 && <p className="mt-3 text-stone">{t("tasks.none")}</p>}
       {error !== undefined && <p role="alert" className="mt-3 text-sm text-torii">{error}</p>}
       <div role="group" aria-label={t("tasks.view")} className="mt-3 flex gap-2 text-sm">

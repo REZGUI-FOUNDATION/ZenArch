@@ -24,9 +24,10 @@
 //    the auto mode classifier denies a tool call; SubagentStart when a subagent starts (`agent_id`, `agent_type`).
 
 import { randomBytes } from "node:crypto";
-import { constants, copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { constants, copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { replaceFile } from "../../sensors/replace-file.mjs";
 
 export interface SensorPaths {
   observe: string;
@@ -277,6 +278,6 @@ export function writeSettings(file: string, next: Json, now: Date = new Date()):
   }
   const tmp = `${file}.${process.pid}.tmp`;
   writeFileSync(tmp, `${JSON.stringify(next, null, 2)}\n`, { mode: 0o600 });
-  renameSync(tmp, file);
+  replaceFile(tmp, file);
   return backup;
 }

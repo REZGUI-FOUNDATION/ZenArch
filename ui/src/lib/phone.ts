@@ -1,0 +1,53 @@
+// The Settings > Phone card's data (P6-017): GET /api/phone and the confirmed human writes. Pure apart from fetch;
+// the server checks the token, the origin and the human source. A token or token hash never reaches the screen.
+export interface PhoneItem { id: string; name: string; paired: string; revoked?: string }
+export interface PhoneView {
+  settings: { on: boolean; address?: string; port: number };
+  addresses: string[];
+  phones: PhoneItem[];
+  listening: boolean;
+  secure: boolean;
+}
+export type PhoneResult<T> = { ok: true; value: T } | { ok: false; why: string };
+
+/** A phone view from a response body; undefined when it is not one. Broken phone rows are dropped. */
+export function parsePhoneView(v: unknown): PhoneView | undefined {
+  if (typeof v !== "object" || v === null) return undefined;
+  const o = v as Record<string, unknown>;
+  const s = o["settings"] as Record<string, unknown> | undefined;
+  if (!s || typeof s["on"] !== "boolean" || typeof s["port"] !== "number" || !Array.isArray(o["addresses"]) || !Array.isArray(o["phones"])) return undefined;
+  const phones = o["phones"].filter((p): p is PhoneItem => typeof p === "object" && p !== null && typeof (p as PhoneItem).id === "string" && typeof (p as PhoneItem).name === "string" && typeof (p as PhoneItem).paired === "string");
+  return {
+    settings: { on: s["on"], port: s["port"], ...(typeof s["address"] === "string" ? { address: s["address"] } : {}) },
+    addresses: o["addresses"].filter((a): a is string => typeof a === "string"),
+    phones,
+    listening: o["listening"] === true,
+    secure: o["secure"] === true,
+  };
+}
+
+async function call<T>(path: string, init: RequestInit | undefined, pick: (body: unknown) => T | undefined, doFetch: typeof fetch = fetch): Promise<PhoneResult<T>> {
+  try {
+    const res = await doFetch(path, { cache: "no-store", credentials: "same-origin", ...init });
+    const body = (await res.json().catch(() => undefined)) as unknown;
+    const value = res.ok ? pick(body) : undefined;
+    if (value !== undefined) return { ok: true, value };
+    const e = typeof body === "object" && body !== null ? (body as { error?: unknown }).error : undefined;
+    return { ok: false, why: typeof e === "string" ? e : res.ok ? "unexpected answer" : `HTTP ${res.status}` };
+  } catch (e) {
+    return { ok: false, why: (e as Error).message };
+  }
+}
+
+const post = (body: Record<string, unknown>): RequestInit => ({ method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+
+export const getPhone = (doFetch?: typeof fetch) => call("/api/phone", undefined, parsePhoneView, doFetch);
+/** Turn phone access on or off; `address` only when turning on. */
+export const setPhoneAccess = (change: { on: boolean; address?: string }, doFetch?: typeof fetch) => call("/api/phone", post({ ...change, confirm: true }), parsePhoneView, doFetch);
+/** A pairing code: eight digits, valid five minutes, used once. */
+export const newPairCode = (doFetch?: typeof fetch) =>
+  call("/api/phone/code", post({ confirm: true }), (b) => {
+    const o = typeof b === "object" && b !== null ? (b as Record<string, unknown>) : {};
+    return typeof o["code"] === "string" && typeof o["expires"] === "string" ? { code: o["code"], expires: o["expires"] } : undefined;
+  }, doFetch);
+export const revokePhone = (id: string, doFetch?: typeof fetch) => call("/api/phone/revoke", post({ id, confirm: true }), (b) => (typeof b === "object" && b !== null && "phone" in b ? true : undefined), doFetch);
