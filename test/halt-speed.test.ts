@@ -20,7 +20,7 @@ import { startServer } from "../src/server/http.ts";
 
 /** The promise is one second. A shared CI runner can pause a process for longer than that, so there the limit is 3 s:
  *  it still catches a stop that waits for a timeout, and the measured time is printed in the log. */
-const LIMIT_MS = process.env.CI ? 3000 : 1000;
+const LIMIT_MS = process.env["CI"] ? 3000 : 1000;
 const DECIDE = path.resolve("src/sensors/decide.mjs");
 const POLICY = path.resolve("src/sensors/policy.mjs");
 const dirs: string[] = [];
