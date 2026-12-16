@@ -26,7 +26,7 @@ export const arrivedEn = {
   "arrived.markUnread": "Mark unread",
   "arrived.markFailed": "Not changed: {why}.",
   "arrived.more": "{n} more are not shown.",
-  "arrived.todoWhere": "Answer it in the Needs you list above.",
+  "arrived.todoWhere": "Answer it in Needs you.",
 } as const;
 
 export const arrivedAr: Record<keyof typeof arrivedEn, string> = {
@@ -56,5 +56,5 @@ export const arrivedAr: Record<keyof typeof arrivedEn, string> = {
   "arrived.markUnread": "علّم كغير مقروء",
   "arrived.markFailed": "لم يتغير شيء: {why}.",
   "arrived.more": "هناك {n} أخرى غير معروضة.",
-  "arrived.todoWhere": "أجب عنه في قائمة «يحتاجك» أعلاه.",
+  "arrived.todoWhere": "أجب عنه في «يحتاجك».",
 };

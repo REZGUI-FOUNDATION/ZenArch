@@ -64,7 +64,7 @@ export function NeedsTab({ s, live, t, lang, pins }: { s: Sitrep; live: LiveStat
     );
   }
   return (
-    <section aria-labelledby="inbox-title" className="grid items-start gap-4 py-4 lg:grid-cols-[minmax(16rem,24rem)_minmax(0,1fr)]">
+    <section aria-labelledby="inbox-title" className="grid items-start gap-4 py-4 max-sm:flex max-sm:min-h-[calc(100dvh-var(--head)-var(--bar))] max-sm:flex-col max-sm:items-stretch max-sm:pt-3 max-sm:pb-0 lg:grid-cols-[minmax(16rem,24rem)_minmax(0,1fr)]">
       <div className="hidden rounded-xl border border-hairline bg-raised lg:block">
         <h2 id="inbox-title" className="flex items-center gap-2 border-b border-hairline px-4 py-3 font-semibold">
           <Shape kind="needs" />{t("needs.title")}<span aria-live="polite" className="ms-auto text-xs font-normal text-stone">{t("needs.waitingN", { n: list.length })}</span>
@@ -88,7 +88,7 @@ export function NeedsTab({ s, live, t, lang, pins }: { s: Sitrep; live: LiveStat
         </ul>
       </div>
       {picked && (
-        <div aria-label={t("inbox.pane")} role="region" className="flex flex-col gap-3 rounded-xl border border-hairline bg-raised p-4">
+        <div aria-label={t("inbox.pane")} role="region" className="flex flex-col gap-3 rounded-xl border border-hairline bg-raised p-4 max-sm:flex-1 max-sm:rounded-none max-sm:border-0 max-sm:bg-transparent max-sm:p-0">
           {/* Phone (P2-044): one card at a time, its place in the list, previous and next. The arrows follow the reading direction. */}
           <nav aria-label={t("inbox.list")} className="flex items-center gap-2 lg:hidden">
             <span aria-live="polite" className="text-sm font-semibold tabular-nums">{t("inbox.position", { i: list.findIndex((e) => e.key === cur) + 1, n: list.length })}</span>
@@ -100,7 +100,7 @@ export function NeedsTab({ s, live, t, lang, pins }: { s: Sitrep; live: LiveStat
           <p className="text-sm"><span className="font-semibold">{t("why.label")}</span> {whyNow(picked, t, lang)}</p>
           {picked.type === "decision" ? (
             <>
-              <ul><DecisionCard key={picked.key} d={picked.d} t={t} now={now} order={order?.key === picked.key ? order : undefined} /></ul>
+              <ul className="max-sm:flex max-sm:flex-1 max-sm:flex-col"><DecisionCard key={picked.key} page d={picked.d} t={t} now={now} order={order?.key === picked.key ? order : undefined} /></ul>
             </>
           ) : (
             <>
