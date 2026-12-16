@@ -15,7 +15,7 @@ export type CheckState = "ok" | "weak" | "broken";
 /** Every symptom a check may name. Diagnosis is plain rules over these; a shared repair (P6-091) may name no other. */
 export const SYMPTOMS = [
   "disk-low", "disk-full", "audit-tail-damaged", "audit-clock-back", "document-damaged", "index-unreadable",
-  "sensors-missing", "sensors-partial", "sensors-moved", "sensors-silent", "settings-unreadable",
+  "sensors-missing", "sensors-partial", "sensors-moved", "sensors-other-copy", "sensors-silent", "settings-unreadable",
   "plugin-stopped", "adapter-silent", "check-failed", "check-slow",
   "server-stopped", "server-frozen", // named by the guardian (P6-093), not by a check: a dead server checks nothing
 ] as const;
