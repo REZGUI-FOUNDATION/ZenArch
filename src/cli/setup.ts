@@ -65,6 +65,7 @@ export function runSetup(args: string[], io: Io): number {
     const backup = writeSettings(settings, next);
     remember();
     io.out(backup ? `Written. Backup: ${backup}` : "Written (the file did not exist, no backup).");
+    if (!remove) io.out("Permission requests of Claude Code also show in Needs you; Claude Code's own prompt stays. What this changes: docs/decisions.md");
     if (!remove) io.out("New Claude Code sessions now report to ZenArch. Start it with: zenarch");
     if (policy && !remove) io.out("The policy hook checks every tool call from the next session; it watches for three days before it asks (see docs/design/P2-030-policy-engine.md).");
     return 0;

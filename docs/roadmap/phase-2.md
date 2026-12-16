@@ -23,7 +23,7 @@ Phase 1 lets you see. Phase 2 lets you decide from the same screen. Decisions, r
 | ID | Milestone | What you get | Done when | Status | Tasks |
 |---|---|---|---|---|---|
 | M2-2.1 | Cockpit chat | Chat with a live Claude Code session from the cockpit, and with a local model gateway | Built and documented ([#115](https://github.com/REZGUI-FOUNDATION/ZenArch/issues/115), [docs/chat.md](../chat.md)) | ✅ done | - |
-| M2-A | Decision hook | A permission request shows as a card; Allow or Deny there answers the agent | A fake request goes from hook to card to answer in a test, and a live session is not delayed | 🔨 doing | P2-001 to P2-012 |
+| M2-A | Decision hook | A permission request shows as a card; Allow or Deny there answers the agent | A fake request goes from hook to card to answer in a test, and a live session is not delayed | ✅ done | P2-001 to P2-012 |
 | M2-B | Risk per action | Each request carries a level L0 to L4, its effect and its source | Common tools are classified by a tested table; the card shows the level by shape and word | ✅ done | P2-020 to P2-024, P2-111 |
 | M2-C | Policy engine and modes | Deny-list cases refused at once; `normal` and `godmode` decide what needs you | Every deny-list case is refused in both modes (test); every decision is in the audit with its rule | 🔨 doing | P2-030 to P2-039, P2-110, P2-112 to P2-122 |
 | M2-D | Needs-you tab | One list of everything waiting for you, oldest first, usable by keyboard and phone | The share of requests answered from Needs-you is measured by a script from the audit | ✅ done | P2-040 to P2-045 |
@@ -48,8 +48,7 @@ From [ROADMAP.md](../../ROADMAP.md), phase 2.
 The board settled the design of this phase on 15/12/2026: the [policy engine](../design/P2-030-policy-engine.md) and [six more decisions](../design/P2-decisions.md).
 
 Still needs a person at the PC:
-- P2-010 a live check in a real session
-- P2-117 a live check of the policy hook in both modes
+- P2-117 a live check of the policy hook: a refusal in normal mode is checked (16/12/2026); ask in normal mode, godmode and the added time are left
 - P2-100 the week of use, then P2-101 the 0.2.0 release
 
 ## Order

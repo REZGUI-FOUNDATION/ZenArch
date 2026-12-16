@@ -1,6 +1,7 @@
 // requestAction (P3-004, P3-040): the one path down for every action, whoever asks. The envelope is checked
 // (actions.ts), then `action.request` goes on the event bus (bail: a guard may refuse, never allow), then the
-// policy engine decides, then the audit log takes one line, and only after an allow does the core handler run.
+// limits of a bot (bot-limits.ts: refuse, never allow), then the policy engine decides, then the audit log takes
+// one line, and only after an allow does the core handler run.
 // A refused action writes nothing but its audit line. Damaged policy settings refuse: nothing is guessed.
 // An ask from the human's own request is the human's answer; an ask from any other source stops the action
 // (board answer Q11 of phase 3: the human allows the kind in the autonomy rules or acts from the browser).
@@ -11,6 +12,7 @@ import { AuditLog } from "./audit.ts";
 import { readTrustedProjects } from "./autonomy-store.ts";
 import type { Source } from "./control.ts";
 import { delegateChild } from "./delegate.ts";
+import { withBotLimits } from "./bot-limits.ts";
 import { defineEvent, EventBus } from "./events.ts";
 import { handoffHandler } from "./handoff.ts";
 import { askHandler } from "./ask.ts";
@@ -23,6 +25,7 @@ import { releaseLock, takeLock } from "../sensors/locks.mjs";
 import { evaluate } from "../sensors/policy-engine.mjs";
 import type { PolicyDecision } from "../sensors/policy-engine.mjs";
 import { loadPolicySettings } from "../sensors/policy-settings.mjs";
+import { classify } from "../sensors/risk.mjs";
 
 /** The bus payload: what is asked, never the parameter values (a report can be 64 KiB). */
 export const ACTION_REQUEST = defineEvent("action.request", z.object({
@@ -78,14 +81,16 @@ function projectOf(home: string, a: ActionEnvelope): string | undefined {
   return readTasks(home).tasks.find((t) => t.id === a.target)?.project;
 }
 
-function decide(home: string, a: ActionEnvelope): PolicyDecision {
-  if (a.kind === "repair.run") return decideRepair(home, a);
+function decide(home: string, a: ActionEnvelope, now: Date): PolicyDecision {
+  if (a.kind === "repair.run") return decideRepair(home, a, now);
   const loaded = loadPolicySettings(home);
   if (loaded.damaged.length > 0) return { decision: "deny", level: "L4", kind: "call-mcp-tool", rule: "settings", why: `Refused: the ${loaded.damaged.join(", ")} settings are damaged.` };
   const project = projectOf(home, a);
   const trusted = project !== undefined && readTrustedProjects(home).includes(project);
   const input = a.kind.startsWith("lock.") ? { path: a.target } : { task: a.target, ...a.params };
-  return evaluate({ source: a.source.kind, ...(a.source.id === undefined ? {} : { agent: a.source.id }), ...(project === undefined ? {} : { project }), trusted, mode: "normal", tool: `mcp__zenarch__${a.kind.replace(".", "_")}`, input, data: home }, loaded.settings);
+  const tool = `mcp__zenarch__${a.kind.replace(".", "_")}`;
+  return withBotLimits(home, a.source, classify({ tool, input }), () =>
+    evaluate({ source: a.source.kind, ...(a.source.id === undefined ? {} : { agent: a.source.id }), ...(project === undefined ? {} : { project }), trusted, mode: "normal", tool, input, data: home }, loaded.settings));
 }
 
 /** Ask ZenArch to do one action. Never throws for a refusal or a failed handler; the outcome says what happened. */
@@ -114,7 +119,7 @@ export async function requestAction(input: unknown, ctx: ActionContext): Promise
   try {
     const bus = ctx.bus ?? new EventBus();
     const refusal = await bus.bail<z.infer<typeof ACTION_REQUEST.schema>, GuardRefusal>(ACTION_REQUEST, { kind: env.kind, target: env.target, source: env.source, fields: Object.keys(env.params) });
-    verdict = refusal !== undefined ? { decision: "deny", rule: "guard", why: `Refused: ${String(refusal.refuse).slice(0, 300)}.` } : decide(home, env);
+    verdict = refusal !== undefined ? { decision: "deny", rule: "guard", why: `Refused: ${String(refusal.refuse).slice(0, 300)}.` } : decide(home, env, now);
   } catch {
     verdict = { decision: "deny", rule: "error", why: "Refused: the policy check failed." };
   }
