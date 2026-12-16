@@ -64,7 +64,7 @@ describe("the sensor entries (P6-098)", () => {
     const t = removed();
     await t.engine.round(["sensors"]);
     assert.deepEqual(t.read(), MINE, "nothing is written before the yes");
-    assert.deepEqual(t.state("sensors")?.waits, { remedy: "sensors-put-back", cause: "entries-removed", level: 3 });
+    assert.deepEqual(t.state("sensors")?.waits, { remedy: "sensors-put-back", cause: "entries-removed", level: 3, origin: "core" });
     await t.engine.answer("sensors", "sensors-put-back", true, HUMAN);
     assert.equal(t.state("sensors")?.state, "ok");
     const now = t.read();

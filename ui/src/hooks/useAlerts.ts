@@ -11,7 +11,12 @@ import type { Prefs } from "../lib/prefs.ts";
 function show(body: string, tag: string): void {
   if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
   // The same tag makes a repeat replace the one on screen; a click brings this tab to the front, on a phone at Needs you.
-  const n = new Notification("ZenArch", { body, tag });
+  let n: Notification;
+  try {
+    n = new Notification("ZenArch", { body, tag });
+  } catch {
+    return; // Chrome on Android allows these from a service worker only (PushSetting.tsx is the phone's way)
+  }
   n.onclick = () => { window.focus(); if (matchMedia(PHONE_QUERY).matches) location.hash = "needs"; n.close(); };
 }
 

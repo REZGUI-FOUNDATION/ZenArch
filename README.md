@@ -28,6 +28,7 @@
   <a href="docs/ui.md">UI</a> ·
   <a href="docs/chat.md">Chat</a> ·
   <a href="docs/policy.md">Policy</a> ·
+  <a href="docs/self-repair.md">Self-repair</a> ·
   <a href="docs/ENTITY-MODEL.md">Entity model</a> ·
   <a href="README.ar.md">العربية</a>
 </p>

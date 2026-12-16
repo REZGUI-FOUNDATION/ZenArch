@@ -26,7 +26,7 @@ Up to 10 phones can be paired. ZenArch keeps only a hash of each phone's sign-in
 | answer a step that waits for you | start a chat, or change autonomy, the policy or any connection |
 | turn its own notifications on or off | change anything for another phone |
 | mark an inbox item read or unread | turn phone access on, or pair or revoke a phone |
-| keep a photo, an image, a voice note or a link ([capture.md](capture.md)), and pick its project | change the capture rules |
+| keep a photo, an image, a voice note or a link ([capture.md](capture.md)), see what you kept, and pick its project | change the capture rules |
 | press **Stop** ([halt.md](halt.md)) | resume after a stop: that is done on the PC |
 
 Every answer passes the same checks as one from the PC. The audit log names the phone: `phone:<id>` ([audit.md](audit.md)). The screens are described in [ui.md](ui.md), "The phone layout".
@@ -53,12 +53,14 @@ A browser gives some features only to a "secure context": an `https://` page, or
 
 ZenArch makes no certificate. You bring one your phone already trusts, for example one your private network issues for your PC's name. ZenArch keeps the two file paths, never the files.
 
-1. Turn phone access **off** in Settings.
-2. In `<home>/control/phone.json`, add the full paths: `"cert": "<full path of the certificate>"` and `"key": "<full path of the key>"`. Both or neither. On Windows write the paths with `/` or with `\\`, as JSON needs.
-3. Turn phone access **on**. Settings says "This door uses HTTPS." If the files cannot be read, the door stays closed and Settings says it did not open.
-4. Pair again at the `https://` address. Settings still shows `http://` there: type `https://` yourself.
+1. On the PC: Settings, **Phone**, **HTTPS certificate**. Write the full paths of the certificate and of its key (PEM files, the key without a password).
+2. Press **Check and save**. ZenArch reads both files to see that they belong together, keeps only their paths, and never shows what is in them. The change is in the audit log as `phone.settings`.
+3. With phone access on, the door opens again at once, and Settings says "This door uses HTTPS."
+4. Open the `https://` address on the phone. Settings shows it when you pair.
 
-There is no field for this in Settings yet. The address in the browser is still the IP address you picked: the second door answers to that address only, so the certificate must cover it. A certificate for a name alone makes the browser warn.
+**Stop using them** clears the two paths; the files stay where they are. If a file is moved later, the door does not open and Settings says so.
+
+The address in the browser is still the IP address you picked: the second door answers to that address only, so the certificate must cover it. A certificate for a name alone makes the browser warn.
 
 ## Revoke a phone
 
@@ -70,7 +72,7 @@ There is no field for this in Settings yet. The address in the browser is still 
 
 - **"This phone is not paired":** it was never paired, was revoked, or its 30 days are over. Pair it again.
 - **Nothing loads:** the phone is on another network, the PC sleeps, its address changed (pick the new one in Settings), or the PC's firewall blocks the port.
-- **"Link lost":** the page tries again by itself after a few seconds. A phone may make 60 data requests a minute.
+- **"Link lost":** the page tries again by itself after a few seconds. A phone may make 60 data requests a minute, and keep 3 pages live at once: a fourth pauses the oldest until you look at it again.
 
 ## Not checked yet
 

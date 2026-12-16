@@ -1,0 +1,22 @@
+{
+  "v": 1,
+  "id": "index-unreadable-c91132dd",
+  "part": "index",
+  "version": "0.1",
+  "symptom": "index-unreadable",
+  "cause": "index-damaged",
+  "steps": [
+    "index.remove"
+  ],
+  "check": "index",
+  "rollback": "undo-steps",
+  "counts": {
+    "tries": 5,
+    "successes": 5,
+    "rollbacks": 0
+  },
+  "os": "linux",
+  "node": 24,
+  "title": "Repair for index unreadable",
+  "reason": "The cause is index damaged. The steps are index remove. The check confirmed each success."
+}

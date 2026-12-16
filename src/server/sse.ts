@@ -4,7 +4,9 @@
 // A second event, `decisions` (P2-004, #177), carries the pending permission requests whenever a request
 // appears, is answered or ends (the decision folders change), and once when a client connects.
 // A paired phone gets the same two events (P6-018), its report without full folder paths; the stream ends
-// instead of sending once the phone is revoked.
+// instead of sending once the phone is revoked. One phone keeps at most MAX_PHONE_STREAMS open: a new one ends the
+// oldest, since a phone that lost its network leaves dead streams behind, and refusing would lock its live page out.
+// The ended page is told with a `replaced` event, so it waits until it is looked at again instead of reconnecting.
 import { mkdirSync, readdirSync, statSync, watch } from "node:fs";
 import type { FSWatcher } from "node:fs";
 import type { ServerResponse } from "node:http";
@@ -21,8 +23,12 @@ import { currentSitrep } from "./source.ts";
 
 export const QUIET_MS = 250;
 export const MAX_WAIT_MS = 1000;
+/** Live streams one paired phone may hold at once (P6-120). */
+export const MAX_PHONE_STREAMS = 3;
 /** "I am alive", as an event the page can hear (P6-092): a comment line never reaches it. Sent at the start, then every 25 s. */
 const PING = "event: ping\ndata:\n\n";
+/** "The human stopped ZenArch" (P6-111): the last event before a wanted stop. An update, a crash and a freeze never send it. */
+const BYE = "event: bye\ndata:\n\n";
 
 /** Calls flush once a burst of pokes goes quiet, but never later than maxMs after the first poke. */
 export class Coalescer {
@@ -60,6 +66,8 @@ export interface Stream {
   route: Route;
   /** The health of ZenArch changed: send it to every open page. */
   healthChanged(): void;
+  /** Tell every open page that the stop that follows is on purpose. */
+  bye(): void;
   close(): void;
 }
 
@@ -136,6 +144,11 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
     res.writeHead(200, { ...SECURITY_HEADERS, "content-type": "text/event-stream; charset=utf-8", connection: "keep-alive" });
     if (req.method === "HEAD") { res.end(); return true; }
     const phone = phoneOf.get(req)?.id;
+    const own = phone === undefined ? [] : [...clients].filter(([, id]) => id === phone).map(([r]) => r); // oldest first
+    for (const old of own.slice(0, Math.max(0, own.length - MAX_PHONE_STREAMS + 1))) {
+      clients.delete(old);
+      old.end("event: replaced\ndata: {}\n\n");
+    }
     res.write(`retry: 2000\n${message(phone !== undefined)}${decisions()}${health(phone !== undefined)}${PING}`);
     clients.set(res, phone);
     req.on("close", () => clients.delete(res));
@@ -144,6 +157,7 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
   return {
     route,
     healthChanged: () => { if (options.health !== undefined) healthy.poke(); },
+    bye: broadcast(() => BYE),
     close() {
       healthy.stop();
       coalescer.stop();

@@ -13,8 +13,10 @@ import { newIncident, writeIncident } from "./incident.ts";
 import type { Incident, IncidentResult } from "./incident.ts";
 import { decideRepair, levelOf, REPAIR_SOURCE } from "./levels.ts";
 import type { RepairLevel } from "./levels.ts";
+import { inOrder } from "./learning.ts";
+import { recordOutcome, scoreOf } from "./lessons.ts";
 import { diagnose, REMEDIES } from "./remedies.ts";
-import type { Remedy } from "./remedies.ts";
+import type { Origin, Remedy } from "./remedies.ts";
 import { STEP_FUNCTIONS } from "./steps.ts";
 import type { Step, Undo } from "./steps.ts";
 
@@ -38,13 +40,20 @@ interface Memory {
 export interface PartView extends PartState {
   repair: "none" | "waiting" | "set-aside";
   /** The remedy that waits for the human, with its level. */
-  waits?: { remedy: string; cause: string; level: RepairLevel };
+  waits?: { remedy: string; cause: string; level: RepairLevel; origin: "core" | Origin };
 }
 export interface EngineOptions {
   remedies?: readonly Remedy[];
   steps?: Readonly<Record<string, Step>>;
+  /** The shared repairs that are on now (P6-102). Read at each use, so turning one off counts at once. */
+  shared?: () => readonly Remedy[];
+  /** The repairs this PC learned from an unknown fault (P6-101). They ask, as the shared ones do. */
+  local?: () => readonly Remedy[];
   confirmMs?: number;
 }
+
+/** A fault ZenArch has no answer to (P6-101): nothing it knows matches, or nothing it knew helped. */
+export interface UnknownFault { part: PartState; why: "no-remedy" | "not-cured" }
 
 /** The check itself failed, so it says nothing about the part. */
 const blind = (p: PartState): boolean => p.symptom === "check-failed" || p.symptom === "check-slow";
@@ -54,7 +63,9 @@ type Try = { result: IncidentResult; steps: Incident["steps"]; after: Incident["
 export class RepairEngine {
   readonly #ctx: CheckContext;
   readonly #health: Health;
-  readonly #remedies: readonly Remedy[];
+  readonly #own: readonly Remedy[];
+  readonly #shared: () => readonly Remedy[];
+  readonly #local: () => readonly Remedy[];
   readonly #steps: Readonly<Record<string, Step>>;
   readonly #confirmMs: number;
   readonly #memory = new Map<string, Memory>();
@@ -67,13 +78,54 @@ export class RepairEngine {
   /** Called with each record as it is written, and after each round: the page follows this (P6-099). Must not throw. */
   onRecord: (data: Incident, at: Date) => void = () => undefined;
   onRound: () => void = () => undefined;
+  /** The human answered a repair that is not the core's own, before it runs. Must not throw. */
+  onAnswer: (remedy: Remedy, yes: boolean) => void = () => undefined;
 
   constructor(ctx: CheckContext, health: Health, options: EngineOptions = {}) {
     this.#ctx = ctx;
     this.#health = health;
-    this.#remedies = options.remedies ?? REMEDIES;
+    this.#own = options.remedies ?? REMEDIES;
+    this.#shared = options.shared ?? (() => []);
+    this.#local = options.local ?? (() => []);
     this.#steps = options.steps ?? STEP_FUNCTIONS;
     this.#confirmMs = options.confirmMs ?? CONFIRM_MS;
+  }
+
+  /** In the order of the tries: our own cures, those learned here, the shared ones, and last what only tells. With one id, the first wins. */
+  get remedies(): readonly Remedy[] {
+    const ids = new Set(this.#own.map((r) => r.id));
+    const cures = this.#own.filter((r) => r.steps.length > 0);
+    const local = this.#local().filter((r) => !ids.has(r.id));
+    for (const r of local) ids.add(r.id);
+    return [...cures, ...local, ...this.#shared().filter((r) => !ids.has(r.id)), ...this.#own.filter((r) => r.steps.length === 0)];
+  }
+
+  /** The remedy that waits, unless the human turned it off or forgot it meanwhile. */
+  #waits(m: Memory | undefined): Remedy | undefined {
+    const r = m?.waiting;
+    return r === undefined || r.origin === undefined || [...this.#own, ...this.#local(), ...this.#shared()].some((x) => x.id === r.id) ? r : undefined;
+  }
+
+  /**
+   * The faults ZenArch has no answer to. One that nothing matches must last for a whole round first: a clock a little
+   * behind or one missed answer passes by itself. Not one the human refused to repair, by a no or by a rule.
+   */
+  unknown(): UnknownFault[] {
+    const now = this.#ctx.now().getTime();
+    const remedies = this.remedies;
+    return this.#health.current().flatMap((part): UnknownFault[] => {
+      if (part.state === "ok" || part.symptom === undefined) return [];
+      const m = this.#memory.get(part.part);
+      if (this.#aside.has(part.part)) return m?.last === "declined" || (m?.last === "set-aside" && m.count === 0) ? [] : [{ part, why: "not-cured" }];
+      return diagnose(part, remedies).length === 0 && now - Date.parse(part.since) >= ROUND_MS ? [{ part, why: "no-remedy" }] : [];
+    });
+  }
+
+  /** There is a new repair for this part: it leaves "set aside", and what was already tried in this incident is not tried again. */
+  offer(part: string): Promise<PartView[]> {
+    this.#aside.delete(part);
+    this.#tries.delete(part);
+    return this.round([areaOf(part) as Area]);
   }
 
   /** Check every part now and repair what may be repaired, then again at a slow pace until `stop`. */
@@ -115,9 +167,9 @@ export class RepairEngine {
   /** Each part as it was last seen, and what its repair is doing. Runs nothing. */
   state(): PartView[] {
     return this.#health.current().map((p) => {
-      const waits = this.#memory.get(p.part)?.waiting;
+      const waits = this.#waits(this.#memory.get(p.part));
       if (p.state === "ok") return { ...p, repair: "none" };
-      if (waits !== undefined) return { ...p, repair: "waiting", waits: { remedy: waits.id, cause: waits.cause, level: levelOf(waits.steps) } };
+      if (waits !== undefined) return { ...p, repair: "waiting", waits: { remedy: waits.id, cause: waits.cause, level: levelOf(waits.steps), origin: waits.origin ?? "core" } };
       return { ...p, repair: this.#aside.has(p.part) ? "set-aside" : "none" };
     });
   }
@@ -127,11 +179,12 @@ export class RepairEngine {
     if (source.kind !== "human") throw new Error("only the human answers a repair");
     return this.#queue(async () => {
       const m = this.#memory.get(part);
-      const r = m?.waiting;
+      const r = this.#waits(m);
       if (m === undefined || r === undefined || r.id !== remedy) return false;
       const p = await this.#look(part);
       if (p === undefined || p.state === "ok" || p.symptom !== m.symptom) return false;
       delete m.waiting;
+      if (r.origin !== undefined) this.onAnswer(r, yes);
       if (yes) await this.#try(p, m, r, source);
       else {
         m.used.add(r.id);
@@ -165,10 +218,18 @@ export class RepairEngine {
         m = { incident: newIncident(), symptom: p.symptom, count: 0, used: new Set(), said: new Set() };
         this.#memory.set(p.part, m);
       }
+      if (m.waiting !== undefined && this.#waits(m) === undefined) delete m.waiting;
       if (this.#aside.has(p.part) || m.waiting !== undefined) return;
-      const all = diagnose(p, this.#remedies);
+      const all = inOrder(diagnose(p, this.remedies), scoreOf(this.#ctx.home, this.#ctx.now()));
       const r = all.find((x) => !m.used.has(x.id));
-      if (all.length === 0) return; // an unknown fault is shown as it is (P6-101)
+      if (all.length === 0) {
+        // An unknown fault (P6-101): one record once it lasts, and the card offers to ask the lead session.
+        if (!m.said.has("unknown") && this.unknown().some((u) => u.part.part === first.part)) {
+          this.#write(p, m, undefined, { result: "told", steps: [], after: null }, "no", "no-remedy", 0);
+          m.said.add("unknown");
+        }
+        return;
+      }
       if (r === undefined) return this.#setAside(p, m, "remedies");
       if (r.steps.length === 0) {
         if (!m.said.has("told")) this.#write(p, m, r, { result: "told", steps: [], after: null }, "no", null, 0);
@@ -213,7 +274,7 @@ export class RepairEngine {
     let out: ActionOutcome;
     try {
       // Level 0 only looks or tries again, so it needs no permission and also works while everything is stopped.
-      out = level === 0 ? { outcome: "done", rule: "level-0", result: await run() }
+      out = level === 0 && r.origin === undefined ? { outcome: "done", rule: "level-0", result: await run() }
         : await this.#request(p, r, source, run);
     } catch {
       // The audit log cannot take the line, so nothing ran. Its own repair comes first, then this one again.
@@ -222,6 +283,8 @@ export class RepairEngine {
     if (done !== undefined) {
       this.#write(p, m, r, done, allowed, out.rule, ms());
       m.used.add(r.id);
+      // Only what the check measured is a lesson: a check that could not look says nothing about the remedy.
+      if (done.after?.symptom !== "check-failed" && done.after?.symptom !== "check-slow") recordOutcome(this.#ctx.home, p.symptom!, r, done.result === "repaired", this.#ctx.now());
       if (done.result === "repaired") this.#memory.delete(p.part); // the same fault later is a new incident
       return done.result !== "repaired";
     }
@@ -239,11 +302,11 @@ export class RepairEngine {
    * the line has nowhere to go. It takes the same decision, and the first entry of the new segment is its line.
    */
   async #request(p: PartState, r: Remedy, source: Source, run: () => Promise<IncidentResult>): Promise<ActionOutcome> {
-    const action = { kind: "repair.run", target: p.part, params: { remedy: r.id, steps: r.steps }, source };
+    const action = { kind: "repair.run", target: p.part, params: { remedy: r.id, steps: r.steps, symptom: p.symptom, ...(r.origin === undefined ? {} : { origin: r.origin }) }, source };
     if (p.part !== "audit") return requestAction(action, { home: this.#ctx.home, now: this.#ctx.now(), handlers: { "repair.run": run } });
     const envelope = checkEnvelope(action);
     if ("error" in envelope || r.steps.length !== 1 || r.steps[0] !== "audit.segment") return { outcome: "refused", rule: "params", why: "only a new segment repairs the audit log" };
-    const verdict = decideRepair(this.#ctx.home, envelope);
+    const verdict = decideRepair(this.#ctx.home, envelope, this.#ctx.now());
     if (verdict.decision !== "allow") return { outcome: verdict.decision === "ask" ? "asks" : "refused", rule: verdict.rule, why: verdict.why };
     return { outcome: "done", rule: verdict.rule, result: await run() };
   }

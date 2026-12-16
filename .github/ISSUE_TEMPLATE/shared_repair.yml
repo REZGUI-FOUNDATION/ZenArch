@@ -1,0 +1,30 @@
+name: Shared repair
+description: Offer a repair that your ZenArch learned, so that others can use it
+title: "[Repair] "
+labels: ["area/core", "status/needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This page is **public**. ZenArch made the file below from fixed names and counts: it should hold no name, no path, no address and no message.
+        Please read all of it before you send it. A script and a person check it before it goes into a release. [How it works](https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/repairs/README.md).
+  - type: textarea
+    id: file
+    attributes:
+      label: The file
+      description: The exact text that ZenArch shows. Please do not change the fields by hand.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything to add? (optional)
+      description: Plain words. No names, paths, addresses or keys.
+  - type: checkboxes
+    id: read
+    attributes:
+      label: Before you send
+      options:
+        - label: I read the whole file, and it holds nothing private.
+          required: true

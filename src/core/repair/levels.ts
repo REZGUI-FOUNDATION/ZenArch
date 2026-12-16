@@ -6,27 +6,13 @@ import { loadPolicySettings } from "../../sensors/policy-settings.mjs";
 import { evaluate } from "../../sensors/policy-engine.mjs";
 import type { PolicyDecision } from "../../sensors/policy-engine.mjs";
 import type { ActionEnvelope } from "../actions.ts";
+import { lessonState } from "./lessons.ts";
 import { readRepairOutside } from "./setting.ts";
+import { levelOf, STEPS } from "./steps-table.ts";
+import type { RepairLevel } from "./steps-table.ts";
 
-export type RepairLevel = 0 | 1 | 2 | 3 | 4;
-/** `asks`: the human answers each time, also in godmode, because nothing proves that the result is not looser. */
-interface Step { level: RepairLevel; asks?: true }
-
-export const STEPS: Readonly<Record<string, Step>> = Object.freeze({
-  "adapter.retry": { level: 0 },
-  "plugin.start": { level: 1 },
-  "index.remove": { level: 2 },
-  "audit.segment": { level: 2 },
-  "document.own": { level: 2 },
-  "document.safe": { level: 2 },
-  "document.uncut": { level: 2 },
-  "document.restore": { level: 3, asks: true },
-  "sensors.restore": { level: 3 },
-  "sensors.install": { level: 3, asks: true },
-});
-
-export const levelOf = (steps: readonly string[]): RepairLevel =>
-  steps.length === 0 ? 4 : (Math.max(...steps.map((s) => (Object.hasOwn(STEPS, s) ? STEPS[s]!.level : 4))) as RepairLevel);
+export { levelOf, STEPS };
+export type { RepairLevel };
 
 /**
  * The only repairs that act while a policy document is damaged, one fixed remedy and one fixed step per document.
@@ -45,14 +31,17 @@ export const REPAIR_SOURCE = Object.freeze({ kind: "automation", id: "repair" } 
 /** The remedy that puts back the last good copy of a document, only after the human said yes. */
 export const RESTORE = "document-restore";
 
-/** True when level 3 may run alone: both switches of the human say so. Anything unreadable means no. */
-export function outsideAlone(home: string): boolean {
+/** The godmode switch in the top bar. Anything unreadable means off. */
+function godmodeOn(home: string): boolean {
   const { policy, damaged } = loadPolicySettings(home);
-  return !damaged.includes("policy") && policy.godmode === true && readRepairOutside(home) === "godmode";
+  return !damaged.includes("policy") && policy.godmode === true;
 }
 
+/** True when level 3 may run alone: both switches of the human say so. Anything unreadable means no. */
+export const outsideAlone = (home: string): boolean => godmodeOn(home) && readRepairOutside(home) === "godmode";
+
 /** Decide one `repair.run`. The policy engine looks too, and the stricter answer wins. Reads the settings only. */
-export function decideRepair(home: string, a: ActionEnvelope): PolicyDecision {
+export function decideRepair(home: string, a: ActionEnvelope, now: Date = new Date()): PolicyDecision {
   const steps = a.params["steps"] as string[];
   const remedy = a.params["remedy"] as string;
   const level = levelOf(steps);
@@ -76,9 +65,16 @@ export function decideRepair(home: string, a: ActionEnvelope): PolicyDecision {
   const policy = evaluate({ source: a.source.kind, ...(a.source.id === undefined ? {} : { agent: a.source.id }), trusted: false, mode: "normal", tool: "mcp__zenarch__repair_run", input: { path: a.target, remedy }, data: home }, settings);
   if (policy.decision === "deny") return { ...policy, level: `L${level}` as PolicyDecision["level"] };
   if (policy.decision === "ask" && policy.rule.startsWith("autonomy:") && !human) return say("ask", policy.rule, policy.why);
+  // What ZenArch learned (P6-100): it may ask where the table would not, and a promotion the human gave to this one
+  // remedy stands for `repairOutside`, never for the godmode switch, never for a step that always asks.
+  const learned = lessonState(home, a.params["symptom"], remedy, steps, now);
+  if (learned === "demoted" && !human) return say("ask", "repair-lesson", "Asks: this repair failed twice in a row.");
+  // Not the core's own (P6-102): it asks at every level, also 0, until the human promoted it for what it did here.
+  if (a.params["origin"] !== undefined && !human && learned !== "promoted") return say("ask", "repair-shared", "Asks: this repair did not come from the core, and you did not let it run alone.");
   if (level < 3) return say("allow", "repair-level", `Allowed: a repair of level ${level} inside ZenArch.`);
   if (human) return say("allow", "repair-level", "Allowed: the human said yes to this repair.");
   if (steps.some((s) => STEPS[s]!.asks === true)) return say("ask", "repair-level", "Asks: nothing proves that you accepted exactly this before.");
   if (outsideAlone(home)) return say("allow", "repair-level", "Allowed: you let ZenArch put its own entries back in godmode.");
+  if (learned === "promoted" && godmodeOn(home)) return say("allow", "repair-lesson", "Allowed: you let this one repair run alone in godmode.");
   return say("ask", "repair-level", "Asks: this repair changes something outside ZenArch.");
 }

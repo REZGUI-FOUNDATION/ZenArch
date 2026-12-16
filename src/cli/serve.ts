@@ -92,17 +92,17 @@ export async function runServe(args: string[], io: Io): Promise<number> {
   if (open) openBrowser(running.server.startUrl);
   return new Promise<number>((resolve) => {
     let stopped = false;
-    const stop = (): void => {
+    const stop = (wanted: boolean): void => {
       if (stopped) return;
       stopped = true;
       removeServerFile(home, process.pid);
-      void running.stop().then(() => resolve(0));
+      void running.stop(wanted).then(() => resolve(0));
     };
-    process.once("SIGINT", stop);
-    process.once("SIGTERM", stop);
-    whenAskedToStop(() => {
+    process.once("SIGINT", () => stop(true));
+    process.once("SIGTERM", () => stop(true));
+    whenAskedToStop((wanted) => {
       setTimeout(() => process.exit(0), LIMITS.stopMs).unref(); // a slow close never keeps it alive
-      stop();
+      stop(wanted);
     });
   });
 }

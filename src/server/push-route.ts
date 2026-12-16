@@ -29,7 +29,7 @@ export function pushRoute(home: string, now: () => Date = () => new Date()): Rou
     try {
       if (b["off"] === true) return reply(res, 200, { push: setPush(home, phone.id, undefined, now()).push === true });
       const endpoint = checkEndpoint(b["endpoint"]);
-      if (endpoint === undefined) return reply(res, 400, { error: "the push address must be an https address of a push service" });
+      if (endpoint === undefined) return reply(res, 400, { error: "the push address must be an https address of a push service", code: "push-address" });
       return reply(res, 200, { push: setPush(home, phone.id, endpoint, now()).push === true });
     } catch (e) {
       return reply(res, 400, { error: (e as Error).message });

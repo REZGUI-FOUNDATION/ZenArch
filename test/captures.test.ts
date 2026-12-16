@@ -46,6 +46,15 @@ describe("capture store (P6-070)", () => {
     assert.equal(listCaptures(h).length, Object.keys(voices).length);
   });
 
+  it("keeps a HEIC photo by the brand in its first bytes, and refuses another kind of ftyp file (P6-122)", () => {
+    const h = home();
+    const box = (brand: string) => Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from(`ftyp${brand}`, "latin1"), Buffer.alloc(8)]);
+    assert.equal(saveCaptureFile(h, "photo", "IMG_1.HEIC", box("heic"), "pc", at).mime, "image/heic");
+    assert.equal(saveCaptureFile(h, "screenshot", "b.heif", box("mif1"), "pc", at).mime, "image/heic");
+    assert.equal(status(() => saveCaptureFile(h, "photo", "film.heic", box("isom"), "pc")), 415);
+    assert.equal(status(() => saveCaptureFile(h, "photo", "IMG_1.jpg", box("heic"), "pc")), 415);
+  });
+
   it("refuses a file whose bytes do not match its type (415), a big one (413) and an unknown source (400)", () => {
     const h = home();
     assert.equal(status(() => saveCaptureFile(h, "photo", "x.png", Uint8Array.from([1, 2, 3]), "pc")), 415);
