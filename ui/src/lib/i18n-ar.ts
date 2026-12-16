@@ -5,12 +5,13 @@ import { botsAr } from "./i18n-bots.ts";
 import { connectAr } from "./i18n-connect.ts";
 import { haltAr } from "./i18n-halt.ts";
 import { inboxAr } from "./i18n-inbox.ts";
+import { modeAr } from "./i18n-mode.ts";
 import { policyAr } from "./i18n-policy.ts";
 import { reviewAr } from "./i18n-review.ts";
 import { wizardAr } from "./i18n-wizard.ts";
 
 export const ar: Record<Key, string> = {
-  ...inboxAr, ...haltAr,
+  ...inboxAr, ...haltAr, ...modeAr,
   ...policyAr, ...reviewAr,
   ...wizardAr,
   ...attentionAr, ...botsAr, ...connectAr,
@@ -72,7 +73,8 @@ export const ar: Record<Key, string> = {
   "link.connecting": "جارٍ الاتصال",
   "link.live": "مباشر",
   "link.lost": "انقطع الاتصال عند {time}. هذه آخر صورة.",
-  "link.denied": "هذا المتصفح بلا إذن بعد. افتح رابط البدء الذي طبعه npm run serve.",
+  "link.deniedShort": "خرجت من الجلسة",
+  "link.denied": "رفض ZenArch هذا المتصفح: أُلغي تسجيل دخوله أو انتهت صلاحيته. اكتب zenarch في الطرفية لتفتح لوحة القيادة وأنت داخل من جديد.",
   "level.seat": "القيادة المركزية",
   "level.ops": "غرفة العمليات",
   "level.hq": "مقر القيادة",

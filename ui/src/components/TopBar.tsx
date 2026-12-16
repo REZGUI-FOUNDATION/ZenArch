@@ -7,6 +7,7 @@ import type { LinkStatus } from "../lib/stream.ts";
 import { Mark } from "./Mark.tsx";
 import { TAB_ICON } from "./Sidebar.tsx";
 import { Shape } from "./Status.tsx";
+import { ModeSwitch } from "./ModeSwitch.tsx";
 import { StopButton } from "./StopButton.tsx";
 
 const LEVELS: Level[] = ["seat", "ops", "hq"];
@@ -41,6 +42,7 @@ export function TopBar({ tabs, tab, level, onLevel, link, linkWord, needs, onJum
         {link !== "denied" && <Shape kind={link === "live" ? "working" : link === "lost" ? "stuck" : "idle"} />}
         <span className="max-w-64 truncate">{linkWord}</span>
       </p>
+      <ModeSwitch t={t} />
       <StopButton t={t} />
       <a href={tabs.includes("needs") ? "#needs" : "#command"} aria-label={needs > 0 ? t("needs.count", { n: needs }) : t("bell.none")} title={needs > 0 ? t("needs.count", { n: needs }) : t("bell.none")}
         className="relative grid size-9 place-items-center rounded-full border border-hairline bg-raised text-stone transition-colors hover:text-ink">
