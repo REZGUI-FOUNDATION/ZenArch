@@ -64,3 +64,4 @@ The tasks of phase 4, one pull request each. What the phase delivers and its mil
 | P4-058 | Internal review by checklist (server, files, sensors, plugins, dependencies); findings filed as issues | research | ✅ done | any | P4-057 | - |
 | P4-059 | Outside security review with no critical or high finding, before 1.0 (not needed for 0.4.0) (board 15/12/2026, Q6) | test | 🙋 board | board | P4-058 | [Q6](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P4-060 | Server: each `secret.written` journal line becomes one audit entry (file name and kinds, never the secret) | feat | ✅ done | any | P4-044 | - |
+| P4-064 | A control document that is there but is not valid JSON is read as damaged, never as empty, and no save replaces it | bug | ✅ done | any | - | - |

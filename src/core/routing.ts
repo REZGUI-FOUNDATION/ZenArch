@@ -3,7 +3,7 @@
 // register session, or `gateway:<id>`, a saved loopback gateway. The first rule whose kind matches wins; no
 // rule means no routing. `orchestra` names the lead session that may use the rules (board Q9). Only the human
 // changes the document; each change is audited (`routing.change`, the rule ids, never a prompt). Nothing
-// here routes: each routed request is an action through the policy engine (P7-049). A broken document reads
+// here routes: each routed request is an action through the policy engine (P7-049). A wrong-shaped document reads
 // as no rules.
 import { AuditLog } from "./audit.ts";
 import { readDoc, writeDoc } from "./control.ts";

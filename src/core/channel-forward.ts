@@ -8,6 +8,7 @@ import { botsLead, forwardOn } from "./bots-lead.ts";
 import { appendInbox, isLive, MAX_TEXT } from "./chat.ts";
 import { type ChannelMessage, sendToChannel } from "./channel.ts";
 import { HELP, parseReply, replyToChat } from "./channel-reply.ts";
+import { DamagedDocument } from "./control.ts";
 import type { EventBus } from "./events.ts";
 import { auditHeld, gateText } from "./send-gate.ts";
 import { DESTINATIONS } from "./sensitivity.ts";
@@ -16,8 +17,15 @@ export type ForwardResult = "forwarded" | "off" | "no-lead" | "not-live";
 
 /** Forward one free-text message to the bots lead session. Never throws for a missing or quiet lead. */
 export function forwardToBotsLead(home: string, m: ChannelMessage, now: Date = new Date()): ForwardResult {
-  if (!forwardOn(home)) return "off";
-  const lead = botsLead(home)?.lead;
+  let lead: string | undefined;
+  try {
+    if (!forwardOn(home)) return "off";
+    lead = botsLead(home)?.lead;
+  } catch (e) {
+    if (!(e instanceof DamagedDocument)) throw e;
+    new AuditLog(home).append({ actor: "zenarch", action: "bots-lead.damaged", detail: { reason: e.message } }, { at: now });
+    return "off"; // the chat gets the help text, as with forwarding off
+  }
   if (lead === undefined) return "no-lead";
   const session = lead.startsWith("session:") ? lead.slice("session:".length) : undefined;
   if (session === undefined || !isLive(home, session)) return "not-live";
