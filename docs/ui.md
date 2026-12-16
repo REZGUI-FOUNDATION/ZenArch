@@ -184,3 +184,10 @@ The theme follows the operating system (light or dark), with a manual switch in 
 
 - A "Stop everything" button sits in the top bar on every tab and level, phone width included. One confirm (focus goes to it and returns after), then a "Stopped" state: a square shape and the word, with a Resume button. Resume needs the human and says so to the server (`confirm: true`).
 - The state is the server's (`GET /api/halt`, read every few seconds, so a stop from the command line shows too). "Stopped" shows only after the server says so; a failed request says it failed and changes nothing.
+
+## Mode switch
+
+- Next to the stop button in the top bar: "Mode: Normal" or "Mode: Godmode", with a shield shape and the word, from the server (`GET /api/policy`, read every few seconds). godmode here means that sessions in `bypassPermissions` get the godmode rules; the engine is in [policy.md](policy.md).
+- Turning godmode on asks one confirm that says what still asks (spending, permission and hook changes, autonomy changes) and what is always refused (the fixed deny list). Turning it off is one click. Both are `POST /api/policy` with `confirm: true`, human source, audited as `policy.change`.
+- While everything is stopped the switch says "Stopped" and cannot change; after a resume godmode is off until you turn it on.
+- A failed request says so and the word stays as the server last said it. Nothing is shown before the server has answered.
