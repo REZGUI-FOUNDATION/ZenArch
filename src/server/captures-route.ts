@@ -2,6 +2,7 @@
 // one capture: a file as the raw body (application/octet-stream, `kind` and `name` in the query, as chat
 // uploads do), or a link as JSON { url, note? }. GET /api/captures lists them; GET /api/captures/<id> serves
 // a file capture's bytes with its checked type. On the phone listener the capture comes `from` that phone.
+// A phone reads folder names only, never a full path (P6-066, as P1-092 keeps those on the PC).
 // The audit log gets the id, kind and size, never a name, link or content. Nothing is fetched or read.
 import { AuditLog } from "../core/audit.ts";
 import { CAPTURE_KINDS, type CaptureKind, CaptureError, captureFile, listCaptures, MAX_LINK, MAX_VOICE, readCapture, saveCaptureFile, saveCaptureLink } from "../core/captures.ts";
@@ -13,6 +14,7 @@ import { phoneOf } from "./phone-request.ts";
 import { readCapped, reply, sameOriginWrite } from "./write.ts";
 
 export const CAPTURES_PATH = "/api/captures";
+const folderName = (p: string): string => p.split(/[\\/]/).filter(Boolean).pop() ?? p;
 const ONE = /^\/api\/captures\/([0-9a-f-]{36})$/;
 
 export function capturesRoute(home: string, clock: () => Date = () => new Date()): Route {
@@ -27,7 +29,13 @@ export function capturesRoute(home: string, clock: () => Date = () => new Date()
       return true;
     }
     if (url.pathname !== CAPTURES_PATH) return false;
-    if (req.method === "GET") return reply(res, 200, { captures: listCaptures(home).map((c) => ({ ...c, suggestion: c.project === undefined ? (suggestProject(home, c) ?? null) : null })) });
+    if (req.method === "GET") {
+      const shown = phoneOf.has(req) ? folderName : (p: string) => p;
+      return reply(res, 200, { captures: listCaptures(home).map((c) => {
+        const s = c.project === undefined ? suggestProject(home, c) : undefined;
+        return { ...c, ...(c.project === undefined ? {} : { project: shown(c.project) }), suggestion: s === undefined ? null : { ...s, project: shown(s.project) } };
+      }) });
+    }
     if (req.method !== "POST") return reply(res, 405, { error: "GET or POST only" });
     if (!sameOriginWrite(req, res)) return true;
     const phone = phoneOf.get(req);

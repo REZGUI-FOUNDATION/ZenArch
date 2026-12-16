@@ -20,7 +20,7 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 | P6-008 | The attention manager on the phone: levels and quiet hours decide which push goes out | feat | 🟢 ready | any | P6-007, P2-092 | - |
 | P6-009 | Test: a decision answered from a phone-size browser through the second listener, audited with the human source and the paired phone (milestone M6-A) | test | ✅ done | any | P6-003, P6-004, P6-005, P6-013 | - |
 | P6-010 | Live check on a real phone: pair, install, answer a decision, revoke [TO VERIFY] which phone browsers to cover | test | 🙋 board | day | P6-009 | - |
-| P6-011 | Docs: `docs/phone.md` (how the phone reaches the cockpit, what leaves the PC, how to revoke a phone) | docs | 🟢 ready | any | P6-009 | - |
+| P6-011 | Docs: `docs/phone.md` (how the phone reaches the cockpit, what leaves the PC, how to revoke a phone) | docs | ✅ done | any | P6-009 | - |
 | P6-012 | Core: phone settings in the control document `phone.json` (off by default, address, port), the pure private-address check against the PC's interfaces, human source only, audited | feat | ✅ done | any | P6-001 | [design](../docs/design/P6-001-phone-access.md) |
 | P6-013 | Server: the `/pair` page and route on the second listener, the phone cookie, and the allow-list of phone writes | feat | ✅ done | any | P6-003, P6-004 | [design](../docs/design/P6-001-phone-access.md) |
 | P6-014 | Server: phone access routes on `127.0.0.1` (settings, pairing code, list and revoke) and the phone listener control in `serve.ts`, with the pair route (P6-013) | feat | ✅ done | any | P6-012, P6-013 | [design](../docs/design/P6-001-phone-access.md) |
@@ -71,7 +71,7 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 | P6-063 | UI: the bots registry in the Agents tab | feat | ✅ done | any | P6-062, P6-072 | [design](../docs/design/P6-060-bot-profile.md) |
 | P6-064 | Server: capture upload route (photo, screenshot, voice file, link), size limits, label S2, kept in the data home | feat | ✅ done | any | P6-061, P6-070, P4-029 | [design](../docs/design/P6-061-capture.md) |
 | P6-065 | Core: sort a capture into a project by the rule the board picks (Q6) | feat | ✅ done | any | P6-064 | [design](../docs/design/P6-061-capture.md) |
-| P6-066 | UI: a capture button on the phone layout, with the project chosen or suggested | feat | 🟢 ready | any | P6-064, P6-005 | [design](../docs/design/P6-061-capture.md) |
+| P6-066 | UI: a capture button on the phone layout, with the project chosen or suggested | feat | ✅ done | any | P6-064, P6-005 | [design](../docs/design/P6-061-capture.md) |
 | P6-067 | Test: a capture reaches the right project (milestone M6-D) | test | ✅ done | any | P6-065 | - |
 | P6-068 | Docs: `docs/capture.md` and the bot profile format | docs | ✅ done | any | P6-067 | - |
 | P6-069 | Core: the pure check of a bot profile, format v1 (fields, capabilities from the action kinds, ceiling L0 to L2, a higher format refused) | feat | ✅ done | any | P6-060 | [design](../docs/design/P6-060-bot-profile.md) |
@@ -110,9 +110,9 @@ Built after the other rows of phase 6 and before phase 7. Meant to be one of the
 | P6-092 | UI: the connection states next to "Live": a pure state machine, tries counted, waits of 1, 2 and 4 s, and a Retry button | feat | 🟢 ready | any | P6-090 | [design](../docs/design/P6-090-self-repair.md) |
 | P6-093 | The guardian: starts the server, gets its heartbeat, starts it again (3 times in 10 minutes), knows a wanted stop; its memory measured by a script | feat | ✅ done | any | P6-090 | [design](../docs/design/P6-090-self-repair.md) |
 | P6-094 | Safe mode: after repeated crashes the guardian serves one small page on the same port (reason, redacted log, Retry, start without plugins) | feat | ✅ done | any | P6-093 | [design](../docs/design/P6-090-self-repair.md) |
-| P6-095 | Core: the contract of a check and the first checks (sensors, index, audit log, plugins, adapters, disk, control documents), read only and bounded | feat | 🟢 ready | any | P6-090 | [design](../docs/design/P6-090-self-repair.md) |
-| P6-096 | Core: the repair engine: diagnose, act through `requestAction` with the source `repair`, verify, roll back, limits; the repair levels in normal mode and godmode | feat | 🟢 ready | any | P6-095 | [design](../docs/design/P6-090-self-repair.md) |
-| P6-097 | Repair of the audit log: a damaged tail or a clock that went back starts a new segment linked to the old one; no line deleted or rewritten; `audit verify` explains it | feat | 🟢 ready | any | P6-095 | [design](../docs/design/P6-090-self-repair.md) |
+| P6-095 | Core: the contract of a check and the first checks (sensors, index, audit log, plugins, adapters, disk, control documents), read only and bounded | feat | ✅ done | any | P6-090 | [design](../docs/design/P6-090-self-repair.md) |
+| P6-096 | Core: the repair engine: diagnose, act through `requestAction` with the source `repair`, verify, roll back, limits; the repair levels in normal mode and godmode | feat | ✅ done | any | P6-095 | [design](../docs/design/P6-090-self-repair.md) |
+| P6-097 | Repair of the audit log: a damaged tail or a clock that went back starts a new segment linked to the old one; no line deleted or rewritten; `audit verify` explains it | feat | ✅ done | any | P6-095 | [design](../docs/design/P6-090-self-repair.md) |
 | P6-098 | The other first remedies, each with a test that causes the fault and sees it repaired or rolled back | feat | 🟢 ready | any | P6-096, P6-097 | [design](../docs/design/P6-090-self-repair.md) |
 | P6-099 | Incidents in the journal and their route; UI: the Health page (parts, last incidents, remedies) and the same badge and Retry on every other connection | feat | 🟢 ready | any | P6-092, P6-096 | [design](../docs/design/P6-090-self-repair.md) |
 | P6-100 | Core: learning from incidents: order of remedies, proposed promotion after 5 successes, demotion after 2 failures, ageing, one-click undo | feat | 🟢 ready | any | P6-099 | [design](../docs/design/P6-090-self-repair.md) |
