@@ -29,7 +29,7 @@ export function Security({ t, lang, version }: { t: T; lang: Lang; version: stri
         {FACTS.map((k) => <li key={k} className="py-2"><Status kind="done" word={t(k)} /></li>)}
       </ul>
       <h2 className="mt-8 font-semibold">{t("security.audit")}</h2>
-      {view === undefined && <p className="mt-2 text-sm text-stone">{t("link.connecting")}</p>}
+      {view === undefined && <p className="mt-2 text-sm text-stone">{t("link.word.connecting")}</p>}
       {view === "error" && <p className="mt-2 text-sm">{t("security.unreadable")}</p>}
       {view !== undefined && view !== "error" && (
         <>

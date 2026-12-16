@@ -3,10 +3,10 @@
 import { Bell, Moon, Search, Sun } from "lucide-react";
 import type { Key, T } from "../lib/i18n.ts";
 import type { Level, TabId } from "../lib/prefs.ts";
-import type { LinkStatus } from "../lib/stream.ts";
+import type { Link } from "../lib/link.ts";
+import { LinkWord } from "./LinkState.tsx";
 import { Mark } from "./Mark.tsx";
 import { TAB_ICON } from "./Sidebar.tsx";
-import { Shape } from "./Status.tsx";
 import { ModeSwitch } from "./ModeSwitch.tsx";
 import { StopButton } from "./StopButton.tsx";
 
@@ -14,10 +14,10 @@ const LEVELS: Level[] = ["seat", "ops", "hq"];
 
 interface Props {
   tabs: TabId[]; tab: TabId; level: Level; onLevel: (l: Level) => void;
-  link: LinkStatus; linkWord: string; needs: number; onJump: () => void; dark: boolean; onTheme: () => void; t: T;
+  link: Link; needs: number; onJump: () => void; dark: boolean; onTheme: () => void; t: T;
 }
 
-export function TopBar({ tabs, tab, level, onLevel, link, linkWord, needs, onJump, dark, onTheme, t }: Props) {
+export function TopBar({ tabs, tab, level, onLevel, link, needs, onJump, dark, onTheme, t }: Props) {
   return (
     <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-hairline px-4 py-3 sm:px-6">
       <a href="#command" className="lg:hidden" aria-label="ZenArch"><Mark size={24} /></a>
@@ -38,10 +38,7 @@ export function TopBar({ tabs, tab, level, onLevel, link, linkWord, needs, onJum
           </button>
         ))}
       </div>
-      <p role="status" aria-live="polite" className="flex items-center gap-2 rounded-full border border-hairline bg-raised px-3 py-1.5 text-sm">
-        {link !== "denied" && <Shape kind={link === "live" ? "working" : link === "lost" ? "stuck" : "idle"} />}
-        <span className="max-w-64 truncate">{linkWord}</span>
-      </p>
+      <p className="flex items-center gap-2 rounded-full border border-hairline bg-raised px-3 py-1.5 text-sm"><LinkWord link={link} t={t} /></p>
       <ModeSwitch t={t} />
       <StopButton t={t} />
       <a href={tabs.includes("needs") ? "#needs" : "#command"} aria-label={needs > 0 ? t("needs.count", { n: needs }) : t("bell.none")} title={needs > 0 ? t("needs.count", { n: needs }) : t("bell.none")}
