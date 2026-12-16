@@ -79,7 +79,7 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | P2-051 | Core and server: stop = deny every pending request and every new one until resume | feat | ✅ done | any | P2-050, P2-036, P2-110 | [design](../docs/design/P2-decisions.md) |
 | P2-052 | CLI: `zenarch halt` and `zenarch resume` | feat | ✅ done | any | P2-051 | [design](../docs/design/P2-decisions.md) |
 | P2-053 | UI: stop button, always visible, one confirm, resume | feat | 🟢 ready | any | P2-051 | [design](../docs/design/P2-decisions.md) |
-| P2-054 | Test: stop takes effect in under one second (exit condition) | test | 🟢 ready | any | P2-051 | [design](../docs/design/P2-decisions.md) |
+| P2-054 | Test: stop takes effect in under one second (exit condition) | test | ✅ done | any | P2-051 | [design](../docs/design/P2-decisions.md) |
 
 ## F. Lead session and hand-over brief
 
