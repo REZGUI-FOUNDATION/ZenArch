@@ -12,6 +12,9 @@ export const haltEn = {
   "halt.resume": "Resume",
   "halt.resumeOnPc": "Resume on the PC",
   "halt.resumeFailed": "Not resumed: {why}. Still stopped.",
+  "halt.unknown": "state not known",
+  "halt.unknownShort": "not known",
+  "halt.unknownNote": "There is no live connection, so it is not known whether everything is stopped. You can still press it.",
 } as const;
 
 export const haltAr: Record<keyof typeof haltEn, string> = {
@@ -27,4 +30,7 @@ export const haltAr: Record<keyof typeof haltEn, string> = {
   "halt.resume": "استئناف",
   "halt.resumeOnPc": "استأنف من الحاسوب",
   "halt.resumeFailed": "لم يُستأنف: {why}. ما زال متوقفًا.",
+  "halt.unknown": "الحالة غير معروفة",
+  "halt.unknownShort": "غير معروف",
+  "halt.unknownNote": "لا يوجد اتصال مباشر، فلا يُعرف هل كل شيء متوقف. ما زال بإمكانك الضغط عليه.",
 };

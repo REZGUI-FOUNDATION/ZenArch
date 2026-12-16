@@ -195,14 +195,15 @@ The theme follows the operating system (light or dark), with a manual switch in 
 ## Stop button
 
 - A "Stop everything" button sits in the top bar on every tab and level, phone width included. One confirm (focus goes to it and returns after), then a "Stopped" state: a square shape and the word, with a Resume button. Resume needs the human and says so to the server (`confirm: true`).
-- The state is the server's (`GET /api/halt`, read every few seconds, so a stop from the command line shows too). "Stopped" shows only after the server says so; a failed request says it failed and changes nothing.
+- The state is the server's. It comes with the live stream (a `state` event: at connect, the moment it changes, and with each ping), so a stop by another page, a phone, the command line or an agent shows at once on every open page. The page does not poll for it. "Stopped" shows only after the server says so; a failed request says it failed and changes nothing.
+- Only the open stream can say "not stopped". Without it the button says "state not known" (on a phone: "not known") and still works. The tries of the connection, and on a waiting page one read every 30 s, can then only add "Stopped".
 
 ## Mode switch
 
-- Next to the stop button in the top bar: "Godmode: allowed", "Godmode: off" or "Godmode: off (stopped)", with a shield shape and the word, from the server (`GET /api/policy`, read every few seconds). It is not a mode for everything: it allows the godmode rules only for sessions you started in bypass permissions; all others follow the normal rules (the title line says so). The engine is in [policy.md](policy.md).
+- Next to the stop button in the top bar: "Godmode: allowed", "Godmode: off" or "Godmode: off (stopped)", with a shield shape and the word, from the server over the same `state` event. With no live stream it says "not known" and offers no change; a phone is never told the mode. It is not a mode for everything: it allows the godmode rules only for sessions you started in bypass permissions; all others follow the normal rules (the title line says so). The engine is in [policy.md](policy.md).
 - Allowing godmode asks one confirm that says what still asks (spending, permission and hook changes, autonomy changes) and what is always refused (the fixed deny list). Turn off is one click. Both are `POST /api/policy` with `confirm: true`, human source, audited as `policy.change`.
 - While everything is stopped the switch says "off (stopped)" and cannot change; after a resume godmode is off until you turn it on.
-- A failed request says so and the word stays as the server last said it. Nothing is shown before the server has answered.
+- A failed request says so and the word stays as the server last said it. Nothing is shown in the first moment of the page.
 
 ## The Health page (phase 6)
 - It shows the object of `GET /api/health`, which also comes with the live stream (design: [P6-090](design/P6-090-self-repair.md), part 4). The words for the codes are in `ui/src/lib/i18n-repair.ts`; a code without a word is shown as it is.

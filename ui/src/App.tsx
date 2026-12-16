@@ -23,7 +23,9 @@ import { TopBar } from "./components/TopBar.tsx";
 import { UpdateBanner } from "./components/UpdateBanner.tsx";
 import { useAlerts } from "./hooks/useAlerts.ts";
 import { useArrived } from "./hooks/useArrived.ts";
+import { ControlContext } from "./hooks/useControl.ts";
 import { useLive } from "./hooks/useLive.ts";
+import type { Live } from "./hooks/useLive.ts";
 import { useNow } from "./hooks/useNow.ts";
 import { useQuiet } from "./hooks/useQuiet.ts";
 import { isQuietAt } from "./lib/quiet.ts";
@@ -49,6 +51,10 @@ import type { SpeechHost } from "./lib/voice.ts";
 
 export function App() {
   const live = useLive();
+  return <ControlContext value={{ control: live.control, onAnswer: live.answered }}><Cockpit live={live} /></ControlContext>;
+}
+
+function Cockpit({ live }: { live: Live }) {
   const now = useNow();
   const [prefs, setPrefs] = usePrefs();
   const assistant = useAssistantSync(prefs.assistant, (assistant) => setPrefs({ assistant }));
