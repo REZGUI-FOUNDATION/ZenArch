@@ -58,7 +58,7 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | P2-119 | Answer proof: the server signs each answer with a key made at start (`decisions/answer.key`); the decision hook obeys only a matching mac and logs a refused answer | feat | ✅ done | any | P2-118 | [design](../docs/design/P2-118-answer-proof.md) |
 | P2-120 | `zenarch doctor` reads who can open the data home on Windows and warns when another user or group can; tested on the Windows runner | feat | ✅ done | any | - | #332 |
 | P2-121 | `zenarch token rotate`: a new server token, old cookies refused, an audit line; a shorter cookie life renewed while the UI is open | feat | 🟢 ready | any | - | #333 |
-| P2-122 | Policy: a read of `decisions/answer.key` or `auth-token` is a D2 case, in the hook and in the `permissions.deny` rules of setup | feat | 🟢 ready | any | P2-116, P2-119 | [design](../docs/design/P2-118-answer-proof.md) |
+| P2-122 | Policy: a read of `decisions/answer.key` or `auth-token` is a D2 case, in the hook and in the `permissions.deny` rules of setup | feat | ✅ done | any | P2-116, P2-119 | [design](../docs/design/P2-118-answer-proof.md) |
 
 ## D. Needs-you tab
 

@@ -25,6 +25,8 @@ describe("zenarch setup --policy (P2-116)", () => {
       "Edit(//home/u/.zenarch/decisions/**)",
       "Edit(//home/u/.zenarch/audit/**)",
       "Edit(//home/u/.zenarch/policy/**)",
+      "Read(//home/u/.zenarch/decisions/answer.key)",
+      "Read(//home/u/.zenarch/auth-token)",
     ]);
     assert.equal(changes.length, 2);
     assert.deepEqual(planPolicy(next, SCRIPT, "/home/u/.zenarch").changes, [], "a second run changes nothing");
