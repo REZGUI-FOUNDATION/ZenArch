@@ -60,7 +60,7 @@ describe("the checker (P6-102)", () => {
       assert.ok(checkShared(text).problems, JSON.stringify(over));
     }
     const text = fileText(good);
-    for (const hidden of [text.replace("{", "{ "), `${text} `, text.replace('"v": 1,', '"v": 1,\n  "v": 1,'), text.replace("index-damaged", "index\\u002ddamaged"), "{", "[]", "null", "x".repeat(5000)]) assert.ok(checkShared(hidden).problems);
+    for (const hidden of [` ${text}`, `${text} `, text.replace('"v": 1,', '"v": 1,\n  "v": 1,'), text.replace("index-damaged", "index\\u002ddamaged"), "{", "[]", "null", "x".repeat(5000)]) assert.ok(checkShared(hidden).problems);
     for (const p of checkShared(changed({ title: "see https://secret.example" })).problems!) assert.ok(!p.includes("secret.example"), "a problem never quotes the file");
   });
 
