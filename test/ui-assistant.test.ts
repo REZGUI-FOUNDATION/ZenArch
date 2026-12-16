@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { applyEvent, getLocalChat, parseLocalLine, parseSettings, parseTest, removeGateway, saveAssistant, saveGateway, sendLocal, splitLines, testConnection, useGateway } from "../ui/src/lib/assistant.ts";
+import { applyEvent, getAssistant, getLocalChat, isPhoneDoor, parseLocalLine, parseSettings, parseTest, removeGateway, saveAssistant, saveGateway, sendLocal, splitLines, testConnection, useGateway } from "../ui/src/lib/assistant.ts";
 import type { LocalEvent } from "../ui/src/lib/assistant.ts";
 
 const msg = (id: string, dir: "in" | "out", text = "hi <b>x</b>") => ({ id, dir, text, at: "2026-12-13T10:00:00Z" });
@@ -103,4 +103,11 @@ test("saved gateways: the list is checked row by row, and each call goes to its 
   await useGateway("g-1", "m", f);
   assert.deepEqual(calls.map((c) => c.url), ["/api/assistant/gateways", "/api/assistant/gateways/remove", "/api/assistant/use"]);
   assert.deepEqual(calls.slice(1).map((c) => c.body), [{ id: "g-1" }, { id: "g-1", model: "m" }]);
+});
+
+test("the phone's door is known by its answer, also when it says too many requests (P6-110)", async () => {
+  const door = async (status: number, body: string) => { const r = await getAssistant((async () => new Response(body, { status })) as typeof fetch); return !r.ok && isPhoneDoor(r.error); };
+  assert.equal(await door(404, "Not found.\n"), true);
+  assert.equal(await door(429, "Too many requests from this phone: wait a minute.\n"), true);
+  assert.equal(await door(500, "Internal error.\n"), false);
 });
