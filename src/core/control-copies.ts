@@ -1,7 +1,8 @@
 // The last good copy of each control document (P6-098): <home>/control/last-good/<name>.json, written each time
 // ZenArch writes the document, so it is never older than the last change made here. A change made by hand is copied
 // at the next start. A copy is only read by a repair (repair/documents.ts); nothing else trusts it.
-import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { replaceFile } from "../sensors/replace-file.mjs";
 
 import { CONTROL_DIR, parseDoc } from "./control.ts";
 import { resolveInside } from "./paths.ts";
@@ -19,7 +20,7 @@ export function keepCopy(home: string, name: string, text: string): void {
   try {
     mkdirSync(resolveInside(home, `${CONTROL_DIR}/last-good`), { recursive: true, mode: 0o700 });
     writeFileSync(`${file}.tmp`, text, { mode: 0o600 });
-    renameSync(`${file}.tmp`, file);
+    replaceFile(`${file}.tmp`, file);
   } catch {
     rmSync(file, { force: true });
   }

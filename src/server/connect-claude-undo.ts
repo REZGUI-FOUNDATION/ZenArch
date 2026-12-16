@@ -3,7 +3,7 @@
 // the backup byte for byte, only while the settings file is still exactly what ZenArch wrote (its SHA-256 is kept
 // in the ZenArch home). When there was no file before, the undo removes the file under the same condition. The
 // browser sends only the id: the file and the backup are named by the server from its own state, never by the browser.
-import { readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
+import { readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { recordAccepted } from "../adapters/claude-code/sensors-accepted.ts";
 import { AuditLog } from "../core/audit.ts";
@@ -14,6 +14,7 @@ import { requestAction } from "../core/request-action.ts";
 import type { Handler } from "../core/request-action.ts";
 import type { Route } from "./http.ts";
 import { readJsonWrite, reply } from "./write.ts";
+import { replaceFile } from "../sensors/replace-file.mjs";
 
 export const CONNECT_UNDO_PATH = "/api/connect-claude/undo";
 
@@ -72,7 +73,7 @@ export function applyUndo(home: string, file: string, wanted: string, audit: (mo
   } else if (l.backup !== undefined) {
     const tmp = `${file}.${process.pid}.tmp`;
     writeFileSync(tmp, l.backup, { mode: 0o600 });
-    renameSync(tmp, file);
+    replaceFile(tmp, file);
   }
   recordAccepted(home, false); // the human took the entries out: their absence is no fault (P6-098)
   try {
