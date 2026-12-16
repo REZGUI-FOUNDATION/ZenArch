@@ -6,7 +6,7 @@ import { linkAr, linkEn } from "../ui/src/lib/i18n-link.ts";
 import { causeOf, down, HUMAN_MS, nextLink, START, tryNumber, waitMs } from "../ui/src/lib/link.ts";
 import type { Link, LinkEvent } from "../ui/src/lib/link.ts";
 import { reconnect, SILENT_MS } from "../ui/src/lib/reconnect.ts";
-import type { Answer, Source } from "../ui/src/lib/reconnect.ts";
+import type { Answer, Hooks, Source } from "../ui/src/lib/reconnect.ts";
 
 const run = (...events: LinkEvent[]): Link => events.reduce(nextLink, START);
 const open: LinkEvent = { type: "open", cause: "unknown" };
@@ -79,7 +79,7 @@ function harness() {
   mock.timers.enable({ apis: ["setTimeout", "Date"], now: 1_000_000 });
   let answer: Answer = "ok";
   let asks = 0;
-  const sources: (Source & { closed: boolean; hooks: { alive(): void; beat(): void } })[] = [];
+  const sources: (Source & { closed: boolean; hooks: Hooks })[] = [];
   let link: Link = START;
   const line = reconnect({
     ask: async () => (asks++, answer),
@@ -177,6 +177,78 @@ test("the driver: a silent server is noticed after two missed beats; a refused s
     h.line.again(true);
     assert.equal(h.asks(), asks);
   } finally {
+    mock.timers.reset();
+  }
+});
+
+test("a page that waits for another page of the phone is not lost, and goes back to live with no repair (P6-120)", () => {
+  const parked = run(open, { type: "parked" });
+  assert.deepEqual([parked.phase, down(parked), parked.tries], ["parked", false, 0]);
+  assert.equal(nextLink(parked, { type: "lost", at: 1 }).tries, 0);
+  assert.equal(nextLink(nextLink(parked, { type: "try" }), open).phase, "live", "not \"connected again\"");
+  assert.equal(nextLink(parked, fail(5)).phase, "lost", "only a try that fails is a loss");
+  assert.equal(nextLink(run({ type: "denied" }), { type: "parked" }).phase, "denied");
+});
+
+test("the driver: a replaced page stays closed until it is looked at or Retry is pressed (P6-120)", async () => {
+  const h = harness();
+  try {
+    await h.up();
+    const first = h.sources[0]!;
+    first.hooks.replaced();
+    assert.deepEqual([h.link().phase, first.closed, first.onerror], ["parked", true, null]);
+    const asks = h.asks();
+    h.line.again(); // the network came back, or the PC woke, while the page is hidden
+    h.line.check();
+    await h.pass(600_000);
+    assert.deepEqual([h.asks(), h.sources.length, h.link().phase], [asks, 1, "parked"], "it never takes the stream by itself");
+    h.line.wake();
+    h.line.wake();
+    await h.up();
+    assert.deepEqual([h.asks(), h.sources.length, h.link().phase], [asks + 1, 2, "live"]);
+    first.hooks.replaced();
+    assert.equal(h.link().phase, "live", "a late word from the old stream changes nothing");
+
+    h.sources[1]!.hooks.replaced();
+    h.line.again(true);
+    assert.deepEqual([h.link().phase, h.link().asked], ["parked", true], "Retry is seen");
+    await h.pass(500);
+    await h.up();
+    assert.equal(h.link().phase, "live");
+
+    h.sources[2]!.hooks.replaced();
+    h.server("busy");
+    h.line.wake();
+    await h.flush();
+    assert.deepEqual([h.link().phase, h.link().trying], ["parked", false], "told to wait: still calm");
+    h.server("ok");
+    await h.pass(10_000);
+    await h.up();
+    assert.equal(h.link().phase, "live", "and it takes its turn by itself after a look");
+
+    h.sources[3]!.hooks.replaced();
+    h.line.wake();
+    await h.flush();
+    h.sources[4]!.onerror!(new Event("error"));
+    assert.deepEqual([h.link().phase, h.link().trying, h.sources[4]!.closed], ["parked", false, true], "the question took the last free request, the stream was refused");
+    await h.pass(14_000);
+    await h.up();
+    assert.equal(h.link().phase, "live");
+
+    h.sources[5]!.hooks.replaced();
+    h.server("silent");
+    h.line.wake();
+    await h.flush();
+    assert.equal(h.link().phase, "lost", "the server is really gone now");
+    h.server("ok");
+    h.line.wake();
+    await h.up();
+    assert.equal(h.link().phase, "repaired");
+    h.line.stop();
+    h.line.wake();
+    assert.equal(h.sources.length, 7);
+  } finally {
+    h.line.stop();
     mock.timers.reset();
   }
 });

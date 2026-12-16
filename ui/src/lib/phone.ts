@@ -10,6 +10,11 @@ export interface PhoneView {
   listening: boolean;
   secure: boolean;
 }
+/** `address:port`, with the brackets an IPv6 address needs. Pure. */
+export const hostPort = (address: string, port: number): string => `${address.includes(":") ? `[${address}]` : address}:${port}`;
+/** The address to type on the phone: https when the open door uses a certificate. Pure. */
+export const pairUrl = (secure: boolean, address: string, port: number): string => `${secure ? "https" : "http"}://${hostPort(address, port)}/pair`;
+
 export type PhoneResult<T> = { ok: true; value: T } | { ok: false; why: string };
 
 /** A phone view from a response body; undefined when it is not one. Broken phone rows are dropped. */

@@ -5,7 +5,6 @@ import { translate } from "../ui/src/lib/i18n.ts";
 import { whyEn } from "../ui/src/lib/i18n-why.ts";
 import { whyOf, whyWords } from "../ui/src/lib/why.ts";
 import { cleanPath, getPhone, hostPort, newPairCode, pairUrl, setPhoneTls, parsePhoneView, revokePhone, setPhoneAccess } from "../ui/src/lib/phone.ts";
-import { getPhone, newPairCode, parsePhoneView, revokePhone, setPhoneAccess } from "../ui/src/lib/phone.ts";
 
 const view = { settings: { on: false, port: 3701 }, addresses: ["192.168.1.5"], phones: [{ id: "p1", name: "Ana", paired: "2026-12-16T10:00:00Z" }, { id: 2 }, null], listening: false, secure: false };
 const answer = (status: number, body: unknown) => (async () => new Response(JSON.stringify(body), { status })) as typeof fetch;
@@ -16,6 +15,12 @@ test("the view keeps good phones, drops broken rows, and never needs a token", (
   assert.equal(v.settings.on, false);
   assert.equal(v.settings.address, undefined);
   for (const bad of [null, {}, { settings: { on: "yes", port: 1 }, addresses: [], phones: [] }, { ...view, phones: "x" }]) assert.equal(parsePhoneView(bad), undefined);
+});
+
+test("the address to type: https with a certificate, brackets around IPv6 (P6-120)", () => {
+  assert.equal(pairUrl(false, "192.168.1.5", 3701), "http://192.168.1.5:3701/pair");
+  assert.equal(pairUrl(true, "fd00::5", 3701), "https://[fd00::5]:3701/pair");
+  assert.equal(hostPort("fd00::5", 3701), "[fd00::5]:3701");
 });
 
 test("the routes: read, turn on with an address, turn off, a pairing code, a revoke", async () => {
