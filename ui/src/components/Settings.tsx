@@ -6,6 +6,7 @@ import { ASSISTANTS, TABS } from "../lib/prefs.ts";
 import { postMode } from "../lib/update.ts";
 import type { UpdateInfo, UpdateMode } from "../lib/update.ts";
 import type { Assistant, Prefs, Theme } from "../lib/prefs.ts";
+import { ConnectClaude } from "./ConnectClaude.tsx";
 import { ClearUploads } from "./ClearUploads.tsx";
 import { LeadCapSetting } from "./LeadCapSetting.tsx";
 import { LocalModelCard } from "./LocalModelCard.tsx";
@@ -47,6 +48,7 @@ export function Settings({ prefs, set, t, onKeys, update, onUpdate, quiet, onQui
       <Choice<Assistant | ""> legend={t("settings.assistant")} value={prefs.assistant ?? ""} onPick={(a) => { if (a) set({ assistant: a }); }}
         options={ASSISTANTS.map((a): [Assistant, string] => [a, t(a === "local" ? "welcome.local" : "welcome.channels")])} />
       <LocalModelCard t={t} />
+      <ConnectClaude t={t} />
       <PolicyCard t={t} />
       <ClearUploads t={t} />
       <LeadCapSetting t={t} />
