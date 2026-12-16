@@ -245,7 +245,7 @@ describe("what the human set (P6-098)", () => {
     assert.deepEqual(t.results(), ["control:quiet-hours document-uncut repaired"]);
     assert.deepEqual(readQuiet(t.home), good);
     assert.deepEqual(t.aside("quiet-hours"), [damaged]);
-    writeFileSync(t.file("quiet-hours"), t.text("quiet-hours").replace("22:00", "20:00").replace("}", ""));
+    writeFileSync(t.file("quiet-hours"), t.text("quiet-hours").replace("22:00", "20:00").replace(/\}\s*$/, ""));
     const typed = t.text("quiet-hours");
     await t.round();
     assert.equal(t.part("quiet-hours")?.waits?.remedy, "document-restore");
