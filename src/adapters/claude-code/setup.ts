@@ -98,6 +98,12 @@ function scriptOf(command: unknown): Script | undefined {
   return typeof command === "string" ? (OURS.exec(command.trim())?.[2] as Script | undefined) : undefined;
 }
 
+/** The script files that our hook entries name, one per entry. */
+export function ourScripts(settings: Json): string[] {
+  const hooks = isObject(settings["hooks"]) ? settings["hooks"] : {};
+  return Object.values(hooks).flatMap((groups) => (Array.isArray(groups) ? groups : [])).flatMap((g) => ourHandlers(g) as Json[]).map((h) => String(h["command"]).trim().slice(6, -1));
+}
+
 /** Our handlers inside one matcher group; with `script`, only those that run it. */
 function ourHandlers(group: unknown, script?: Script): unknown[] {
   const list = isObject(group) ? group["hooks"] : undefined;
