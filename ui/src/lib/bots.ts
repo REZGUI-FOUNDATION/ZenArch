@@ -19,7 +19,8 @@ export function parseBots(v: unknown): Bot[] {
   return out;
 }
 
-function errorOf(body: string): string | undefined {
+/** The server's reason in an error body, or undefined. */
+export function errorOf(body: string): string | undefined {
   try {
     const e = (JSON.parse(body) as Record<string, unknown> | null)?.["error"];
     return typeof e === "string" && e !== "" ? e.slice(0, 200) : undefined;
