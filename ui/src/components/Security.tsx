@@ -22,7 +22,7 @@ export function Security({ t, lang, version }: { t: T; lang: Lang; version: stri
     return () => { alive = false; };
   }, [version]);
   return (
-    <section aria-labelledby="security-title" className="max-w-5xl py-6 max-sm:[&_li_span]:whitespace-normal max-sm:[&_p_span]:whitespace-normal">
+    <section aria-labelledby="security-title" className="max-w-5xl py-6 [&_li_span]:whitespace-normal [&_p_span]:whitespace-normal">
       <h1 id="security-title" className="text-2xl font-semibold">{t("tab.security")}</h1>
       <h2 className="mt-6 font-semibold">{t("security.server")}</h2>
       <ul className="mt-2 divide-y divide-hairline border-y border-hairline text-sm">
