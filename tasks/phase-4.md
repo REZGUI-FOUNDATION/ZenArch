@@ -66,3 +66,5 @@ The tasks of phase 4, one pull request each. What the phase delivers and its mil
 | P4-060 | Server: each `secret.written` journal line becomes one audit entry (file name and kinds, never the secret) | feat | ✅ done | any | P4-044 | - |
 | P4-062 | The hooks of real sessions read the trusted projects, as full folder paths only, and the human changes them at `/api/autonomy/trusted` (board 15/12/2026, Q4) | feat | ✅ done | any | P4-036, P4-037 | [Q4](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P4-063 | UI: the Trusted folders card in Settings: list, add and remove, with what trust allows and what still asks | feat | ✅ done | any | P4-062 | [Q4](../docs/design/BOARD_QUESTIONS_P45.md) |
+| P4-061 | Cockpit: the human sets budgets: `GET` and `POST /api/budgets` (shared write checks, human only, not on the phone listener) and a Settings card to list, add and remove rules, English and Arabic | feat | ✅ done | any | P4-041 | [design](../docs/design/P4-006-budgets-secret-check.md) |
+| P4-064 | A control document that is there but is not valid JSON is read as damaged, never as empty, and no save replaces it | bug | ✅ done | any | - | - |

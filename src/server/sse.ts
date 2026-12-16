@@ -55,7 +55,7 @@ export interface Stream {
 }
 
 /** A sum of names, sizes and times of the files in a folder: it changes when a file is added, changed or removed. */
-function fingerprint(dir: string): string {
+export function fingerprint(dir: string): string {
   try {
     return readdirSync(dir).map((n) => { const s = statSync(path.join(dir, n)); return `${n}:${s.size}:${s.mtimeMs}`; }).join("|");
   } catch {

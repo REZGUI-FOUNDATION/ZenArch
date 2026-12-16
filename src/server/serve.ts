@@ -6,6 +6,9 @@ import { fileURLToPath } from "node:url";
 import { createClaudeCodePlugin } from "../adapters/claude-code/plugin.ts";
 import { createOpenClawPlugin } from "../adapters/openclaw/plugin.ts";
 import { createPaperclipPlugin } from "../adapters/paperclip/plugin.ts";
+import { createTelegramPlugin } from "../adapters/telegram/plugin.ts";
+import { handleChannelMessage } from "../core/channel-forward.ts";
+import { listenChannels } from "../core/channel.ts";
 import { AuditLog } from "../core/audit.ts";
 import { startDecisionCleaner } from "../core/decisions-clean.ts";
 import { newKey } from "../sensors/answer-mac.mjs";
@@ -47,6 +50,9 @@ import { updateDisabledRoute, updateRoute } from "./update-route.ts";
 import { autonomyRoute } from "./autonomy-route.ts";
 import { trustedRoute } from "./trusted-route.ts";
 import { policyRoute } from "./policy-route.ts";
+import { pushRoute } from "./push-route.ts";
+import { startPushWatch } from "./push-watch.ts";
+import { budgetsRoute } from "./budgets-route.ts";
 import { connectClaudeRoute, connectFile } from "./connect-claude.ts";
 import { connectUndoRoute } from "./connect-claude-undo.ts";
 import { liveTokenReader } from "./server-file.ts";
@@ -100,11 +106,12 @@ function fiveHour(home: string): number | undefined {
 
 /** The routes a signed-in phone may reach: a short list, never the settings or the connect routes (P1-103 tests it). */
 export function phoneRoutes(home: string, uiDir: string): Route[] {
-  return [decisionsRoute(home), tasksRoute(home), inboxRoute(home), capturesRoute(home), captureSortRoute(home), staticRoute(uiDir)];
+  return [decisionsRoute(home), tasksRoute(home), inboxRoute(home), capturesRoute(home), captureSortRoute(home), pushRoute(home), staticRoute(uiDir)];
 }
 
 export async function serve(options: ServeOptions): Promise<Serving> {
-  const registry = new Registry(new EventBus());
+  const bus = new EventBus();
+  const registry = new Registry(bus);
   const claude = options.projectsDir === undefined ? { home: options.home } : { home: options.home, projectsDir: options.projectsDir };
   registry.register(createClaudeCodePlugin(claude));
   await registry.enable("claude-code");
@@ -116,6 +123,12 @@ export async function serve(options: ServeOptions): Promise<Serving> {
     registry.register(createOpenClawPlugin({ home: options.home, url: options.openclaw }));
     await registry.enable("openclaw");
   }
+  // The chat channel (P6-023): Telegram long polling when the human saved a bot token; the core pairs, drops or
+  // answers each message (P6-022, P6-024, P6-088). No token, no polling.
+  const phoneCodes = new PairingCodes(); // the code shown in Settings, Phone also pairs a chat (the first message that is the code)
+  const unlisten = listenChannels(options.home, bus, phoneCodes, (m) => handleChannelMessage(options.home, bus, m));
+  registry.register(createTelegramPlugin({ home: options.home }));
+  await registry.enable("telegram");
   const stream = createStream(options.home);
   const cleaner = startDecisionCleaner(options.home);
   newKey(options.home); // a fresh answer key at each start (P2-119): answers signed before no longer count
@@ -131,16 +144,16 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   const schedulerAudit = new AuditLog(options.home);
   const recurring = startRecurring(options.home, (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
   // Files an agent wrote with a secret in them (P4-060): one audit entry per journal line, once a minute.
+  const pushes = startPushWatch(options.home);
   const budgets = startBudgetStops(options.home, (e) => schedulerAudit.append({ actor: "zenarch", ...e }), () => fiveHour(options.home));
   const secrets = startSecretsAudit(options.home, (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
   const port = options.port;
   const activity: Activity = { inFlight: 0, lastEnd: 0 };
   const pairing = new PairingBook(options.home);
   // Phone access (P6-003, P6-013, P6-014): one pairing code at a time, shared by the PC card and the /pair page.
-  const phoneCodes = new PairingCodes();
   const uiDir = options.uiDir ?? UI_DIR;
   const phones = new PhoneControl(options.home, phoneCodes, () => phoneRoutes(options.home, uiDir), (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
-  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), reviewRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), trustedRoute(options.home), denyRoute(options.home), approvalsRoute(options.home), policyRoute(options.home), haltRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), handoffRoute(options.home), agentsRoute(options.home), locksRoute(options.home), attentionRoute(options.home), catalogRoute(), recipesRoute(options.home), phoneRoute(options.home, phoneCodes, phones), inboxRoute(options.home), capturesRoute(options.home), captureSortRoute(options.home), botsRoute(options.home), connectClaudeRoute(options.home), connectUndoRoute(options.home, () => connectFile())];
+  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), reviewRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), trustedRoute(options.home), denyRoute(options.home), approvalsRoute(options.home), policyRoute(options.home), budgetsRoute(options.home), haltRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), handoffRoute(options.home), agentsRoute(options.home), locksRoute(options.home), attentionRoute(options.home), catalogRoute(), recipesRoute(options.home), phoneRoute(options.home, phoneCodes, phones), inboxRoute(options.home), capturesRoute(options.home), captureSortRoute(options.home), botsRoute(options.home), connectClaudeRoute(options.home), connectUndoRoute(options.home, () => connectFile())];
   let restart = (): void => undefined;
   const current = options.currentVersion;
   const checker = current === undefined ? undefined : createUpdateChecker({ home: options.home, current, activity, restart: () => restart() });
@@ -175,16 +188,18 @@ export async function serve(options: ServeOptions): Promise<Serving> {
       return phones.listener;
     },
     async stop() {
+      unlisten();
       await phones.stop();
       checker?.stop();
       cleaner.stop();
       policyInbox.stop();
       recurring.stop();
       secrets.stop();
+      pushes.stop();
       budgets.stop();
       stream.close();
       await server.close();
-      for (const name of ["openclaw", "paperclip", "claude-code"]) if (registry.state(name) === "enabled") await registry.disable(name);
+      for (const name of ["telegram", "openclaw", "paperclip", "claude-code"]) if (registry.state(name) === "enabled") await registry.disable(name);
     },
   };
   return serving;

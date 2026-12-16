@@ -22,7 +22,7 @@ const cleanName = (v: unknown): string | undefined => {
   return n.length >= 1 && n.length <= 80 ? n : undefined;
 };
 
-/** The humans; a missing or broken document, or a broken entry, reads as no one. */
+/** The humans; a missing or wrong-shaped document, or a broken entry, reads as no one. */
 export function readHumans(home: string): Humans {
   const doc = readDoc(home, HUMANS_DOC);
   const raw = typeof doc === "object" && doc !== null ? (doc as Record<string, unknown>)["humans"] : undefined;
