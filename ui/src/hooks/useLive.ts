@@ -2,6 +2,7 @@
 import { useEffect, useReducer } from "react";
 import { parseSitrep } from "../lib/api.ts";
 import { parseDecisions } from "../lib/decisions.ts";
+import { keepOpen } from "../lib/reopen.ts";
 import { INITIAL, reduce } from "../lib/stream.ts";
 import type { LiveState } from "../lib/stream.ts";
 
@@ -19,36 +20,39 @@ export function useLive(): LiveState {
         if (sitrep && alive) dispatch({ type: "snapshot", sitrep, at: Date.now() });
       })
       .catch(() => undefined);
-    const source = new EventSource("/api/stream");
-    source.onopen = () => dispatch({ type: "open" });
-    source.addEventListener("sitrep", (e: MessageEvent<string>) => {
-      const sitrep = parseSitrep(e.data);
-      if (sitrep) dispatch({ type: "message", id: Number(e.lastEventId), sitrep, at: Date.now() });
-    });
-    source.addEventListener("decisions", (e: MessageEvent<string>) => {
-      const decisions = parseDecisions(e.data);
-      if (decisions) dispatch({ type: "decisions", decisions });
-    });
+    const connect = () => {
+      const source = new EventSource("/api/stream");
+      source.onopen = () => dispatch({ type: "open" });
+      source.addEventListener("sitrep", (e: MessageEvent<string>) => {
+        const sitrep = parseSitrep(e.data);
+        if (sitrep) dispatch({ type: "message", id: Number(e.lastEventId), sitrep, at: Date.now() });
+      });
+      source.addEventListener("decisions", (e: MessageEvent<string>) => {
+        const decisions = parseDecisions(e.data);
+        if (decisions) dispatch({ type: "decisions", decisions });
+      });
+      return source;
+    };
     // P2-121: a cookie the server refuses (a rotated token, an expired cookie) is told in words, and the stream stops.
     const probe = () => {
       fetch("/api/halt", { credentials: "same-origin", cache: "no-store" })
         .then((res) => {
           if (res.status === 401 && alive) {
-            source.close();
+            stop();
             dispatch({ type: "denied" });
           }
         })
         .catch(() => undefined);
     };
-    source.onerror = () => {
+    const stop = keepOpen(connect, () => {
       dispatch({ type: "error", at: Date.now() });
       probe();
-    };
+    });
     const timer = setInterval(probe, PROBE_MS);
     return () => {
       alive = false;
       clearInterval(timer);
-      source.close();
+      stop();
     };
   }, []);
   return state;
