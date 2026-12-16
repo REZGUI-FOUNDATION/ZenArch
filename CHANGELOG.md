@@ -7,6 +7,18 @@ This file is generated: do not edit it by hand. Add a fragment in [changelog.d/]
 ## [Unreleased]
 Pending entries are the fragments in [changelog.d/](changelog.d/).
 
+## [0.2.2] - 2026-12-16
+
+### Added
+- `server.json` describes the read-only MCP server for the official MCP registry (thanks @reztahardz)
+- ZenArch can also be started from Python tooling: `pipx run zenarch` or `uvx zenarch`, a small launcher for the npm package (thanks @reztahardz)
+
+### Changed
+- The homepage answers the common questions, has an Arabic page and a guide for several Claude Code sessions, and shows a picture when its link is shared (thanks @reztahardz)
+
+### Fixed
+- With a long history on a slow PC, opening ZenArch no longer starts a second server beside the one that runs, and an upgrade replaces the old one (thanks @reztahardz)
+
 ## [0.2.1] - 2026-12-16
 
 ### Changed

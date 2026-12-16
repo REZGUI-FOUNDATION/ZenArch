@@ -112,12 +112,16 @@ export function startUrlFor(port: number, token: string): string {
   return `http://${BIND_HOST}:${port}/?token=${token}`;
 }
 
-/** The running ZenArch named by server.json, if it answers with its token; else undefined. */
+/**
+ * The running ZenArch named by server.json, if it answers with its token; else undefined. It asks for the page, which
+ * costs nothing, never for the report: with a long history on a slow PC the report takes seconds, and a server taken
+ * for dead got a second one beside it.
+ */
 export async function findRunning(home: string, fetchImpl: typeof fetch = fetch): Promise<ServerInfo | undefined> {
   const info = readServerFile(home);
   if (info === undefined) return undefined;
   try {
-    const res = await fetchImpl(`http://${BIND_HOST}:${info.port}/api/sitrep`, { headers: { [TOKEN_HEADER]: info.token }, signal: AbortSignal.timeout(1500) });
+    const res = await fetchImpl(`http://${BIND_HOST}:${info.port}/`, { headers: { [TOKEN_HEADER]: info.token }, signal: AbortSignal.timeout(5000) });
     await res.body?.cancel();
     return res.ok || res.headers.has(SAFE_HEADER) ? info : undefined; // the safe page (P6-094) is ZenArch too: open it
   } catch {

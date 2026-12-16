@@ -28,7 +28,9 @@ jobs:
         run: |
           mkdir _site
           cp site/* _site/
-          cp docs/assets/zenarch-favicon.svg llms.txt _site/
+          cp docs/assets/zenarch-favicon.svg docs/assets/social.png llms.txt _site/
+          key="$(printf ZenArch | sha256sum | cut -c1-32)" # the public IndexNow name of this site, not a secret
+          printf %s "$key" > "_site/$key.txt"
           mkdir _site/diagrams _site/screens
           cp docs/assets/screens/*.webp _site/screens/
           cp docs/assets/diagrams/hero.svg docs/assets/diagrams/promise.svg docs/assets/diagrams/growing.svg _site/diagrams/
@@ -50,3 +52,11 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      # Tells Bing and the other IndexNow engines which pages changed. The key is public by design: the build writes it as a file of the site.
+      - name: Announce the pages to search engines
+        continue-on-error: true
+        run: |
+          base=https://rezgui-foundation.github.io/ZenArch
+          key="$(printf ZenArch | sha256sum | cut -c1-32)"
+          curl -fsS -X POST https://api.indexnow.org/indexnow -H 'content-type: application/json; charset=utf-8' \
+            -d "{\"host\":\"rezgui-foundation.github.io\",\"key\":\"$key\",\"keyLocation\":\"$base/$key.txt\",\"urlList\":[\"$base/\",\"$base/ar.html\",\"$base/claude-code-sessions.html\"]}"

@@ -3,12 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ZenArch: the human gateway to everything</title>
-<meta name="description" content="ZenArch is the human gateway to everything: one local web cockpit where every AI agent, agent company, model, bot and, later, every device reports to you. No API keys, everything is a plugin, runs on a weak laptop. MIT.">
+<title>ZenArch: one local dashboard for all your AI agents and Claude Code sessions</title>
+<meta name="description" content="Free, open-source local dashboard for AI agents. See every Claude Code session on one screen, approve permission requests, hand out tasks, stop everything. No API key, no account, no telemetry. Windows, macOS, Linux.">
+<link rel="canonical" href="https://rezgui-foundation.github.io/ZenArch/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ZenArch">
+<meta property="og:locale" content="en">
+<meta property="og:title" content="ZenArch: one local dashboard for all your AI agents and Claude Code sessions">
+<meta property="og:description" content="Free, open-source local dashboard for AI agents. See every Claude Code session on one screen, approve permission requests, hand out tasks, stop everything. No API key, no account, no telemetry. Windows, macOS, Linux.">
+<meta property="og:url" content="https://rezgui-foundation.github.io/ZenArch/">
+<meta property="og:image" content="https://rezgui-foundation.github.io/ZenArch/social.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://rezgui-foundation.github.io/ZenArch/">
+<link rel="alternate" hreflang="ar" href="https://rezgui-foundation.github.io/ZenArch/ar.html">
+<link rel="alternate" hreflang="x-default" href="https://rezgui-foundation.github.io/ZenArch/">
 <link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="zenarch-favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ZenArch","url":"https://rezgui-foundation.github.io/ZenArch/","description":"ZenArch is a free, open-source local dashboard for AI agents. It shows every Claude Code session and agent company on one screen, puts what waits for your decision first, and lets you answer, hand out tasks and stop everything. It runs on your own computer, on Windows, macOS and Linux, and needs Node.js 24 or newer.","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","softwareRequirements":"Node.js 24 or newer","license":"https://opensource.org/license/mit","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"downloadUrl":"https://www.npmjs.com/package/zenarch","screenshot":"https://rezgui-foundation.github.io/ZenArch/screens/cockpit-light.webp","author":{"@type":"Organization","name":"REZGUI","url":"https://github.com/REZGUI-FOUNDATION"},"sameAs":["https://github.com/REZGUI-FOUNDATION/ZenArch","https://www.npmjs.com/package/zenarch"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"What is ZenArch?","acceptedAnswer":{"@type":"Answer","text":"ZenArch is a free, open-source local dashboard for AI agents. It shows every Claude Code session and agent company on one screen, puts what waits for your decision first, and lets you answer, hand out tasks and stop everything. It runs on your own computer, on Windows, macOS and Linux, and needs Node.js 24 or newer."}},{"@type":"Question","name":"How do I manage several Claude Code sessions at once?","acceptedAnswer":{"@type":"Answer","text":"Install ZenArch, run zenarch setup once, and start your Claude Code sessions as usual. Each session then shows on one page with its project, its state (working, waiting for you, stuck or idle) and its last activity. You keep using the normal Claude Code in your terminal; ZenArch only listens through Claude Code hooks."}},{"@type":"Question","name":"Can I approve Claude Code permission requests outside the terminal?","acceptedAnswer":{"@type":"Answer","text":"Yes. A permission request shows as a card with the command, its risk level from L0 to L4 and its effect. You allow it, deny it with a message, or always allow that exact command in that project. The prompt in the terminal stays, and the first answer wins. If ZenArch is not running, Claude Code asks as it always did."}},{"@type":"Question","name":"Can I do that from my phone?","acceptedAnswer":{"@type":"Answer","text":"Yes, on your own private network: turn on phone access in Settings and pair the phone with an 8-digit code. It is off by default, opens no port on your router and uses no tunnel. This part is built and tested by machine, but it has not been tried on a physical phone yet."}},{"@type":"Question","name":"Does ZenArch need an API key or a paid account?","acceptedAnswer":{"@type":"Answer","text":"No. There is no account and no API key. Each agent keeps running on your own subscription, the way its provider intends. ZenArch never stores subscription tokens and never routes a model through a proxy."}},{"@type":"Question","name":"Where does my data go?","acceptedAnswer":{"@type":"Answer","text":"It stays in one folder on your computer. There is no telemetry. Anything that can send data out, such as Telegram or the update check, is off until you turn it on, and the privacy page lists every connection."}},{"@type":"Question","name":"Which tools does it work with?","acceptedAnswer":{"@type":"Answer","text":"Claude Code is the main one today. There are also adapters for Paperclip and OpenClaw, a bridge for ACP, stdio, HTTP and REST tools, and a chat with a local model through an OpenAI-compatible gateway such as Ollama or LM Studio. Other agents can be added as plugins."}},{"@type":"Question","name":"Is it ready for production?","acceptedAnswer":{"@type":"Answer","text":"Not yet. ZenArch 0.2 is a public preview: phases 1 to 6 of the roadmap are built and tested on three systems, and they need weeks of real use before 1.0. There has been no outside security review."}}]}</script>
 </head>
 <body>
 <header class="wrap top">
@@ -17,6 +33,7 @@
     <span>ZenArch</span>
   </a>
   <nav aria-label="Project links">
+    <a href="ar.html" lang="ar" hreflang="ar">العربية</a>
     <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/ROADMAP.md">Roadmap</a>
     <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/CONTRIBUTING.md">Contribute</a>
     <a href="https://github.com/REZGUI-FOUNDATION/ZenArch">GitHub</a>
@@ -62,6 +79,27 @@
   </section>
 
   <section>
+    <h2 id="questions">Questions</h2>
+    <h3>What is ZenArch?</h3>
+    <p>ZenArch is a free, open-source local dashboard for AI agents. It shows every Claude Code session and agent company on one screen, puts what waits for your decision first, and lets you answer, hand out tasks and stop everything. It runs on your own computer, on Windows, macOS and Linux, and needs Node.js 24 or newer.</p>
+    <h3>How do I manage several Claude Code sessions at once?</h3>
+    <p>Install ZenArch, run <code>zenarch setup</code> once, and start your Claude Code sessions as usual. Each session then shows on one page with its project, its state (working, waiting for you, stuck or idle) and its last activity. You keep using the normal Claude Code in your terminal; ZenArch only listens through Claude Code hooks.</p>
+    <h3>Can I approve Claude Code permission requests outside the terminal?</h3>
+    <p>Yes. A permission request shows as a card with the command, its risk level from L0 to L4 and its effect. You allow it, deny it with a message, or always allow that exact command in that project. The prompt in the terminal stays, and the first answer wins. If ZenArch is not running, Claude Code asks as it always did.</p>
+    <h3>Can I do that from my phone?</h3>
+    <p>Yes, on your own private network: turn on phone access in Settings and pair the phone with an 8-digit code. It is off by default, opens no port on your router and uses no tunnel. This part is built and tested by machine, but it has not been tried on a physical phone yet.</p>
+    <h3>Does ZenArch need an API key or a paid account?</h3>
+    <p>No. There is no account and no API key. Each agent keeps running on your own subscription, the way its provider intends. ZenArch never stores subscription tokens and never routes a model through a proxy.</p>
+    <h3>Where does my data go?</h3>
+    <p>It stays in one folder on your computer. There is no telemetry. Anything that can send data out, such as Telegram or the update check, is off until you turn it on, and the privacy page lists every connection.</p>
+    <h3>Which tools does it work with?</h3>
+    <p>Claude Code is the main one today. There are also adapters for Paperclip and OpenClaw, a bridge for ACP, stdio, HTTP and REST tools, and a chat with a local model through an OpenAI-compatible gateway such as Ollama or LM Studio. Other agents can be added as plugins.</p>
+    <h3>Is it ready for production?</h3>
+    <p>Not yet. ZenArch 0.2 is a public preview: phases 1 to 6 of the roadmap are built and tested on three systems, and they need weeks of real use before 1.0. There has been no outside security review.</p>
+    <p>Guide: <a href="claude-code-sessions.html">one screen for all your Claude Code sessions</a>. How it compares: <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/docs/comparison.md">comparison with other projects</a>. Every connection: <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/PRIVACY.md">privacy</a>.</p>
+  </section>
+
+  <section>
     <h2>The promise</h2>
     <img class="wide" src="diagrams/promise.svg" alt="Four pillars: native with no keys; you decide; everything is a plugin; light, for everyone.">
   </section>
@@ -89,7 +127,7 @@
   </section>
 
   <section>
-    <h2 id="install">Install (0.2.1, public preview)</h2>
+    <h2 id="install">Install (public preview)</h2>
     <p>One line, then <code>zenarch demo</code> to see the cockpit with fake data. Needs Node.js 24 or newer; the installers check it and tell you how to get it.</p>
     <p>macOS and Linux:</p>
     <pre><code>curl -fsSL https://rezgui-foundation.github.io/ZenArch/install.sh | sh</code></pre>
@@ -105,7 +143,7 @@ zenarch          # open the cockpit at http://127.0.0.1:3700</code></pre>
 
 <footer class="wrap">
   <p>The core is MIT and free, forever. Built with AI agents, in the open; a human owns every change.</p>
-  <p><a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/LICENSE">MIT license</a> · <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/SECURITY.md">Security</a> · <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/discussions">Discussions</a> · <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/README.ar.md" lang="ar">العربية</a></p>
+  <p><a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/LICENSE">MIT license</a> · <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/SECURITY.md">Security</a> · <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/discussions">Discussions</a> · <a href="ar.html" lang="ar">العربية</a></p>
   <p class="small">Temporary homepage on GitHub Pages. No cookies, no trackers, no external requests. For AI assistants: <a href="llms.txt">llms.txt</a>.</p>
 </footer>
 </body>
