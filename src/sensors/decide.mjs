@@ -11,7 +11,7 @@
 // [TO VERIFY] that exit 0 with no output falls through to the native prompt on this event (the page says
 // so for PreToolUse), and whether the native prompt shows while the hook is still waiting.
 
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { homedir } from "node:os";
 import path from "node:path";
@@ -23,6 +23,8 @@ import { dataHome, truncateStrings } from "./observe.mjs";
 import { evaluate } from "./policy-engine.mjs";
 import { appendInbox, inboxEntry } from "./policy-inbox.mjs";
 import { agentOf, loadPolicySettings, modeOf } from "./policy-settings.mjs";
+import { sessionTrusted } from "./trusted-folders.mjs";
+import { replaceFile } from "./replace-file.mjs";
 
 const MAX_INPUT_BYTES = 1024 * 1024;
 const DEFAULT_WAIT_MS = 25_000;
@@ -106,11 +108,11 @@ export function engineAnswer(text, data, userHome = homedir(), now = new Date())
   try {
     const p = JSON.parse(text);
     if (p === null || typeof p !== "object" || p.hook_event_name !== "PermissionRequest" || typeof p.tool_name !== "string") return undefined;
-    const { policy, settings, damaged } = loadPolicySettings(data);
+    const { policy, settings, trusted, damaged } = loadPolicySettings(data);
     if (damaged.includes("deny")) return undefined;
     const mode = modeOf(p.permission_mode, policy);
     const cwd = typeof p.cwd === "string" ? p.cwd : "/";
-    const r = evaluate({ source: "agent", ...agentOf(p.session_id), project: path.basename(cwd), trusted: false, mode, tool: p.tool_name, input: p.tool_input, cwd, home: userHome, data }, settings);
+    const r = evaluate({ source: "agent", ...agentOf(p.session_id), project: path.basename(cwd), trusted: sessionTrusted(trusted, p, { home: userHome, data }), mode, tool: p.tool_name, input: p.tool_input, cwd, home: userHome, data }, settings);
     if (r.decision === "ask") return undefined;
     const decision = r.decision === "allow" ? { behavior: "allow" } : { behavior: "deny", message: `ZenArch: ${r.why}`.slice(0, MAX_MESSAGE) };
     const logged = r.decision === "deny" || r.rule.startsWith("approval:");
@@ -127,7 +129,7 @@ function writePending(home, record) {
   mkdirSync(path.join(home, "decisions", "answers"), { recursive: true, mode: 0o700 });
   const temp = path.join(dir, `${record.id}.${process.pid}.tmp`);
   writeFileSync(temp, `${JSON.stringify(record)}\n`, { mode: 0o600 });
-  renameSync(temp, path.join(dir, `${record.id}.json`));
+  replaceFile(temp, path.join(dir, `${record.id}.json`));
 }
 
 function main() {

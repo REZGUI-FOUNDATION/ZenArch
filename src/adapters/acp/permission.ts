@@ -8,13 +8,14 @@
 //                            if the agent offers no allow_once, the request is cancelled.
 //   deny, no answer, error -> the reject_once option if offered, else cancelled. Never allow by default.
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { LONGEST_WAIT_MS } from "../../core/decisions-clean.ts";
 import { resolveInside } from "../../core/paths.ts";
 import { macMatches, readKey } from "../../sensors/answer-mac.mjs";
 import { redactDeep } from "../../sensors/secrets.mjs";
+import { replaceFile } from "../../sensors/replace-file.mjs";
 
 /** The decision cleaner removes cards older than the hook's longest wait plus a grace minute, so an ACP
  * card waits no longer than a hook does. */
@@ -47,7 +48,7 @@ export function writeAcpPending(home: string, params: unknown, now: Date = new D
   mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
   const temp = `${file}.tmp`;
   writeFileSync(temp, `${JSON.stringify(record)}\n`, { mode: 0o600 });
-  renameSync(temp, file);
+  replaceFile(temp, file);
   return id;
 }
 

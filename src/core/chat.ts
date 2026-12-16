@@ -3,8 +3,9 @@
 //   inbox.jsonl  board -> Claude, written only by the server
 //   outbox.jsonl Claude -> board, written only by the MCP process
 import { randomUUID } from "node:crypto";
-import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, renameSync, rmSync, writeFileSync, fstatSync } from "node:fs";
+import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, rmSync, writeFileSync, fstatSync } from "node:fs";
 import { resolveInside } from "./paths.ts";
+import { replaceFile } from "../sensors/replace-file.mjs";
 
 export const MAX_TEXT = 4000;
 const SESSION_ID = /^[A-Za-z0-9_-]{1,128}$/;
@@ -59,7 +60,7 @@ export function writeLink(home: string, link: ChatLink): void {
   const target = file(home, link.sessionId, "link.json");
   const temp = `${target}.${process.pid}.tmp`;
   writeFileSync(temp, JSON.stringify(link), { mode: 0o600 });
-  renameSync(temp, target);
+  replaceFile(temp, target);
 }
 
 export function removeLink(home: string, sessionId: string): void {

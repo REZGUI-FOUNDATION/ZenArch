@@ -9,6 +9,7 @@ export const haltEn = {
   "halt.stopped": "Stopped",
   "halt.stoppedNote": "Everything is stopped. Godmode stays off after you resume.",
   "halt.resume": "Resume",
+  "halt.resumeOnPc": "Resume on the PC",
   "halt.resumeFailed": "Not resumed: {why}. Still stopped.",
 } as const;
 
@@ -22,5 +23,6 @@ export const haltAr: Record<keyof typeof haltEn, string> = {
   "halt.stopped": "متوقف",
   "halt.stoppedNote": "كل شيء متوقف. يبقى الوضع المطلق مغلقًا بعد الاستئناف.",
   "halt.resume": "استئناف",
+  "halt.resumeOnPc": "استأنف من الحاسوب",
   "halt.resumeFailed": "لم يُستأنف: {why}. ما زال متوقفًا.",
 };
