@@ -16,6 +16,7 @@ import { policyEn } from "./i18n-policy.ts";
 import { pushEn } from "./i18n-push.ts";
 import { reviewEn } from "./i18n-review.ts";
 import { tasksEn } from "./i18n-tasks.ts";
+import { trustedEn } from "./i18n-trusted.ts";
 import { wizardEn } from "./i18n-wizard.ts";
 
 export type Lang = "en" | "ar";
@@ -23,7 +24,10 @@ export type Lang = "en" | "ar";
 const en = {
   ...inboxEn, ...haltEn, ...modeEn, ...policyEn, ...reviewEn, ...wizardEn,
   ...tasksEn, ...attentionEn, ...botsEn, ...connectEn, ...phoneEn, ...arrivedEn,
-  ...placesEn, ...pushEn, ...budgetsEn,
+  ...tasksEn,
+...trustedEn,
+  ...wizardEn, ...attentionEn, ...botsEn, ...connectEn, ...phoneEn, ...arrivedEn,
+...placesEn, ...pushEn, ...budgetsEn,
   "tab.command": "Command",
   "tab.sessions": "Sessions",
   "tab.agents": "Agents",
