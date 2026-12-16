@@ -1,8 +1,9 @@
 // The repairs of the other parts (P6-098): the sensor entries, an isolated plugin, an adapter and the index.
-import { existsSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 
 import { recordAccepted, readAccepted } from "../../adapters/claude-code/sensors-accepted.ts";
 import { planInstall, readSettings, writeSettings } from "../../adapters/claude-code/setup.ts";
+import { replaceFile } from "../../sensors/replace-file.mjs";
 import { resolveInside } from "../paths.ts";
 import type { Step, StepContext, Undo } from "./steps.ts";
 
@@ -26,7 +27,7 @@ function putEntries(ctx: StepContext): Undo {
     if (!same(wrote, bytes(file))) throw new Error("the settings changed since the repair");
     if (before === undefined) return rmSync(file);
     writeFileSync(`${file}.zenarch-undo.tmp`, before, { mode: 0o600 });
-    renameSync(`${file}.zenarch-undo.tmp`, file);
+    replaceFile(`${file}.zenarch-undo.tmp`, file);
   };
 }
 
