@@ -13,6 +13,7 @@ import { dataHome } from "./observe.mjs";
 import { evaluate } from "./policy-engine.mjs";
 import { appendInbox, inboxEntry } from "./policy-inbox.mjs";
 import { agentOf, loadPolicySettings, modeOf } from "./policy-settings.mjs";
+import { sessionTrusted } from "./trusted-folders.mjs";
 
 const MAX_INPUT_BYTES = 8 * 1024 * 1024;
 const STDIN_MS = 2000;
@@ -36,10 +37,11 @@ export function decide(text, { data, home = homedir(), load = loadPolicySettings
   if (payload === null || typeof payload !== "object" || payload.hook_event_name !== "PreToolUse" || typeof payload.tool_name !== "string") {
     return { output: failed("its input is not a PreToolUse call") };
   }
-  const { policy, settings, damaged } = load(data ?? path.join(home, ".zenarch"));
+  const control = data ?? path.join(home, ".zenarch");
+  const { policy, settings, trusted, damaged } = load(control);
   const mode = modeOf(payload.permission_mode, policy);
   const cwd = typeof payload.cwd === "string" ? payload.cwd : "/";
-  const request = { source: "agent", ...agentOf(payload.session_id), project: path.basename(cwd), trusted: false, mode, tool: payload.tool_name, input: payload.tool_input, cwd, home, data };
+  const request = { source: "agent", ...agentOf(payload.session_id), project: path.basename(cwd), trusted: sessionTrusted(trusted, payload, { home, data: control }), mode, tool: payload.tool_name, input: payload.tool_input, cwd, home, data };
   const result = evaluate(request, settings);
   const context = { session: payload.session_id, tool: payload.tool_name, mode, source: "agent", hook: "PreToolUse" };
   if (result.decision === "deny") return { output: output("deny", `ZenArch: ${result.why}`), entry: inboxEntry(result, context, now) };
