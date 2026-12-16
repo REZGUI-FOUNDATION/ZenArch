@@ -29,7 +29,7 @@ An agent's queue is its tasks that are `ready`, not archived, and assigned to it
 
 ## Who may lead
 No agent may take delegated work until you mark it "may lead" (board, 15/12/2026). Only you set or clear a mark:
-- **Sessions tab**, on the PC: **Make lead** in the row of a live session. It asks first and says what a lead may do, what it may not, and the lead cap. **Not lead** takes the mark back with one click; a task the session already has goes on. A lead carries the word "Lead" there and in the Agents tab. The phone layout and a paired phone show none of this.
+- **Sessions tab**, on the PC: **Make lead** in the row of a live session. It asks first and says what a lead may do, what it may not, and the lead cap. **Remove lead** takes the mark back with one click; a task the session already has goes on. A lead carries the word "Lead" there and in the Agents tab. The phone layout and a paired phone show none of this.
 - `POST /api/agents/lead` with `{ id, may }`, where `id` is a register id. Each change is audited as `agent.lead.mark` or `agent.lead.unmark`.
 - The marks live in `<home>/control/leads.json`. A missing or broken file means no agent may lead.
 - Each register row says `mayLead: true` or `false`.

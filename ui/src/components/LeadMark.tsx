@@ -10,7 +10,7 @@ import { Sure } from "./HealthParts.tsx";
 /** The word beside the name. */
 export const LeadWord = ({ t }: { t: T }) => <span className="inline-block rounded border border-strong px-1.5 text-xs font-normal whitespace-nowrap">{t("lead.word")}</span>;
 
-const btn = "min-h-7 rounded-md border border-transparent px-2 text-xs whitespace-nowrap text-stone underline underline-offset-2 hover:border-ink hover:text-ink disabled:opacity-50";
+const btn = "block min-h-6 font-sans text-xs whitespace-nowrap text-stone underline decoration-strong underline-offset-2 hover:text-ink aria-disabled:opacity-50";
 
 export interface Said { bad: boolean; text: string }
 

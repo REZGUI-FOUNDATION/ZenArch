@@ -100,6 +100,16 @@ export const OUTSIDE = "/api/policy/repair";
 export const UNKNOWN = "/api/policy/repair/unknown";
 export const WARNING = "/api/policy/repair/warning";
 
+/** The health as it is now; undefined when there is no answer this page can show. Never throws. */
+export async function readHealth(doFetch: typeof fetch = fetch): Promise<Health | undefined> {
+  try {
+    const res = await doFetch("/api/health", { credentials: "same-origin", cache: "no-store" });
+    return res.ok ? toHealth(await res.json()) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 interface Got { health?: Health; /** The answer of the route for unknown faults. */ unknown?: UnknownView }
 export type Done = ({ ok: true; result?: string } | { ok: false; why: string }) & Got;
 

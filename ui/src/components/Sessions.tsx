@@ -26,7 +26,11 @@ export function Sessions({ s, t, lang, pins, pc }: { s: Sitrep; t: T; lang: Lang
   const [marks, setMarks] = useState(0);
   const [said, setSaid] = useState<Said>();
   const [where] = useState(takeLeadWanted);
-  const title = useCallback((el: HTMLElement | null) => { if (where) el?.focus({ preventScroll: true }); }, [where]);
+  const title = useCallback((el: HTMLElement | null) => { 
+    if (!where || el === null) return;
+    el.focus({ preventScroll: true });
+    requestAnimationFrame(() => el.scrollIntoView({ block: "start" })); // after App took the new place to its top
+  }, [where]);
   const register = useRegister(`${version}:${marks}`);
   const isLead = (x: SitrepSession) => pc && register.get(sessionId(x.session))?.mayLead === true;
   const [ended, setEnded] = useState(false);
@@ -36,7 +40,7 @@ export function Sessions({ s, t, lang, pins, pc }: { s: Sitrep; t: T; lang: Lang
   return (
     <section aria-labelledby="sessions-title" className="py-6">
       <div className="flex flex-wrap items-baseline gap-4">
-        <h1 id="sessions-title" ref={title} tabIndex={-1} className="text-2xl font-semibold">{t("tab.sessions")}</h1>
+        <h1 id="sessions-title" ref={title} tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold">{t("tab.sessions")}</h1>
         <p className="text-sm text-stone">{t("sessions.count", { n: n(list.length) })}</p>
         <label className="ms-auto flex items-center gap-2 text-sm">
           <input type="checkbox" checked={ended} onChange={(e) => setEnded(e.target.checked)} className="size-4 accent-ink" />
@@ -56,7 +60,9 @@ export function Sessions({ s, t, lang, pins, pc }: { s: Sitrep; t: T; lang: Lang
                 <tr key={x.session}>
                   <td className={`${td} text-stone`}><Status kind={kind} word={t(`state.${kind}`)} /></td>
                   <td className={`${td} font-semibold`}><bdi>{x.project ?? t("notRecorded")}</bdi>{isLead(x) && <> <LeadWord t={t} /></>}</td>
-                  <td className={`${td} font-mono text-xs text-stone`}><bdi>{x.session.slice(0, 8)}</bdi></td>
+                  <td className={`${td} font-mono text-xs text-stone`}><bdi>{x.session.slice(0, 8)}</bdi>
+                    {/* At the start of the row: the end of it lies outside a 1024 px window. */}
+                    {pc && (!x.ended || isLead(x)) && <LeadButton session={x.session} name={`${x.project ?? t("notRecorded")} ${x.session.slice(0, 8)}`} lead={isLead(x)} onSaid={(v) => { setSaid(v); setMarks((m) => m + 1); }} t={t} />}</td>
                   <td className={td}><bdi>{x.model ?? t("notRecorded")}</bdi></td>
                   <td className={`${td} text-end tabular-nums`}>{n(x.prompts)}</td>
                   <td className={`${td} text-end tabular-nums`}>{n(x.toolCalls)}</td>
@@ -64,10 +70,7 @@ export function Sessions({ s, t, lang, pins, pc }: { s: Sitrep; t: T; lang: Lang
                   <td className={`${td} max-w-64 font-mono text-xs`}><bdi className="line-clamp-2">{x.filesChanged.join(", ")}</bdi></td>
                   <td className={`${td} max-w-64 text-stone`}><bdi>{x.blocker === undefined ? "" : blockerText(x.blocker, t)}</bdi></td>
                   <td className={`${td} tabular-nums text-stone`} title={x.cost === undefined ? undefined : x.cost.recorded ? t("cost.estimateNote") : x.cost.reason}>{x.cost?.recorded === true ? t("cost.estimate", { value: x.cost.value.toFixed(2) }) : t("notRecorded")}</td>
-                  <td className={td}><span className="flex items-center justify-end gap-1">
-                    {pc && (!x.ended || isLead(x)) && <LeadButton session={x.session} name={`${x.project ?? t("notRecorded")} ${x.session.slice(0, 8)}`} lead={isLead(x)} onSaid={(v) => { setSaid(v); setMarks((m) => m + 1); }} t={t} />}
-                    <SessionTools session={x.session} pins={pins} t={t} />
-                  </span></td>
+                  <td className={td}><SessionTools session={x.session} pins={pins} t={t} /></td>
                 </tr>
               );
             })}

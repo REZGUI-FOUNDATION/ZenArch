@@ -1,11 +1,11 @@
 // The Health page (P6-109, design docs/design/P6-090-self-repair.md, part 4): what waits for the human, each part of
 // ZenArch, the last repairs, what it learned, the repairs of the community and the one setting. Quiet when all is well.
 // On the PC only: the phone listener has none of these routes. Everything shown comes from the server's checks.
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useHealthAct } from "../hooks/useHealthAct.ts";
 import { clock } from "../lib/format.ts";
-import { ANSWER, inOrder, RETRY } from "../lib/health.ts";
+import { ANSWER, inOrder, readHealth, RETRY } from "../lib/health.ts";
 import type { Health as View, Part, UnknownView, Waiting } from "../lib/health.ts";
 import { causeText, evidenceText, faultText, kindOfState, originText, partName, resultWord, stateText, tipText, willText } from "../lib/health-words.ts";
 import type { Lang, T } from "../lib/i18n.ts";
@@ -23,6 +23,14 @@ import { Shape } from "./Status.tsx";
 export function Health({ h, onHealth, t, lang }: { h: View | undefined; onHealth: (h: View) => void; t: T; lang: Lang }) {
   const act = useHealthAct(onHealth);
   const [said, setSaid] = useState("");
+  // The live stream sends the health when a check changes. Who may lead changes elsewhere, so the page reads it once when it opens.
+  const take = useRef(onHealth);
+  take.current = onHealth;
+  useEffect(() => {
+    let alive = true;
+    void readHealth().then((v) => { if (alive && v !== undefined) take.current(v); });
+    return () => { alive = false; };
+  }, []);
   const title = useRef<HTMLHeadingElement>(null);
   const answer = async (w: Waiting, yes: boolean) => {
     const r = await act.run(`answer:${w.part}`, ANSWER, { part: w.part, remedy: w.remedy, yes });
