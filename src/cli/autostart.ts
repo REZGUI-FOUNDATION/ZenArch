@@ -42,7 +42,7 @@ export function autostartContent(platform: Platform, node: string, bin: string, 
     const args = [node, bin, "serve"].map((a) => `    <string>${xml(a)}</string>`).join("\n");
     return `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0">\n<dict>\n  <key>Label</key>\n  <string>${MAC_LABEL}</string>\n  <key>ProgramArguments</key>\n  <array>\n${args}\n  </array>\n  <key>RunAtLoad</key>\n  <true/>\n</dict>\n</plist>\n`;
   }
-  return `[Desktop Entry]\nType=Application\nName=ZenArch\nComment=ZenArch local cockpit (read only server)\nExec=${desktopArg(node)} ${desktopArg(bin)} serve\nTerminal=false\nX-GNOME-Autostart-enabled=true\n`;
+  return `[Desktop Entry]\nType=Application\nName=ZenArch\nComment=ZenArch local cockpit\nExec=${desktopArg(node)} ${desktopArg(bin)} serve\nTerminal=false\nX-GNOME-Autostart-enabled=true\n`;
 }
 
 /** The running CLI entry: zenarch.ts in the sources, zenarch.js in the built package. */

@@ -6,7 +6,7 @@
 name: dependabot auto-merge
 
 on:
-  pull_request_target: # zizmor: ignore[dangerous-triggers] no checkout, no PR code runs; only Dependabot PRs
+  pull_request: # Dependabot branches live in this repository, so the permissions below apply; pull_request_target is blocked (P6-086)
     types: [opened, synchronize, reopened]
 
 permissions: {}
