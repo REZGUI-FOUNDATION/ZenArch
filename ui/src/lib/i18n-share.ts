@@ -59,7 +59,7 @@ export const shareEn = {
 } as const;
 
 export const shareAr: Record<keyof typeof shareEn, string> = {
-  "share.title": "ساعد في تطوير ZenArch",
+  "share.title": "ساهم في تطوير ZenArch",
   "share.intro": "حين يتعلّم ZenArch إصلاحًا على هذا الحاسوب، قد يفيد الإصلاح نفسه أشخاصًا آخرين. القرار لك، ولا يخرج شيء من هذا الحاسوب قبل موافقتك.",
   "share.what": "ما يُشارَك",
   "share.whatList": "الجزء، والعطل، وسببه، والخطوات الثابتة، وكم مرة نجح، وعائلة النظام، وإصدار Node.",
