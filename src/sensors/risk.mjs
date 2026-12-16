@@ -3,6 +3,8 @@
 // alone and the server imports the same code. L4 (the fixed deny list) is decided by the policy engine.
 // Tool names (Claude Code, read 15/12/2026): https://code.claude.com/docs/en/tools-reference , "Tools reference".
 
+import { spendsMoney } from "./spend.mjs";
+
 /** The five levels, lowest first. */
 export const LEVELS = ["L0", "L1", "L2", "L3", "L4"];
 
@@ -85,6 +87,7 @@ export function classify(request, options = {}) {
   if (tool === "mcp__zenarch__claude_connect") return result("L2", "change-security-settings", "connects Claude Code: adds ZenArch hooks to its settings");
   if (tool === "mcp__zenarch__claude_connect-undo") return result("L2", "change-security-settings", "undoes the connect: puts back the settings of Claude Code from the backup");
   if (tool === "mcp__zenarch__repair_share") return result("L3", "publish", "opens a public issue on the project's page");
+  if (spendsMoney(tool)) return result("L3", "spend", "the name of this tool says it spends or moves money");
   if (tool.startsWith("mcp__")) return result("L2", "call-mcp-tool", "calls an MCP tool");
   return result("L2", "run-shell", "an action the table does not know");
 }

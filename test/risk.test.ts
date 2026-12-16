@@ -29,6 +29,10 @@ describe("risk levels (P2-021)", () => {
   it("web, MCP, shell and unknown tools are L2", () => {
     assert.equal(at("WebFetch", { url: "https://example.com" }).kind, "fetch-web");
     assert.equal(at("mcp__github__create_issue").kind, "call-mcp-tool");
+    for (const tool of ["mcp__stripe__create_payment_intent", "mcp__stripe__stripe_update_subscription", "mcp__shop__buyNow", "mcp__bank__transfer_funds", "mcp__broker__place_order", "mcp__shop__create_checkout_session", "mcp__claude_ai_PayPal__create_invoice"])
+      assert.deepEqual([at(tool).level, at(tool).kind], ["L3", "spend"], tool);
+    for (const tool of ["mcp__stripe__list_charges", "mcp__stripe__stripe_get_balance", "mcp__git__git_checkout", "mcp__files__transfer_file", "mcp__shop__search_orders", "mcp__db__order_rows", "mcp__notes__create_note"])
+      assert.equal(at(tool).kind, "call-mcp-tool", tool);
     assert.deepEqual(at("Bash", { command: "ls" }), { level: "L2", kind: "run-shell", why: "a shell command" });
     assert.equal(at("SomethingNew").level, "L2");
     assert.equal(classify({ tool: 42, input: null }).level, "L2", "bad input is never lower than L2");

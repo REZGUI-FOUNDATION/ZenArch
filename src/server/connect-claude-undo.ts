@@ -85,7 +85,7 @@ export function applyUndo(home: string, file: string, wanted: string, audit: (mo
 }
 
 /** POST /api/connect-claude/undo: the same path as the connect (requestAction, human source, halt, audit). */
-export function connectUndoRoute(home: string, file: () => string): Route {
+export function connectUndoRoute(home: string, file: () => string, changed: () => void = () => undefined): Route {
   return async (req, res, url) => {
     if (url.pathname !== CONNECT_UNDO_PATH) return false;
     if (req.method !== "POST") return reply(res, 405, { error: "POST only" });
@@ -99,6 +99,7 @@ export function connectUndoRoute(home: string, file: () => string): Route {
     const out = await requestAction({ kind: "claude.connect-undo", target: "claude-code", params: b, source: { kind: "human" } }, { home, handlers: { "claude.connect-undo": handler } });
     if (out.outcome === "done") {
       const r = out.result as UndoResult;
+      if (r.undone) changed();
       if (r.undone) return reply(res, 200, { undone: true, mode: r.mode });
       return reply(res, 409, { undone: false, error: "the undo shown cannot be done now", undo: r.undo });
     }

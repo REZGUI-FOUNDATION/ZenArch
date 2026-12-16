@@ -27,13 +27,14 @@ function call(port: number, method: string, p: string, body?: unknown): Promise<
   });
 }
 
+let looks = 0;
 async function withHomes(before: Buffer | undefined, fn: (port: number, zen: string, file: string) => Promise<void>): Promise<void> {
   const user = mkdtempSync(path.join(tmpdir(), "zen-undo-user-"));
   mkdirSync(path.join(user, ".claude"));
   const file = path.join(user, ".claude", "settings.json");
   if (before !== undefined) writeFileSync(file, before);
   const zen = mkdtempSync(path.join(tmpdir(), "zen-undo-home-"));
-  const s = await startServer({ home: zen, port: 0, token: "tok", routes: [connectClaudeRoute(zen, { file }), connectUndoRoute(zen, () => file)] });
+  const s = await startServer({ home: zen, port: 0, token: "tok", routes: [connectClaudeRoute(zen, { file }, () => void looks++), connectUndoRoute(zen, () => file, () => void looks++)] });
   try {
     await fn(s.port, zen, file);
   } finally {
@@ -50,13 +51,16 @@ test("undo restores the old file byte for byte, audited without path or content,
   assert.ok(WRITE_PATHS.includes("/api/connect-claude/undo"));
   await withHomes(ORIGINAL, async (port, zen, file) => {
     assert.equal((await get(port)).undo.available, false, "nothing to undo before a connect");
+    looks = 0;
     assert.equal(await connect(port), 200);
+    assert.equal(looks, 1, "the sensors are looked at again after a connect");
     const view = (await get(port)).undo;
     assert.equal(view.available, true);
     assert.equal(view.mode, "restore");
     const out = await call(port, "POST", "/api/connect-claude/undo", { plan: view.id });
     assert.equal(out.status, 200);
     assert.deepEqual(readFileSync(file), ORIGINAL);
+    assert.equal(looks, 2, "and after an undo");
     const log = audit(zen);
     assert.match(log, /"action":"claude\.connect-undo"/);
     assert.ok(!log.includes(path.dirname(file).replace(/\\/g, "\\\\")) && !log.includes("theme"));
