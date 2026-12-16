@@ -85,7 +85,7 @@ export function phoneRefusal(req: { method?: string | undefined; host?: string |
 export function phoneSitrepRoute(home: string): Route {
   return (req, res, url) => {
     if (url.pathname !== "/api/sitrep" || req.method !== "GET") return false;
-    send(res, 200, "application/json; charset=utf-8", JSON.stringify(currentSitrep(home, new Date(), false)));
+    send(res, 200, "application/json; charset=utf-8", JSON.stringify(currentSitrep(home, new Date(), false, true)));
     return true;
   };
 }

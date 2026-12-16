@@ -8,6 +8,7 @@ import { describe, it } from "node:test";
 
 import { readHalt } from "../src/core/halt.ts";
 import { PairingCodes, pairPhone, phoneLive, revokePhone } from "../src/core/phones.ts";
+import { createTask, openStep } from "../src/core/tasks.ts";
 import { seedDemoHome } from "../src/demo/writer.ts";
 import { pendingRequest } from "../src/sensors/decide.mjs";
 import { PHONE_COOKIE, PHONE_WRITE_PATHS, phoneHost, startPhoneListener } from "../src/server/phone-listener.ts";
@@ -44,6 +45,7 @@ describe("a paired phone's live stream and stop (P6-018)", () => {
   it("sends the report without full paths and each new request, then ends once the phone is revoked", async () => {
     const { home, phone, listener, headers, close } = await setup();
     seedDemoHome(home, new Date());
+    openStep(home, human, createTask(home, human, { title: "Release" }).id, "Sign the form");
     const id = "11111111-1111-4111-8111-111111111111";
     try {
       const text = await new Promise<string>((resolve, reject) => {
@@ -72,6 +74,7 @@ describe("a paired phone's live stream and stop (P6-018)", () => {
       const report = /^event: sitrep\ndata: (.*)$/m.exec(text)?.[1] ?? "";
       const sessions = (JSON.parse(report) as { sessions: object[] }).sessions;
       assert.ok(sessions.length > 0 && sessions.every((s) => !("path" in s)), "no full folder path");
+      assert.ok(report.includes("Sign the form"), "the human's open step, which a phone may answer (P6-016)");
       assert.ok(currentSitrep(home, new Date(), true).sessions.some((s) => "path" in s), "the PC gets it");
     } finally {
       await close();
