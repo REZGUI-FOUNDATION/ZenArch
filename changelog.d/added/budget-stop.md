@@ -1,0 +1,1 @@
+A session over a stop budget has its next request refused by the policy engine, with the reason and an audit entry; the budget rules are kept in the control state and only the human changes them (thanks @reztahardz)
