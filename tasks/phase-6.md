@@ -98,3 +98,4 @@ Found while trying `main` on a real PC on 16/12/2026. Built after the other rows
 | P6-085 | The cookie `zenarch_token` is shared by every port of one host, so a second ZenArch (the demo) signs the first one out; a cookie name per port, the old name still read once | bug | ✅ done | any | P2-121 | - |
 | P6-086 | CI: the workflows `pr hygiene` and `dependabot auto-merge` end in `startup_failure` on every run since 11/12/2026; find the cause and fix it, or remove them | bug | ✅ done | any | - | - |
 | P6-087 | Flaky test `test/approvals-store.test.ts`: the random id or hash can contain `e2e`; check the command text only in the detail fields | bug | ✅ done | any | - | - |
+| P6-108 | Windows: saving a file fails with EPERM while another program reads it; try again for a short time, in the core and in the hooks | bug | ✅ done | any | - | - |
