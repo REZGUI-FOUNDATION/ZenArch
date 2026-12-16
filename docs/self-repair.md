@@ -45,7 +45,7 @@ Its report comes back only if an autonomy rule lets that session call the tools 
 The answer is only text for you, unless it holds a repair made of steps ZenArch knows. ZenArch checks that repair. Then it asks you before it runs. The list of steps is short today, so most answers will be words.
 
 ## Where to see it
-- The Health page shows each part, what waits for you, the last repairs and what ZenArch learned. Its UI is task P6-109; until it is there, `GET /api/health` holds the same data.
+- The Health page shows each part, what waits for you, the last repairs and what ZenArch learned. It also shows the faults ZenArch cannot repair, and a fault that keeps coming back. It is on the PC only.
 - Every repair that changes something is in the audit log, before it runs.
 
 ## How to turn it off
@@ -60,7 +60,7 @@ The answer is only text for you, unless it holds a repair made of steps ZenArch 
 ZenArch goes on checking, and goes on telling you.
 
 ## Help develop ZenArch
-A repair your PC learned, and that worked five times, can help others. Three choices in Settings (its UI is task P6-103):
+A repair your PC learned, and that worked five times, can help others. Three choices in Settings:
 - **Ask me each time** (the start). You see the exact file. Share opens the project's public form in your browser, and you send it there yourself.
 - **Always share.** ZenArch opens the public issue through `gh`, the GitHub tool you signed in to, under your name. At most three a week. Every one is listed with its link.
 - **Never.** Nobody is told that you refused.
