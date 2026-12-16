@@ -3,6 +3,7 @@
 
 import { ar } from "./i18n-ar.ts";
 import { attentionEn } from "./i18n-attention.ts";
+import { botsEn } from "./i18n-bots.ts";
 import { inboxEn } from "./i18n-inbox.ts";
 import { policyEn } from "./i18n-policy.ts";
 import { reviewEn } from "./i18n-review.ts";
@@ -14,7 +15,7 @@ const en = {
   ...inboxEn,
   ...policyEn, ...reviewEn,
   ...wizardEn,
-  ...attentionEn,
+  ...attentionEn, ...botsEn,
   "tab.command": "Command",
   "tab.sessions": "Sessions",
   "tab.agents": "Agents",

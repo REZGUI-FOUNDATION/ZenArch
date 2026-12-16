@@ -1,25 +1,14 @@
-// The Agents tab: each agent company with its agents, as the orchestrator last reported them.
+// The Agents tab: each agent company with its agents, as the orchestrator last reported them, then the bots.
 import type { AgentRow, Sitrep } from "../lib/api.ts";
 import { clock, count } from "../lib/format.ts";
 import type { Key, Lang, T } from "../lib/i18n.ts";
 import { useRegister } from "../hooks/useRegister.ts";
 import { companyAgentId } from "../lib/register.ts";
-import type { Heartbeat } from "../lib/register.ts";
 import { NUM, th, td } from "./Sessions.tsx";
-import { Shape, Status } from "./Status.tsx";
+import { Beat, Bots } from "./Bots.tsx";
+import { Status } from "./Status.tsx";
 
 const kindOf = (a: AgentRow) => (a.needsYou ? "needs" : a.state);
-
-/** The heartbeat as a shape and a word (the colour never comes alone): live filled, quiet hollow, gone none. */
-function Beat({ beat, word }: { beat: Heartbeat; word: string }) {
-  return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-      {beat === "live" && <Shape kind="working" />}
-      {beat === "quiet" && <Shape kind="idle" />}
-      <span>{word}</span>
-    </span>
-  );
-}
 
 export function Agents({ s, t, lang }: { s: Sitrep; t: T; lang: Lang }) {
   const n = (x: number) => count(x, lang);
@@ -68,6 +57,7 @@ export function Agents({ s, t, lang }: { s: Sitrep; t: T; lang: Lang }) {
           </div>
         );
       })}
+      <Bots t={t} lang={lang} register={register} version={s.to} />
     </section>
   );
 }

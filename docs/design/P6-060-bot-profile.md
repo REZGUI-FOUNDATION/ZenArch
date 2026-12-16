@@ -58,3 +58,4 @@ Control document `bots.json` `{ v: 1, bots: [profile, ...] }`, at most 200 bots.
 | P6-062 | Core: `bots.json`, human source only, audited; bots join the register | 180 |
 | P6-072 | Server: the bots routes (`/api/bots`, `/change`, `/remove`) | 90 |
 | P6-063 | UI: the bots registry in the Agents tab | 190 |
+| P6-073 | UI: add or change a bot profile from the Agents tab | 190 |
