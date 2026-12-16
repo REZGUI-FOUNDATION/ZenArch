@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { useHealthAct } from "../hooks/useHealthAct.ts";
 import { clock } from "../lib/format.ts";
 import { ANSWER, inOrder, RETRY } from "../lib/health.ts";
-import type { Health as View, Part, Waiting } from "../lib/health.ts";
+import type { Health as View, Part, UnknownView, Waiting } from "../lib/health.ts";
 import { causeText, evidenceText, faultText, kindOfState, originText, partName, resultWord, stateText, tipText, willText } from "../lib/health-words.ts";
 import type { Lang, T } from "../lib/i18n.ts";
 import { hasNews, offerOf, wantShare } from "../lib/share.ts";
@@ -15,6 +15,8 @@ import { HealthOutside } from "./HealthOutside.tsx";
 import { Facts, Failed, main, quiet, Section } from "./HealthParts.tsx";
 import { HealthRepairs } from "./HealthRepairs.tsx";
 import { HealthShared } from "./HealthShared.tsx";
+import { HealthAsked, HealthUnknown } from "./HealthUnknown.tsx";
+import { HealthWarnings } from "./HealthWarnings.tsx";
 import { RetryButton } from "./LinkState.tsx";
 import { Shape } from "./Status.tsx";
 
@@ -31,6 +33,13 @@ export function Health({ h, onHealth, t, lang }: { h: View | undefined; onHealth
   };
   const retry = async (part: string) => {
     if ((await act.run(`retry:${part}`, RETRY, { part })).ok) setSaid(t("health.did.retried", { part: partName(part, t) }));
+  };
+  /** Said under the title, which also takes the focus of the button that is gone. */
+  const done = (what: string, unknown?: UnknownView) => {
+    if (h !== undefined && unknown !== undefined) onHealth({ ...h, unknown });
+    if (what === "") return;
+    setSaid(what);
+    title.current?.focus();
   };
   return (
     <section aria-labelledby="health-title" className="max-w-4xl py-6">
@@ -52,6 +61,8 @@ export function Health({ h, onHealth, t, lang }: { h: View | undefined; onHealth
               </ul>
             </section>
           )}
+          <HealthUnknown h={h} act={act} onDone={done} t={t} lang={lang} />
+          <HealthWarnings h={h} act={act} onDone={done} t={t} lang={lang} />
           <Section id="parts" title={t("health.parts.title")}>
             <ul className="mt-3 divide-y divide-hairline border-y border-hairline">
               {inOrder(h.parts).map((p) => (
@@ -62,6 +73,7 @@ export function Health({ h, onHealth, t, lang }: { h: View | undefined; onHealth
             </ul>
           </Section>
           <HealthRepairs h={h} t={t} lang={lang} />
+          <HealthAsked h={h} act={act} onDone={done} t={t} lang={lang} />
           <HealthLessons h={h} act={act} onSaid={setSaid} t={t} lang={lang} />
           <HealthShared h={h} act={act} t={t} />
           <HealthOutside h={h} act={act} t={t} />
