@@ -3,15 +3,17 @@
 // the backup byte for byte, only while the settings file is still exactly what ZenArch wrote (its SHA-256 is kept
 // in the ZenArch home). When there was no file before, the undo removes the file under the same condition. The
 // browser sends only the id: the file and the backup are named by the server from its own state, never by the browser.
-import { readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
+import { readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { AuditLog } from "../core/audit.ts";
 import { readConnectState, saveConnectState, sha256 } from "../core/claude-connect-state.ts";
+import { DamagedDocument } from "../core/control.ts";
 import type { ConnectState } from "../core/claude-connect-state.ts";
 import { requestAction } from "../core/request-action.ts";
 import type { Handler } from "../core/request-action.ts";
 import type { Route } from "./http.ts";
 import { readJsonWrite, reply } from "./write.ts";
+import { replaceFile } from "../sensors/replace-file.mjs";
 
 export const CONNECT_UNDO_PATH = "/api/connect-claude/undo";
 
@@ -25,7 +27,13 @@ interface Look { view: UndoView; state?: Active; backup?: Buffer; current?: Buff
 const no = (reason: string): Look => ({ view: { available: false, reason } });
 
 function look(home: string, file: string): Look {
-  const state = readConnectState(home);
+  let state: ConnectState | undefined;
+  try {
+    state = readConnectState(home);
+  } catch (e) {
+    if (e instanceof DamagedDocument) return no("ZenArch's record of the connect is damaged, so nothing is undone");
+    throw e;
+  }
   if (state === undefined || !state.active) return no("there is nothing to undo");
   let current: Buffer;
   try {
@@ -64,7 +72,7 @@ export function applyUndo(home: string, file: string, wanted: string, audit: (mo
   } else if (l.backup !== undefined) {
     const tmp = `${file}.${process.pid}.tmp`;
     writeFileSync(tmp, l.backup, { mode: 0o600 });
-    renameSync(tmp, file);
+    replaceFile(tmp, file);
   }
   try {
     saveConnectState(home, { v: 1, active: false });

@@ -55,13 +55,13 @@ describe("phone access settings (P6-012)", () => {
     assert.equal((audit(h).match(/"phone\.refused"/g) ?? []).length, 7);
   });
 
-  it("reads a damaged or hand-edited document as off", () => {
+  it("reads a hand-edited document as off, and a damaged one as an error (P4-064)", () => {
     const h = home();
     setPhoneSettings(h, human, { on: true, address: "192.168.1.20", port: 4000 }, IFACES, at);
     const file = path.join(h, "control", "phone.json");
     writeFileSync(file, JSON.stringify({ v: 1, on: true, address: "8.8.8.8", port: 4000 }));
     assert.deepEqual(readPhoneSettings(h), { on: false, port: 4000 });
     writeFileSync(file, "{broken");
-    assert.equal(readPhoneSettings(h).on, false);
+    assert.throws(() => readPhoneSettings(h), /damaged/);
   });
 });

@@ -13,7 +13,7 @@
 //  - [TO VERIFY] that stdin is always closed by Claude Code after the JSON; the 2 s timer covers the case.
 //  - [TO VERIFY] the maximum size of a hook payload; a larger one is cut at 1 MB and recorded as an error.
 
-import { appendFileSync, mkdirSync, renameSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { appendLine } from "./append-line.mjs";
 import { randomUUID } from "node:crypto";
 import { homedir } from "node:os";
@@ -21,6 +21,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { redact, redactDeep } from "./secrets.mjs";
 import { writtenSecret } from "./written-secrets.mjs";
+import { replaceFile } from "./replace-file.mjs";
 
 const MAX_INPUT_BYTES = 1024 * 1024;
 const MAX_STRING = 2000;
@@ -87,7 +88,7 @@ export function record(home, built, now = new Date()) {
   if (built.session !== undefined) beat.session_id = built.session;
   const temp = path.join(sensorsDir, `heartbeat.${process.pid}.tmp`);
   writeFileSync(temp, `${JSON.stringify(beat)}\n`, { mode: 0o600 });
-  renameSync(temp, path.join(sensorsDir, "heartbeat.json"));
+  replaceFile(temp, path.join(sensorsDir, "heartbeat.json"));
 }
 
 function logError(home, error) {
