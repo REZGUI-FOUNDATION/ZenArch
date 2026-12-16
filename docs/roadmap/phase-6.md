@@ -8,6 +8,7 @@ The human decides from the phone as well as from the PC, and every channel lands
 ## In this phase
 - The same web UI on the phone (installable, with push), through the agent tool's native remote control or a private network the user chooses.
 - The first chat channel (Telegram) and a bots lead; webhooks; one inbox for all channels.
+- Self-repair that checks its own result, learns from it, and can share a repair with consent (P6-090, P6-091).
 - A bots registry with one profile format, the attention manager on the phone, universal capture (photo, link, voice, screenshot sorted into the right project).
 
 ## Milestones
@@ -18,6 +19,7 @@ The human decides from the phone as well as from the PC, and every channel lands
 | M6-B | First chat channel | Telegram and a bots lead | A decision answered from the channel | ✅ done | P6-020 to P6-027 |
 | M6-C | One inbox | Webhooks and one inbox for all channels | Every channel lands in one list | ✅ done | P6-040 to P6-047 |
 | M6-D | Bots registry and capture | One profile format for bots; photo, link, voice and screenshot sorted into the right project | A capture reaches the right project | ✅ done | P6-060 to P6-068 |
+| M6-F | Self-repair and shared learning | ZenArch reconnects, repairs itself, checks the result, learns from it, and shares a repair with your consent | Each fault of the list comes back or asks, with an incident | 🔨 doing | P6-090 to P6-107 |
 | M6-E | Phase exit | One real day decided from the phone, then the release | The exit condition passes | 🙋 board | P6-080 to P6-081 |
 
 ## Exit condition
