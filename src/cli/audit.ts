@@ -1,6 +1,6 @@
 // zenarch audit verify: check the hash chain of the audit log, read only (task P4-024, design docs/design/P4-003-audit-verify.md).
 // Exit 0 when the chain holds (prints the count and the head), 1 when it is broken (prints the day file,
-// the line and the reason), 2 for a usage error. It never repairs or rewrites the log.
+// the line and the reason), 2 for a usage error, 3 when the chain holds across an explained break (P6-097). It never repairs or rewrites the log.
 import path from "node:path";
 import { AuditLog } from "../core/audit.ts";
 import { zenarchHome } from "../core/paths.ts";
@@ -37,11 +37,19 @@ export function runAudit(args: string[], io: Io): number {
   const head = result.ok ? log.head() : undefined;
   if (json) {
     io.out(JSON.stringify(head ? { ...result, head } : result, null, 2));
+  } else if (result.ok && result.breaks !== undefined) {
+    io.out(`holds across ${result.breaks.length} explained ${result.breaks.length === 1 ? "break" : "breaks"}: ${result.count} entries${head ? `, head ${head.seq}:${head.hash.slice(0, 12)}` : ""}`);
+    for (const b of result.breaks) {
+      io.out(`  audit/${b.file} line ${b.line}: ${b.reason}`);
+      io.out(b.kind === "clock" ? `    last entry before: ${b.last}, first entry after: ${b.at}` : "    the damaged line is kept as it is; the chain goes on from the last good entry");
+      io.out(`    old file, sha256 ${b.sha256} (the same as when ZenArch recorded it)`);
+      io.out(`    new file audit/${b.segment}, first entry ${b.entry}`);
+    }
   } else if (result.ok) {
     io.out(`ok: ${result.count} ${result.count === 1 ? "entry" : "entries"}${head ? `, head ${head.seq}:${head.hash.slice(0, 12)}` : ""}`);
   } else {
     const where = result.line > 0 ? `audit/${result.day}.jsonl line ${result.line}: ` : "";
     io.out(`broken: ${where}${result.reason} (${result.count} entries checked)`);
   }
-  return result.ok ? 0 : 1;
+  return !result.ok ? 1 : result.breaks === undefined ? 0 : 3;
 }
