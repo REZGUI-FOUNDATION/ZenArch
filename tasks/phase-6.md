@@ -68,12 +68,13 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 | P6-062 | Core: bot profiles in the control state, checked and audited; bots join the agent register | feat | ✅ done | any | P6-060, P6-069, P3-023 | [design](../docs/design/P6-060-bot-profile.md) |
 | P6-063 | UI: the bots registry in the Agents tab | feat | 🟢 ready | any | P6-062 | [design](../docs/design/P6-060-bot-profile.md) |
 | P6-064 | Server: capture upload route (photo, screenshot, voice file, link), size limits, label S2, kept in the data home | feat | ✅ done | any | P6-061, P6-070, P4-029 | [design](../docs/design/P6-061-capture.md) |
-| P6-065 | Core: sort a capture into a project by the rule the board picks (Q6) | feat | 🟢 ready | any | P6-064 | [design](../docs/design/P6-061-capture.md) |
+| P6-065 | Core: sort a capture into a project by the rule the board picks (Q6) | feat | ✅ done | any | P6-064 | [design](../docs/design/P6-061-capture.md) |
 | P6-066 | UI: a capture button on the phone layout, with the project chosen or suggested | feat | 🟢 ready | any | P6-064, P6-005 | [design](../docs/design/P6-061-capture.md) |
 | P6-067 | Test: a capture reaches the right project (milestone M6-D) | test | 🎨 design | any | P6-065 | - |
 | P6-068 | Docs: `docs/capture.md` and the bot profile format | docs | 🎨 design | any | P6-067 | - |
 | P6-069 | Core: the pure check of a bot profile, format v1 (fields, capabilities from the action kinds, ceiling L0 to L2, a higher format refused) | feat | ✅ done | any | P6-060 | [design](../docs/design/P6-060-bot-profile.md) |
 | P6-070 | Core: the capture store in `<home>/captures/` (photo, screenshot, voice file, link), type checks by first bytes, size limits, label S2 or S3 | feat | ✅ done | any | P6-061 | [design](../docs/design/P6-061-capture.md) |
+| P6-071 | Server: `POST /api/captures/sort` and the capture rules routes (`GET`, `POST`, `DELETE` at `/api/captures/rules`), human only, with the suggestion in the capture list | feat | 🟢 ready | any | P6-065 | [design](../docs/design/P6-061-capture.md) |
 
 ## E. Phase exit (M6-E)
 

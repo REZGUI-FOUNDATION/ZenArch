@@ -51,4 +51,5 @@ ZenArch never fetches the link, never transcribes the voice note, never reads te
 | P6-070 | Core: the capture store and its type checks | 190 |
 | P6-064 | Server: the capture routes | 180 |
 | P6-065 | Core: sort, the suggestion rules, `capture-rules.json` | 170 |
+| P6-071 | Server: the sort route and the capture rules routes | 120 |
 | P6-066 | UI: the capture button on the phone layout | 200 |
