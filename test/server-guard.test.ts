@@ -37,7 +37,7 @@ test("cookie: finds our cookie among others, ignores look-alikes", () => {
   assert.equal(readCookie("a=1; zenarch_token=XYZ; b=2", "zenarch_token"), "XYZ");
   assert.equal(readCookie("xzenarch_token=bad", "zenarch_token"), undefined);
   assert.equal(readCookie(undefined, "zenarch_token"), undefined);
-  assert.match(tokenCookie("T"), /^zenarch_token=T; HttpOnly; SameSite=Strict; Path=\/; Max-Age=31536000$/);
+  assert.match(tokenCookie("T"), /^zenarch_token=T; HttpOnly; SameSite=Strict; Path=\/; Max-Age=604800$/);
 });
 
 test("refusal: rebinding 421, cross-site 403, writes 405, good GET passes", () => {
