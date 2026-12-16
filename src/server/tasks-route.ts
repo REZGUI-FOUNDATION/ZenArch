@@ -11,6 +11,7 @@ import { relayStepAnswer } from "../core/step-relay.ts";
 import { answerStep, archiveTask, createTask, editTask, moveTask, openStep, readTasks } from "../core/tasks.ts";
 import type { Task } from "../core/tasks.ts";
 import type { Route } from "./http.ts";
+import { phoneOf } from "./phone-request.ts";
 import { readJsonWrite, reply } from "./write.ts";
 
 const HUMAN: Source = { kind: "human" };
@@ -39,6 +40,10 @@ export function tasksRoute(home: string): Route {
   return async (req, res, url) => {
     const p = url.pathname;
     if (!(TASK_PATHS as readonly string[]).includes(p)) return false;
+    // A paired phone (P6-016) may answer a human step and nothing else here, not even a read (task projects are
+    // full folder paths, kept on the PC as P1-092 does); it answers as the human on that phone.
+    const phone = phoneOf.get(req);
+    if (phone !== undefined && (p !== "/api/tasks/step/answer" || req.method !== "POST")) return reply(res, 403, { error: "only a step answer is made from a phone" });
     if (p === "/api/tasks" && (req.method === "GET" || req.method === "HEAD")) {
       const read = readTasks(home);
       const archived = url.searchParams.get("archived") === "1";
@@ -92,8 +97,8 @@ export function tasksRoute(home: string): Route {
         if (answer !== "done" && answer !== "declined") return reply(res, 400, { error: 'answer is "done" or "declined"' });
         const note = b["note"];
         if (answer === "declined" && (typeof note !== "string" || note.trim() === "")) return reply(res, 400, { error: "say why you can't do this step" });
-        task = answerStep(home, HUMAN, id, b["step"], answer, note);
-        log(`step.${answer}`, id, { step: b["step"], noteLength: typeof note === "string" ? note.length : 0, status: task.status });
+        task = answerStep(home, phone === undefined ? HUMAN : { kind: "human", id: `phone:${phone.id}` }, id, b["step"], answer, note);
+        log(`step.${answer}`, id, { step: b["step"], noteLength: typeof note === "string" ? note.length : 0, status: task.status, ...(phone === undefined ? {} : { source: `phone:${phone.id}` }) });
         // P3-054: the lead that holds the task gets the answer on the channel. The answer stands if this fails.
         try {
           relayStepAnswer(home, task, b["step"]);
