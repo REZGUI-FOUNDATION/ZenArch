@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { clock, count } from "../lib/format.ts";
 import type { Key, Lang, T } from "../lib/i18n.ts";
+import { readOffered } from "../lib/offered.ts";
 import { th, td } from "./Sessions.tsx";
 import { Status } from "./Status.tsx";
 
@@ -15,7 +16,7 @@ export function Security({ t, lang, version }: { t: T; lang: Lang; version: stri
   const [view, setView] = useState<View | "error">();
   useEffect(() => {
     let alive = true;
-    fetch("/api/audit", { cache: "no-store" })
+    readOffered("/api/audit")
       .then((r) => (r.ok ? (r.json() as Promise<View>) : Promise.reject(new Error(String(r.status)))))
       .then((v) => alive && setView(v), () => alive && setView("error"));
     return () => { alive = false; };

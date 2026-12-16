@@ -5,7 +5,7 @@
 import type { Source } from "./control.ts";
 import { checkFields, STATUSES } from "./tasks.ts";
 
-export const ACTION_KINDS = ["task.create", "task.edit", "task.move", "task.handoff", "task.report", "task.ask", "lock.take", "lock.release", "channel.send", "webhook.send", "task.delegate", "task.review", "claude.connect", "claude.connect-undo", "repair.run"] as const;
+export const ACTION_KINDS = ["task.create", "task.edit", "task.move", "task.handoff", "task.report", "task.ask", "lock.take", "lock.release", "channel.send", "webhook.send", "task.delegate", "task.review", "claude.connect", "claude.connect-undo", "repair.run", "repair.share"] as const;
 export type ActionKind = (typeof ACTION_KINDS)[number];
 
 export interface ActionEnvelope {
@@ -132,12 +132,22 @@ const PARAMS: Record<ActionKind, (p: Record<string, unknown>) => Check> = {
   // P6-096: one repair of one part. The level is never a parameter: the core reads it from the steps. The handler
   // lives in the repair engine, so nobody else can run this kind, and the MCP server never lists it.
   "repair.run": (p) => {
-    const bad = onlyFields(p, ["remedy", "steps"]);
+    const bad = onlyFields(p, ["remedy", "steps", "symptom", "origin"]);
     if (bad !== undefined) return { error: bad };
     if (typeof p["remedy"] !== "string" || !REMEDY_ID.test(p["remedy"])) return { error: "the remedy is a short id" };
+    if (p["symptom"] !== undefined && (typeof p["symptom"] !== "string" || !REMEDY_ID.test(p["symptom"]))) return { error: "the symptom is a short id" };
+    if (p["origin"] !== undefined && p["origin"] !== "local" && p["origin"] !== "community") return { error: "the origin is local or community" };
     const steps = p["steps"];
     if (!Array.isArray(steps) || steps.length < 1 || steps.length > 5 || !steps.every((s) => typeof s === "string" && STEP_NAME.test(s))) return { error: "the steps are 1 to 5 step names" };
-    return { params: { remedy: p["remedy"], steps: [...steps] } };
+    return { params: { remedy: p["remedy"], steps: [...steps], ...(p["symptom"] === undefined ? {} : { symptom: p["symptom"] }), ...(p["origin"] === undefined ? {} : { origin: p["origin"] }) } };
+  },
+  // P6-107: one shared repair goes out to the project's public page. The file itself is not a parameter, only its id
+  // and its SHA-256; the handlers live with the sharing code, so nobody else can run this kind.
+  "repair.share": (p) => {
+    const bad = onlyFields(p, ["id", "sha256"]);
+    if (bad !== undefined) return { error: bad };
+    if (typeof p["id"] !== "string" || !REMEDY_ID.test(p["id"])) return { error: "the repair is a short id" };
+    return typeof p["sha256"] === "string" && /^[0-9a-f]{64}$/.test(p["sha256"]) ? { params: { id: p["id"], sha256: p["sha256"] } } : { error: "the file is named by its SHA-256" };
   },
   "webhook.send": (p) => {
     const bad = onlyFields(p, ["text"]) ?? text(p["text"], MAX_CHANNEL_TEXT, "the message");
@@ -151,6 +161,7 @@ function targetError(kind: ActionKind, target: unknown): string | undefined {
   if (kind === "channel.send") return typeof target === "string" && CHANNEL_NAME.test(target) ? undefined : "the target is a channel name";
   if (kind === "claude.connect" || kind === "claude.connect-undo") return target === "claude-code" ? undefined : "the target is claude-code";
   if (kind === "repair.run") return typeof target === "string" && PART.test(target) ? undefined : "the target is a part of ZenArch";
+  if (kind === "repair.share") return target === "REZGUI-FOUNDATION/ZenArch" ? undefined : "the target is the ZenArch repository";
   if (kind === "webhook.send") return typeof target === "string" && UUID.test(target) ? undefined : "the target is a webhook destination id";
   const bad = text(target, MAX_PATH, "the file path", true);
   if (bad !== undefined) return bad;

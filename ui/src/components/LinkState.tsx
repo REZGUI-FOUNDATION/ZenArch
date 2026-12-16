@@ -9,7 +9,7 @@ import type { Link, Phase } from "../lib/link.ts";
 import type { Kind } from "../lib/rows.ts";
 import { Shape } from "./Status.tsx";
 
-const SHAPE: Record<Phase, Kind | "done"> = { connecting: "idle", live: "working", lost: "stuck", repairing: "stuck", repaired: "done", needs: "needs", denied: "needs" };
+const SHAPE: Record<Phase, Kind | "done"> = { connecting: "idle", live: "working", lost: "stuck", repairing: "stuck", repaired: "done", needs: "needs", denied: "needs", parked: "idle" };
 const WORDS = [...(Object.keys(SHAPE) as Phase[]), "stopped"] as const;
 /** A stop on purpose is at rest, not a fault: its own word and the quiet shape (P6-111). */
 const wordOf = (link: Link): (typeof WORDS)[number] => (link.why === "stopped" ? "stopped" : link.phase);
@@ -42,6 +42,7 @@ export function LinkSay({ link, t }: { link: Link; t: T }) {
     : link.phase === "repairing" ? t("link.repairing")
     : link.phase === "repaired" ? `${t("link.repaired")}. ${t(`link.cause.${link.cause ?? "unknown"}`)}`
     : link.phase === "needs" ? `${t(NEEDS[link.why ?? "silent"][0])}. ${t(NEEDS[link.why ?? "silent"][1])}`
+    : link.phase === "parked" ? `${t("link.parked")}. ${t("link.parkedHow")}`
     : "";
   return <p role="status" className="sr-only">{text}</p>;
 }
@@ -49,15 +50,19 @@ export function LinkSay({ link, t }: { link: Link; t: T }) {
 interface CardProps { link: Link; seenAt: number | undefined; onRetry: () => void; t: T; lang: Lang }
 
 export function LinkCard({ link, seenAt, onRetry, t, lang }: CardProps) {
-  if (!down(link) && link.phase !== "repaired") return null;
+  const parked = link.phase === "parked";
+  // A waiting page that is looked at takes its turn in a moment: no card for that moment, unless the human pressed Retry.
+  if (parked ? link.trying && link.asked !== true : !down(link) && link.phase !== "repaired") return null;
   const safe = link.phase === "needs" && link.why === "safe";
   const needs = NEEDS[link.why ?? "silent"];
   const title = link.phase === "lost" ? t("link.lost", { n: tryNumber(link), max: TRIES })
+    : parked ? t("link.parked")
     : t(link.phase === "repairing" ? "link.repairing" : link.phase === "repaired" ? "link.repaired" : needs[0]);
   const picture = seenAt === undefined ? "" : t("link.lastPicture", { time: clock(new Date(seenAt).toISOString(), lang) });
   const more = link.phase === "lost" ? picture
     : link.phase === "repairing" ? `${t("link.repairingNow")} ${picture}`
     : link.phase === "repaired" ? t(`link.cause.${link.cause ?? "unknown"}`)
+    : parked ? `${t("link.parkedHow")} ${picture}`
     : t(needs[1]);
   const button = "flex min-h-10 shrink-0 items-center gap-2 rounded-md bg-ink px-3 py-1.5 text-sm font-semibold text-paper transition-transform duration-150 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 max-sm:min-h-11";
   return (

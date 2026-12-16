@@ -16,8 +16,8 @@ test("parsePlan: plan, connected and unreadable parse; a wrong shape is refused,
 });
 
 test("groupChanges: plain lines by kind, with a count", () => {
-  const g = groupChanges(["add Stop observer hook", "add SessionEnd observer hook", "add PreToolUse lock hook", "set the ZenArch status line wrapper", "allow the cockpit chat reply tool (x) without a prompt", "something new"]);
-  assert.deepEqual(g, [{ key: "observer", n: 2 }, { key: "lock", n: 1 }, { key: "status", n: 1 }, { key: "reply", n: 1 }, { key: "other", n: 1 }]);
+  const g = groupChanges(["add Stop observer hook", "add SessionEnd observer hook", "add PreToolUse lock hook", "add PermissionRequest decision hook", "set the ZenArch status line wrapper", "allow the cockpit chat reply tool (x) without a prompt", "something new"]);
+  assert.deepEqual(g, [{ key: "observer", n: 2 }, { key: "lock", n: 1 }, { key: "decide", n: 1 }, { key: "status", n: 1 }, { key: "reply", n: 1 }, { key: "other", n: 1 }]);
 });
 
 test("postConnect: ok after written or undone; a 409 carries the new plan; the undo reason is shown", async () => {

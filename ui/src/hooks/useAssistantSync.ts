@@ -2,7 +2,7 @@
 // On load: a choice saved on the server fills an empty browser choice. After that, a new choice in the browser
 // (welcome card or Settings) is saved to the server once; an unchanged choice sends nothing.
 import { useEffect, useRef, useState } from "react";
-import { getAssistant, saveAssistant } from "../lib/assistant.ts";
+import { getAssistant, isPhoneDoor, saveAssistant } from "../lib/assistant.ts";
 import type { AssistantChoice } from "../lib/assistant.ts";
 import type { Assistant } from "../lib/prefs.ts";
 
@@ -30,7 +30,7 @@ export function useAssistantSync(pref: Assistant | undefined, setPref: (a: Assis
     let alive = true;
     void getAssistant().then((r) => {
       if (!alive) return;
-      if (!r.ok) { setOffered(r.error !== "HTTP 404"); setReady(true); return; }
+      if (!r.ok) { setOffered(!isPhoneDoor(r.error)); setReady(true); return; }
       server.current = r.value.choice ?? null;
       if (latest.current === undefined && r.value.choice !== undefined) setPref(fromServer(r.value.choice));
       else push();

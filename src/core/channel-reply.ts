@@ -8,6 +8,7 @@ import { AuditLog } from "./audit.ts";
 import { type ChannelMessage, sendToChannel } from "./channel.ts";
 import { decisionForRef, decisionRefs } from "./channel-notice.ts";
 import { withRisk } from "./decision-risk.ts";
+import { endMovedOn } from "./decisions-moved.ts";
 import { type Behavior, listPending, MAX_MESSAGE, writeAnswer } from "./decisions.ts";
 import type { EventBus } from "./events.ts";
 import type { ActionOutcome } from "./request-action.ts";
@@ -31,6 +32,7 @@ export function parseReply(text: string): Reply {
 export function answerFromChat(home: string, m: ChannelMessage, now: Date = new Date()): string {
   const reply = parseReply(m.text);
   if ("help" in reply) return HELP;
+  endMovedOn(home, now);
   const pending = withRisk(listPending(home, now), home);
   const id = decisionForRef(decisionRefs(pending.map((p) => p.id)), reply.ref);
   const record = pending.find((p) => p.id === id);

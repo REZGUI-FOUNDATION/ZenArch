@@ -7,6 +7,7 @@ export const linkEn = {
   "link.word.repaired": "Restored",
   "link.word.needs": "Needs you",
   "link.word.denied": "Signed out",
+  "link.word.parked": "Waiting",
   "link.word.stopped": "Stopped",
   "link.lost": "Connection lost, try {n} of {max}",
   "link.lostSay": "Connection lost. Trying again.",
@@ -26,6 +27,8 @@ export const linkEn = {
   "link.safe": "ZenArch is in safe mode",
   "link.safeHow": "It did not stay up after several starts. The safe page shows why.",
   "link.safeOpen": "Open the safe page",
+  "link.parked": "This page waits",
+  "link.parkedHow": "Another page of this phone is live. This one goes on when you look at it.",
   "link.retry": "Retry",
   "link.trying": "Trying...",
 } as const;
@@ -38,6 +41,7 @@ export const linkAr: Record<keyof typeof linkEn, string> = {
   "link.word.repaired": "عاد الاتصال",
   "link.word.needs": "يحتاجك",
   "link.word.denied": "خرجت",
+  "link.word.parked": "تنتظر",
   "link.word.stopped": "متوقّف",
   "link.lost": "انقطع الاتصال، المحاولة {n} من {max}",
   "link.lostSay": "انقطع الاتصال. جارٍ المحاولة من جديد.",
@@ -57,6 +61,8 @@ export const linkAr: Record<keyof typeof linkEn, string> = {
   "link.safe": "ZenArch في الوضع الآمن",
   "link.safeHow": "لم يثبت بعد عدة محاولات تشغيل. الصفحة الآمنة تبيّن السبب.",
   "link.safeOpen": "افتح الصفحة الآمنة",
+  "link.parked": "هذه الصفحة تنتظر",
+  "link.parkedHow": "صفحة أخرى من هذا الهاتف مباشرة الآن. تُكمل هذه حين تنظر إليها.",
   "link.retry": "إعادة المحاولة",
   "link.trying": "جارٍ المحاولة...",
 };

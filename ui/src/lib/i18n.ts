@@ -20,6 +20,7 @@ import { pushEn } from "./i18n-push.ts";
 import { reviewEn } from "./i18n-review.ts";
 import { tasksEn } from "./i18n-tasks.ts";
 import { trustedEn } from "./i18n-trusted.ts";
+import { whyEn } from "./i18n-why.ts";
 import { wizardEn } from "./i18n-wizard.ts";
 
 export type Lang = "en" | "ar";
@@ -27,10 +28,7 @@ export type Lang = "en" | "ar";
 const en = {
   ...linkEn, ...guardianEn, ...inboxEn, ...haltEn, ...modeEn, ...policyEn, ...reviewEn, ...wizardEn,
   ...tasksEn, ...attentionEn, ...botsEn, ...connectEn, ...phoneEn, ...arrivedEn,
-  ...tasksEn,
-...trustedEn,
-  ...wizardEn, ...attentionEn, ...botsEn, ...connectEn, ...phoneEn, ...arrivedEn,
-...placesEn, ...captureEn, ...pushEn, ...budgetsEn,
+  ...placesEn, ...captureEn, ...pushEn, ...budgetsEn, ...whyEn, ...trustedEn,
   "tab.command": "Command",
   "tab.sessions": "Sessions",
   "tab.agents": "Agents",
@@ -203,6 +201,7 @@ const en = {
   "conn.refuse": "Refuse",
   "nav.label": "Sections",
   "level.label": "View level",
+  "settings.onPc": "The other settings are on the PC. This phone shows the ones it can use.",
   "settings.local": "Kept in this browser only. Nothing is sent anywhere.",
   "settings.language": "Language",
   "settings.browser": "Browser language",

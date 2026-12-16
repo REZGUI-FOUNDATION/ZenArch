@@ -84,6 +84,7 @@ export function classify(request, options = {}) {
   if (tool === "mcp__zenarch__webhook_send") return result("L2", "send-message", "sends a message to a webhook destination");
   if (tool === "mcp__zenarch__claude_connect") return result("L2", "change-security-settings", "connects Claude Code: adds ZenArch hooks to its settings");
   if (tool === "mcp__zenarch__claude_connect-undo") return result("L2", "change-security-settings", "undoes the connect: puts back the settings of Claude Code from the backup");
+  if (tool === "mcp__zenarch__repair_share") return result("L3", "publish", "opens a public issue on the project's page");
   if (tool.startsWith("mcp__")) return result("L2", "call-mcp-tool", "calls an MCP tool");
   return result("L2", "run-shell", "an action the table does not know");
 }
