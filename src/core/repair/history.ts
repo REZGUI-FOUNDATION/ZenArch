@@ -15,6 +15,8 @@ export const HISTORY_DAYS = 14;
 export const SHOWN = 30;
 const KEPT = 200;
 const MAX_BYTES = 32 * 1024 * 1024;
+/** The guardian writes how a start of the server went some seconds after it; until then that start is still running. */
+const SERVER_START_MS = 60_000;
 const MARK = Buffer.from(`"type":"${INCIDENT}"`);
 
 export type SeenIncident = Incident & { ts: string };
@@ -83,10 +85,16 @@ export class IncidentHistory {
     if (all.length > KEPT) all.splice(0, all.length - KEPT);
   }
 
+  /** Another process (the guardian) wrote an incident: read the files again at the next look. */
+  reread(): void {
+    this.#records = undefined;
+  }
+
   /** The newest picture of each try, newest first. */
   recent(limit: number = SHOWN): ShownIncident[] {
+    const fresh = new Date(this.#now().getTime() - SERVER_START_MS).toISOString();
     return foldIncidents(this.#load())
-      .map((i) => ({ ...i, interrupted: i.result === "started" && i.ts < this.#startedAt }))
+      .map((i) => ({ ...i, interrupted: i.result === "started" && i.ts < this.#startedAt && !(i.part === "server" && i.ts > fresh) }))
       .sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts))
       .reverse()
       .slice(0, limit);

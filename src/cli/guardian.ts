@@ -191,7 +191,9 @@ export class Guardian {
         const done = { ...this.#fault, ms: Math.round(performance.now() - began) };
         this.#fault = undefined;
         this.#say("The server runs again.");
-        void this.#record(done, "repaired");
+        void this.#record(done, "repaired").then(() => {
+          if (child.connected) child.send({ t: "recorded" } satisfies ToServer, () => undefined); // a closed pipe is seen by "exit"
+        });
       }
     });
     const look = setInterval(() => {

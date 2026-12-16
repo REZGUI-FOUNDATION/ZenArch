@@ -198,6 +198,14 @@ describe("zenarch serve --guardian (P6-093)", () => {
       const again = readServerFile(home)!;
       assert.equal(again.port, first.port);
       assert.equal(again.token, first.token);
+      // The guardian writes "repaired" after the server read the journal: the Health page must still say so.
+      const server = async (): Promise<{ result: string; interrupted: boolean } | undefined> => {
+        const r = await fetch(`http://127.0.0.1:${again.port}/api/health`, { headers: { "x-zenarch-token": again.token } }).catch(() => undefined);
+        const i = r?.ok === true ? ((await r.json()) as { incidents: { part: string; result: string; interrupted: boolean }[] }).incidents.find((x) => x.part === "server") : undefined;
+        return i === undefined ? undefined : { result: i.result, interrupted: i.interrupted };
+      };
+      assert.equal((await server())?.interrupted, false, "not called cut short while it starts");
+      assert.ok(await until(async () => (await server())?.result === "repaired", 20_000), "the page follows the guardian");
       process.env["ZENARCH_HOME"] = home;
       const out: string[] = [];
       assert.equal(await runStop([], { out: (s) => void out.push(s), err: (s) => void out.push(s) }), 0);

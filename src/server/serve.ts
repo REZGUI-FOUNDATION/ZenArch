@@ -107,7 +107,7 @@ export interface ServeOptions {
   /** False: no adapter and no channel, the "start without plugins" of the safe page (P6-094). Default true. */
   plugins?: boolean;
   /** The guardian that watches this server (P6-093); after an update it makes the new start, not this process. */
-  guardian?: Watched & { renew(port: number): Promise<void> };
+  guardian?: Watched & { renew(port: number): Promise<void>; onRecorded?(fn: () => void): void };
 }
 
 export interface Serving {
@@ -173,6 +173,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   const help = new UnknownFaults(options.home, repairs, history);
   const stream = createStream(options.home, { health: () => healthView(options.home, repairs, history, shared, new Date(), sharing, help) });
   repairs.onRecord = (data, at) => { history.add(data, at); stream.healthChanged(); };
+  options.guardian?.onRecorded?.(() => { history.reread(); stream.healthChanged(); });
   repairs.onRound = () => { stream.healthChanged(); void sharing.tick(); };
   sharing.onChange = () => stream.healthChanged();
   help.onChange = () => stream.healthChanged();
