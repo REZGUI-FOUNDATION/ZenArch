@@ -6,6 +6,8 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 
+import { evaluate } from "../../sensors/policy-engine.mjs";
+import { loadPolicySettings } from "../../sensors/policy-settings.mjs";
 import { redact } from "../../sensors/secrets.mjs";
 import { AuditLog } from "../audit.ts";
 import { isLive, readLink } from "../chat.ts";
@@ -44,8 +46,11 @@ export class UnknownRefused extends Error {
 export type HelpWaits = "no-lead" | "not-live" | "busy" | "stopped" | null;
 export interface UnknownView {
   faults: { part: string; symptom: Symptom; evidence: Evidence; since: string; why: UnknownFault["why"]; text: string; sha256: string }[];
-  /** The sessions the human may choose, by id, with the name of their folder only. */
-  leads: { id: string; project: string }[];
+  /**
+   * The sessions the human may choose, by id, with the name of their folder only. `canReport: false`: the policy stops
+   * the report of this session until the human lets it (docs/autonomy.md), so no answer can come back by itself.
+   */
+  leads: { id: string; project: string; canReport: boolean }[];
   waits: HelpWaits;
   /** Newest first. */
   asks: Ask[];
@@ -253,7 +258,13 @@ export class UnknownFaults {
       // a damaged list: no session may lead
     }
     const live = ids.filter((id) => isLive(this.#home, id.slice("session:".length)));
-    return { marked: ids.length, live: live.map((id) => ({ id, project: path.win32.basename(readLink(this.#home, id.slice("session:".length))?.cwd ?? "") })) };
+    return { marked: ids.length, live: live.map((id) => ({ id, project: path.win32.basename(readLink(this.#home, id.slice("session:".length))?.cwd ?? ""), canReport: this.#canReport(id.slice("session:".length)) })) };
+  }
+
+  /** What the policy says today about the report of this session. It is asked again when the report comes. */
+  #canReport(session: string): boolean {
+    const { settings, damaged } = loadPolicySettings(this.#home, this.#now());
+    return damaged.length === 0 && evaluate({ source: "agent", agent: session, trusted: false, mode: "normal", tool: "mcp__zenarch__task_report", input: {}, data: this.#home }, settings).decision === "allow";
   }
 
   #waits(leads: { marked: number; live: readonly unknown[] }): HelpWaits {
