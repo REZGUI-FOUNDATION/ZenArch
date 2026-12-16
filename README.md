@@ -38,7 +38,7 @@
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screens/cockpit-dark.webp">
     <img src="docs/assets/screens/cockpit-light.webp" width="100%" alt="The ZenArch cockpit in light mode, running zenarch demo with fake data: four tiles (needs you, working, stuck, idle), the Claude quota, a command map of sessions and agents around your assistant, the Needs you list and live activity.">
   </picture>
-  <br><sub>Real screenshot of <code>zenarch demo</code> (fake data). More: <a href="docs/assets/screens/zenarch-demo.webp">animated demo</a> · <a href="docs/assets/screens/chat-local-light.webp">chat</a> · <a href="docs/assets/screens/cockpit-arabic.webp">Arabic, right to left</a> · <a href="docs/assets/screens/cockpit-phone.webp">phone</a> · <a href="docs/assets/screens/needs-you.webp">a Needs you card</a></sub>
+  <br><sub>Real screenshot of <code>zenarch demo</code> (fake data). More: <a href="docs/assets/screens/zenarch-demo.webp">animated demo</a> · <a href="docs/assets/screens/chat-local-light.webp">chat</a> · <a href="docs/assets/screens/cockpit-arabic.webp">Arabic, right to left</a> · <a href="docs/assets/screens/cockpit-phone.webp">phone</a> · <a href="docs/assets/screens/decisions.webp">a decision</a> · <a href="docs/assets/screens/tasks.webp">tasks</a> · <a href="docs/assets/screens/health.webp">health</a></sub>
 </p>
 
 <p align="center"><img src="docs/assets/diagrams/hero.svg" width="100%" alt="ZenArch, the human gateway to everything: one human at the top, in command, with a normal and a godmode switch; ZenArch in the middle; signals flowing up from coding agents, agent companies, models, bots and channels, your computer, and later home and devices. What needs you flows up; your decisions flow down."></p>
@@ -62,6 +62,8 @@ ZenArch (say "Zen-Arc") is **a harness, not a model**: a local web cockpit where
 <p align="center"><img src="docs/assets/diagrams/promise.svg" width="100%" alt="The ZenArch promise, four pillars: native with no keys; you decide; everything is a plugin; light, for everyone."></p>
 
 ## What works today
+
+<p align="center"><img src="docs/assets/screens/zenarch-demo.webp" width="100%" alt="Animated tour of zenarch demo with fake data: the cockpit, the Needs you page with a permission request, the answer Allow, the task board, the audit log, the Health page, a chat with a local model, then the cockpit in Arabic."></p>
 | You can | More |
 |---|---|
 | See every Claude Code session and agent company on one screen, with what waits for you first | [ui.md](docs/ui.md) |
@@ -151,7 +153,7 @@ zenarch update      # check for a newer version (only when you run it)
 - Tried live on Windows only. macOS and Linux are not checked live yet (P1-017, P1-018).
 
 ### Chat with Claude from the cockpit
-<p align="center"><img src="docs/assets/screens/zenarch-demo.webp" width="100%" alt="Animated demo of zenarch demo with fake data: the cockpit overview, switching the chat to a local model, typing a question, the reply streaming in with a code block, then a new Needs you card appearing."></p>
+<p align="center"><img src="docs/assets/screens/chat-local-light.webp" width="100%" alt="Cockpit chat with a local model on demo data: the question, then a Markdown reply with a TypeScript code block and a table."></p>
 
 Type in the cockpit's command bar; a Claude Code session you started in a terminal answers there. Run `zenarch setup --yes` once (it also allows the chat reply tool, `mcp__zenarch__zenarch_reply`, and nothing else), register the MCP server once, then start the session:
 ```
