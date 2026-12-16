@@ -57,7 +57,7 @@
 
 /* The phone layout (P6-005). --bar and --head are the heights of its two bars with the phone's own safe area; what sticks to the
    bottom sits on it, and a field or a focused element scrolls clear of both bars. 40rem is Tailwind's `sm`. */
-:root { --bar: 0px; }
+@property --bar { syntax: "<length>"; inherits: true; initial-value: 0px; }
 body { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
 [dir="rtl"] body { padding-inline: env(safe-area-inset-right) env(safe-area-inset-left); }
 @media (width < 40rem) {
@@ -70,12 +70,18 @@ body { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
   input, select, textarea { font-size: 1rem; }
   /* A long option never makes the page wider than the phone. */
   fieldset, select { min-width: 0; }
-  select { max-width: 100%; }
+  label, select { max-width: 100%; }
 }
-/* On a touch screen a focused text field means the keyboard is up: the bar steps aside and gives its room back. */
+/* On a touch screen a focused text field means the keyboard is up: the bar steps aside and gives its room back. It
+   comes back a moment after the field lost the focus, so a button next to the field does not move under the finger. */
 @media (width < 40rem) and (pointer: coarse) {
-  :root:has(textarea:focus, input:not([type="checkbox"], [type="radio"], [type="file"]):focus) { --bar: 0px; }
-  :root:has(textarea:focus, input:not([type="checkbox"], [type="radio"], [type="file"]):focus) .phone-bar { display: none; }
+  :root { transition: --bar 0s 200ms; }
+  .phone-bar { transition: visibility 0s 200ms; }
+  :root:has(textarea:focus, input:not([type="checkbox"], [type="radio"], [type="file"]):focus) {
+    --bar: 0px;
+    transition-delay: 0s;
+    .phone-bar { visibility: hidden; transition-delay: 0s; }
+  }
 }
 
 /* Quota meters: native <progress>, ink on hairline. Never a status colour. */

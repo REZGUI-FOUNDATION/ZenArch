@@ -52,7 +52,7 @@ export function DecisionCard({ d, t, now, order, page = false }: { d: Decision; 
       </p>
       <p className="mt-1 flex flex-wrap items-center gap-2 text-sm"><RiskMark level={d.risk} t={t} wide /><span>{t(effect.key, effect.vars)}</span></p>
       {d.input !== "" && <pre dir="ltr" className="mt-2 overflow-x-auto whitespace-pre-wrap break-all rounded-md bg-raised px-2 py-1.5 font-mono text-xs">{d.input}</pre>}
-      <p className="mt-2 flex flex-wrap items-baseline gap-x-2 text-sm text-stone">
+      <p className="mt-2 flex flex-wrap items-baseline gap-x-2 text-sm text-stone max-sm:mb-3">
         <span>{name !== undefined ? t("decision.from", { project: name }) : t("decision.fromSession")}</span>
         {d.session !== undefined && <bdi className="font-mono text-xs">{d.session.slice(0, 8)}</bdi>}
         {d.mode !== undefined && d.mode !== "default" && <span className="text-xs">{t("decision.mode", { mode: d.mode })}</span>}

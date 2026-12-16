@@ -23,7 +23,7 @@ export function PhoneHeader({ screen, link, linkWord, needs, t }: HeadProps) {
       {under ? (
         <a href="#more" aria-label={t("places.back")} className="-ms-3 grid size-11 shrink-0 place-items-center rounded-full text-stone active:scale-[0.97]"><ChevronLeft size={22} className="rtl:rotate-180" aria-hidden /></a>
       ) : <Mark size={24} />}
-      <div className="min-w-26 flex-1">
+      <div className="min-w-22 flex-1">
         <h1 className="truncate text-lg leading-6 font-semibold tracking-tight">{t(`tab.${screen}` as Key)}</h1>
         <p role="status" className="flex items-center gap-1.5 text-xs text-stone">
           {link !== "denied" && <Shape kind={link === "live" ? "working" : link === "lost" ? "stuck" : "idle"} />}
