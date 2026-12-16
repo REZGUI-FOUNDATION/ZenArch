@@ -111,7 +111,7 @@ export function Connections({ t, lang, version }: { t: T; lang: Lang; version: s
                 <tr key={r.id} className="border-b border-hairline last:border-0">
                   <td className={td}><bdi>{r.name}</bdi></td>
                   <td className={td}>{r.kind}</td>
-                  <td className={td}>
+                  <td className={`${td} [&>span]:whitespace-normal`}>
                     {r.revoked ? <span className="text-stone">{t("conn.revoked")}</span>
                       : r.state && r.quiet ? <Quiet r={r} onView={setView} t={t} lang={lang} />
                       : r.state ? <Status kind={STATE[r.state] ?? "idle"} word={`${r.state}${r.message ? `: ${r.message}` : ""}${r.lastEvent ? ` (${clock(r.lastEvent, lang)})` : ""}`} />
