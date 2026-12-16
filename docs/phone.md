@@ -56,7 +56,7 @@ ZenArch makes no certificate. You bring one your phone already trusts, for examp
 1. Turn phone access **off** in Settings.
 2. In `<home>/control/phone.json`, add the full paths: `"cert": "<full path of the certificate>"` and `"key": "<full path of the key>"`. Both or neither. On Windows write the paths with `/` or with `\\`, as JSON needs.
 3. Turn phone access **on**. Settings says "This door uses HTTPS." If the files cannot be read, the door stays closed and Settings says it did not open.
-4. Pair again at the `https://` address. Settings still shows `http://` there: type `https://` yourself.
+4. Pair again at the `https://` address. Settings shows it.
 
 There is no field for this in Settings yet. The address in the browser is still the IP address you picked: the second door answers to that address only, so the certificate must cover it. A certificate for a name alone makes the browser warn.
 
@@ -70,7 +70,7 @@ There is no field for this in Settings yet. The address in the browser is still 
 
 - **"This phone is not paired":** it was never paired, was revoked, or its 30 days are over. Pair it again.
 - **Nothing loads:** the phone is on another network, the PC sleeps, its address changed (pick the new one in Settings), or the PC's firewall blocks the port.
-- **"Link lost":** the page tries again by itself after a few seconds. A phone may make 60 data requests a minute.
+- **"Link lost":** the page tries again by itself after a few seconds. A phone may make 60 data requests a minute, and keep 3 pages live at once: a fourth pauses the oldest until you look at it again.
 
 ## Not checked yet
 
