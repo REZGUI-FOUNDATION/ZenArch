@@ -8,11 +8,12 @@
 // UTF-8 character that crosses a chunk border is never broken.
 // The store keeps cursors in <home>/adapters/claude-code/cursors.json (atomic write, owner-only).
 
-import { closeSync, fstatSync, mkdirSync, openSync, readFileSync, readSync, renameSync, writeFileSync } from "node:fs";
+import { closeSync, fstatSync, mkdirSync, openSync, readFileSync, readSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 
 import { resolveInside } from "../../core/paths.ts";
+import { replaceFile } from "../../sensors/replace-file.mjs";
 
 const NEWLINE = 0x0a;
 const CARRIAGE_RETURN = 0x0d;
@@ -165,7 +166,7 @@ export class CursorStore {
     const body = JSON.stringify({ v: 1, savedAt: Date.now(), cursors: Object.fromEntries(this.#cursors) });
     const tmp = `${target}.${process.pid}.tmp`;
     writeFileSync(tmp, body, { mode: 0o600 });
-    renameSync(tmp, target);
+    replaceFile(tmp, target);
   }
 }
 

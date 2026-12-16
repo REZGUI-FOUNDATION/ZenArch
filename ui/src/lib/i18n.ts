@@ -5,6 +5,7 @@ import { ar } from "./i18n-ar.ts";
 import { arrivedEn } from "./i18n-arrived.ts";
 import { attentionEn } from "./i18n-attention.ts";
 import { botsEn } from "./i18n-bots.ts";
+import { budgetsEn } from "./i18n-budgets.ts";
 import { connectEn } from "./i18n-connect.ts";
 import { haltEn } from "./i18n-halt.ts";
 import { inboxEn } from "./i18n-inbox.ts";
@@ -19,7 +20,10 @@ import { wizardEn } from "./i18n-wizard.ts";
 export type Lang = "en" | "ar";
 
 const en = {
-  ...inboxEn, ...haltEn, ...policyEn, ...pushEn, ...reviewEn, ...phoneEn,
+  ...inboxEn, ...haltEn, ...policyEn, ...pushEn, ...reviewEn, ...wizardEn, ...attentionEn,
+  ...botsEn, ...connectEn, ...budgetsEn, ...modeEn, ...tasksEn, ...phoneEn,
+  ...arrivedEn,
+...phoneEn,
   ...modeEn, ...wizardEn, ...arrivedEn, ...attentionEn, ...botsEn, ...connectEn,
   ...tasksEn,
   "tab.command": "Command",
@@ -230,14 +234,14 @@ const en = {
   "col.error": "Error",
   "security.server": "This server",
   "security.local": "Listens on 127.0.0.1 only: no other machine can reach it.",
-  "security.readOnly": "Read only: it accepts GET and HEAD and refuses every change.",
+  "security.readOnly": "Reading needs no confirmation. A change is accepted only on the cockpit's write routes (answers, tasks, settings, stop and a few more): each needs the token and a same-origin request, is made by you and is written to the audit log. Every other path accepts GET and HEAD only.",
   "security.token": "Access needs the start URL's token, kept as an HttpOnly cookie.",
   "security.csp": "A strict content security policy: no script, style or font from outside.",
   "security.noTelemetry": "No telemetry: nothing about you leaves this machine.",
   "security.audit": "Audit log",
   "security.chainOk": "Chain intact: {n} entries checked.",
   "security.chainBroken": "Chain broken at {day}, line {line}: {reason}.",
-  "security.empty": "No entries yet. Phase 1 only reads, so ZenArch has done nothing that needs a record.",
+  "security.empty": "No entries yet. Every change you make here is recorded as soon as it happens.",
   "security.unreadable": "The audit log could not be read. Reload the page; if it stays, restart npm run serve.",
   "col.seq": "No.",
   "col.time": "Time",

@@ -3,7 +3,7 @@
 Two guards that watch what agents do without slowing them down. Design: [docs/design/P4-006-budgets-secret-check.md](design/P4-006-budgets-secret-check.md).
 
 ## Budgets
-> State (16/12/2026): the rules, the check, the counters and the stop are built. A `stop` budget makes the policy engine deny the session's next request, with the reason, and audits it. By default no budget stops anything; one warn-only line appears under "Needs you" when the status line reports the 5-hour limit at 80 % or more. A rule you write for `limit-5h-percent` replaces it. There is no Settings card yet; `POST /api/budgets` is the way (see below).
+> State (16/12/2026): the rules, the check, the counters and the stop are built. A `stop` budget makes the policy engine deny the session's next request, with the reason, and audits it. By default no budget stops anything; one warn-only line appears under "Needs you" when the status line reports the 5-hour limit at 80 % or more. A rule you write for `limit-5h-percent` replaces it. You set the rules in Settings, in the Budgets card.
 
 A budget rule:
 ```json
