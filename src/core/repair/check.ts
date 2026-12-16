@@ -17,6 +17,7 @@ export const SYMPTOMS = [
   "disk-low", "disk-full", "audit-tail-damaged", "audit-clock-back", "document-damaged", "index-unreadable",
   "sensors-missing", "sensors-partial", "sensors-moved", "sensors-silent", "settings-unreadable",
   "plugin-stopped", "adapter-silent", "check-failed", "check-slow",
+  "server-stopped", "server-frozen", // named by the guardian (P6-093), not by a check: a dead server checks nothing
 ] as const;
 export type Symptom = (typeof SYMPTOMS)[number];
 

@@ -34,7 +34,7 @@ function setup(remedies: Remedy[], steps: Record<string, Step>, areaCheck?: Chec
   const ok = (part: string): Finding[] => [{ part, state: "ok", evidence: {} }];
   const index: Check = areaCheck ?? (() => (world.broken ? [{ part: "index", state: "broken", symptom: "index-unreadable", evidence: { n: 1 } }] : ok("index")));
   const health = new Health(ctx, { disk: () => (world.free < 1 ? [{ part: "disk", state: "broken", symptom: "disk-full", evidence: {} }] : ok("disk")), audit: () => ok("audit"), control: () => ok("control"), sensors: () => ok("sensors"), plugin: () => [], adapter: () => [], index });
-  const engine = new RepairEngine(ctx, health, { remedies: [...remedies, ...REMEDIES], steps, confirmMs: 0 });
+  const engine = new RepairEngine(ctx, health, { remedies: [...remedies, ...REMEDIES.filter((r) => r.symptom.startsWith("disk-"))], steps, confirmMs: 0 });
   const records = () => new Journal(home).readAll().records.filter((r) => r.type === INCIDENT);
   return { home, world, engine, health, records, results: () => foldIncidents(records()).map((i) => `${i.try} ${i.remedy} ${i.result}`) };
 }
@@ -42,7 +42,7 @@ const part = (e: RepairEngine) => e.state().find((p) => p.part === "index")!;
 
 describe("the repair engine (P6-096)", () => {
   it("repairs, and the record says what happened", async () => {
-    const t = setup([remedy("rebuild", ["index.rebuild"])], { "index.rebuild": () => ((t.world.broken = false), () => undefined) });
+    const t = setup([remedy("rebuild", ["index.remove"])], { "index.remove": () => ((t.world.broken = false), () => undefined) });
     await t.engine.round();
     assert.deepEqual([part(t.engine).state, part(t.engine).repair], ["ok", "none"]);
     const all = t.records();
@@ -50,7 +50,7 @@ describe("the repair engine (P6-096)", () => {
     const { incident, ms, steps, ...rest } = all[1]!.data as Incident;
     assert.match(incident, /^inc-[0-9a-f]{8}$/);
     assert.equal(typeof ms, "number");
-    assert.deepEqual(steps.map((s) => [s.step, s.ok]), [["index.rebuild", true]]);
+    assert.deepEqual(steps.map((s) => [s.step, s.ok]), [["index.remove", true]]);
     assert.deepEqual(rest, { v: 1, try: 1, part: "index", state: "broken", symptom: "index-unreadable", evidence: { n: 1 }, cause: "test", remedy: "rebuild", level: 2, result: "repaired", allowed: "alone", rule: "repair-level", after: { state: "ok", symptom: null } });
     assert.equal(foldIncidents(all).length, 1);
     assert.ok(new AuditLog(t.home).verify().ok);
@@ -59,10 +59,10 @@ describe("the repair engine (P6-096)", () => {
   });
 
   it("a remedy that lies is caught by the check, rolled back in reverse order, and the next one follows", async () => {
-    const t = setup([remedy("liar", ["plugin.start", "index.rebuild"]), remedy("honest", ["adapter.slow"])], {
+    const t = setup([remedy("liar", ["plugin.start", "index.remove"]), remedy("honest", ["document.own"])], {
       "plugin.start": () => (t.world.log.push("a"), () => void t.world.log.push("undo a")),
-      "index.rebuild": () => (t.world.log.push("b"), () => void t.world.log.push("undo b")),
-      "adapter.slow": () => ((t.world.broken = false), () => undefined),
+      "index.remove": () => (t.world.log.push("b"), () => void t.world.log.push("undo b")),
+      "document.own": () => ((t.world.broken = false), () => undefined),
     });
     await t.engine.round();
     assert.deepEqual(t.world.log, ["a", "b", "undo b", "undo a"]);
@@ -70,12 +70,12 @@ describe("the repair engine (P6-096)", () => {
   });
 
   it("a step that fails puts back the earlier steps; a rollback that fails says so; no error text is kept", async () => {
-    const t = setup([remedy("half", ["plugin.start", "index.rebuild"]), remedy("stuck", ["plugin.start"])], {
+    const t = setup([remedy("half", ["plugin.start", "index.remove"]), remedy("stuck", ["plugin.start"])], {
       "plugin.start": () => (t.world.log.push("a"), () => {
         t.world.log.push("undo a");
         if (t.world.log.length > 2) throw new Error("no");
       }),
-      "index.rebuild": () => {
+      "index.remove": () => {
         throw new Error(`cannot open ${t.home}`);
       },
     });
@@ -94,7 +94,7 @@ describe("the repair engine (P6-096)", () => {
     const ctx = checkContext(t.home, { now: () => t.world.now, freeBytes: async () => 1e12 });
     const none: Check = () => [];
     const health = new Health(ctx, { disk: none, audit: none, control, index: none, sensors: none, plugin: none, adapter: none });
-    const engine = new RepairEngine(ctx, health, { confirmMs: 0, remedies: [{ id: "x", symptom: "document-damaged", cause: "c", steps: ["index.rebuild"] }], steps: { "index.rebuild": () => ((blind = true), () => void t.world.log.push("undo")) } });
+    const engine = new RepairEngine(ctx, health, { confirmMs: 0, remedies: [{ id: "x", symptom: "document-damaged", cause: "c", steps: ["index.remove"] }], steps: { "index.remove": () => ((blind = true), () => void t.world.log.push("undo")) } });
     await engine.round(["control"]);
     assert.deepEqual(t.results(), ["1 x rolled-back"]);
     assert.deepEqual(t.world.log, ["undo"]);
@@ -102,13 +102,13 @@ describe("the repair engine (P6-096)", () => {
 
   it("a fault that passes by itself is left alone", async () => {
     let looks = 0;
-    const t = setup([remedy("rebuild", ["index.rebuild"])], { "index.rebuild": () => assert.fail("must not act") }, () => (++looks === 1 ? [{ part: "index", state: "broken", symptom: "index-unreadable", evidence: {} }] : [{ part: "index", state: "ok", evidence: {} }]));
+    const t = setup([remedy("rebuild", ["index.remove"])], { "index.remove": () => assert.fail("must not act") }, () => (++looks === 1 ? [{ part: "index", state: "broken", symptom: "index-unreadable", evidence: {} }] : [{ part: "index", state: "ok", evidence: {} }]));
     await t.engine.round();
     assert.deepEqual(t.results(), []);
   });
 
   it("a loop of faults ends set aside after three tries in ten minutes, also when each try works; the human brings it back", async () => {
-    const t = setup([remedy("rebuild", ["index.rebuild"])], { "index.rebuild": () => ((t.world.broken = false), () => undefined) });
+    const t = setup([remedy("rebuild", ["index.remove"])], { "index.remove": () => ((t.world.broken = false), () => undefined) });
     for (let i = 0; i < 6; i++) {
       t.world.broken = true;
       t.world.now = new Date(t.world.now.getTime() + 60_000);
@@ -151,7 +151,7 @@ describe("the repair engine (P6-096)", () => {
   });
 
   it("the emergency stop holds levels 1 to 3 and lets level 0 look; after a resume the repair goes on", async () => {
-    const t = setup([remedy("look", ["adapter.retry"]), remedy("rebuild", ["index.rebuild"])], { "adapter.retry": () => (t.world.log.push("look"), () => undefined), "index.rebuild": () => ((t.world.broken = false), () => undefined) });
+    const t = setup([remedy("look", ["adapter.retry"]), remedy("rebuild", ["index.remove"])], { "adapter.retry": () => (t.world.log.push("look"), () => undefined), "index.remove": () => ((t.world.broken = false), () => undefined) });
     halt(t.home, HUMAN, t.world.now);
     await t.engine.round();
     await t.engine.round();
@@ -164,7 +164,7 @@ describe("the repair engine (P6-096)", () => {
   });
 
   it("with a full disk nothing that writes is tried, and the human is told once", async () => {
-    const t = setup([remedy("rebuild", ["index.rebuild"])], { "index.rebuild": () => assert.fail("must not act") });
+    const t = setup([remedy("rebuild", ["index.remove"])], { "index.remove": () => assert.fail("must not act") });
     t.world.free = 0;
     await t.engine.round();
     await t.engine.round();
@@ -172,7 +172,7 @@ describe("the repair engine (P6-096)", () => {
   });
 
   it("with a damaged audit log nothing above level 0 runs", async () => {
-    const t = setup([remedy("rebuild", ["index.rebuild"])], { "index.rebuild": () => assert.fail("must not act") });
+    const t = setup([remedy("rebuild", ["index.remove"])], { "index.remove": () => assert.fail("must not act") });
     mkdirSync(path.join(t.home, "audit"));
     writeFileSync(path.join(t.home, "audit", "2026-12-16.jsonl"), '{"v":1,');
     await t.engine.round();

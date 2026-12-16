@@ -5,6 +5,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { defaultSensorPaths, planInstall } from "../src/adapters/claude-code/setup.ts";
+import { readAccepted, recordAccepted } from "../src/adapters/claude-code/sensors-accepted.ts";
+import { writeDoc } from "../src/core/control.ts";
 import { runUninstall, type UninstallDeps } from "../src/cli/uninstall.ts";
 
 function setup(withHooks: boolean): { deps: UninstallDeps; dir: string; icon: { removed: number }; out: string[]; err: string[]; io: { out(s: string): void; err(s: string): void } } {
@@ -62,4 +64,17 @@ test("nothing to remove: no settings write, no backup; a failing step gives exit
 test("bad arguments: usage, exit 2", () => {
   const s = setup(false);
   assert.equal(runUninstall(["--force"], s.io, s.deps), 2);
+});
+
+test("an earlier yes to the sensors becomes a removal; nothing else in the data folder changes (P6-098)", () => {
+  const s = setup(true);
+  writeDoc(s.deps.home, "limits", { v: 1 });
+  recordAccepted(s.deps.home, defaultSensorPaths());
+  const limits = readFileSync(path.join(s.deps.home, "control", "limits.json"), "utf8");
+  assert.equal(runUninstall([], s.io, s.deps), 0);
+  assert.equal(readAccepted(s.deps.home, defaultSensorPaths()), "yes", "showing the plan changes nothing");
+  assert.equal(runUninstall(["--yes"], s.io, s.deps), 0);
+  assert.equal(readAccepted(s.deps.home, defaultSensorPaths()), "no");
+  assert.equal(readFileSync(path.join(s.deps.home, "control", "limits.json"), "utf8"), limits);
+  assert.deepEqual(readdirSync(path.join(s.deps.home, "control")).filter((n) => n.endsWith(".json")).sort(), ["limits.json", "sensors-accepted.json"]);
 });

@@ -125,7 +125,8 @@ export function reconnect(deps: ReconnectDeps): Reconnect {
         settle = setTimeout(() => tell({ type: "settled" }), SETTLE_MS);
       });
     };
-    opened.onerror = () => (up && !down(link) ? lost() : failed("silent"));
+    // ZenArch answered a moment ago: a stream refused to a waiting page is the phone's limit (EventSource hides the 429), not a loss.
+    opened.onerror = () => (up && !down(link) ? lost() : failed(link.phase === "parked" ? "busy" : "silent"));
   };
   void attempt();
 
