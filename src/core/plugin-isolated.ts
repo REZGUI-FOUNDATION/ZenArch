@@ -11,6 +11,8 @@ import type { Manifest } from "./manifest.ts";
 import { resolveInside } from "./paths.ts";
 import { IsolatedPlugin } from "./plugin-host.ts";
 import { PluginSupervisor } from "./plugin-supervisor.ts";
+import { item } from "./repair/check.ts";
+import type { LiveParts } from "./repair/live.ts";
 import { type Plugin, PluginError } from "./registry.ts";
 
 export interface IsolateOptions {
@@ -21,7 +23,13 @@ export interface IsolateOptions {
   memoryMb?: number;
   /** Restart wait, for tests (plugin-supervisor.ts default). */
   backoffMs?: (n: number) => number;
+  /** How long a plugin must stay up after a repair, for tests (default 5 s). */
+  stayMs?: number;
+  /** Where the plugin reports its state for the health checks (P6-095). */
+  live?: LiveParts;
 }
+
+const STAY_MS = 5000;
 
 /** The plugin's own data folder: <home>/plugins-data/<name>. */
 export function pluginDataDir(home: string, name: string): string {
@@ -52,7 +60,10 @@ export function isolatedPlugin(manifest: Manifest, pluginDir: string, entry: str
             bus: o.bus,
             events: o.events,
             ...(o.memoryMb ? { memoryMb: o.memoryMb } : {}),
-            onExit,
+            onExit: (code, stopped) => {
+              onExit(code, stopped);
+              if (supervisor.gaveUp) o.live?.onFault("plugin");
+            },
             onProblem: (p) => {
               if (p.kind === "denied") audit.append({ actor: "zenarch", action: "plugin.isolated.denied", target: manifest.name, detail: { detail: p.detail.slice(0, 300) } });
             },
@@ -60,6 +71,15 @@ export function isolatedPlugin(manifest: Manifest, pluginDir: string, entry: str
       });
       audit.append({ actor: "zenarch", action: "plugin.isolated.start", target: manifest.name, detail: { dataDir } });
       ctx.onDispose(() => supervisor.disable());
+      const unlist = o.live?.add(`plugin:${item(manifest.name)}`, {
+        start: () => supervisor.startOnce(o.stayMs ?? STAY_MS),
+        finding: () => {
+          const evidence = { state: supervisor.state, restarts: supervisor.restarts };
+          if (supervisor.gaveUp) return { state: "broken", symptom: "plugin-stopped", evidence };
+          return { state: "ok", evidence };
+        },
+      });
+      if (unlist !== undefined) ctx.onDispose(unlist);
       await supervisor.enable({ ...ctx.options });
     },
   };

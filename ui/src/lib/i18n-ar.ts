@@ -4,10 +4,13 @@ import { arrivedAr } from "./i18n-arrived.ts";
 import { attentionAr } from "./i18n-attention.ts";
 import { botsAr } from "./i18n-bots.ts";
 import { budgetsAr } from "./i18n-budgets.ts";
+import { captureAr } from "./i18n-capture.ts";
 import { connectAr } from "./i18n-connect.ts";
+import { guardianAr } from "./i18n-guardian.ts";
 import { haltAr } from "./i18n-halt.ts";
 import { inboxAr } from "./i18n-inbox.ts";
 import { phoneAr } from "./i18n-phone.ts";
+import { placesAr } from "./i18n-places.ts";
 import { modeAr } from "./i18n-mode.ts";
 import { policyAr } from "./i18n-policy.ts";
 import { pushAr } from "./i18n-push.ts";
@@ -17,14 +20,12 @@ import { trustedAr } from "./i18n-trusted.ts";
 import { wizardAr } from "./i18n-wizard.ts";
 
 export const ar: Record<Key, string> = {
-  ...inboxAr, ...haltAr, ...modeAr, ...policyAr, ...pushAr, ...reviewAr, ...wizardAr, ...attentionAr,
-  ...botsAr, ...connectAr, ...budgetsAr, ...modeAr, ...tasksAr, ...phoneAr,
-  ...arrivedAr,
-...phoneAr,
-  ...modeAr, ...wizardAr, ...arrivedAr, ...attentionAr, ...botsAr, ...connectAr,
+  ...guardianAr, ...inboxAr, ...haltAr, ...modeAr, ...policyAr, ...reviewAr, ...wizardAr,
+  ...tasksAr, ...attentionAr, ...botsAr, ...connectAr, ...phoneAr, ...arrivedAr,
   ...tasksAr,
 ...trustedAr,
   ...wizardAr, ...attentionAr, ...botsAr, ...connectAr, ...phoneAr, ...arrivedAr,
+...placesAr, ...captureAr, ...pushAr, ...budgetsAr,
   "tab.command": "القيادة",
   "tab.sessions": "الجلسات",
   "tab.agents": "الوكلاء",
@@ -239,6 +240,7 @@ export const ar: Record<Key, string> = {
   "security.noTelemetry": "بلا قياس عن بُعد: لا شيء عنك يغادر هذا الجهاز.",
   "security.audit": "سجل التدقيق",
   "security.chainOk": "السلسلة سليمة: فُحص {n} قيد.",
+  "security.chainExplained": "السلسلة متصلة، وفيها انقطاعات مفسَّرة عددها {breaks}: فُحص {n} قيد. آخرها في {file}، السطر {line}. شغّل zenarch audit verify لترى السبب.",
   "security.chainBroken": "السلسلة مكسورة في {day}، السطر {line}: {reason}.",
   "security.empty": "لا قيود بعد. كل تغيير تجريه هنا يُسجَّل فور حدوثه.",
   "security.unreadable": "تعذّرت قراءة سجل التدقيق. أعد تحميل الصفحة؛ وإن بقي، أعد تشغيل npm run serve.",

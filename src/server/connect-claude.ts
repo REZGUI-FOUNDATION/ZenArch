@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { claudeConfigDir, defaultEnv } from "../adapters/claude-code/discover.ts";
 import type { Env } from "../adapters/claude-code/discover.ts";
+import { recordAccepted } from "../adapters/claude-code/sensors-accepted.ts";
 import { defaultSensorPaths, planInstall, writeSettings } from "../adapters/claude-code/setup.ts";
 import type { SensorPaths } from "../adapters/claude-code/setup.ts";
 import type { Route } from "./http.ts";
@@ -90,11 +91,12 @@ export type ConnectResult =
   | { written: false; plan: ConnectPlan };
 
 /** Re-read the file and rebuild the plan; write only when its id is the one the human saw. The audit goes first. */
-export function applyConnectPlan(wanted: string, options: ConnectPlanOptions, hooks: { audit: (changes: string[]) => void; record?: (s: ConnectState) => void }, now: Date = new Date()): ConnectResult {
+export function applyConnectPlan(wanted: string, options: ConnectPlanOptions, hooks: { audit: (changes: string[]) => void; record?: (s: ConnectState) => void; accepted?: () => void }, now: Date = new Date()): ConnectResult {
   const { plan, next } = compute(options);
   if (plan.state !== "plan" || next === undefined || plan.planId !== wanted) return { written: false, plan };
   hooks.audit(plan.changes);
   const backup = writeSettings(plan.file, next, now);
+  hooks.accepted?.();
   // What the undo needs to check later: hashes and the backup's base name, never the text. No record, no undo.
   let undo = false;
   try {
@@ -119,6 +121,7 @@ export function connectClaudeRoute(home: string, options: ConnectPlanOptions = {
       applyConnectPlan(String(_action.params["plan"]), options, {
         audit: (changes) => void new AuditLog(h).append({ actor: "human", action: "claude.connect", target: "claude-code", detail: { changes } }, { at: now }),
         record: (s) => saveConnectState(h, s),
+        accepted: () => void recordAccepted(h, options.sensors ?? defaultSensorPaths(), now),
       }, now);
     const out = await requestAction({ kind: "claude.connect", target: "claude-code", params: b, source: { kind: "human" } }, { home, handlers: { "claude.connect": handler } });
     if (out.outcome === "done") {

@@ -10,7 +10,7 @@
 // waits for the next tick). A new day, a file that shrank or was replaced starts the fold again. With no stop
 // rule it reads no journal at all. The document carries its time: the hooks ignore one older than 24 hours
 // (policy-settings.mjs), so a stop never outlives its reason when the server is off.
-import { statSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 
 import { readNew } from "../adapters/claude-code/cursor.ts";
 import type { Cursor } from "../adapters/claude-code/cursor.ts";
@@ -118,7 +118,9 @@ export class BudgetStopWatcher {
     }
     const changed = JSON.stringify(next) !== JSON.stringify(before.stops);
     const old = Object.keys(next).length > 0 && now.getTime() - before.at >= REFRESH_MS;
-    if (changed || old) {
+    // A repair moved a damaged file aside (P6-098): the stops still hold, so they are written again at once.
+    const gone = Object.keys(next).length > 0 && !existsSync(resolveInside(this.#home, `control/${STOPS_DOC}.json`));
+    if (changed || old || gone) {
       writeDoc(this.#home, STOPS_DOC, { v: 1, at: now.toISOString(), stops: next } as { v: number });
       this.#last = { stops: next, at: now.getTime() };
     }

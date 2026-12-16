@@ -2,19 +2,22 @@
 // deletion or reordering is detectable. Files are <home>/audit/YYYY-MM-DD.jsonl (UTC day).
 // Each entry holds seq (1, 2, 3...), prev (the hash of the entry before; 64 zeros for the first)
 // and hash = sha256(canonicalJson(entry without hash)). The chain runs across day files.
+// After a break the chain goes on in a segment file, YYYY-MM-DD.<n>.jsonl (audit-segment.ts).
 // append() reads the tail again first, so several AuditLog objects (the server's routes) and short-lived
 // writers in other processes (`zenarch run`) extend one chain. Two appends at the very same moment could
 // still fork it; verify() finds that. If the tail of the log is broken, append() refuses rather than fork it.
 
 import { createHash } from "node:crypto";
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
+import { appendFileSync, closeSync, fstatSync, mkdirSync, openSync, readFileSync, readSync } from "node:fs";
 import { z } from "zod";
 
+import { auditFiles } from "./audit-files.ts";
+import { explains, SEGMENT_ACTION } from "./audit-segment.ts";
+import type { AuditBreak, FileEnd } from "./audit-segment.ts";
 import { splitLines, utcDay } from "./journal.ts";
 import { resolveInside } from "./paths.ts";
 
-const DAY_FILE = /^(\d{4}-\d{2}-\d{2})\.jsonl$/;
-const GENESIS = "0".repeat(64);
+export const GENESIS = "0".repeat(64);
 
 /** One line of the audit log. */
 export interface AuditEntry {
@@ -30,7 +33,8 @@ export interface AuditEntry {
 }
 
 export type VerifyResult =
-  | { ok: true; count: number }
+  /** `breaks`: the chain holds across them, each explained by the first entry of a new segment (P6-097). */
+  | { ok: true; count: number; breaks?: AuditBreak[] }
   | { ok: false; count: number; day: string; line: number; reason: string };
 
 const HexHash = z.string().regex(/^[0-9a-f]{64}$/);
@@ -66,12 +70,12 @@ export function canonicalJson(value: unknown): string {
   throw new Error(`canonicalJson: ${typeof value} is not a JSON value`);
 }
 
-function hashOf(entry: Omit<AuditEntry, "hash">): string {
+export function hashOf(entry: Omit<AuditEntry, "hash">): string {
   return createHash("sha256").update(canonicalJson(entry)).digest("hex");
 }
 
 // An entry that parses and whose hash matches its content, or the reason it is not one.
-function parseEntry(text: string): AuditEntry | string {
+export function parseEntry(text: string): AuditEntry | string {
   let json: unknown;
   try {
     json = JSON.parse(text);
@@ -85,10 +89,37 @@ function parseEntry(text: string): AuditEntry | string {
   return json as AuditEntry;
 }
 
+/** A clock this far behind the last entry went back; less than this passes by itself in a moment. */
+export const CLOCK_SLACK_MS = 5000;
+
+/** Why the log cannot take an entry now: its last line is damaged, or the clock is behind its last entry. */
+export type AuditProblem = { kind: "tail"; file: string; reason: string } | { kind: "clock"; file: string; last: string; aheadMs: number };
+
+/** The last line of a file, read from its end in growing pieces, so a long day costs the same as a short one. */
+function lastLine(file: string): { text: string; torn: boolean } | undefined {
+  const fd = openSync(file, "r");
+  try {
+    const { size } = fstatSync(fd);
+    if (size === 0) return undefined;
+    for (let want = 64 * 1024; ; want *= 4) {
+      const buf = Buffer.alloc(Math.min(want, size));
+      const got = buf.subarray(0, readSync(fd, buf, 0, buf.length, size - buf.length));
+      const torn = got.at(-1) !== 0x0a;
+      const body = torn ? got : got.subarray(0, -1);
+      const cut = body.lastIndexOf(0x0a);
+      if (cut >= 0 || buf.length === size) return { text: body.subarray(cut + 1).toString("utf8"), torn };
+    }
+  } finally {
+    closeSync(fd);
+  }
+}
+
 export class AuditLog {
   readonly #home: string;
   #tail: { seq: number; hash: string; ts: string } | undefined;
   #broken: string | undefined;
+  /** The newest file with an entry, and its day. */
+  #file: { name: string; day: string } | undefined;
 
   constructor(home: string) {
     this.#home = home;
@@ -117,8 +148,10 @@ export class AuditLog {
     if (input.detail !== undefined) body.detail = input.detail;
     const entry: AuditEntry = { ...body, hash: hashOf(body) };
     mkdirSync(resolveInside(this.#home, "audit"), { recursive: true, mode: 0o700 });
-    const file = resolveInside(this.#home, `audit/${utcDay(at)}.jsonl`);
-    appendFileSync(file, `${JSON.stringify(entry)}\n`, { mode: 0o600 });
+    // After a clock that went back, the newest file may carry a later day: the chain goes on in it until then.
+    const day = utcDay(at);
+    const name = this.#file !== undefined && day <= this.#file.day ? this.#file.name : `${day}.jsonl`;
+    appendFileSync(resolveInside(this.#home, `audit/${name}`), `${JSON.stringify(entry)}\n`, { mode: 0o600 });
     this.#tail = { seq: entry.seq, hash: entry.hash, ts };
     return entry;
   }
@@ -129,10 +162,19 @@ export class AuditLog {
     return this.#tail && { seq: this.#tail.seq, hash: this.#tail.hash };
   }
 
+  /** What stops append() now, or undefined. Read only; used by the health check (P6-095). */
+  problem(now: Date = new Date()): AuditProblem | undefined {
+    this.#loadTail();
+    const file = this.#file?.name ?? "";
+    if (this.#broken !== undefined) return { kind: "tail", file, reason: this.#broken };
+    const aheadMs = this.#tail === undefined ? 0 : Date.parse(this.#tail.ts) - now.getTime();
+    return aheadMs > CLOCK_SLACK_MS ? { kind: "clock", file, last: this.#tail!.ts, aheadMs } : undefined;
+  }
+
   /** The hash of the entry with this seq, or undefined when no valid line has it. Read only. */
   hashAt(seq: number): string | undefined {
-    for (const day of this.#days()) {
-      const { lines } = splitLines(readFileSync(resolveInside(this.#home, `audit/${day}.jsonl`), "utf8"));
+    for (const { name } of auditFiles(this.#home)) {
+      const { lines } = splitLines(readFileSync(resolveInside(this.#home, `audit/${name}`), "utf8"));
       for (const text of lines) {
         const entry = parseEntry(text);
         if (typeof entry !== "string" && entry.seq === seq) return entry.hash;
@@ -141,49 +183,62 @@ export class AuditLog {
     return undefined;
   }
 
-  /** Walk every day file in order and return the first failure, or the number of entries checked. */
+  /**
+   * Walk every file in order and return the first failure, or the number of entries checked. A segment
+   * (audit-segment.ts) must explain how the file before it ended; a break it cannot explain is a failure.
+   */
   verify(): VerifyResult {
     let count = 0;
     let prev = GENESIS;
-    for (const day of this.#days()) {
-      const { lines, torn } = splitLines(readFileSync(resolveInside(this.#home, `audit/${day}.jsonl`), "utf8"));
+    let old: FileEnd | undefined;
+    const breaks: AuditBreak[] = [];
+    const bad = (f: { name: string }, line: number, reason: string): VerifyResult => ({ ok: false, count, day: f.name.replace(/\.jsonl$/, ""), line, reason });
+    for (const { name, segment } of auditFiles(this.#home)) {
+      const data = readFileSync(resolveInside(this.#home, `audit/${name}`));
+      const { lines, torn } = splitLines(data.toString("utf8"));
+      if (lines.length === 0) continue;
+      const first = parseEntry(lines[0]!);
+      if (segment > 0 || old?.failure !== undefined || (typeof first !== "string" && first.action === SEGMENT_ACTION)) {
+        if (old === undefined) return bad({ name }, 1, "a segment with no file before it");
+        const why = explains(old, { name, first });
+        if (typeof why === "string") return bad(old, old.failure?.line ?? old.lines, why);
+        breaks.push(why);
+      }
+      old = { name, data, lines: lines.length };
       for (const [index, text] of lines.entries()) {
-        const line = index + 1;
-        const fail = (reason: string): VerifyResult => ({ ok: false, count, day, line, reason });
-        if (torn && index === lines.length - 1) return fail("torn last line");
         const entry = parseEntry(text);
-        if (typeof entry === "string") return fail(entry);
-        if (entry.seq !== count + 1) return fail(`seq is ${entry.seq}, expected ${count + 1}`);
-        if (entry.prev !== prev) return fail("prev does not match the previous hash");
-        prev = entry.hash;
-        count += 1;
+        const last = torn && index === lines.length - 1;
+        const reason = typeof entry === "string" ? (last ? "torn last line" : entry)
+          : entry.seq !== count + 1 ? `seq is ${entry.seq}, expected ${count + 1}`
+          : entry.prev !== prev ? "prev does not match the previous hash"
+          : last ? "torn last line" : undefined;
+        if (typeof entry !== "string" && (reason === undefined || (last && reason === "torn last line"))) {
+          prev = entry.hash; // also a whole entry that only lost its newline
+          count += 1;
+        }
+        if (reason === undefined) continue;
+        old.failure = { line: index + 1, reason, notJson: typeof entry !== "string" ? reason === "torn last line" : entry === "not valid JSON" };
+        break;
       }
     }
-    return { ok: true, count };
-  }
-
-  #days(): string[] {
-    const dir = resolveInside(this.#home, "audit");
-    if (!existsSync(dir)) return [];
-    return readdirSync(dir)
-      .map((name) => DAY_FILE.exec(name)?.[1])
-      .filter((day): day is string => day !== undefined)
-      .sort();
+    if (old?.failure !== undefined) return bad(old, old.failure.line, old.failure.reason);
+    return breaks.length === 0 ? { ok: true, count } : { ok: true, count, breaks };
   }
 
   // Find the last entry: the last line of the newest day file that has any content.
   #loadTail(): void {
     this.#tail = undefined;
     this.#broken = undefined;
-    for (const day of this.#days().reverse()) {
-      const text = readFileSync(resolveInside(this.#home, `audit/${day}.jsonl`), "utf8");
-      const { lines, torn } = splitLines(text);
-      if (lines.length === 0) continue;
-      if (torn) {
+    this.#file = undefined;
+    for (const { name, day } of auditFiles(this.#home).reverse()) {
+      const last = lastLine(resolveInside(this.#home, `audit/${name}`));
+      if (last === undefined) continue;
+      this.#file = { name, day };
+      if (last.torn) {
         this.#broken = `${day}: torn last line`;
         return;
       }
-      const entry = parseEntry(lines[lines.length - 1] as string);
+      const entry = parseEntry(last.text);
       if (typeof entry === "string") this.#broken = `${day}: ${entry}`;
       else this.#tail = { seq: entry.seq, hash: entry.hash, ts: entry.ts };
       return;
