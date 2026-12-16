@@ -18,6 +18,8 @@ import { readRepairOutside } from "../core/repair/setting.ts";
 import type { RepairOutside } from "../core/repair/setting.ts";
 import type { AutoShare } from "../core/repair/share-gh.ts";
 import type { UnknownFaults, UnknownView } from "../core/repair/unknown.ts";
+import { markWarningSeen, readSeen, warningsFrom } from "../core/repair/warnings.ts";
+import type { RepairWarning } from "../core/repair/warnings.ts";
 import type { Route } from "./http.ts";
 import { shareView } from "./share-route.ts";
 import type { ShareView } from "./share-route.ts";
@@ -30,6 +32,8 @@ export const REPAIR_RETRY_PATH = "/api/policy/repair/retry";
 export const REPAIR_LESSON_PATH = "/api/policy/repair/lesson";
 /** Turn one shared repair, or all of them, on or off (P6-102). */
 export const REPAIR_SHARED_PATH = "/api/policy/repair/shared";
+/** The human saw an early warning (P6-110). */
+export const REPAIR_WARNING_PATH = "/api/policy/repair/warning";
 const LESSON_OPS: readonly unknown[] = ["promote", "refuse", "undo"] satisfies LessonOp[];
 const BOARD = { kind: "human", id: "board" } as const;
 
@@ -46,6 +50,8 @@ export interface HealthView {
   parts: PartView[];
   waiting: WaitingRepair[];
   incidents: ShownIncident[];
+  /** The same fault three times or more in the last days, also when each repair worked (P6-110). */
+  warnings: RepairWarning[];
   lessons: LessonView[];
   shared: SharedView;
   /** "Help develop ZenArch" (P6-107): the same object as GET /api/policy/share. */
@@ -60,7 +66,7 @@ export function healthView(home: string, engine: RepairEngine, history: Incident
   const state = parts.length === 0 ? "unknown" : parts.some((p) => p.state === "broken") ? "broken" : parts.some((p) => p.state === "weak") ? "weak" : "ok";
   const waiting = parts.flatMap((p) => (p.waits === undefined ? [] : [{ part: p.part, ...(p.symptom === undefined ? {} : { symptom: p.symptom }), evidence: p.evidence, since: p.since, ...p.waits }]));
   const aloneNow = outsideAlone(home);
-  return { v: 1, state, parts, waiting, incidents: history.recent(), lessons: lessonsView(home, engine.remedies, aloneNow, now), shared: shared.view(), ...(auto === undefined ? {} : { share: shareView(home, engine, auto, now) }), ...(help === undefined ? {} : { unknown: help.view() }), setting: { repairOutside: readRepairOutside(home), aloneNow } };
+  return { v: 1, state, parts, waiting, incidents: history.recent(), warnings: warningsFrom(history.recent(Infinity), parts, readSeen(home)), lessons: lessonsView(home, engine.remedies, aloneNow, now), shared: shared.view(), ...(auto === undefined ? {} : { share: shareView(home, engine, auto, now) }), ...(help === undefined ? {} : { unknown: help.view() }), setting: { repairOutside: readRepairOutside(home), aloneNow } };
 }
 
 export function healthRoute(home: string, engine: RepairEngine, history: IncidentHistory, shared: SharedRepairs, now: () => Date = () => new Date(), changed: () => void = () => undefined, auto?: AutoShare, help?: UnknownFaults): Route {
@@ -78,7 +84,7 @@ export function healthRoute(home: string, engine: RepairEngine, history: Inciden
   return async (req, res, url) => {
     const at = url.pathname;
     if (at === HEALTH_PATH) return req.method === "GET" || req.method === "HEAD" ? reply(res, 200, view()) : reply(res, 405, { error: "GET only" });
-    if (at !== REPAIR_ANSWER_PATH && at !== REPAIR_RETRY_PATH && at !== REPAIR_LESSON_PATH && at !== REPAIR_SHARED_PATH) return false;
+    if (at !== REPAIR_ANSWER_PATH && at !== REPAIR_RETRY_PATH && at !== REPAIR_LESSON_PATH && at !== REPAIR_SHARED_PATH && at !== REPAIR_WARNING_PATH) return false;
     if (req.method !== "POST") return reply(res, 405, { error: "POST only" });
     const body = await readJsonWrite(req, res);
     if (body === undefined) return true;
@@ -92,6 +98,17 @@ export function healthRoute(home: string, engine: RepairEngine, history: Inciden
       } catch (e) {
         if (e instanceof SharedRefused) return reply(res, 409, { error: `Nothing was changed: ${e.message}.`, health: view() });
         return reply(res, 500, { error: "Nothing was changed: the switch or the audit log cannot be written." });
+      }
+      changed();
+      return reply(res, 200, { ok: true, health: view() });
+    }
+    if (at === REPAIR_WARNING_PATH) {
+      const w = view().warnings.find((x) => x.part === b["part"] && x.symptom === b["symptom"] && x.cause === b["cause"]);
+      if (w === undefined) return reply(res, 404, { error: "no such warning" });
+      try {
+        markWarningSeen(home, BOARD, w, now());
+      } catch {
+        return reply(res, 500, { error: "Nothing was changed: the record or the audit log cannot be written." });
       }
       changed();
       return reply(res, 200, { ok: true, health: view() });

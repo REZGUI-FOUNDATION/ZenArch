@@ -17,7 +17,7 @@ const ar: T = (key, vars) => translate("ar", key, vars);
 const at = "2026-12-16T10:00:00.000Z";
 const part = (p: Partial<Part>): Part => ({ part: "index", state: "ok", evidence: {}, checkedAt: at, since: at, repair: "none", ...p });
 const incident = (i: Partial<Incident>): Incident => ({ incident: "inc-00000001", try: 1, part: "index", state: "broken", symptom: "index-unreadable", evidence: {}, cause: "index-damaged", remedy: "index-remove", steps: [], level: 2, result: "repaired", allowed: "alone", rule: null, after: null, ms: 1, ts: at, interrupted: false, ...i });
-const server: HealthView = { v: 1, state: "ok", parts: [], waiting: [], incidents: [], lessons: [], shared: { off: false, repairs: [], problems: [] }, setting: { repairOutside: "ask", aloneNow: false } };
+const server: HealthView = { v: 1, state: "ok", parts: [], waiting: [], incidents: [], warnings: [], lessons: [], shared: { off: false, repairs: [], problems: [] }, setting: { repairOutside: "ask", aloneNow: false } };
 /** The page's type is the server's type: a changed shape stops the type check here. */
 const health: Health = server;
 
