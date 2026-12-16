@@ -89,13 +89,13 @@
   </section>
 
   <section>
-    <h2 id="install">Install (0.2.0, public preview)</h2>
+    <h2 id="install">Install (0.2.1, public preview)</h2>
     <p>One line, then <code>zenarch demo</code> to see the cockpit with fake data. Needs Node.js 24 or newer; the installers check it and tell you how to get it.</p>
     <p>macOS and Linux:</p>
     <pre><code>curl -fsSL https://rezgui-foundation.github.io/ZenArch/install.sh | sh</code></pre>
     <p>Windows (PowerShell):</p>
     <pre><code>irm https://rezgui-foundation.github.io/ZenArch/install.ps1 | iex</code></pre>
-    <p>Any system with Node.js 24+: <code>npm install -g https://github.com/REZGUI-FOUNDATION/ZenArch/releases/download/v0.2.0/zenarch-0.2.0.tgz</code>. It is not on npm yet: do not install a package named zenarch from there. Read the scripts first: <a href="install.sh">install.sh</a>, <a href="install.ps1">install.ps1</a>.</p>
+    <p>Any system with Node.js 24+: <code>npm install -g zenarch</code>. Read the scripts first: <a href="install.sh">install.sh</a>, <a href="install.ps1">install.ps1</a>.</p>
     <pre><code>zenarch demo     # fake data, live
 zenarch doctor   # check your setup
 zenarch setup    # connect Claude Code (--yes to write)

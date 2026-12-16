@@ -87,22 +87,13 @@ test("bad flags exit 2", async () => {
   assert.match(err[0]!, /Usage: zenarch update/);
 });
 
-test("until zenarch is on npm, no registry answer is trusted and no installer asks npm for the name", async () => {
-  if (ON_NPM) return;
-  const real = globalThis.fetch;
-  let calls = 0;
-  globalThis.fetch = (async () => {
-    calls++;
-    return new Response(JSON.stringify({ version: "99.0.0" }));
-  }) as typeof fetch;
-  try {
-    await assert.rejects(fetchLatest(), /not on the npm registry yet/);
-    assert.equal(calls, 0);
-  } finally {
-    globalThis.fetch = real;
-  }
-  for (const f of ["install.sh", "install.ps1", "index.html"]) {
-    const text = readFileSync(new URL(`../site/${f}`, import.meta.url), "utf8");
-    assert.doesNotMatch(text, /npm (view|install -g) zenarch\b/, f);
+test("the installers and the pages install zenarch from npm, with no version to forget", () => {
+  assert.equal(ON_NPM, true);
+  const read = (f: string): string => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
+  assert.match(read("site/install.sh"), /zenarch@\$VERSION/);
+  assert.match(read("site/install.ps1"), /zenarch@\$version/);
+  for (const f of ["README.md", "README.ar.md", "site/index.html"]) {
+    assert.match(read(f), /npm install -g zenarch\b(?!-)/, f);
+    assert.doesNotMatch(read(f), /releases\/download/, f);
   }
 });

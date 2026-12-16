@@ -7,6 +7,11 @@ This file is generated: do not edit it by hand. Add a fragment in [changelog.d/]
 ## [Unreleased]
 Pending entries are the fragments in [changelog.d/](changelog.d/).
 
+## [0.2.1] - 2026-12-16
+
+### Changed
+- ZenArch is on npm: `npm install -g zenarch`, the installers use it, and the update modes (off by default) can check for a new version (thanks @reztahardz)
+
 ## [0.2.0] - 2026-12-16
 
 ### Added

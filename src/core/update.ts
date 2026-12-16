@@ -12,11 +12,8 @@ export interface UpdateConfig {
 }
 
 export const REGISTRY_URL = "https://registry.npmjs.org/zenarch/latest";
-/**
- * False until we publish zenarch on npm. Anyone could take the name before that, so until then ZenArch never asks
- * the registry about it and never offers to install it. Set it to true in the PR that publishes the package.
- */
-export const ON_NPM: boolean = false;
+/** zenarch is ours on npm since 0.2.1 (16/12/2026). While this is false, ZenArch never asks the registry about the name. */
+export const ON_NPM: boolean = true;
 export const FETCH_TIMEOUT_MS = 10_000;
 
 /** Parse "x.y.z" (a leading "v" and any "-pre" or "+build" tail are ignored). Null if not numeric. */

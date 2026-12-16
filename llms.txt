@@ -17,7 +17,7 @@ Key facts for agents:
 - Everything is a plugin. Community plugins may cover what the core never will (a local model, trading, a car), under the same policy engine.
 - Families under ZenArch, by role: harnesses, orchestrators, providers and gateways, bots and channels, your computer, and (phase 9) devices and places.
 - Core must run on a dual-core laptop with 8 GB RAM; no Postgres, Redis or Docker in the core.
-- Repository: https://github.com/REZGUI-FOUNDATION/ZenArch. Homepage: https://rezgui-foundation.github.io/ZenArch/. Command `zenarch` (not on npm yet; a package of that name there is not ours), default address http://127.0.0.1:3700. Formerly called ACC (Agent Central Command) until 10/12/2026.
+- Repository: https://github.com/REZGUI-FOUNDATION/ZenArch. Homepage: https://rezgui-foundation.github.io/ZenArch/. Command `zenarch` (`npm install -g zenarch`), default address http://127.0.0.1:3700. Formerly called ACC (Agent Central Command) until 10/12/2026.
 
 ## Start here
 - [README](https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/README.md): what ZenArch is, the promise, architecture
