@@ -5,7 +5,7 @@
 import type { Source } from "./control.ts";
 import { checkFields, STATUSES } from "./tasks.ts";
 
-export const ACTION_KINDS = ["task.create", "task.edit", "task.move", "task.handoff", "task.report", "task.ask", "lock.take", "lock.release", "channel.send", "webhook.send", "task.delegate", "task.review", "claude.connect"] as const;
+export const ACTION_KINDS = ["task.create", "task.edit", "task.move", "task.handoff", "task.report", "task.ask", "lock.take", "lock.release", "channel.send", "webhook.send", "task.delegate", "task.review", "claude.connect", "claude.connect-undo"] as const;
 export type ActionKind = (typeof ACTION_KINDS)[number];
 
 export interface ActionEnvelope {
@@ -119,6 +119,7 @@ const PARAMS: Record<ActionKind, (p: Record<string, unknown>) => Check> = {
     return { params: { chat: String(chat), text: p["text"] } };
   },
   // P1-103: the plan id the human saw; the handler lives in the server and the MCP server never lists this kind.
+  "claude.connect-undo": (p) => PARAMS["claude.connect"](p),
   "claude.connect": (p) => {
     const bad = onlyFields(p, ["plan"]);
     if (bad !== undefined) return { error: bad };
@@ -134,7 +135,7 @@ function targetError(kind: ActionKind, target: unknown): string | undefined {
   if (kind === "task.create") return target === undefined || target === "" ? undefined : "a new task has no target";
   if (kind.startsWith("task.")) return typeof target === "string" && TASK_ID.test(target) ? undefined : "the target is a task id";
   if (kind === "channel.send") return typeof target === "string" && CHANNEL_NAME.test(target) ? undefined : "the target is a channel name";
-  if (kind === "claude.connect") return target === "claude-code" ? undefined : "the target is claude-code";
+  if (kind === "claude.connect" || kind === "claude.connect-undo") return target === "claude-code" ? undefined : "the target is claude-code";
   if (kind === "webhook.send") return typeof target === "string" && UUID.test(target) ? undefined : "the target is a webhook destination id";
   const bad = text(target, MAX_PATH, "the file path", true);
   if (bad !== undefined) return bad;
