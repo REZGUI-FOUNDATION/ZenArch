@@ -51,7 +51,7 @@ async function fakeApi() {
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
   servers.push(server);
   const api = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
-  const say = (id: number, chat: number, text: string) => updates.push({ update_id: id, message: { chat: { id: chat }, from: { id: chat }, text, date: 1_765_000_000 } });
+  const say = (id: number, chat: number, text: string, type = "private") => updates.push({ update_id: id, message: { chat: { id: chat, type }, from: { id: chat }, text, date: 1_765_000_000 } });
   return { api, updates, sent, paths, say };
 }
 
@@ -111,11 +111,13 @@ describe("the plugin on a fake Bot API (P6-023)", () => {
 
       setTelegramToken(home, human, TOKEN); // picked up without a restart
       const { code } = codes.create(home, human);
-      fake.say(2, 42, code);
+      fake.say(2, -100, code, "group"); // a group is never paired, even with the right code: every member shares its chat id
+      fake.say(3, 42, code);
       await until(() => existsSync(path.join(home, "control", "chats.json")));
-      fake.say(3, 42, "please look at the build");
-      fake.say(4, 99, "I am not paired");
-      await until(() => fake.sent.length >= 1 && fake.paths.some((p) => p.includes("offset=5")));
+      fake.say(4, 42, "please look at the build");
+      fake.say(5, 99, "I am not paired");
+      await until(() => fake.sent.length >= 1 && fake.paths.some((p) => p.includes("offset=6")));
+      assert.equal((JSON.parse(readFileSync(path.join(home, "control", "chats.json"), "utf8")) as { items: unknown[] }).items.length, 1, "only the private chat is paired");
       assert.equal(fake.sent[0]!.chat_id, "42", "the help text goes to the paired chat");
       const records = new Journal(home).readAll().records.filter((r) => r.type === "channel.message");
       assert.equal(records.length, 1, "one inbox record, for the paired chat's free text only");
@@ -127,7 +129,7 @@ describe("the plugin on a fake Bot API (P6-023)", () => {
       assert.equal(JSON.stringify(records).includes(TOKEN), false);
       assert.ok(fake.paths.every((p) => p.startsWith(`/bot${TOKEN}/`)), "only the Bot API paths");
       const offsets = fake.paths.filter((p) => p.includes("getUpdates")).map((p) => Number(new URL(p, "http://x").searchParams.get("offset")));
-      assert.ok(offsets.includes(5), "updates are confirmed with offset = last id + 1");
+      assert.ok(offsets.includes(6), "updates are confirmed with offset = last id + 1");
     } finally {
       unlisten();
       await registry.disable("telegram");

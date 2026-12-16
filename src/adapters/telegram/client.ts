@@ -29,7 +29,8 @@ async function call(base: string, token: string, method: string, init: RequestIn
   return body.result;
 }
 
-/** One long poll. `offset` confirms the updates before it. Only text messages are returned. */
+/** One long poll. `offset` confirms the updates before it. Only text messages of a private chat are returned: a group has
+ *  one chat id for all its members, so pairing one would let any member answer a decision. */
 export async function getUpdates(base: string, token: string, offset: number, timeoutS: number, signal?: AbortSignal): Promise<Update[]> {
   const q = new URLSearchParams({ offset: String(offset), timeout: String(timeoutS), allowed_updates: '["message"]' });
   const result = await call(base, token, `getUpdates?${q}`, {}, signal);
@@ -37,8 +38,8 @@ export async function getUpdates(base: string, token: string, offset: number, ti
   return result.flatMap((u): Update[] => {
     const id = (u as { update_id?: unknown }).update_id;
     if (typeof id !== "number") return [];
-    const m = (u as { message?: { chat?: { id?: unknown }; from?: { id?: unknown }; text?: unknown; date?: unknown } }).message;
-    const ok = m !== undefined && (typeof m.chat?.id === "number" || typeof m.chat?.id === "string") && (typeof m.from?.id === "number" || typeof m.from?.id === "string") && typeof m.text === "string" && typeof m.date === "number";
+    const m = (u as { message?: { chat?: { id?: unknown; type?: unknown }; from?: { id?: unknown }; text?: unknown; date?: unknown } }).message;
+    const ok = m !== undefined && m.chat?.type === "private" && (typeof m.chat?.id === "number" || typeof m.chat?.id === "string") && (typeof m.from?.id === "number" || typeof m.from?.id === "string") && typeof m.text === "string" && typeof m.date === "number";
     return [ok ? { id, message: { chat: m.chat!.id as number | string, from: m.from!.id as number | string, text: m.text as string, date: m.date as number } } : { id }];
   });
 }
