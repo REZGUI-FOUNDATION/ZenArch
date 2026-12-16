@@ -3,7 +3,7 @@
 // Each message carries an increasing id, so the browser never lets an old update win.
 // A second event, `decisions` (P2-004, #177), carries the pending permission requests whenever a request
 // appears, is answered or ends (the decision folders change), and once when a client connects.
-// A third event, `state` (P6-123), says whether everything is stopped and whether godmode is on: first at connect, at once
+// Another event, `state` (P6-123), says whether everything is stopped and whether godmode is on: first at connect, at once
 // when either changes (no wait, whoever changed it: this page, another one, the command line or an agent), and again with
 // each ping. A phone gets the stop only. A state that cannot be read is sent as `halted: null`: not known, never a guess.
 // A paired phone gets the same events (P6-018), its report without full folder paths; the stream ends
@@ -17,6 +17,7 @@ import path from "node:path";
 import { withRisk } from "../core/decision-risk.ts";
 import { listPending } from "../core/decisions.ts";
 import { readHalt } from "../core/halt.ts";
+import { endMovedOn } from "../core/decisions-moved.ts";
 import { resolveInside } from "../core/paths.ts";
 import { phoneLive } from "../core/phones.ts";
 import { readPolicy } from "../core/policy-store.ts";
@@ -66,6 +67,8 @@ export class Coalescer {
 
 export interface Stream {
   route: Route;
+  /** The health of ZenArch changed: send it to every open page. */
+  healthChanged(): void;
   close(): void;
 }
 
@@ -85,7 +88,7 @@ function controlState(home: string, phone: boolean): { halted: boolean | null; g
   return phone ? { halted, resumeOnPc: true } : { halted, godmode: read(() => readPolicy(home).godmode) };
 }
 
-export function createStream(home: string, options: { pollMs?: number; pingMs?: number } = {}): Stream {
+export function createStream(home: string, options: { pollMs?: number; pingMs?: number; health?: () => unknown } = {}): Stream {
   const dir = resolveInside(home, "events");
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   // The control state too: a human step opened or answered in the task log changes the report (P3-053).
@@ -98,6 +101,9 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
   const message = (phone = false): string => `id: ${++seq}\nevent: sitrep\ndata: ${JSON.stringify(currentSitrep(home, new Date(), !phone, true))}\n\n`;
   const decisions = (): string => `id: ${++seq}\nevent: decisions\ndata: ${JSON.stringify({ pending: withRisk(listPending(home), home) })}\n\n`;
   const state = (phone = false): string => `event: state\ndata: ${JSON.stringify(controlState(home, phone))}\n\n`;
+  // The third event, `health` (P6-099): the same object as GET /api/health, after each record or round of the repairs.
+  // For the PC only, like the route: a phone gets nothing.
+  const health = (phone = false): string => (phone || options.health === undefined ? "" : `id: ${++seq}\nevent: health\ndata: ${JSON.stringify(options.health())}\n\n`);
   const broadcast = (make: (phone: boolean) => string) => () => {
     const made = new Map<boolean, string>(); // one text for the PC, one for the phones, each made once and only if needed
     for (const [res, phone] of clients) {
@@ -109,7 +115,7 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
       }
       const text = made.get(isPhone) ?? make(isPhone);
       made.set(isPhone, text);
-      res.write(text);
+      if (text !== "") res.write(text);
     }
   };
   let lastState = state();
@@ -121,6 +127,7 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
   };
   const coalescer = new Coalescer(broadcast(message));
   const decided = new Coalescer(broadcast(decisions));
+  const healthy = new Coalescer(broadcast(health));
   const decisionDirs = ["decisions/pending", "decisions/answers"].map((sub) => resolveInside(home, sub));
   for (const d of decisionDirs) mkdirSync(d, { recursive: true, mode: 0o700 });
   const watchers: FSWatcher[] = [];
@@ -140,6 +147,8 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
     tellState();
     const now = both();
     if (now !== last) { last = now; coalescer.poke(); }
+    // A card that nobody waits for goes first, so the change below is seen in the same round.
+    try { endMovedOn(home); } catch { /* the next round tries again */ }
     const nowDecisions = decisionDirs.map(fingerprint).join("#");
     if (nowDecisions !== lastDecisions) { lastDecisions = nowDecisions; decided.poke(); }
   }, options.pollMs ?? 1000);
@@ -157,14 +166,16 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
       clients.delete(old);
       old.end("event: replaced\ndata: {}\n\n");
     }
-    res.write(`retry: 2000\n${state(phone !== undefined)}${message(phone !== undefined)}${decisions()}${PING}`);
+    res.write(`retry: 2000\n${state(phone !== undefined)}${message(phone !== undefined)}${decisions()}${health(phone !== undefined)}${PING}`);
     clients.set(res, phone);
     req.on("close", () => clients.delete(res));
     return true;
   };
   return {
     route,
+    healthChanged: () => { if (options.health !== undefined) healthy.poke(); },
     close() {
+      healthy.stop();
       coalescer.stop();
       decided.stop();
       clearInterval(poll);

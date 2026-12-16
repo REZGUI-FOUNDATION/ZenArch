@@ -8,7 +8,7 @@ import { readJsonWrite, reply } from "./write.ts";
 
 export const REPAIR_PATH = "/api/policy/repair";
 
-export function repairRoute(home: string, now: () => Date = () => new Date()): Route {
+export function repairRoute(home: string, now: () => Date = () => new Date(), changed: () => void = () => undefined): Route {
   const view = () => ({ repairOutside: readRepairOutside(home), aloneNow: outsideAlone(home) });
   return async (req, res, url) => {
     if (url.pathname !== REPAIR_PATH) return false;
@@ -20,6 +20,7 @@ export function repairRoute(home: string, now: () => Date = () => new Date()): R
     if (b["confirm"] !== true) return reply(res, 400, { error: "confirm the change first" });
     try {
       saveRepairOutside(home, { kind: "human", id: "board" }, b["repairOutside"], now());
+      changed();
       return reply(res, 200, view());
     } catch (e) {
       return reply(res, e instanceof RepairSettingRefused ? 409 : 400, { error: (e as Error).message });

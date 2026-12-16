@@ -24,7 +24,7 @@ The code is `src/core/autonomy.ts` (pure) and its tests are in `test/autonomy.te
 ## Trusted folders
 `trustedProjects` in the autonomy document lists what you trust. For a real agent session, only a **full folder path** counts. The session's folder must be that folder or inside it; on Windows the letter case and the kind of slash do not matter. A plain name never counts for a session, because any other copy with the same folder name would be trusted too. (An action inside ZenArch on a task still compares the task's project name; no such action edits files today.)
 
-**State:** trust is applied by the decision hook, which nothing installs yet (P2-011, see [decisions.md](decisions.md)). Until that hook runs, the agent tool asks as before.
+**State:** trust is applied by the decision hook, which `zenarch setup` and the Connect button install ([decisions.md](decisions.md)). On a PC where that hook is not installed, the agent tool asks as before.
 
 **What trust allows:** the agent changes files inside the folder it works in without asking. That includes scripts and build files that you or a tool may run later, so trust a folder only when you would accept such edits in it.
 

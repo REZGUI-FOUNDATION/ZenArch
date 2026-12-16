@@ -29,6 +29,7 @@
   "files": [
     "dist/",
     "assets/",
+    "repairs/",
     "ui/dist/",
     "README.md",
     "README.ar.md",
