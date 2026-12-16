@@ -18,7 +18,7 @@ L0 reads only. L1 is an easy local change (an edit in a trusted project). L2 rea
 |---|---|---|
 | When | the agent tool runs in any other mode | the agent tool runs in `bypassPermissions` and godmode is on in the policy |
 | L0 reads | allowed | allowed |
-| Edits | allowed in a trusted project, else ask | allowed |
+| Edits | allowed in a [trusted folder](autonomy.md#trusted-folders), else ask | allowed |
 | L2 | asks, unless an autonomy rule or a remembered approval allows it | allowed |
 | L3 | always asks | allowed, except the three kinds below |
 | Still asks | | `spend`, `change-security-settings`, `change-autonomy` |
