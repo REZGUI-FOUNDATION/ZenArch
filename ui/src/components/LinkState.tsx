@@ -9,7 +9,7 @@ import type { Link, Phase } from "../lib/link.ts";
 import type { Kind } from "../lib/rows.ts";
 import { Shape } from "./Status.tsx";
 
-const SHAPE: Record<Phase, Kind | "done"> = { connecting: "idle", live: "working", lost: "stuck", repairing: "stuck", repaired: "done", needs: "needs", denied: "needs", parked: "idle" };
+const SHAPE: Record<Phase, Kind | "done"> = { connecting: "idle", live: "working", lost: "stuck", repairing: "stuck", repaired: "done", needs: "needs", denied: "needs" };
 const PHASES = Object.keys(SHAPE) as Phase[];
 
 /** Words laid on top of each other: the widest one sets the width, so a change never moves what is beside it. */
@@ -36,7 +36,6 @@ export function LinkSay({ link, t }: { link: Link; t: T }) {
     : link.phase === "repairing" ? t("link.repairing")
     : link.phase === "repaired" ? `${t("link.repaired")}. ${t(`link.cause.${link.cause ?? "unknown"}`)}`
     : link.phase === "needs" ? (link.why === "safe" ? `${t("link.safe")}. ${t("link.safeHow")}` : `${t("link.needs")}. ${t("link.needsHow")}`)
-    : link.phase === "parked" ? `${t("link.parked")}. ${t("link.parkedHow")}`
     : "";
   return <p role="status" className="sr-only">{text}</p>;
 }
@@ -44,18 +43,14 @@ export function LinkSay({ link, t }: { link: Link; t: T }) {
 interface CardProps { link: Link; seenAt: number | undefined; onRetry: () => void; t: T; lang: Lang }
 
 export function LinkCard({ link, seenAt, onRetry, t, lang }: CardProps) {
-  const parked = link.phase === "parked";
-  // A waiting page that is looked at takes its turn in a moment: no card for that moment, unless the human pressed Retry.
-  if (parked ? link.trying && link.asked !== true : !down(link) && link.phase !== "repaired") return null;
+  if (!down(link) && link.phase !== "repaired") return null;
   const safe = link.phase === "needs" && link.why === "safe";
   const title = link.phase === "lost" ? t("link.lost", { n: tryNumber(link), max: TRIES })
-    : parked ? t("link.parked")
     : t(link.phase === "repairing" ? "link.repairing" : link.phase === "repaired" ? "link.repaired" : safe ? "link.safe" : "link.needs");
   const picture = seenAt === undefined ? "" : t("link.lastPicture", { time: clock(new Date(seenAt).toISOString(), lang) });
   const more = link.phase === "lost" ? picture
     : link.phase === "repairing" ? `${t("link.repairingNow")} ${picture}`
     : link.phase === "repaired" ? t(`link.cause.${link.cause ?? "unknown"}`)
-    : parked ? `${t("link.parkedHow")} ${picture}`
     : safe ? t("link.safeHow") : t("link.needsHow");
   const button = "flex min-h-10 shrink-0 items-center gap-2 rounded-md bg-ink px-3 py-1.5 text-sm font-semibold text-paper transition-transform duration-150 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 max-sm:min-h-11";
   return (

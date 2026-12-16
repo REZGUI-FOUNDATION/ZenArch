@@ -22,9 +22,6 @@ export async function fetchPushKey(doFetch: typeof fetch = fetch): Promise<strin
   }
 }
 
-/** True for the message the service worker sends when its notification is tapped (ui/public/sw.js). Pure. */
-export const isNeedsTap = (data: unknown): boolean => data === "zenarch-needs";
-
 export type Told = { ok: true } | { ok: false; why: string };
 
 /** Tell the cockpit this phone's endpoint (or `off`). The server checks the endpoint again. */

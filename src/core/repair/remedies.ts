@@ -14,7 +14,12 @@ export interface Remedy {
   when?: Record<string, string | number | boolean>;
   /** Step names from the core table. None: nothing to do but tell the human. */
   steps: string[];
+  /** Where it comes from, when it is not the core's own: learned on this PC, or shipped from the community (P6-102). Such a repair starts as "asks". */
+  origin?: Origin;
+  /** What it did elsewhere. It only orders repairs that ask, and never lets one run alone. */
+  record?: { tries: number; successes: number };
 }
+export type Origin = "local" | "community";
 
 export const REMEDIES: readonly Remedy[] = [
   { id: "audit-segment", symptom: "audit-tail-damaged", cause: "last-line-damaged", steps: ["audit.segment"] },

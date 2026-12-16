@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "id": "adapter-silent-d96ab496",
+  "part": "adapter",
+  "version": "0.1",
+  "symptom": "adapter-silent",
+  "cause": "no-answer",
+  "when": {
+    "silent": true
+  },
+  "steps": [
+    "adapter.retry"
+  ],
+  "check": "adapter",
+  "rollback": "undo-steps",
+  "counts": {
+    "tries": 5,
+    "successes": 5,
+    "rollbacks": 0
+  },
+  "os": "linux",
+  "node": 24,
+  "title": "Repair for adapter silent",
+  "reason": "The cause is no answer. The steps are adapter retry. The check confirmed each success."
+}

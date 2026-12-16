@@ -1,8 +1,6 @@
 // File locks (P3-049): the locks that are not expired, grouped by the session that holds them, and the
 // human's release through POST /api/locks/release (audited there). The server sends only the file's name
 // and its folder's last name, never a full path.
-import { readOffered } from "./offered.ts";
-
 export interface LockRow { id: string; file: string; folder: string; holder: string; taken: string; until: string }
 
 /** The locks the server sent, without the broken ones. Pure. */
@@ -25,7 +23,7 @@ export function byHolder(locks: readonly LockRow[]): [string, LockRow[]][] {
 
 export async function fetchLocks(doFetch: typeof fetch = fetch): Promise<LockRow[] | undefined> {
   try {
-    const res = await readOffered("/api/locks", doFetch);
+    const res = await doFetch("/api/locks", { cache: "no-store", credentials: "same-origin" });
     return res.ok ? parseLocks(await res.json()) : undefined;
   } catch {
     return undefined;

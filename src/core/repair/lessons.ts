@@ -12,7 +12,7 @@ import { readHalt } from "../halt.ts";
 import type { Symptom } from "./check.ts";
 import { fresh, inARow, learn, promote, proposed, refuse, score, stateOf, undo } from "./learning.ts";
 import type { Lesson, LessonState, Now } from "./learning.ts";
-import type { Remedy } from "./remedies.ts";
+import type { Origin, Remedy } from "./remedies.ts";
 import { levelOf } from "./steps-table.ts";
 import type { RepairLevel } from "./steps-table.ts";
 
@@ -35,7 +35,7 @@ export function majorOf(version: string): string {
 }
 // Every part repaired today is ZenArch's own, so its version is ZenArch's. A third-party plugin will bring its own.
 const VERSION = majorOf((JSON.parse(readFileSync(new URL("../../../package.json", import.meta.url), "utf8")) as { version: string }).version);
-const moment = (at: Date): Now => ({ at, version: VERSION });
+export const moment = (at: Date): Now => ({ at, version: VERSION });
 
 const keyOf = (symptom: string, remedy: string): string => `${symptom}/${remedy}`;
 
@@ -72,10 +72,22 @@ export function lessonState(home: string, symptom: unknown, remedy: string, step
   return typeof symptom === "string" ? stateOf(read(home)[keyOf(symptom, remedy)], steps, moment(at)) : "none";
 }
 
-/** The score of each remedy, from one reading of the document. */
-export function scoreOf(home: string, at: Date): (r: Remedy) => number {
+/** The lesson of one remedy, if there is one. */
+export const lessonOf = (home: string, r: Remedy): Lesson | undefined => read(home)[keyOf(r.symptom, r.id)];
+
+/**
+ * The score of each remedy, from one reading of the document: first what happened on this PC, then those that run
+ * alone before those that ask, and only among those that ask the record from elsewhere.
+ */
+export function scoreOf(home: string, at: Date): (r: Remedy) => number[] {
   const all = read(home);
-  return (r) => score(all[keyOf(r.symptom, r.id)], r.steps, moment(at));
+  const now = moment(at);
+  return (r) => {
+    const l = all[keyOf(r.symptom, r.id)];
+    const state = stateOf(l, r.steps, now);
+    const asks = state === "demoted" || (r.origin !== undefined && state !== "promoted");
+    return [score(l, r.steps, now), asks ? 0 : 1, asks && r.record !== undefined ? (r.record.successes + 1) / (r.record.tries + 2) : 0.5];
+  };
 }
 
 /** The engine measured one try. Never throws: a lesson that cannot be kept never stops a repair. */
@@ -97,6 +109,7 @@ export interface LessonView {
   remedy: string;
   cause: string;
   level: RepairLevel;
+  origin: "core" | Origin;
   state: LessonState;
   /** A promotion waits for the human's yes. */
   proposed: boolean;
@@ -117,7 +130,7 @@ export function lessonsView(home: string, remedies: readonly Remedy[], alone: bo
     if (r === undefined || last === undefined) return [];
     const counted = fresh(l, now);
     return [{
-      symptom: r.symptom, remedy: r.id, cause: r.cause, level: levelOf(r.steps), state: stateOf(l, r.steps, now), proposed: proposed(l, r.steps, now, alone),
+      symptom: r.symptom, remedy: r.id, cause: r.cause, level: levelOf(r.steps), origin: r.origin ?? "core", state: stateOf(l, r.steps, now), proposed: proposed(l, r.steps, now, alone, r.origin !== undefined),
       tries: counted.length, successes: counted.filter((o) => o.ok).length, successesInARow: inARow(l, true, now), failuresInARow: inARow(l, false, now), last: { at: last.at, ok: last.ok },
     }];
   });
@@ -144,7 +157,8 @@ export function answerLesson(home: string, source: Source, r: Remedy, op: Lesson
   // Taking a promotion back is always possible. What lets more run alone waits until the human resumes.
   const loosens = op === "promote" || (op === "undo" && l?.state === "demoted");
   if (loosens && readHalt(home).halted) stop("everything is stopped: resume first");
-  const next = op === "promote" ? promote(l, r.steps, now, alone) : op === "undo" ? undo(l, now) : l !== undefined && proposed(l, r.steps, now, alone) ? refuse(l, now) : undefined;
+  const foreign = r.origin !== undefined;
+  const next = op === "promote" ? promote(l, r.steps, now, alone, foreign) : op === "undo" ? undo(l, now) : l !== undefined && proposed(l, r.steps, now, alone, foreign) ? refuse(l, now) : undefined;
   if (next === undefined) return stop(op === "undo" ? "there is nothing to undo" : "nothing is proposed for this repair");
   audit.append({ actor, action: "repair.lesson", target: r.id, detail: { symptom: r.symptom, op } }, { at });
   save(home, put(all, key, next));
