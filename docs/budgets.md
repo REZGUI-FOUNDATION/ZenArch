@@ -3,7 +3,7 @@
 Two guards that watch what agents do without slowing them down. Design: [docs/design/P4-006-budgets-secret-check.md](design/P4-006-budgets-secret-check.md).
 
 ## Budgets
-> State (16/12/2026): the rules, the check, the counters and the stop are built. A `stop` budget makes the policy engine deny the session's next request, with the reason, and audits it. By default no budget stops anything; one warn-only line appears under "Needs you" when the status line reports the 5-hour limit at 80 % or more. A rule you write for `limit-5h-percent` replaces it. There is no screen to write the rules yet (`saveBudgets()` takes them from the human source only).
+> State (16/12/2026): the rules, the check, the counters and the stop are built. A `stop` budget makes the policy engine deny the session's next request, with the reason, and audits it. By default no budget stops anything; one warn-only line appears under "Needs you" when the status line reports the 5-hour limit at 80 % or more. A rule you write for `limit-5h-percent` replaces it. You set the rules in Settings, in the Budgets card.
 
 A budget rule:
 ```json
@@ -12,6 +12,9 @@ A budget rule:
 - `metric`: `tool-calls` (the session's `PreToolUse` lines), `minutes` (since the session started) or `limit-5h-percent` (the share of the 5-hour limit, when the status line reports it). Money is not a metric: ZenArch records no cost.
 - `action`: `warn` adds a line for you; `stop` makes the policy engine deny the session's next request, with the reason, in normal mode and in godmode. **ZenArch never kills an agent process.**
 - `agent` and `project` are optional. For each metric and action, the most specific rule that matches applies, so a project rule can be looser or stricter than the general one. On a tie the lowest limit wins.
+
+### Set them in the cockpit
+`GET /api/budgets` lists the rules; `POST /api/budgets` with `{ rules, confirm: true }` replaces the list (the card sends the whole new list to add or remove one). It passes the start token, same-origin, JSON and size checks of every write route, saves with the human source and audits `budgets.change` with the rules before and after in plain words. A bad rule (an unknown metric, a limit of zero or less, an unknown field, more than 200 rules) is refused and nothing is written. No plugin, agent or MCP tool reaches it, and the phone listener does not serve it.
 
 ### How a stop works
 - The rules are in `<home>/control/budgets.json`. Only the human changes them; a change from another source is refused and audited (`budgets.refused`), and each accepted one is audited (`budgets.change`).

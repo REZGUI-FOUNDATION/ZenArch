@@ -40,7 +40,7 @@ export function Security({ t, lang, version }: { t: T; lang: Lang; version: stri
               : <Status kind="stuck" word={t("security.chainBroken", { day: view.verify.day, line: view.verify.line, reason: view.verify.reason })} />}
           </p>
           {view.entries.length === 0 ? <p className="mt-2 text-sm text-stone">{t("security.empty")}</p> : (
-            <div className="mt-3 overflow-x-auto rounded-lg border border-hairline">
+            <div className="relative mt-3 overflow-x-auto rounded-lg border border-hairline">
               <table className="w-full text-sm">
                 <thead className="border-b border-hairline bg-raised">
                   <tr>{(["col.seq", "col.time", "col.actor", "col.action", "col.target"] as Key[]).map((k) => <th key={k} scope="col" className={`${th} text-start`}>{t(k)}</th>)}</tr>
