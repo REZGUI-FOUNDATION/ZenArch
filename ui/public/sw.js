@@ -35,3 +35,41 @@ self.addEventListener("fetch", (event) => {
     ),
   );
 });
+
+// Push (task P6-007, board Q2 A): the push itself is empty. The words are fixed here, and the count comes from the
+// cockpit through this phone's own cookie, so the push service of the browser maker never sees a content.
+// Facts (https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerGlobalScope/push_event, read 16/12/2026 [TO VERIFY]
+// on a real phone, P6-010): a push event must end in a visible notification.
+const NOTE_TITLE = "ZenArch needs you";
+const NOTE_TAG = "zenarch-needs-you";
+
+/** How many things wait, from the situation report: sessions that wait plus held requests, without counting a session twice. */
+function waitingCount(report) {
+  const decisions = Array.isArray(report && report.decisions) ? report.decisions : [];
+  const needs = Array.isArray(report && report.needsYou) ? report.needsYou : [];
+  const held = new Set(decisions.map((d) => d.session));
+  return decisions.length + needs.filter((n) => !(n.reason === "permission" && held.has(n.session))).length;
+}
+
+self.addEventListener("push", (event) => {
+  event.waitUntil((async () => {
+    let body = "";
+    try {
+      const res = await fetch("/api/sitrep", { credentials: "same-origin", cache: "no-store" });
+      const n = res.ok ? waitingCount(await res.json()) : 0;
+      if (n > 0) body = String(n);
+    } catch {
+      // no count: the fixed words still show
+    }
+    await self.registration.showNotification(NOTE_TITLE, { body, tag: NOTE_TAG, renotify: true, icon: "/icon.svg" });
+  })());
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const c of all) if ("focus" in c) return c.focus();
+    return self.clients.openWindow("/");
+  })());
+});

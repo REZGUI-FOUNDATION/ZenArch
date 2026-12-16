@@ -1,10 +1,11 @@
-# Pull request hygiene: Conventional Commits title, path labels, and a welcome for first-time contributors.
-# pull_request_target runs with the base branch's files and never checks out or runs the contributor's code,
-# so labels and comments also work on pull requests from forks.
+# Pull request hygiene: Conventional Commits title and path labels.
+# It runs on pull_request, not pull_request_target: GitHub blocks pull_request_target on public repositories by default,
+# so every run ended in startup_failure (P6-086). On a pull request from a fork the token is read only: the title is
+# still checked, the labels are skipped and a maintainer adds them.
 name: pr hygiene
 
 on:
-  pull_request_target: # zizmor: ignore[dangerous-triggers] no checkout, no contributor code runs
+  pull_request:
     types: [opened, edited, synchronize, reopened]
 
 permissions: {}
@@ -31,7 +32,7 @@ jobs:
 
   labels:
     name: path labels
-    if: github.event.action != 'edited'
+    if: github.event.action != 'edited' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 2
     permissions:
@@ -39,19 +40,3 @@ jobs:
       pull-requests: write
     steps:
       - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
-
-  welcome:
-    name: first contribution
-    if: github.event.action == 'opened'
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    permissions:
-      pull-requests: write
-    steps:
-      - uses: actions/first-interaction@1c4688942c71f71d4f5502a26ea67c331730fa4d # v3.1.0
-        with:
-          repo_token: ${{ github.token }}
-          pr_message: |
-            Thank you for your first pull request to ZenArch!
-            Before review, please check: one changelog fragment in `changelog.d/`, every commit signed off (`git commit -s`), and a Conventional Commits title.
-            If an AI agent helped, say so and add its `Co-authored-by:` trailer. The rules are in CONTRIBUTING.md and AGENTS.md.
