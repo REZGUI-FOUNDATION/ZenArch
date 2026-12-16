@@ -20,6 +20,10 @@ export interface PendingDecision {
   /** Redacted by the hook; strings are already truncated. */
   tool_input: unknown;
   session_id?: string;
+  /** Set when a subagent asked. */
+  agent_id?: string;
+  /** The waiting hook process; an ACP request has none. */
+  pid?: number;
   cwd?: string;
   permission_mode?: string;
 }
@@ -40,14 +44,17 @@ export function parsePending(text: string, id: string): PendingDecision | undefi
     return undefined;
   }
   if (r === null || typeof r !== "object" || Array.isArray(r)) return undefined;
-  const o = r as { v?: unknown; id?: unknown; ts?: unknown; expires?: unknown; tool_name?: unknown; tool_input?: unknown; session_id?: unknown; cwd?: unknown; permission_mode?: unknown };
+  const o = r as { v?: unknown; id?: unknown; ts?: unknown; expires?: unknown; tool_name?: unknown; tool_input?: unknown; session_id?: unknown; agent_id?: unknown; pid?: unknown; cwd?: unknown; permission_mode?: unknown };
   if (o.v !== 1 || o.id !== id || typeof o.tool_name !== "string") return undefined;
   if (typeof o.ts !== "string" || typeof o.expires !== "string" || Number.isNaN(Date.parse(o.ts)) || Number.isNaN(Date.parse(o.expires))) return undefined;
   const out: PendingDecision = { id, ts: o.ts, expires: o.expires, tool_name: o.tool_name, tool_input: o.tool_input ?? null };
   const session = optional(o.session_id);
+  const agent = optional(o.agent_id);
   const cwd = optional(o.cwd);
   const mode = optional(o.permission_mode);
   if (session !== undefined) out.session_id = session;
+  if (agent !== undefined) out.agent_id = agent;
+  if (Number.isSafeInteger(o.pid) && (o.pid as number) > 0) out.pid = o.pid as number;
   if (cwd !== undefined) out.cwd = cwd;
   if (mode !== undefined) out.permission_mode = mode;
   return out;
