@@ -8,6 +8,7 @@ import { connectAr } from "./i18n-connect.ts";
 import { haltAr } from "./i18n-halt.ts";
 import { inboxAr } from "./i18n-inbox.ts";
 import { phoneAr } from "./i18n-phone.ts";
+import { placesAr } from "./i18n-places.ts";
 import { modeAr } from "./i18n-mode.ts";
 import { policyAr } from "./i18n-policy.ts";
 import { pushAr } from "./i18n-push.ts";
@@ -17,14 +18,12 @@ import { trustedAr } from "./i18n-trusted.ts";
 import { wizardAr } from "./i18n-wizard.ts";
 
 export const ar: Record<Key, string> = {
-  ...inboxAr, ...haltAr, ...modeAr, ...policyAr, ...pushAr, ...reviewAr, ...wizardAr, ...attentionAr,
-  ...botsAr, ...connectAr, ...budgetsAr, ...modeAr, ...tasksAr, ...phoneAr,
-  ...arrivedAr,
-...phoneAr,
-  ...modeAr, ...wizardAr, ...arrivedAr, ...attentionAr, ...botsAr, ...connectAr,
+  ...inboxAr, ...haltAr, ...modeAr, ...policyAr, ...reviewAr, ...wizardAr,
+  ...tasksAr, ...attentionAr, ...botsAr, ...connectAr, ...phoneAr, ...arrivedAr,
   ...tasksAr,
 ...trustedAr,
   ...wizardAr, ...attentionAr, ...botsAr, ...connectAr, ...phoneAr, ...arrivedAr,
+...placesAr, ...pushAr, ...budgetsAr,
   "tab.command": "القيادة",
   "tab.sessions": "الجلسات",
   "tab.agents": "الوكلاء",

@@ -23,13 +23,13 @@ import { beep } from "../lib/sound.ts";
 import { ReportProblem } from "./ReportProblem.tsx";
 import { InstallWizard } from "./InstallWizard.tsx";
 
-function Choice<V extends string>({ legend, value, options, onPick, bare }: { legend: string; value: V; options: [V, string][]; onPick: (v: V) => void; bare?: boolean }) {
+export function Choice<V extends string>({ legend, value, options, onPick, bare }: { legend: string; value: V; options: [V, string][]; onPick: (v: V) => void; bare?: boolean }) {
   return (
     <fieldset className={bare ? "" : "border-b border-hairline py-5"}>
-      <legend className="float-start w-48 pe-4 font-semibold">{legend}</legend>
-      <div className="flex flex-wrap gap-2">
+      <legend className="float-start w-48 pe-4 font-semibold max-sm:w-full max-sm:pb-2">{legend}</legend>
+      <div className="flex flex-wrap gap-2 max-sm:clear-both">
         {options.map(([v, label]) => (
-          <label key={v} className={`cursor-pointer rounded-md border px-3 py-1.5 text-sm transition-colors has-focus-visible:outline-2 has-focus-visible:outline-torii ${v === value ? "border-ink bg-ink text-paper" : "border-strong hover:border-ink"}`}>
+          <label key={v} className={`flex cursor-pointer items-center rounded-md border max-sm:min-h-11 px-3 py-1.5 text-sm transition-colors has-focus-visible:outline-2 has-focus-visible:outline-torii ${v === value ? "border-ink bg-ink text-paper" : "border-strong hover:border-ink"}`}>
             <input type="radio" className="sr-only" checked={v === value} onChange={() => onPick(v)} />
             {label}
           </label>

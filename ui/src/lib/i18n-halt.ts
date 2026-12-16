@@ -1,6 +1,7 @@
 // Words of the emergency stop button (P2-053), English and Arabic.
 export const haltEn = {
   "halt.button": "Stop everything",
+  "halt.short": "Stop",
   "halt.title": "Stop everything?",
   "halt.body": "Every waiting request is denied and every new action is denied in both modes, until you resume. Sessions stay open and commands that already started go on.",
   "halt.confirm": "Stop everything",
@@ -15,6 +16,7 @@ export const haltEn = {
 
 export const haltAr: Record<keyof typeof haltEn, string> = {
   "halt.button": "أوقف كل شيء",
+  "halt.short": "أوقف",
   "halt.title": "أتوقف كل شيء؟",
   "halt.body": "يُرفض كل طلب ينتظر ويُرفض كل إجراء جديد في الوضعين حتى تستأنف. تبقى الجلسات مفتوحة وتستمر الأوامر التي بدأت.",
   "halt.confirm": "أوقف كل شيء",

@@ -12,7 +12,8 @@ import { Dialog } from "./Dialog.tsx";
 const POLL_MS = 5000;
 const pill = "flex min-h-9 items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors active:scale-[0.97]";
 
-export function StopButton({ t }: { t: T }) {
+/** `compact`: the short word and a 44 px target, for the phone's top bar (P6-005). */
+export function StopButton({ t, compact = false }: { t: T; compact?: boolean }) {
   const [halted, setHalted] = useState(false);
   const [onPc, setOnPc] = useState(false); // a paired phone stops; resuming is done on the PC
   const [asking, setAsking] = useState(false);
@@ -43,25 +44,25 @@ export function StopButton({ t }: { t: T }) {
   const resume = () => void run(resumeNow, setResumeWhy, (r) => { setHalted(r.halted); setResumeWhy(undefined); });
   if (halted) {
     return (
-      <div role="group" aria-label={t("halt.stopped")} className="flex flex-wrap items-center gap-2 rounded-full border-2 border-torii bg-raised py-0.5 ps-3 pe-0.5">
+      <div role="group" aria-label={t("halt.stopped")} className="flex flex-wrap items-center gap-2 rounded-full border-2 border-torii bg-raised py-0.5 ps-3 pe-0.5 max-sm:ms-auto">
         <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden className="shrink-0"><rect x="1.5" y="1.5" width="9" height="9" className="fill-torii" /></svg>
-        <p role="status" className="text-sm font-semibold" title={t("halt.stoppedNote")}>{t("halt.stopped")}</p>
-        {onPc ? <span className="py-1.5 pe-3 text-xs text-stone">{t("halt.resumeOnPc")}</span> : <button type="button" onClick={resume} disabled={busy} className={`${pill} border-strong bg-ink text-paper hover:opacity-90 disabled:opacity-50`}>{t("halt.resume")}</button>}
+        <p role="status" className="text-sm font-semibold" title={t("halt.stoppedNote")}>{t("halt.stopped")}{onPc && <span className="block pe-2 text-xs font-normal text-stone">{t("halt.resumeOnPc")}</span>}</p>
+        {!onPc && <button type="button" onClick={resume} disabled={busy} className={`${pill} border-strong bg-ink text-paper hover:opacity-90 disabled:opacity-50`}>{t("halt.resume")}</button>}
         {resumeWhy !== undefined && <p role="alert" className="w-full px-2 text-xs text-torii">{t("halt.resumeFailed", { why: resumeWhy })}</p>}
       </div>
     );
   }
   return (
     <>
-      <button type="button" onClick={() => { setWhy(undefined); setAsking(true); }} className={`${pill} border-torii bg-raised text-ink hover:bg-sunken`}>
-        <OctagonX size={16} strokeWidth={1.75} aria-hidden /><span>{t("halt.button")}</span>
+      <button type="button" onClick={() => { setWhy(undefined); setAsking(true); }} aria-label={compact ? t("halt.button") : undefined} className={`${pill} border-torii bg-raised text-ink hover:bg-sunken ${compact ? "min-h-11 shrink-0" : ""}`}>
+        <OctagonX size={16} strokeWidth={1.75} aria-hidden /><span>{t(compact ? "halt.short" : "halt.button")}</span>
       </button>
       {asking && (
         <Dialog title={t("halt.title")} closeLabel={t("halt.cancel")} onClose={() => setAsking(false)}>
           <p className="text-sm">{t("halt.body")}</p>
           {why !== undefined && <p role="alert" className="mt-2 text-sm text-torii">{t("halt.failed", { why })}</p>}
           <div className="mt-4 flex justify-end">
-            <button ref={confirm} type="button" onClick={stop} disabled={busy} className="min-h-10 rounded-md border-2 border-torii bg-ink px-4 text-sm font-semibold text-paper disabled:opacity-50">{t("halt.confirm")}</button>
+            <button ref={confirm} type="button" onClick={stop} disabled={busy} className="min-h-10 max-sm:min-h-12 max-sm:w-full rounded-md border-2 border-torii bg-ink px-4 text-sm font-semibold text-paper disabled:opacity-50">{t("halt.confirm")}</button>
           </div>
         </Dialog>
       )}
