@@ -62,6 +62,8 @@ export class Coalescer {
 
 export interface Stream {
   route: Route;
+  /** The health of ZenArch changed: send it to every open page. */
+  healthChanged(): void;
   close(): void;
 }
 
@@ -74,7 +76,7 @@ export function fingerprint(dir: string): string {
   }
 }
 
-export function createStream(home: string, options: { pollMs?: number; pingMs?: number } = {}): Stream {
+export function createStream(home: string, options: { pollMs?: number; pingMs?: number; health?: () => unknown } = {}): Stream {
   const dir = resolveInside(home, "events");
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   // The control state too: a human step opened or answered in the task log changes the report (P3-053).
@@ -86,6 +88,9 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
   let seq = 0;
   const message = (phone = false): string => `id: ${++seq}\nevent: sitrep\ndata: ${JSON.stringify(currentSitrep(home, new Date(), !phone, true))}\n\n`;
   const decisions = (): string => `id: ${++seq}\nevent: decisions\ndata: ${JSON.stringify({ pending: withRisk(listPending(home), home) })}\n\n`;
+  // The third event, `health` (P6-099): the same object as GET /api/health, after each record or round of the repairs.
+  // For the PC only, like the route: a phone gets nothing.
+  const health = (phone = false): string => (phone || options.health === undefined ? "" : `id: ${++seq}\nevent: health\ndata: ${JSON.stringify(options.health())}\n\n`);
   const broadcast = (make: (phone: boolean) => string) => () => {
     const made = new Map<boolean, string>(); // one text for the PC, one for the phones, each made once and only if needed
     for (const [res, phone] of clients) {
@@ -97,11 +102,12 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
       }
       const text = made.get(isPhone) ?? make(isPhone);
       made.set(isPhone, text);
-      res.write(text);
+      if (text !== "") res.write(text);
     }
   };
   const coalescer = new Coalescer(broadcast(message));
   const decided = new Coalescer(broadcast(decisions));
+  const healthy = new Coalescer(broadcast(health));
   const decisionDirs = ["decisions/pending", "decisions/answers"].map((sub) => resolveInside(home, sub));
   for (const d of decisionDirs) mkdirSync(d, { recursive: true, mode: 0o700 });
   const watchers: FSWatcher[] = [];
@@ -139,14 +145,16 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
       clients.delete(old);
       old.end("event: replaced\ndata: {}\n\n");
     }
-    res.write(`retry: 2000\n${message(phone !== undefined)}${decisions()}${PING}`);
+    res.write(`retry: 2000\n${message(phone !== undefined)}${decisions()}${health(phone !== undefined)}${PING}`);
     clients.set(res, phone);
     req.on("close", () => clients.delete(res));
     return true;
   };
   return {
     route,
+    healthChanged: () => { if (options.health !== undefined) healthy.poke(); },
     close() {
+      healthy.stop();
       coalescer.stop();
       decided.stop();
       clearInterval(poll);
