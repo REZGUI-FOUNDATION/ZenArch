@@ -11,7 +11,7 @@
 // [TO VERIFY] that exit 0 with no output falls through to the native prompt on this event (the page says
 // so for PreToolUse), and whether the native prompt shows while the hook is still waiting.
 
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { homedir } from "node:os";
 import path from "node:path";
@@ -23,6 +23,7 @@ import { dataHome, truncateStrings } from "./observe.mjs";
 import { evaluate } from "./policy-engine.mjs";
 import { appendInbox, inboxEntry } from "./policy-inbox.mjs";
 import { agentOf, loadPolicySettings, modeOf } from "./policy-settings.mjs";
+import { replaceFile } from "./replace-file.mjs";
 
 const MAX_INPUT_BYTES = 1024 * 1024;
 const DEFAULT_WAIT_MS = 25_000;
@@ -127,7 +128,7 @@ function writePending(home, record) {
   mkdirSync(path.join(home, "decisions", "answers"), { recursive: true, mode: 0o700 });
   const temp = path.join(dir, `${record.id}.${process.pid}.tmp`);
   writeFileSync(temp, `${JSON.stringify(record)}\n`, { mode: 0o600 });
-  renameSync(temp, path.join(dir, `${record.id}.json`));
+  replaceFile(temp, path.join(dir, `${record.id}.json`));
 }
 
 function main() {
