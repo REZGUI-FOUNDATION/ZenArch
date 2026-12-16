@@ -5,14 +5,14 @@ import { botsAr } from "./i18n-bots.ts";
 import { connectAr } from "./i18n-connect.ts";
 import { haltAr } from "./i18n-halt.ts";
 import { inboxAr } from "./i18n-inbox.ts";
+import { phoneAr } from "./i18n-phone.ts";
 import { modeAr } from "./i18n-mode.ts";
 import { policyAr } from "./i18n-policy.ts";
 import { reviewAr } from "./i18n-review.ts";
 import { wizardAr } from "./i18n-wizard.ts";
 
 export const ar: Record<Key, string> = {
-  ...inboxAr, ...haltAr, ...modeAr,
-  ...policyAr, ...reviewAr,
+  ...inboxAr, ...haltAr, ...phoneAr, ...policyAr, ...reviewAr, ...modeAr,
   ...wizardAr,
   ...attentionAr, ...botsAr, ...connectAr,
   "tab.command": "القيادة",
