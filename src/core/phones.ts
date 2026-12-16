@@ -118,6 +118,16 @@ export function revokePhone(home: string, source: Source, id: string, now: Date 
   return view(item);
 }
 
+/** True while this phone is paired and not revoked: an open stream checks it before each message (P6-018).
+ *  A phones file that cannot be read counts as not paired: it fails closed. */
+export function phoneLive(home: string, id: string): boolean {
+  try {
+    return items(home).some((p) => p.id === id && p.revoked === undefined);
+  } catch {
+    return false;
+  }
+}
+
 /** The live phone that owns this token, or undefined. Compares hashes in constant time. */
 export function phoneForToken(home: string, token: unknown): Phone | undefined {
   if (typeof token !== "string" || !/^[0-9a-f]{64}$/.test(token)) return undefined;

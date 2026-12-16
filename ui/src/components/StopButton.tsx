@@ -14,6 +14,7 @@ const pill = "flex min-h-9 items-center gap-2 rounded-full border px-3 py-1.5 te
 
 export function StopButton({ t }: { t: T }) {
   const [halted, setHalted] = useState(false);
+  const [onPc, setOnPc] = useState(false); // a paired phone stops; resuming is done on the PC
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [why, setWhy] = useState<string>();
@@ -21,7 +22,7 @@ export function StopButton({ t }: { t: T }) {
   const confirm = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     let alive = true;
-    const read = () => void getHalt().then((r) => { if (alive && r.ok) setHalted(r.halted); });
+    const read = () => void getHalt().then((r) => { if (alive && r.ok) { setHalted(r.halted); setOnPc(r.resumeOnPc === true); } });
     read();
     const timer = setInterval(read, POLL_MS);
     return () => { alive = false; clearInterval(timer); };
@@ -45,7 +46,7 @@ export function StopButton({ t }: { t: T }) {
       <div role="group" aria-label={t("halt.stopped")} className="flex flex-wrap items-center gap-2 rounded-full border-2 border-torii bg-raised py-0.5 ps-3 pe-0.5">
         <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden className="shrink-0"><rect x="1.5" y="1.5" width="9" height="9" className="fill-torii" /></svg>
         <p role="status" className="text-sm font-semibold" title={t("halt.stoppedNote")}>{t("halt.stopped")}</p>
-        <button type="button" onClick={resume} disabled={busy} className={`${pill} border-strong bg-ink text-paper hover:opacity-90 disabled:opacity-50`}>{t("halt.resume")}</button>
+        {onPc ? <span className="py-1.5 pe-3 text-xs text-stone">{t("halt.resumeOnPc")}</span> : <button type="button" onClick={resume} disabled={busy} className={`${pill} border-strong bg-ink text-paper hover:opacity-90 disabled:opacity-50`}>{t("halt.resume")}</button>}
         {resumeWhy !== undefined && <p role="alert" className="w-full px-2 text-xs text-torii">{t("halt.resumeFailed", { why: resumeWhy })}</p>}
       </div>
     );

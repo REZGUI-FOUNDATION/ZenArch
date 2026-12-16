@@ -28,9 +28,9 @@ export const PHONE_COOKIE = "zenarch_phone";
 export const PAIR_PATH = "/pair";
 
 /** Paths a phone may POST to: pairing, answering a decision (P6-013), the inbox read state (P6-049), a capture
- *  (P6-064). Never a
+ *  (P6-064), the emergency stop (P6-018; it only adds safety, and resuming stays on the PC). Never a
  *  chat, a launch, autonomy, the assistant, the update, connections, phone settings or pairing codes. */
-export const PHONE_WRITE_PATHS: readonly string[] = [PAIR_PATH, "/api/decisions/answer", "/api/tasks/step/answer", "/api/inbox/read", "/api/captures", "/api/captures/sort"];
+export const PHONE_WRITE_PATHS: readonly string[] = [PAIR_PATH, "/api/decisions/answer", "/api/tasks/step/answer", "/api/inbox/read", "/api/captures", "/api/captures/sort", "/api/halt"];
 /** Requests a minute per paired phone (P6-001); beyond, 429. */
 export const PHONE_RATE_PER_MINUTE = 60;
 

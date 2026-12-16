@@ -32,6 +32,10 @@ The cockpit listens on `127.0.0.1` only (rule 6). A phone cannot reach it. A wid
 - An answer from a phone passes the same write checks, policy and audit as one from the PC.
 - Rule 6 holds: off by default, and authentication (the pairing cookie) on every request.
 
+## Added by P6-018 (16/12/2026)
+- The phone's read routes include the live stream. Before each message the server checks that the phone is still paired, so a revoked phone's open stream ends instead of sending (at the latest with the next ping, 25 seconds).
+- The allow-list of item 5 gains `POST /api/halt`: the stop only makes things safer. `/api/resume` stays off the list.
+
 ## Limits, stated to the user
 - Anyone on the private network who steals the phone cookie can answer as that phone until it is revoked.
 - [TO VERIFY] which mesh networks use `100.64.0.0/10`.
