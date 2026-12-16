@@ -180,8 +180,12 @@ describe("a damaged policy document lets one fixed repair through (P6-096)", () 
     const home = fresh();
     damage(home, "deny");
     assert.equal(await ask(home, "control:deny", ["document.safe"], "deny-strict"), "refused");
-    assert.equal(await ask(home, "control:deny", ["document.restore"], "document-restore"), "refused");
+    assert.equal(await ask(home, "control:deny", ["document.restore"], "document-restore"), "asks");
+    saveRepairOutside(home, HUMAN, "godmode");
+    assert.equal(outsideAlone(home), true);
+    assert.equal(await ask(home, "control:deny", ["document.restore"], "document-restore"), "asks", "also with both switches on");
     assert.equal(await ask(home, "control:deny", ["document.restore"], "document-restore", HUMAN), "done");
+    assert.equal(await ask(home, "control:phone", ["document.restore"], "document-restore", HUMAN), "refused", "another document waits");
     damage(home, "halt", '{"v":1,"halted":true}');
     assert.equal(await ask(home, "control:deny", ["document.restore"], "document-restore", HUMAN), "refused");
   });

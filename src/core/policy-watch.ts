@@ -2,9 +2,10 @@
 // `watching`. The deny lists hold from the first minute; what would have asked is only counted (the hook writes
 // `counted: true`). After three days ZenArch shows the counts per rule, and the human turns the policy on.
 // It never turns itself on.
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 
 import { AuditLog } from "./audit.ts";
+import { auditFiles } from "./audit-files.ts";
 import { readDoc, writeDoc } from "./control.ts";
 import { resolveInside } from "./paths.ts";
 import { POLICY_DOC, readPolicy } from "./policy-store.ts";
@@ -39,10 +40,8 @@ export function watchSummary(home: string, now: Date = new Date()): WatchSummary
   const passed = since === undefined ? 0 : now.getTime() - Date.parse(since);
   const daysLeft = Math.max(0, Math.ceil((WATCH_DAYS * DAY_MS - passed) / DAY_MS));
   const counts = new Map<string, { counted: number; denied: number }>();
-  const dir = resolveInside(home, "audit");
-  const days = existsSync(dir) ? readdirSync(dir).filter((n) => /^\d{4}-\d{2}-\d{2}\.jsonl$/.test(n)).sort() : [];
-  for (const name of days) {
-    if (since !== undefined && name.slice(0, 10) < since.slice(0, 10)) continue;
+  for (const { name, day } of auditFiles(home)) {
+    if (since !== undefined && day < since.slice(0, 10)) continue;
     for (const line of readFileSync(resolveInside(home, `audit/${name}`), "utf8").split("\n")) {
       if (!line.includes('"action":"policy.')) continue;
       let e: { action?: unknown; detail?: { rule?: unknown; counted?: unknown } };

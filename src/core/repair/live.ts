@@ -11,6 +11,8 @@ export class LiveParts {
   readonly #parts = new Map<string, LivePart>();
   /** The newest line an agent wrote in its own transcript, when an adapter saw one. */
   agentSeenAt: Date | undefined;
+  /** The newest entry of the audit log that a check saw, so a repair can say when entries are gone. */
+  auditHead: { seq: number } | undefined;
 
   /** Report a part until the returned function is called. */
   add(part: string, live: LivePart): () => void {

@@ -67,8 +67,9 @@ export function decideRepair(home: string, a: ActionEnvelope): PolicyDecision {
   const fixed = safe !== undefined && loaded.damaged.includes(doc) && remedy === safe.remedy && steps.length === 1 && steps[0] === safe.step;
   if (steps.includes("document.safe") && !fixed) return say("deny", "repair-level", "Refused: this step is only for its own damaged policy document.");
   if (loaded.damaged.length > 0 && !fixed) {
-    const answered = human && loaded.damaged.includes(doc) && remedy === RESTORE && steps.length === 1 && steps[0] === "document.restore";
-    if (!answered) return say("deny", "settings", `Refused: the ${loaded.damaged.join(", ")} settings are damaged.`);
+    // Putting back a copy always asks (STEPS), so letting it past here can only end in a question or the human's yes.
+    const copy = loaded.damaged.includes(doc) && remedy === RESTORE && steps.length === 1 && steps[0] === "document.restore";
+    if (!copy) return say("deny", "settings", `Refused: the ${loaded.damaged.join(", ")} settings are damaged.`);
   }
   // A damaged stop file reads as stopped. The one repair allowed then writes "stopped" into it.
   const settings = fixed && doc === "halt" ? { ...loaded.settings, halted: false } : loaded.settings;

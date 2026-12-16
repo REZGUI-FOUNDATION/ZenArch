@@ -21,6 +21,7 @@ import { startBudgetStops } from "../core/budget-stop.ts";
 import { quotaCell } from "../core/sitrep.ts";
 import { startSecretsAudit } from "../core/secrets-audit.ts";
 import { readRateLimits } from "./source.ts";
+import { keepCopies } from "../core/control-copies.ts";
 import { Registry } from "../core/registry.ts";
 import { Health } from "../core/repair/check.ts";
 import { checkContext } from "../core/repair/checks.ts";
@@ -204,6 +205,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   const settingsFile = options.projectsDir === undefined ? connectFile() : path.join(path.dirname(options.projectsDir), "settings.json");
   const checks = checkContext(options.home, { live, settingsFile });
   const health = new Health(checks);
+  keepCopies(options.home); // a document changed by hand while ZenArch was off gets its copy now (P6-098)
   const repairs = new RepairEngine(checks, health);
   void repairs.start();
   const serving: Serving = {

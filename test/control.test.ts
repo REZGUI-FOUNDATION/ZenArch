@@ -75,7 +75,7 @@ test("documents are written whole; a crash before the rename leaves the old one"
     assert.deepEqual(readDoc(home, "limits"), { v: 1, leads: 1 });
     writeDoc(home, "limits", { v: 1, leads: 2 } as { v: number });
     assert.deepEqual(readDoc(home, "limits"), { v: 1, leads: 2 });
-    assert.deepEqual(readdirSync(path.join(home, "control")), ["limits.json"], "no temp file is left");
+    assert.deepEqual(readdirSync(path.join(home, "control"), { recursive: true }).map((n) => String(n).replaceAll(path.sep, "/")).sort(), ["last-good", "last-good/limits.json", "limits.json"], "no temp file is left");
     if (process.platform !== "win32") assert.equal(statSync(path.join(home, "control", "limits.json")).mode & 0o777, 0o600);
     writeFileSync(path.join(home, "control", "limits.json"), "{broken");
     assert.throws(() => readDoc(home, "limits"), DamagedDocument, "a broken document is damaged, not missing");
