@@ -19,7 +19,8 @@ import { PushWatch } from "../src/server/push-watch.ts";
 import { phoneRoutes } from "../src/server/serve.ts";
 
 const human = { kind: "human" } as const;
-const now = new Date(Date.now() + 1000);
+// A minute ahead: pairing writes its audit line at the real time, and a slow runner can need more than a second before that.
+const now = new Date(Date.now() + 60_000);
 const GOOD = "https://fcm.googleapis.com/fcm/send/abc123";
 const fresh = () => mkdtempSync(path.join(tmpdir(), "zen-push-"));
 const pair = (home: string, name = "phone") => {
