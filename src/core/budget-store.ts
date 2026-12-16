@@ -13,6 +13,12 @@ const NAME = z.string().min(1).max(200);
 const Rule = z.object({ agent: NAME.optional(), project: NAME.optional(), metric: z.enum(METRICS), limit: z.number().positive().finite(), action: z.enum(["warn", "stop"]) }).strict();
 const Rules = z.array(Rule).max(200);
 
+/** One rule in plain words, for the audit and the list: "tool-calls 500 stop (project site)". */
+export function describeRule(rule: BudgetRule): string {
+  const scope = [rule.agent !== undefined ? `agent ${rule.agent}` : "", rule.project !== undefined ? `project ${rule.project}` : ""].filter(Boolean).join(", ");
+  return `${rule.metric} ${rule.limit} ${rule.action}${scope ? ` (${scope})` : ""}`;
+}
+
 /** The saved rules; none when the file is missing. A damaged file throws: no rule is guessed. */
 export function readBudgets(home: string): BudgetRule[] {
   const raw = readDoc(home, BUDGETS_DOC);
@@ -34,6 +40,6 @@ export function saveBudgets(home: string, source: Source, rules: unknown, now: D
   if (!parsed.success) throw new Error(`invalid budget rules: ${parsed.error.issues[0]?.message ?? "unknown"}`);
   const before = readBudgets(home);
   writeDoc(home, BUDGETS_DOC, { v: 1, rules: parsed.data } as { v: number });
-  audit.append({ actor: who, action: "budgets.change", detail: { before: before.length, after: parsed.data.length } }, { at: now });
+  audit.append({ actor: who, action: "budgets.change", detail: { before: before.map(describeRule), after: (parsed.data as BudgetRule[]).map(describeRule) } }, { at: now });
   return parsed.data as BudgetRule[];
 }
