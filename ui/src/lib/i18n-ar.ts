@@ -274,7 +274,6 @@ export const ar: Record<Key, string> = {
   "nav.watch": "المراقبة",
   "nav.trust": "الثقة",
   "nav.road": "على الطريق",
-  "road.decisions": "القرارات",
   "road.tasks": "المهام",
   "road.models": "النماذج",
   "road.brain": "الدماغ الثاني",

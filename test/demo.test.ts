@@ -8,6 +8,7 @@ import { main } from "../src/cli/main.ts";
 import { foldAgents } from "../src/core/agents.ts";
 import { Journal, type JournalRecord } from "../src/core/journal.ts";
 import { quotaCell } from "../src/core/sitrep.ts";
+import { readTasks } from "../src/core/tasks.ts";
 import { foldStatus } from "../src/core/status.ts";
 import { demoRateLimits, demoSeed, demoStep, type DemoRecord } from "../src/demo/scenario.ts";
 import { seedDemoHome, startDemoWriter } from "../src/demo/writer.ts";
@@ -88,6 +89,16 @@ describe("demo writer and command", () => {
     assert.ok(existsSync(path.join(home, "DEMO")));
     assert.ok(JSON.parse(readFileSync(path.join(home, "sensors", "rate-limits.json"), "utf8")).rate_limits);
     assert.ok(new Journal(home).readAll().records.length > 20);
+  });
+  test("seedDemoHome writes one fake task in each state of the board, with an open step for you", () => {
+    const home = tmp();
+    seedDemoHome(home, NOW);
+    const { tasks, problems } = readTasks(home);
+    assert.deepEqual(problems, []);
+    assert.deepEqual(tasks.map((t) => t.status).sort(), ["doing", "done", "inbox", "ready", "review", "waiting"]);
+    assert.ok(tasks.every((t) => t.title.startsWith("Demo: ")));
+    assert.equal(tasks.find((t) => t.status === "waiting")!.steps!.length, 1);
+    assert.equal(tasks.find((t) => t.status === "done")!.noEvidence, true);
   });
   test("the live writer appends then stops", async () => {
     const home = tmp();

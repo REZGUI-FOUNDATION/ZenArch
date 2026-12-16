@@ -12,12 +12,12 @@ A developer or an AI agent reads a phase file here to understand the plan, then 
 
 ## Files
 
-- [phase-1.md](phase-1.md): Operations picture (built, 0.1.0 preview)
-- [phase-2.md](phase-2.md): Decision room (current phase, 0.2.0)
-- [phase-3.md](phase-3.md): Orders and tasks
-- [phase-4.md](phase-4.md): Hardening
-- [phase-5.md](phase-5.md): Wider command, then 1.0
-- [phase-6.md](phase-6.md): Field communications (after 1.0)
+- [phase-1.md](phase-1.md): Operations picture (built, in preview)
+- [phase-2.md](phase-2.md): Decision room (built, in preview)
+- [phase-3.md](phase-3.md): Orders and tasks (built, in preview)
+- [phase-4.md](phase-4.md): Hardening (built, in preview)
+- [phase-5.md](phase-5.md): Wider command, then 1.0 (built, in preview)
+- [phase-6.md](phase-6.md): Field communications (built, in preview)
 - [phase-7.md](phase-7.md): Chain of command and orchestra (after 1.0)
 - [phase-8.md](phase-8.md): Headquarters and marketplace (after 1.0)
 - [phase-9.md](phase-9.md): Life, business and the physical world (after 1.0)

@@ -278,7 +278,6 @@ const en = {
   "nav.watch": "Watch",
   "nav.trust": "Trust",
   "nav.road": "On the road",
-  "road.decisions": "Decisions",
   "road.tasks": "Tasks",
   "road.models": "Models",
   "road.brain": "Second Brain",
