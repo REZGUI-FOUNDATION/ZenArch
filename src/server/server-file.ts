@@ -2,11 +2,12 @@
 // so `zenarch` opens the running cockpit already signed in instead of failing on a busy port.
 // Both files are the user's own, like any CLI credential; deleting auth-token signs every browser out.
 import { randomBytes } from "node:crypto";
-import { chmodSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { chmodSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import path from "node:path";
 import { BIND_HOST, DEFAULT_PORT } from "./http.ts";
 import { TOKEN_HEADER } from "./guard.ts";
+import { replaceFile } from "../sensors/replace-file.mjs";
 
 export const TOKEN_FILE = "auth-token";
 export const SERVER_FILE = "server.json";
@@ -61,7 +62,7 @@ export function rotateToken(home: string): { updatedServerFile: boolean } {
   const t = randomBytes(32).toString("base64url");
   const file = path.join(home, TOKEN_FILE);
   writePrivate(`${file}.tmp`, `${t}\n`);
-  renameSync(`${file}.tmp`, file);
+  replaceFile(`${file}.tmp`, file);
   const info = readServerFile(home);
   if (info !== undefined) writeServerFile(home, { ...info, token: t });
   return { updatedServerFile: info !== undefined };
