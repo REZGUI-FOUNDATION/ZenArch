@@ -88,7 +88,7 @@ export function Connections({ t, lang, version }: { t: T; lang: Lang; version: s
         </div>
       )}
       {rows.length === 0 ? <p className="mt-2 text-sm text-stone">{t("conn.none")}</p> : (
-        <div className="mt-2 overflow-x-auto rounded-lg border border-hairline">
+        <div className="relative mt-2 overflow-x-auto rounded-lg border border-hairline">
           <table className="w-full text-sm">
             <thead className="border-b border-hairline bg-raised">
               <tr>{(["conn.name", "conn.kind", "conn.state"] as const).map((k) => <th key={k} scope="col" className={`${th} text-start`}>{t(k)}</th>)}<th scope="col" className={th} /></tr>
