@@ -13,7 +13,6 @@ import { Journal } from "../src/core/journal.ts";
 import { Registry } from "../src/core/registry.ts";
 
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/openclaw/sessions-2026-12-15.json", import.meta.url), "utf8")) as Record<string, unknown>;
-const tick = () => new Promise((r) => setTimeout(r, 1100));
 
 describe("OpenClaw adapter plugin (P5-023, milestone M5-A)", () => {
   it("journals on change only, then an outage once, then the recovery", async () => {
@@ -25,6 +24,11 @@ describe("OpenClaw adapter plugin (P5-023, milestone M5-A)", () => {
       if (state.fail) throw new Error("cannot reach the gateway");
       return state.payload;
     };
+    // Two more reads: the first one sees the change, and the second starts only after the first was journaled.
+    const tick = async () => {
+      const wanted = urls.length + 2;
+      for (const end = Date.now() + 30_000; urls.length < wanted; await new Promise((r) => setTimeout(r, 20))) assert.ok(Date.now() < end, "the plugin stopped polling");
+    };
     const registry = new Registry(new EventBus());
     registry.register(createOpenClawPlugin({ home, read, pollMs: 1000 }));
     await registry.enable("openclaw");
@@ -32,7 +36,6 @@ describe("OpenClaw adapter plugin (P5-023, milestone M5-A)", () => {
     state.payload.sessions[0]!["hasActiveRun"] = true;
     await tick();
     state.fail = true;
-    await tick();
     await tick();
     state.fail = false;
     await tick();

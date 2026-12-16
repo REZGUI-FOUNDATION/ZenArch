@@ -1,4 +1,5 @@
-// The emergency stop's data (P2-053): GET /api/halt, and the confirmed POST /api/halt and /api/resume.
+// The emergency stop's data (P2-053): the confirmed POST /api/halt and /api/resume. The state itself comes
+// with the live stream (P6-123, lib/control.ts).
 // "Stopped" is shown only when the server's own answer says `halted: true`; any failure is a failure.
 export type HaltResult = { ok: true; halted: boolean; /** On a paired phone: resuming is done on the PC (P6-018). */ resumeOnPc?: true } | { ok: false; why: string };
 
@@ -24,6 +25,5 @@ async function call(path: string, init?: RequestInit, doFetch: typeof fetch = fe
 const post = (path: string, doFetch?: typeof fetch) =>
   call(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ confirm: true }) }, doFetch);
 
-export const getHalt = (doFetch?: typeof fetch) => call("/api/halt", undefined, doFetch);
 export const haltNow = (doFetch?: typeof fetch) => post("/api/halt", doFetch);
 export const resumeNow = (doFetch?: typeof fetch) => post("/api/resume", doFetch);
