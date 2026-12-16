@@ -55,6 +55,7 @@ import { updateDisabledRoute, updateRoute } from "./update-route.ts";
 import { autonomyRoute } from "./autonomy-route.ts";
 import { trustedRoute } from "./trusted-route.ts";
 import { policyRoute } from "./policy-route.ts";
+import { guardianRoute, type Watched } from "./guardian-route.ts";
 import { repairRoute } from "./repair-route.ts";
 import { healthRoute, healthView } from "./health-route.ts";
 import { IncidentHistory } from "../core/repair/history.ts";
@@ -97,6 +98,8 @@ export interface ServeOptions {
   token?: string;
   /** The running version; turns on the update routes and the update checker (#111). */
   currentVersion?: string;
+  /** The guardian that watches this server (P6-093); after an update it makes the new start, not this process. */
+  guardian?: Watched & { renew(port: number): Promise<void> };
 }
 
 export interface Serving {
@@ -117,8 +120,8 @@ function fiveHour(home: string): number | undefined {
 }
 
 /** The routes a signed-in phone may reach: a short list, never the settings or the connect routes (P1-103 tests it). */
-export function phoneRoutes(home: string, uiDir: string): Route[] {
-  return [decisionsRoute(home), tasksRoute(home), inboxRoute(home), capturesRoute(home), captureSortRoute(home), pushRoute(home), staticRoute(uiDir)];
+export function phoneRoutes(home: string, uiDir: string, stream?: Route): Route[] {
+  return [...(stream === undefined ? [] : [stream]), haltRoute(home), decisionsRoute(home), tasksRoute(home), inboxRoute(home), capturesRoute(home), captureSortRoute(home), pushRoute(home), staticRoute(uiDir)];
 }
 
 export async function serve(options: ServeOptions): Promise<Serving> {
@@ -173,8 +176,8 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   const pairing = new PairingBook(options.home);
   // Phone access (P6-003, P6-013, P6-014): one pairing code at a time, shared by the PC card and the /pair page.
   const uiDir = options.uiDir ?? UI_DIR;
-  const phones = new PhoneControl(options.home, phoneCodes, () => phoneRoutes(options.home, uiDir), (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
-  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), reviewRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), trustedRoute(options.home), denyRoute(options.home), approvalsRoute(options.home), policyRoute(options.home), repairRoute(options.home, undefined, () => stream.healthChanged()), healthRoute(options.home, repairs, history), budgetsRoute(options.home), haltRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), handoffRoute(options.home), agentsRoute(options.home), locksRoute(options.home), attentionRoute(options.home), catalogRoute(), recipesRoute(options.home), phoneRoute(options.home, phoneCodes, phones), inboxRoute(options.home), capturesRoute(options.home), captureSortRoute(options.home), botsRoute(options.home), connectClaudeRoute(options.home), connectUndoRoute(options.home, () => connectFile())];
+  const phones = new PhoneControl(options.home, phoneCodes, () => phoneRoutes(options.home, uiDir, stream.route), (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
+  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), reviewRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), trustedRoute(options.home), denyRoute(options.home), approvalsRoute(options.home), policyRoute(options.home), guardianRoute(options.home, options.guardian), repairRoute(options.home), repairRoute(options.home, undefined, () => stream.healthChanged()), healthRoute(options.home, repairs, history), budgetsRoute(options.home), haltRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), handoffRoute(options.home), agentsRoute(options.home), locksRoute(options.home), attentionRoute(options.home), catalogRoute(), recipesRoute(options.home), phoneRoute(options.home, phoneCodes, phones), inboxRoute(options.home), capturesRoute(options.home), captureSortRoute(options.home), botsRoute(options.home), connectClaudeRoute(options.home), connectUndoRoute(options.home, () => connectFile())];
   let restart = (): void => undefined;
   const current = options.currentVersion;
   const checker = current === undefined ? undefined : createUpdateChecker({ home: options.home, current, activity, restart: () => restart() });
@@ -195,6 +198,10 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   restart = () => {
     void (async () => {
       await serving.stop();
+      if (options.guardian !== undefined) {
+        await options.guardian.renew(server.port);
+        process.exit(0);
+      }
       const entry = process.argv[1];
       if (entry !== undefined) {
         spawn(process.execPath, [entry, "serve", "--port", String(server.port), "--no-open"], { detached: true, stdio: "ignore", env: { ...process.env, [TOKEN_ENV]: server.token } }).unref();
