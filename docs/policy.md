@@ -6,9 +6,9 @@ The policy engine decides, for every tool call of an agent, whether it runs, ask
 | Hook | File | Prints |
 |---|---|---|
 | `PreToolUse` | `src/sensors/policy.mjs` | `deny` or `ask`, never `allow`. Sees every call, godmode included. Needs no server. A crash or timeout stops that one action (`onFailure: "block"`) |
-| `PermissionRequest` | `src/sensors/decide.mjs` | `allow` when the engine allows, `deny` when it refuses, else the decision card ([decisions.md](decisions.md)) |
+| `PermissionRequest` | `src/sensors/decide.mjs` | `allow` when a choice of yours allows (godmode, a rule, a remembered approval, a trusted folder), `deny` when the engine refuses, else the decision card. The plain "reads only" row of the table below never answers for you here: Claude Code was about to ask ([decisions.md](decisions.md)) |
 
-The agent tool's own mode and allow rules stay yours: an action they already allow does not ask again. Both hooks read the control state in `<home>/control/` ([control-state.md](control-state.md)). `zenarch setup --policy` installs the hook and plain `permissions.deny` rules for the file cases of D1 and D2 (opt-in until the live check P2-117).
+The agent tool's own mode and allow rules stay yours: an action they already allow does not ask again. Both hooks read the control state in `<home>/control/` ([control-state.md](control-state.md)). `zenarch setup` installs the `PermissionRequest` hook. The `PreToolUse` hook is a separate choice: `zenarch setup --policy` adds it with plain `permissions.deny` rules for the file cases of D1 and D2 (opt-in until the live check P2-117 is complete). Checked so far, on 16/12/2026 in one live session of Claude Code 2.1.346 on Windows 11: with the policy on, in normal mode, this hook refused a shell read of the answer key and wrote `policy.deny` with rule D2. Godmode is not checked live yet.
 
 ## Risk levels
 L0 reads only. L1 is an easy local change (an edit in a trusted project). L2 reaches outside the project or is unknown (shell, web, MCP, `git push`). L3 is large or hard to undo (spend, force push, delete outside the project, change permissions or hooks). L4 is the fixed deny list. A compound command takes the highest level of its parts; what cannot be split is L2 at least.

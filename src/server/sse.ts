@@ -11,6 +11,7 @@ import type { ServerResponse } from "node:http";
 import path from "node:path";
 import { withRisk } from "../core/decision-risk.ts";
 import { listPending } from "../core/decisions.ts";
+import { endMovedOn } from "../core/decisions-moved.ts";
 import { resolveInside } from "../core/paths.ts";
 import { phoneLive } from "../core/phones.ts";
 import { SECURITY_HEADERS } from "./guard.ts";
@@ -115,6 +116,8 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
   const poll = setInterval(() => {
     const now = both();
     if (now !== last) { last = now; coalescer.poke(); }
+    // A card that nobody waits for goes first, so the change below is seen in the same round.
+    try { endMovedOn(home); } catch { /* the next round tries again */ }
     const nowDecisions = decisionDirs.map(fingerprint).join("#");
     if (nowDecisions !== lastDecisions) { lastDecisions = nowDecisions; decided.poke(); }
   }, options.pollMs ?? 1000);

@@ -51,10 +51,10 @@ function runHook(home: string, input: string, waitMsText: string, answer?: strin
 
 describe("decision hook helpers", () => {
   test("waitMs reads the env, caps it and falls back on bad values", () => {
-    assert.equal(waitMs({}), 25_000);
+    assert.equal(waitMs({}), 120_000);
     assert.equal(waitMs({ ZENARCH_DECIDE_WAIT_MS: "0" }), 0);
     assert.equal(waitMs({ ZENARCH_DECIDE_WAIT_MS: "999999" }), 120_000);
-    assert.equal(waitMs({ ZENARCH_DECIDE_WAIT_MS: "-5" }), 25_000);
+    assert.equal(waitMs({ ZENARCH_DECIDE_WAIT_MS: "-5" }), 120_000);
   });
 
   test("pendingRequest keeps PermissionRequest only and redacts secrets", () => {
