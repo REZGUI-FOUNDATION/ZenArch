@@ -5,7 +5,7 @@
 import type { Source } from "./control.ts";
 import { checkFields, STATUSES } from "./tasks.ts";
 
-export const ACTION_KINDS = ["task.create", "task.edit", "task.move", "task.handoff", "task.report", "task.ask", "lock.take", "lock.release", "channel.send", "webhook.send", "task.delegate", "task.review"] as const;
+export const ACTION_KINDS = ["task.create", "task.edit", "task.move", "task.handoff", "task.report", "task.ask", "lock.take", "lock.release", "channel.send", "webhook.send", "task.delegate", "task.review", "claude.connect"] as const;
 export type ActionKind = (typeof ACTION_KINDS)[number];
 
 export interface ActionEnvelope {
@@ -118,6 +118,12 @@ const PARAMS: Record<ActionKind, (p: Record<string, unknown>) => Check> = {
     if (!(Number.isSafeInteger(chat) || text(chat, 100, "x", true) === undefined)) return { error: "the chat is the service's chat id" };
     return { params: { chat: String(chat), text: p["text"] } };
   },
+  // P1-103: the plan id the human saw; the handler lives in the server and the MCP server never lists this kind.
+  "claude.connect": (p) => {
+    const bad = onlyFields(p, ["plan"]);
+    if (bad !== undefined) return { error: bad };
+    return typeof p["plan"] === "string" && /^[0-9a-f]{64}$/.test(p["plan"]) ? { params: { plan: p["plan"] } } : { error: "the plan is the id of the plan shown" };
+  },
   "webhook.send": (p) => {
     const bad = onlyFields(p, ["text"]) ?? text(p["text"], MAX_CHANNEL_TEXT, "the message");
     return bad === undefined ? { params: { text: p["text"] } } : { error: bad };
@@ -128,6 +134,7 @@ function targetError(kind: ActionKind, target: unknown): string | undefined {
   if (kind === "task.create") return target === undefined || target === "" ? undefined : "a new task has no target";
   if (kind.startsWith("task.")) return typeof target === "string" && TASK_ID.test(target) ? undefined : "the target is a task id";
   if (kind === "channel.send") return typeof target === "string" && CHANNEL_NAME.test(target) ? undefined : "the target is a channel name";
+  if (kind === "claude.connect") return target === "claude-code" ? undefined : "the target is claude-code";
   if (kind === "webhook.send") return typeof target === "string" && UUID.test(target) ? undefined : "the target is a webhook destination id";
   const bad = text(target, MAX_PATH, "the file path", true);
   if (bad !== undefined) return bad;
