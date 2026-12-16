@@ -14,7 +14,7 @@ import { Status } from "./Status.tsx";
 
 const KIND = { opened: "idle", sending: "working", sent: "done", found: "done", unknown: "stuck", failed: "stuck" } as const;
 
-export function ShareSetting({ health, onHealth, t, lang }: { health: Health | undefined; onHealth: (h: Health) => void; t: T; lang: Lang }) {
+export function ShareSetting({ health, onHealth, t, lang }: { health: Health | undefined; onHealth: (h: Partial<Health>) => void; t: T; lang: Lang }) {
   const [busy, setBusy] = useState(false);
   const [why, setWhy] = useState<string>();
   const [sure, setSure] = useState(false);
@@ -32,7 +32,7 @@ export function ShareSetting({ health, onHealth, t, lang }: { health: Health | u
     setWhy(undefined);
     const r = await postShare(body);
     setBusy(false);
-    if (r.share !== undefined) onHealth({ ...health, share: r.share });
+    if (r.share !== undefined) onHealth({ share: r.share });
     if (!r.ok) setWhy(r.why === "" ? t("health.offline") : r.why);
     return r;
   };

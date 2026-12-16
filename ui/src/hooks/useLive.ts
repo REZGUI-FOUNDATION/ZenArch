@@ -52,7 +52,7 @@ export interface Live extends LiveState {
   /** Try now. */
   retry(): void;
   /** The health the server gave with the answer to a click: shown at once, before the stream brings it. */
-  onHealth(h: Health): void;
+  onHealth(h: Partial<Health>): void;
   /** The server's answer to the stop button or the mode switch. */
   answered(control: Control): void;
 }
@@ -131,7 +131,7 @@ export function useLive(): Live {
     };
   }, []);
   const retry = useCallback(() => line.current?.again(true), []);
-  const onHealth = useCallback((health: Health) => dispatch({ type: "health", health }), []);
+  const onHealth = useCallback((health: Partial<Health>) => dispatch({ type: "health", health }), []);
   const answered = useCallback((control: Control) => dispatch({ type: "answer", control }), []);
   return { ...state, link, retry, onHealth, answered };
 }

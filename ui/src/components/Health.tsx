@@ -20,7 +20,7 @@ import { HealthWarnings } from "./HealthWarnings.tsx";
 import { RetryButton } from "./LinkState.tsx";
 import { Shape } from "./Status.tsx";
 
-export function Health({ h, onHealth, t, lang }: { h: View | undefined; onHealth: (h: View) => void; t: T; lang: Lang }) {
+export function Health({ h, onHealth, t, lang }: { h: View | undefined; onHealth: (h: Partial<View>) => void; t: T; lang: Lang }) {
   const act = useHealthAct(onHealth);
   const [said, setSaid] = useState("");
   // The live stream sends the health when a check changes. Who may lead changes elsewhere, so the page reads it once when it opens.
@@ -44,7 +44,7 @@ export function Health({ h, onHealth, t, lang }: { h: View | undefined; onHealth
   };
   /** Said under the title, which also takes the focus of the button that is gone. */
   const done = (what: string, unknown?: UnknownView) => {
-    if (h !== undefined && unknown !== undefined) onHealth({ ...h, unknown });
+    if (unknown !== undefined) onHealth({ unknown });
     if (what === "") return;
     setSaid(what);
     title.current?.focus();

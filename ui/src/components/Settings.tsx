@@ -43,7 +43,7 @@ export function Choice<V extends string>({ legend, value, options, onPick, bare,
   );
 }
 
-export function Settings({ prefs, set, t, lang, health, onHealth, onKeys, update, onUpdate, quiet, onQuiet, on }: { lang: Lang; /** Not on the phone layout, so the part that needs it shows nothing there. */ health: Health | undefined; onHealth: (h: Health) => void; /** Where this page runs; undefined until the server answered. A paired phone gets only what it can use (P6-121). */ on: "pc" | "phone" | undefined; prefs: Prefs; set: SetPrefs; t: T; onKeys: () => void; update?: UpdateInfo | undefined; onUpdate?: () => void; quiet: Quiet; onQuiet: (q: Quiet) => void }) {
+export function Settings({ prefs, set, t, lang, health, onHealth, onKeys, update, onUpdate, quiet, onQuiet, on }: { lang: Lang; /** Not on the phone layout, so the part that needs it shows nothing there. */ health: Health | undefined; onHealth: (h: Partial<Health>) => void; /** Where this page runs; undefined until the server answered. A paired phone gets only what it can use (P6-121). */ on: "pc" | "phone" | undefined; prefs: Prefs; set: SetPrefs; t: T; onKeys: () => void; update?: UpdateInfo | undefined; onUpdate?: () => void; quiet: Quiet; onQuiet: (q: Quiet) => void }) {
   const [saveFailed, setSaveFailed] = useState(false);
   const pickUpdate = (mode: UpdateMode) => void postMode(mode).then((r) => { setSaveFailed(!r.ok); if (r.ok) onUpdate?.(); });
   const pickLang = (v: Lang | "auto") => set(v === "auto" ? { lang: undefined } : { lang: v });

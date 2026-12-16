@@ -33,7 +33,8 @@ export type LiveEvent =
   | { type: "error"; at: number }
   | { type: "denied" }
   | { type: "decisions"; decisions: Decision[] }
-  | { type: "health"; health: Health }
+  /** All of the health, or the one part that an answer brought: the rest stays the newest, which the stream may have sent meanwhile. */
+  | { type: "health"; health: Partial<Health> }
   /** The `state` event of the stream. */
   | { type: "control"; control: Control }
   /** A read of the stop state beside the stream; `{}` when nobody answered. Counts only while the stream is down. */
@@ -44,6 +45,9 @@ export type LiveEvent =
   | { type: "still" };
 
 export const INITIAL: LiveState = { status: "connecting", lastId: 0 };
+
+/** A part alone, before any health came, is not a health yet. */
+const isWhole = (h: Partial<Health>): h is Health => h.parts !== undefined;
 
 export function reduce(state: LiveState, event: LiveEvent): LiveState {
   switch (event.type) {
@@ -63,8 +67,10 @@ export function reduce(state: LiveState, event: LiveEvent): LiveState {
       return { ...state, status: "denied", control: offStream({}, state.control) };
     case "decisions":
       return { ...state, decisions: event.decisions };
-    case "health":
-      return { ...state, health: event.health };
+    case "health": {
+      const health = { ...state.health, ...event.health };
+      return isWhole(health) ? { ...state, health } : state;
+    }
     case "control":
       return { ...state, control: event.control };
     case "read":

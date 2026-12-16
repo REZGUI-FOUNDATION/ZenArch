@@ -28,7 +28,7 @@ export function editedText(offer: Offer, title: string, reason: string): string 
 }
 
 /** Only the project's own form is opened, whatever the answer says. */
-export const isForm = (url: unknown): url is string => typeof url === "string" && url.startsWith("https://github.com/");
+export const isForm = (url: unknown): url is string => typeof url === "string" && url.startsWith("https://github.com/REZGUI-FOUNDATION/ZenArch/issues/new?");
 
 let wanted = false;
 /** The link on the Health page: Settings opens with "Help develop ZenArch" in view. */
