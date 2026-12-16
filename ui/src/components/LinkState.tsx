@@ -46,6 +46,32 @@ export function LinkSay({ link, t }: { link: Link; t: T }) {
   return <p role="status" className="sr-only">{text}</p>;
 }
 
+/** The word of a connection with its shape, for every other connection that shows its state (P6-109). `more` says it in full. */
+export function ConnState({ phase, more, t }: { phase: Phase; more?: string | undefined; t: T }) {
+  return (
+    <span className="inline-flex items-start gap-1.5">
+      <span className="flex h-[1lh] items-center"><Shape kind={SHAPE[phase]} /></span>
+      <span><span className="whitespace-nowrap">{t(`link.word.${phase}`)}{more !== undefined && ":"}</span> {more !== undefined && <bdi>{more}</bdi>}</span>
+    </span>
+  );
+}
+
+const BUTTON = {
+  main: "min-h-10 bg-ink font-semibold text-paper",
+  quiet: "min-h-9 border border-strong hover:border-ink",
+};
+/** The one Retry button: it keeps its width, and turns while the try the human asked for runs. `about` names the thing for a screen reader. */
+export function RetryButton({ asked, onRetry, look = "quiet", about, t }: { asked: boolean; onRetry: () => void; look?: keyof typeof BUTTON; about?: string; t: T }) {
+  const word = t(asked ? "link.trying" : "link.retry");
+  return (
+    <button type="button" onClick={onRetry} {...(about === undefined ? {} : { "aria-label": `${word} ${about}` })}
+      className={`flex shrink-0 items-center gap-2 rounded-md px-3 py-1.5 text-sm transition-transform duration-150 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 max-sm:min-h-11 ${BUTTON[look]}`}>
+      <RotateCw size={15} strokeWidth={2} aria-hidden className={asked ? "animate-spin motion-reduce:animate-none" : ""} />
+      <Steady words={[t("link.retry"), t("link.trying")]} now={word} />
+    </button>
+  );
+}
+
 interface CardProps { link: Link; seenAt: number | undefined; onRetry: () => void; t: T; lang: Lang }
 
 export function LinkCard({ link, seenAt, onRetry, t, lang }: CardProps) {
@@ -69,12 +95,7 @@ export function LinkCard({ link, seenAt, onRetry, t, lang }: CardProps) {
           {more !== "" && <p className="mt-1 text-xs text-stone">{more}</p>}
         </div>
         {safe ? <button type="button" className={button} onClick={() => location.reload()}>{t("link.safeOpen")}</button>
-          : link.phase !== "repaired" && (
-            <button type="button" className={button} onClick={onRetry}>
-              <RotateCw size={15} strokeWidth={2} aria-hidden className={link.asked ? "animate-spin motion-reduce:animate-none" : ""} />
-              <Steady words={[t("link.retry"), t("link.trying")]} now={t(link.asked ? "link.trying" : "link.retry")} />
-            </button>
-          )}
+          : link.phase !== "repaired" && <RetryButton look="main" asked={link.asked === true} onRetry={onRetry} t={t} />}
       </div>
     </div>
   );

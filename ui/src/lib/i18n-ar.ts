@@ -8,6 +8,7 @@ import { captureAr } from "./i18n-capture.ts";
 import { connectAr } from "./i18n-connect.ts";
 import { guardianAr } from "./i18n-guardian.ts";
 import { haltAr } from "./i18n-halt.ts";
+import { healthAr } from "./i18n-health.ts";
 import { inboxAr } from "./i18n-inbox.ts";
 import { linkAr } from "./i18n-link.ts";
 import { phoneAr } from "./i18n-phone.ts";
@@ -15,6 +16,7 @@ import { placesAr } from "./i18n-places.ts";
 import { modeAr } from "./i18n-mode.ts";
 import { policyAr } from "./i18n-policy.ts";
 import { pushAr } from "./i18n-push.ts";
+import { repairAr } from "./i18n-repair.ts";
 import { reviewAr } from "./i18n-review.ts";
 import { tasksAr } from "./i18n-tasks.ts";
 import { trustedAr } from "./i18n-trusted.ts";
@@ -23,10 +25,8 @@ import { wizardAr } from "./i18n-wizard.ts";
 export const ar: Record<Key, string> = {
   ...linkAr, ...guardianAr, ...inboxAr, ...haltAr, ...modeAr, ...policyAr, ...reviewAr, ...wizardAr,
   ...tasksAr, ...attentionAr, ...botsAr, ...connectAr, ...phoneAr, ...arrivedAr,
-  ...tasksAr,
-...trustedAr,
-  ...wizardAr, ...attentionAr, ...botsAr, ...connectAr, ...phoneAr, ...arrivedAr,
-...placesAr, ...captureAr, ...pushAr, ...budgetsAr,
+  ...trustedAr, ...healthAr, ...repairAr,
+  ...placesAr, ...captureAr, ...pushAr, ...budgetsAr,
   "tab.command": "القيادة",
   "tab.sessions": "الجلسات",
   "tab.agents": "الوكلاء",
@@ -188,7 +188,6 @@ export const ar: Record<Key, string> = {
   "conn.revokeConfirm": "إلغاء {name}؟ سيتوقف رمزها عن العمل.",
   "conn.yes": "نعم",
   "conn.no": "لا",
-  "conn.quiet": "صامتة",
   "conn.revoked": "ملغاة",
   "conn.never": "لا تقرير بعد",
   "conn.failed": "لم ينجح ذلك: {error}",
@@ -459,8 +458,6 @@ export const ar: Record<Key, string> = {
   "local.hideKey": "إخفاء المفتاح",
   "local.removeKey": "احذف المفتاح",
   "local.test": "اختبر الاتصال",
-  "local.connected": "متصل: {n} نموذجًا",
-  "local.testFailed": "غير متصل: {why}",
   "local.model": "النموذج",
   "local.noModel": "(لم يُختر)",
   "local.save": "احفظ",

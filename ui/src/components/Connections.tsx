@@ -3,9 +3,11 @@
 // Tools that ask to pair (P5-049, board Q7) show with their name and six-digit code; Confirm sends that
 // code, Refuse drops the request. The list is read again every 5 s while this screen is open.
 import { useEffect, useState } from "react";
+import { useRetry } from "../hooks/useRetry.ts";
 import { clock } from "../lib/format.ts";
 import type { Lang, T } from "../lib/i18n.ts";
 import { CopyLine } from "./CopyLine.tsx";
+import { ConnState, RetryButton } from "./LinkState.tsx";
 import { th, td } from "./Sessions.tsx";
 import { Status } from "./Status.tsx";
 
@@ -24,6 +26,19 @@ async function send(path: string, body: unknown): Promise<Record<string, unknown
   return j;
 }
 
+const load = (): Promise<View | undefined> => fetch("/api/connections", { cache: "no-store" }).then((r) => (r.ok ? (r.json() as Promise<View>) : undefined), () => undefined);
+
+/** A tool that reported before and is quiet now: the same word and Retry as every connection (P6-109). It can only look again. */
+function Quiet({ r, onView, t, lang }: { r: Row; onView: (v: View) => void; t: T; lang: Lang }) {
+  const [asked, retry] = useRetry(async () => { const v = await load(); if (v !== undefined) onView(v); });
+  return (
+    <span className="flex flex-wrap items-center gap-2">
+      <ConnState phase="lost" {...(r.lastEvent === undefined ? {} : { more: t("conn.lost", { time: clock(r.lastEvent, lang) }) })} t={t} />
+      <RetryButton asked={asked} onRetry={retry} about={r.name} t={t} />
+    </span>
+  );
+}
+
 export function Connections({ t, lang, version }: { t: T; lang: Lang; version: string }) {
   const [view, setView] = useState<View>();
   const [name, setName] = useState("");
@@ -34,9 +49,7 @@ export function Connections({ t, lang, version }: { t: T; lang: Lang; version: s
   const [tick, setTick] = useState(0);
   useEffect(() => {
     let alive = true;
-    fetch("/api/connections", { cache: "no-store" })
-      .then((r) => (r.ok ? (r.json() as Promise<View>) : Promise.reject(new Error(String(r.status)))))
-      .then((v) => alive && setView(v), () => undefined);
+    void load().then((v) => { if (alive && v !== undefined) setView(v); });
     return () => { alive = false; };
   }, [version, tick]);
   useEffect(() => {
@@ -100,7 +113,8 @@ export function Connections({ t, lang, version }: { t: T; lang: Lang; version: s
                   <td className={td}>{r.kind}</td>
                   <td className={td}>
                     {r.revoked ? <span className="text-stone">{t("conn.revoked")}</span>
-                      : r.state ? <Status kind={r.quiet ? "idle" : STATE[r.state] ?? "idle"} word={`${r.quiet ? `${t("conn.quiet")} · ` : ""}${r.state}${r.message ? `: ${r.message}` : ""}${r.lastEvent ? ` (${clock(r.lastEvent, lang)})` : ""}`} />
+                      : r.state && r.quiet ? <Quiet r={r} onView={setView} t={t} lang={lang} />
+                      : r.state ? <Status kind={STATE[r.state] ?? "idle"} word={`${r.state}${r.message ? `: ${r.message}` : ""}${r.lastEvent ? ` (${clock(r.lastEvent, lang)})` : ""}`} />
                       : <span className="text-stone">{t("conn.never")}</span>}
                   </td>
                   <td className={`${td} text-end`}>{!r.revoked && <button type="button" className={btn} onClick={() => setAsk({ revoke: r })}>{t("conn.revoke")}</button>}</td>
@@ -110,6 +124,7 @@ export function Connections({ t, lang, version }: { t: T; lang: Lang; version: s
           </table>
         </div>
       )}
+      {rows.some((r) => r.state && r.quiet && !r.revoked) && <p className="mt-2 max-w-prose text-xs text-stone">{t("conn.lostHint")}</p>}
       <form className="mt-4 flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); if (name.trim() !== "") setAsk({ add: true }); }}>
         <label className="text-sm">{t("conn.name")} <input value={name} maxLength={80} onChange={(e) => setName(e.target.value)} className="ms-1 rounded-md border border-hairline bg-transparent px-2 py-1" /></label>
         <label className="text-sm">{t("conn.kind")} <select value={kind} onChange={(e) => setKind(e.target.value)} className="ms-1 rounded-md border border-hairline bg-transparent px-2 py-1">{(view?.kinds ?? ["tool"]).map((k) => <option key={k} value={k}>{k}</option>)}</select></label>

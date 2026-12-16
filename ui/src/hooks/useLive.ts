@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { parseSitrep } from "../lib/api.ts";
 import { parseDecisions } from "../lib/decisions.ts";
+import { parseHealth } from "../lib/health.ts";
+import type { Health } from "../lib/health.ts";
 import { causeOf, START } from "../lib/link.ts";
 import type { Cause, Link } from "../lib/link.ts";
 import { reconnect } from "../lib/reconnect.ts";
@@ -40,6 +42,8 @@ export interface Live extends LiveState {
   link: Link;
   /** Try now. */
   retry(): void;
+  /** The health the server gave with the answer to a click: shown at once, before the stream brings it. */
+  onHealth(h: Health): void;
 }
 
 export function useLive(): Live {
@@ -70,6 +74,10 @@ export function useLive(): Live {
         on("decisions", (e) => {
           const decisions = parseDecisions(e.data);
           if (decisions) dispatch({ type: "decisions", decisions });
+        });
+        on("health", (e) => {
+          const health = parseHealth(e.data);
+          if (health) dispatch({ type: "health", health });
         });
         return source;
       },
@@ -103,5 +111,6 @@ export function useLive(): Live {
     };
   }, []);
   const retry = useCallback(() => line.current?.again(true), []);
-  return { ...state, link, retry };
+  const onHealth = useCallback((health: Health) => dispatch({ type: "health", health }), []);
+  return { ...state, link, retry, onHealth };
 }

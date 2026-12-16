@@ -24,10 +24,10 @@ import { beep } from "../lib/sound.ts";
 import { ReportProblem } from "./ReportProblem.tsx";
 import { InstallWizard } from "./InstallWizard.tsx";
 
-export function Choice<V extends string>({ legend, value, options, onPick, bare }: { legend: string; value: V; options: [V, string][]; onPick: (v: V) => void; bare?: boolean }) {
+export function Choice<V extends string>({ legend, value, options, onPick, bare, named }: { legend: string; value: V; options: [V, string][]; onPick: (v: V) => void; bare?: boolean; /** A heading above already shows the legend: say it to a screen reader only. */ named?: boolean }) {
   return (
     <fieldset className={bare ? "" : "border-b border-hairline py-5"}>
-      <legend className="float-start w-48 pe-4 font-semibold max-sm:w-full max-sm:pb-2">{legend}</legend>
+      <legend className={named ? "sr-only" : "float-start w-48 pe-4 font-semibold max-sm:w-full max-sm:pb-2"}>{legend}</legend>
       <div className="flex flex-wrap gap-2 max-sm:clear-both">
         {options.map(([v, label]) => (
           <label key={v} className={`flex cursor-pointer items-center rounded-md border max-sm:min-h-11 px-3 py-1.5 text-sm transition-colors has-focus-visible:outline-2 has-focus-visible:outline-torii ${v === value ? "border-ink bg-ink text-paper" : "border-strong hover:border-ink"}`}>
@@ -62,6 +62,7 @@ export function Settings({ prefs, set, t, onKeys, update, onUpdate, quiet, onQui
       <ClearUploads t={t} />
       <LeadCapSetting t={t} />
       <GuardianSetting t={t} />
+      <p className="border-b border-hairline py-5 text-sm max-sm:hidden"><a href="#health" className="underline underline-offset-2 hover:text-torii">{t("health.settings")}</a></p>
       <PolicyLists t={t} />
       <VoiceSetting t={t} on={prefs.voice} onChange={(voice) => set({ voice })} />
       <Choice<Theme> legend={t("settings.theme")} value={prefs.theme} onPick={(theme) => set({ theme })}
