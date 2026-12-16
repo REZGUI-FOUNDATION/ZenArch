@@ -2,9 +2,10 @@
 // (`repair.incident`, P6-096), so the Health page and the learning read it like any other repair, and one audit line
 // before each new start. Codes and numbers only: no message, no path. Loaded after the first failure, not before:
 // the guardian stays small while nothing is wrong.
-import { randomBytes } from "node:crypto";
 import { AuditLog } from "../core/audit.ts";
-import { Journal } from "../core/journal.ts";
+import { type IncidentResult, newIncident, writeIncident } from "../core/repair/incident.ts";
+
+export { newIncident };
 
 export type Cause = "crashed" | "no-heartbeat" | "start-failed";
 
@@ -18,9 +19,7 @@ export interface ServerFault {
   ms: number;
 }
 /** "rolled-back" is the word of the incidents for "the fault is still there after this try". */
-export type FaultResult = "started" | "repaired" | "rolled-back" | "set-aside";
-
-export const newIncident = (): string => `inc-${randomBytes(4).toString("hex")}`;
+export type FaultResult = Extract<IncidentResult, "started" | "repaired" | "rolled-back" | "set-aside">;
 
 /** Never throws: a full disk or a damaged audit log must not stop the new start. */
 export function recordFault(home: string, f: ServerFault, result: FaultResult, at: Date = new Date()): void {
@@ -34,30 +33,26 @@ export function recordFault(home: string, f: ServerFault, result: FaultResult, a
       // The audit log has its own check and its own repair.
     }
   }
-  try {
-    new Journal(home).append(
-      "repair.incident",
-      {
-        v: 1,
-        incident: f.incident,
-        try: f.try,
-        part: "server",
-        state: "broken",
-        symptom,
-        evidence: f.code === null ? {} : { code: f.code },
-        cause: f.cause,
-        remedy: tried ? "server-restart" : null,
-        steps: tried && result !== "started" ? [{ step: "server.start", ok, ms: f.ms }] : [],
-        level: tried ? 1 : null,
-        result,
-        allowed: tried ? "alone" : "no",
-        rule: result === "set-aside" ? "tries" : null,
-        after: result === "repaired" ? { state: "ok", symptom: null } : result === "rolled-back" ? { state: "broken", symptom } : null,
-        ms: f.ms,
-      },
-      { source: "zenarch", at },
-    );
-  } catch {
-    // Nothing to write to: the log of the server says it too.
-  }
+  writeIncident(
+    home,
+    {
+      v: 1,
+      incident: f.incident,
+      try: f.try,
+      part: "server",
+      state: "broken",
+      symptom,
+      evidence: f.code === null ? {} : { code: f.code },
+      cause: f.cause,
+      remedy: tried ? "server-restart" : null,
+      steps: tried && result !== "started" ? [{ step: "server.start", ok, ms: f.ms }] : [],
+      level: tried ? 1 : null,
+      result,
+      allowed: tried ? "alone" : "no",
+      rule: result === "set-aside" ? "tries" : null,
+      after: result === "repaired" ? { state: "ok", symptom: null } : result === "rolled-back" ? { state: "broken", symptom } : null,
+      ms: f.ms,
+    },
+    at,
+  );
 }
