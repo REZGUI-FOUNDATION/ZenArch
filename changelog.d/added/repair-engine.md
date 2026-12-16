@@ -1,0 +1,1 @@
+ZenArch has a repair engine: it tries one remedy at a time, checks the result with the same check that found the fault, puts everything back when it did not help, and stops after three tries (thanks @reztahardz)

@@ -5,7 +5,7 @@
 import type { Source } from "./control.ts";
 import { checkFields, STATUSES } from "./tasks.ts";
 
-export const ACTION_KINDS = ["task.create", "task.edit", "task.move", "task.handoff", "task.report", "task.ask", "lock.take", "lock.release", "channel.send", "webhook.send", "task.delegate", "task.review", "claude.connect", "claude.connect-undo"] as const;
+export const ACTION_KINDS = ["task.create", "task.edit", "task.move", "task.handoff", "task.report", "task.ask", "lock.take", "lock.release", "channel.send", "webhook.send", "task.delegate", "task.review", "claude.connect", "claude.connect-undo", "repair.run"] as const;
 export type ActionKind = (typeof ACTION_KINDS)[number];
 
 export interface ActionEnvelope {
@@ -28,6 +28,10 @@ export const MAX_CHANNEL_TEXT = 2000;
 export const CHANNEL_NAME = /^[a-z][a-z0-9-]{0,39}$/;
 const TASK_ID = /^t-[0-9a-f]{8}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+/** A part of ZenArch as the health checks name it, the id of a remedy and the name of one fixed step (P6-096). */
+export const PART = /^[a-z]{1,20}(:[a-z0-9-]{1,60})?$/;
+export const REMEDY_ID = /^[a-z][a-z0-9-]{0,39}$/;
+const STEP_NAME = /^[a-z]{1,20}\.[a-z-]{1,20}$/;
 const CONTROL = /[\u0000-\u001f\u007f]/;
 const SOURCES = ["human", "agent", "automation", "device"];
 const ENVELOPE_FIELDS = ["kind", "target", "params", "source"];
@@ -125,6 +129,16 @@ const PARAMS: Record<ActionKind, (p: Record<string, unknown>) => Check> = {
     if (bad !== undefined) return { error: bad };
     return typeof p["plan"] === "string" && /^[0-9a-f]{64}$/.test(p["plan"]) ? { params: { plan: p["plan"] } } : { error: "the plan is the id of the plan shown" };
   },
+  // P6-096: one repair of one part. The level is never a parameter: the core reads it from the steps. The handler
+  // lives in the repair engine, so nobody else can run this kind, and the MCP server never lists it.
+  "repair.run": (p) => {
+    const bad = onlyFields(p, ["remedy", "steps"]);
+    if (bad !== undefined) return { error: bad };
+    if (typeof p["remedy"] !== "string" || !REMEDY_ID.test(p["remedy"])) return { error: "the remedy is a short id" };
+    const steps = p["steps"];
+    if (!Array.isArray(steps) || steps.length < 1 || steps.length > 5 || !steps.every((s) => typeof s === "string" && STEP_NAME.test(s))) return { error: "the steps are 1 to 5 step names" };
+    return { params: { remedy: p["remedy"], steps: [...steps] } };
+  },
   "webhook.send": (p) => {
     const bad = onlyFields(p, ["text"]) ?? text(p["text"], MAX_CHANNEL_TEXT, "the message");
     return bad === undefined ? { params: { text: p["text"] } } : { error: bad };
@@ -136,6 +150,7 @@ function targetError(kind: ActionKind, target: unknown): string | undefined {
   if (kind.startsWith("task.")) return typeof target === "string" && TASK_ID.test(target) ? undefined : "the target is a task id";
   if (kind === "channel.send") return typeof target === "string" && CHANNEL_NAME.test(target) ? undefined : "the target is a channel name";
   if (kind === "claude.connect" || kind === "claude.connect-undo") return target === "claude-code" ? undefined : "the target is claude-code";
+  if (kind === "repair.run") return typeof target === "string" && PART.test(target) ? undefined : "the target is a part of ZenArch";
   if (kind === "webhook.send") return typeof target === "string" && UUID.test(target) ? undefined : "the target is a webhook destination id";
   const bad = text(target, MAX_PATH, "the file path", true);
   if (bad !== undefined) return bad;
