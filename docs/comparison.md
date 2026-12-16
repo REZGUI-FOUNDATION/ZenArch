@@ -7,14 +7,15 @@
 - Stars are a snapshot, not a quality score.
 - "How it runs Claude Code" describes the mechanism, not a judgment of the project. ZenArch's own rule is to use Claude Code only as the unmodified interactive tool on a subscription, so we note the difference.
 - Unknowns are marked `[TO VERIFY]`. We do not guess.
+- The facts about other projects are from 2026-12-10. The facts about ZenArch come from its own code on `main` and were updated for 0.2.0.
 
 ## Be aware: ZenArch is pre-release
-ZenArch has **a 0.1.0 public preview, read only**. Its column describes what it is designed to do, not what it does today. Every project below ships working software now; that is an advantage they have over us.
+ZenArch is a **public preview (0.2)**. It reads agent status, and it also acts: it answers permission requests under a policy and an audit log, keeps tasks, starts interactive chats, has an emergency stop, and has an optional phone door. Some parts were not tried live: macOS and Linux desktop integration, a real phone, a real Telegram bot, a real GitHub share. See [PRIVACY.md](../PRIVACY.md). Every project below ships working software now; that is an advantage they have over us.
 
 ## Summary
 | Project | Stars | Platforms | How it runs Claude Code | Scope | License |
 |---|---|---|---|---|---|
-| **ZenArch** (this project) | n/a | Windows, macOS, Linux (local web app); phone through the same page (planned) | Reads the unmodified interactive Claude Code (hooks, session files); no keys | One board above many agents and agent companies | MIT |
+| **ZenArch** (this project) | n/a | Windows, macOS, Linux (local web app; CI runs all three, desktop integration on macOS and Linux not tried live); phone through the same page (preview, not tried on a real phone) | Reads the unmodified interactive Claude Code (hooks, session files) and starts it interactively in a terminal; no keys, never `claude -p` | One board above many agents and agent companies; reads, and can approve, with a policy and an audit log | MIT |
 | supabitapp/supacode | 2404 | macOS 26 only | Interactive, in a terminal, with hooks | Sessions of coding agents on one Mac | FSL `[TO VERIFY]` exact variant |
 | colinhacks/frizz | 37 | Windows and others | Agent SDK | Agent sessions with a "needs you" queue | `[TO VERIFY]` |
 | aws-samples/sample-aidlc-command-center | 39 | Windows and others (Bun) | Does not run it; read-only view | Read-only dashboard for one methodology | MIT-0 |
@@ -28,7 +29,7 @@ ZenArch has **a 0.1.0 public preview, read only**. Its column describes what it 
 | kaannsaydamm/OmniCommanderMCP | 0 | All | Not an agent runner (MCP server) | MCP tools | `[TO VERIFY]` |
 
 ## Where others are ahead of ZenArch today
-- **They ship.** All of them have working code; ZenArch 0.1.0 is a read-only preview, with no approvals or actions yet.
+- **They ship.** All of them have working code; ZenArch 0.2 is a preview, and much of it has only been tried in a few setups.
 - **supacode** is fast, polished and has many contributors and frequent releases. Its hooks-to-status design is the reference for our Phase 1.
 - **frizz** already has a "needs you" queue and option cards, runs on Windows, and releases very often.
 - **aidlc** shows a clean read-only dashboard: every problem linked to its file and line, missing values shown as "not recorded" instead of guessed.
@@ -36,8 +37,8 @@ ZenArch has **a 0.1.0 public preview, read only**. Its column describes what it 
 
 ## Where ZenArch aims to be different
 - **Above many tools at once**, including agent companies, in one report format. The projects above each manage one tool or one kind of session.
-- **Native, no keys.** Several projects run Claude Code through `claude -p`, the Agent SDK or API keys. ZenArch reads the interactive tool as its provider intends.
-- **Weak PC first, every OS.** One local web app on `127.0.0.1`; no Docker, Postgres or Redis in the core.
+- **Native, no keys.** Several projects run Claude Code through `claude -p`, the Agent SDK or API keys. ZenArch uses only the interactive tool, as its provider intends: it reads it and can start an interactive session, and it never runs `claude -p`.
+- **Weak PC first, three OS.** One local web app on `127.0.0.1`; no Docker, Postgres or Redis in the core. Windows is the most tried; macOS and Linux desktop integration is not tried live.
 - **No telemetry**, and Arabic (RTL) plus English in the interface.
 
 ## Sources
