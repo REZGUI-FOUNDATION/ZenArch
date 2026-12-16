@@ -70,7 +70,7 @@ describe("the health route (P6-099)", () => {
       assert.equal(((await t.call("GET", HEALTH_PATH)).body as unknown as HealthView).state, "unknown", "before the first round");
       await t.engine.round();
       const v = (await t.call("GET", HEALTH_PATH)).body as unknown as HealthView;
-      assert.deepEqual(Object.keys(v), ["v", "state", "parts", "waiting", "incidents", "lessons", "shared", "setting"]);
+      assert.deepEqual(Object.keys(v), ["v", "state", "parts", "waiting", "incidents", "warnings", "lessons", "shared", "setting"]);
       assert.equal(v.state, "broken");
       assert.equal(v.parts[0]!.repair, "waiting");
       const { since, ...w } = v.waiting[0]!;

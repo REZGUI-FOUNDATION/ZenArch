@@ -9,11 +9,11 @@ export interface Source {
   onerror: ((e: Event) => unknown) | null;
   close(): void;
 }
-export interface Hooks { alive(): void; beat(): void; replaced(): void }
+export interface Hooks { alive(): void; beat(): void; replaced(): void; bye(): void }
 export type Answer = "ok" | "denied" | Failure;
 
 export interface ReconnectDeps {
-  /** Open the stream; `alive` must be called for each message, `beat` for each beat of the server, and `replaced` when the
+  /** Open the stream; `alive` must be called for each message, `beat` for each beat of the server, `bye` for its goodbye, and `replaced` when the
    *  server ends it for a newer page of the same phone (P6-120). */
   open(hooks: Hooks): Source;
   /** Ask the server one small question. Never throws. */
@@ -82,11 +82,11 @@ export function reconnect(deps: ReconnectDeps): Reconnect {
     tell({ type: "failed", at: now(), failure });
     timer = setTimeout(() => void attempt(), waitMs(link, random(), failure === "busy"));
   };
-  const lost = (): void => {
+  const lost = (type: "lost" | "stopped" = "lost"): void => {
     close();
     clearTimeout(settle);
     lostAt = now();
-    tell({ type: "lost", at: lostAt });
+    tell({ type, at: lostAt });
     timer = setTimeout(() => void attempt(), waitMs(link, random()));
   };
 
@@ -109,7 +109,7 @@ export function reconnect(deps: ReconnectDeps): Reconnect {
     if (answer !== "ok") return failed(answer);
     close();
     beats = false;
-    const opened = deps.open({ alive: () => void (heard = now()), beat: () => void (beats = true), replaced: () => { if (source === opened) park(); } });
+    const opened = deps.open({ alive: () => void (heard = now()), beat: () => void (beats = true), replaced: () => { if (source === opened) park(); }, bye: () => void (source === opened && lost("stopped")) });
     source = opened;
     let up = false;
     opened.onopen = () => {

@@ -47,8 +47,13 @@ export interface EngineOptions {
   steps?: Readonly<Record<string, Step>>;
   /** The shared repairs that are on now (P6-102). Read at each use, so turning one off counts at once. */
   shared?: () => readonly Remedy[];
+  /** The repairs this PC learned from an unknown fault (P6-101). They ask, as the shared ones do. */
+  local?: () => readonly Remedy[];
   confirmMs?: number;
 }
+
+/** A fault ZenArch has no answer to (P6-101): nothing it knows matches, or nothing it knew helped. */
+export interface UnknownFault { part: PartState; why: "no-remedy" | "not-cured" }
 
 /** The check itself failed, so it says nothing about the part. */
 const blind = (p: PartState): boolean => p.symptom === "check-failed" || p.symptom === "check-slow";
@@ -60,6 +65,7 @@ export class RepairEngine {
   readonly #health: Health;
   readonly #own: readonly Remedy[];
   readonly #shared: () => readonly Remedy[];
+  readonly #local: () => readonly Remedy[];
   readonly #steps: Readonly<Record<string, Step>>;
   readonly #confirmMs: number;
   readonly #memory = new Map<string, Memory>();
@@ -72,27 +78,54 @@ export class RepairEngine {
   /** Called with each record as it is written, and after each round: the page follows this (P6-099). Must not throw. */
   onRecord: (data: Incident, at: Date) => void = () => undefined;
   onRound: () => void = () => undefined;
+  /** The human answered a repair that is not the core's own, before it runs. Must not throw. */
+  onAnswer: (remedy: Remedy, yes: boolean) => void = () => undefined;
 
   constructor(ctx: CheckContext, health: Health, options: EngineOptions = {}) {
     this.#ctx = ctx;
     this.#health = health;
     this.#own = options.remedies ?? REMEDIES;
     this.#shared = options.shared ?? (() => []);
+    this.#local = options.local ?? (() => []);
     this.#steps = options.steps ?? STEP_FUNCTIONS;
     this.#confirmMs = options.confirmMs ?? CONFIRM_MS;
   }
 
-  /** In the order of the tries: our own cures, the shared ones, and last what only tells. With one id, our own wins. */
+  /** In the order of the tries: our own cures, those learned here, the shared ones, and last what only tells. With one id, the first wins. */
   get remedies(): readonly Remedy[] {
     const ids = new Set(this.#own.map((r) => r.id));
     const cures = this.#own.filter((r) => r.steps.length > 0);
-    return [...cures, ...this.#shared().filter((r) => !ids.has(r.id)), ...this.#own.filter((r) => r.steps.length === 0)];
+    const local = this.#local().filter((r) => !ids.has(r.id));
+    for (const r of local) ids.add(r.id);
+    return [...cures, ...local, ...this.#shared().filter((r) => !ids.has(r.id)), ...this.#own.filter((r) => r.steps.length === 0)];
   }
 
-  /** The remedy that waits, unless the human turned it off meanwhile. */
+  /** The remedy that waits, unless the human turned it off or forgot it meanwhile. */
   #waits(m: Memory | undefined): Remedy | undefined {
     const r = m?.waiting;
-    return r === undefined || r.origin !== "community" || this.#shared().some((x) => x.id === r.id) ? r : undefined;
+    return r === undefined || r.origin === undefined || [...this.#own, ...this.#local(), ...this.#shared()].some((x) => x.id === r.id) ? r : undefined;
+  }
+
+  /**
+   * The faults ZenArch has no answer to. One that nothing matches must last for a whole round first: a clock a little
+   * behind or one missed answer passes by itself. Not one the human refused to repair, by a no or by a rule.
+   */
+  unknown(): UnknownFault[] {
+    const now = this.#ctx.now().getTime();
+    const remedies = this.remedies;
+    return this.#health.current().flatMap((part): UnknownFault[] => {
+      if (part.state === "ok" || part.symptom === undefined) return [];
+      const m = this.#memory.get(part.part);
+      if (this.#aside.has(part.part)) return m?.last === "declined" || (m?.last === "set-aside" && m.count === 0) ? [] : [{ part, why: "not-cured" }];
+      return diagnose(part, remedies).length === 0 && now - Date.parse(part.since) >= ROUND_MS ? [{ part, why: "no-remedy" }] : [];
+    });
+  }
+
+  /** There is a new repair for this part: it leaves "set aside", and what was already tried in this incident is not tried again. */
+  offer(part: string): Promise<PartView[]> {
+    this.#aside.delete(part);
+    this.#tries.delete(part);
+    return this.round([areaOf(part) as Area]);
   }
 
   /** Check every part now and repair what may be repaired, then again at a slow pace until `stop`. */
@@ -151,6 +184,7 @@ export class RepairEngine {
       const p = await this.#look(part);
       if (p === undefined || p.state === "ok" || p.symptom !== m.symptom) return false;
       delete m.waiting;
+      if (r.origin !== undefined) this.onAnswer(r, yes);
       if (yes) await this.#try(p, m, r, source);
       else {
         m.used.add(r.id);
@@ -188,7 +222,14 @@ export class RepairEngine {
       if (this.#aside.has(p.part) || m.waiting !== undefined) return;
       const all = inOrder(diagnose(p, this.remedies), scoreOf(this.#ctx.home, this.#ctx.now()));
       const r = all.find((x) => !m.used.has(x.id));
-      if (all.length === 0) return; // an unknown fault is shown as it is (P6-101)
+      if (all.length === 0) {
+        // An unknown fault (P6-101): one record once it lasts, and the card offers to ask the lead session.
+        if (!m.said.has("unknown") && this.unknown().some((u) => u.part.part === first.part)) {
+          this.#write(p, m, undefined, { result: "told", steps: [], after: null }, "no", "no-remedy", 0);
+          m.said.add("unknown");
+        }
+        return;
+      }
       if (r === undefined) return this.#setAside(p, m, "remedies");
       if (r.steps.length === 0) {
         if (!m.said.has("told")) this.#write(p, m, r, { result: "told", steps: [], after: null }, "no", null, 0);

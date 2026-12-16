@@ -206,10 +206,11 @@ The theme follows the operating system (light or dark), with a manual switch in 
 - A failed request says so and the word stays as the server last said it. Nothing is shown in the first moment of the page.
 
 ## Connection
-- The header of both layouts says the state in one word with its shape: Connecting, Live, Lost, Repairing, Restored, Needs you, Signed out. The place keeps one width, so nothing in the bar moves.
+- The header of both layouts says the state in one word with its shape: Connecting, Live, Lost, Repairing, Restored, Needs you, Signed out, Stopped. The place keeps one width, so nothing in the bar moves.
 - While there is no connection, a card under the header says it in a sentence: "Connection lost, try 2 of 3", then "ZenArch is repairing itself", then what you can do. **Retry** tries at once and shows "Trying..." for at least half a second. The card lies over the page and pushes nothing.
 - The page waits 1, 2 and 4 s between its tries, then 5 s, each up to a third longer. After 60 s with no answer it says "Needs you" and goes on trying. Coming back to the page, waking the PC and the browser's `online` event try at once.
 - When the connection is back, the card says so with the cause for six seconds, or "not known".
 - A phone keeps three pages live. When a fourth opens, the oldest one says "This page waits" and that another page of this phone is live: calm, with the empty circle, not a fault, and with no tries. It goes on when you look at it, or with **Retry**.
+- `zenarch stop` and Ctrl+C send the event `bye` first, so the page says "ZenArch was stopped" at once, with how to start it, and not "Connection lost". It goes on trying every 5 s. An update, a crash and a freeze send no `bye`. On Windows a server without its guardian is ended at once and cannot say it: the page then takes it for a lost connection.
 - A refused sign-in is not a lost connection: the tries stop, and the bar says how to sign in.
 - A screen reader hears each change of state once, not each try. The states are a pure machine in `ui/src/lib/link.ts`; `ui/src/lib/reconnect.ts` drives the stream.

@@ -15,6 +15,7 @@ import { recordOutcome } from "../src/core/repair/lessons.ts";
 import { REMEDIES } from "../src/core/repair/remedies.ts";
 import type { Remedy } from "../src/core/repair/remedies.ts";
 import { AutoShare, closeCutSendings, ghProgram } from "../src/core/repair/share-gh.ts";
+import type { Gh } from "../src/core/repair/share-gh.ts";
 import { answerShare, keepSent, loadShare, MAX_URL, readyToShare, setShareMode, SHARE_DOC, shareUrl } from "../src/core/repair/share.ts";
 import { REPOSITORY } from "../src/core/repair/shared-load.ts";
 import { checkShared } from "../src/core/repair/shared.ts";
@@ -50,7 +51,7 @@ process.stdin.on("end", () => {
 });
 `;
 
-function setup(count = 1, o: { timeoutMs?: number; command?: string[] } = {}) {
+function setup(count = 1, o: { hangMs?: number; command?: string[] } = {}) {
   const base = mkdtempSync(path.join(tmpdir(), "zenarch-share-"));
   dirs.push(base);
   const home = path.join(base, "home");
@@ -61,7 +62,10 @@ function setup(count = 1, o: { timeoutMs?: number; command?: string[] } = {}) {
   for (const r of remedies) for (let d = 6; d > 1; d--) recordOutcome(home, r.symptom, r, true, new Date(world.now.getTime() - d * DAY));
   const ctx = checkContext(home, { settingsFile: path.join(home, "none.json") });
   const engine = new RepairEngine(ctx, new Health(ctx), { remedies: [...REMEDIES, ...remedies] });
-  const auto = new AutoShare(home, () => engine.remedies, ghProgram(o.command ?? [process.execPath, path.join(base, "gh.mjs"), base], o.timeoutMs), () => world.now);
+  const command = o.command ?? [process.execPath, path.join(base, "gh.mjs"), base];
+  // Only the call that hangs gets a short limit: on a loaded PC the start of the fake program alone can take seconds.
+  const gh: Gh = (args, input) => ghProgram(command, args[1] === "create" ? o.hangMs : undefined)(args, input);
+  const auto = new AutoShare(home, () => engine.remedies, gh, () => world.now);
   const calls = () => (existsSync(path.join(base, "calls.jsonl")) ? readFileSync(path.join(base, "calls.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l) as { args: string[]; input: string; token: string | null; prompt: string }) : []);
   const plan = (p: object) => writeFileSync(path.join(base, "plan.json"), JSON.stringify(p));
   const audit = () => (existsSync(path.join(home, "audit")) ? readdirSync(path.join(home, "audit")).sort().map((f) => readFileSync(path.join(home, "audit", f), "utf8")).join("").trim().split("\n").map((l) => JSON.parse(l) as { actor: string; action: string; target?: string; detail?: Record<string, unknown> }) : []);
@@ -212,7 +216,7 @@ describe("Always share (P6-107)", () => {
     await failed.auto.tick();
     assert.deepEqual(loadShare(failed.home).sent.map((s) => [s.state, s.link]), [["failed", null]]);
     assert.equal(failed.calls().filter((c) => c.args[1] === "create").length, 1);
-    const lost = setup(1, { timeoutMs: 3000 });
+    const lost = setup(1, { hangMs: 1500 });
     lost.plan({ "issue create": { hang: true } });
     setShareMode(lost.home, HUMAN, "always");
     await lost.auto.tick();

@@ -14,7 +14,7 @@ export interface ToServer {
 
 let send: ((m: FromServer) => Promise<void>) | undefined;
 let after: string | undefined;
-let onStop = (): void => process.exit(0);
+let onStop = (_wanted: boolean): void => process.exit(0);
 
 /** Called first by the executable. The variable is removed at once, so no tool started later inherits it. */
 export function joinGuardian(beatMs: number = LIMITS.beatMs): void {
@@ -31,16 +31,16 @@ export function joinGuardian(beatMs: number = LIMITS.beatMs): void {
   beat();
   setInterval(beat, beatMs).unref();
   process.on("message", (m: ToServer) => {
-    if (m?.t === "stop") onStop();
+    if (m?.t === "stop") onStop(true);
   });
-  process.once("disconnect", () => onStop());
+  process.once("disconnect", () => onStop(false));
   process.channel?.unref(); // the listeners above must not keep a finished process alive
 }
 
 export const isGuarded = (): boolean => send !== undefined;
 export const restartedAfter = (): string | undefined => after;
 export const tell = (m: FromServer): Promise<void> => send?.(m) ?? Promise.resolve();
-/** What to do when the guardian asks for a stop, or is gone. Until the server runs: just exit. */
-export function whenAskedToStop(fn: () => void): void {
+/** What to do when the guardian asks for a stop (wanted), or is gone (not wanted). Until the server runs: just exit. */
+export function whenAskedToStop(fn: (wanted: boolean) => void): void {
   onStop = fn;
 }
