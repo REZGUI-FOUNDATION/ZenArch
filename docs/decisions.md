@@ -37,3 +37,9 @@ The hook never blocks Claude Code's own prompt for longer than its wait:
 
 ## Not yet
 - Installing the hook (P2-011).
+
+### Reading the key or the token (P2-122)
+
+A read of `decisions/answer.key` or `auth-token` in the data home is deny case D2, in both modes (the policy hook, `src/sensors/deny-list.mjs`), and `zenarch setup --policy` adds `Read(...)` deny rules for the two files, which hold if the hook is missing. The check covers the file tools (Read, Edit, Grep and Glob aimed at the file, or at the data home or `decisions` folder), and shell words that name either file in the spellings the engine knows: `~`, `$HOME`, `%USERPROFILE%`, `$env:USERPROFILE`, `ZENARCH_HOME` (the default `~/.zenarch` always counts too), Windows or POSIX separators, quotes, and a path inside a quoted script such as `python -c "open('...')"`. A search or copy command aimed at a folder that holds them is refused too. A project file that only has the same name (`docs/auth-token.md`) stays allowed, because the whole path is compared.
+
+What a pattern check cannot catch: a path built at run time (`os.path.join(...)`, string pieces), a wildcard (`~/.zenarch/auth-t*`), a link or a shell variable the check does not know, a script or program that reads the file inside itself, and a read by anything that is not an agent tool call. The same OS user can always read these files; this makes the plain way refuse, it is not a wall.
