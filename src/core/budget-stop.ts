@@ -17,7 +17,7 @@ import type { Cursor } from "../adapters/claude-code/cursor.ts";
 import { CounterFold } from "./budget-counters.ts";
 import { readBudgets } from "./budget-store.ts";
 import { describeHit, overBudget } from "./budgets.ts";
-import { readDoc, writeDoc } from "./control.ts";
+import { DamagedDocument, readDoc, writeDoc } from "./control.ts";
 import { utcDay } from "./journal.ts";
 import { resolveInside } from "./paths.ts";
 
@@ -135,11 +135,21 @@ export function refreshBudgetStops(home: string, now: Date, audit: StopAudit, fi
 /** Refresh now and every few seconds with one watcher. A failure never stops the server. */
 export function startBudgetStops(home: string, audit: StopAudit, fiveHourPct: () => number | undefined = () => undefined, everyMs: number = TICK_MS): { stop(): void } {
   const watcher = new BudgetStopWatcher(home);
+  let told = false;
   const run = (): void => {
     try {
       watcher.refresh(new Date(), audit, fiveHourPct());
-    } catch {
-      // the next tick tries again; a damaged rules file leaves the last stops as they were
+      told = false;
+    } catch (e) {
+      // The next tick tries again; a damaged rules file leaves the last stops as they were. Budgets stop nobody
+      // new meanwhile, so the audit log says it once (P4-064).
+      if (!(e instanceof DamagedDocument) || told) return;
+      told = true;
+      try {
+        audit({ action: "budget.check-stopped", target: STOPS_DOC, detail: { reason: e.message } });
+      } catch {
+        // the audit log itself cannot be written
+      }
     }
   };
   run();

@@ -27,21 +27,24 @@ export interface RegisterViewRow extends RegisterRow {
 }
 
 /** The bot profiles; a damaged file shows no bots rather than breaking the register. */
-function botsOrNone(home: string): BotProfile[] {
+function orNone<V>(read: () => V, none: V, doc: string, damaged: string[]): V {
   try {
-    return listBots(home);
+    return read();
   } catch {
-    return [];
+    damaged.push(doc);
+    return none;
   }
 }
 
-export function registerView(home: string, now: Date = new Date()): { agents: RegisterViewRow[] } {
+/** The register. `damaged` names the documents that could not be read, so a missing bot or mark is not taken for none. */
+export function registerView(home: string, now: Date = new Date()): { agents: RegisterViewRow[]; damaged?: string[] } {
+  const damaged: string[] = [];
   const { from, to } = sitrepWindow(now);
   const records = recordsSince(home, from, to);
-  const rows = buildRegister(foldStatus(records, to), foldAgents(records), botsOrNone(home), channelSignals(records));
+  const rows = buildRegister(foldStatus(records, to), foldAgents(records), orNone<BotProfile[]>(() => listBots(home), [], "bots", damaged), channelSignals(records));
   const tasks = readTasks(home).tasks;
-  const leads = readLeads(home);
-  return { agents: rows.map((r) => ({ ...r, heartbeat: heartbeat(r, to), queue: queueFor(tasks, r.id).length, mayLead: Object.hasOwn(leads, r.id) })) };
+  const leads = orNone(() => readLeads(home), {}, "leads", damaged);
+  return { ...(damaged.length === 0 ? {} : { damaged }), agents: rows.map((r) => ({ ...r, heartbeat: heartbeat(r, to), queue: queueFor(tasks, r.id).length, mayLead: Object.hasOwn(leads, r.id) })) };
 }
 
 export function agentsRoute(home: string): Route {

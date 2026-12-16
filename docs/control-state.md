@@ -18,7 +18,9 @@ Everything is in `control/`, a folder only you can open (`0700` on POSIX; files 
 The names are fixed in the code. A request can never choose a file name or a path.
 
 ## Documents
-A document is one JSON object with a `v` field (its format version). ZenArch writes it to `<name>.json.tmp`, flushes it to disk, then renames it over the old file. If the computer stops in the middle, you find the old document or the new one, never half of one. A missing or broken document is read as "not set".
+A document is one JSON object with a `v` field (its format version). ZenArch writes it to `<name>.json.tmp`, flushes it to disk, then renames it over the old file. If the computer stops in the middle, you find the old document or the new one, never half of one. A missing document is read as "not set".
+
+A document that is there but is **not one JSON object** is damaged, not empty (P4-064). Reading it fails with a plain reason, a save is refused, and the file is left exactly as it is, so what you set is not lost. There is no automatic repair: restore the file from a [backup](backup.md). A damaged `halt.json` counts as stopped, and Resume is refused until the file is restored. Damaged phone settings keep the phone access off.
 
 ## Record logs
 Each line is one record:

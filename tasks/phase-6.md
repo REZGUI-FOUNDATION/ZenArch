@@ -16,7 +16,7 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 | P6-004 | Core: paired phones in the control state (pair with a code shown on the PC screen, list, revoke), human source only, audited | feat | ✅ done | any | P6-001, P5-011 | [design](../docs/design/P6-001-phone-access.md) |
 | P6-005 | UI: phone layout of the cockpit: Needs you first, the decision card at full width | feat | 🙋 board | any | P6-001, P2-044 | - |
 | P6-006 | UI: web app manifest and a service worker that caches the UI shell only, never data | feat | ✅ done | any | P6-002 | [design](../docs/design/P6-002-web-app-push.md) |
-| P6-007 | Push: one push when Needs you changes, its content limited by the send gate (board Q2: A) | feat | 🟢 ready | any | P6-002, P6-015, P4-028, P2-091 | [design](../docs/design/P6-002-web-app-push.md) |
+| P6-007 | Push: one push when Needs you changes, its content limited by the send gate (board Q2: A) | feat | ✅ done | any | P6-002, P6-015, P4-028, P2-091 | [design](../docs/design/P6-002-web-app-push.md) |
 | P6-008 | The attention manager on the phone: levels and quiet hours decide which push goes out | feat | 🟢 ready | any | P6-007, P2-092 | - |
 | P6-009 | Test: a decision answered from a phone-size browser through the second listener, audited with the human source and the paired phone (milestone M6-A) | test | 🟢 ready | any | P6-003, P6-004, P6-005, P6-013 | - |
 | P6-010 | Live check on a real phone: pair, install, answer a decision, revoke [TO VERIFY] which phone browsers to cover | test | 🙋 board | day | P6-009 | - |
@@ -35,7 +35,7 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 | P6-020 | Chat channel: Telegram as the first example; its bot token and rule 4; what a message may carry; how a reply becomes an answer | design | ✅ done | any | - | [design](../docs/design/P6-020-chat-channel.md) |
 | P6-021 | The bots lead: what it is (an agent the human marks to lead bots, never ZenArch itself), what it may do, at which risk levels | design | ✅ done | any | - | [design](../docs/design/P6-021-bots-lead.md) |
 | P6-022 | Core: the channel contract of `adapter-bot` plugins: a message in is an event; a message out is an action through the policy engine and the send gate | feat | ✅ done | any | P6-020, P3-040, P4-028 | [design](../docs/design/P6-020-chat-channel.md) |
-| P6-023 | Plugin: Telegram channel, isolated, its token kept like the local gateway key, never logged or sent to the browser (board Q3) | feat | 🟢 ready | any | P6-022, P6-028, P4-015 | [design](../docs/design/P6-020-chat-channel.md) |
+| P6-023 | Plugin: Telegram channel, isolated, its token kept like the local gateway key, never logged or sent to the browser (board Q3) | feat | ✅ done | any | P6-022, P6-028, P4-015 | [design](../docs/design/P6-020-chat-channel.md) |
 | P6-024 | A decision answered from the channel: allow or deny from the paired chat only, human source and channel in the audit | feat | ✅ done | any | P6-022, P6-028, P6-029, P2-003 | [design](../docs/design/P6-020-chat-channel.md) |
 | P6-025 | Core: the bots lead mark, human source only, audited, like the "may lead" mark | feat | ✅ done | any | P6-021, P3-025 | [design](../docs/design/P6-021-bots-lead.md) |
 | P6-026 | Test: a decision answered from a fake channel; a reply from an unpaired chat refused and audited (milestone M6-B) | test | ✅ done | any | P6-024 | - |
