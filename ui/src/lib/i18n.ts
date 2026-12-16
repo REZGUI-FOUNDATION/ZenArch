@@ -234,6 +234,7 @@ const en = {
   "security.noTelemetry": "No telemetry: nothing about you leaves this machine.",
   "security.audit": "Audit log",
   "security.chainOk": "Chain intact: {n} entries checked.",
+  "security.chainExplained": "The chain holds, with {breaks} explained break(s): {n} entries checked. The last one is in {file}, line {line}. Run zenarch audit verify to see why.",
   "security.chainBroken": "Chain broken at {day}, line {line}: {reason}.",
   "security.empty": "No entries yet. Phase 1 only reads, so ZenArch has done nothing that needs a record.",
   "security.unreadable": "The audit log could not be read. Reload the page; if it stays, restart npm run serve.",

@@ -1,8 +1,9 @@
 // GET /api/audit (part 1.9, #68): the Security & audit viewer reads the newest audit entries
 // and the result of the hash-chain check. Read only; nothing is written or repaired here.
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { AuditLog } from "../core/audit.ts";
 import type { AuditEntry, VerifyResult } from "../core/audit.ts";
+import { auditFiles } from "../core/audit-files.ts";
 import { splitLines } from "../core/journal.ts";
 import { resolveInside } from "../core/paths.ts";
 import { send } from "./http.ts";
@@ -16,10 +17,8 @@ export interface AuditView {
 
 export function auditView(home: string, limit = 50): AuditView {
   const verify = new AuditLog(home).verify();
-  const dir = resolveInside(home, "audit");
   const entries: AuditEntry[] = [];
-  const days = existsSync(dir) ? readdirSync(dir).filter((n) => /^\d{4}-\d{2}-\d{2}\.jsonl$/.test(n)).sort().reverse() : [];
-  for (const name of days) {
+  for (const { name } of auditFiles(home).reverse()) {
     const { lines } = splitLines(readFileSync(resolveInside(home, `audit/${name}`), "utf8"));
     for (const text of lines.reverse()) {
       if (entries.length >= limit) return { verify, entries };

@@ -24,6 +24,8 @@ const MAX_DOC = 4 * MB;
 const MAX_DOCS = 200;
 /** An agent worked this long after the last event of the sensors: they are silent. */
 const SILENT_MS = 10 * 60_000;
+/** The clock went back by more than this: waiting for it to pass would stop every action for too long. */
+const CLOCK_FAR_MS = 2 * 60_000;
 /** SQLite result codes SQLITE_CORRUPT and SQLITE_NOTADB (https://www.sqlite.org/rescode.html). */
 const DAMAGED_DB = new Set([11, 26]);
 
@@ -35,9 +37,13 @@ const disk: Check = async (ctx) => {
 };
 
 const audit: Check = (ctx) => {
-  const problem = new AuditLog(ctx.home).problem(ctx.now());
-  if (problem === undefined) return [{ part: "audit", state: "ok", evidence: {} }];
-  if (problem.kind === "clock") return [{ part: "audit", state: "broken", symptom: "audit-clock-back", evidence: { aheadSeconds: Math.round(problem.aheadMs / 1000) } }];
+  const log = new AuditLog(ctx.home);
+  const problem = log.problem(ctx.now());
+  if (problem === undefined) {
+    ctx.live.auditHead = log.head();
+    return [{ part: "audit", state: "ok", evidence: {} }];
+  }
+  if (problem.kind === "clock") return [{ part: "audit", state: "broken", symptom: "audit-clock-back", evidence: { aheadSeconds: Math.round(problem.aheadMs / 1000), far: problem.aheadMs > CLOCK_FAR_MS } }];
   return [{ part: "audit", state: "broken", symptom: "audit-tail-damaged", evidence: { file: problem.file } }];
 };
 
