@@ -14,7 +14,10 @@ import { ensureWatchStart } from "../core/policy-watch.ts";
 import { EventBus } from "../core/events.ts";
 import { PairingBook } from "../core/pairing.ts";
 import { startRecurring } from "../core/recurring.ts";
+import { startBudgetStops } from "../core/budget-stop.ts";
+import { quotaCell } from "../core/sitrep.ts";
 import { startSecretsAudit } from "../core/secrets-audit.ts";
+import { readRateLimits } from "./source.ts";
 import { Registry } from "../core/registry.ts";
 import { startServer } from "./http.ts";
 import type { Activity, Route, RunningServer } from "./http.ts";
@@ -45,6 +48,7 @@ import { autonomyRoute } from "./autonomy-route.ts";
 import { policyRoute } from "./policy-route.ts";
 import { connectClaudeRoute, connectFile } from "./connect-claude.ts";
 import { connectUndoRoute } from "./connect-claude-undo.ts";
+import { liveTokenReader } from "./server-file.ts";
 import { haltRoute } from "./halt-route.ts";
 import { connectRoute } from "./connect-route.ts";
 import { PairingCodes } from "../core/phones.ts";
@@ -87,6 +91,12 @@ export interface Serving {
   stop(): Promise<void>;
 }
 
+/** The shared 5-hour limit in percent, when the status line reports it (for the stop budgets, P4-041). */
+function fiveHour(home: string): number | undefined {
+  const cell = quotaCell(readRateLimits(home));
+  return cell.recorded ? cell.fiveHourPct : undefined;
+}
+
 /** The routes a signed-in phone may reach: a short list, never the settings or the connect routes (P1-103 tests it). */
 export function phoneRoutes(home: string, uiDir: string): Route[] {
   return [decisionsRoute(home), tasksRoute(home), inboxRoute(home), capturesRoute(home), captureSortRoute(home), staticRoute(uiDir)];
@@ -120,6 +130,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   const schedulerAudit = new AuditLog(options.home);
   const recurring = startRecurring(options.home, (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
   // Files an agent wrote with a secret in them (P4-060): one audit entry per journal line, once a minute.
+  const budgets = startBudgetStops(options.home, (e) => schedulerAudit.append({ actor: "zenarch", ...e }), () => fiveHour(options.home));
   const secrets = startSecretsAudit(options.home, (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
   const port = options.port;
   const activity: Activity = { inFlight: 0, lastEnd: 0 };
@@ -138,6 +149,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
     home: options.home,
     ...(port === undefined ? {} : { port }),
     ...(options.token === undefined ? {} : { token: options.token }),
+    ...(options.token === undefined ? {} : { liveToken: liveTokenReader(options.home, options.token) }),
     activity,
     connect: connectRoute(options.home, undefined, pairing),
     routes: [...routes, staticRoute(uiDir)],
@@ -168,6 +180,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
       policyInbox.stop();
       recurring.stop();
       secrets.stop();
+      budgets.stop();
       stream.close();
       await server.close();
       for (const name of ["openclaw", "paperclip", "claude-code"]) if (registry.state(name) === "enabled") await registry.disable(name);
