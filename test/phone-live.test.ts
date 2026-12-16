@@ -23,7 +23,7 @@ async function setup() {
   const home = mkdtempSync(path.join(tmpdir(), "zen-phone-live-"));
   const codes = new PairingCodes();
   const { phone, token } = pairPhone(home, codes, { code: codes.create(home, human).code, name: "p" });
-  const stream = createStream(home, { pollMs: 100, pingMs: 200 });
+  const stream = createStream(home, { pollMs: 100, pingMs: 200, health: () => ({ secret: "the health of the PC" }) });
   const listener = await startPhoneListener({ home, address: ADDRESS, port: 0, bind: "127.0.0.1", routes: phoneRoutes(home, path.join(home, "no-ui"), stream.route) });
   const host = phoneHost(ADDRESS, listener.port);
   const headers = { host, cookie: `${PHONE_COOKIE}=${token}` };
@@ -38,12 +38,12 @@ async function setup() {
     req.end(body === undefined ? undefined : JSON.stringify(body));
   });
   const close = async () => { stream.close(); await listener.close(); };
-  return { home, phone, listener, headers, call, close };
+  return { home, phone, listener, stream, headers, call, close };
 }
 
 describe("a paired phone's live stream and stop (P6-018)", () => {
   it("sends the report without full paths and each new request, then ends once the phone is revoked", async () => {
-    const { home, phone, listener, headers, close } = await setup();
+    const { home, phone, listener, stream, headers, close } = await setup();
     seedDemoHome(home, new Date());
     openStep(home, human, createTask(home, human, { title: "Release" }).id, "Sign the form");
     const id = "11111111-1111-4111-8111-111111111111";
@@ -57,6 +57,7 @@ describe("a paired phone's live stream and stop (P6-018)", () => {
             buf += c.toString();
             if (step === 0 && buf.includes("event: decisions")) {
               step = 1;
+              stream.healthChanged();
               mkdirSync(path.join(home, "decisions", "pending"), { recursive: true });
               writeFileSync(path.join(home, "decisions", "pending", `${id}.json`), JSON.stringify(pendingRequest(JSON.stringify({ hook_event_name: "PermissionRequest", tool_name: "Bash", tool_input: { command: "ls" } }), id, new Date(), 20_000)));
             } else if (step === 1 && buf.includes(id)) {
@@ -72,6 +73,7 @@ describe("a paired phone's live stream and stop (P6-018)", () => {
       });
       assert.equal(phoneLive(home, phone.id), false);
       const report = /^event: sitrep\ndata: (.*)$/m.exec(text)?.[1] ?? "";
+      assert.ok(!text.includes("the health of the PC") && !text.includes("event: health"), "health is for the PC only, at connect and later (P6-099)");
       const sessions = (JSON.parse(report) as { sessions: object[] }).sessions;
       assert.ok(sessions.length > 0 && sessions.every((s) => !("path" in s)), "no full folder path");
       assert.ok(report.includes("Sign the form"), "the human's open step, which a phone may answer (P6-016)");

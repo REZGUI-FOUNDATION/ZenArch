@@ -42,6 +42,22 @@ describe("the decision hook asks the policy engine first (P2-036)", () => {
     assert.equal(engineAnswer(request("Bash", { command: "npm i" }), home, "/u"), undefined);
   });
 
+  it("only a choice of the human allows: the default table, a plan and a question go to the human (P2-011)", () => {
+    const home = tempHome();
+    const answer = (tool: string, input: object, mode?: string) => engineAnswer(request(tool, input, mode), home, "/u")?.output.hookSpecificOutput.decision.behavior;
+    for (const [tool, input] of [["Read", { file_path: "/u/.ssh/id_rsa" }], ["Bash", { command: "cat /etc/passwd" }], ["ExitPlanMode", { plan: "x" }], ["AskUserQuestion", { questions: [] }]] as const) assert.equal(answer(tool, input), undefined, tool);
+    for (const tool of ["ExitPlanMode", "AskUserQuestion"]) assert.equal(answer(tool, {}, "bypassPermissions"), undefined, tool);
+    writeFileSync(path.join(home, "control", "autonomy.json"), JSON.stringify({ v: 1, rules: [{ kind: "read", decision: "allow" }] }));
+    assert.equal(answer("Read", { file_path: "/w/other/a.txt" }), "allow", "a rule of the human");
+    assert.equal(answer("ExitPlanMode", { plan: "x" }), undefined, "no rule accepts a plan");
+  });
+
+  it("a question gets no card: Allow or Deny cannot answer it", () => {
+    const home = tempHome();
+    const r = spawnSync(process.execPath, [HOOK], { input: request("AskUserQuestion", { questions: [] }), env: { ...process.env, ZENARCH_HOME: home, ZENARCH_DECIDE_WAIT_MS: "5000" }, encoding: "utf8" });
+    assert.deepEqual([r.status, r.stdout, existsSync(path.join(home, "decisions", "pending"))], [0, "", false]);
+  });
+
   it("fails open: bad input or a damaged deny list means the card", () => {
     const home = tempHome();
     assert.equal(engineAnswer("nope", home), undefined);

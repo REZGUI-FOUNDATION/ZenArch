@@ -6,9 +6,9 @@ The policy engine decides, for every tool call of an agent, whether it runs, ask
 | Hook | File | Prints |
 |---|---|---|
 | `PreToolUse` | `src/sensors/policy.mjs` | `deny` or `ask`, never `allow`. Sees every call, godmode included. Needs no server. A crash or timeout stops that one action (`onFailure: "block"`) |
-| `PermissionRequest` | `src/sensors/decide.mjs` | `allow` when the engine allows, `deny` when it refuses, else the decision card ([decisions.md](decisions.md)) |
+| `PermissionRequest` | `src/sensors/decide.mjs` | `allow` when a choice of yours allows (godmode, a rule, a remembered approval, a trusted folder), `deny` when the engine refuses, else the decision card. The plain "reads only" row of the table below never answers for you here: Claude Code was about to ask ([decisions.md](decisions.md)) |
 
-The agent tool's own mode and allow rules stay yours: an action they already allow does not ask again. Both hooks read the control state in `<home>/control/` ([control-state.md](control-state.md)). `zenarch setup --policy` installs the hook and plain `permissions.deny` rules for the file cases of D1 and D2 (opt-in until the live check P2-117).
+The agent tool's own mode and allow rules stay yours: an action they already allow does not ask again. Both hooks read the control state in `<home>/control/` ([control-state.md](control-state.md)). `zenarch setup` installs the `PermissionRequest` hook. The `PreToolUse` hook is a separate choice: `zenarch setup --policy` adds it with plain `permissions.deny` rules for the file cases of D1 and D2 (opt-in until the live check P2-117 is complete). Checked so far, on 16/12/2026 in one live session of Claude Code 2.1.346 on Windows 11: with the policy on, in normal mode, this hook refused a shell read of the answer key and wrote `policy.deny` with rule D2. Godmode is not checked live yet.
 
 ## Risk levels
 L0 reads only. L1 is an easy local change (an edit in a trusted project). L2 reaches outside the project or is unknown (shell, web, MCP, `git push`). L3 is large or hard to undo (spend, force push, delete outside the project, change permissions or hooks). L4 is the fixed deny list. A compound command takes the highest level of its parts; what cannot be split is L2 at least.
@@ -26,6 +26,8 @@ L0 reads only. L1 is an easy local change (an edit in a trusted project). L2 rea
 godmode is per session, from that session's permission mode. When godmode is off in the policy, a session in `bypassPermissions` gets the normal rules. The `publish` floor holds in normal mode only (board answer 3).
 
 ## Order of evaluation
+An action that a bot asks ZenArch for (source `bot:<id>`) meets the bot's own limits first. It is refused when the bot is unknown or removed, when the kind is not in its list, or when the level is above its ceiling. A bot set to `ask` asks even where a rule allows. These limits never allow anything, and they cover only actions that go through ZenArch, not what a bot does elsewhere. The rest of the order is the same for everyone:
+
 1. The fixed deny list: deny.
 2. The emergency stop ([halt.md](halt.md)): deny, in both modes.
 3. The personal deny list, then an autonomy rule that says deny ([autonomy.md](autonomy.md)): deny, in both modes.
@@ -59,7 +61,7 @@ For the first three days the policy only watches: the fixed lists hold, and what
 ## When ZenArch repairs itself
 A repair is an action too (`repair.run`): the engine and the audit log see it. Its level comes from a fixed table (`src/core/repair/levels.ts`), never from the repair.
 - **Levels 1 and 2** (parts and files of ZenArch) run alone. Your deny list, a rule of yours and the emergency stop still win.
-- **Level 3** (outside ZenArch's folder) asks. It runs alone only when the godmode switch is on **and** you set `repairOutside` to `godmode`. The default is `ask`.
+- **Level 3** (outside ZenArch's folder) asks. It runs alone only when the godmode switch is on **and** you set `repairOutside` to `godmode`. The default is `ask`. After five successes in a row ZenArch may propose to let one single repair run alone in godmode; it does so only after your yes, and one click takes it back. A repair that failed twice in a row asks again, at every level.
 - **Level 4** (loosen a protection, delete a log, end a session) is refused in every mode, also for you.
 
 While a policy document is damaged, every action is refused. One fixed repair per document may act, and its result is never looser than stopped, godmode off, no trust and no rule that allows. A damaged deny list always asks you.

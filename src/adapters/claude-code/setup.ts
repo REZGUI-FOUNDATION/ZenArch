@@ -34,17 +34,23 @@ export interface SensorPaths {
   statusline: string;
   /** The file-lock hook (P3-046); installed when given (board answer Q7, 15/12/2026: installed and on). */
   lock?: string;
+  /** The decision hook (P2-011): permission requests also show as cards in Needs you. Installed when given. */
+  decide?: string;
 }
 
 type Json = Record<string, unknown>;
 
 const SENSORS_DIR = fileURLToPath(new URL("../../sensors/", import.meta.url));
-// Our exact command form: node "<anything>/src|dist/sensors/observe|statusline|lock.mjs" and nothing else
+// Our exact command form: node "<anything>/src|dist/sensors/observe|statusline|lock|decide.mjs" and nothing else
 // (src in a checkout, dist in an installed package).
-const OURS = /^node "([^"]*)[\\/](?:src|dist)[\\/]sensors[\\/](observe|statusline|lock)\.mjs"$/;
-type Script = "observe" | "statusline" | "lock";
+const OURS = /^node "([^"]*)[\\/](?:src|dist)[\\/]sensors[\\/](observe|statusline|lock|decide)\.mjs"$/;
+type Script = "observe" | "statusline" | "lock" | "decide";
+/** What the list of changes calls each hook. */
+const LABEL = { observe: "observer", statusline: "status line", lock: "lock", decide: "decision" } as const;
 /** The lock hook guards file edits only (tool names from https://code.claude.com/docs/en/hooks, read 15/12/2026). */
 export const LOCK_MATCHER = "Edit|Write|NotebookEdit";
+/** Seconds before Claude Code ends the decision hook: above its longest wait (120 s), so it always ends by itself. */
+export const DECIDE_TIMEOUT_S = 130;
 const SAVED_KEY = "ZENARCH_STATUSLINE_CMD";
 /** The one tool the cockpit chat needs without a prompt: the reply tool, never a wildcard, never other tools.
  *  Rule form mcp__<server>__<tool> in permissions.allow (Claude Code permissions docs) [TO VERIFY page URL]. */
@@ -82,6 +88,7 @@ export function defaultSensorPaths(): SensorPaths {
     observe: slash(path.join(SENSORS_DIR, "observe.mjs")),
     statusline: slash(path.join(SENSORS_DIR, "statusline.mjs")),
     lock: slash(path.join(SENSORS_DIR, "lock.mjs")),
+    decide: slash(path.join(SENSORS_DIR, "decide.mjs")),
   };
 }
 
@@ -110,22 +117,23 @@ function ourHandlers(group: unknown, script?: Script): unknown[] {
   return Array.isArray(list) ? list.filter((h) => isObject(h) && isOurs(h["command"]) && (script === undefined || scriptOf(h["command"]) === script)) : [];
 }
 
-/** Add or update our lock hook on one event: a synchronous handler, since its answer decides the edit. */
-function installLock(hooks: Json, event: "PreToolUse" | "SessionEnd", command: string, changes: string[]): void {
+/** Add or update a hook whose answer decides (the lock, the decision hook) on one event: never async. */
+function installSync(hooks: Json, event: string, script: "lock" | "decide", command: string, timeout: number, matcher: string | undefined, changes: string[]): void {
+  const label = LABEL[script];
   const groups = hooks[event];
   if (groups !== undefined && !Array.isArray(groups)) throw new Error(`settings hooks.${event} is not a list; fix it by hand first`);
   const list: unknown[] = Array.isArray(groups) ? groups : [];
-  const existing = list.flatMap((g) => ourHandlers(g, "lock")) as Json[];
+  const existing = list.flatMap((g) => ourHandlers(g, script)) as Json[];
   if (existing.length > 0) {
     const stale = existing.filter((h) => h["command"] !== command);
     for (const h of stale) h["command"] = command;
-    if (stale.length > 0) changes.push(`update ${event} lock hook path`);
+    if (stale.length > 0) changes.push(`update ${event} ${label} hook path`);
     return;
   }
-  const handler = { type: "command", command, timeout: event === "SessionEnd" ? 1 : 5 };
-  list.push(event === "PreToolUse" ? { matcher: LOCK_MATCHER, hooks: [handler] } : { hooks: [handler] });
+  const handler = { type: "command", command, timeout };
+  list.push(matcher === undefined ? { hooks: [handler] } : { matcher, hooks: [handler] });
   hooks[event] = list;
-  changes.push(`add ${event} lock hook`);
+  changes.push(`add ${event} ${label} hook`);
 }
 
 /** Build the settings with our hooks and status line added. Never mutates the input. */
@@ -153,9 +161,10 @@ export function planInstall(settings: Json, paths: SensorPaths): { next: Json; c
     changes.push(`add ${event} observer hook`);
   }
   if (paths.lock !== undefined) {
-    installLock(hooks, "PreToolUse", quoted(paths.lock), changes);
-    installLock(hooks, "SessionEnd", quoted(paths.lock), changes);
+    installSync(hooks, "PreToolUse", "lock", quoted(paths.lock), 5, LOCK_MATCHER, changes);
+    installSync(hooks, "SessionEnd", "lock", quoted(paths.lock), 1, undefined, changes);
   }
+  if (paths.decide !== undefined) installSync(hooks, "PermissionRequest", "decide", quoted(paths.decide), DECIDE_TIMEOUT_S, "*", changes);
   if (changes.length > 0) next["hooks"] = hooks;
 
   const ours = quoted(paths.statusline);
@@ -231,7 +240,8 @@ export function planRemove(settings: Json): { next: Json; changes: string[] } {
           kept.push(group);
           continue;
         }
-        changes.push(`remove ${event} ${ourHandlers(group, "lock").length > 0 && ourHandlers(group, "observe").length === 0 ? "lock" : "observer"} hook`);
+        const scripts = new Set((ourHandlers(group) as Json[]).map((h) => scriptOf(h["command"])!));
+        for (const script of scripts) changes.push(`remove ${event} ${LABEL[script]} hook`);
         const rest = handlers.filter((h) => !(isObject(h) && isOurs(h["command"])));
         if (rest.length > 0) kept.push({ ...group, hooks: rest });
       }

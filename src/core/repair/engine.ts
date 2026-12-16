@@ -12,6 +12,9 @@ import type { Area, CheckContext, Health, PartState } from "./check.ts";
 import { newIncident, writeIncident } from "./incident.ts";
 import type { Incident, IncidentResult } from "./incident.ts";
 import { decideRepair, levelOf, REPAIR_SOURCE } from "./levels.ts";
+import type { RepairLevel } from "./levels.ts";
+import { inOrder } from "./learning.ts";
+import { recordOutcome, scoreOf } from "./lessons.ts";
 import { diagnose, REMEDIES } from "./remedies.ts";
 import type { Remedy } from "./remedies.ts";
 import { STEP_FUNCTIONS } from "./steps.ts";
@@ -32,11 +35,12 @@ interface Memory {
   waiting?: Remedy;
   /** What was already written for this incident, so a round does not repeat it. */
   said: Set<string>;
+  last?: IncidentResult;
 }
 export interface PartView extends PartState {
   repair: "none" | "waiting" | "set-aside";
   /** The remedy that waits for the human, with its level. */
-  waits?: { remedy: string; cause: string; level: number };
+  waits?: { remedy: string; cause: string; level: RepairLevel };
 }
 export interface EngineOptions {
   remedies?: readonly Remedy[];
@@ -52,7 +56,7 @@ type Try = { result: IncidentResult; steps: Incident["steps"]; after: Incident["
 export class RepairEngine {
   readonly #ctx: CheckContext;
   readonly #health: Health;
-  readonly #remedies: readonly Remedy[];
+  readonly remedies: readonly Remedy[];
   readonly #steps: Readonly<Record<string, Step>>;
   readonly #confirmMs: number;
   readonly #memory = new Map<string, Memory>();
@@ -62,11 +66,14 @@ export class RepairEngine {
   #running: Promise<unknown> = Promise.resolve();
   #timer: NodeJS.Timeout | undefined;
   readonly #signals = new Map<Area, NodeJS.Timeout>();
+  /** Called with each record as it is written, and after each round: the page follows this (P6-099). Must not throw. */
+  onRecord: (data: Incident, at: Date) => void = () => undefined;
+  onRound: () => void = () => undefined;
 
   constructor(ctx: CheckContext, health: Health, options: EngineOptions = {}) {
     this.#ctx = ctx;
     this.#health = health;
-    this.#remedies = options.remedies ?? REMEDIES;
+    this.remedies = options.remedies ?? REMEDIES;
     this.#steps = options.steps ?? STEP_FUNCTIONS;
     this.#confirmMs = options.confirmMs ?? CONFIRM_MS;
   }
@@ -117,8 +124,8 @@ export class RepairEngine {
     });
   }
 
-  /** The human's answer to a repair that asked. The remedy id must be the one that waits. */
-  answer(part: string, remedy: string, yes: boolean, source: Source): Promise<boolean> {
+  /** The human's answer to a repair that asked. The remedy id must be the one that waits; `false` when it does not any more. */
+  answer(part: string, remedy: string, yes: boolean, source: Source): Promise<IncidentResult | false> {
     if (source.kind !== "human") throw new Error("only the human answers a repair");
     return this.#queue(async () => {
       const m = this.#memory.get(part);
@@ -133,7 +140,7 @@ export class RepairEngine {
         this.#write(p, m, r, { result: "declined", steps: [], after: null }, "no", "human", 0);
         this.#aside.add(part);
       }
-      return true;
+      return m.last ?? false;
     });
   }
 
@@ -147,7 +154,7 @@ export class RepairEngine {
   }
 
   #queue<T>(work: () => Promise<T>): Promise<T> {
-    const next = this.#running.then(work);
+    const next = this.#running.then(work).finally(() => this.onRound());
     this.#running = next.catch(() => undefined);
     return next;
   }
@@ -161,7 +168,7 @@ export class RepairEngine {
         this.#memory.set(p.part, m);
       }
       if (this.#aside.has(p.part) || m.waiting !== undefined) return;
-      const all = diagnose(p, this.#remedies);
+      const all = inOrder(diagnose(p, this.remedies), scoreOf(this.#ctx.home, this.#ctx.now()));
       const r = all.find((x) => !m.used.has(x.id));
       if (all.length === 0) return; // an unknown fault is shown as it is (P6-101)
       if (r === undefined) return this.#setAside(p, m, "remedies");
@@ -217,6 +224,8 @@ export class RepairEngine {
     if (done !== undefined) {
       this.#write(p, m, r, done, allowed, out.rule, ms());
       m.used.add(r.id);
+      // Only what the check measured is a lesson: a check that could not look says nothing about the remedy.
+      if (done.after?.symptom !== "check-failed" && done.after?.symptom !== "check-slow") recordOutcome(this.#ctx.home, p.symptom!, r, done.result === "repaired", this.#ctx.now());
       if (done.result === "repaired") this.#memory.delete(p.part); // the same fault later is a new incident
       return done.result !== "repaired";
     }
@@ -234,11 +243,11 @@ export class RepairEngine {
    * the line has nowhere to go. It takes the same decision, and the first entry of the new segment is its line.
    */
   async #request(p: PartState, r: Remedy, source: Source, run: () => Promise<IncidentResult>): Promise<ActionOutcome> {
-    const action = { kind: "repair.run", target: p.part, params: { remedy: r.id, steps: r.steps }, source };
+    const action = { kind: "repair.run", target: p.part, params: { remedy: r.id, steps: r.steps, symptom: p.symptom }, source };
     if (p.part !== "audit") return requestAction(action, { home: this.#ctx.home, now: this.#ctx.now(), handlers: { "repair.run": run } });
     const envelope = checkEnvelope(action);
     if ("error" in envelope || r.steps.length !== 1 || r.steps[0] !== "audit.segment") return { outcome: "refused", rule: "params", why: "only a new segment repairs the audit log" };
-    const verdict = decideRepair(this.#ctx.home, envelope);
+    const verdict = decideRepair(this.#ctx.home, envelope, this.#ctx.now());
     if (verdict.decision !== "allow") return { outcome: verdict.decision === "ask" ? "asks" : "refused", rule: verdict.rule, why: verdict.why };
     return { outcome: "done", rule: verdict.rule, result: await run() };
   }
@@ -296,10 +305,14 @@ export class RepairEngine {
   }
 
   #write(p: PartState, m: Memory, r: Remedy | undefined, t: Try, allowed: Incident["allowed"], rule: string | null, ms: number): void {
-    writeIncident(this.#ctx.home, {
+    m.last = t.result;
+    const at = this.#ctx.now();
+    const data: Incident = {
       v: 1, incident: m.incident, try: m.count, part: p.part, state: p.state, symptom: p.symptom!, evidence: p.evidence,
       cause: r?.cause ?? "not-cured", remedy: r?.id ?? null, steps: t.steps, level: r === undefined || r.steps.length === 0 ? null : levelOf(r.steps),
       result: t.result, allowed, rule, after: t.after, ms,
-    }, this.#ctx.now());
+    };
+    writeIncident(this.#ctx.home, data, at);
+    this.onRecord(data, at);
   }
 }

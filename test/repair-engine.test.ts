@@ -135,7 +135,7 @@ describe("the repair engine (P6-096)", () => {
     assert.throws(() => t.engine.answer("index", "outside", true, { kind: "automation", id: "repair" }), /only the human/);
     assert.equal(await t.engine.answer("index", "other", true, HUMAN), false);
     assert.equal(t.world.broken, true);
-    assert.equal(await t.engine.answer("index", "outside", true, HUMAN), true);
+    assert.equal(await t.engine.answer("index", "outside", true, HUMAN), "repaired");
     assert.equal(part(t.engine).state, "ok");
     const last = foldIncidents(t.records()).at(-1)!;
     assert.deepEqual([last.result, last.allowed], ["repaired", "human"]);
