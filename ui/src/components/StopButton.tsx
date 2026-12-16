@@ -44,10 +44,10 @@ export function StopButton({ t, compact = false }: { t: T; compact?: boolean }) 
   const resume = () => void run(resumeNow, setResumeWhy, (r) => { setHalted(r.halted); setResumeWhy(undefined); });
   if (halted) {
     return (
-      <div role="group" aria-label={t("halt.stopped")} className="flex flex-wrap items-center gap-2 rounded-full border-2 border-torii bg-raised py-0.5 ps-3 pe-0.5">
+      <div role="group" aria-label={t("halt.stopped")} className="flex flex-wrap items-center gap-2 rounded-full border-2 border-torii bg-raised py-0.5 ps-3 pe-0.5 max-sm:ms-auto">
         <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden className="shrink-0"><rect x="1.5" y="1.5" width="9" height="9" className="fill-torii" /></svg>
-        <p role="status" className="text-sm font-semibold" title={t("halt.stoppedNote")}>{t("halt.stopped")}</p>
-        {onPc ? <span className="py-1.5 pe-3 text-xs text-stone">{t("halt.resumeOnPc")}</span> : <button type="button" onClick={resume} disabled={busy} className={`${pill} border-strong bg-ink text-paper hover:opacity-90 disabled:opacity-50`}>{t("halt.resume")}</button>}
+        <p role="status" className="text-sm font-semibold" title={t("halt.stoppedNote")}>{t("halt.stopped")}{onPc && <span className="block pe-3 text-xs font-normal text-stone">{t("halt.resumeOnPc")}</span>}</p>
+        {!onPc && <button type="button" onClick={resume} disabled={busy} className={`${pill} border-strong bg-ink text-paper hover:opacity-90 disabled:opacity-50`}>{t("halt.resume")}</button>}
         {resumeWhy !== undefined && <p role="alert" className="w-full px-2 text-xs text-torii">{t("halt.resumeFailed", { why: resumeWhy })}</p>}
       </div>
     );

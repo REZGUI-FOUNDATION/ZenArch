@@ -26,6 +26,12 @@ export function screenOf(hash: string, tabs: readonly TabId[], phone: boolean): 
 /** The place in the bar a screen belongs to: every tab without a place of its own is under More. */
 export const placeOf = (screen: Screen): PlaceId => PLACES.find((p) => p === screen) ?? "more";
 
+/** Tabs a paired phone cannot read: their routes are not on the phone listener's list (docs/design/P6-001-phone-access.md). */
+const PC_ONLY: readonly TabId[] = ["tasks", "security"];
+
+/** The tabs to offer: all of them on the PC, the readable ones on a paired phone. */
+export const offeredTabs = (tabs: TabId[], paired: boolean): TabId[] => (paired ? tabs.filter((t) => !PC_ONLY.includes(t)) : tabs);
+
 /** The tabs listed under More, in their usual order. */
 export const moreTabs = (tabs: readonly TabId[]): TabId[] => tabs.filter((t) => placeOf(t) === "more");
 

@@ -12,9 +12,9 @@ import { TAB_ICON } from "./Sidebar.tsx";
 
 const row = "flex min-h-14 w-full items-center gap-3 px-4 text-start active:bg-sunken";
 
-interface Props { tabs: TabId[]; counts: Partial<Record<TabId, number>>; prefs: Prefs; set: SetPrefs; onJump: () => void; t: T }
+interface Props { tabs: TabId[]; counts: Partial<Record<TabId, number>>; prefs: Prefs; set: SetPrefs; onJump: () => void; /** This is a paired phone, not the PC's own page. */ paired: boolean; t: T }
 
-export function PhoneMore({ tabs, counts, prefs, set, onJump, t }: Props) {
+export function PhoneMore({ tabs, counts, prefs, set, onJump, paired, t }: Props) {
   return (
     <div className="py-4">
       <nav aria-label={t("places.sections")} className="-mx-4 border-y border-hairline bg-raised">
@@ -42,7 +42,7 @@ export function PhoneMore({ tabs, counts, prefs, set, onJump, t }: Props) {
       <Choice<Lang | "auto"> legend={t("settings.language")} value={prefs.lang ?? "auto"} onPick={(v) => set({ lang: v === "auto" ? undefined : v })}
         options={[["auto", t("settings.browser")], ["en", "English"], ["ar", "العربية"]]} />
       <div className="flex flex-wrap items-center justify-between gap-3 py-5">
-        <ModeSwitch t={t} />
+        {paired ? <p className="text-sm text-stone">{t("places.onPc")}</p> : <ModeSwitch t={t} />}
         <ReportProblem t={t} className="flex min-h-11 items-center text-sm underline underline-offset-2" />
       </div>
     </div>

@@ -5,6 +5,7 @@ export const placesEn = {
   "places.back": "Back to More",
   "places.unread": "{n} unread",
   "places.sections": "More sections",
+  "places.onPc": "Tasks, security, chats and the godmode switch are on the PC, not on a paired phone.",
   "places.noChat": "Chats are started and answered on the PC.",
 } as const;
 
@@ -14,5 +15,6 @@ export const placesAr: Record<keyof typeof placesEn, string> = {
   "places.back": "العودة إلى المزيد",
   "places.unread": "{n} غير مقروء",
   "places.sections": "أقسام أخرى",
+  "places.onPc": "المهام والأمان والمحادثات ومفتاح الوضع المطلق على الحاسوب، لا على هاتف مقترن.",
   "places.noChat": "تبدأ المحادثات ويُجاب عنها على الحاسوب.",
 };

@@ -38,6 +38,7 @@ import { toAsks, waitingCount } from "./lib/needs.ts";
 import { pageTitle } from "./lib/inbox.ts";
 import { splitMuted, toggleId } from "./lib/pins.ts";
 import type { Pins } from "./lib/pins.ts";
+import { offeredTabs } from "./lib/places.ts";
 import { visibleTabs } from "./lib/prefs.ts";
 import { toRows } from "./lib/rows.ts";
 import { isHelpKey, isTypingTarget } from "./lib/welcome.ts";
@@ -54,10 +55,12 @@ export function App() {
   // The phone layout (P6-005) shows Needs you first, with no assistant to choose before.
   const phone = usePhone();
   const chosen = prefs.assistant !== undefined;
-  const open = chosen || phone || !assistant.offered;
+  // A paired phone's listener offers no assistant: no chooser, no chat, and only the tabs it can read.
+  const paired = !assistant.offered;
+  const open = chosen || phone || paired;
   const lang = prefs.lang ?? browserLang(navigator.languages);
   const t: T = (key, vars) => translate(lang, key, vars);
-  const tabs = visibleTabs(prefs.level, prefs.tabsOff);
+  const tabs = offeredTabs(visibleTabs(prefs.level, prefs.tabsOff), paired);
   const screen = useTab(tabs, phone);
   // The places only a phone has are never reached on a wide screen.
   const tab = screen === "inbox" || screen === "more" ? "needs" : screen;
@@ -106,19 +109,19 @@ export function App() {
         {jump && <JumpBox tabs={tabs} rows={rows} t={t} onClose={() => setJump(false)} />}
         {help && <ShortcutsHelp t={t} onClose={() => setHelp(false)} />}
         <main className="mx-auto max-w-[1600px] px-4 sm:px-6">
-          {assistant.ready && assistant.offered && !chosen && (phone ? screen === "command" : tab !== "settings") && (
+          {assistant.ready && !paired && !chosen && (phone ? screen === "command" : tab !== "settings") && (
             <ChooseAssistant t={t} noticeSeen={prefs.launchNoticeSeen === true} onNoticeSeen={() => setPrefs({ launchNoticeSeen: true })}
               onPick={(assistant, session) => { setFresh(session); setPrefs({ assistant }); }} />
           )}
-          {phone && screen === "more" && <PhoneMore tabs={tabs} counts={{ sessions, agents: rows.length - sessions }} prefs={prefs} set={setPrefs} onJump={() => setJump(true)} t={t} />}
+          {phone && screen === "more" && <PhoneMore tabs={tabs} counts={{ sessions, agents: rows.length - sessions }} prefs={prefs} set={setPrefs} onJump={() => setJump(true)} paired={paired} t={t} />}
           {chosen && (!phone || screen === "command") && <DailyReview t={t} lang={lang} />}
           {screen === "settings" && <Settings prefs={prefs} set={setPrefs} t={t} onKeys={() => setHelp(true)} quiet={quiet} onQuiet={setQuiet} update={update} onUpdate={refreshUpdate} />}
-          {(chosen || !assistant.offered) && screen === "command" && s && <Command canChat={assistant.offered} s={s} live={live} now={now} t={t} lang={lang} level={prefs.level} voice={speechSupported(window as unknown as SpeechHost)} voiceOn={prefs.voice} onVoiceOn={() => setPrefs({ voice: true })} assistant={prefs.assistant} onAssistant={(assistant) => setPrefs({ assistant })} pins={pins} noticeSeen={prefs.launchNoticeSeen === true} onNoticeSeen={() => setPrefs({ launchNoticeSeen: true })} initialSession={fresh} />}
+          {(chosen || paired) && screen === "command" && s && <Command canChat={!paired} s={s} live={live} now={now} t={t} lang={lang} level={prefs.level} voice={speechSupported(window as unknown as SpeechHost)} voiceOn={prefs.voice} onVoiceOn={() => setPrefs({ voice: true })} assistant={prefs.assistant} onAssistant={(assistant) => setPrefs({ assistant })} pins={pins} noticeSeen={prefs.launchNoticeSeen === true} onNoticeSeen={() => setPrefs({ launchNoticeSeen: true })} initialSession={fresh} />}
           {open && screen === "needs" && s && <NeedsTab s={s} live={live} t={t} lang={lang} pins={pins} />}
           {open && screen === (phone ? "inbox" : "needs") && <InboxView t={t} lang={lang} arrived={arrived} />}
           {open && screen === "sessions" && s && <Sessions s={s} t={t} lang={lang} pins={pins} />}
           {open && screen === "agents" && s && <Agents s={s} t={t} lang={lang} />}
-          {open && screen === "agents" && <Connections t={t} lang={lang} version={s?.to ?? ""} />}
+          {open && !paired && screen === "agents" && <Connections t={t} lang={lang} version={s?.to ?? ""} />}
           {open && screen === "tasks" && <Tasks t={t} lang={lang} version={s?.to ?? ""} />}
           {open && screen === "quota" && s && <Quota quota={s.quota} t={t} lang={lang} now={now} />}
           {open && screen === "security" && <Security t={t} lang={lang} version={s?.to ?? ""} />}

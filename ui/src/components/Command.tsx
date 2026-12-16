@@ -45,7 +45,9 @@ export function Command({ s, live, now, t, lang, level, voice, voiceOn, onVoiceO
   const row = rows.find((r) => r.session !== undefined && r.session === picked);
   // A live session can be selected before the situation report lists it (a session just started).
   const selected = picked;
-  const chat = useChat(selected, s.to);
+  // With no chat there is nothing to read again on each report: those reads would only use up a phone's limit.
+  const signal = canChat ? s.to : "";
+  const chat = useChat(selected, signal);
   const threads = useThreads();
   const local = useLocalChat(threads.thread);
   // Keep the Chats list current: on load, on a thread switch and after each message.
@@ -64,7 +66,7 @@ export function Command({ s, live, now, t, lang, level, voice, voiceOn, onVoiceO
   const welcome = canChat && isFirstRun(s) && <Welcome t={t} assistant={assistant} onPick={onAssistant} />;
   const [brief, setBrief] = useState(false);
   const closeBrief = useCallback(() => setBrief(false), []);
-  const feed = useActivity(s.to);
+  const feed = useActivity(signal);
   const catalog = useCatalog();
   const contact = useMemo(() => lastContact(s, Array.isArray(feed) ? feed : undefined), [s, feed]);
   const direct = useMemo(() => directFrom(s), [s]);

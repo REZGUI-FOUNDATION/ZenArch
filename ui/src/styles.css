@@ -68,6 +68,9 @@ body { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
   }
   /* Under 16 px, phone browsers zoom the page when a field gets the focus. */
   input, select, textarea { font-size: 1rem; }
+  /* A long option never makes the page wider than the phone. */
+  fieldset, select { min-width: 0; }
+  select { max-width: 100%; }
 }
 /* On a touch screen a focused text field means the keyboard is up: the bar steps aside and gives its room back. */
 @media (width < 40rem) and (pointer: coarse) {

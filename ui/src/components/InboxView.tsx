@@ -17,9 +17,9 @@ function Row({ item, t, lang, onMark }: { item: ArrivedItem; t: T; lang: Lang; o
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm">
       <span className="rounded-full border border-hairline px-2 text-xs">{t(`arrived.kind.${item.kind}` as Key)}</span>
-      <span className="min-w-0 flex-1 break-words font-semibold"><bdi>{item.title}</bdi></span>
-      <span className="text-xs text-stone"><bdi>{channelWord(item.channel, t)}</bdi> · {clock(item.at, lang)}</span>
-      {!item.todo && <button type="button" onClick={() => onMark(item)} className="min-h-9 max-sm:min-h-11 rounded-md border border-strong px-3 text-xs hover:border-ink">{item.read ? t("arrived.markUnread") : t("arrived.markRead")}</button>}
+      <span className="min-w-0 flex-1 break-words font-semibold max-sm:order-1 max-sm:basis-full"><bdi>{item.title}</bdi></span>
+      <span className="text-xs text-stone max-sm:ms-auto"><bdi>{channelWord(item.channel, t)}</bdi> · {clock(item.at, lang)}</span>
+      {!item.todo && <button type="button" onClick={() => onMark(item)} className="max-sm:order-2 min-h-9 max-sm:min-h-11 rounded-md border border-strong px-3 text-xs hover:border-ink">{item.read ? t("arrived.markUnread") : t("arrived.markRead")}</button>}
     </li>
   );
 }
