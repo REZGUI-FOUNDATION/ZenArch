@@ -64,7 +64,7 @@ test("--no-wait starts the server with --open and returns without waiting", asyn
     let args: string[] = [];
     const deps = { find: async () => undefined, spawnServer: (_h: string, a: string[]) => ((args = a), { exited: () => false }), open: () => assert.fail("the server opens it"), firstRun: () => false, waitMs: 60_000 };
     assert.equal(await runStart(["--no-wait"], quiet, deps), 0);
-    assert.deepEqual(args, ["--open"]);
+    assert.deepEqual(args, ["--guardian", "--open"]);
   } finally {
     if (saved === undefined) delete process.env["ZENARCH_HOME"];
     else process.env["ZENARCH_HOME"] = saved;

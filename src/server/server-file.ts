@@ -5,8 +5,7 @@ import { randomBytes } from "node:crypto";
 import { chmodSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import path from "node:path";
-import { BIND_HOST, DEFAULT_PORT } from "./http.ts";
-import { TOKEN_HEADER } from "./guard.ts";
+import { BIND_HOST, DEFAULT_PORT, TOKEN_HEADER } from "./guard.ts";
 import { replaceFile } from "../sensors/replace-file.mjs";
 
 export const TOKEN_FILE = "auth-token";
