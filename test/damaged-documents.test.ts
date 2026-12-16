@@ -10,6 +10,8 @@ import { addApproval, readApprovals } from "../src/core/approvals-store.ts";
 import { readAutonomy, saveAutonomy, saveTrustedProjects } from "../src/core/autonomy-store.ts";
 import { setBotsLead } from "../src/core/bots-lead.ts";
 import { addBot, listBots } from "../src/core/bots.ts";
+import { startBudgetStops } from "../src/core/budget-stop.ts";
+import { readBudgets, saveBudgets } from "../src/core/budget-store.ts";
 import { changeHosts } from "../src/core/computer.ts";
 import { addConnection, listConnections } from "../src/core/connections.ts";
 import { DamagedDocument, readDoc, writeDoc } from "../src/core/control.ts";
@@ -71,6 +73,7 @@ describe("damaged control documents (P4-064)", () => {
       ["halt", (h) => resume(h, HUMAN)],
       ["bots", (h) => addBot(h, HUMAN, { profile: 1, id: "a", name: "A", channel: "none", owner: "human", capabilities: [], autonomy: "ask", ceiling: "L0" })],
       ["bots-lead", (h) => setBotsLead(h, HUMAN, undefined)],
+      ["budgets", (h) => saveBudgets(h, HUMAN, [])],
       ["leads", (h) => setLeadMark(h, HUMAN, "session:a", true)],
       ["limits", (h) => setLeadCap(h, HUMAN, 3)],
       ["quiet-hours", (h) => setQuiet(h, HUMAN, readQuiet(damaged("other")))],
@@ -89,7 +92,7 @@ describe("damaged control documents (P4-064)", () => {
   it("every read says damaged, never an empty list or a default", () => {
     const reads: [string, (home: string) => unknown][] = [
       ["autonomy", readAutonomy], ["deny", readDeny], ["approvals", readApprovals], ["bots", listBots], ["leads", readLeads], ["limits", readLeadCap],
-      ["quiet-hours", readQuiet], ["phone", readPhoneSettings], ["connections", listConnections],
+      ["budgets", readBudgets], ["quiet-hours", readQuiet], ["phone", readPhoneSettings], ["connections", listConnections],
     ];
     for (const [doc, read] of reads) assert.throws(() => read(damaged(doc)), DamagedDocument, doc);
   });
@@ -124,7 +127,8 @@ describe("damaged control documents (P4-064)", () => {
 
     const seen: string[] = [];
     startSecretsAudit(damaged("secrets-audited"), (e) => seen.push(e.action)).stop();
-    assert.deepEqual(seen, ["secrets.audit-stopped"]);
+    for (const doc of ["budgets", "budget-stops"]) startBudgetStops(damaged(doc), (e) => seen.push(e.action)).stop();
+    assert.deepEqual(seen, ["secrets.audit-stopped", "budget.check-stopped", "budget.check-stopped"]);
   });
 
   it("a route with no handling of its own answers 500 with the reason, and no path outside control/", async () => {
