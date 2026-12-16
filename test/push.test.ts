@@ -224,7 +224,7 @@ describe("the service worker shows a fixed notification and asks the cockpit for
     assert.deepEqual([shown[0]?.title, shown[0]?.options["body"]], ["ZenArch needs you", ""]);
   });
 
-  it("a tap brings the open page to the front and sends it to Needs you; with no page it opens one there (P6-109)", async () => {
+  it("a tap brings the open page to the front and sends it to Needs you; with no page it opens one there (P6-120)", async () => {
     const { handlers, clients } = load(async () => new Response("{}"));
     const tap = async () => { const waits: Promise<unknown>[] = []; handlers["notificationclick"]?.({ notification: { close: () => undefined }, waitUntil: (p: Promise<unknown>) => waits.push(p) }); await Promise.all(waits); };
     await tap();

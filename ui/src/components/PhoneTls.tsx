@@ -1,4 +1,4 @@
-// The certificate part of Settings > Phone (P6-110): the two file paths for HTTPS on the phone's door, set or cleared by
+// The certificate part of Settings > Phone (P6-121): the two file paths for HTTPS on the phone's door, set or cleared by
 // the human on the PC. The server reads the files to check that they work together; only the paths come back here.
 import { useState } from "react";
 import type { T } from "../lib/i18n.ts";

@@ -17,7 +17,7 @@ test("the view keeps good phones, drops broken rows, and never needs a token", (
   for (const bad of [null, {}, { settings: { on: "yes", port: 1 }, addresses: [], phones: [] }, { ...view, phones: "x" }]) assert.equal(parsePhoneView(bad), undefined);
 });
 
-test("the address to type: https with a certificate, brackets around IPv6 (P6-109)", () => {
+test("the address to type: https with a certificate, brackets around IPv6 (P6-120)", () => {
   assert.equal(pairUrl(false, "192.168.1.5", 3701), "http://192.168.1.5:3701/pair");
   assert.equal(pairUrl(true, "fd00::5", 3701), "https://[fd00::5]:3701/pair");
   assert.equal(hostPort("fd00::5", 3701), "[fd00::5]:3701");
@@ -47,7 +47,7 @@ test("a refusal keeps the server's reason; a broken answer or a dead network is 
   assert.deepEqual(await revokePhone("p1", down), { ok: false, why: "offline" });
 });
 
-test("the certificate paths: pasted quotes go, null clears both, and the view keeps them (P6-110)", async () => {
+test("the certificate paths: pasted quotes go, null clears both, and the view keeps them (P6-121)", async () => {
   assert.equal(cleanPath(' "C:/certs/pc.pem" '), "C:/certs/pc.pem");
   const sent: string[] = [];
   const f = (async (_u: string, init?: RequestInit) => { sent.push(String(init?.body)); return new Response(JSON.stringify({ ...view, settings: { on: false, port: 3701, cert: "/a", key: "/b" } })); }) as typeof fetch;
@@ -57,7 +57,7 @@ test("the certificate paths: pasted quotes go, null clears both, and the view ke
   assert.deepEqual(sent.map((s) => JSON.parse(s)), [{ cert: "/a", key: "/b", confirm: true }, { cert: null, key: null, confirm: true }]);
 });
 
-test("every reason of the server has words in both languages; a status has too (P6-110)", () => {
+test("every reason of the server has words in both languages; a status has too (P6-121)", () => {
   const ar = (k: Parameters<typeof translate>[1], v?: Record<string, string | number>) => translate("ar", k, v);
   for (const [code, sentence] of Object.entries(PHONE_REASONS)) {
     assert.equal(phoneReason(sentence), code);

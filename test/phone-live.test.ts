@@ -81,7 +81,7 @@ describe("a paired phone's live stream and stop (P6-018)", () => {
     }
   });
 
-  it("keeps at most MAX_PHONE_STREAMS streams of one phone: a new one ends the oldest and says so (P6-109)", async () => {
+  it("keeps at most MAX_PHONE_STREAMS streams of one phone: a new one ends the oldest and says so (P6-120)", async () => {
     const { listener, headers, close } = await setup();
     const open = () => new Promise<{ text: () => string; ended: Promise<void> }>((resolve, reject) => {
       const req = request({ host: "127.0.0.1", port: listener.port, path: "/api/stream", headers }, (res) => {

@@ -35,7 +35,7 @@ test("a stream the browser gave up on is opened again; one it still retries is l
   }
 });
 
-test("a parked stream stays closed until the page is looked at again (P6-109)", () => {
+test("a parked stream stays closed until the page is looked at again (P6-120)", () => {
   const made: (Source & { closed: boolean })[] = [];
   let errors = 0;
   const live = keepOpen(() => { const s = { readyState: 1, onerror: null, closed: false, close() { this.closed = true; } }; made.push(s); return s; }, () => errors++);

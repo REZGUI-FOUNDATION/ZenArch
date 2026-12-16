@@ -165,5 +165,5 @@ export function applyEvent(all: ChatMessage[], e: LocalEvent): ChatMessage[] {
 }
 
 /** True when the answer to `getAssistant` came from the phone's door: it has no assistant settings (404), and it limits
- *  requests (429), which the PC's own page never meets there (P6-110). Pure. */
+ *  requests (429), which the PC's own page never meets there (P6-121). Pure. */
 export const isPhoneDoor = (error: string): boolean => error === "HTTP 404" || error === "HTTP 429";

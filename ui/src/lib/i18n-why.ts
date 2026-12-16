@@ -1,4 +1,4 @@
-// Why the PC refused something (P6-110), English and Arabic, by the code the server sends. The server's own sentence is
+// Why the PC refused something (P6-121), English and Arabic, by the code the server sends. The server's own sentence is
 // English and stays in the audit log; a card shows these words.
 export const whyEn = {
   "why.offline": "the PC did not answer",
