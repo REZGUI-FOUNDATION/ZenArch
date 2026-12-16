@@ -209,5 +209,6 @@ The theme follows the operating system (light or dark), with a manual switch in 
 - While there is no connection, a card under the header says it in a sentence: "Connection lost, try 2 of 3", then "ZenArch is repairing itself", then what you can do. **Retry** tries at once and shows "Trying..." for at least half a second. The card lies over the page and pushes nothing.
 - The page waits 1, 2 and 4 s between its tries, then 5 s, each up to a third longer. After 60 s with no answer it says "Needs you" and goes on trying. Coming back to the page, waking the PC and the browser's `online` event try at once.
 - When the connection is back, the card says so with the cause for six seconds, or "not known".
+- A phone keeps three pages live. When a fourth opens, the oldest one says "This page waits" and that another page of this phone is live: calm, with the empty circle, not a fault, and with no tries. It goes on when you look at it, or with **Retry**.
 - A refused sign-in is not a lost connection: the tries stop, and the bar says how to sign in.
 - A screen reader hears each change of state once, not each try. The states are a pure machine in `ui/src/lib/link.ts`; `ui/src/lib/reconnect.ts` drives the stream.
