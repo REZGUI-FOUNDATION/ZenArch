@@ -9,6 +9,7 @@ import { connectAr } from "./i18n-connect.ts";
 import { guardianAr } from "./i18n-guardian.ts";
 import { haltAr } from "./i18n-halt.ts";
 import { inboxAr } from "./i18n-inbox.ts";
+import { linkAr } from "./i18n-link.ts";
 import { phoneAr } from "./i18n-phone.ts";
 import { placesAr } from "./i18n-places.ts";
 import { modeAr } from "./i18n-mode.ts";
@@ -20,7 +21,7 @@ import { trustedAr } from "./i18n-trusted.ts";
 import { wizardAr } from "./i18n-wizard.ts";
 
 export const ar: Record<Key, string> = {
-  ...guardianAr, ...inboxAr, ...haltAr, ...modeAr, ...policyAr, ...reviewAr, ...wizardAr,
+  ...linkAr, ...guardianAr, ...inboxAr, ...haltAr, ...modeAr, ...policyAr, ...reviewAr, ...wizardAr,
   ...tasksAr, ...attentionAr, ...botsAr, ...connectAr, ...phoneAr, ...arrivedAr,
   ...tasksAr,
 ...trustedAr,
@@ -81,10 +82,6 @@ export const ar: Record<Key, string> = {
   "state.needs": "يحتاجك",
   "state.autorun": "تشغيل تلقائي",
   "state.paused": "موقوف",
-  "link.connecting": "جارٍ الاتصال",
-  "link.live": "مباشر",
-  "link.lost": "انقطع الاتصال عند {time}. هذه آخر صورة.",
-  "link.deniedShort": "خرجت من الجلسة",
   "link.denied": "رفض ZenArch هذا المتصفح: أُلغي تسجيل دخوله أو انتهت صلاحيته. اكتب zenarch في الطرفية لتفتح لوحة القيادة وأنت داخل من جديد.",
   "level.seat": "القيادة المركزية",
   "level.ops": "غرفة العمليات",

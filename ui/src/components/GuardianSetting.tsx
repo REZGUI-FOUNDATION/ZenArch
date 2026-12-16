@@ -28,6 +28,7 @@ export function GuardianSetting({ t }: { t: T }) {
           {t(busy ? "guardian.working" : info.on ? "guardian.disable" : "guardian.enable")}
         </button>
       </div>
+      {!info.plugins && <p className="mt-2 max-w-prose text-sm">{t("guardian.noPlugins")}</p>}
       {failed !== undefined && <p role="alert" className="mt-2 text-sm text-torii">{t("guardian.failed", { why: failed })}</p>}
       <p className="mt-2 max-w-prose text-xs text-stone">{t("guardian.hint")}</p>
     </section>

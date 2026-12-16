@@ -203,3 +203,11 @@ The theme follows the operating system (light or dark), with a manual switch in 
 - Allowing godmode asks one confirm that says what still asks (spending, permission and hook changes, autonomy changes) and what is always refused (the fixed deny list). Turn off is one click. Both are `POST /api/policy` with `confirm: true`, human source, audited as `policy.change`.
 - While everything is stopped the switch says "off (stopped)" and cannot change; after a resume godmode is off until you turn it on.
 - A failed request says so and the word stays as the server last said it. Nothing is shown before the server has answered.
+
+## Connection
+- The header of both layouts says the state in one word with its shape: Connecting, Live, Lost, Repairing, Restored, Needs you, Signed out. The place keeps one width, so nothing in the bar moves.
+- While there is no connection, a card under the header says it in a sentence: "Connection lost, try 2 of 3", then "ZenArch is repairing itself", then what you can do. **Retry** tries at once and shows "Trying..." for at least half a second. The card lies over the page and pushes nothing.
+- The page waits 1, 2 and 4 s between its tries, then 5 s, each up to a third longer. After 60 s with no answer it says "Needs you" and goes on trying. Coming back to the page, waking the PC and the browser's `online` event try at once.
+- When the connection is back, the card says so with the cause for six seconds, or "not known".
+- A refused sign-in is not a lost connection: the tries stop, and the bar says how to sign in.
+- A screen reader hears each change of state once, not each try. The states are a pure machine in `ui/src/lib/link.ts`; `ui/src/lib/reconnect.ts` drives the stream.

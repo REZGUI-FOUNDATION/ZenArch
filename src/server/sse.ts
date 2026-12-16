@@ -21,6 +21,8 @@ import { currentSitrep } from "./source.ts";
 
 export const QUIET_MS = 250;
 export const MAX_WAIT_MS = 1000;
+/** "I am alive", as an event the page can hear (P6-092): a comment line never reaches it. Sent at the start, then every 25 s. */
+const PING = "event: ping\ndata:\n\n";
 
 /** Calls flush once a burst of pokes goes quiet, but never later than maxMs after the first poke. */
 export class Coalescer {
@@ -83,7 +85,8 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
   const message = (phone = false): string => `id: ${++seq}\nevent: sitrep\ndata: ${JSON.stringify(currentSitrep(home, new Date(), !phone, true))}\n\n`;
   const decisions = (): string => `id: ${++seq}\nevent: decisions\ndata: ${JSON.stringify({ pending: withRisk(listPending(home), home) })}\n\n`;
   // The third event, `health` (P6-099): the same object as GET /api/health, after each record or round of the repairs.
-  const health = (): string => (options.health === undefined ? "" : `id: ${++seq}\nevent: health\ndata: ${JSON.stringify(options.health())}\n\n`);
+  // For the PC only, like the route: a phone gets nothing.
+  const health = (phone = false): string => (phone || options.health === undefined ? "" : `id: ${++seq}\nevent: health\ndata: ${JSON.stringify(options.health())}\n\n`);
   const broadcast = (make: (phone: boolean) => string) => () => {
     const made = new Map<boolean, string>(); // one text for the PC, one for the phones, each made once and only if needed
     for (const [res, phone] of clients) {
@@ -95,7 +98,7 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
       }
       const text = made.get(isPhone) ?? make(isPhone);
       made.set(isPhone, text);
-      res.write(text);
+      if (text !== "") res.write(text);
     }
   };
   const coalescer = new Coalescer(broadcast(message));
@@ -125,7 +128,7 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
     if (nowDecisions !== lastDecisions) { lastDecisions = nowDecisions; decided.poke(); }
   }, options.pollMs ?? 1000);
   poll.unref();
-  const ping = setInterval(broadcast(() => ": ping\n\n"), options.pingMs ?? 25_000);
+  const ping = setInterval(broadcast(() => PING), options.pingMs ?? 25_000);
   ping.unref();
 
   const route: Route = (req, res, url) => {
@@ -133,7 +136,7 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
     res.writeHead(200, { ...SECURITY_HEADERS, "content-type": "text/event-stream; charset=utf-8", connection: "keep-alive" });
     if (req.method === "HEAD") { res.end(); return true; }
     const phone = phoneOf.get(req)?.id;
-    res.write(`retry: 2000\n${message(phone !== undefined)}${decisions()}${health()}`);
+    res.write(`retry: 2000\n${message(phone !== undefined)}${decisions()}${health(phone !== undefined)}${PING}`);
     clients.set(res, phone);
     req.on("close", () => clients.delete(res));
     return true;

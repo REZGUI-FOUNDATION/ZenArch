@@ -17,7 +17,7 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 | P6-005 | UI: phone layout of the cockpit: Needs you first, the decision card at full width; a bottom bar: Needs you, Command, Inbox, More (board 16/12/2026: A) | feat | ✅ done | any | P6-001, P2-044 | - |
 | P6-006 | UI: web app manifest and a service worker that caches the UI shell only, never data | feat | ✅ done | any | P6-002 | [design](../docs/design/P6-002-web-app-push.md) |
 | P6-007 | Push: one push when Needs you changes, its content limited by the send gate (board Q2: A) | feat | ✅ done | any | P6-002, P6-015, P4-028, P2-091 | [design](../docs/design/P6-002-web-app-push.md) |
-| P6-008 | The attention manager on the phone: levels and quiet hours decide which push goes out | feat | 🟢 ready | any | P6-007, P2-092 | - |
+| P6-008 | The attention manager on the phone: levels and quiet hours decide which push goes out | feat | ✅ done | any | P6-007, P2-092 | - |
 | P6-009 | Test: a decision answered from a phone-size browser through the second listener, audited with the human source and the paired phone (milestone M6-A) | test | ✅ done | any | P6-003, P6-004, P6-005, P6-013 | - |
 | P6-010 | Live check on a real phone: pair, install, answer a decision, revoke [TO VERIFY] which phone browsers to cover | test | 🙋 board | day | P6-009 | - |
 | P6-011 | Docs: `docs/phone.md` (how the phone reaches the cockpit, what leaves the PC, how to revoke a phone) | docs | ✅ done | any | P6-009 | - |
@@ -99,6 +99,7 @@ Found while trying `main` on a real PC on 16/12/2026. Built after the other rows
 | P6-086 | CI: the workflows `pr hygiene` and `dependabot auto-merge` end in `startup_failure` on every run since 11/12/2026; find the cause and fix it, or remove them | bug | ✅ done | any | - | - |
 | P6-087 | Flaky test `test/approvals-store.test.ts`: the random id or hash can contain `e2e`; check the command text only in the detail fields | bug | ✅ done | any | - | - |
 | P6-108 | Windows: saving a file fails with EPERM while another program reads it; try again for a short time, in the core and in the hooks | bug | ✅ done | any | - | - |
+| P6-089 | Core: the limits of a bot (what it may do, highest level, when it asks) are checked in `requestAction` before the policy engine; an unknown or removed bot is refused; the form and Remove say so | feat | ✅ done | any | P6-062, P6-073 | [design](../docs/design/P6-060-bot-profile.md) |
 
 ## G. Self-repair and shared learning (M6-F, the board, 16/12/2026)
 Built after the other rows of phase 6 and before phase 7. Meant to be one of the things ZenArch is known for.
@@ -107,9 +108,9 @@ Built after the other rows of phase 6 and before phase 7. Meant to be one of the
 |---|---|---|---|---|---|---|
 | P6-090 | Self-repair and learning from repairs: connection states, guardian, repair engine, incidents, learning (board 16/12/2026) | design | ✅ done | any | - | [design](../docs/design/P6-090-self-repair.md) |
 | P6-091 | Shared learning: a repair learned on one PC reaches the others by an open contribution, with consent and review, no hub and no telemetry (board idea, 16/12/2026) | design | ✅ done | any | P6-090 | [design](../docs/design/P6-091-shared-learning.md) |
-| P6-092 | UI: the connection states next to "Live": a pure state machine, tries counted, waits of 1, 2 and 4 s, and a Retry button | feat | 🟢 ready | any | P6-090 | [design](../docs/design/P6-090-self-repair.md) |
+| P6-092 | UI: the connection states next to "Live": a pure state machine, tries counted, waits of 1, 2 and 4 s, and a Retry button | feat | ✅ done | any | P6-090 | [design](../docs/design/P6-090-self-repair.md) |
 | P6-093 | The guardian: starts the server, gets its heartbeat, starts it again (3 times in 10 minutes), knows a wanted stop; its memory measured by a script | feat | ✅ done | any | P6-090 | [design](../docs/design/P6-090-self-repair.md) |
-| P6-094 | Safe mode: after repeated crashes the guardian serves one small page on the same port (reason, redacted log, Retry, start without plugins) | feat | 🟢 ready | any | P6-093 | [design](../docs/design/P6-090-self-repair.md) |
+| P6-094 | Safe mode: after repeated crashes the guardian serves one small page on the same port (reason, redacted log, Retry, start without plugins) | feat | ✅ done | any | P6-093 | [design](../docs/design/P6-090-self-repair.md) |
 | P6-095 | Core: the contract of a check and the first checks (sensors, index, audit log, plugins, adapters, disk, control documents), read only and bounded | feat | ✅ done | any | P6-090 | [design](../docs/design/P6-090-self-repair.md) |
 | P6-096 | Core: the repair engine: diagnose, act through `requestAction` with the source `repair`, verify, roll back, limits; the repair levels in normal mode and godmode | feat | ✅ done | any | P6-095 | [design](../docs/design/P6-090-self-repair.md) |
 | P6-097 | Repair of the audit log: a damaged tail or a clock that went back starts a new segment linked to the old one; no line deleted or rewritten; `audit verify` explains it | feat | ✅ done | any | P6-095 | [design](../docs/design/P6-090-self-repair.md) |
