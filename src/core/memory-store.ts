@@ -7,7 +7,7 @@
 //   and a file whose bytes differ from that hash (or that exists with no record) is left as it is.
 // Agents reach this only through `requestAction` (P8-005); this module checks shape, never permission.
 import { createHash } from "node:crypto";
-import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, statSync, writeSync } from "node:fs";
+import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, statSync, writeSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 
@@ -15,6 +15,7 @@ import { AuditLog } from "./audit.ts";
 import { readDoc, type Source, writeDoc } from "./control.ts";
 import { parseNote, printNote, type Note, zenarchMeta } from "./memory-note.ts";
 import { resolveInside } from "./paths.ts";
+import { replaceFile } from "../sensors/replace-file.mjs";
 
 export const MEMORY_DOC = "memory";
 export const WRITTEN_DOC = "memory-written";
@@ -104,7 +105,7 @@ export function writeMemoryNote(home: string, note: Note): { id: string; before:
   } finally {
     closeSync(fd);
   }
-  renameSync(tmp, file);
+  replaceFile(tmp, file);
   const after = sha256(text);
   const next = { v: 1, notes: { ...record, [id]: after } };
   writeDoc(home, WRITTEN_DOC, next);
