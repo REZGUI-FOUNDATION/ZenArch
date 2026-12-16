@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One screen for all your Claude Code sessions: see, approve, stop</title>
+<meta name="description" content="How to watch several Claude Code sessions on one local page, answer their permission requests, set what they may do and stop them all. Free and open source, with no API key.">
+<link rel="canonical" href="https://rezgui-foundation.github.io/ZenArch/claude-code-sessions.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ZenArch">
+<meta property="og:locale" content="en">
+<meta property="og:title" content="One screen for all your Claude Code sessions: see, approve, stop">
+<meta property="og:description" content="How to watch several Claude Code sessions on one local page, answer their permission requests, set what they may do and stop them all. Free and open source, with no API key.">
+<meta property="og:url" content="https://rezgui-foundation.github.io/ZenArch/claude-code-sessions.html">
+<meta property="og:image" content="https://rezgui-foundation.github.io/ZenArch/social.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="zenarch-favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"One screen for all your Claude Code sessions: see, approve, stop","description":"How to watch several Claude Code sessions on one local page, answer their permission requests, set what they may do and stop them all. Free and open source, with no API key.","url":"https://rezgui-foundation.github.io/ZenArch/claude-code-sessions.html","datePublished":"2026-12-16","dateModified":"2026-12-16","inLanguage":"en","image":"https://rezgui-foundation.github.io/ZenArch/social.png","author":{"@type":"Organization","name":"REZGUI","url":"https://github.com/REZGUI-FOUNDATION"}}</script>
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="./" aria-label="ZenArch home">
+    <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path class="arc" d="M3.5 12.5a8.5 8.5 0 0 1 17 0"/><g class="dots"><circle cx="5.5" cy="19" r="2.2"/><circle cx="12" cy="19" r="2.2"/><circle cx="18.5" cy="19" r="2.2"/></g></svg>
+    <span>ZenArch</span>
+  </a>
+  <nav aria-label="Project links">
+    <a href="ar.html" lang="ar" hreflang="ar">العربية</a>
+    <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/ROADMAP.md">Roadmap</a>
+    <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/CONTRIBUTING.md">Contribute</a>
+    <a href="https://github.com/REZGUI-FOUNDATION/ZenArch">GitHub</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>One screen for all your Claude Code sessions.</h1>
+    <p class="lead">To watch several Claude Code sessions at once, install ZenArch, connect it with <code>zenarch setup --yes</code>, and open your sessions as usual. One local page then shows what each session does and which one waits for you.</p>
+    <p class="note">Updated 16 December 2026 for ZenArch 0.2. ZenArch is a public preview, MIT, and not made by or affiliated with Anthropic.</p>
+    <img class="wide" src="screens/cockpit-light.webp" alt="The ZenArch cockpit with fake demo data: what needs you, working, stuck and idle sessions, the Claude quota and a map of sessions.">
+  </section>
+
+  <section>
+    <h2>1. Install and connect</h2>
+    <pre><code>npm install -g zenarch
+zenarch setup          # shows what would change in Claude Code
+zenarch setup --yes    # writes it, after a backup
+zenarch                # opens http://127.0.0.1:3700</code></pre>
+    <p>It needs Node.js 24 or newer. The setup adds hooks to Claude Code's own settings file. Sessions you start after that report to ZenArch. <code>zenarch setup --remove --yes</code> takes the hooks out.</p>
+  </section>
+
+  <section>
+    <h2>2. See which session waits for you</h2>
+    <p>Each session has one of four states: working, needs you, stuck or idle. "Needs you" comes first, with the time it has waited. Your 5-hour and 7-day Claude usage shows on the same page when Claude Code reports it.</p>
+  </section>
+
+  <section>
+    <h2>3. Answer permission requests in one place</h2>
+    <img class="wide" src="screens/decisions.webp" alt="The Needs you page with two permission requests and their risk levels, with fake demo data." loading="lazy">
+    <p>A request shows the command, its risk level and what it touches. Allow it, deny it with a message to the agent, or always allow that exact command in that project. Claude Code's own prompt stays in the terminal and the first answer wins. If ZenArch is closed, Claude Code asks as before.</p>
+  </section>
+
+  <section>
+    <h2>4. Set the limits</h2>
+    <p>The optional policy hook (<code>zenarch setup --policy</code>) checks every action. A fixed deny list holds in every mode, also with permission prompts bypassed, and you can add your own rules and trusted folders. For the first three days the rest of the policy only counts what it would have asked.</p>
+  </section>
+
+  <section>
+    <h2>5. Stop everything</h2>
+    <p>The Stop button, or <code>zenarch halt</code>, denies every waiting request and every new one. With the policy hook from step 4, it also refuses every new action. Only you, on the PC, can resume.</p>
+  </section>
+
+  <section>
+    <h2>What it does not do</h2>
+    <p>ZenArch does not run Claude for you in the background, does not use your subscription token and does not send your sessions to a server. It is not a replacement for Claude Code's own mobile and web features; it is a local page above all your sessions and other agents. Other projects solve parts of this too: see the <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/docs/comparison.md">comparison</a>.</p>
+    <p class="actions"><a class="primary" href="./#install">Install it</a> <a href="https://github.com/REZGUI-FOUNDATION/ZenArch">Source on GitHub</a> <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/issues/new/choose">Report a problem</a></p>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p><a href="./">ZenArch</a> · <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/PRIVACY.md">Privacy</a> · <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/docs/decisions.md">How decisions work</a> · <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/docs/policy.md">How the policy works</a></p>
+  <p class="small">Claude and Claude Code are trademarks of Anthropic.</p>
+</footer>
+</body>
+</html>

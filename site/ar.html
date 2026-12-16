@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZenArch: لوحة واحدة لكل وكلاء الذكاء الاصطناعي وجلسات Claude Code</title>
+<meta name="description" content="لوحة قيادة محلية ومجانية ومفتوحة المصدر: كل جلسات Claude Code في شاشة واحدة، ورد على طلبات الإذن، ومهام، وزر يوقف كل شيء. بلا مفتاح API ولا حساب.">
+<link rel="canonical" href="https://rezgui-foundation.github.io/ZenArch/ar.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ZenArch">
+<meta property="og:locale" content="ar">
+<meta property="og:title" content="ZenArch: لوحة واحدة لكل وكلاء الذكاء الاصطناعي وجلسات Claude Code">
+<meta property="og:description" content="لوحة قيادة محلية ومجانية ومفتوحة المصدر: كل جلسات Claude Code في شاشة واحدة، ورد على طلبات الإذن، ومهام، وزر يوقف كل شيء. بلا مفتاح API ولا حساب.">
+<meta property="og:url" content="https://rezgui-foundation.github.io/ZenArch/ar.html">
+<meta property="og:image" content="https://rezgui-foundation.github.io/ZenArch/social.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://rezgui-foundation.github.io/ZenArch/">
+<link rel="alternate" hreflang="ar" href="https://rezgui-foundation.github.io/ZenArch/ar.html">
+<link rel="alternate" hreflang="x-default" href="https://rezgui-foundation.github.io/ZenArch/">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="zenarch-favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ar","mainEntity":[{"@type":"Question","name":"ما هو ZenArch؟","acceptedAnswer":{"@type":"Answer","text":"‏ZenArch لوحة قيادة محلية ومجانية ومفتوحة المصدر لوكلاء الذكاء الاصطناعي. تعرض كل جلسات Claude Code وشركات الوكلاء في شاشة واحدة، وتضع ما ينتظر قرارك أولًا، وتتيح لك الرد وتوزيع المهام وإيقاف كل شيء. تعمل على حاسوبك أنت، على Windows وmacOS وLinux، وتحتاج Node.js 24 أو أحدث."}},{"@type":"Question","name":"كيف أدير عدة جلسات Claude Code معًا؟","acceptedAnswer":{"@type":"Answer","text":"ثبّت ZenArch، وشغّل zenarch setup مرة واحدة، ثم ابدأ جلساتك كالمعتاد. تظهر كل جلسة في صفحة واحدة بمشروعها وحالتها (تعمل، أو تنتظرك، أو متعثرة، أو خاملة) وآخر نشاطها. تبقى تستعمل Claude Code العادي في الطرفية."}},{"@type":"Question","name":"هل أستطيع الرد على طلبات الإذن خارج الطرفية؟","acceptedAnswer":{"@type":"Answer","text":"نعم. يظهر طلب الإذن بطاقةً فيها الأمر ومستوى خطره من L0 إلى L4 وأثره. تسمح به، أو ترفضه برسالة، أو تسمح دائمًا بالأمر نفسه في ذلك المشروع. يبقى السؤال في الطرفية أيضًا، وأول جواب هو المعتمد."}},{"@type":"Question","name":"هل يعمل من الهاتف؟","acceptedAnswer":{"@type":"Answer","text":"نعم، على شبكتك الخاصة، بعد أن تفعّله وتقرن الهاتف برمز من ثمانية أرقام. وهو متوقف افتراضيًا. بُني واختُبر آليًا، ولم يُجرَّب بعد على هاتف حقيقي."}},{"@type":"Question","name":"هل يحتاج مفتاح API أو حسابًا مدفوعًا؟","acceptedAnswer":{"@type":"Answer","text":"لا. لا حساب ولا مفتاح API. يعمل كل وكيل باشتراكك أنت كما أراد مزوّده، ولا يخزّن ZenArch رموز اشتراكك."}},{"@type":"Question","name":"أين تذهب بياناتي؟","acceptedAnswer":{"@type":"Answer","text":"تبقى في مجلد واحد على حاسوبك. لا توجد قياسات ترسل عنك. وكل ما قد يرسل شيئًا إلى الخارج متوقف حتى تفعّله."}},{"@type":"Question","name":"هل هو جاهز للعمل الجاد؟","acceptedAnswer":{"@type":"Answer","text":"ليس بعد. الإصدار 0.2 معاينة عامة: المراحل من 1 إلى 6 مبنية ومختبرة على ثلاثة أنظمة، وتحتاج أسابيع من الاستعمال الحقيقي قبل 1.0."}}]}</script>
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="./" aria-label="ZenArch home">
+    <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path class="arc" d="M3.5 12.5a8.5 8.5 0 0 1 17 0"/><g class="dots"><circle cx="5.5" cy="19" r="2.2"/><circle cx="12" cy="19" r="2.2"/><circle cx="18.5" cy="19" r="2.2"/></g></svg>
+    <span>ZenArch</span>
+  </a>
+  <nav aria-label="روابط المشروع">
+    <a href="./" lang="en" hreflang="en">English</a>
+    <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/README.ar.md">الدليل</a>
+    <a href="https://github.com/REZGUI-FOUNDATION/ZenArch">GitHub</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>بوابة الإنسان إلى كل شيء.</h1>
+    <p class="lead">كل وكيل ذكاء اصطناعي يرفع تقريره إلى مكان واحد، والكلمة الأخيرة لك. ‏ZenArch يعمل على حاسوبك، بلا مفاتيح API، وحتى على جهاز ضعيف.</p>
+    <img class="wide" src="screens/cockpit-arabic.webp" alt="قمرة ZenArch بالعربية، من اليمين إلى اليسار، بالوضع الداكن، ببيانات تجريبية وهمية.">
+  </section>
+
+  <section>
+    <h2 id="install">التثبيت</h2>
+    <p>على Windows، في PowerShell:</p>
+    <pre dir="ltr"><code>irm https://rezgui-foundation.github.io/ZenArch/install.ps1 | iex</code></pre>
+    <p>على macOS وLinux:</p>
+    <pre dir="ltr"><code>curl -fsSL https://rezgui-foundation.github.io/ZenArch/install.sh | sh</code></pre>
+    <p>على أي نظام فيه Node.js 24 أو أحدث: <code dir="ltr">npm install -g zenarch</code>. ثم جرّبه ببيانات وهمية: <code dir="ltr">zenarch demo</code>.</p>
+  </section>
+
+  <section>
+    <h2>أسئلة</h2>
+    <h3>ما هو ZenArch؟</h3>
+    <p>‏ZenArch لوحة قيادة محلية ومجانية ومفتوحة المصدر لوكلاء الذكاء الاصطناعي. تعرض كل جلسات Claude Code وشركات الوكلاء في شاشة واحدة، وتضع ما ينتظر قرارك أولًا، وتتيح لك الرد وتوزيع المهام وإيقاف كل شيء. تعمل على حاسوبك أنت، على Windows وmacOS وLinux، وتحتاج Node.js 24 أو أحدث.</p>
+    <h3>كيف أدير عدة جلسات Claude Code معًا؟</h3>
+    <p>ثبّت ZenArch، وشغّل <code>zenarch setup</code> مرة واحدة، ثم ابدأ جلساتك كالمعتاد. تظهر كل جلسة في صفحة واحدة بمشروعها وحالتها (تعمل، أو تنتظرك، أو متعثرة، أو خاملة) وآخر نشاطها. تبقى تستعمل Claude Code العادي في الطرفية.</p>
+    <h3>هل أستطيع الرد على طلبات الإذن خارج الطرفية؟</h3>
+    <p>نعم. يظهر طلب الإذن بطاقةً فيها الأمر ومستوى خطره من L0 إلى L4 وأثره. تسمح به، أو ترفضه برسالة، أو تسمح دائمًا بالأمر نفسه في ذلك المشروع. يبقى السؤال في الطرفية أيضًا، وأول جواب هو المعتمد.</p>
+    <h3>هل يعمل من الهاتف؟</h3>
+    <p>نعم، على شبكتك الخاصة، بعد أن تفعّله وتقرن الهاتف برمز من ثمانية أرقام. وهو متوقف افتراضيًا. بُني واختُبر آليًا، ولم يُجرَّب بعد على هاتف حقيقي.</p>
+    <h3>هل يحتاج مفتاح API أو حسابًا مدفوعًا؟</h3>
+    <p>لا. لا حساب ولا مفتاح API. يعمل كل وكيل باشتراكك أنت كما أراد مزوّده، ولا يخزّن ZenArch رموز اشتراكك.</p>
+    <h3>أين تذهب بياناتي؟</h3>
+    <p>تبقى في مجلد واحد على حاسوبك. لا توجد قياسات ترسل عنك. وكل ما قد يرسل شيئًا إلى الخارج متوقف حتى تفعّله.</p>
+    <h3>هل هو جاهز للعمل الجاد؟</h3>
+    <p>ليس بعد. الإصدار 0.2 معاينة عامة: المراحل من 1 إلى 6 مبنية ومختبرة على ثلاثة أنظمة، وتحتاج أسابيع من الاستعمال الحقيقي قبل 1.0.</p>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>النواة برخصة MIT ومجانية دائمًا. · <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/README.ar.md">الدليل الكامل</a> · <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/issues/new/choose">أبلغ عن مشكلة</a></p>
+</footer>
+</body>
+</html>

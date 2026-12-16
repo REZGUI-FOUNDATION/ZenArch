@@ -22,3 +22,7 @@ dist/
 # Windows Sandbox test folders (scripts/sandbox/run.ps1 makes them)
 scripts/sandbox/in/
 scripts/sandbox/out/
+
+# Python launcher (packaging/pypi)
+__pycache__/
+packaging/pypi/dist/

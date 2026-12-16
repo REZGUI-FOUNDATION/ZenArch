@@ -96,6 +96,8 @@ jobs:
           zenarch --version
           zenarch doctor
           zenarch status --home "$RUNNER_TEMP/empty" || test $? -eq 1
+      - name: Test the PyPI launcher
+        run: if command -v python3 >/dev/null; then python3 packaging/pypi/tests/test_launcher.py; else python packaging/pypi/tests/test_launcher.py; fi
       - name: Acceptance test (event to screen)
         run: npm run acceptance
 
