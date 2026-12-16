@@ -7,6 +7,7 @@
 
 import { Journal } from "../../core/journal.ts";
 import type { Plugin, PluginContext } from "../../core/registry.ts";
+import type { LiveParts } from "../../core/repair/live.ts";
 import { SessionWatcher } from "./watcher.ts";
 
 export const MANIFEST = {
@@ -33,6 +34,8 @@ export interface ClaudeCodePluginOptions {
   projectsDir?: string;
   pollMs?: number;
   forcePoll?: boolean;
+  /** Told when an agent wrote a line, so a check can see that the sensors went silent (P6-095). */
+  live?: LiveParts;
 }
 
 const SOURCE = "claude-code";
@@ -56,7 +59,10 @@ export function createClaudeCodePlugin(options: ClaudeCodePluginOptions): Plugin
         ...(pollMs !== undefined && { pollMs }),
         ...(forcePoll !== undefined && { forcePoll }),
         onEntries: (entries) => {
-          for (const entry of entries) record("claude-code.entry", entry);
+          for (const entry of entries) {
+            record("claude-code.entry", entry);
+            options.live?.sawAgent(entry.at);
+          }
         },
         onError: (error) => {
           try {

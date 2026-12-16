@@ -80,7 +80,7 @@ export function Bots({ t, lang, register, version }: { t: T; lang: Lang; registe
                     <td className={`${td} text-stone`}>{reg === undefined ? t("notRecorded") : <Beat beat={reg.heartbeat} word={t(`beat.${reg.heartbeat}`)} />}</td>
                     <td className={`${td} text-end`}>
                       {asking === b.id ? (
-                        <span role="group" aria-label={t("bots.removeConfirm", { name: b.name })} className="inline-flex min-w-36 flex-wrap items-center justify-end gap-2">
+                        <span role="group" aria-label={t("bots.removeConfirm", { name: b.name })} className="inline-flex flex-wrap items-center justify-end gap-2">
                           <span>{t("bots.removeConfirm", { name: b.name })}</span>
                           <button type="button" className={btn} disabled={busy} onClick={() => void remove(b)}>{t("bots.removeYes")}</button>
                           <button type="button" className={btn} disabled={busy} onClick={() => setAsking(undefined)}>{t("bots.cancel")}</button>

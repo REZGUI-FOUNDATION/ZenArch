@@ -22,6 +22,9 @@ import { quotaCell } from "../core/sitrep.ts";
 import { startSecretsAudit } from "../core/secrets-audit.ts";
 import { readRateLimits } from "./source.ts";
 import { Registry } from "../core/registry.ts";
+import { Health } from "../core/repair/check.ts";
+import { checkContext } from "../core/repair/checks.ts";
+import { LiveParts } from "../core/repair/live.ts";
 import { startServer } from "./http.ts";
 import type { Activity, Route, RunningServer } from "./http.ts";
 import { activityRoute } from "./activity-route.ts";
@@ -48,6 +51,7 @@ import { uploadRoute } from "./upload-route.ts";
 import { createUpdateChecker } from "./update-checker.ts";
 import { updateDisabledRoute, updateRoute } from "./update-route.ts";
 import { autonomyRoute } from "./autonomy-route.ts";
+import { trustedRoute } from "./trusted-route.ts";
 import { policyRoute } from "./policy-route.ts";
 import { pushRoute } from "./push-route.ts";
 import { startPushWatch } from "./push-watch.ts";
@@ -94,6 +98,8 @@ export interface Serving {
   server: RunningServer;
   /** The phone listener (P6-003), only while phone access is on and its address is on this PC. */
   readonly phone: PhoneListener | undefined;
+  /** The state of each part of ZenArch (P6-095): `current()` reads it, `run()` checks again. */
+  readonly health: Health;
   stop(): Promise<void>;
 }
 
@@ -111,15 +117,16 @@ export function phoneRoutes(home: string, uiDir: string): Route[] {
 export async function serve(options: ServeOptions): Promise<Serving> {
   const bus = new EventBus();
   const registry = new Registry(bus);
-  const claude = options.projectsDir === undefined ? { home: options.home } : { home: options.home, projectsDir: options.projectsDir };
+  const live = new LiveParts();
+  const claude = { home: options.home, live, ...(options.projectsDir === undefined ? {} : { projectsDir: options.projectsDir }) };
   registry.register(createClaudeCodePlugin(claude));
   await registry.enable("claude-code");
   if (options.paperclip !== false) {
-    registry.register(createPaperclipPlugin({ home: options.home }));
+    registry.register(createPaperclipPlugin({ home: options.home, live }));
     await registry.enable("paperclip");
   }
   if (options.openclaw !== undefined) {
-    registry.register(createOpenClawPlugin({ home: options.home, url: options.openclaw }));
+    registry.register(createOpenClawPlugin({ home: options.home, url: options.openclaw, live }));
     await registry.enable("openclaw");
   }
   // The chat channel (P6-023): Telegram long polling when the human saved a bot token; the core pairs, drops or
@@ -152,7 +159,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   // Phone access (P6-003, P6-013, P6-014): one pairing code at a time, shared by the PC card and the /pair page.
   const uiDir = options.uiDir ?? UI_DIR;
   const phones = new PhoneControl(options.home, phoneCodes, () => phoneRoutes(options.home, uiDir), (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
-  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), reviewRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), denyRoute(options.home), approvalsRoute(options.home), policyRoute(options.home), budgetsRoute(options.home), haltRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), handoffRoute(options.home), agentsRoute(options.home), locksRoute(options.home), attentionRoute(options.home), catalogRoute(), recipesRoute(options.home), phoneRoute(options.home, phoneCodes, phones), inboxRoute(options.home), capturesRoute(options.home), captureSortRoute(options.home), botsRoute(options.home), connectClaudeRoute(options.home), connectUndoRoute(options.home, () => connectFile())];
+  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), reviewRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), trustedRoute(options.home), denyRoute(options.home), approvalsRoute(options.home), policyRoute(options.home), budgetsRoute(options.home), haltRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), handoffRoute(options.home), agentsRoute(options.home), locksRoute(options.home), attentionRoute(options.home), catalogRoute(), recipesRoute(options.home), phoneRoute(options.home, phoneCodes, phones), inboxRoute(options.home), capturesRoute(options.home), captureSortRoute(options.home), botsRoute(options.home), connectClaudeRoute(options.home), connectUndoRoute(options.home, () => connectFile())];
   let restart = (): void => undefined;
   const current = options.currentVersion;
   const checker = current === undefined ? undefined : createUpdateChecker({ home: options.home, current, activity, restart: () => restart() });
@@ -181,8 +188,14 @@ export async function serve(options: ServeOptions): Promise<Serving> {
     })();
   };
   checker?.start();
+  // The checks run once the server answers, then at a slow pace (P6-095). They only read.
+  // A server given its own projects folder (demo, tests) reads the settings beside it, never the user's real file.
+  const settingsFile = options.projectsDir === undefined ? connectFile() : path.join(path.dirname(options.projectsDir), "settings.json");
+  const health = new Health(checkContext(options.home, { live, settingsFile }));
+  void health.start();
   const serving: Serving = {
     server,
+    health,
     get phone() {
       return phones.listener;
     },
@@ -190,6 +203,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
       unlisten();
       await phones.stop();
       checker?.stop();
+      health.stop();
       cleaner.stop();
       policyInbox.stop();
       recurring.stop();

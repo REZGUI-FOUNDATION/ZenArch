@@ -45,8 +45,6 @@ Control document `bots.json` `{ v: 1, bots: [profile, ...] }`, at most 200 bots.
 ## Security under the policy engine and rule 14
 - The ceiling is checked before the policy engine: it can only refuse, never allow.
 - A capability not in the list is refused, whatever the autonomy rules say.
-- An unknown or removed bot id is refused, and so is a bot that says it is the human.
-- Built in P6-089: `src/core/bot-limits.ts`, called by `requestAction` for every action. Each refusal is in the audit log as `action.deny` with a `bot:` rule.
 
 ## Tests
 - A good profile passes; a missing field, an unknown capability, `ceiling: "L3"` and `profile: 2` are refused with a reason.

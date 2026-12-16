@@ -16,10 +16,23 @@ Autonomy says, for one agent, one project and one kind of action, whether a requ
 ## Which rule wins
 1. The most specific rule that matches: agent and project, then agent only, then project only, then kind only.
 2. Two rules equally specific: the strictest wins (`deny`, then `ask`, then `allow`).
-3. No rule: the default table (board answer [Q4](design/BOARD_QUESTIONS_P45.md)). `read` is allowed; `edit-project-files` is allowed in a project the human marked as trusted; everything else asks. Only the human edits the trusted list (`trustedProjects` in the autonomy document); each change is audited as `autonomy.trusted`.
+3. No rule: the default table (board answer [Q4](design/BOARD_QUESTIONS_P45.md)). `read` is allowed; `edit-project-files` is allowed in a project the human marked as trusted; everything else asks. Only the human edits the trusted list; each change is audited as `autonomy.trusted`. See [Trusted folders](#trusted-folders).
 4. **Floors**: `change-security-settings`, `change-autonomy` and `publish` are never below `ask`, whatever a rule says. The deny list (level L4) is always `deny`.
 
 The code is `src/core/autonomy.ts` (pure) and its tests are in `test/autonomy.test.ts`.
+
+## Trusted folders
+`trustedProjects` in the autonomy document lists what you trust. For a real agent session, only a **full folder path** counts. The session's folder must be that folder or inside it; on Windows the letter case and the kind of slash do not matter. A plain name never counts for a session, because any other copy with the same folder name would be trusted too. (An action inside ZenArch on a task still compares the task's project name; no such action edits files today.)
+
+**State:** trust is applied by the decision hook, which nothing installs yet (P2-011, see [decisions.md](decisions.md)). Until that hook runs, the agent tool asks as before.
+
+**What trust allows:** the agent changes files inside the folder it works in without asking. That means every file there, also scripts and build files that run later, so trust a folder only when you would accept any edit in it.
+
+**What still asks or is refused:** commands, the web, MCP tools, edits outside the session's folder, the permission and hook settings of the agent tool (L3), and any change in plan mode. The fixed deny list, the stop, your personal deny list and a rule that says `deny` or `ask` all win over trust (`test/trusted-folders.test.ts`).
+
+**What can never be trusted:** a whole drive, your home folder or a folder that holds it, the ZenArch home, the agent tool's `~/.claude`, a relative path and a network path. The hooks check this again, so an unsafe entry written by hand does nothing. A damaged document trusts nothing.
+
+`GET /api/autonomy/trusted` returns the list and the folders ZenArch already knows. `POST` takes `{ "op": "add" | "remove", "folder": "...", "confirm": true }` with the same checks as the rules, on the PC only, never from a paired phone.
 
 ## The system never grants itself a permission
 - The rules are in `<home>/control/autonomy.json`, part of the control state: an index rebuild never touches them.
