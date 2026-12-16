@@ -8,6 +8,7 @@ import { connectEn } from "./i18n-connect.ts";
 import { haltEn } from "./i18n-halt.ts";
 import { inboxEn } from "./i18n-inbox.ts";
 import { policyEn } from "./i18n-policy.ts";
+import { pushEn } from "./i18n-push.ts";
 import { reviewEn } from "./i18n-review.ts";
 import { wizardEn } from "./i18n-wizard.ts";
 
@@ -15,7 +16,7 @@ export type Lang = "en" | "ar";
 
 const en = {
   ...inboxEn, ...haltEn,
-  ...policyEn, ...reviewEn,
+  ...policyEn, ...pushEn, ...reviewEn,
   ...wizardEn,
   ...attentionEn, ...botsEn, ...connectEn,
   "tab.command": "Command",
