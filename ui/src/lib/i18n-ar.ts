@@ -15,12 +15,13 @@ import { policyAr } from "./i18n-policy.ts";
 import { pushAr } from "./i18n-push.ts";
 import { reviewAr } from "./i18n-review.ts";
 import { tasksAr } from "./i18n-tasks.ts";
+import { whyAr } from "./i18n-why.ts";
 import { wizardAr } from "./i18n-wizard.ts";
 
 export const ar: Record<Key, string> = {
   ...inboxAr, ...haltAr, ...modeAr, ...policyAr, ...reviewAr, ...wizardAr,
   ...tasksAr, ...attentionAr, ...botsAr, ...connectAr, ...phoneAr, ...arrivedAr,
-  ...placesAr, ...captureAr, ...pushAr, ...budgetsAr,
+  ...placesAr, ...captureAr, ...pushAr, ...budgetsAr, ...whyAr,
   "tab.command": "القيادة",
   "tab.sessions": "الجلسات",
   "tab.agents": "الوكلاء",
@@ -197,6 +198,7 @@ export const ar: Record<Key, string> = {
   "conn.refuse": "رفض",
   "nav.label": "الأقسام",
   "level.label": "مستوى العرض",
+  "settings.onPc": "بقية الإعدادات على الحاسوب. يعرض هذا الهاتف ما يستطيع استعماله.",
   "settings.local": "تُحفظ في هذا المتصفح فقط. لا يُرسل شيء إلى أي مكان.",
   "settings.language": "اللغة",
   "settings.browser": "لغة المتصفح",

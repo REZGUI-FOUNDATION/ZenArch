@@ -1,6 +1,8 @@
 // The push switch of a paired phone (P6-007, board Q2 A): subscribe in the phone's browser and tell the cockpit the
 // endpoint, or turn it off. The browser calls (permission, subscribe) need a secure page and a real push service, so
 // they are tried on a real phone in P6-010; the parts here are pure or take their dependencies. No DOM here.
+import { whyOf } from "./why.ts";
+
 export type PushState = "unsupported" | "off" | "on" | "blocked";
 
 /** Base64url text (the VAPID key) as the bytes `pushManager.subscribe` wants. Pure. */
@@ -33,8 +35,7 @@ export async function tellCockpit(body: { endpoint: string } | { off: true }, do
     const res = await doFetch("/api/push", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     if (res.ok) return { ok: true };
     const e: unknown = await res.json().catch(() => undefined);
-    const why = typeof e === "object" && e !== null && typeof (e as { error?: unknown }).error === "string" ? (e as { error: string }).error.slice(0, 200) : `HTTP ${res.status}`;
-    return { ok: false, why };
+    return { ok: false, why: whyOf(res.status, e).slice(0, 200) };
   } catch {
     return { ok: false, why: "" };
   }
