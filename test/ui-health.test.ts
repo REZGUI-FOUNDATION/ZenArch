@@ -6,7 +6,7 @@ import { AREAS, SYMPTOMS } from "../src/core/repair/check.ts";
 import { REMEDIES } from "../src/core/repair/remedies.ts";
 import { STEPS } from "../src/core/repair/steps-table.ts";
 import type { HealthView } from "../src/server/health-route.ts";
-import { casesOf, inOrder, postHealth, signOf, toHealth } from "../ui/src/lib/health.ts";
+import { casesOf, inOrder, leadName, postHealth, signOf, toHealth } from "../ui/src/lib/health.ts";
 import type { Health, Incident, Lesson, Part } from "../ui/src/lib/health.ts";
 import { askText, causeText, evidenceText, faultText, kindOfState, partName, resultOf, stepText, tipText, whyText, willText } from "../ui/src/lib/health-words.ts";
 import { translate } from "../ui/src/lib/i18n.ts";
@@ -17,7 +17,7 @@ const ar: T = (key, vars) => translate("ar", key, vars);
 const at = "2026-12-16T10:00:00.000Z";
 const part = (p: Partial<Part>): Part => ({ part: "index", state: "ok", evidence: {}, checkedAt: at, since: at, repair: "none", ...p });
 const incident = (i: Partial<Incident>): Incident => ({ incident: "inc-00000001", try: 1, part: "index", state: "broken", symptom: "index-unreadable", evidence: {}, cause: "index-damaged", remedy: "index-remove", steps: [], level: 2, result: "repaired", allowed: "alone", rule: null, after: null, ms: 1, ts: at, interrupted: false, ...i });
-const server: HealthView = { v: 1, state: "ok", parts: [], waiting: [], incidents: [], warnings: [], lessons: [], shared: { off: false, repairs: [], problems: [] }, setting: { repairOutside: "ask", aloneNow: false } };
+const server: HealthView = { v: 1, state: "ok", parts: [], waiting: [], incidents: [], warnings: [], lessons: [], shared: { off: false, repairs: [], problems: [] }, unknown: { faults: [], leads: [], waits: "no-lead", asks: [], learned: [], damaged: false }, setting: { repairOutside: "ask", aloneNow: false } };
 /** The page's type is the server's type: a changed shape stops the type check here. */
 const health: Health = server;
 
@@ -89,10 +89,26 @@ test("it never says that a repair runs alone when the core always asks", () => {
   assert.equal(askText({ ...lesson("plugin-x", 1), origin: "community" }, true, en), "Asks you first");
 });
 
+test("a repair a lead proposed is told by its steps, and two leads of one folder can be told apart (P6-101)", () => {
+  const learned = { id: "plugin-stopped-0a1b2c3d", symptom: "plugin-stopped", cause: "crashed-too-often", steps: ["plugin.start", "plugin.start"], level: 1 as const, kept: false, at };
+  const h: Health = { ...health, unknown: { ...server.unknown!, learned: [learned] } };
+  for (const t of [en, ar]) {
+    assert.notEqual(willText(learned.id, h, t), t("health.waits.unknown", { id: learned.id }));
+    assert.equal(willText("gone-0a1b2c3d", h, t), t("health.waits.unknown", { id: "gone-0a1b2c3d" }), "a forgotten one is named, never guessed");
+  }
+  const one = { id: "session:aaaa-11111111", project: "shop", canReport: true };
+  const two = { id: "session:bbbb-22222222", project: "shop", canReport: false };
+  assert.deepEqual(leadName(one, [one]), { project: "shop" });
+  assert.deepEqual([leadName(one, [one, two]), leadName(two, [one, two])], [{ id: "shop 11111111" }, { id: "shop 22222222" }]);
+  assert.deepEqual(leadName({ ...one, project: "" }, [one]), { id: "11111111" });
+});
+
 test("an answer gives the new health or the server's reason, and never throws", async () => {
   const reply = (status: number, body: unknown) => (async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch;
   const ok = await postHealth("/x", {}, reply(200, { ok: true, result: "repaired", health: server }));
   assert.deepEqual([ok.ok, ok.ok && ok.result, ok.health?.state], [true, "repaired", "ok"]);
+  const faults = { ...server.unknown!, waits: "busy" };
+  assert.deepEqual(await postHealth("/x", {}, reply(409, { error: "Nothing was done: the text changed.", unknown: faults })), { ok: false, why: "Nothing was done: the text changed.", unknown: faults });
   assert.deepEqual(await postHealth("/x", {}, reply(409, { error: "Nothing was done." })), { ok: false, why: "Nothing was done." });
   assert.deepEqual(await postHealth("/x", {}, (async () => { throw new Error("off"); }) as unknown as typeof fetch), { ok: false, why: "" });
 });

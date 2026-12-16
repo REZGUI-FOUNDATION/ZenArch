@@ -20,6 +20,7 @@ import { policyEn } from "./i18n-policy.ts";
 import { pushEn } from "./i18n-push.ts";
 import { repairEn } from "./i18n-repair.ts";
 import { shareEn } from "./i18n-share.ts";
+import { unknownEn } from "./i18n-unknown.ts";
 import { reviewEn } from "./i18n-review.ts";
 import { tasksEn } from "./i18n-tasks.ts";
 import { trustedEn } from "./i18n-trusted.ts";
@@ -32,7 +33,7 @@ const en = {
   ...linkEn, ...guardianEn, ...inboxEn, ...haltEn, ...modeEn, ...policyEn, ...reviewEn, ...wizardEn,
   ...tasksEn, ...attentionEn, ...botsEn, ...connectEn, ...phoneEn, ...arrivedEn,
   ...placesEn, ...captureEn, ...pushEn, ...budgetsEn, ...whyEn, ...trustedEn,
-  ...healthEn, ...repairEn, ...shareEn,
+  ...healthEn, ...repairEn, ...shareEn, ...unknownEn,
   "tab.command": "Command",
   "tab.sessions": "Sessions",
   "tab.agents": "Agents",
