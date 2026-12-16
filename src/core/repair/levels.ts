@@ -69,6 +69,8 @@ export function decideRepair(home: string, a: ActionEnvelope, now: Date = new Da
   // remedy stands for `repairOutside`, never for the godmode switch, never for a step that always asks.
   const learned = lessonState(home, a.params["symptom"], remedy, steps, now);
   if (learned === "demoted" && !human) return say("ask", "repair-lesson", "Asks: this repair failed twice in a row.");
+  // Not the core's own (P6-102): it asks at every level, also 0, until the human promoted it for what it did here.
+  if (a.params["origin"] !== undefined && !human && learned !== "promoted") return say("ask", "repair-shared", "Asks: this repair did not come from the core, and you did not let it run alone.");
   if (level < 3) return say("allow", "repair-level", `Allowed: a repair of level ${level} inside ZenArch.`);
   if (human) return say("allow", "repair-level", "Allowed: the human said yes to this repair.");
   if (steps.some((s) => STEPS[s]!.asks === true)) return say("ask", "repair-level", "Asks: nothing proves that you accepted exactly this before.");

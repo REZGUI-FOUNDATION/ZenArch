@@ -1,0 +1,22 @@
+{
+  "v": 1,
+  "id": "audit-tail-damaged-595d624e",
+  "part": "audit",
+  "version": "0.1",
+  "symptom": "audit-tail-damaged",
+  "cause": "last-line-damaged",
+  "steps": [
+    "audit.segment"
+  ],
+  "check": "audit",
+  "rollback": "undo-steps",
+  "counts": {
+    "tries": 5,
+    "successes": 5,
+    "rollbacks": 0
+  },
+  "os": "linux",
+  "node": 24,
+  "title": "Repair for audit tail damaged",
+  "reason": "The cause is last line damaged. The steps are audit segment. The check confirmed each success."
+}

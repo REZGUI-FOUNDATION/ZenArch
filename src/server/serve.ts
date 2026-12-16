@@ -57,6 +57,7 @@ import { trustedRoute } from "./trusted-route.ts";
 import { policyRoute } from "./policy-route.ts";
 import { repairRoute } from "./repair-route.ts";
 import { healthRoute, healthView } from "./health-route.ts";
+import { SharedRepairs } from "../core/repair/shared-load.ts";
 import { IncidentHistory } from "../core/repair/history.ts";
 import { pushRoute } from "./push-route.ts";
 import { startPushWatch } from "./push-watch.ts";
@@ -146,9 +147,10 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   const settingsFile = options.projectsDir === undefined ? connectFile() : path.join(path.dirname(options.projectsDir), "settings.json");
   const checks = checkContext(options.home, { live, settingsFile });
   const health = new Health(checks);
-  const repairs = new RepairEngine(checks, health);
+  const shared = new SharedRepairs(options.home); // the repairs of the community in this release (P6-102): they ask
+  const repairs = new RepairEngine(checks, health, { shared: () => shared.remedies() });
   const history = new IncidentHistory(options.home);
-  const stream = createStream(options.home, { health: () => healthView(options.home, repairs, history) });
+  const stream = createStream(options.home, { health: () => healthView(options.home, repairs, history, shared) });
   repairs.onRecord = (data, at) => { history.add(data, at); stream.healthChanged(); };
   repairs.onRound = () => stream.healthChanged();
   const cleaner = startDecisionCleaner(options.home);
@@ -174,7 +176,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   // Phone access (P6-003, P6-013, P6-014): one pairing code at a time, shared by the PC card and the /pair page.
   const uiDir = options.uiDir ?? UI_DIR;
   const phones = new PhoneControl(options.home, phoneCodes, () => phoneRoutes(options.home, uiDir), (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
-  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), reviewRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), trustedRoute(options.home), denyRoute(options.home), approvalsRoute(options.home), policyRoute(options.home), repairRoute(options.home, undefined, () => stream.healthChanged()), healthRoute(options.home, repairs, history, undefined, () => stream.healthChanged()), budgetsRoute(options.home), haltRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), handoffRoute(options.home), agentsRoute(options.home), locksRoute(options.home), attentionRoute(options.home), catalogRoute(), recipesRoute(options.home), phoneRoute(options.home, phoneCodes, phones), inboxRoute(options.home), capturesRoute(options.home), captureSortRoute(options.home), botsRoute(options.home), connectClaudeRoute(options.home), connectUndoRoute(options.home, () => connectFile())];
+  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), reviewRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), trustedRoute(options.home), denyRoute(options.home), approvalsRoute(options.home), policyRoute(options.home), repairRoute(options.home, undefined, () => stream.healthChanged()), healthRoute(options.home, repairs, history, shared, undefined, () => stream.healthChanged()), budgetsRoute(options.home), haltRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), handoffRoute(options.home), agentsRoute(options.home), locksRoute(options.home), attentionRoute(options.home), catalogRoute(), recipesRoute(options.home), phoneRoute(options.home, phoneCodes, phones), inboxRoute(options.home), capturesRoute(options.home), captureSortRoute(options.home), botsRoute(options.home), connectClaudeRoute(options.home), connectUndoRoute(options.home, () => connectFile())];
   let restart = (): void => undefined;
   const current = options.currentVersion;
   const checker = current === undefined ? undefined : createUpdateChecker({ home: options.home, current, activity, restart: () => restart() });

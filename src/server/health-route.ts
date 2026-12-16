@@ -9,6 +9,9 @@ import type { PartView, RepairEngine } from "../core/repair/engine.ts";
 import type { IncidentHistory, ShownIncident } from "../core/repair/history.ts";
 import { answerLesson, LessonRefused, lessonsView } from "../core/repair/lessons.ts";
 import type { LessonOp, LessonView } from "../core/repair/lessons.ts";
+import { SharedRefused } from "../core/repair/shared-load.ts";
+import type { SharedRepairs, SharedView } from "../core/repair/shared-load.ts";
+import type { Origin } from "../core/repair/remedies.ts";
 import { outsideAlone } from "../core/repair/levels.ts";
 import type { RepairLevel } from "../core/repair/levels.ts";
 import { readRepairOutside } from "../core/repair/setting.ts";
@@ -21,6 +24,8 @@ export const REPAIR_ANSWER_PATH = "/api/policy/repair/answer";
 export const REPAIR_RETRY_PATH = "/api/policy/repair/retry";
 /** What ZenArch learned (P6-100): answer a proposed promotion, or undo a lesson. */
 export const REPAIR_LESSON_PATH = "/api/policy/repair/lesson";
+/** Turn one shared repair, or all of them, on or off (P6-102). */
+export const REPAIR_SHARED_PATH = "/api/policy/repair/shared";
 const LESSON_OPS: readonly unknown[] = ["promote", "refuse", "undo"] satisfies LessonOp[];
 const BOARD = { kind: "human", id: "board" } as const;
 
@@ -28,6 +33,7 @@ export interface WaitingRepair extends Pick<PartState, "part" | "symptom" | "evi
   remedy: string;
   cause: string;
   level: RepairLevel;
+  origin: "core" | Origin;
 }
 export interface HealthView {
   v: 1;
@@ -37,19 +43,20 @@ export interface HealthView {
   waiting: WaitingRepair[];
   incidents: ShownIncident[];
   lessons: LessonView[];
+  shared: SharedView;
   setting: { repairOutside: RepairOutside; aloneNow: boolean };
 }
 
-export function healthView(home: string, engine: RepairEngine, history: IncidentHistory, now: Date = new Date()): HealthView {
+export function healthView(home: string, engine: RepairEngine, history: IncidentHistory, shared: SharedRepairs, now: Date = new Date()): HealthView {
   const parts = engine.state();
   const state = parts.length === 0 ? "unknown" : parts.some((p) => p.state === "broken") ? "broken" : parts.some((p) => p.state === "weak") ? "weak" : "ok";
   const waiting = parts.flatMap((p) => (p.waits === undefined ? [] : [{ part: p.part, ...(p.symptom === undefined ? {} : { symptom: p.symptom }), evidence: p.evidence, since: p.since, ...p.waits }]));
   const aloneNow = outsideAlone(home);
-  return { v: 1, state, parts, waiting, incidents: history.recent(), lessons: lessonsView(home, engine.remedies, aloneNow, now), setting: { repairOutside: readRepairOutside(home), aloneNow } };
+  return { v: 1, state, parts, waiting, incidents: history.recent(), lessons: lessonsView(home, engine.remedies, aloneNow, now), shared: shared.view(), setting: { repairOutside: readRepairOutside(home), aloneNow } };
 }
 
-export function healthRoute(home: string, engine: RepairEngine, history: IncidentHistory, now: () => Date = () => new Date(), changed: () => void = () => undefined): Route {
-  const view = () => healthView(home, engine, history, now());
+export function healthRoute(home: string, engine: RepairEngine, history: IncidentHistory, shared: SharedRepairs, now: () => Date = () => new Date(), changed: () => void = () => undefined): Route {
+  const view = () => healthView(home, engine, history, shared, now());
   /** False when the line could not be written: then nothing runs, except for the audit log itself, whose repair has its own line. */
   const audited = (action: string, part: string, detail?: object): boolean => {
     try {
@@ -63,11 +70,24 @@ export function healthRoute(home: string, engine: RepairEngine, history: Inciden
   return async (req, res, url) => {
     const at = url.pathname;
     if (at === HEALTH_PATH) return req.method === "GET" || req.method === "HEAD" ? reply(res, 200, view()) : reply(res, 405, { error: "GET only" });
-    if (at !== REPAIR_ANSWER_PATH && at !== REPAIR_RETRY_PATH && at !== REPAIR_LESSON_PATH) return false;
+    if (at !== REPAIR_ANSWER_PATH && at !== REPAIR_RETRY_PATH && at !== REPAIR_LESSON_PATH && at !== REPAIR_SHARED_PATH) return false;
     if (req.method !== "POST") return reply(res, 405, { error: "POST only" });
     const body = await readJsonWrite(req, res);
     if (body === undefined) return true;
     const b = typeof body === "object" && body !== null ? (body as Record<string, unknown>) : {};
+    if (at === REPAIR_SHARED_PATH) {
+      const { on, id } = b;
+      if (typeof on !== "boolean" || (id !== undefined && typeof id !== "string")) return reply(res, 400, { error: "on must be true or false, and id a text or absent for all" });
+      if (on && b["confirm"] !== true) return reply(res, 400, { error: "confirm the change first" });
+      try {
+        shared.turn(on, id, BOARD, now());
+      } catch (e) {
+        if (e instanceof SharedRefused) return reply(res, 409, { error: `Nothing was changed: ${e.message}.`, health: view() });
+        return reply(res, 500, { error: "Nothing was changed: the switch or the audit log cannot be written." });
+      }
+      changed();
+      return reply(res, 200, { ok: true, health: view() });
+    }
     if (at === REPAIR_LESSON_PATH) {
       const r = engine.remedies.find((x) => x.symptom === b["symptom"] && x.id === b["remedy"]);
       if (r === undefined) return reply(res, 404, { error: "no such repair" });

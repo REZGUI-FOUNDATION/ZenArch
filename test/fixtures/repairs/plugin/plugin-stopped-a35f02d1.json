@@ -1,0 +1,22 @@
+{
+  "v": 1,
+  "id": "plugin-stopped-a35f02d1",
+  "part": "plugin",
+  "version": "0.1",
+  "symptom": "plugin-stopped",
+  "cause": "crashed-too-often",
+  "steps": [
+    "plugin.start"
+  ],
+  "check": "plugin",
+  "rollback": "undo-steps",
+  "counts": {
+    "tries": 5,
+    "successes": 5,
+    "rollbacks": 0
+  },
+  "os": "linux",
+  "node": 24,
+  "title": "Repair for plugin stopped",
+  "reason": "The cause is crashed too often. The steps are plugin start. The check confirmed each success."
+}

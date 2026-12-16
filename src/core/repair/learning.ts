@@ -72,11 +72,14 @@ export function stateOf(l: Lesson | undefined, steps: readonly string[], now: No
   return holds ? "promoted" : (l.from ?? "none");
 }
 
-/** True when this remedy asks today, could run alone, and earned the question. `alone`: level 3 runs alone already. */
-export function proposed(l: Lesson | undefined, steps: readonly string[], now: Now, alone: boolean): boolean {
+/**
+ * True when this remedy asks today, could run alone, and earned the question. `alone`: level 3 runs alone already.
+ * `foreign`: not the core's own, so it asks at every level until it is promoted.
+ */
+export function proposed(l: Lesson | undefined, steps: readonly string[], now: Now, alone: boolean, foreign = false): boolean {
   if (l === undefined || !promotable(steps) || !sameSteps(l.steps, steps)) return false;
   const state = stateOf(l, steps, now);
-  const asks = state === "demoted" || (state === "none" && levelOf(steps) === 3 && !alone);
+  const asks = state === "demoted" || (state === "none" && (foreign || (levelOf(steps) === 3 && !alone)));
   return asks && inARow(l, true, now) >= PROMOTE_AFTER;
 }
 
@@ -93,8 +96,8 @@ export function learn(l: Lesson | undefined, steps: readonly string[], ok: boole
 }
 
 /** The human's yes to a proposal; undefined when nothing is proposed. */
-export function promote(l: Lesson | undefined, steps: readonly string[], now: Now, alone: boolean): Lesson | undefined {
-  if (l === undefined || !proposed(l, steps, now, alone)) return undefined;
+export function promote(l: Lesson | undefined, steps: readonly string[], now: Now, alone: boolean, foreign = false): Lesson | undefined {
+  if (l === undefined || !proposed(l, steps, now, alone, foreign)) return undefined;
   return { ...l, state: "promoted", from: stateOf(l, steps, now) === "demoted" ? "demoted" : "none", version: now.version };
 }
 
@@ -110,14 +113,19 @@ export function undo(l: Lesson | undefined, now: Now): Lesson | undefined {
 
 /**
  * The order of the tries: better first, but only among remedies of the same level, which swap places between them. So a
- * lesson never puts a repair outside ZenArch before one inside it, nor "tell the human" before a cure.
+ * lesson never puts a repair outside ZenArch before one inside it, nor "tell the human" before a cure. A score may be a
+ * list: the first number decides, the next one only between equals.
  */
-export function inOrder<R extends { steps: string[] }>(remedies: readonly R[], scoreOf: (r: R) => number): R[] {
+export function inOrder<R extends { steps: string[] }>(remedies: readonly R[], scoreOf: (r: R) => number | number[]): R[] {
+  const compare = (a: R, b: R): number => {
+    const [x, y] = [[scoreOf(a)].flat(), [scoreOf(b)].flat()];
+    return x.map((n, i) => (y[i] ?? 0) - n).find((d) => d !== 0) ?? 0;
+  };
   const out = [...remedies];
   const group = (r: R): number => (r.steps.length === 0 ? -1 : levelOf(r.steps));
   for (const g of new Set(remedies.map(group))) {
     const places = remedies.flatMap((r, i) => (group(r) === g ? [i] : []));
-    const sorted = places.map((i) => remedies[i]!).sort((a, b) => scoreOf(b) - scoreOf(a)); // stable: a tie keeps the list's order
+    const sorted = places.map((i) => remedies[i]!).sort(compare); // stable: a tie keeps the list's order
     places.forEach((place, i) => (out[place] = sorted[i]!));
   }
   return out;
