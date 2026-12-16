@@ -31,7 +31,7 @@ export function Sessions({ s, t, lang, pins }: { s: Sitrep; t: T; lang: Lang; pi
           {t("sessions.showEnded")}
         </label>
       </div>
-      <div className="mt-4 overflow-x-auto rounded-lg border border-hairline">
+      <div className="relative mt-4 overflow-x-auto rounded-lg border border-hairline">
         <table className="w-full text-sm">
           <thead className="border-b border-hairline bg-raised">
             <tr>{(["col.status", "col.project", "col.session", "col.model", "col.prompts", "col.tools", "col.failed", "col.files", "col.blocker", "col.cost"] as Key[]).map((k) => <th key={k} scope="col" className={`${th} ${NUM.has(k) ? "text-end" : "text-start"}`}>{t(k)}</th>)}<th scope="col" className={th}><span className="sr-only">{t("pins.title")}</span></th></tr>
