@@ -8,3 +8,4 @@ export const HALT_MESSAGE: string;
 export function parseHalt(value: unknown): { halted: boolean; since?: string; by?: string } | undefined;
 export function modeOf(permissionMode: unknown, policy: PolicyDoc | undefined): Mode;
 export function loadPolicySettings(data: string): { policy: PolicyDoc; settings: Required<Pick<PolicySettings, "autonomy" | "approvals" | "deny" | "halted">>; damaged: string[] };
+export function agentOf(sessionId: unknown): { agent?: string };

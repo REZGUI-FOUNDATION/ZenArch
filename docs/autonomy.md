@@ -2,7 +2,7 @@
 
 Autonomy says, for one agent, one project and one kind of action, whether a request runs, asks you, or is refused. There is no global switch. Design: [docs/design/P4-005-autonomy.md](design/P4-005-autonomy.md).
 
-> State (15/12/2026): the rules, their storage and the `/api/autonomy` route are built. The policy engine that reads them for each request is not built yet (P2-032, then P4-035), and there is no settings screen yet. Until then the rules are saved and shown, but they do not change what an agent may do.
+> State (16/12/2026): the rules, their storage and the `/api/autonomy` route are built, and the policy engine reads them for each request. The policy hooks name the session as the rule's `agent` (`session:<session id>`, the register id), and the project is the last name of the session's folder. A rule can only make the engine stricter than its floors: the fixed deny list, the halt, the personal deny list and L3 ask in normal mode hold whatever a rule says (`test/policy-autonomy.test.ts`). There is no settings screen yet.
 
 ## Kinds of action
 `read`, `edit-project-files`, `run-shell`, `fetch-web`, `call-mcp-tool`, `git-push`, `publish`, `send-message`, `spend`, `change-security-settings`, `change-autonomy`. Only a change to the core adds a kind.
