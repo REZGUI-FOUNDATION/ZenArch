@@ -66,6 +66,8 @@ export function nextLink(s: Link, e: LinkEvent): Link {
       return { ...s, trying: true };
     case "failed": {
       if (e.failure === "safe") return { phase: "needs", tries: s.tries, trying: false, why: "safe", since: s.since ?? e.at };
+      // The pages of one phone share its limit: a waiting page that is told "wait" goes on waiting, it lost nothing.
+      if (e.failure === "busy" && s.phase === "parked") return { ...s, trying: false, asked: false };
       if (e.failure === "busy") return { ...s, phase: down(s) ? s.phase : "lost", trying: false, asked: false, since: s.since ?? e.at };
       const since = s.since ?? e.at;
       const tries = s.tries + 1;
