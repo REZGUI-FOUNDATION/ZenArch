@@ -38,7 +38,7 @@ The tasks of phase 4, one pull request each. What the phase delivers and its mil
 | P4-032 | MCP tools and the chat channel through the gate | feat | ✅ done | any | P4-030 | - |
 | P4-033 | Core: autonomy rules and their pure resolution (most specific wins, strictest on a tie, fixed floors) | feat | ✅ done | any | P4-005 | - |
 | P4-034 | Core: autonomy rules in the control state; a change from any source but the human is refused and audited (milestone M4-E) | feat | ✅ done | any | P4-033 | - |
-| P4-035 | Policy engine reads the autonomy rule of each request | feat | 🟢 ready | any | P4-034, P2-032 | - |
+| P4-035 | Policy engine reads the autonomy rule of each request | feat | ✅ done | any | P4-034, P2-032 | - |
 | P4-036 | Default autonomy table (normal mode): read allowed, project edits allowed in trusted projects, everything else asks (board 15/12/2026, Q4) | feat | ✅ done | any | P4-034 | [Q4](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P4-037 | Server: autonomy rules read route and confirmed write route | feat | ✅ done | any | P4-034 | - |
 | P4-038 | Docs: autonomy per agent, project and kind of action | docs | ✅ done | any | P4-034 | - |

@@ -67,7 +67,7 @@ export function App() {
   }, [lang]);
   const linkWord = live.status === "lost" && live.lostAt !== undefined
     ? t("link.lost", { time: clock(new Date(live.lostAt).toISOString(), lang) })
-    : t(live.status === "live" ? "link.live" : live.status === "denied" ? "link.denied" : "link.connecting");
+    : t(live.status === "live" ? "link.live" : live.status === "denied" ? "link.deniedShort" : "link.connecting");
   const s = live.sitrep;
   const rows = s ? toRows(s) : [];
   const sessions = rows.filter((r) => r.key.startsWith("s:")).length;
@@ -85,6 +85,7 @@ export function App() {
     <div className="grid min-h-dvh lg:grid-cols-[15rem_minmax(0,1fr)]">
       <Sidebar tabs={tabs} tab={tab} counts={{ sessions, agents: rows.length - sessions }} needs={needs} t={t} />
       <div className="min-w-0">
+        {live.status === "denied" && <p role="alert" className="border-b-2 border-torii bg-raised px-4 py-3 text-sm font-semibold sm:px-6">{t("link.denied")}</p>}
         <UpdateBanner info={update} t={t} />
         <TopBar tabs={tabs} tab={tab} level={prefs.level} onLevel={(level) => setPrefs({ level })} link={live.status} linkWord={linkWord}
           needs={needs} onJump={() => setJump(true)} dark={dark} onTheme={() => setPrefs({ theme: dark ? "light" : "dark" })} t={t} />

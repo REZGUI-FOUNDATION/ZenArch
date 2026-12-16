@@ -19,6 +19,7 @@ import { runSetup } from "./setup.ts";
 import { runShortcut } from "./shortcut.ts";
 import { runStatus } from "./status.ts";
 import { runOpenClaw } from "./openclaw.ts";
+import { runToken } from "./token.ts";
 import { runTask } from "./task.ts";
 import { runUninstall } from "./uninstall.ts";
 import { runUpdate } from "./update.ts";
@@ -45,6 +46,7 @@ const COMMANDS: Record<string, Command> = {
   task: { summary: "Add, move or list tasks; writes go through the policy engine as an agent", run: (args, io) => runTask(args, io) },
   halt: { summary: "Emergency stop: deny every pending request and new action (no server needed)", run: (args, io) => runHalt(args, io) },
   resume: { summary: "Resume after a stop: refused here, the human uses the cockpit button", run: (args, io) => runResume(args, io) },
+  token: { summary: "Make a new server token: rotate (old browser cookies are refused)", run: (args, io) => runToken(args, io) },
   audit: { summary: "Check the audit log's hash chain: verify (read only)", run: runAudit },
   plugins: { summary: "Check a plugin folder, or accept it into the lock (--yes writes)", run: runPlugins },
   backup: { summary: "Copy the data home to a new folder (keys left out)", run: runBackup },
