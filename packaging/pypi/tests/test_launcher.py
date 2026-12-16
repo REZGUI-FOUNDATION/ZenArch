@@ -26,7 +26,7 @@ class Launcher(unittest.TestCase):
             zenarch, "output", lambda c: answers[c[1]]
         ), mock.patch.object(zenarch, "installed_version", lambda _: installed), mock.patch.object(
             zenarch.subprocess, "run", run
-        ), mock.patch.object(zenarch.os, "name", "nt"), redirect_stderr(err):
+        ), mock.patch.object(zenarch, "WINDOWS", True), redirect_stderr(err):
             code = zenarch.main(["demo", "--port", "3711"])
         return code, calls, err.getvalue()
 

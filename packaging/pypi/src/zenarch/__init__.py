@@ -16,6 +16,7 @@ from typing import List, Optional, Tuple
 
 __version__ = "0.2.2"
 MIN_NODE = 24
+WINDOWS = os.name == "nt"
 
 NO_NODE = f"""ZenArch needs Node.js {MIN_NODE} or newer. {{why}}
 Get it with one of these, then run zenarch again:
@@ -77,7 +78,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"npm could not install ZenArch. Try it yourself: npm install -g zenarch@{__version__}", file=sys.stderr)
             return done.returncode
     command = [node, str(package / "dist" / "cli" / "zenarch.js"), *args]
-    if os.name == "nt":
+    if WINDOWS:
         try:
             return subprocess.run(command, check=False).returncode
         except KeyboardInterrupt:
