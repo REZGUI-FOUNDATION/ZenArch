@@ -147,7 +147,7 @@ describe("when a push goes out", () => {
     let count = 1;
     const sent: string[] = [];
     let t = now.getTime();
-    const watch = new PushWatch(home, { count: () => count, post: async (url) => { sent.push(url); return 201; }, now: () => new Date(t) });
+    const watch = new PushWatch(home, { count: () => ({ count }), post: async (url) => { sent.push(url); return 201; }, now: () => new Date(t) });
     assert.equal(await watch.tick(), false);
     const { phone } = pair(home);
     setPush(home, phone.id, GOOD, now);
