@@ -26,9 +26,11 @@ The code is `src/core/autonomy.ts` (pure) and its tests are in `test/autonomy.te
 
 **State:** trust is applied by the decision hook, which nothing installs yet (P2-011, see [decisions.md](decisions.md)). Until that hook runs, the agent tool asks as before.
 
-**What trust allows:** the agent changes files inside the folder it works in without asking. That means every file there, also scripts and build files that run later, so trust a folder only when you would accept any edit in it.
+**What trust allows:** the agent changes files inside the folder it works in without asking. That includes scripts and build files that you or a tool may run later, so trust a folder only when you would accept such edits in it.
 
-**What still asks or is refused:** commands, the web, MCP tools, edits outside the session's folder, the permission and hook settings of the agent tool (L3), and any change in plan mode. The fixed deny list, the stop, your personal deny list and a rule that says `deny` or `ask` all win over trust (`test/trusted-folders.test.ts`).
+**What still asks inside a trusted folder:** an edit to a file that another program runs or loads by itself later. The list is in one place, `src/sensors/runs-later.mjs`, with the reason for each name: `.git`, `.husky`, `.claude`, `.gemini`, `.codex`, `.vscode`, `.mcp.json` and `.envrc`, at any depth and in any letter case. A Windows short name (`GIT~1`) asks too. A folder that itself lies under one of these names, such as a worktree in `.claude/worktrees/`, asks for every edit. An autonomy rule you wrote for `edit-project-files` still decides by itself. A link with another name is not seen.
+
+**What else still asks or is refused:** commands, the web, MCP tools, edits outside the session's folder, the permission and hook settings of the agent tool (L3), and any change in plan mode. The fixed deny list, the stop, your personal deny list and a rule that says `deny` or `ask` all win over trust (`test/trusted-folders.test.ts`).
 
 **What can never be trusted:** a whole drive, your home folder or a folder that holds it, the ZenArch home, the agent tool's `~/.claude`, a relative path and a network path. The hooks check this again, so an unsafe entry written by hand does nothing. A damaged document trusts nothing.
 

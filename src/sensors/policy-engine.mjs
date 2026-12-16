@@ -5,7 +5,8 @@
 import { resolveAutonomy } from "./autonomy-rules.mjs";
 import { fixedDeny } from "./deny-list.mjs";
 import { HALT_MESSAGE } from "./policy-settings.mjs";
-import { classify } from "./risk.mjs";
+import { classify, normPath } from "./risk.mjs";
+import { runsLater } from "./runs-later.mjs";
 import { classifyShell } from "./shell-risk.mjs";
 
 /** Kinds that still ask in godmode (board answer 3). */
@@ -71,6 +72,10 @@ export function evaluate(request, settings = {}) {
   // 6. normal, the autonomy rules, then the default table.
   if (auto.rule) return out(auto.decision, c, `autonomy:${rules.indexOf(auto.rule)}`, `${auto.decision === "allow" ? "Allowed" : "Asks"}: ${auto.why}.`);
   if (c.kind === "read" && c.level === "L0") return out("allow", c, "mode:normal", "Allowed: it only reads.");
-  if (c.kind === "edit-project-files" && c.level === "L1" && req.trusted === true) return out("allow", c, "mode:normal", "Allowed: an edit in a trusted project.");
+  if (c.kind === "edit-project-files" && c.level === "L1" && req.trusted === true) {
+    // Trust does not cover a file that another program runs or loads later (P4-065). L1 means the path is there.
+    if (runsLater(normPath(req.input.file_path ?? req.input.notebook_path, req.cwd, req.home))) return out("ask", c, "mode:normal", "Asks: another program runs or loads this file later, also in a trusted project.");
+    return out("allow", c, "mode:normal", "Allowed: an edit in a trusted project.");
+  }
   return out("ask", c, "mode:normal", `Asks: ${c.why}${req.trusted !== true && c.kind === "edit-project-files" ? " in a project that is not trusted" : ""}.`);
 }

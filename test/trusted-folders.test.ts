@@ -10,6 +10,7 @@ import { after, describe, it } from "node:test";
 import { engineAnswer } from "../src/sensors/decide.mjs";
 import { evaluate, type PolicyRequest, type PolicySettings } from "../src/sensors/policy-engine.mjs";
 import { loadPolicySettings } from "../src/sensors/policy-settings.mjs";
+import { RUNS_LATER } from "../src/sensors/runs-later.mjs";
 import { decide } from "../src/sensors/policy.mjs";
 import { folderProblem, isTrustedFolder, sessionTrusted } from "../src/sensors/trusted-folders.mjs";
 
@@ -117,6 +118,31 @@ describe("trust never loosens anything else (P4-062)", () => {
     assert.equal(behavior(request({}, file), data), undefined, "the card");
     const pre = decide(request({ hook_event_name: "PreToolUse" }, file), { data, home: "/u" });
     assert.equal(pre.output?.hookSpecificOutput.permissionDecision, "ask");
+  });
+
+  it("a file that another program runs or loads later, at any depth and in any spelling (P4-065)", () => {
+    const asks = [".git/hooks/pre-commit", ".git/config", ".git", "packages/a/.git/hooks/x", ".claude/hooks/x.sh", ".claude/commands/a.md", ".mcp.json", "sub/.mcp.json", ".husky/pre-push",
+      ".vscode/tasks.json", ".vscode/settings.json", ".envrc", "sub/.envrc", ".gemini/commands/a.toml", ".codex/hooks.json",
+      "src/../.git/config", "./.git//hooks/x", ".git\\hooks\\x", "src\\..\\.ENVRC", ".GIT/hooks/x", ".git./hooks/x", ".git /hooks/x", ".git::$INDEX_ALLOCATION/hooks/x", ".mcp.json:$DATA", "GIT~1/hooks/x", "CLAUDE~1/hooks/x", ".g\u200cit/config"];
+    const allowed = ["src/a.ts", "git/hooks/x", ".github/workflows/a.yml", ".gitignore", ".gitattributes", "docs/.git.md", "my.envrc", "claude/a.ts", "mcp.json", "package.json", "scripts/build.sh"];
+    const data = home();
+    for (const p of asks) assert.equal(behavior(request({}, { file_path: p }), data), undefined, p);
+    for (const p of allowed) assert.equal(behavior(request({}, { file_path: p }), data), "allow", p);
+    assert.equal(behavior(request({ cwd: "/w/site/.git/hooks" }, { file_path: "pre-commit" }), data), undefined, "also from inside the folder");
+    assert.equal(behavior(request({ tool_name: "NotebookEdit" }, { notebook_path: ".claude/a.ipynb" }), data), undefined);
+    for (const e of RUNS_LATER) assert.ok(e.why.length > 10, e.name);
+  });
+
+  it("on Windows paths too", () => {
+    const data = tempHome({ autonomy: trust("D:\\Work\\Site") });
+    const edit = (file_path: string) => engineAnswer(request({ cwd: "D:\\Work\\Site" }, { file_path }), data, "C:\\Users\\u")?.output.hookSpecificOutput.decision.behavior;
+    assert.equal(edit("D:\\Work\\Site\\src\\a.ts"), "allow");
+    for (const p of ["d:/work/site/.Git/Hooks/x", "D:\\Work\\Site\\src\\..\\.VSCode\\Tasks.json", ".ENVRC"]) assert.equal(edit(p), undefined, p);
+  });
+
+  it("an autonomy rule the human wrote for edits still decides by itself", () => {
+    const rule = home({ autonomy: { ...trust("/w/site"), rules: [{ project: "site", kind: "edit-project-files", decision: "allow" }] } });
+    assert.equal(behavior(request({}, { file_path: ".git/config" }), rule), "allow");
   });
 
   const read: PolicyRequest = { source: "agent", agent: "session:s1", project: "site", trusted: true, mode: "normal", tool: "Read", input: { file_path: "a" }, cwd: "/w/site", home: "/u" };
