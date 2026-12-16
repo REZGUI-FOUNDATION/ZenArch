@@ -22,6 +22,8 @@ export const DESTINATIONS: Readonly<Record<string, Destination>> = Object.freeze
   "agent-session": { id: "agent-session", kind: "agent-session", ceiling: "S2" },
   "mcp-tools": { id: "mcp-tools", kind: "agent-session", ceiling: "S2" },
   browser: { id: "browser", kind: "browser", ceiling: "S3" },
+  // A web push (P6-007) leaves the PC through a push service run by a browser maker: it carries nothing but public text.
+  push: { id: "push", kind: "other", ceiling: "S0" },
 });
 
 /** The ceiling of any destination not in DESTINATIONS: S2 (file contents, uploads, chat text) is held there. */
