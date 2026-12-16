@@ -52,7 +52,7 @@ The place in Settings is called **Help develop ZenArch**: what is shared and wha
 Nothing leaves before one of these two choices. There is no counting of people who refuse.
 
 ### As built (P6-107, the server half)
-- **What is offered:** only a repair this PC learned by itself. The core's own repairs are on every PC already, so nobody is asked about them.
+- **What is offered:** only a repair this PC learned by itself, from an unknown fault (P6-101). The core's own repairs are on every PC already, so nobody is asked about them.
 - **The record** is `control/share.json`: the choice, what was refused or put off (30 days), and the last 100 sendings with the exact file, the link and how it ended. A damaged record offers and sends nothing.
 - **Share now** returns the address of the project's form with the file in it. ZenArch sends nothing there, and it cannot know whether the last button was pressed, so it says "opened". A file too long for an address gives the empty form and the text to copy.
 - **Always share opens an issue, not a pull request from a fork.** A pull request would put a copy of the repository and a branch in the person's account, and it needs the right to write code there. An issue needs the least and leaves one line in their account. A maintainer turns a good one into the file.
