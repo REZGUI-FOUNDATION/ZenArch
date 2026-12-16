@@ -104,6 +104,7 @@ Found while trying `main` on a real PC on 16/12/2026. Built after the other rows
 | P6-121 | Settings: a paired phone shows only the cards it can use, with one line that the rest is on the PC; on the PC, the Phone card sets or clears the two certificate paths (human only, audited, files checked); a refusal is told in the language of the screen | feat | ✅ done | any | P6-120, P6-015 | [design](../docs/design/P6-002-web-app-push.md) |
 | P6-122 | UI: the list of captures (kind, age, project, a picture for images only), from the inbox and More, on PC and phone: open one safely, sort it later; HEIC photos kept as files; inbox titles and refusals in the language of the screen | feat | ✅ done | any | P6-066, P6-071 | [design](../docs/design/P6-061-capture.md) |
 | P6-123 | One source for the stop and the mode: a `state` event on the live stream (at connect, at once on a change, with each ping) instead of two poll loops; with no stream the button says "not known" | feat | ✅ done | any | P2-053, P6-122 | [docs](../docs/ui.md) |
+| P6-124 | UI: mark a session as a lead and take it back in the Sessions tab, with a confirm that says what a lead may do, what it may not, and the lead cap; the word "Lead" in Sessions and Agents; the Health page links there (board 16/12/2026) | feat | ✅ done | any | P6-101 | [doc](../docs/agent-register.md) |
 
 ## G. Self-repair and shared learning (M6-F, the board, 16/12/2026)
 Built after the other rows of phase 6 and before phase 7. Meant to be one of the things ZenArch is known for.

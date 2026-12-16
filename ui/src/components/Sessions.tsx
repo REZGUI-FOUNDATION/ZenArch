@@ -1,12 +1,16 @@
 // The Sessions tab: every agent session of the last 24 hours, live ones first. Ended ones read "Done".
 import { blockerText } from "../lib/server-text.ts";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import type { Sitrep, SitrepSession } from "../lib/api.ts";
 import { count } from "../lib/format.ts";
 import type { Key, Lang, T } from "../lib/i18n.ts";
 import { pinFirst } from "../lib/pins.ts";
 import type { Pins } from "../lib/pins.ts";
 import { usePace } from "../hooks/usePace.ts";
+import { useRegister } from "../hooks/useRegister.ts";
+import { sessionId, takeLeadWanted } from "../lib/lead-mark.ts";
+import { LeadButton, LeadWord } from "./LeadMark.tsx";
+import type { Said } from "./LeadMark.tsx";
 import { SessionLocks } from "./SessionLocks.tsx";
 import { SessionTools } from "./SessionTools.tsx";
 import { Status } from "./Status.tsx";
@@ -17,8 +21,18 @@ export const th = "px-3 py-2 text-xs font-normal text-stone";
 export const NUM = new Set<Key>(["col.prompts", "col.tools", "col.failed", "col.issues", "col.runs"]);
 export const td = "px-3 py-2 align-top";
 
-export function Sessions({ s, t, lang, pins }: { s: Sitrep; t: T; lang: Lang; pins: Pins }) {
+export function Sessions({ s, t, lang, pins, pc }: { s: Sitrep; t: T; lang: Lang; pins: Pins; /** The wide page on the PC: only there a session is marked as lead (P6-124). */ pc: boolean }) {
   const version = usePace(s.to);
+  const [marks, setMarks] = useState(0);
+  const [said, setSaid] = useState<Said>();
+  const [where] = useState(takeLeadWanted);
+  const title = useCallback((el: HTMLElement | null) => { 
+    if (!where || el === null) return;
+    el.focus({ preventScroll: true });
+    requestAnimationFrame(() => el.scrollIntoView({ block: "start" })); // after App took the new place to its top
+  }, [where]);
+  const register = useRegister(`${version}:${marks}`);
+  const isLead = (x: SitrepSession) => pc && register.get(sessionId(x.session))?.mayLead === true;
   const [ended, setEnded] = useState(false);
   const all = pinFirst([...s.sessions].sort((a, b) => RANK[kindOf(a)] - RANK[kindOf(b)] || b.toolCalls - a.toolCalls), pins.pinned, (x) => x.session);
   const list = ended ? all : all.filter((x) => !x.ended);
@@ -26,13 +40,14 @@ export function Sessions({ s, t, lang, pins }: { s: Sitrep; t: T; lang: Lang; pi
   return (
     <section aria-labelledby="sessions-title" className="py-6">
       <div className="flex flex-wrap items-baseline gap-4">
-        <h1 id="sessions-title" className="text-2xl font-semibold">{t("tab.sessions")}</h1>
+        <h1 id="sessions-title" ref={title} tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold">{t("tab.sessions")}</h1>
         <p className="text-sm text-stone">{t("sessions.count", { n: n(list.length) })}</p>
         <label className="ms-auto flex items-center gap-2 text-sm">
           <input type="checkbox" checked={ended} onChange={(e) => setEnded(e.target.checked)} className="size-4 accent-ink" />
           {t("sessions.showEnded")}
         </label>
       </div>
+      {pc && <p role={said?.bad === true ? "alert" : "status"} className={`mt-2 text-sm empty:hidden ${said?.bad === true ? "text-torii" : ""}`}>{said?.text ?? (where ? t(list.some((x) => !x.ended) ? "lead.where" : "lead.whereNone") : "")}</p>}
       <div className="relative mt-4 overflow-x-auto rounded-lg border border-hairline">
         <table className="w-full text-sm">
           <thead className="border-b border-hairline bg-raised">
@@ -44,8 +59,10 @@ export function Sessions({ s, t, lang, pins }: { s: Sitrep; t: T; lang: Lang; pi
               return (
                 <tr key={x.session}>
                   <td className={`${td} text-stone`}><Status kind={kind} word={t(`state.${kind}`)} /></td>
-                  <td className={`${td} font-semibold`}><bdi>{x.project ?? t("notRecorded")}</bdi></td>
-                  <td className={`${td} font-mono text-xs text-stone`}><bdi>{x.session.slice(0, 8)}</bdi></td>
+                  <td className={`${td} font-semibold`}><bdi>{x.project ?? t("notRecorded")}</bdi>{isLead(x) && <> <LeadWord t={t} /></>}</td>
+                  <td className={`${td} font-mono text-xs text-stone`}><bdi>{x.session.slice(0, 8)}</bdi>
+                    {/* At the start of the row: the end of it lies outside a 1024 px window. */}
+                    {pc && (!x.ended || isLead(x)) && <LeadButton session={x.session} name={`${x.project ?? t("notRecorded")} ${x.session.slice(0, 8)}`} lead={isLead(x)} onSaid={(v) => { setSaid(v); setMarks((m) => m + 1); }} t={t} />}</td>
                   <td className={td}><bdi>{x.model ?? t("notRecorded")}</bdi></td>
                   <td className={`${td} text-end tabular-nums`}>{n(x.prompts)}</td>
                   <td className={`${td} text-end tabular-nums`}>{n(x.toolCalls)}</td>

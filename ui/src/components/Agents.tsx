@@ -10,6 +10,7 @@ import type { Live } from "../hooks/useLive.ts";
 import { companyAgentId } from "../lib/register.ts";
 import { NUM, th, td } from "./Sessions.tsx";
 import { Beat, Bots } from "./Bots.tsx";
+import { LeadWord } from "./LeadMark.tsx";
 import { ConnState, RetryButton } from "./LinkState.tsx";
 import { Status } from "./Status.tsx";
 
@@ -27,13 +28,19 @@ function Lost({ part, name, since, live, t }: { part: string; name: string; sinc
 }
 
 /** A paired phone gets no health and has no route to ask again, so it shows the state alone. */
-export function Agents({ s, t, lang, live: link }: { s: Sitrep; t: T; lang: Lang; live: Pick<Live, "health" | "onHealth"> }) {
+export function Agents({ s, t, lang, live: link, pc }: { s: Sitrep; t: T; lang: Lang; live: Pick<Live, "health" | "onHealth">; /** The wide page on the PC: only there a lead is named (P6-124). */ pc: boolean }) {
   const n = (x: number) => count(x, lang);
   const version = usePace(s.to);
   const register = useRegister(version);
+  const leads = pc ? [...register.values()].filter((r) => r.kind === "session" && r.mayLead && !r.ended) : [];
   return (
     <section aria-labelledby="agents-title" className="py-6">
       <h1 id="agents-title" className="text-2xl font-semibold">{t("tab.agents")}</h1>
+      {leads.length > 0 && (
+        <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">{t("lead.sessions")}
+          {leads.map((r) => <span key={r.id} className="inline-flex items-center gap-1.5"><a href="#sessions" className="underline underline-offset-2 hover:text-torii"><bdi>{r.project ?? r.id.slice(8, 16)}</bdi></a><LeadWord t={t} /></span>)}
+        </p>
+      )}
       {s.agents.length === 0 && <p className="mt-3 text-stone">{t("agents.none")}</p>}
       {s.agents.map((c) => {
         const live = c.agents.filter((a) => !a.ended);
@@ -58,7 +65,7 @@ export function Agents({ s, t, lang, live: link }: { s: Sitrep; t: T; lang: Lang
                     return (
                     <tr key={a.agent}>
                       <td className={`${td} text-stone`}><Status kind={kindOf(a)} word={a.paused ? `${t(`state.${kindOf(a)}`)}, ${t("state.paused")}` : t(`state.${kindOf(a)}`)} /></td>
-                      <td className={`${td} font-semibold`}><bdi>{a.name}</bdi></td>
+                      <td className={`${td} font-semibold`}><bdi>{a.name}</bdi>{pc && reg?.mayLead === true && <> <LeadWord t={t} /></>}</td>
                       <td className={td}><bdi>{a.role ?? ""}</bdi></td>
                       <td className={`${td} font-mono text-xs text-stone`}><bdi>{a.nativeStatus}</bdi></td>
                       <td className={`${td} text-end tabular-nums`}>{n(a.openIssues)}</td>

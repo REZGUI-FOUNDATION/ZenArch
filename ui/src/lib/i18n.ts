@@ -18,6 +18,7 @@ import { placesEn } from "./i18n-places.ts";
 import { modeEn } from "./i18n-mode.ts";
 import { policyEn } from "./i18n-policy.ts";
 import { pushEn } from "./i18n-push.ts";
+import { leadEn } from "./i18n-lead.ts";
 import { repairEn } from "./i18n-repair.ts";
 import { shareEn } from "./i18n-share.ts";
 import { unknownEn } from "./i18n-unknown.ts";
@@ -33,7 +34,7 @@ const en = {
   ...linkEn, ...guardianEn, ...inboxEn, ...haltEn, ...modeEn, ...policyEn, ...reviewEn, ...wizardEn,
   ...tasksEn, ...attentionEn, ...botsEn, ...connectEn, ...phoneEn, ...arrivedEn,
   ...placesEn, ...captureEn, ...pushEn, ...budgetsEn, ...whyEn, ...trustedEn,
-  ...healthEn, ...repairEn, ...shareEn, ...unknownEn,
+  ...healthEn, ...repairEn, ...shareEn, ...unknownEn, ...leadEn,
   "tab.command": "Command",
   "tab.sessions": "Sessions",
   "tab.agents": "Agents",

@@ -6,7 +6,7 @@ import { AREAS, SYMPTOMS } from "../src/core/repair/check.ts";
 import { REMEDIES } from "../src/core/repair/remedies.ts";
 import { STEPS } from "../src/core/repair/steps-table.ts";
 import type { HealthView } from "../src/server/health-route.ts";
-import { casesOf, inOrder, leadName, postHealth, signOf, toHealth } from "../ui/src/lib/health.ts";
+import { casesOf, inOrder, leadName, postHealth, readHealth, signOf, toHealth } from "../ui/src/lib/health.ts";
 import type { Health, Incident, Lesson, Part } from "../ui/src/lib/health.ts";
 import { askText, causeText, evidenceText, faultText, kindOfState, partName, resultOf, stepText, tipText, whyText, willText } from "../ui/src/lib/health-words.ts";
 import { translate } from "../ui/src/lib/i18n.ts";
@@ -107,6 +107,8 @@ test("an answer gives the new health or the server's reason, and never throws", 
   const reply = (status: number, body: unknown) => (async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch;
   const ok = await postHealth("/x", {}, reply(200, { ok: true, result: "repaired", health: server }));
   assert.deepEqual([ok.ok, ok.ok && ok.result, ok.health?.state], [true, "repaired", "ok"]);
+  assert.equal((await readHealth(reply(200, server)))?.state, "ok");
+  assert.deepEqual([await readHealth(reply(500, { error: "no" })), await readHealth((async () => { throw new Error("off"); }) as unknown as typeof fetch)], [undefined, undefined]);
   const faults = { ...server.unknown!, waits: "busy" };
   assert.deepEqual(await postHealth("/x", {}, reply(409, { error: "Nothing was done: the text changed.", unknown: faults })), { ok: false, why: "Nothing was done: the text changed.", unknown: faults });
   assert.deepEqual(await postHealth("/x", {}, reply(409, { error: "Nothing was done." })), { ok: false, why: "Nothing was done." });

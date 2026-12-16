@@ -69,8 +69,8 @@ function Cockpit({ live }: { live: Live }) {
   const lang = prefs.lang ?? browserLang(navigator.languages);
   const t: T = (key, vars) => translate(lang, key, vars);
   const own = offeredTabs(visibleTabs(prefs.level, prefs.tabsOff), paired, phone);
-  const screen = useTab(phone || paired ? own : withOpen(own, "health"), phone);
-  const tabs = screen === "health" ? withOpen(own, screen) : own;
+  const screen = useTab(phone || paired ? own : withOpen(withOpen(own, "health"), "sessions"), phone);
+  const tabs = screen === "health" || screen === "sessions" ? withOpen(own, screen) : own;
   // The places only a phone has are never reached on a wide screen.
   const tab = screen === "inbox" || screen === "more" || screen === "captures" ? "needs" : screen;
   // A new place starts at its top, not where the last one was left; a reload on a PC keeps its place.
@@ -130,8 +130,8 @@ function Cockpit({ live }: { live: Live }) {
           {open && screen === "needs" && s && <NeedsTab s={s} live={live} t={t} lang={lang} pins={pins} />}
           {open && screen === (phone ? "inbox" : "needs") && <InboxView t={t} lang={lang} arrived={arrived} />}
           {open && screen === "captures" && <Captures projects={s?.sessions.map((x) => x.project) ?? []} onChanged={() => void arrived.load()} now={now} phone={phone} t={t} lang={lang} />}
-          {open && screen === "sessions" && s && <Sessions s={s} t={t} lang={lang} pins={pins} />}
-          {open && screen === "agents" && s && <Agents s={s} t={t} lang={lang} live={live} />}
+          {open && screen === "sessions" && s && <Sessions s={s} t={t} lang={lang} pins={pins} pc={!paired && !phone} />}
+          {open && screen === "agents" && s && <Agents s={s} t={t} lang={lang} live={live} pc={!paired && !phone} />}
           {open && !paired && screen === "agents" && <Connections t={t} lang={lang} version={s?.to ?? ""} />}
           {open && screen === "tasks" && <Tasks t={t} lang={lang} version={s?.to ?? ""} />}
           {open && screen === "quota" && s && <Quota quota={s.quota} t={t} lang={lang} now={now} />}
