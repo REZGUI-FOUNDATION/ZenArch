@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
+import { DamagedDocument } from "../core/control.ts";
 import { COOKIE_NAME, cookieName, readCookie, refusal, SECURITY_HEADERS, TOKEN_HEADER, tokenCookie, tokenMatches } from "./guard.ts";
 import { currentSitrep } from "./source.ts";
 
@@ -113,8 +114,10 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
         act.lastEnd = Date.now();
       });
     }
-    handle(req, res).catch(() => {
-      if (!res.headersSent) fail(res, 500);
+    handle(req, res).catch((e: unknown) => {
+      // A damaged control document says so, whatever the route (P4-064); any other failure says nothing.
+      if (!res.headersSent && e instanceof DamagedDocument) send(res, 500, "application/json; charset=utf-8", JSON.stringify({ error: e.message }));
+      else if (!res.headersSent) fail(res, 500);
       else res.destroy();
     });
   });
