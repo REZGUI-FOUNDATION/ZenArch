@@ -9,8 +9,10 @@ export const RUNS_LATER = Object.freeze([
   { name: ".claude", why: "hooks, commands, agents and skills that the agent tool loads" },
   { name: ".gemini", why: "the same for another agent tool" },
   { name: ".codex", why: "the same for another agent tool" },
+  { name: ".cursor", why: "the MCP servers, rules and hooks that an editor with an agent loads" },
   { name: ".mcp.json", why: "the programs an agent tool starts as MCP servers" },
   { name: ".vscode", why: "editor tasks, some on folder open, and settings that name programs" },
+  { name: ".idea", why: "run configurations and tool settings that name programs" },
   { name: ".envrc", why: "direnv runs it when a shell enters the folder" },
 ]);
 

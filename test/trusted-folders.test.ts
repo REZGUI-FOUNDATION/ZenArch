@@ -122,9 +122,9 @@ describe("trust never loosens anything else (P4-062)", () => {
 
   it("a file that another program runs or loads later, at any depth and in any spelling (P4-065)", () => {
     const asks = [".git/hooks/pre-commit", ".git/config", ".git", "packages/a/.git/hooks/x", ".claude/hooks/x.sh", ".claude/commands/a.md", ".mcp.json", "sub/.mcp.json", ".husky/pre-push",
-      ".vscode/tasks.json", ".vscode/settings.json", ".envrc", "sub/.envrc", ".gemini/commands/a.toml", ".codex/hooks.json",
+      ".vscode/tasks.json", ".vscode/settings.json", ".envrc", "sub/.envrc", ".gemini/commands/a.toml", ".codex/hooks.json", ".cursor/mcp.json", "sub/.Cursor/rules/a.md", ".idea/workspace.xml", ".idea/runConfigurations/a.xml",
       "src/../.git/config", "./.git//hooks/x", ".git\\hooks\\x", "src\\..\\.ENVRC", ".GIT/hooks/x", ".git./hooks/x", ".git /hooks/x", ".git::$INDEX_ALLOCATION/hooks/x", ".mcp.json:$DATA", "GIT~1/hooks/x", "CLAUDE~1/hooks/x", ".g\u200cit/config"];
-    const allowed = ["src/a.ts", "git/hooks/x", ".github/workflows/a.yml", ".gitignore", ".gitattributes", "docs/.git.md", "my.envrc", "claude/a.ts", "mcp.json", "package.json", "scripts/build.sh"];
+    const allowed = ["src/a.ts", "git/hooks/x", ".github/workflows/a.yml", ".gitignore", ".gitattributes", "docs/.git.md", "my.envrc", "claude/a.ts", "cursor/a.ts", "src/idea/a.ts", "mcp.json", "package.json", "scripts/build.sh"];
     const data = home();
     for (const p of asks) assert.equal(behavior(request({}, { file_path: p }), data), undefined, p);
     for (const p of allowed) assert.equal(behavior(request({}, { file_path: p }), data), "allow", p);
