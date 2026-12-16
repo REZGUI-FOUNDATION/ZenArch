@@ -7,7 +7,7 @@ import { ensureHome, zenarchHome } from "../core/paths.ts";
 import { serve, TOKEN_ENV } from "../server/serve.ts";
 import { candidatePorts, findRunning, portFree, removeServerFile, stableToken, startUrlFor, writeServerFile } from "../server/server-file.ts";
 import { hasEvents } from "./doctor.ts";
-import { isGuarded, restartedAfter, tell, whenAskedToStop } from "./guarded.ts";
+import { isGuarded, restartedAfter, tell, whenAskedToStop, whenRecorded } from "./guarded.ts";
 import { version, type Io } from "./main.ts";
 import { openBrowser } from "./open.ts";
 import { say } from "./say.ts";
@@ -74,7 +74,7 @@ export async function runServe(args: string[], io: Io): Promise<number> {
   }
   let running: Awaited<ReturnType<typeof serve>>;
   try {
-    running = await serve({ home, port: chosen, paperclip, plugins, ...(openclaw !== undefined ? { openclaw } : {}), currentVersion: version(), token, ...(isGuarded() ? { guardian: { restartedAfter: restartedAfter(), noPlugins: !plugins, renew: (p: number) => tell({ t: "renew", port: p }) } } : {}) });
+    running = await serve({ home, port: chosen, paperclip, plugins, ...(openclaw !== undefined ? { openclaw } : {}), currentVersion: version(), token, ...(isGuarded() ? { guardian: { restartedAfter: restartedAfter(), noPlugins: !plugins, renew: (p: number) => tell({ t: "renew", port: p }), onRecorded: whenRecorded } } : {}) });
   } catch (e) {
     // Started from the icon or at login: no terminal shows this, so the browser does (#169).
     // With a guardian it may start on the next try; the guardian says so when it gives up.
