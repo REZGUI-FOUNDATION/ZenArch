@@ -4,8 +4,9 @@
 // An agent with the user's own rights can still read the key and sign: the note says so plainly.
 // Zero dependencies, so the hook runs it with `node` alone and the server imports the same code.
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { replaceFile } from "./replace-file.mjs";
 
 const KEY = /^[0-9a-f]{64}$/;
 
@@ -40,6 +41,6 @@ export function newKey(home) {
   mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
   const temp = `${file}.${process.pid}.${randomBytes(4).toString("hex")}.tmp`;
   writeFileSync(temp, `${key}\n`, { mode: 0o600 });
-  renameSync(temp, file);
+  replaceFile(temp, file);
   return key;
 }
