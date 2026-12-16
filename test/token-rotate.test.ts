@@ -35,7 +35,7 @@ const get = (port: number, headers: Record<string, string>) =>
 describe("zenarch token rotate (P2-121)", () => {
   it("the cookie lasts 7 days, not a year", () => {
     assert.equal(COOKIE_LIFE_S, 604800);
-    assert.match(tokenCookie("abc"), /Max-Age=604800/);
+    assert.match(tokenCookie("abc", 3700), /Max-Age=604800/);
   });
 
   it("a new token is saved, server.json follows, the audit has a line and no token is printed", () => {
@@ -74,6 +74,25 @@ describe("zenarch token rotate (P2-121)", () => {
       assert.equal((await get(s.port, cookie("short"))).status, 401);
     } finally {
       await s.close();
+    }
+  });
+});
+
+describe("one cookie per port (P6-085)", () => {
+  it("a second server on another port with another token does not sign the first one out; the old name is read once", async () => {
+    const a = await startServer({ home: fresh(), port: 0, token: "a".repeat(40) });
+    const b = await startServer({ home: fresh(), port: 0, token: "b".repeat(40) });
+    try {
+      const setAt = async (s: typeof a, t: string) => (await get(s.port, { cookie: `zenarch_token=${t}` })).cookie ?? "";
+      assert.match(await setAt(a, "a".repeat(40)), new RegExp(`^zenarch_token_${a.port}=a+;`), "the old name is accepted and the new name is set");
+      const both = `zenarch_token_${a.port}=${"a".repeat(40)}; zenarch_token_${b.port}=${"b".repeat(40)}`;
+      assert.equal((await get(a.port, { cookie: both })).status, 200);
+      assert.equal((await get(b.port, { cookie: both })).status, 200, "each server reads only its own name");
+      assert.equal((await get(b.port, { cookie: `zenarch_token_${a.port}=${"a".repeat(40)}` })).status, 401, "another port's cookie is not b's");
+      assert.equal((await get(a.port, { cookie: `zenarch_token_${b.port}=${"b".repeat(40)}; zenarch_token_${a.port}=${"a".repeat(40)}` })).status, 200, "b's cookie does not hide a's");
+    } finally {
+      await a.close();
+      await b.close();
     }
   });
 });

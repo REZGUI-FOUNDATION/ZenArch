@@ -54,7 +54,7 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 | P6-043 | Core: outgoing webhooks as actions through the policy engine and the send gate, audited (board Q5) | feat | ✅ done | any | P6-040, P3-040, P4-028 | [design](../docs/design/P6-040-webhooks.md) |
 | P6-044 | Core: the inbox fold: one list from Needs you, human steps, channel messages and webhooks, read state in the control state (pure) | feat | ✅ done | any | P6-041, P2-041, P3-053 | [design](../docs/design/P6-041-inbox.md) |
 | P6-045 | UI: the inbox view, with a filter by channel | feat | 🟢 ready | any | P6-044, P6-049 | [design](../docs/design/P6-041-inbox.md) |
-| P6-046 | Test: one item from each channel lands once in the inbox (milestone M6-C) | test | 🟢 ready | any | P6-044, P6-024, P6-042 | - |
+| P6-046 | Test: one item from each channel lands once in the inbox (milestone M6-C) | test | ✅ done | any | P6-044, P6-024, P6-042 | - |
 | P6-047 | Docs: `docs/webhooks.md` and the inbox | docs | 🟢 ready | any | P6-046 | - |
 | P6-048 | Core: the connection kind `webhook`, and the pure redact-and-label of a webhook body (secret scanner, S2 or S3, cut at 16 KiB) | feat | ✅ done | any | P6-040 | [design](../docs/design/P6-040-webhooks.md) |
 | P6-049 | Server: `GET /api/inbox` (filter by channel, titles through the send gate) and `POST /api/inbox/read` | feat | ✅ done | any | P6-044 | [design](../docs/design/P6-041-inbox.md) |
@@ -93,6 +93,6 @@ Found while trying `main` on a real PC on 16/12/2026. Built after the other rows
 | P6-082 | The Security tab (`security.readOnly`) and the start line of `zenarch serve` still say "read only"; say what is true now: which writes exist, human only, audited | bug | 🟢 ready | any | - | - |
 | P6-083 | UI: an "Add a task" button and form in the Tasks tab; today a task can only be added from the CLI or by a lead | feat | 🟢 ready | any | - | - |
 | P6-084 | UI: the Command page at the Headquarters level is wider than a 1024 px window (the sessions table, LTR and RTL); no horizontal page scroll | bug | 🟢 ready | any | - | - |
-| P6-085 | The cookie `zenarch_token` is shared by every port of one host, so a second ZenArch (the demo) signs the first one out; a cookie name per port, the old name still read once | bug | 🟢 ready | any | P2-121 | - |
+| P6-085 | The cookie `zenarch_token` is shared by every port of one host, so a second ZenArch (the demo) signs the first one out; a cookie name per port, the old name still read once | bug | ✅ done | any | P2-121 | - |
 | P6-086 | CI: the workflows `pr hygiene` and `dependabot auto-merge` end in `startup_failure` on every run since 11/12/2026; find the cause and fix it, or remove them | bug | 🟢 ready | any | - | - |
 | P6-087 | Flaky test `test/approvals-store.test.ts`: the random id or hash can contain `e2e`; check the command text only in the detail fields | bug | 🟢 ready | any | - | - |
