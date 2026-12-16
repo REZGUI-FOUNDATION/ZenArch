@@ -53,9 +53,12 @@ export function readCookie(header: string | undefined, name: string): string | u
   return undefined;
 }
 
-/** The Set-Cookie value that replaces the start URL token. It lasts a year: the token is stable (#166). */
+/** How long the cookie lives, in seconds: 7 days, renewed by every request the open cockpit makes (P2-121, #333). */
+export const COOKIE_LIFE_S = 7 * 24 * 3600;
+
+/** The Set-Cookie value that replaces the start URL token. */
 export function tokenCookie(token: string): string {
-  return `${COOKIE_NAME}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000`;
+  return `${COOKIE_NAME}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${COOKIE_LIFE_S}`;
 }
 
 /** The strict Content Security Policy: our own files only, no inline code, no framing. */
