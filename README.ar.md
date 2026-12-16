@@ -51,8 +51,8 @@ ZenArch (تُنطق «زِن-آرك») حزام لا نموذج: تطبيق وي
 
 - **macOS وLinux:** `curl -fsSL https://rezgui-foundation.github.io/ZenArch/install.sh | sh`
 - **Windows (PowerShell):** `irm https://rezgui-foundation.github.io/ZenArch/install.ps1 | iex`
-- **أي نظام فيه Node.js 24 أو أحدث:** `npm install -g https://github.com/REZGUI-FOUNDATION/ZenArch/releases/download/v0.2.0/zenarch-0.2.0.tgz`
-- `zenarch` ليس على npm بعد. لا تثبّت من npm حزمة بهذا الاسم، فلن تكون لنا.
+- **أي نظام فيه Node.js 24 أو أحدث:** `npm install -g zenarch`
+- الحزمة على npm اسمها [`zenarch`](https://www.npmjs.com/package/zenarch)، وكل نسخة موجودة أيضًا ملفًا في [إصدارات GitHub](https://github.com/REZGUI-FOUNDATION/ZenArch/releases).
 
 المثبّتان يفحصان Node.js ثم يشغّلان npm، ثم يشغّلان ZenArch: أيقونة على سطح المكتب، والتشغيل عند الدخول إلى الجهاز، وتُفتح القمرة في متصفحك (`ZENARCH_NO_START=1` يتخطى ذلك). على Windows بلا Node.js أصلاً، يسأل المثبّت مرة واحدة (Y/n) ويثبّت Node.js LTS عبر winget ثم يكمل. وإلا، إن غاب Node.js 24 طبعا الأمر الذي يجلبه (`winget install OpenJS.NodeJS` أو `brew install node` أو nvm أو fnm) وتوقفا.
 

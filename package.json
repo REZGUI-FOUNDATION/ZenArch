@@ -1,6 +1,6 @@
 {
   "name": "zenarch",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "A light local cockpit where one human supervises many AI agents.",
   "license": "MIT",
   "type": "module",
@@ -13,7 +13,10 @@
     "url": "https://github.com/REZGUI-FOUNDATION/ZenArch/issues"
   },
   "keywords": [
+    "ai",
     "ai-agents",
+    "agent-orchestration",
+    "human-in-the-loop",
     "claude-code",
     "cockpit",
     "dashboard",

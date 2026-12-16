@@ -33,7 +33,7 @@ The full list of doors and guards is in [docs/threat-model.md](docs/threat-model
 - **Actions are logged.** Every action that passes through ZenArch (decisions, tasks, settings, phone, push, share, updates) goes to a hash-chained audit log that `zenarch audit verify` checks. Secrets and chat text are not written in it.
 - **Least privilege for plugins.** Each plugin declares its permissions. A third-party plugin runs in its own process under Node's permission model (files, child processes), with a heap cap. Node 24's model does not limit the network, so a declared `net` permission is shown to you and is **not enforced**. It is a seat belt for code you trust, not a sandbox ([docs/plugin-isolation.md](docs/plugin-isolation.md)). The server does not load third-party plugins in this version [TO VERIFY]; `zenarch plugins check` and `accept` only review them. Bundled plugins run inside the core's process.
 - **Emergency stop.** `zenarch halt` or the Stop button denies every pending request and every new action; resuming needs the human on the PC. A paired phone can stop but never resume.
-- **No automatic update by default.** The update mode is `off`. Notify and auto modes exist, and in this version they cannot reach the registry (the package is not published). Installing never happens without the mode you chose.
+- **No automatic update by default.** The update mode is `off`. Notify and auto modes ask the npm registry for the latest version number, at most once a day. Installing never happens without the mode you chose.
 - **Secrets redaction.** Secrets are redacted before they are stored in the journal and before display. The scan is pattern based and cannot catch every secret.
 
 ## Known limits
