@@ -23,7 +23,7 @@ After three tries in ten minutes it stops trying, sets the part aside and tells 
 - **After five successes in a row** ZenArch may propose to stop asking for one repair. It changes only with your yes, and one click takes it back. Two failures in a row make a repair ask again.
 
 ## What it only tells you
-A disk that is almost full, a settings file of your agent tool it cannot read, hooks that went silent, a damaged file with no good copy. It deletes nothing to make space.
+A disk that is almost full, a settings file of your agent tool it cannot read, hooks that went silent, hooks that belong to another copy of ZenArch on this PC, a damaged file with no good copy. It deletes nothing to make space.
 
 **The same fault three times** is a warning, also when each repair worked: something keeps causing it.
 

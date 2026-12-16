@@ -77,6 +77,12 @@ const FAULTS: Fault[] = [
   { symptom: "sensors-moved", name: "a sensor names a script that is gone, and nobody accepted them", part: "sensors", remedy: "sensors-install", result: "asked", then: "repaired", plant: (w) => {
     settings(w, { hooks: { ...installed(w).hooks, SessionStart: [{ hooks: [{ type: "command", command: 'node "/gone/src/sensors/observe.mjs"' }] }] } });
   } },
+  { symptom: "sensors-other-copy", name: "the sensors belong to another copy of ZenArch", part: "sensors", remedy: "sensors-other-tell", result: "told", plant: (w) => {
+    const script = path.join(w.home, "other", "src", "sensors", "observe.mjs");
+    mkdirSync(path.dirname(script), { recursive: true });
+    writeFileSync(script, "");
+    settings(w, { hooks: { SessionStart: [{ hooks: [{ type: "command", command: `node "${script.replaceAll("\\", "/")}"` }] }] } });
+  } },
   { symptom: "sensors-silent", name: "an agent works and no event arrives", part: "sensors", remedy: "sensors-tell", result: "told", plant: (w) => {
     settings(w, installed(w));
     w.live.sawAgent(new Date().toISOString());

@@ -25,7 +25,7 @@ export const CAUSES: ReadonlySet<string> = new Set(REMEDIES.map((r) => r.cause))
 /** The part each symptom belongs to; a check that could not look belongs to none. */
 export const PART_OF: Readonly<Partial<Record<Symptom, Area>>> = Object.freeze({
   "disk-low": "disk", "disk-full": "disk", "audit-tail-damaged": "audit", "audit-clock-back": "audit", "document-damaged": "control", "index-unreadable": "index",
-  "sensors-missing": "sensors", "sensors-partial": "sensors", "sensors-moved": "sensors", "sensors-silent": "sensors", "settings-unreadable": "sensors", "plugin-stopped": "plugin", "adapter-silent": "adapter",
+  "sensors-missing": "sensors", "sensors-partial": "sensors", "sensors-moved": "sensors", "sensors-other-copy": "sensors", "sensors-silent": "sensors", "settings-unreadable": "sensors", "plugin-stopped": "plugin", "adapter-silent": "adapter",
 });
 const areaOfStep = (step: string): string => (step.startsWith("document.") ? "control" : step.split(".", 1)[0]!);
 const sharable = (step: string): boolean => levelOf([step]) <= 2 && STEPS[step]!.asks !== true && step !== "document.safe";
