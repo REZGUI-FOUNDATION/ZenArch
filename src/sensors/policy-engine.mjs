@@ -34,7 +34,7 @@ const out = (decision, c, rule, why) => ({ decision, level: c.level, kind: c.kin
 
 /**
  * Decide one request. `request`: `{ source, agent, project, trusted, mode, tool, input, cwd, home, data? }`.
- * `settings`: `{ autonomy?: rules, approvals?: [{ id, project, tool, command }], deny?: [{ tool?, text }], spend?: tool names, halted?: boolean }`.
+ * `settings`: `{ autonomy?: rules, approvals?: [{ id, project, tool, command }], deny?: [{ tool?, text }], spend?: tool names, halted?: boolean, stops?: { [agent]: reason } }`.
  */
 export function evaluate(request, settings = {}) {
   const req = request ?? {};
@@ -48,6 +48,11 @@ export function evaluate(request, settings = {}) {
 
   // The emergency stop (P2-051): every new action is denied in both modes until the human resumes.
   if (settings.halted === true) return { decision: "deny", level: c.level, kind: c.kind, rule: "halt", why: HALT_MESSAGE };
+
+  // A stop budget (P4-041): the session is over a budget the human set, so its next request is refused. It only
+  // adds a refusal; it can never allow anything. The server writes the stops, the hook reads them.
+  const stop = settings.stops?.[req.agent] ?? settings.stops?.[`session:${req.agent}`];
+  if (typeof stop === "string" && stop !== "") return { decision: "deny", level: c.level, kind: c.kind, rule: "budget", why: `Refused: ${stop}.` };
 
   // 2. The personal deny list, then an autonomy rule that says deny, in both modes.
   const personal = (settings.deny ?? []).findIndex((e) => personalMatch(e, tool, text));

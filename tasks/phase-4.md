@@ -44,7 +44,7 @@ The tasks of phase 4, one pull request each. What the phase delivers and its mil
 | P4-038 | Docs: autonomy per agent, project and kind of action | docs | ✅ done | any | P4-034 | - |
 | P4-039 | Core: budget rules and the pure over-budget check (warn, stop) | feat | ✅ done | any | P4-006 | - |
 | P4-040 | Core: counters per session from the journal (tool calls, minutes) | feat | ✅ done | any | P4-039 | - |
-| P4-041 | Policy engine denies the next request of a session over a stop budget, audited (milestone M4-F) | feat | 🟢 ready | any | P4-040, P2-032 | - |
+| P4-041 | Policy engine denies the next request of a session over a stop budget, audited (milestone M4-F) | feat | ✅ done | any | P4-040, P2-032 | - |
 | P4-042 | Default budgets: none; a warn-only line at 80 % of the 5-hour limit when the status line reports it (board 15/12/2026, Q5) | feat | ✅ done | any | P4-039 | [Q5](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P4-043 | Sensor: post-write secret check on file-writing tools, path and kinds only, never the secret | feat | ✅ done | any | P4-006 | - |
 | P4-044 | A written secret shows in "needs you" (milestone M4-F) | feat | ✅ done | any | P4-043 | - |
@@ -66,4 +66,6 @@ The tasks of phase 4, one pull request each. What the phase delivers and its mil
 | P4-060 | Server: each `secret.written` journal line becomes one audit entry (file name and kinds, never the secret) | feat | ✅ done | any | P4-044 | - |
 | P4-062 | The hooks of real sessions read the trusted projects, as full folder paths only, and the human changes them at `/api/autonomy/trusted` (board 15/12/2026, Q4) | feat | ✅ done | any | P4-036, P4-037 | [Q4](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P4-063 | UI: the Trusted folders card in Settings: list, add and remove, with what trust allows and what still asks | feat | ✅ done | any | P4-062 | [Q4](../docs/design/BOARD_QUESTIONS_P45.md) |
+| P4-061 | Cockpit: the human sets budgets: `GET` and `POST /api/budgets` (shared write checks, human only, not on the phone listener) and a Settings card to list, add and remove rules, English and Arabic | feat | ✅ done | any | P4-041 | [design](../docs/design/P4-006-budgets-secret-check.md) |
+| P4-064 | A control document that is there but is not valid JSON is read as damaged, never as empty, and no save replaces it | bug | ✅ done | any | - | - |
 | P4-065 | In a trusted folder, an edit to a file that another program runs or loads later (`.git`, `.claude`, `.mcp.json`, `.husky`, `.vscode`, `.envrc`) still asks | feat | ✅ done | any | P4-062, P4-063 | [Q4](../docs/design/BOARD_QUESTIONS_P45.md) |

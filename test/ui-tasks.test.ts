@@ -37,3 +37,16 @@ test("fetch and move talk to /api/tasks and keep the server's reason", async () 
   assert.deepEqual(await moveTask("a", "done", down), { ok: false });
   assert.equal(await fetchTasks(down), undefined);
 });
+
+test("adding a task posts a trimmed title and an optional goal; the server's reason is kept", async () => {
+  const seen: string[] = [];
+  const ok = (async (url: string | URL | Request, init?: RequestInit) => { seen.push(`${String(url)} ${init?.method} ${init?.body}`); return new Response("{}"); }) as typeof fetch;
+  const { addTask } = await import("../ui/src/lib/tasks.ts");
+  assert.deepEqual(await addTask("  Write docs ", "", ok), { ok: true });
+  assert.deepEqual(await addTask("Fix", "two pages", ok), { ok: true });
+  assert.deepEqual(seen, ['/api/tasks POST {"title":"Write docs"}', '/api/tasks POST {"title":"Fix","goal":"two pages"}']);
+  const bad = (async () => new Response(JSON.stringify({ error: "the title is 1 to 200 characters on one line" }), { status: 400 })) as typeof fetch;
+  assert.deepEqual(await addTask("x", "", bad), { ok: false, why: "the title is 1 to 200 characters on one line" });
+  const down = (async () => { throw new Error("offline"); }) as typeof fetch;
+  assert.deepEqual(await addTask("x", "", down), { ok: false, why: "offline" });
+});

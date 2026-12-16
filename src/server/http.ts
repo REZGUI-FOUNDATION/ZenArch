@@ -1,9 +1,10 @@
-// The local server (part 1.8, #61): 127.0.0.1 only, read only, token then cookie.
+// The local server (part 1.8, #61): 127.0.0.1 only, token then cookie. GET and HEAD everywhere; POST only on the write routes (guard.ts).
 import { randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { COOKIE_NAME, readCookie, refusal, SECURITY_HEADERS, TOKEN_HEADER, tokenCookie, tokenMatches } from "./guard.ts";
+import { DamagedDocument } from "../core/control.ts";
+import { COOKIE_NAME, cookieName, readCookie, refusal, SECURITY_HEADERS, TOKEN_HEADER, tokenCookie, tokenMatches } from "./guard.ts";
 import { currentSitrep } from "./source.ts";
 
 export const DEFAULT_PORT = 3700;
@@ -47,7 +48,7 @@ const MESSAGES: Record<number, string> = {
   401: "Open the start URL that the ZenArch server printed.",
   403: "Cross-site request refused.",
   404: "Not found.",
-  405: "Read only: ZenArch accepts GET and HEAD, and POST on the chat, open-folder, upload, assistant, update, decision, task, agent lead, lead cap, quiet hours, lead wake, lock release, autonomy, personal deny list, remembered approvals, forget, connect and connection routes only.",
+  405: "This path accepts GET and HEAD only; a change is a POST on one of the cockpit's write routes, with the token and a same-origin request.",
   421: "Unknown host: ZenArch answers on 127.0.0.1 only.",
   500: "Internal error.",
 };
@@ -90,14 +91,14 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
     const given = url.searchParams.get("token");
     if (given !== null) {
       if (!tokenMatches(given, token)) return fail(res, 401);
-      return send(res, 303, "text/plain; charset=utf-8", "", { location: url.pathname, "set-cookie": tokenCookie(token) });
+      return send(res, 303, "text/plain; charset=utf-8", "", { location: url.pathname, "set-cookie": tokenCookie(token, port) });
     }
-    const cookie = readCookie(req.headers.cookie, COOKIE_NAME);
+    const cookie = readCookie(req.headers.cookie, cookieName(port)) ?? readCookie(req.headers.cookie, COOKIE_NAME); // the old shared name is still read; the reply sets the new one
     if (!tokenMatches(cookie ?? header(req, TOKEN_HEADER), token)) {
       if (req.method === "GET" && !url.pathname.startsWith("/api/") && (header(req, "accept") ?? "").includes("text/html")) return send(res, 401, "text/html; charset=utf-8", SIGN_IN_PAGE);
       return fail(res, 401);
     }
-    if (cookie !== undefined) res.setHeader("set-cookie", tokenCookie(token)); // the open cockpit keeps its cookie fresh
+    if (cookie !== undefined) res.setHeader("set-cookie", tokenCookie(token, port)); // the open cockpit keeps its cookie fresh
     if (url.pathname === "/api/sitrep") return send(res, 200, "application/json; charset=utf-8", JSON.stringify(currentSitrep(options.home, new Date(), true))); // the local UI: with full folder paths (P1-092)
     for (const route of routes) if (await route(req, res, url)) return;
     if (url.pathname === "/") return send(res, 200, "text/html; charset=utf-8", PLACEHOLDER);
@@ -113,8 +114,10 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
         act.lastEnd = Date.now();
       });
     }
-    handle(req, res).catch(() => {
-      if (!res.headersSent) fail(res, 500);
+    handle(req, res).catch((e: unknown) => {
+      // A damaged control document says so, whatever the route (P4-064); any other failure says nothing.
+      if (!res.headersSent && e instanceof DamagedDocument) send(res, 500, "application/json; charset=utf-8", JSON.stringify({ error: e.message }));
+      else if (!res.headersSent) fail(res, 500);
       else res.destroy();
     });
   });
