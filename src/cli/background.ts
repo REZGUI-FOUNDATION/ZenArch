@@ -65,7 +65,8 @@ function firstRunSetup(on: boolean): void {
   applyShortcut(on);
 }
 
-const realDeps: StartDeps = { find: (home) => findRunning(home), spawnServer: spawnDetached, open: openBrowser, firstRun: (home) => shortcutOnFirstRun(home, firstRunSetup), waitMs: 20_000, screen: terminalScreen };
+const realDeps: StartDeps = { find: (home) => findRunning(home), spawnServer: spawnDetached, open: openBrowser, firstRun: (home) => shortcutOnFirstRun(home, firstRunSetup), waitMs: 45_000, // time for the guardian to use up its starts and show the safe page (P6-094)
+  screen: terminalScreen };
 
 /** Reuses the running server or starts one in the background, opens the browser, and returns. */
 export async function runStart(args: string[], io: Io, deps: StartDeps = realDeps): Promise<number> {
