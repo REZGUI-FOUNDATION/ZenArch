@@ -116,6 +116,18 @@ The record (`src/core/repair/incident.ts`, version 1) is a whole picture of one 
 
 A record that still says `started` means that ZenArch stopped in the middle of that try.
 
+**The routes** (P6-099, `src/server/health-route.ts`):
+
+| Route | Does |
+|---|---|
+| `GET /api/health` | `{ v, state, parts, waiting, incidents, setting }`: each part with its state and what its repair does, the repairs that wait for a yes, the newest 30 tries of the last 14 days, and the setting. Read only |
+| The event `health` on `GET /api/stream` | The same object, when a page connects, after each record and after each round of checks |
+| `POST /api/policy/repair/answer` | `{ part, remedy, yes }`. Only the remedy that waits now; anything else is 409 and nothing runs |
+| `POST /api/policy/repair/retry` | `{ part }`. The part leaves "set aside" and is checked and repaired at once, by the same levels as always |
+| `/api/policy/repair` | Reads and changes `repairOutside` |
+
+The writes act as the human, on the PC only, never from a paired phone. They are under `/api/policy`, so the fixed deny case D3 refuses an agent that calls them. Each is one line in the audit log first (`repair.answer`, `repair.retry`), with the part and the remedy only; without that line nothing runs. A record in the journal with another shape than the table above is not shown.
+
 The **Health** page lists the parts with their state, the last incidents in plain words, and each remedy with its record on this PC. A quiet notice tells about levels 2 and 3; nothing rings for level 0 and 1.
 
 ## Part 5: learning

@@ -188,7 +188,7 @@ describe("a damaged policy document is never repaired into something looser (P6-
     assert.equal(t.text("deny"), damaged);
     assert.deepEqual(loadPolicySettings(t.home).damaged, ["deny"]);
     assert.equal(t.part("deny")?.repair, "waiting");
-    assert.equal(await t.engine.answer("control:deny", "document-restore", true, HUMAN), true);
+    assert.equal(await t.engine.answer("control:deny", "document-restore", true, HUMAN), "repaired");
     assert.deepEqual(readDeny(t.home).map((e) => e.text), ["rm"]);
     assert.deepEqual(t.aside("deny"), [damaged]);
   });
