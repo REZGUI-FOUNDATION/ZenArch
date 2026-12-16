@@ -88,6 +88,19 @@ One loop per part, one remedy at a time: **watch, diagnose, plan, act, verify, r
 ## Part 4: incidents and the Health page
 Each repair leaves one incident: part, symptoms, cause, remedy, result, time taken, what the human decided. No message content, no secret, no path outside the data home. Kept in the journal as `repair.incident`.
 
+The record (`src/core/repair/incident.ts`, version 1) is a whole picture of one try of one remedy. The newest record with the same `incident`, `try` and `remedy` wins.
+
+| Field | Holds |
+|---|---|
+| `incident`, `try` | `inc-` and 8 hex digits for one fault of one part; 1, 2, 3, or 0 when nothing was tried |
+| `part`, `state`, `symptom`, `evidence` | What the check saw: codes, numbers and short words |
+| `cause`, `remedy`, `level`, `steps` | The diagnosis, the remedy (or null), its level, and each step with `ok` and `ms` |
+| `result` | `started`, `repaired`, `rolled-back`, `rollback-failed`, `asked`, `declined`, `refused`, `set-aside`, `told` |
+| `allowed`, `rule` | `alone`, `human` or `no`; the policy rule, or `tries`, `remedies`, `disk`, `audit` |
+| `after`, `ms` | What the same check said afterwards (or null), and the time taken |
+
+A record that still says `started` means that ZenArch stopped in the middle of that try.
+
 The **Health** page lists the parts with their state, the last incidents in plain words, and each remedy with its record on this PC. A quiet notice tells about levels 2 and 3; nothing rings for level 0 and 1.
 
 ## Part 5: learning
