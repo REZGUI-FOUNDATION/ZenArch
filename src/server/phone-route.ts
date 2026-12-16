@@ -38,7 +38,12 @@ export class PhoneControl {
   /** Stop the running listener, then start one from the saved settings, if they say on. */
   async restart(): Promise<void> {
     await this.stop();
-    const settings = readPhoneSettings(this.#home);
+    let settings: ReturnType<typeof readPhoneSettings>;
+    try {
+      settings = readPhoneSettings(this.#home);
+    } catch (e) {
+      return this.#audit({ action: "phone.listen-failed", detail: { reason: (e as Error).message } }); // damaged: the phone stays off
+    }
     if (!settings.on || settings.address === undefined) return;
     const problem = addressProblem(settings.address, localAddresses());
     if (problem !== undefined) return this.#audit({ action: "phone.listen-failed", detail: { reason: problem } });

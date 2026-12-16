@@ -1,7 +1,7 @@
 // Teams (P7-002, P7-005): named groups of register agents with one lead, in the control document `teams.json`
 // as { v: 1, teams: { <team id>: { name, lead, members, created } } }. Only the human changes a team, and each
 // change is audited (`team.change`, the team id and the change, nothing else). A team never grants "may
-// lead" (P3-025); it only narrows whom a team lead may hand work to (P7-004). A broken document means no team.
+// lead" (P3-025); it only narrows whom a team lead may hand work to (P7-004). A wrong-shaped document means no team.
 import { randomBytes } from "node:crypto";
 import { AuditLog } from "./audit.ts";
 import { readDoc, writeDoc } from "./control.ts";
