@@ -10,22 +10,24 @@ import { connectEn } from "./i18n-connect.ts";
 import { haltEn } from "./i18n-halt.ts";
 import { inboxEn } from "./i18n-inbox.ts";
 import { phoneEn } from "./i18n-phone.ts";
+import { placesEn } from "./i18n-places.ts";
 import { modeEn } from "./i18n-mode.ts";
 import { policyEn } from "./i18n-policy.ts";
 import { pushEn } from "./i18n-push.ts";
 import { reviewEn } from "./i18n-review.ts";
 import { tasksEn } from "./i18n-tasks.ts";
+import { trustedEn } from "./i18n-trusted.ts";
 import { wizardEn } from "./i18n-wizard.ts";
 
 export type Lang = "en" | "ar";
 
 const en = {
-  ...inboxEn, ...haltEn, ...policyEn, ...pushEn, ...reviewEn, ...wizardEn, ...attentionEn,
-  ...botsEn, ...connectEn, ...budgetsEn, ...modeEn, ...tasksEn, ...phoneEn,
-  ...arrivedEn,
-...phoneEn,
-  ...modeEn, ...wizardEn, ...arrivedEn, ...attentionEn, ...botsEn, ...connectEn,
+  ...inboxEn, ...haltEn, ...modeEn, ...policyEn, ...reviewEn, ...wizardEn,
+  ...tasksEn, ...attentionEn, ...botsEn, ...connectEn, ...phoneEn, ...arrivedEn,
   ...tasksEn,
+...trustedEn,
+  ...wizardEn, ...attentionEn, ...botsEn, ...connectEn, ...phoneEn, ...arrivedEn,
+...placesEn, ...pushEn, ...budgetsEn,
   "tab.command": "Command",
   "tab.sessions": "Sessions",
   "tab.agents": "Agents",
