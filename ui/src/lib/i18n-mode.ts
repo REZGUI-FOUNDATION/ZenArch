@@ -1,0 +1,36 @@
+// Words of the mode switch (P2-038), English and Arabic.
+export const modeEn = {
+  "gm.label": "Godmode",
+  "gm.normal": "off",
+  "gm.god": "allowed",
+  "gm.stopped": "off (stopped)",
+  "gm.hint": "Applies only to sessions you started in bypass permissions; all others follow the normal rules.",
+  "gm.stoppedNote": "Everything is stopped, so this cannot change. Godmode stays off after you resume.",
+  "gm.turnOn": "Allow",
+  "gm.turnOff": "Turn off",
+  "gm.title": "Allow godmode?",
+  "gm.intro": "Only sessions you started in bypass permissions get the godmode rules (most actions run without asking). All other sessions keep the normal rules.",
+  "gm.asks": "Still asks you: spending money, changes to permissions or hooks, and changes to autonomy.",
+  "gm.refused": "Always refused, in every mode: reading the sign-in file, changing ZenArch's own state or answers, answering in your place, turning protection off, wiping a disk or your home folder.",
+  "gm.confirm": "Allow",
+  "gm.cancel": "Cancel",
+  "gm.failed": "Not changed: {why}. The mode is as before.",
+} as const;
+
+export const modeAr: Record<keyof typeof modeEn, string> = {
+  "gm.label": "الوضع المطلق",
+  "gm.normal": "مغلق",
+  "gm.god": "مسموح",
+  "gm.stopped": "مغلق (متوقف)",
+  "gm.hint": "يسري فقط على الجلسات التي بدأتها بتجاوز الأذونات؛ وكل الباقي يتبع القواعد العادية.",
+  "gm.stoppedNote": "كل شيء متوقف، فلا يمكن تغيير هذا. يبقى الوضع المطلق مغلقًا بعد الاستئناف.",
+  "gm.turnOn": "السماح",
+  "gm.turnOff": "إيقاف",
+  "gm.title": "السماح بالوضع المطلق؟",
+  "gm.intro": "فقط الجلسات التي بدأتها بتجاوز الأذونات تأخذ قواعد الوضع المطلق (معظم الإجراءات تُنفَّذ دون سؤال). كل الجلسات الأخرى تبقى على القواعد العادية.",
+  "gm.asks": "ما زال يسألك: إنفاق المال، وتغيير الأذونات أو الخطّافات، وتغيير الاستقلالية.",
+  "gm.refused": "مرفوض دائمًا في كل وضع: قراءة ملف تسجيل الدخول، وتغيير حالة ZenArch أو إجاباتها، والإجابة بدلًا منك، وإيقاف الحماية، ومسح قرص أو مجلد منزلك.",
+  "gm.confirm": "السماح",
+  "gm.cancel": "إلغاء",
+  "gm.failed": "لم يتغير شيء: {why}. الوضع كما كان.",
+};

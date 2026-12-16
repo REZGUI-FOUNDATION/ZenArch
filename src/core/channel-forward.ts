@@ -9,6 +9,7 @@ import { appendInbox, isLive, MAX_TEXT } from "./chat.ts";
 import { type ChannelMessage, sendToChannel } from "./channel.ts";
 import { HELP, parseReply, replyToChat } from "./channel-reply.ts";
 import type { EventBus } from "./events.ts";
+import { Journal } from "./journal.ts";
 import { auditHeld, gateText } from "./send-gate.ts";
 import { DESTINATIONS } from "./sensitivity.ts";
 
@@ -30,13 +31,15 @@ export function forwardToBotsLead(home: string, m: ChannelMessage, now: Date = n
   return "forwarded";
 }
 
-/** One paired chat's message: a decision reply goes to the decision path; free text goes to the bots lead when
+/** One paired chat's message: a decision reply goes to the decision path; free text is journaled for the inbox
+ *  (P6-088: `channel.message` with the chat name and the label, never the text), then goes to the bots lead when
  *  forwarding is on, else the chat gets the help text. */
 export async function handleChannelMessage(home: string, bus: EventBus, m: ChannelMessage, now: Date = new Date()): Promise<void> {
   if (!("help" in parseReply(m.text))) {
     await replyToChat(home, bus, m, now);
     return;
   }
+  new Journal(home).append("channel.message", { channel: m.chat.channel, name: m.chat.name, label: m.label }, { source: `channel:${m.chat.channel}`, at: now });
   if (forwardToBotsLead(home, m, now) === "forwarded") return;
   await sendToChannel(home, bus, { channel: m.chat.channel, chat: m.chatId, text: HELP }, { kind: "human", id: `chat:${m.chat.id}` }, now);
 }
