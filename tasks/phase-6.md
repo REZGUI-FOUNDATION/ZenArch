@@ -107,7 +107,7 @@ Built after the other rows of phase 6 and before phase 7. Meant to be one of the
 |---|---|---|---|---|---|---|
 | P6-090 | Self-repair and learning from repairs: connection states, guardian, repair engine, incidents, learning (board 16/12/2026) | design | ✅ done | any | - | [design](../docs/design/P6-090-self-repair.md) |
 | P6-091 | Shared learning: a repair learned on one PC reaches the others by an open contribution, with consent and review, no hub and no telemetry (board idea, 16/12/2026) | design | ✅ done | any | P6-090 | [design](../docs/design/P6-091-shared-learning.md) |
-| P6-092 | UI: the connection states next to "Live": a pure state machine, tries counted, waits of 1, 2 and 4 s, and a Retry button | feat | 🟢 ready | any | P6-090 | [design](../docs/design/P6-090-self-repair.md) |
+| P6-092 | UI: the connection states next to "Live": a pure state machine, tries counted, waits of 1, 2 and 4 s, and a Retry button | feat | ✅ done | any | P6-090 | [design](../docs/design/P6-090-self-repair.md) |
 | P6-093 | The guardian: starts the server, gets its heartbeat, starts it again (3 times in 10 minutes), knows a wanted stop; its memory measured by a script | feat | ✅ done | any | P6-090 | [design](../docs/design/P6-090-self-repair.md) |
 | P6-094 | Safe mode: after repeated crashes the guardian serves one small page on the same port (reason, redacted log, Retry, start without plugins) | feat | ✅ done | any | P6-093 | [design](../docs/design/P6-090-self-repair.md) |
 | P6-095 | Core: the contract of a check and the first checks (sensors, index, audit log, plugins, adapters, disk, control documents), read only and bounded | feat | ✅ done | any | P6-090 | [design](../docs/design/P6-090-self-repair.md) |
