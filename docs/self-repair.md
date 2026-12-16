@@ -40,6 +40,8 @@ ZenArch tells you, and shows a short text: codes and numbers, no path, no messag
 
 The session is your own agent tool. The text goes where that tool sends its work.
 
+Its report comes back only if an autonomy rule lets that session call the tools of ZenArch ([autonomy.md](autonomy.md)). Without one, the policy stops the report, and the fault stays open.
+
 The answer is only text for you, unless it holds a repair made of steps ZenArch knows. ZenArch checks that repair. Then it asks you before it runs. The list of steps is short today, so most answers will be words.
 
 ## Where to see it
