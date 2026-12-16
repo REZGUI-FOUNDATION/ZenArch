@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Agents } from "./components/Agents.tsx";
 import { Connections } from "./components/Connections.tsx";
 import { Health } from "./components/Health.tsx";
@@ -73,7 +73,9 @@ function Cockpit({ live }: { live: Live }) {
   const tabs = screen === "health" ? withOpen(own, screen) : own;
   // The places only a phone has are never reached on a wide screen.
   const tab = screen === "inbox" || screen === "more" || screen === "captures" ? "needs" : screen;
-  useLayoutEffect(() => { if (phone || screen === "captures") scrollTo(0, 0); }, [phone, screen]);
+  // A new place starts at its top, not where the last one was left; a reload on a PC keeps its place.
+  const shown = useRef(screen);
+  useLayoutEffect(() => { if (phone || shown.current !== screen) scrollTo(0, 0); shown.current = screen; }, [phone, screen]);
   const [update, refreshUpdate] = useUpdate();
   const [jump, setJump] = useState(false);
   const [help, setHelp] = useState(false);
