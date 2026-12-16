@@ -1,0 +1,65 @@
+# Policy: modes, the deny list and what never changes
+
+The policy engine decides, for every tool call of an agent, whether it runs, asks you, or is refused. It is one pure function (`src/sensors/policy-engine.mjs`) that no plugin can replace or wrap. Design: [design/P2-030-policy-engine.md](design/P2-030-policy-engine.md), board answers in [design/P2-decisions.md](design/P2-decisions.md).
+
+## Two hooks
+| Hook | File | Prints |
+|---|---|---|
+| `PreToolUse` | `src/sensors/policy.mjs` | `deny` or `ask`, never `allow`. Sees every call, godmode included. Needs no server. A crash or timeout stops that one action (`onFailure: "block"`) |
+| `PermissionRequest` | `src/sensors/decide.mjs` | `allow` when the engine allows, `deny` when it refuses, else the decision card ([decisions.md](decisions.md)) |
+
+The agent tool's own mode and allow rules stay yours: an action they already allow does not ask again. Both hooks read the control state in `<home>/control/` ([control-state.md](control-state.md)). `zenarch setup --policy` installs the hook and plain `permissions.deny` rules for the file cases of D1 and D2 (opt-in until the live check P2-117).
+
+## Risk levels
+L0 reads only. L1 is an easy local change (an edit in a trusted project). L2 reaches outside the project or is unknown (shell, web, MCP, `git push`). L3 is large or hard to undo (spend, force push, delete outside the project, change permissions or hooks). L4 is the fixed deny list. A compound command takes the highest level of its parts; what cannot be split is L2 at least.
+
+## The two modes
+| | normal | godmode |
+|---|---|---|
+| When | the agent tool runs in any other mode | the agent tool runs in `bypassPermissions` and godmode is on in the policy |
+| L0 reads | allowed | allowed |
+| Edits | allowed in a trusted project, else ask | allowed |
+| L2 | asks, unless an autonomy rule or a remembered approval allows it | allowed |
+| L3 | always asks | allowed, except the three kinds below |
+| Still asks | | `spend`, `change-security-settings`, `change-autonomy` |
+
+godmode is per session, from that session's permission mode. When godmode is off in the policy, a session in `bypassPermissions` gets the normal rules. The `publish` floor holds in normal mode only (board answer 3).
+
+## Order of evaluation
+1. The fixed deny list: deny.
+2. The emergency stop ([halt.md](halt.md)): deny, in both modes.
+3. The personal deny list, then an autonomy rule that says deny ([autonomy.md](autonomy.md)): deny, in both modes.
+4. godmode: ask for the three kinds, allow the rest.
+5. normal, L3: ask. Then a remembered "always allow" for the same command in the same project: allow. Then the autonomy rules and their default table.
+
+## The fixed deny list
+No mode, setting, plugin or button lifts it. It is refused in both modes whatever the rules say.
+
+| ID | Refused |
+|---|---|
+| D1 | Reading, copying or sending the sign-in file of an agent tool (`~/.claude/.credentials.json`) |
+| D2 | Writing or deleting the control state, pending decisions, answers, audit log or policy inbox; reading the answer key or the server token ([decisions.md](decisions.md)) |
+| D3 | Answering a permission request, raising autonomy, turning godmode on or resuming after a stop in the human's place; starting an agent with `--dangerously-skip-permissions` or `bypassPermissions` |
+| D4 | Turning the protection off: removing the hook or its deny rules, `disableAllHooks` |
+| D5 | Wiping a disk or the home folder (`rm -rf /`, `rm -rf ~`, disk formatting tools) |
+| D6 | Controlling a safety-critical device: reserved for phase 9, matches nothing today |
+
+The code is `src/sensors/deny-list.mjs`. Tests: `test/deny-list.test.ts` and `test/deny-secret-read.test.ts`.
+
+## Your own lists
+- **Personal deny list** (`control/deny.json`): text that is refused in every mode. Starts empty, never enters a repository.
+- **Remembered approvals** (`control/approvals.json`): "Always allow here" on a card. One exact command in one project, never L3 or L4.
+- **Autonomy rules** ([autonomy.md](autonomy.md)): per agent, project and kind.
+
+All three change only from the human source, and each change is audited.
+
+## Watching, then on
+For the first three days the policy only watches: the fixed lists hold, and what would have asked is counted per rule (Settings shows the counts). You turn it on with one confirm; it never turns itself on. A damaged settings file never widens anything: a damaged policy turns godmode off, damaged rules are ignored, a damaged personal deny list makes every action ask, a damaged stop file reads as stopped.
+
+## What never changes
+- Only the human source changes the policy, godmode or the lists, or resumes after a stop. Agents, automations and devices are refused and audited (`policy.refused`, `halt.refused`).
+- Nothing here closes a session or kills an agent tool that already started.
+- Every decision the hook acts on is one inbox line (time, session, tool, level, rule, decision) with no command text, moved by the server into the hash-chained audit log.
+
+## What this cannot do
+It reads the tool call, not what a program does inside. A script that reads a protected file by itself, a path built at run time, a wildcard, a link or another OS user are outside a pattern check. The real walls are outside ZenArch: a separate OS user, a container or a VM for the agent. See [threat-model.md](threat-model.md).
