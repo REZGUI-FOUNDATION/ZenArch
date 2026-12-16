@@ -16,7 +16,7 @@ export type AuditFn = (entry: { action: string; target: string; detail: unknown 
 
 const listOf = (v: unknown): string[] => (Array.isArray(v) ? v.filter((p): p is string => typeof p === "string" && path.isAbsolute(p)).slice(0, MAX_SOURCES) : []);
 
-/** The sources; a missing or broken document means none, so nothing is read. */
+/** The sources; a missing or wrong-shaped document means none, so nothing is read. */
 export function readLife(home: string): LifeSources {
   const doc = readDoc(home, LIFE_DOC);
   const d = typeof doc === "object" && doc !== null ? (doc as Record<string, unknown>) : {};
