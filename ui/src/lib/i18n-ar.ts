@@ -3,6 +3,7 @@ import type { Key } from "./i18n.ts";
 import { arrivedAr } from "./i18n-arrived.ts";
 import { attentionAr } from "./i18n-attention.ts";
 import { botsAr } from "./i18n-bots.ts";
+import { captureAr } from "./i18n-capture.ts";
 import { connectAr } from "./i18n-connect.ts";
 import { haltAr } from "./i18n-halt.ts";
 import { inboxAr } from "./i18n-inbox.ts";
@@ -15,7 +16,7 @@ import { wizardAr } from "./i18n-wizard.ts";
 
 export const ar: Record<Key, string> = {
   ...inboxAr, ...haltAr, ...phoneAr, ...policyAr, ...reviewAr, ...modeAr,
-  ...wizardAr, ...placesAr,
+  ...wizardAr, ...placesAr, ...captureAr,
   ...arrivedAr, ...attentionAr, ...botsAr, ...connectAr,
   "tab.command": "القيادة",
   "tab.sessions": "الجلسات",

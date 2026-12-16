@@ -5,6 +5,7 @@ import { ar } from "./i18n-ar.ts";
 import { arrivedEn } from "./i18n-arrived.ts";
 import { attentionEn } from "./i18n-attention.ts";
 import { botsEn } from "./i18n-bots.ts";
+import { captureEn } from "./i18n-capture.ts";
 import { connectEn } from "./i18n-connect.ts";
 import { haltEn } from "./i18n-halt.ts";
 import { inboxEn } from "./i18n-inbox.ts";
@@ -19,7 +20,7 @@ export type Lang = "en" | "ar";
 
 const en = {
   ...inboxEn, ...haltEn, ...phoneEn, ...policyEn, ...reviewEn, ...modeEn,
-  ...wizardEn, ...placesEn,
+  ...wizardEn, ...placesEn, ...captureEn,
   ...arrivedEn, ...attentionEn, ...botsEn, ...connectEn,
   "tab.command": "Command",
   "tab.sessions": "Sessions",

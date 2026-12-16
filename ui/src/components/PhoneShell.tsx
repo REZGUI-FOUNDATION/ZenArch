@@ -1,5 +1,5 @@
 // The shell of the phone layout (P6-005, board 16/12/2026: A): a slim top bar that stays in view with the title, the
-// link state and the emergency stop, and the bottom bar with the four places. The current place is told by a filled
+// link state, the capture button (P6-066) and the emergency stop, and the bottom bar with the four places. The current place is told by a filled
 // icon holder, a heavier word and aria-current, never by colour alone. While a text field has the on-screen keyboard
 // the bottom bar steps aside (styles.css), so it never covers the field.
 import { ChevronLeft, Compass, Ellipsis, Inbox, Mail } from "lucide-react";
@@ -8,15 +8,16 @@ import type { Key, T } from "../lib/i18n.ts";
 import { badge, placeOf, PLACES } from "../lib/places.ts";
 import type { PlaceId, Screen } from "../lib/places.ts";
 import type { LinkStatus } from "../lib/stream.ts";
+import { CaptureButton } from "./CaptureButton.tsx";
 import { Mark } from "./Mark.tsx";
 import { Shape } from "./Status.tsx";
 import { StopButton } from "./StopButton.tsx";
 
 const ICON: Record<PlaceId, LucideIcon> = { needs: Inbox, command: Compass, inbox: Mail, more: Ellipsis };
 
-interface HeadProps { screen: Screen; link: LinkStatus; linkWord: string; needs: number; t: T }
+interface HeadProps { screen: Screen; link: LinkStatus; linkWord: string; needs: number; projects: readonly (string | undefined)[]; onKept: () => void; t: T }
 
-export function PhoneHeader({ screen, link, linkWord, needs, t }: HeadProps) {
+export function PhoneHeader({ screen, link, linkWord, needs, projects, onKept, t }: HeadProps) {
   const under = placeOf(screen) === "more" && screen !== "more";
   return (
     <header className="sticky top-0 z-30 flex min-h-(--head) flex-wrap items-center gap-2.5 border-b border-hairline bg-paper px-4 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-2">
@@ -31,6 +32,7 @@ export function PhoneHeader({ screen, link, linkWord, needs, t }: HeadProps) {
         </p>
         <p className="sr-only" aria-live="polite">{needs > 0 ? t("top.waitSome", { n: needs }) : t("top.waitNone")}</p>
       </div>
+      <CaptureButton projects={projects} onKept={onKept} t={t} />
       <StopButton t={t} compact />
     </header>
   );
