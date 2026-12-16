@@ -29,7 +29,7 @@ Every workflow follows the same supply-chain rules: actions pinned to a full com
 | Dependency and action updates (7-day cooldown) | Dependabot | weekly |
 | Auto-merge Dependabot patch and minor updates once the ruleset's required checks pass (kill switch for new requests: variable `ZEN_AUTOMERGE_DEPS=false`; cancel a pending one with `gh pr merge --disable-auto <number>`) | [fetch-metadata](https://github.com/dependabot/fetch-metadata) + `gh` | `.github/workflows/dependabot-automerge.yml` |
 | Lock issues and pull requests closed for 90 days | [lock-threads](https://github.com/dessant/lock-threads) | daily |
-| Welcome first issue and first pull request | [first-interaction](https://github.com/actions/first-interaction) | on open |
+| Welcome first issue | [first-interaction](https://github.com/actions/first-interaction) | on open |
 | Mark, then close, inactive items (exempt: security, blocked, good first issue, help wanted, milestones) | [stale](https://github.com/actions/stale) | daily |
 | Software bill of materials on each release | [sbom-action](https://github.com/anchore/sbom-action) | release published |
 | `@claude` in issues and pull requests (users with write access only) | claude-code-action | on comment |

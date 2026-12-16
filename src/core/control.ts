@@ -100,19 +100,34 @@ export function appendRecord(home: string, name: string, input: { source: Source
   return record;
 }
 
-/** The parsed document, or undefined when it is missing or not JSON. The caller checks its shape and `v`. */
-export function readDoc(home: string, name: string): unknown {
-  const text = readText(controlPath(home, name, ".json"));
-  if (text === undefined) return undefined;
-  try {
-    return JSON.parse(text) as unknown;
-  } catch {
-    return undefined;
+/** A document that is there but is not one JSON object (P4-064). Never read as empty, never written over. */
+export class DamagedDocument extends Error {
+  override name = "DamagedDocument";
+  constructor(doc: string) {
+    super(`${CONTROL_DIR}/${doc}.json is damaged: it is not valid JSON. ZenArch leaves it as it is and changes nothing in it. Restore it from a backup.`);
   }
 }
 
-/** Write a document whole: a temp file, flushed, then renamed over the old one. */
+/**
+ * The parsed document, or undefined when the file is missing. Throws DamagedDocument when the file is there but is
+ * not one JSON object: the caller must not take it for "not set". The caller checks the fields and `v`.
+ */
+export function readDoc(home: string, name: string): unknown {
+  const text = readText(controlPath(home, name, ".json"));
+  if (text === undefined) return undefined;
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    throw new DamagedDocument(name);
+  }
+  if (typeof value !== "object" || value === null || Array.isArray(value)) throw new DamagedDocument(name);
+  return value;
+}
+
+/** Write a document whole: a temp file, flushed, then renamed over the old one. A damaged old one is never replaced. */
 export function writeDoc(home: string, name: string, value: { v: number }): void {
+  readDoc(home, name); // every writer passes here, so no caller can drop what a damaged file still holds
   const tmp = controlPath(home, name, ".json.tmp");
   ensureDir(home);
   const fd = openSync(tmp, "w", 0o600);
