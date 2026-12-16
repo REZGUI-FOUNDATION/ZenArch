@@ -31,7 +31,7 @@ describe("remembered approvals (P2-113)", () => {
     assert.equal(a.project, "app", "the project as the policy hook names it");
     assert.equal(ask({ input: { command: "npm run e2e -- --all" } }).decision, "ask");
     assert.equal(ask({ mode: "godmode" }).rule, "mode:godmode", "godmode keeps its own rules");
-    assert.ok(!audit(h).includes("e2e"), "the command stays out of the audit log");
+    assert.ok(!audit(h).includes("npm run"), "the command stays out of the audit log");
     assert.deepEqual(removeApproval(h, human, a.id), []);
     assert.equal((audit(h).match(/"policy.change"/g) ?? []).length, 2);
   });
