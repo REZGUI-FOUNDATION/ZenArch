@@ -2,7 +2,7 @@
 // so `zenarch` opens the running cockpit already signed in instead of failing on a busy port.
 // Both files are the user's own, like any CLI credential; deleting auth-token signs every browser out.
 import { randomBytes } from "node:crypto";
-import { chmodSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import path from "node:path";
 import { BIND_HOST, DEFAULT_PORT } from "./http.ts";
@@ -40,6 +40,50 @@ export function stableToken(home: string): string {
   const t = randomBytes(32).toString("base64url");
   writePrivate(file, `${t}\n`);
   return t;
+}
+
+/** The token in <home>/auth-token, or undefined when the file is missing or damaged. */
+export function readTokenFile(home: string): string | undefined {
+  try {
+    const t = readFileSync(path.join(home, TOKEN_FILE), "utf8").trim();
+    return TOKEN_RE.test(t) ? t : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * A new server token (P2-121, #333): written to auth-token with a rename, and to server.json when it exists, so
+ * `zenarch` opens the running cockpit signed in. The running server reads the file for each request, so every
+ * old cookie is refused at once. Returns whether a server.json was updated.
+ */
+export function rotateToken(home: string): { updatedServerFile: boolean } {
+  const t = randomBytes(32).toString("base64url");
+  const file = path.join(home, TOKEN_FILE);
+  writePrivate(`${file}.tmp`, `${t}\n`);
+  renameSync(`${file}.tmp`, file);
+  const info = readServerFile(home);
+  if (info !== undefined) writeServerFile(home, { ...info, token: t });
+  return { updatedServerFile: info !== undefined };
+}
+
+/** The running server token source: the file when it is valid (checked when it changes), else the last good token (first the start token). */
+export function liveTokenReader(home: string, start: string): () => string {
+  let stamp = "";
+  let cached = start;
+  return () => {
+    try {
+      const s = statSync(path.join(home, TOKEN_FILE));
+      const now = `${s.mtimeMs}:${s.size}`;
+      if (now !== stamp) {
+        stamp = now;
+        cached = readTokenFile(home) ?? cached; // a damaged file never brings an older token back
+      }
+    } catch {
+      // no file: the start token stands
+    }
+    return cached;
+  };
 }
 
 export function writeServerFile(home: string, info: ServerInfo): void {

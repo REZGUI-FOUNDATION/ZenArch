@@ -48,6 +48,7 @@ import { autonomyRoute } from "./autonomy-route.ts";
 import { policyRoute } from "./policy-route.ts";
 import { connectClaudeRoute, connectFile } from "./connect-claude.ts";
 import { connectUndoRoute } from "./connect-claude-undo.ts";
+import { liveTokenReader } from "./server-file.ts";
 import { haltRoute } from "./halt-route.ts";
 import { connectRoute } from "./connect-route.ts";
 import { PairingCodes } from "../core/phones.ts";
@@ -148,6 +149,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
     home: options.home,
     ...(port === undefined ? {} : { port }),
     ...(options.token === undefined ? {} : { token: options.token }),
+    ...(options.token === undefined ? {} : { liveToken: liveTokenReader(options.home, options.token) }),
     activity,
     connect: connectRoute(options.home, undefined, pairing),
     routes: [...routes, staticRoute(uiDir)],
