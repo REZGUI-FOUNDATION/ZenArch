@@ -2,6 +2,9 @@
 // need the human grows (never twice within a minute). The count is recomputed only when the journal or the control
 // state changed, or once a minute; with no opted-in phone the tick does nothing but read the small phones file.
 import { alertsFromSitrep } from "../core/attention.ts";
+import { countPushable, urgencyOf } from "../core/push-attention.ts";
+import type { Counted } from "../core/push-attention.ts";
+import { readQuiet } from "../core/quiet-hours.ts";
 import { pushTargets } from "../core/phones.ts";
 import { PushPacer, sendNeedsYouPush } from "../core/push.ts";
 import type { Post } from "../core/push.ts";
@@ -15,19 +18,20 @@ const RECOUNT_MS = 60_000;
 export interface PushWatchOptions {
   everyMs?: number;
   post?: Post;
-  /** The count that grows when something needs the human. Default: every alert of the situation report. */
-  count?: (home: string, now: Date) => number;
+  /** The count that grows when something needs the human, and the highest level in it. Default: the alerts of the situation
+   *  report that their attention level lets notify and the quiet hours let through now (P6-008). */
+  count?: (home: string, now: Date) => Counted;
   now?: () => Date;
 }
 
-export const defaultCount = (home: string, now: Date): number => alertsFromSitrep(currentSitrep(home, now, false)).length;
+export const defaultCount = (home: string, now: Date): Counted => countPushable(alertsFromSitrep(currentSitrep(home, now, false)), readQuiet(home), now);
 
 export class PushWatch {
   readonly #home: string;
   readonly #options: PushWatchOptions;
   readonly #pacer = new PushPacer();
   #seen = "";
-  #count = 0;
+  #count: Counted = { count: 0 };
   #countedAt = 0;
 
   constructor(home: string, options: PushWatchOptions = {}) {
@@ -45,9 +49,9 @@ export class PushWatch {
       this.#countedAt = now.getTime();
       this.#count = (this.#options.count ?? defaultCount)(this.#home, now);
     }
-    if (!this.#pacer.due(this.#count, now.getTime())) return false;
-    this.#pacer.sent(this.#count, now.getTime());
-    await sendNeedsYouPush(this.#home, now, this.#options.post);
+    if (!this.#pacer.due(this.#count.count, now.getTime())) return false;
+    this.#pacer.sent(this.#count.count, now.getTime());
+    await sendNeedsYouPush(this.#home, now, this.#options.post, urgencyOf(this.#count.top));
     return true;
   }
 }
