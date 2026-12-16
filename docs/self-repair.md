@@ -1,0 +1,70 @@
+# When ZenArch repairs itself
+
+ZenArch checks its own parts, repairs what it safely can, and asks you about the rest. It uses no model for this. Each repair is checked afterwards by the same check that found the fault. If the fault is still there, ZenArch puts back what it changed where it can, and tries the next repair.
+
+Design, with the reasons: [P6-090](design/P6-090-self-repair.md). The rules of the policy: [policy.md](policy.md).
+
+## What it repairs alone
+| Fault | What ZenArch does |
+|---|---|
+| The server crashed or froze | A small guardian starts it again. If it does not stay up, a safe page opens on the same address, with Retry |
+| The last line of the audit log is cut, or the PC clock went back | It starts a new file and says why. No line is ever deleted ([audit.md](audit.md)) |
+| A settings file of ZenArch is damaged | Some files come back by a fixed repair, never looser than before: stopped, godmode off, nothing allowed ([control-state.md](control-state.md)) |
+| The index is damaged | It removes the index. The journal holds everything, and the next reader builds the index again |
+| A connected tool stops answering | It tries once more, then asks less often |
+| An isolated plugin crashed too often | One clean start |
+
+After three tries in ten minutes it stops trying, sets the part aside and tells you. A damaged file is kept beside the new one, except the index.
+
+## What it asks first
+- **Anything outside ZenArch's own folder**, such as putting its hooks back into your agent tool's settings. You may let this run alone in godmode with the setting `repairOutside`. New or changed hooks still ask.
+- **A damaged file that may hold a protection or your own work.** ZenArch shows that it has a good copy, and waits.
+- **Every repair that did not come from the core**: one learned on this PC, or one shared by the community. It asks each time.
+- **After five successes in a row** ZenArch may propose to stop asking for one repair. It changes only with your yes, and one click takes it back. Two failures in a row make a repair ask again.
+
+## What it only tells you
+A disk that is almost full, a settings file of your agent tool it cannot read, hooks that went silent, a damaged file with no good copy. It deletes nothing to make space.
+
+**The same fault three times** is a warning, also when each repair worked: something keeps causing it.
+
+## What it never does
+In any mode, also when you ask:
+- loosen a protection, a deny list, a permission or a trusted folder;
+- delete a log;
+- end an agent session;
+- touch a key or spend money;
+- run a command that came from a repair. A repair is a list of names, and the steps behind the names are in ZenArch's code.
+
+## A fault it does not know
+ZenArch tells you, and shows a short text: codes and numbers, no path, no message, no secret. If you say yes, that text goes to a session you marked as lead ([lead.md](lead.md)). ZenArch starts no session and no model by itself, so with no connected lead it has nothing to offer and says so.
+
+The session is your own agent tool. The text goes where that tool sends its work.
+
+The answer is only text for you, unless it holds a repair made of steps ZenArch knows. ZenArch checks that repair. Then it asks you before it runs. The list of steps is short today, so most answers will be words.
+
+## Where to see it
+- The Health page shows each part, what waits for you, the last repairs and what ZenArch learned. Its UI is task P6-109; until it is there, `GET /api/health` holds the same data.
+- Every repair that changes something is in the audit log, before it runs.
+
+## How to turn it off
+| To stop | Do this |
+|---|---|
+| Starting again after a crash | Settings, "Start again after a crash", or start with `zenarch --no-guardian` |
+| Repairs, for now | The emergency stop ([halt.md](halt.md)). It also stops everything else. Only a try that changes nothing goes on |
+| Repairs that run alone, for good | An autonomy rule ([autonomy.md](autonomy.md)): `{ "agent": "repair", "kind": "call-mcp-tool", "decision": "ask" }`. With `deny` no repair that changes something runs. Saving replaces all your rules, so send the others too |
+| Repairs from the community | Turn off one, or all of them, on the Health page |
+| Repairs outside its folder in godmode | Set `repairOutside` to `ask`. This is the default |
+
+ZenArch goes on checking, and goes on telling you.
+
+## Help develop ZenArch
+A repair your PC learned, and that worked five times, can help others. Three choices in Settings (its UI is task P6-103):
+- **Ask me each time** (the start). You see the exact file. Share opens the project's public form in your browser, and you send it there yourself.
+- **Always share.** ZenArch opens the public issue through `gh`, the GitHub tool you signed in to, under your name. At most three a week. Every one is listed with its link.
+- **Never.** Nobody is told that you refused.
+
+**What is in the file:** the part, the symptom, the cause, the names of the steps, how often it worked, the system family, two version numbers, and two plain lines you may edit. **What is never in it:** a path, a name, a time, a message, a log line or a key. Do not write a name in the two lines: ZenArch cannot recognise every name.
+
+A person reads each shared repair before it enters ZenArch. It reaches other people only with a release, and there it asks first. Details: [P6-091](design/P6-091-shared-learning.md) and [repairs/README.md](../repairs/README.md).
+
+Nothing is sent before your choice, and nothing is counted. See [PRIVACY.md](../PRIVACY.md).
