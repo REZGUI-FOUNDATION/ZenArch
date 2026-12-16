@@ -21,6 +21,7 @@ import { readRateLimits } from "./source.ts";
 import { Registry } from "../core/registry.ts";
 import { Health } from "../core/repair/check.ts";
 import { checkContext } from "../core/repair/checks.ts";
+import { RepairEngine } from "../core/repair/engine.ts";
 import { LiveParts } from "../core/repair/live.ts";
 import { startServer } from "./http.ts";
 import type { Activity, Route, RunningServer } from "./http.ts";
@@ -94,6 +95,8 @@ export interface Serving {
   readonly phone: PhoneListener | undefined;
   /** The state of each part of ZenArch (P6-095): `current()` reads it, `run()` checks again. */
   readonly health: Health;
+  /** The repair engine (P6-096): `state()` reads, `answer()` and `retry()` are for the human, `signal()` for a failure. */
+  readonly repairs: RepairEngine;
   stop(): Promise<void>;
 }
 
@@ -175,21 +178,24 @@ export async function serve(options: ServeOptions): Promise<Serving> {
     })();
   };
   checker?.start();
-  // The checks run once the server answers, then at a slow pace (P6-095). They only read.
+  // The checks run once the server answers, then at a slow pace (P6-095), and the engine repairs what it may (P6-096).
   // A server given its own projects folder (demo, tests) reads the settings beside it, never the user's real file.
   const settingsFile = options.projectsDir === undefined ? connectFile() : path.join(path.dirname(options.projectsDir), "settings.json");
-  const health = new Health(checkContext(options.home, { live, settingsFile }));
-  void health.start();
+  const checks = checkContext(options.home, { live, settingsFile });
+  const health = new Health(checks);
+  const repairs = new RepairEngine(checks, health);
+  void repairs.start();
   const serving: Serving = {
     server,
     health,
+    repairs,
     get phone() {
       return phones.listener;
     },
     async stop() {
       await phones.stop();
       checker?.stop();
-      health.stop();
+      repairs.stop();
       cleaner.stop();
       policyInbox.stop();
       recurring.stop();
