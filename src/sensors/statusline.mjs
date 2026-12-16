@@ -22,11 +22,12 @@
 //    the usual install folders) is [TO VERIFY]. We never take a bare `bash` from PATH, which can be WSL's.
 //  - [TO VERIFY] whether Claude Code falls back to powershell.exe or pwsh, and with which flags.
 
-import { mkdirSync, renameSync, writeFileSync, readFileSync, statSync } from "node:fs";
+import { mkdirSync, writeFileSync, readFileSync, statSync } from "node:fs";
 import { spawn, spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { dataHome } from "./observe.mjs";
+import { replaceFile } from "./replace-file.mjs";
 
 const MAX_INPUT_BYTES = 1024 * 1024;
 const CHILD_TIMEOUT_MS = 2000;
@@ -54,7 +55,7 @@ export function saveRateLimits(home, limits, now = new Date()) {
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   const temp = path.join(dir, `rate-limits.${process.pid}.tmp`);
   writeFileSync(temp, `${JSON.stringify({ ts: now.toISOString(), rate_limits: limits })}\n`, { mode: 0o600 });
-  renameSync(temp, path.join(dir, "rate-limits.json"));
+  replaceFile(temp, path.join(dir, "rate-limits.json"));
 }
 
 const SESSION_ID = /^[A-Za-z0-9_-]{1,128}$/;
@@ -93,7 +94,7 @@ export function saveSessionLine(home, session, line, now = new Date()) {
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   const temp = path.join(dir, `${session}.${process.pid}.tmp`);
   writeFileSync(temp, `${JSON.stringify({ ts: now.toISOString(), ...line })}\n`, { mode: 0o600 });
-  renameSync(temp, path.join(dir, `${session}.json`));
+  replaceFile(temp, path.join(dir, `${session}.json`));
 }
 
 /** Git Bash for this Windows machine, or undefined. `exists` is injected so tests need no real install. */
