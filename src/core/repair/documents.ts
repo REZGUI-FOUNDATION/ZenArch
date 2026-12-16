@@ -4,7 +4,8 @@
 //   safe     a policy document: a value that `isStrict` proves is no looser than the safe reading of the damaged one
 //   uncut    a harmless document whose damaged text is the beginning of the last good copy: the copy
 //   restore  anything else: the last good copy, and only after the human said yes
-import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, writeSync } from "node:fs";
+import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, rmSync, writeSync } from "node:fs";
+import { replaceFile } from "../../sensors/replace-file.mjs";
 import { randomBytes } from "node:crypto";
 
 import { loadPolicySettings, parsePolicy } from "../../sensors/policy-settings.mjs";
@@ -66,7 +67,7 @@ function replace(home: string, name: string, text: string | undefined, now: Date
     } finally {
       closeSync(fd);
     }
-    renameSync(`${to}.tmp`, to);
+    replaceFile(`${to}.tmp`, to);
   };
   const old = readFileSync(file);
   // Looked at again at the last moment: the human may have repaired it by hand since the check.

@@ -4,10 +4,11 @@
 // writeAnswer() (P2-003) is the one write: the answer file the hook waits for, signed with the key of
 // decisions/answer.key (P2-119); the server makes a new key at each start.
 import { randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { answerMac, newKey, readKey } from "../sensors/answer-mac.mjs";
 import { resolveInside } from "./paths.ts";
+import { replaceFile } from "../sensors/replace-file.mjs";
 
 export interface PendingDecision {
   id: string;
@@ -107,6 +108,6 @@ export function writeAnswer(home: string, id: string, behavior: Behavior, messag
   mkdirSync(path.dirname(answer), { recursive: true, mode: 0o700 });
   const temp = `${answer}.${process.pid}.${randomBytes(4).toString("hex")}.tmp`;
   writeFileSync(temp, `${JSON.stringify(body)}\n`, { mode: 0o600 });
-  renameSync(temp, answer);
+  replaceFile(temp, answer);
   return "ok";
 }

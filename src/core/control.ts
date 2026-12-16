@@ -4,9 +4,10 @@
 //                  leaves the old or the new document, never half of one (small state: limits, autonomy)
 //   <name>.jsonl   one append-only record log; the current state is a pure fold of it (tasks, locks, receipts)
 // The index rebuild never reads or writes this folder. No secret is ever stored here.
-import { appendFileSync, chmodSync, closeSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, writeSync } from "node:fs";
+import { appendFileSync, chmodSync, closeSync, fsyncSync, mkdirSync, openSync, readFileSync, writeSync } from "node:fs";
 import { keepCopy } from "./control-copies.ts";
 import { resolveInside } from "./paths.ts";
+import { replaceFile } from "../sensors/replace-file.mjs";
 
 export const CONTROL_DIR = "control";
 /** Document and log names are fixed by the core; no request picks a path. */
@@ -144,6 +145,6 @@ export function writeDoc(home: string, name: string, value: { v: number }): void
     closeSync(fd);
   }
   chmodSync(tmp, 0o600);
-  renameSync(tmp, controlPath(home, name, ".json"));
+  replaceFile(tmp, controlPath(home, name, ".json"));
   keepCopy(home, name, text); // for a repair, should this file be damaged later (P6-098)
 }
