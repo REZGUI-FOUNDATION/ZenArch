@@ -55,9 +55,17 @@ function readJson(file) {
 /** The budget stops file is read only up to this size (P4-041): the server writes at most 100 short entries. */
 export const MAX_STOPS_BYTES = 64 * 1024;
 
-/** The stops from parsed JSON: `{ v: 1, stops: { "session:<id>": reason } }`; undefined when it is not one. Pure. */
-export function parseStops(value) {
+/** A stops document older than this is ignored: the server that wrote it is off, and a stop must not outlive its reason. */
+export const STOPS_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * The stops from parsed JSON: `{ v: 1, at: ISO time, stops: { "session:<id>": reason } }`; undefined when it is not one.
+ * A document with no valid time, or older than 24 hours, gives no stop. Pure.
+ */
+export function parseStops(value, now = new Date()) {
   if (value === null || typeof value !== "object" || value.v !== 1 || value.stops === null || typeof value.stops !== "object" || Array.isArray(value.stops)) return undefined;
+  const at = typeof value.at === "string" ? Date.parse(value.at) : Number.NaN;
+  if (Number.isNaN(at) || now.getTime() - at > STOPS_MAX_AGE_MS) return {};
   const out = {};
   for (const [agent, reason] of Object.entries(value.stops)) if (typeof reason === "string" && reason !== "") out[agent] = reason.slice(0, 200);
   return out;
@@ -71,7 +79,7 @@ export function agentOf(sessionId) {
 const list = (value, key) => (value !== null && typeof value === "object" && value.v === 1 && Array.isArray(value[key]) ? value[key] : undefined);
 
 /** Read the four documents under `<data>/control/`. Never throws. */
-export function loadPolicySettings(data) {
+export function loadPolicySettings(data, now = new Date()) {
   const dir = path.join(data, "control");
   const damaged = [];
   const read = (name, parse, fallback) => {
@@ -94,7 +102,7 @@ export function loadPolicySettings(data) {
   let stops = {};
   try {
     const file = path.join(dir, "budget-stops.json");
-    if (statSync(file).size <= MAX_STOPS_BYTES) stops = parseStops(JSON.parse(readFileSync(file, "utf8"))) ?? {};
+    if (statSync(file).size <= MAX_STOPS_BYTES) stops = parseStops(JSON.parse(readFileSync(file, "utf8")), now) ?? {};
     else damaged.push("budget-stops");
   } catch (err) {
     if (err?.code !== "ENOENT") damaged.push("budget-stops");

@@ -129,7 +129,7 @@ describe("the engine and the hook refuse the next request of a stopped session",
 
   it("the policy hook denies the stopped session in both modes, writes the inbox line, and spares the others", () => {
     const home = tempHome();
-    writeFileSync(path.join(home, "control", `${STOPS_DOC}.json`), JSON.stringify({ v: 1, stops }));
+    writeFileSync(path.join(home, "control", `${STOPS_DOC}.json`), JSON.stringify({ v: 1, at: new Date().toISOString(), stops }));
     for (const mode of ["default", "bypassPermissions"]) {
       const r = run(home, call("s1", "Read", { file_path: "a.ts" }, mode));
       assert.equal(r?.hookSpecificOutput.permissionDecision, "deny");
@@ -146,7 +146,7 @@ describe("the engine and the hook refuse the next request of a stopped session",
     const file = path.join(home, "control", `${STOPS_DOC}.json`);
     writeFileSync(file, "{ nope");
     assert.deepEqual([loadPolicySettings(home).settings.stops, loadPolicySettings(home).damaged], [{}, ["budget-stops"]]);
-    writeFileSync(file, JSON.stringify({ v: 1, stops: { "session:s1": "x".repeat(MAX_STOPS_BYTES) } }));
+    writeFileSync(file, JSON.stringify({ v: 1, at: new Date().toISOString(), stops: { "session:s1": "x".repeat(MAX_STOPS_BYTES) } }));
     assert.deepEqual([loadPolicySettings(home).settings.stops, loadPolicySettings(home).damaged], [{}, ["budget-stops"]]);
   });
 });
