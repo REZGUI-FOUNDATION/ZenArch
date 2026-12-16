@@ -7,7 +7,7 @@ A webhook is a connection of the kind `webhook`, with its own token. Nothing exi
 - **Add one** with `POST /api/connections` and `{ name, kind: "webhook" }` from the cockpit (the connections routes, human only). The token is shown once; only its hash is kept. Revoke it like any connection. A button for it on the Agents tab may not exist yet [TO VERIFY].
 - **Call it:** `POST /connect/hook` with the token in the `x-zenarch-connection` header or as `Authorization: Bearer <token>`. Only a webhook token works here, and it works nowhere else.
 - **Limits:** `application/json` or `text/plain`, at most 64 KiB, 30 calls a minute per hook (429 beyond). A request that carries an `Origin` header or comes cross-site is refused (403): webhooks come from programs, not web pages.
-- **Reach:** the `127.0.0.1` listener, and the phone listener when it is on. No public address.
+- **Reach:** the `127.0.0.1` listener only. The phone listener does not serve it, and there is no public address.
 - **What is kept:** one journal record `webhook.received` per call: the hook, its name, the size, a label and the body. The body goes through the secret scanner first (each hit becomes `[redacted]`, and the record is S3 when anything was found, else S2) and is cut at 16 KiB.
 - **It never acts.** A call adds one record and reads nothing back. It cannot start anything, and an autonomy rule cannot turn it into an action.
 

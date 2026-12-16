@@ -1,5 +1,5 @@
 // <home>/logs/server.log: what the server says when no terminal shows it (#169). Rotated once at 1 MB.
-import { closeSync, fstatSync, mkdirSync, openSync, readSync, renameSync, statSync } from "node:fs";
+import { chmodSync, closeSync, fstatSync, mkdirSync, openSync, readSync, renameSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 import { stripVTControlCharacters } from "node:util";
@@ -12,16 +12,22 @@ export function logFile(home: string): string {
   return path.join(home, "logs", "server.log");
 }
 
-/** The log, open for appending. The caller closes the descriptor. */
+/** The log, open for appending, owner-only on POSIX: it holds the start address with its token. The caller closes the descriptor. */
 export function openLog(home: string): number {
   const file = logFile(home);
-  mkdirSync(path.dirname(file), { recursive: true });
+  mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
   try {
     if (statSync(file).size > LOG_LIMIT) renameSync(file, `${file}.1`);
   } catch {
     // No log yet.
   }
-  return openSync(file, "a");
+  const fd = openSync(file, "a", 0o600);
+  try {
+    chmodSync(file, 0o600); // a log made by an older version
+  } catch {
+    // Not ours to change: the log still works.
+  }
+  return fd;
 }
 
 /**

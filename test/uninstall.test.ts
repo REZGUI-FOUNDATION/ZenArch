@@ -1,6 +1,6 @@
 // zenarch uninstall (P1-065): plan first, then autostart off, icon off, hooks removed with a backup.
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -77,4 +77,15 @@ test("an earlier yes to the sensors becomes a removal; nothing else in the data 
   assert.equal(readAccepted(s.deps.home, defaultSensorPaths()), "no");
   assert.equal(readFileSync(path.join(s.deps.home, "control", "limits.json"), "utf8"), limits);
   assert.deepEqual(readdirSync(path.join(s.deps.home, "control")).filter((n) => n.endsWith(".json")).sort(), ["limits.json", "sensors-accepted.json"]);
+});
+
+test("--yes names the chat plugin's own removal commands, only when zenarch channel was used", () => {
+  const without = setup(true);
+  runUninstall(["--yes"], without.io, without.deps);
+  assert.doesNotMatch(without.out.join("\n"), /plugin uninstall/);
+  const used = setup(true);
+  mkdirSync(path.join(used.deps.home, "claude-marketplace"), { recursive: true });
+  assert.equal(runUninstall(["--yes"], used.io, used.deps), 0);
+  assert.match(used.out.join("\n"), /claude plugin uninstall zenarch@zenarch-local/);
+  assert.match(used.out.join("\n"), /marketplace remove zenarch-local/);
 });
