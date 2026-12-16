@@ -1,6 +1,6 @@
 // "More" on the phone (P6-005): every other tab as a full-width row, then the view level, the theme, the language,
 // the mode switch and the problem report. The same controls and the same preferences as the wide screen.
-import { ChevronRight, Search } from "lucide-react";
+import { ChevronRight, Paperclip, Search } from "lucide-react";
 import type { SetPrefs } from "../hooks/usePrefs.ts";
 import type { Key, Lang, T } from "../lib/i18n.ts";
 import { moreTabs } from "../lib/places.ts";
@@ -32,6 +32,7 @@ export function PhoneMore({ tabs, counts, prefs, set, onJump, paired, t }: Props
               </li>
             );
           })}
+          <li><a href="#captures" className={row}><Paperclip size={20} strokeWidth={1.75} className="shrink-0 text-stone" aria-hidden />{t("tab.captures")}<ChevronRight size={18} className="ms-auto shrink-0 text-stone rtl:rotate-180" aria-hidden /></a></li>
           <li><button type="button" onClick={onJump} className={row}><Search size={20} strokeWidth={1.75} className="shrink-0 text-stone" aria-hidden />{t("jump.title")}</button></li>
         </ul>
       </nav>

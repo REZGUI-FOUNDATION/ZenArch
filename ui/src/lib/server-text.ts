@@ -20,3 +20,26 @@ export function blockerText(blocker: string, t: Tr): string {
   const m = /^silent for (\d+) min$/.exec(blocker);
   return m ? t("blocker.silent", { n: m[1]! }) : blocker;
 }
+
+const TITLES: readonly (readonly [RegExp, Key])[] = [
+  [/^(.+) waits for an answer$/, "arrived.t.decision"],
+  [/^A step for you in (.+)$/, "arrived.t.step"],
+  [/^A message from a paired chat$/, "arrived.t.pairedChat"],
+  [/^A message from (.+)$/, "arrived.t.message"],
+  [/^A webhook call from a webhook$/, "arrived.t.someWebhook"],
+  [/^A webhook call from (.+)$/, "arrived.t.webhook"],
+  [/^You kept a photo$/, "arrived.t.photo"],
+  [/^You kept a screenshot$/, "arrived.t.screenshot"],
+  [/^You kept a voice$/, "arrived.t.voice"],
+  [/^You kept a link$/, "arrived.t.link"],
+  [/^You kept a link to (.+)$/, "arrived.t.linkTo"],
+];
+
+/** The title of an inbox item (`src/core/inbox.ts`). A masked or unknown one is shown as it came. */
+export function arrivedTitle(title: string, t: Tr): string {
+  for (const [pattern, key] of TITLES) {
+    const m = pattern.exec(title);
+    if (m) return m[1] === undefined ? t(key) : t(key, { what: m[1] });
+  }
+  return title;
+}

@@ -37,7 +37,7 @@ export function captureSortRoute(home: string, clock: () => Date = () => new Dat
       if (url.pathname === RULES_PATH) return reply(res, 200, { rules: addCaptureRule(home, source, b["domain"], b["project"], clock()) });
       return reply(res, 200, { rules: removeCaptureRule(home, source, b["domain"], clock()) });
     } catch (e) {
-      if (e instanceof SortRefused) return reply(res, e.status, { error: e.message });
+      if (e instanceof SortRefused) return reply(res, e.status, { error: e.message, ...(e.code === undefined ? {} : { code: e.code }) });
       throw e;
     }
   };

@@ -25,8 +25,11 @@ export type CaptureRule = z.infer<typeof Rule>;
 export class SortRefused extends Error {
   override name = "SortRefused";
   readonly status: 400 | 403 | 404;
-  constructor(message: string, status: 400 | 403 | 404 = 400) {
+  /** The reason for the screen, when a screen can cause it. */
+  readonly code: string | undefined;
+  constructor(message: string, status: 400 | 403 | 404 = 400, code?: string) {
     super(message);
+    this.code = code;
     this.status = status;
   }
 }
@@ -103,10 +106,10 @@ export function suggestProject(home: string, capture: Capture): { project: strin
 export function sortCapture(home: string, source: Source, id: unknown, project: unknown, now: Date = new Date()): Capture {
   const who = whoOf(home, source, "sorts a capture", now);
   const capture = readCapture(home, id);
-  if (capture === undefined) throw new SortRefused("no such capture", 404);
+  if (capture === undefined) throw new SortRefused("no such capture", 404, "capture-gone");
   if (project !== null) {
     const problem = projectProblem(project);
-    if (problem !== undefined) throw new SortRefused(problem);
+    if (problem !== undefined) throw new SortRefused(problem, 400, "capture-project");
   }
   const { project: _old, ...rest } = capture;
   const next: Capture = project === null ? rest : { ...rest, project: project as string };
