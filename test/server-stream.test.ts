@@ -35,6 +35,19 @@ test("coalescer: 250 ms after the last poke, never more than 1 s after the first
   }
 });
 
+test("coalescer: after a slow flush it rests four times as long, and the last poke is not lost", async () => {
+  const at: number[] = [];
+  const slow = 100;
+  const c = new Coalescer(() => { at.push(performance.now()); while (performance.now() - at.at(-1)! < slow); }, 5, 20);
+  c.poke();
+  while (at.length === 0) await new Promise((r) => setTimeout(r, 5));
+  for (let i = 0; i < 10; i++) { c.poke(); await new Promise((r) => setTimeout(r, 5)); }
+  assert.equal(at.length, 1, "resting");
+  while (at.length === 1) await new Promise((r) => setTimeout(r, 5));
+  assert.ok(at[1]! - at[0]! >= 5 * slow - 20, `${at[1]! - at[0]!} ms between the two`);
+  c.stop();
+});
+
 test("stream: first report at once, a new journal record arrives with a higher id", async () => {
   const home = mkdtempSync(path.join(tmpdir(), "zen-sse-"));
   const stream = createStream(home, { pollMs: 200 });
