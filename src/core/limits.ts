@@ -15,7 +15,7 @@ export const MAX_LEADS_SETTING = 16;
 
 const isCap = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= MAX_LEADS_SETTING;
 
-/** The cap; a missing, broken or out-of-range document gives the default. */
+/** The cap; a missing, wrong-shaped or out-of-range document gives the default. */
 export function readLeadCap(home: string): number {
   const doc = readDoc(home, LIMITS_DOC);
   const leads = typeof doc === "object" && doc !== null ? (doc as Record<string, unknown>)["leads"] : undefined;

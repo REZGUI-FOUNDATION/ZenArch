@@ -2,7 +2,7 @@
 // Off by default: until the human turns the gate on, the checks only show and "done" works as in phase 3.
 // `testCommands` add to the default list of review-checks.ts; `reviewers` maps a project folder to the
 // reviewer ZenArch proposes for it (never picks alone). Only the human changes it; each change is audited
-// (`review.change`, the names of the fields, never their values). A broken document reads as the defaults.
+// (`review.change`, the names of the fields, never their values). A wrong-shaped document reads as the defaults.
 import { AuditLog } from "./audit.ts";
 import { readDoc, writeDoc } from "./control.ts";
 import type { Source } from "./control.ts";

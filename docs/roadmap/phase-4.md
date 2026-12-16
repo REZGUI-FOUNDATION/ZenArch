@@ -21,7 +21,7 @@ ZenArch is safe to trust with more autonomy: third-party plugins run isolated, t
 | M4-C | Audit verification | A command that verifies the hash chain | A tampered audit line is detected (test) | ✅ done | P4-003, P4-024 to P4-027 |
 | M4-D | Sensitivity levels | Data marked by sensitivity, enforced before any send | A sensitive item is held back in a test | ✅ done | P4-004, P4-028 to P4-032 |
 | M4-E | Autonomy ladder | Autonomy per agent, project and kind of action, never one global switch | The system never grants itself a permission (test) | ✅ done | P4-005, P4-033 to P4-038 |
-| M4-F | Budgets and secret check | Budgets, and a secret check after every write | Over-budget work is stopped; a written secret is caught | 🔨 doing | P4-006, P4-039 to P4-045, P4-060 |
+| M4-F | Budgets and secret check | Budgets, and a secret check after every write | Over-budget work is stopped; a written secret is caught | 🔨 doing | P4-006, P4-039 to P4-045, P4-060, P4-061 |
 | M4-G | Backup and forget | Backup, restore and "forget this" | A restore brings back the same state; forgotten data is gone | ✅ done | P4-007, P4-046 to P4-051 |
 | M4-H | Chaos tests | Network cut, killed session, corrupt index | ZenArch recovers; force-stopping it never stops an agent tool | ✅ done | P4-008, P4-052 to P4-056 |
 | M4-I | Security review | An internal review for 0.4.0, then an outside-eyes review of the whole core before 1.0 (board 15/12/2026) | No critical or high finding | 🔨 doing | P4-009, P4-057 to P4-059 |

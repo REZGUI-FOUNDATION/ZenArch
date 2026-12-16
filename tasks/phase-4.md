@@ -44,7 +44,7 @@ The tasks of phase 4, one pull request each. What the phase delivers and its mil
 | P4-038 | Docs: autonomy per agent, project and kind of action | docs | ✅ done | any | P4-034 | - |
 | P4-039 | Core: budget rules and the pure over-budget check (warn, stop) | feat | ✅ done | any | P4-006 | - |
 | P4-040 | Core: counters per session from the journal (tool calls, minutes) | feat | ✅ done | any | P4-039 | - |
-| P4-041 | Policy engine denies the next request of a session over a stop budget, audited (milestone M4-F) | feat | 🟢 ready | any | P4-040, P2-032 | - |
+| P4-041 | Policy engine denies the next request of a session over a stop budget, audited (milestone M4-F) | feat | ✅ done | any | P4-040, P2-032 | - |
 | P4-042 | Default budgets: none; a warn-only line at 80 % of the 5-hour limit when the status line reports it (board 15/12/2026, Q5) | feat | ✅ done | any | P4-039 | [Q5](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P4-043 | Sensor: post-write secret check on file-writing tools, path and kinds only, never the secret | feat | ✅ done | any | P4-006 | - |
 | P4-044 | A written secret shows in "needs you" (milestone M4-F) | feat | ✅ done | any | P4-043 | - |
@@ -64,3 +64,5 @@ The tasks of phase 4, one pull request each. What the phase delivers and its mil
 | P4-058 | Internal review by checklist (server, files, sensors, plugins, dependencies); findings filed as issues | research | ✅ done | any | P4-057 | - |
 | P4-059 | Outside security review with no critical or high finding, before 1.0 (not needed for 0.4.0) (board 15/12/2026, Q6) | test | 🙋 board | board | P4-058 | [Q6](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P4-060 | Server: each `secret.written` journal line becomes one audit entry (file name and kinds, never the secret) | feat | ✅ done | any | P4-044 | - |
+| P4-064 | A control document that is there but is not valid JSON is read as damaged, never as empty, and no save replaces it | bug | ✅ done | any | - | - |
+| P4-061 | Cockpit: the human sets budgets: `GET` and `POST /api/budgets` (shared write checks, human only, not on the phone listener) and a Settings card to list, add and remove rules, English and Arabic | feat | 🔨 doing | any | P4-041 | [design](../docs/design/P4-006-budgets-secret-check.md) |
