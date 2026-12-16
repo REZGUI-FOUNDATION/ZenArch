@@ -35,13 +35,17 @@ const PING = "event: ping\ndata:\n\n";
 /** "The human stopped ZenArch" (P6-111): the last event before a wanted stop. An update, a crash and a freeze never send it. */
 const BYE = "event: bye\ndata:\n\n";
 
-/** Calls flush once a burst of pokes goes quiet, but never later than maxMs after the first poke. */
+/** After a flush, rest this many times as long as it took. */
+const REST = 4;
+
+/** Calls flush once a burst of pokes goes quiet, but never later than maxMs after the first poke, or after the rest. */
 export class Coalescer {
   #quiet: ReturnType<typeof setTimeout> | undefined;
   #max: ReturnType<typeof setTimeout> | undefined;
   readonly #flush: () => void;
   readonly #quietMs: number;
   readonly #maxMs: number;
+  #notBefore = 0;
 
   constructor(flush: () => void, quietMs = QUIET_MS, maxMs = MAX_WAIT_MS) {
     this.#flush = flush;
@@ -51,8 +55,9 @@ export class Coalescer {
 
   poke(): void {
     if (this.#quiet !== undefined) clearTimeout(this.#quiet);
-    this.#quiet = setTimeout(() => this.#fire(), this.#quietMs);
-    this.#max ??= setTimeout(() => this.#fire(), this.#maxMs);
+    const rest = this.#notBefore - performance.now();
+    this.#quiet = setTimeout(() => this.#fire(), Math.max(this.#quietMs, rest));
+    this.#max ??= setTimeout(() => this.#fire(), Math.max(this.#maxMs, rest));
   }
 
   stop(): void {
@@ -63,7 +68,11 @@ export class Coalescer {
 
   #fire(): void {
     this.stop();
+    const began = performance.now();
     this.#flush();
+    // On a busy day one report takes half a second. Rest four times as long, so it never takes more than a fifth of a core.
+    const ended = performance.now();
+    this.#notBefore = ended + REST * (ended - began);
   }
 }
 
