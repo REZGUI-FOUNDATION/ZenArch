@@ -9,11 +9,11 @@ import { performance } from "node:perf_hooks";
 import { FreezeWatch, type Limits, LIMITS, nextWait, readGuardianOn } from "../core/guardian.ts";
 import { takeGuardianLock } from "../core/guardian-lock.ts";
 import { ensureHome, zenarchHome } from "../core/paths.ts";
-import { readServerFile, readTokenFile, removeServerFile } from "../server/server-file.ts";
+import { candidatePorts, portFree, readServerFile, readTokenFile, removeServerFile, stableToken, startUrlFor, writeServerFile } from "../server/server-file.ts";
 import type { Cause, ServerFault } from "./guardian-record.ts";
 import { GUARDED_ENV, type FromServer, type ToServer } from "./guarded.ts";
+import { openBrowser } from "./open.ts";
 import { openLog } from "./server-log.ts";
-import { showStartError } from "./start-error.ts";
 
 /** The same name as TOKEN_ENV in server/serve.ts, which this process must not load. */
 const RESTART_TOKEN = "ZENARCH_RESTART_TOKEN";
@@ -34,7 +34,7 @@ export interface GuardianOptions {
   say?(line: string): void;
   /** Starts the next ZenArch after an update; a seam for the tests. */
   renew?(args: string[]): void;
-  showError?(home: string, why: string): void;
+  open?(url: string): void;
 }
 
 /** How one run of the server ended. */
@@ -82,7 +82,7 @@ export class Guardian {
   /** Runs until a wanted end, or until the starts are used up. Returns the exit code. */
   async run(): Promise<number> {
     const { home } = this.#o;
-    const lock = await takeGuardianLock(home, { key: () => readTokenFile(home) ?? readServerFile(home)?.token, child: () => this.#child?.pid, stop: () => this.stop() });
+    const lock = await takeGuardianLock(home, { key: () => this.#token(), child: () => this.#child?.pid, stop: () => this.stop() });
     if (lock === undefined) {
       this.#say("ZenArch already runs for this data folder.");
       return 0;
@@ -109,20 +109,60 @@ export class Guardian {
         return 1;
       }
       const wait = nextWait(this.#starts, performance.now(), this.#limits);
+      let human = false;
       if (wait === undefined) {
         await this.#record({ ...f, try: 0 }, "set-aside");
-        const why = "The server does not stay up, so it is not started again. Start it with: zenarch";
-        this.#say(why);
-        if (this.#args.includes("--open")) (this.#o.showError ?? showStartError)(this.#o.home, why); // from the icon: no terminal says it
-        return 1;
+        const choice = await this.#safeMode(end.cause);
+        if (this.#stopping) return 0;
+        if (choice === undefined) return 1;
+        if (choice === "no-plugins" && !this.#args.includes("--no-plugins")) this.#args.push("--no-plugins");
+        human = true;
+      } else {
+        this.#say(`The server ${end.cause === "no-heartbeat" ? "froze" : "stopped"} (code ${end.code ?? "none"}). It starts again in ${wait / 1000} s.`);
+        await this.#sleep(wait);
+        if (this.#stopping) return 0;
       }
-      this.#say(`The server ${end.cause === "no-heartbeat" ? "froze" : "stopped"} (code ${end.code ?? "none"}). It starts again in ${wait / 1000} s.`);
-      await this.#sleep(wait);
-      if (this.#stopping) return 0;
       this.#starts.push(performance.now());
-      this.#fault = { ...f, try: f.try + 1 };
+      this.#fault = { ...f, try: f.try + 1, human };
       await this.#record(this.#fault, "started");
     }
+  }
+
+  #token(): string | undefined {
+    return readTokenFile(this.#o.home) ?? readServerFile(this.#o.home)?.token;
+  }
+
+  /**
+   * Safe mode (P6-094): one small page on the port of the server, until the human picks a button or stops ZenArch.
+   * Undefined when even that page cannot be served.
+   */
+  async #safeMode(reason: Cause): Promise<"retry" | "no-plugins" | undefined> {
+    const { home, terminal } = this.#o;
+    try {
+      const [{ startSafeMode }, { tailLog }] = await Promise.all([import("../server/safe-mode.ts"), import("./server-log.ts")]);
+      const token = this.#token() ?? stableToken(home);
+      const safe = await startSafeMode({ port: await this.#safePort(), token: () => readTokenFile(home) ?? token, reason, log: terminal === true ? undefined : tailLog(home) });
+      writeServerFile(home, { pid: process.pid, port: safe.port, token, version: "" }); // so `zenarch` opens the safe page
+      this.#say(`The server does not stay up. Safe mode answers on port ${safe.port}.`);
+      if (this.#args.includes("--open")) (this.#o.open ?? openBrowser)(startUrlFor(safe.port, token));
+      this.#args = laterArgs(this.#args, safe.port);
+      const choice = await Promise.race([safe.choice, new Promise<undefined>((resolve) => (this.#stopping ? resolve(undefined) : (this.#wake = () => resolve(undefined))))]);
+      await safe.close();
+      removeServerFile(home, process.pid);
+      return choice;
+    } catch (e) {
+      this.#say(`The server does not stay up, and safe mode cannot start (${(e as NodeJS.ErrnoException).code ?? "error"}). Start ZenArch again with: zenarch`);
+      return undefined;
+    }
+  }
+
+  /** The port the server had; before its first start, the one it was asked to take. */
+  async #safePort(): Promise<number> {
+    const at = this.#args.indexOf("--port");
+    const asked = this.#port ?? (at < 0 ? undefined : Number(this.#args[at + 1]));
+    if (asked !== undefined && Number.isInteger(asked)) return asked;
+    for (const p of candidatePorts()) if (await portFree(p)) return p;
+    return 0;
   }
 
   /** Start the server once and wait for its end. */
@@ -187,7 +227,7 @@ export class Guardian {
 
   /** After an update this process holds old code: a new guardian takes over with the same port and token. */
   #renew(port: number): void {
-    const args = laterArgs(this.#args, port);
+    const args = laterArgs(this.#args, port).filter((a) => a !== "--no-plugins"); // a new version may have cured it
     if (this.#o.renew !== undefined) this.#o.renew(args);
     else {
       const token = readTokenFile(this.#o.home);

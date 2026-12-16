@@ -5,6 +5,8 @@ export interface GuardianInfo {
   on: boolean;
   /** A guardian watches the server that answers now. */
   guarded: boolean;
+  /** False: started without plugins from the safe page (P6-094). */
+  plugins: boolean;
   /** Why this server was started again; null after a normal start. */
   last: { at: string; cause: string } | null;
 }
@@ -12,10 +14,10 @@ export interface GuardianInfo {
 /** The server's answer, or undefined when it is not one. Pure. */
 export function parseGuardian(v: unknown): GuardianInfo | undefined {
   if (typeof v !== "object" || v === null) return undefined;
-  const { on, guarded, last } = v as Record<string, unknown>;
+  const { on, guarded, plugins, last } = v as Record<string, unknown>;
   if (typeof on !== "boolean" || typeof guarded !== "boolean") return undefined;
   const l = (typeof last === "object" ? last : null) as Record<string, unknown> | null;
-  return { on, guarded, last: typeof l?.["at"] === "string" && typeof l["cause"] === "string" ? { at: l["at"], cause: l["cause"] } : null };
+  return { on, guarded, plugins: plugins !== false, last: typeof l?.["at"] === "string" && typeof l["cause"] === "string" ? { at: l["at"], cause: l["cause"] } : null };
 }
 
 export async function fetchGuardian(doFetch: typeof fetch = fetch): Promise<GuardianInfo | undefined> {

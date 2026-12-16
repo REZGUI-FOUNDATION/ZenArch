@@ -21,11 +21,13 @@ export function saveGuardianOn(home: string, source: Source, on: boolean, now: D
 export interface Watched {
   /** Why this server was started again: crashed, no-heartbeat or start-failed. */
   restartedAfter?: string | undefined;
+  /** Started without plugins from the safe page (P6-094). */
+  noPlugins?: boolean;
 }
 
 export function guardianRoute(home: string, watched?: Watched): Route {
   const startedAt = new Date().toISOString();
-  const view = () => ({ on: readGuardianOn(home), guarded: watched !== undefined, last: watched?.restartedAfter === undefined ? null : { at: startedAt, cause: watched.restartedAfter } });
+  const view = () => ({ on: readGuardianOn(home), guarded: watched !== undefined, plugins: watched?.noPlugins !== true, last: watched?.restartedAfter === undefined ? null : { at: startedAt, cause: watched.restartedAfter } });
   return async (req, res, url) => {
     if (url.pathname !== "/api/guardian") return false;
     if (req.method === "GET") return reply(res, 200, view());
