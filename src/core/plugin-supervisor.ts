@@ -44,6 +44,11 @@ export class PluginSupervisor {
     return this.#restarts;
   }
 
+  /** True once every restart was used up: it stays off until someone enables it again. */
+  get gaveUp(): boolean {
+    return this.#state === "crashed" && this.#timer === undefined;
+  }
+
   /** Start the plugin. Resets the restart count (the human enabled it). */
   async enable(options: Record<string, unknown> = {}): Promise<void> {
     if (this.#state === "enabled") return;
