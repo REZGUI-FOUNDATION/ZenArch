@@ -5,9 +5,10 @@
 // every change and every refusal is audited. The address check is pure: the interface list is passed in.
 // HTTPS (P6-015, design P6-002 option A): optional `cert` and `key`, absolute paths to files the user already
 // has; ZenArch keeps the two paths, never the files, and makes no certificate.
-import { existsSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { BlockList, isIP } from "node:net";
 import path from "node:path";
+import { createSecureContext } from "node:tls";
 import { networkInterfaces } from "node:os";
 
 import { AuditLog } from "./audit.ts";
@@ -15,6 +16,8 @@ import { readDoc, type Source, writeDoc } from "./control.ts";
 
 export const PHONE_DOC = "phone";
 export const DEFAULT_PHONE_PORT = 3701;
+/** A certificate chain or a key is a small text file. */
+const MAX_PEM = 1024 * 1024;
 
 export interface PhoneSettings { on: boolean; address?: string; port: number; cert?: string; key?: string }
 
@@ -23,6 +26,21 @@ export const PHONE_OFF: Readonly<PhoneSettings> = Object.freeze({ on: false, por
 const PRIVATE = new BlockList();
 for (const [net, bits] of [["10.0.0.0", 8], ["172.16.0.0", 12], ["192.168.0.0", 16], ["100.64.0.0", 10]] as const) PRIVATE.addSubnet(net, bits, "ipv4");
 PRIVATE.addSubnet("fc00::", 7, "ipv6");
+
+/** Why a change is refused. The sentence is for the audit log and the CLI; the screen shows its own words for the code. */
+export const PHONE_REASONS = Object.freeze({
+  "phone-not-ip": "the address is not an IP address",
+  "phone-not-private": "only a private-network address is allowed, never a loopback, wildcard or public one",
+  "phone-not-here": "no network interface of this PC has this address now",
+  "phone-port": "the port is a whole number from 1024 to 65535",
+  "tls-both": "give both a certificate file and a key file, or neither",
+  "tls-path": "the certificate and key are full file paths",
+  "tls-missing": "the certificate or key file is not there",
+  "tls-unreadable": "the certificate or key file cannot be read",
+  "tls-pair": "these two files are not a certificate and its key in PEM form, without a password",
+});
+/** The code of a refusal sentence, or undefined. Pure. */
+export const phoneReason = (sentence: string): string | undefined => Object.entries(PHONE_REASONS).find(([, text]) => text === sentence)?.[0];
 
 /** True for a private IPv4 or IPv6 address (no zone id). Loopback, link-local and public are false. Pure. */
 export function isPrivateAddress(address: string): boolean {
@@ -38,9 +56,9 @@ export function localAddresses(): string[] {
 
 /** Why the second listener may not bind this address, or undefined when it may. Pure. */
 export function addressProblem(address: unknown, interfaces: readonly string[]): string | undefined {
-  if (typeof address !== "string" || isIP(address) === 0) return "the address is not an IP address";
-  if (!isPrivateAddress(address)) return "only a private-network address is allowed, never a loopback, wildcard or public one";
-  if (!interfaces.includes(address)) return "no network interface of this PC has this address now";
+  if (typeof address !== "string" || isIP(address) === 0) return PHONE_REASONS["phone-not-ip"];
+  if (!isPrivateAddress(address)) return PHONE_REASONS["phone-not-private"];
+  if (!interfaces.includes(address)) return PHONE_REASONS["phone-not-here"];
   return undefined;
 }
 
@@ -57,12 +75,28 @@ export function readPhoneSettings(home: string): PhoneSettings {
   return { on: d["v"] === 1 && d["on"] === true && address !== undefined, port, ...(address === undefined ? {} : { address }), ...tls };
 }
 
-/** Why these certificate and key paths may not be used, or undefined. Both or neither; null clears both. */
+/**
+ * Why these certificate and key paths may not be used, or undefined. Both or neither; null clears both. The files are
+ * read here to see that they work together; what is in them is never kept, shown or logged.
+ */
 export function tlsProblem(cert: unknown, key: unknown): string | undefined {
   if (cert === null && key === null) return undefined;
-  if (typeof cert !== "string" || typeof key !== "string") return "give both a certificate file and a key file, or neither";
-  if (!path.isAbsolute(cert) || !path.isAbsolute(key)) return "the certificate and key are full file paths";
-  if (!existsSync(cert) || !existsSync(key)) return "the certificate or key file is not there";
+  if (typeof cert !== "string" || typeof key !== "string") return PHONE_REASONS["tls-both"];
+  if (!path.isAbsolute(cert) || !path.isAbsolute(key)) return PHONE_REASONS["tls-path"];
+  const files: Buffer[] = [];
+  for (const file of [cert, key]) {
+    try {
+      if (!statSync(file).isFile() || statSync(file).size > MAX_PEM) return PHONE_REASONS["tls-pair"];
+      files.push(readFileSync(file));
+    } catch (e) {
+      return (e as NodeJS.ErrnoException).code === "ENOENT" ? PHONE_REASONS["tls-missing"] : PHONE_REASONS["tls-unreadable"];
+    }
+  }
+  try {
+    createSecureContext({ cert: files[0]!, key: files[1]! });
+  } catch {
+    return PHONE_REASONS["tls-pair"]; // the reason of the TLS library is not passed on
+  }
   return undefined;
 }
 
@@ -79,7 +113,7 @@ export function setPhoneSettings(home: string, source: Source, input: { on?: unk
   if (source.kind !== "human") refuse(home, source, `only the human changes phone access, not ${source.kind}`, now);
   const saved = readPhoneSettings(home);
   if (input.on !== undefined && typeof input.on !== "boolean") refuse(home, source, "on is true or false", now);
-  if (input.port !== undefined && !validPort(input.port)) refuse(home, source, "the port is a whole number from 1024 to 65535", now);
+  if (input.port !== undefined && !validPort(input.port)) refuse(home, source, PHONE_REASONS["phone-port"], now);
   const address = input.address ?? saved.address;
   const on = input.on ?? saved.on;
   if (input.address !== undefined || on) {
