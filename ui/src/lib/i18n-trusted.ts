@@ -1,8 +1,8 @@
 // Words of the Trusted folders card in Settings (P4-063), in English and Arabic; split from i18n.ts to keep files small.
 export const trustedEn = {
   "trusted.title": "Trusted folders",
-  "trusted.allows": "An agent that works in a trusted folder changes any file inside it without asking you, scripts and build files included.",
-  "trusted.asks": "It still asks before commands, the web, files outside its folder and its own permission settings. Your \"Never allow\" list, your autonomy rules and Stop still win.",
+  "trusted.allows": "An agent that works in a trusted folder changes the files inside it without asking you, scripts and build files included.",
+  "trusted.asks": "It still asks before commands, the web, files outside its folder, and files that other programs run or load by themselves: Git hooks and settings, the folders of agent tools, editor settings, .mcp.json and .envrc. Your \"Never allow\" list, your autonomy rules and Stop still win.",
   "trusted.waits": "This takes effect when the ZenArch decision hook answers permission requests. ZenArch does not install that hook yet, so for now your agent tool asks as before.",
   "trusted.loading": "Reading the list...",
   "trusted.unread": "The list could not be read: {why}",
@@ -15,7 +15,7 @@ export const trustedEn = {
   "trusted.other": "Type another path",
   "trusted.path": "Full path of the folder",
   "trusted.add": "Trust this folder",
-  "trusted.sure": "Trust this folder? Agents that work in it will change its files without asking.",
+  "trusted.sure": "Trust this folder? Agents that work in it will change most of its files without asking.",
   "trusted.yes": "Yes, trust it",
   "trusted.back": "Back",
   "trusted.added": "Trusted: {folder}",
@@ -32,8 +32,8 @@ export const trustedEn = {
 
 export const trustedAr: Record<keyof typeof trustedEn, string> = {
   "trusted.title": "المجلدات الموثوقة",
-  "trusted.allows": "الوكيل الذي يعمل في مجلد موثوق يغيّر أي ملف داخله دون أن يسألك، بما في ذلك السكربتات وملفات البناء.",
-  "trusted.asks": "ويبقى يسأل قبل الأوامر والويب والملفات خارج مجلده وإعدادات أذوناته. وتبقى الكلمة الأخيرة لقائمة \"لا يُسمح أبدًا\" ولقواعد الاستقلالية وللإيقاف.",
+  "trusted.allows": "الوكيل الذي يعمل في مجلد موثوق يغيّر الملفات داخله دون أن يسألك، بما في ذلك السكربتات وملفات البناء.",
+  "trusted.asks": "ويبقى يسأل قبل الأوامر والويب والملفات خارج مجلده، وقبل الملفات التي تشغّلها برامج أخرى أو تحمّلها من تلقاء نفسها: خطافات Git وإعداداته، والملفان ⁦.mcp.json⁩ و⁦.envrc⁩، ومجلدات أدوات الوكلاء، وإعدادات المحرر. وتبقى الكلمة الأخيرة لقائمة \"لا يُسمح أبدًا\" ولقواعد الاستقلالية وللإيقاف.",
   "trusted.waits": "يسري هذا حين يجيب خطّاف القرار في ZenArch عن طلبات الإذن. لا يثبّت ZenArch هذا الخطّاف بعد، لذلك تبقى أداة الوكيل تسأل كما كانت.",
   "trusted.loading": "جارٍ قراءة القائمة...",
   "trusted.unread": "تعذّرت قراءة القائمة: {why}",
@@ -46,7 +46,7 @@ export const trustedAr: Record<keyof typeof trustedEn, string> = {
   "trusted.other": "اكتب مسارًا آخر",
   "trusted.path": "المسار الكامل للمجلد",
   "trusted.add": "ثِق بهذا المجلد",
-  "trusted.sure": "أتثق بهذا المجلد؟ الوكلاء الذين يعملون فيه سيغيّرون ملفاته دون سؤال.",
+  "trusted.sure": "أتثق بهذا المجلد؟ الوكلاء الذين يعملون فيه سيغيّرون معظم ملفاته دون سؤال.",
   "trusted.yes": "نعم، ثِق به",
   "trusted.back": "رجوع",
   "trusted.added": "صار موثوقًا: {folder}",
