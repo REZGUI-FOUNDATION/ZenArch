@@ -59,7 +59,7 @@ For the first three days the policy only watches: the fixed lists hold, and what
 ## When ZenArch repairs itself
 A repair is an action too (`repair.run`): the engine and the audit log see it. Its level comes from a fixed table (`src/core/repair/levels.ts`), never from the repair.
 - **Levels 1 and 2** (parts and files of ZenArch) run alone. Your deny list, a rule of yours and the emergency stop still win.
-- **Level 3** (outside ZenArch's folder) asks. It runs alone only when the godmode switch is on **and** you set `repairOutside` to `godmode`. The default is `ask`.
+- **Level 3** (outside ZenArch's folder) asks. It runs alone only when the godmode switch is on **and** you set `repairOutside` to `godmode`. The default is `ask`. After five successes in a row ZenArch may propose to let one single repair run alone in godmode; it does so only after your yes, and one click takes it back. A repair that failed twice in a row asks again, at every level.
 - **Level 4** (loosen a protection, delete a log, end a session) is refused in every mode, also for you.
 
 While a policy document is damaged, every action is refused. One fixed repair per document may act, and its result is never looser than stopped, godmode off, no trust and no rule that allows. A damaged deny list always asks you.

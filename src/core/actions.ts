@@ -132,12 +132,13 @@ const PARAMS: Record<ActionKind, (p: Record<string, unknown>) => Check> = {
   // P6-096: one repair of one part. The level is never a parameter: the core reads it from the steps. The handler
   // lives in the repair engine, so nobody else can run this kind, and the MCP server never lists it.
   "repair.run": (p) => {
-    const bad = onlyFields(p, ["remedy", "steps"]);
+    const bad = onlyFields(p, ["remedy", "steps", "symptom"]);
     if (bad !== undefined) return { error: bad };
     if (typeof p["remedy"] !== "string" || !REMEDY_ID.test(p["remedy"])) return { error: "the remedy is a short id" };
+    if (p["symptom"] !== undefined && (typeof p["symptom"] !== "string" || !REMEDY_ID.test(p["symptom"]))) return { error: "the symptom is a short id" };
     const steps = p["steps"];
     if (!Array.isArray(steps) || steps.length < 1 || steps.length > 5 || !steps.every((s) => typeof s === "string" && STEP_NAME.test(s))) return { error: "the steps are 1 to 5 step names" };
-    return { params: { remedy: p["remedy"], steps: [...steps] } };
+    return { params: { remedy: p["remedy"], steps: [...steps], ...(p["symptom"] === undefined ? {} : { symptom: p["symptom"] }) } };
   },
   "webhook.send": (p) => {
     const bad = onlyFields(p, ["text"]) ?? text(p["text"], MAX_CHANNEL_TEXT, "the message");
