@@ -6,6 +6,7 @@ import { botsAr } from "./i18n-bots.ts";
 import { budgetsAr } from "./i18n-budgets.ts";
 import { captureAr } from "./i18n-capture.ts";
 import { connectAr } from "./i18n-connect.ts";
+import { guardianAr } from "./i18n-guardian.ts";
 import { haltAr } from "./i18n-halt.ts";
 import { inboxAr } from "./i18n-inbox.ts";
 import { phoneAr } from "./i18n-phone.ts";
@@ -19,7 +20,7 @@ import { trustedAr } from "./i18n-trusted.ts";
 import { wizardAr } from "./i18n-wizard.ts";
 
 export const ar: Record<Key, string> = {
-  ...inboxAr, ...haltAr, ...modeAr, ...policyAr, ...reviewAr, ...wizardAr,
+  ...guardianAr, ...inboxAr, ...haltAr, ...modeAr, ...policyAr, ...reviewAr, ...wizardAr,
   ...tasksAr, ...attentionAr, ...botsAr, ...connectAr, ...phoneAr, ...arrivedAr,
   ...tasksAr,
 ...trustedAr,
