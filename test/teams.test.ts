@@ -59,12 +59,12 @@ test("bad changes are refused", () => {
   }
 });
 
-test("a broken document reads as no team; a bad team is left out (pure)", () => {
+test("a damaged document is an error (P4-064); a bad team is left out (pure)", () => {
   const home = tmp();
   try {
     mkdirSync(path.join(home, "control"), { recursive: true });
     writeFileSync(path.join(home, "control", "teams.json"), "{ not json");
-    assert.deepEqual(readTeams(home), {});
+    assert.throws(() => readTeams(home), /damaged/);
     const good = { name: "A", lead: "session:l", members: ["session:l"], created: "2026-12-15T10:00:00.000Z" };
     const teams = parseTeams({ v: 1, teams: { "team-00000001": good, "team-00000002": { ...good, members: ["session:x"] }, "../x": good } });
     assert.deepEqual(Object.keys(teams), ["team-00000001"]);

@@ -37,7 +37,7 @@ export function checkQuiet(v: unknown): { ok: true; quiet: QuietHours } | { ok: 
   return { ok: true, quiet: { on, from, to, passes: passes as AttentionLevel } };
 }
 
-/** The saved settings; a missing or broken document gives the default (off). */
+/** The saved settings; a missing or wrong-shaped document gives the default (off). */
 export function readQuiet(home: string): QuietHours {
   const doc = readDoc(home, QUIET_DOC);
   const r = checkQuiet(doc);
