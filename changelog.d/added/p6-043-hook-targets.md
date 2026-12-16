@@ -1,1 +1,0 @@
-Outgoing webhooks: the human adds destinations one by one; each send is the action webhook.send, L2 until an autonomy rule allows it, passes the send gate, follows no redirect and is audited with its status and size only (thanks @reztahardz)

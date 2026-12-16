@@ -1,1 +1,0 @@
-The decision card says what the request would change (run a command, change a file, read a web page, call an MCP tool) and who asked (the session, its project and its permission mode) (thanks @reztahardz)

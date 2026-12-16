@@ -1,1 +1,0 @@
-Settings on a paired phone shows only what a phone can use; on the PC the Phone card sets the HTTPS certificate and key paths, and says in your language why something was refused (P6-121). (thanks @reztahardz)

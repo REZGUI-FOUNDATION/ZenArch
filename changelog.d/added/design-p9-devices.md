@@ -1,1 +1,0 @@
-Design notes for devices and places: the safety model (observe a week first, L3 with approval, L4 for safety functions and motion), the device plugin family, and vehicles and machines read only (thanks @reztahardz)

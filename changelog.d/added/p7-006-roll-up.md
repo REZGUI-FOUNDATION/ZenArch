@@ -1,1 +1,0 @@
-Core: reports roll up: when a child lead reports, its parent's lead gets one channel message with the child task, its receipt and its summary (through the send gate), and the parent's report links each child's report and receipt. (thanks @reztahardz)

@@ -1,1 +1,0 @@
-MCP: `zenarch_delegate` in channel mode: the lead that holds a task asks for a child task for another session marked "may lead"; the request goes through the policy engine as `task.delegate`. (thanks @reztahardz)

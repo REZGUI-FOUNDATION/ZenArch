@@ -1,1 +1,0 @@
-Devices: each approved command is compared with the state the device reports (reached, waiting, or a gap at its deadline that is never retried), and a read-only view groups devices by room (thanks @reztahardz)

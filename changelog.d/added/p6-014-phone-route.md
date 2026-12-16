@@ -1,1 +1,0 @@
-Phone access from the PC: routes to read and change the phone settings, show a pairing code and revoke a phone; the phone listener now starts, restarts and stops as the settings change, with the pairing page and decision answers (thanks @reztahardz)

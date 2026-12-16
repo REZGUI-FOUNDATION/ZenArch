@@ -1,1 +1,0 @@
-The emergency stop and the mode now come with the live connection: a stop from any page, phone, command line or agent shows at once everywhere, the button says "not known" when there is no live connection, and an open page no longer asks for them every 5 seconds (P6-123). (thanks @reztahardz)

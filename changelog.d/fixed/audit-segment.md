@@ -1,1 +1,0 @@
-A damaged last line of the audit log, or a clock that went back, no longer stops every action: ZenArch keeps the old file as it is, goes on in a new one and `zenarch audit verify` explains the break with exit code 3 (thanks @reztahardz)

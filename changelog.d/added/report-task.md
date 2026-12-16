@@ -1,1 +1,0 @@
-A lead session reports on its task with the MCP tool `zenarch_report_task`: only the session the task was handed to may call it; the report is saved in `reports/`, a receipt keeps its claim apart from the proof ZenArch recorded, and the task waits for your review (thanks @reztahardz)

@@ -1,1 +1,0 @@
-Self-learning by rules: ZenArch proposes an autonomy rule or a recurring task from what the human already did, at most three at a time, never for a floor kind, spending or an L3 action, and never applies one alone (thanks @reztahardz)

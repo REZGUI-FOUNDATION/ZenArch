@@ -1,1 +1,0 @@
-The Health page shows the faults ZenArch cannot repair, with the whole text a lead session would get and your choice to send it or not, what the lead answered, and a fault that keeps coming back (thanks @reztahardz)

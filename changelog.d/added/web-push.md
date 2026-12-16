@@ -1,1 +1,0 @@
-Web push with no content: a paired phone can opt in, and one empty push says only "ZenArch needs you" when the count of things waiting grows; no dependency, audited as counts only (thanks @reztahardz)

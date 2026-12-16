@@ -1,1 +1,0 @@
-ZenArch puts its own sensor entries back when something removed them (it asks first, unless you allowed it in godmode), starts a crashed plugin once more, and asks a silent tool less often; sensors you removed yourself are no longer reported as missing (thanks @reztahardz)

@@ -1,1 +1,0 @@
-Permission requests from the decision hook show as cards in Needs you, with the tool, the command or file, the project, the session and the seconds left, and Allow and Deny buttons; the card follows the live stream (thanks @reztahardz)

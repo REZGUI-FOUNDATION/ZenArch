@@ -1,1 +1,0 @@
-Profile format and check: a profile may make things stricter but never lowers a floor, never allows spending or a security change, has no field for deny lists, hooks, keys or godmode, and is refused if it carries a secret (thanks @reztahardz)

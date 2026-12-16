@@ -1,1 +1,0 @@
-The done gate: a task reaches done only with proof ZenArch recorded itself; a refused done is audited, and the human may close a task without proof with a lasting "no evidence" label (thanks @reztahardz)

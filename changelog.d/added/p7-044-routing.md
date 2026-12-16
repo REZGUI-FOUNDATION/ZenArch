@@ -1,1 +1,0 @@
-Core: routing rules in `routing.json` (a kind of task to a session or a saved loopback gateway, the first match wins) and the orchestra lead, changed by the human only and audited `routing.change`. (thanks @reztahardz)

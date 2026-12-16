@@ -1,1 +1,0 @@
-Update privacy, security and comparison docs for the code on main: every outgoing connection, listener, stored secret and outside-the-home write is listed, and the old read-only claims are gone (thanks @reztahardz)

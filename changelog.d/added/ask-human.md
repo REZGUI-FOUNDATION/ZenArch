@@ -1,1 +1,0 @@
-A lead session can ask you a question about its task with the MCP tool `zenarch_ask_human`: the question becomes your step, the task waits, and Needs you shows it; only the session the task was handed to may ask (thanks @reztahardz)

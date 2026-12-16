@@ -1,1 +1,0 @@
-`POST /connect/events` and `/connect/heartbeat`: bridged tools report their state with their own connection token; web pages, the server token and revoked tokens are refused; 10 messages per second at most (thanks @reztahardz)

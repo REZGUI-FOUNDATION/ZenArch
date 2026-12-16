@@ -1,1 +1,0 @@
-The core has one action envelope for what agents, the command line and the browser ask ZenArch to do, with a closed list of eight phase 3 kinds; each kind checks its parameters and refuses unknown fields, oversize text and bad ids (thanks @reztahardz)

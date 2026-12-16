@@ -1,1 +1,0 @@
-Devices: a fake home plugin for tests (lamp, thermostat, door contact, smoke sensor, meter, car) reports seven days of made-up states from its own isolated process; no real device is touched (thanks @reztahardz)

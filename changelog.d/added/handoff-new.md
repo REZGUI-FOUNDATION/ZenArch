@@ -1,1 +1,0 @@
-You can hand a task to a new Claude Code session: after the policy engine and the audit log, a visible terminal opens in the task's folder with a session id ZenArch picks and the brief as the first message; the delegation is recorded before it starts and ended if the terminal cannot start (thanks @reztahardz)

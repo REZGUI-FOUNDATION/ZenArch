@@ -1,1 +1,0 @@
-Plugin registry index reader: strict entries in four sectors with their adoption badge; a bad or duplicate entry is refused with its reason while the others still load; nothing is fetched or installed (thanks @reztahardz)
