@@ -65,7 +65,6 @@ export class Health {
   readonly #limitMs: number;
   readonly #states = new Map<string, PartState>();
   #running: Promise<unknown> = Promise.resolve();
-  #timer: NodeJS.Timeout | undefined;
 
   constructor(ctx: CheckContext, checks: Record<Area, Check> = CHECKS, limitMs: number = CHECK_LIMIT_MS) {
     this.#ctx = ctx;
@@ -89,17 +88,6 @@ export class Health {
   /** The last known state of each part. Runs nothing. */
   current(): PartState[] {
     return [...this.#states.values()].map((p) => ({ ...p, evidence: { ...p.evidence } }));
-  }
-
-  /** Check now, then at a slow pace until `stop`. */
-  start(everyMs: number = ROUND_MS): Promise<PartState[]> {
-    this.#timer ??= setInterval(() => void this.run(), everyMs).unref();
-    return this.run();
-  }
-
-  stop(): void {
-    clearInterval(this.#timer);
-    this.#timer = undefined;
   }
 
   async #one(area: Area): Promise<Finding[]> {
