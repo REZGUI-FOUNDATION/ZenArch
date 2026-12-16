@@ -10,12 +10,12 @@ import { phoneAr } from "./i18n-phone.ts";
 import { modeAr } from "./i18n-mode.ts";
 import { policyAr } from "./i18n-policy.ts";
 import { reviewAr } from "./i18n-review.ts";
+import { tasksAr } from "./i18n-tasks.ts";
 import { wizardAr } from "./i18n-wizard.ts";
 
 export const ar: Record<Key, string> = {
-  ...inboxAr, ...haltAr, ...phoneAr, ...policyAr, ...reviewAr, ...modeAr,
-  ...wizardAr,
-  ...arrivedAr, ...attentionAr, ...botsAr, ...connectAr,
+  ...inboxAr, ...haltAr, ...modeAr, ...policyAr, ...reviewAr, ...wizardAr,
+  ...tasksAr, ...attentionAr, ...botsAr, ...connectAr, ...phoneAr, ...arrivedAr,
   "tab.command": "القيادة",
   "tab.sessions": "الجلسات",
   "tab.agents": "الوكلاء",
