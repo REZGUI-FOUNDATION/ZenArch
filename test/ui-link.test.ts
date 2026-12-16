@@ -65,6 +65,19 @@ test("Retry starts a fresh count and is seen; it does nothing to a good connecti
   assert.equal(nextLink(run(open), { type: "again", at: 1 }).phase, "live");
 });
 
+test("a stop on purpose is not a fault: it asks at once, counts nothing, and stays so until ZenArch runs again (P6-111)", () => {
+  const stopped = run(open, { type: "stopped", at: 0 });
+  assert.deepEqual([stopped.phase, stopped.why, down(stopped)], ["needs", "stopped", true]);
+  const later = [fail(5000), fail(HUMAN_MS * 2)].reduce(nextLink, stopped);
+  assert.deepEqual([later.why, later.tries], ["stopped", 0]);
+  const again = nextLink(later, { type: "again", at: 1, byHuman: true });
+  assert.deepEqual([again.why, again.asked], ["stopped", true]);
+  assert.equal(nextLink(again, fail(2)).asked, false);
+  assert.equal(nextLink(stopped, { type: "failed", at: 1, failure: "safe" }).why, "safe");
+  const back = nextLink(later, { type: "open", cause: "unknown" });
+  assert.deepEqual([back.phase, back.cause, back.why], ["repaired", "stopped", undefined]);
+});
+
 test("the cause counts only when that start came after the loss", () => {
   const at = "2026-12-16T10:00:10.000Z";
   const t = Date.parse(at);
@@ -79,7 +92,7 @@ function harness() {
   mock.timers.enable({ apis: ["setTimeout", "Date"], now: 1_000_000 });
   let answer: Answer = "ok";
   let asks = 0;
-  const sources: (Source & { closed: boolean; hooks: { alive(): void; beat(): void } })[] = [];
+  const sources: (Source & { closed: boolean; hooks: { alive(): void; beat(): void; bye(): void } })[] = [];
   let link: Link = START;
   const line = reconnect({
     ask: async () => (asks++, answer),
@@ -126,6 +139,26 @@ test("the driver: a lost stream is tried after 1, 2 and 4 s and comes back with 
     assert.deepEqual([h.link().phase, h.link().cause], ["repaired", "crashed"]);
     await h.pass(6000);
     assert.equal(h.link().phase, "live");
+  } finally {
+    h.line.stop();
+    mock.timers.reset();
+  }
+});
+
+test("the driver: a goodbye closes the stream, says stopped, and goes on trying", async () => {
+  const h = harness();
+  try {
+    await h.up();
+    h.server("silent");
+    h.sources[0]!.hooks.bye();
+    assert.deepEqual([h.link().why, h.sources[0]!.closed], ["stopped", true]);
+    const before = h.asks();
+    await h.pass(5000);
+    assert.deepEqual([h.asks(), h.link().why], [before + 1, "stopped"]);
+    h.server("ok");
+    await h.pass(5000);
+    await h.up();
+    assert.deepEqual([h.link().phase, h.link().cause], ["repaired", "stopped"]);
   } finally {
     h.line.stop();
     mock.timers.reset();

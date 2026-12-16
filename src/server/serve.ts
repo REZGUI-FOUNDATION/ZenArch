@@ -108,7 +108,8 @@ export interface Serving {
   readonly health: Health;
   /** The repair engine (P6-096): `state()` reads, `answer()` and `retry()` are for the human, `signal()` for a failure. */
   readonly repairs: RepairEngine;
-  stop(): Promise<void>;
+  /** `wanted`: the human stopped ZenArch, so the open pages are told (P6-111). Not for an update, which starts it again. */
+  stop(wanted?: boolean): Promise<void>;
 }
 
 /** The shared 5-hour limit in percent, when the status line reports it (for the stop budgets, P4-041). */
@@ -216,7 +217,8 @@ export async function serve(options: ServeOptions): Promise<Serving> {
     get phone() {
       return phones.listener;
     },
-    async stop() {
+    async stop(wanted = false) {
+      if (wanted) stream.bye(); // before the phone listener closes
       unlisten();
       await phones.stop();
       checker?.stop();

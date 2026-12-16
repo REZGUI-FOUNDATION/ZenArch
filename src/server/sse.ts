@@ -22,6 +22,8 @@ export const QUIET_MS = 250;
 export const MAX_WAIT_MS = 1000;
 /** "I am alive", as an event the page can hear (P6-092): a comment line never reaches it. Sent at the start, then every 25 s. */
 const PING = "event: ping\ndata:\n\n";
+/** "The human stopped ZenArch" (P6-111): the last event before a wanted stop. An update, a crash and a freeze never send it. */
+const BYE = "event: bye\ndata:\n\n";
 
 /** Calls flush once a burst of pokes goes quiet, but never later than maxMs after the first poke. */
 export class Coalescer {
@@ -57,6 +59,8 @@ export class Coalescer {
 
 export interface Stream {
   route: Route;
+  /** Tell every open page that the stop that follows is on purpose. */
+  bye(): void;
   close(): void;
 }
 
@@ -134,6 +138,7 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
   };
   return {
     route,
+    bye: broadcast(() => BYE),
     close() {
       coalescer.stop();
       decided.stop();

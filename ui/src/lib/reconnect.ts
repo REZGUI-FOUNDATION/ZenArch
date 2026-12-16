@@ -12,8 +12,8 @@ export interface Source {
 export type Answer = "ok" | "denied" | Failure;
 
 export interface ReconnectDeps {
-  /** Open the stream; `alive` must be called for each message, and `beat` for each beat of the server. */
-  open(hooks: { alive(): void; beat(): void }): Source;
+  /** Open the stream; `alive` must be called for each message, `beat` for each beat of the server, `bye` for its goodbye. */
+  open(hooks: { alive(): void; beat(): void; bye(): void }): Source;
   /** Ask the server one small question. Never throws. */
   ask(): Promise<Answer>;
   /** Why it was away; asked once after a loss. Never throws. */
@@ -77,11 +77,11 @@ export function reconnect(deps: ReconnectDeps): Reconnect {
     tell({ type: "failed", at: now(), failure });
     timer = setTimeout(() => void attempt(), waitMs(link, random(), failure === "busy"));
   };
-  const lost = (): void => {
+  const lost = (type: "lost" | "stopped" = "lost"): void => {
     close();
     clearTimeout(settle);
     lostAt = now();
-    tell({ type: "lost", at: lostAt });
+    tell({ type, at: lostAt });
     timer = setTimeout(() => void attempt(), waitMs(link, random()));
   };
 
@@ -95,7 +95,7 @@ export function reconnect(deps: ReconnectDeps): Reconnect {
     if (answer !== "ok") return failed(answer);
     close();
     beats = false;
-    const opened = deps.open({ alive: () => void (heard = now()), beat: () => void (beats = true) });
+    const opened = deps.open({ alive: () => void (heard = now()), beat: () => void (beats = true), bye: () => void (source === opened && lost("stopped")) });
     source = opened;
     let up = false;
     opened.onopen = () => {

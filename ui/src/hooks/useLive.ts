@@ -57,11 +57,12 @@ export function useLive(): Live {
     const l = reconnect({
       ask,
       cause,
-      open({ alive: heard, beat }) {
+      open({ alive: heard, beat, bye }) {
         const source = new EventSource("/api/stream");
         const on = (name: string, fn: (e: MessageEvent<string>) => void) => source.addEventListener(name, (e: MessageEvent<string>) => { heard(); fn(e); });
         source.addEventListener("open", () => dispatch({ type: "open" }));
         on("ping", beat);
+        on("bye", bye);
         on("sitrep", (e) => {
           const sitrep = parseSitrep(e.data);
           if (sitrep) dispatch({ type: "message", id: Number(e.lastEventId), sitrep, at: Date.now() });
@@ -74,7 +75,7 @@ export function useLive(): Live {
       },
       onLink(next, e) {
         setLink(next);
-        if (e.type === "lost" || e.type === "failed") dispatch({ type: "error", at: Date.now() });
+        if (e.type === "lost" || e.type === "stopped" || e.type === "failed") dispatch({ type: "error", at: Date.now() });
         else if (e.type === "denied") dispatch({ type: "denied" });
       },
     });
