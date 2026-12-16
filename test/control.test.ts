@@ -3,7 +3,7 @@ import { appendFileSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmS
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { appendRecord, parseRecord, readDoc, readRecords, writeDoc } from "../src/core/control.ts";
+import { appendRecord, DamagedDocument, parseRecord, readDoc, readRecords, writeDoc } from "../src/core/control.ts";
 
 const tmp = (): string => mkdtempSync(path.join(tmpdir(), "zen-control-"));
 const human = { kind: "human" as const };
@@ -78,7 +78,7 @@ test("documents are written whole; a crash before the rename leaves the old one"
     assert.deepEqual(readdirSync(path.join(home, "control")), ["limits.json"], "no temp file is left");
     if (process.platform !== "win32") assert.equal(statSync(path.join(home, "control", "limits.json")).mode & 0o777, 0o600);
     writeFileSync(path.join(home, "control", "limits.json"), "{broken");
-    assert.equal(readDoc(home, "limits"), undefined, "a broken document reads as missing");
+    assert.throws(() => readDoc(home, "limits"), DamagedDocument, "a broken document is damaged, not missing");
   } finally {
     rmSync(home, { recursive: true, force: true });
   }

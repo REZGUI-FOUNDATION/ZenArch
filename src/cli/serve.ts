@@ -1,4 +1,4 @@
-// zenarch serve: start the ZenArch server on 127.0.0.1, read only (part 1.10, #104).
+// zenarch serve: start the ZenArch server on 127.0.0.1 (part 1.10, #104).
 // Prints the start URL once: open it in your browser; it swaps the token for a cookie.
 // `zenarch` with no command runs this with --open (#111).
 import { loopbackUrl } from "../adapters/openclaw/client.ts";
@@ -78,7 +78,7 @@ export async function runServe(args: string[], io: Io): Promise<number> {
   const server = running.server;
   writeServerFile(home, { pid: process.pid, port: server.port, token: server.token, version: version() });
   if (port === undefined && server.port !== 3700) io.out(`Port 3700 is busy (another program), so ZenArch uses ${server.port}.`);
-  io.out(`ZenArch is running (read only). Open this once:\n  ${server.startUrl}\nPress Ctrl+C to stop.`);
+  io.out(`ZenArch is running. Open this once:\n  ${server.startUrl}\nPress Ctrl+C to stop.`);
   if (!hasEvents(home)) {
     io.out(`\nNo agent data yet in ${home}.\n  See it with fake data:      zenarch demo\n  Connect Claude Code:        zenarch setup`);
   }
