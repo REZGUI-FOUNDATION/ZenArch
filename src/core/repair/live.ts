@@ -4,8 +4,16 @@ import type { Finding } from "./check.ts";
 
 /** This many failed polls in a row and an adapter that had answered before counts as silent. */
 export const SILENT_AFTER = 3;
+/** The slowest pace of a silent adapter: one poll in this many. With a poll every 30 s that is 2 minutes. */
+export const SLOWEST = 4;
 
-export interface LivePart { finding(): Omit<Finding, "part"> }
+export interface LivePart {
+  finding(): Omit<Finding, "part">;
+  /** One clean start; rejects when the part does not stay up. */
+  start?(): Promise<void>;
+  /** Knock once now. */
+  retry?(): Promise<void>;
+}
 
 export class LiveParts {
   readonly #parts = new Map<string, LivePart>();
@@ -13,6 +21,9 @@ export class LiveParts {
   agentSeenAt: Date | undefined;
   /** The newest entry of the audit log that a check saw, so a repair can say when entries are gone. */
   auditHead: { seq: number } | undefined;
+
+  /** Told when a part fails for good, so the engine looks soon instead of at the next round. */
+  onFault: (area: "plugin" | "adapter") => void = () => undefined;
 
   /** Report a part until the returned function is called. */
   add(part: string, live: LivePart): () => void {
@@ -40,6 +51,14 @@ export class LiveParts {
 export class Pulse implements LivePart {
   #answered = false;
   #failed = 0;
+  #skipped = 0;
+  readonly retry: () => Promise<void>;
+  readonly #onSilent: () => void;
+
+  constructor(retry: () => Promise<void> = async () => undefined, onSilent: () => void = () => undefined) {
+    this.retry = retry;
+    this.#onSilent = onSilent;
+  }
 
   ok(): void {
     this.#answered = true;
@@ -48,10 +67,19 @@ export class Pulse implements LivePart {
 
   fail(): void {
     this.#failed += 1;
+    if (this.#answered && this.#failed === SILENT_AFTER) this.#onSilent();
+  }
+
+  /** True when this tick of the timer is left out: a tool that went silent is asked less often. One that never
+   *  answered keeps the normal pace, so ZenArch sees it soon after it starts. */
+  wait(): boolean {
+    const every = !this.#answered || this.#failed < SILENT_AFTER ? 1 : Math.min(SLOWEST, 2 ** (this.#failed - SILENT_AFTER + 1));
+    this.#skipped = (this.#skipped + 1) % every;
+    return this.#skipped !== 0;
   }
 
   finding(): Omit<Finding, "part"> {
-    const evidence = { answeredBefore: this.#answered, failedPolls: this.#failed };
+    const evidence = { answeredBefore: this.#answered, failedPolls: this.#failed, silent: this.#answered && this.#failed >= SILENT_AFTER };
     if (!this.#answered || this.#failed === 0) return { state: "ok", evidence };
     return { state: this.#failed >= SILENT_AFTER ? "broken" : "weak", symptom: "adapter-silent", evidence };
   }

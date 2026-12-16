@@ -186,6 +186,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   const health = new Health(checks);
   keepCopies(options.home); // a document changed by hand while ZenArch was off gets its copy now (P6-098)
   const repairs = new RepairEngine(checks, health);
+  live.onFault = (area) => repairs.signal(area);
   void repairs.start();
   const serving: Serving = {
     server,

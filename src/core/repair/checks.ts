@@ -8,6 +8,7 @@ import { pathToFileURL } from "node:url";
 
 import { defaultEnv, claudeConfigDir } from "../../adapters/claude-code/discover.ts";
 import { sensorEntries } from "../../adapters/claude-code/sensor-entries.ts";
+import { readAccepted } from "../../adapters/claude-code/sensors-accepted.ts";
 import { defaultSensorPaths } from "../../adapters/claude-code/setup.ts";
 import { loadPolicySettings } from "../../sensors/policy-settings.mjs";
 import { AuditLog } from "../audit.ts";
@@ -104,11 +105,13 @@ const sensors: Check = (ctx) => {
   const e = sensorEntries(ctx.settingsFile, ctx.sensors);
   const beat = heartbeat(ctx.home);
   const minutes = beat === undefined ? -1 : Math.max(0, Math.round((ctx.now().getTime() - beat) / 60_000));
-  const evidence = { entries: e.state, missing: e.missing, expected: e.expected, gone: e.gone, lastEventMinutes: minutes };
+  const accepted = readAccepted(ctx.home, ctx.sensors);
+  const evidence = { entries: e.state, accepted, missing: e.missing, expected: e.expected, gone: e.gone, lastEventMinutes: minutes };
   const say = (state: Finding["state"], symptom: NonNullable<Finding["symptom"]>): Finding[] => [{ part: "sensors", state, symptom, evidence }];
   if (e.state === "unreadable") return say("weak", "settings-unreadable");
-  // Never installed is a choice. No entry but an event once came: they were there, and someone removed them.
-  if (e.state === "none") return beat === undefined ? [{ part: "sensors", state: "ok", evidence }] : say("broken", "sensors-missing");
+  // Never installed, or removed by the human, is a choice. No entry, but they were accepted or an event once came:
+  // something else took them away.
+  if (e.state === "none") return accepted === "no" || (accepted === "unknown" && beat === undefined) ? [{ part: "sensors", state: "ok", evidence }] : say("broken", "sensors-missing");
   if (e.state === "moved") return say("broken", "sensors-moved");
   if (e.state === "partial") return say("weak", "sensors-partial");
   const seen = ctx.live.agentSeenAt?.getTime();
