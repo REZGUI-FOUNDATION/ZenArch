@@ -3,6 +3,7 @@
 // fault. One remedy at a time, three tries in ten minutes for a part, then it is set aside and the human is told.
 // Acting goes through `requestAction` with the source `automation:repair`, so the emergency stop, the policy engine
 // and the audit log see every repair above level 0. A remedy never judges itself: only the check does.
+import { checkEnvelope } from "../actions.ts";
 import type { Source } from "../control.ts";
 import { requestAction } from "../request-action.ts";
 import type { ActionOutcome } from "../request-action.ts";
@@ -10,7 +11,7 @@ import { areaOf, AREAS, ROUND_MS } from "./check.ts";
 import type { Area, CheckContext, Health, PartState } from "./check.ts";
 import { newIncident, writeIncident } from "./incident.ts";
 import type { Incident, IncidentResult } from "./incident.ts";
-import { levelOf, REPAIR_SOURCE } from "./levels.ts";
+import { decideRepair, levelOf, REPAIR_SOURCE } from "./levels.ts";
 import { diagnose, REMEDIES } from "./remedies.ts";
 import type { Remedy } from "./remedies.ts";
 import { STEP_FUNCTIONS } from "./steps.ts";
@@ -208,7 +209,7 @@ export class RepairEngine {
     try {
       // Level 0 only looks or tries again, so it needs no permission and also works while everything is stopped.
       out = level === 0 ? { outcome: "done", rule: "level-0", result: await run() }
-        : await requestAction({ kind: "repair.run", target: p.part, params: { remedy: r.id, steps: r.steps }, source }, { home: this.#ctx.home, now: this.#ctx.now(), handlers: { "repair.run": run } });
+        : await this.#request(p, r, source, run);
     } catch {
       // The audit log cannot take the line, so nothing ran. Its own repair comes first, then this one again.
       return this.#hold(p, m, r, "refused", "audit");
@@ -226,6 +227,20 @@ export class RepairEngine {
     // A stop or damaged settings pass: the next round tries again. Any other refusal is the human's rule.
     if (out.rule !== "halt" && out.rule !== "settings") m.used.add(r.id);
     return this.#hold(p, m, r, "refused", out.rule);
+  }
+
+  /**
+   * Every repair goes through `requestAction`, which writes the audit line first. The repair of the audit log cannot:
+   * the line has nowhere to go. It takes the same decision, and the first entry of the new segment is its line.
+   */
+  async #request(p: PartState, r: Remedy, source: Source, run: () => Promise<IncidentResult>): Promise<ActionOutcome> {
+    const action = { kind: "repair.run", target: p.part, params: { remedy: r.id, steps: r.steps }, source };
+    if (p.part !== "audit") return requestAction(action, { home: this.#ctx.home, now: this.#ctx.now(), handlers: { "repair.run": run } });
+    const envelope = checkEnvelope(action);
+    if ("error" in envelope || r.steps.length !== 1 || r.steps[0] !== "audit.segment") return { outcome: "refused", rule: "params", why: "only a new segment repairs the audit log" };
+    const verdict = decideRepair(this.#ctx.home, envelope);
+    if (verdict.decision !== "allow") return { outcome: verdict.decision === "ask" ? "asks" : "refused", rule: verdict.rule, why: verdict.why };
+    return { outcome: "done", rule: verdict.rule, result: await run() };
   }
 
   /** Run the steps, verify, and put back what changed unless the check says the part is sound. */
