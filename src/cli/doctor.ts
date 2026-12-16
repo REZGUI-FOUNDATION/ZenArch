@@ -3,6 +3,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { createServer } from "node:net";
 import path from "node:path";
 import { defaultSensorPaths } from "../adapters/claude-code/setup.ts";
+import { readHomeAcl, sidLabel } from "../core/home-acl.ts";
 import { zenarchHome } from "../core/paths.ts";
 import { DEFAULT_PORT } from "../server/http.ts";
 import { UI_DIR } from "../server/serve.ts";
@@ -22,6 +23,16 @@ function portFree(port: number): Promise<boolean> {
     s.once("error", () => resolve(false));
     s.listen(port, "127.0.0.1", () => s.close(() => resolve(true)));
   });
+}
+
+/** Windows only (P2-120): who else may read the data home. Read only: the ACL is never changed. */
+export function homeAccess(home: string, read = readHomeAcl): Check | undefined {
+  if (process.platform !== "win32" || !existsSync(home)) return undefined;
+  const r = read(home);
+  if (!r.ok) return { ok: true, name: "Data home access", detail: `not checked: ${r.why}` };
+  return r.others.length === 0
+    ? { ok: true, name: "Data home access", detail: "only you, SYSTEM and Administrators can read it" }
+    : { ok: false, name: "Data home access", detail: `also readable by ${r.others.map(sidLabel).join(", ")}; remove them in the folder's Security tab, or set ZENARCH_HOME to a private folder` };
 }
 
 export async function runDoctor(args: string[], io: Io): Promise<number> {
@@ -45,6 +56,8 @@ export async function runDoctor(args: string[], io: Io): Promise<number> {
     { ok: free, name: "Port", detail: `127.0.0.1:${DEFAULT_PORT}${free ? " is free" : " is in use (ZenArch may already be running)"}` },
     { ok: existsSync(path.join(UI_DIR, "index.html")), name: "UI build", detail: UI_DIR },
   ];
+  const access = homeAccess(home);
+  if (access !== undefined) checks.push(access);
   for (const c of checks) io.out(`${c.ok ? "ok  " : "warn"}  ${c.name.padEnd(20)}${c.detail}`);
   const bad = checks.filter((c) => !c.ok && c.name !== "Claude Code sensors" && c.name !== "Port");
   io.out(bad.length === 0 ? "\nZenArch is ready. Try: zenarch demo" : `\n${bad.length} problem(s) above.`);

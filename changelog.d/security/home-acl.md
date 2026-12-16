@@ -1,0 +1,1 @@
+zenarch doctor reads who can open the data home on Windows, by SID with icacls and whoami, and warns when a user or group other than you, SYSTEM and Administrators can read it; it never changes the access list (thanks @reztahardz)
