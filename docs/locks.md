@@ -23,6 +23,9 @@ Two agent sessions should not edit the same file at the same time. ZenArch keeps
 
 The input and output fields come from the Claude Code hooks reference, read on 15/12/2026: https://code.claude.com/docs/en/hooks ("PreToolUse decision control" and "SessionEnd").
 
+## Claims by action
+An agent can also claim a file before it edits it, with the action `lock.take` (the MCP tool `zenarch_lock_take`) and free it with `lock.release`. A claim is the same lock file as the hook's, so the two doors agree: a file claimed by one session is refused to the edit hook of another, and a file the hook locked is refused to another session's claim. The action passes the policy engine and the audit log like every action (docs/design/P3-040): with no autonomy rule for `call-mcp-tool` it asks, a `deny` rule refuses it and nothing is taken, and a refused claim on a held file ends as `action.fail` with the reason "another session holds this file". Only the holder renews or releases; a lock that ran out is taken over. `test/file-claims.test.ts` (P5-044) proves it for two agent sessions.
+
 ## See and release locks
 The Sessions tab lists the locked files under the sessions table, grouped by the session that holds them, with the time each lock ends. **Release** removes a lock after you confirm. The session that held it may still be editing the file.
 
