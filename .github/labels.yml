@@ -63,3 +63,6 @@
 - name: help wanted
   color: 008672
   description: Open for volunteers, often extras off the critical path
+- name: claude-review
+  color: 5319e7
+  description: Ask Claude for one review comment (paid per review; removed after the run)

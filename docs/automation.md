@@ -20,7 +20,7 @@ Every workflow follows the same supply-chain rules: actions pinned to a full com
 | Conventional Commits pull request title | [action-semantic-pull-request](https://github.com/amannn/action-semantic-pull-request) | `.github/workflows/pr-hygiene.yml` | yes |
 | Path labels | [labeler](https://github.com/actions/labeler) | `.github/labeler.yml` | no |
 | AI review comments, once per pull request (bot pull requests skipped) | [CodeRabbit](https://coderabbit.ai) app | `.coderabbit.yaml` | no (comments only) |
-| AI review by Claude when a pull request opens (forks and bots skipped; replaces CodeRabbit's automatic review once on) | [claude-code-action](https://github.com/anthropics/claude-code-action) | `.github/workflows/claude-review.yml` | no (comments only) |
+| AI review by Claude, on demand: add the label `claude-review` (forks skipped) | [claude-code-action](https://github.com/anthropics/claude-code-action) | `.github/workflows/claude-review.yml`, instructions in `.github/claude-review.md` | no (one comment, no threads) |
 
 ## Scheduled and event jobs
 | What | Tool | When |
@@ -52,5 +52,5 @@ When the assistant carries tasks on its own without the board, the centre of the
 ## Not used, and why
 - **Renovate**: Dependabot already updates dependencies; two updaters open duplicate pull requests.
 - **Release Drafter**: release notes come from `changelog.d/` fragments (`scripts/changelog.mjs`).
-- **AI agents with a subscription token in CI**: never. The Claude workflows use an API key the maintainers pay for (decision of 11/12/2026); AGENTS.md rule 4 covers the product, not CI. All Claude workflows stay off unless the repository variable `ZEN_CLAUDE=true` (kill switch).
+- **AI agents with a subscription token in CI**: never. The Claude workflows use an API key the maintainers pay for (decision of 11/12/2026); AGENTS.md rule 4 covers the product, not CI. The review on demand has its own kill switch, `ZEN_CLAUDE_REVIEW=true`; the other Claude workflows stay off unless `ZEN_CLAUDE=true`. Each review stops at a fixed cost (`MAX_USD` in the workflow) and its comment says what it cost.
 - **Qodana, Playwright, Promptfoo, MCP-Scan, Trivy**: added when there is code, a UI, prompts, MCP configs or containers to test.
