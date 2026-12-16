@@ -1,0 +1,109 @@
+# P6-090: self-repair and learning from repairs
+
+Task [P6-090](../../tasks/phase-6.md), milestone M6-F. Status: design, accepted by the board on 16/12/2026. Sharing between installations is a separate design: [P6-091](P6-091-shared-learning.md).
+
+## Problem
+When something in ZenArch breaks, the human finds out late and repairs it by hand. Read in the code on 16/12/2026:
+
+| Fault | What happens today |
+|---|---|
+| The server stops | The page says "Reconnecting" for ever; nothing starts the server again |
+| A damaged last line in the audit log, or the clock went back | `AuditLog.append` throws, so every action fails |
+| The Claude Code sensors were removed or moved | No event arrives and nothing says so; `sensors/heartbeat.json` is read by nobody |
+| An isolated plugin crashed more than 3 times | It stays off |
+| An adapter (agent company, protocol agent) does not answer | "Unavailable", tried again at the same pace |
+| The disk is full | Not detected |
+
+## Decisions of the board (16/12/2026)
+1. Built after the rows of phase 6 and before phase 7.
+2. ZenArch repairs levels 0, 1 and 2 alone. Level 3 asks in normal mode and runs alone in godmode. Level 4 is never done and never proposed, in any mode.
+3. A small guardian runs with ZenArch and can be turned off in Settings.
+4. An unknown fault: ZenArch offers to hand a redacted summary to the lead session, and sends nothing without a yes.
+5. A remedy becomes automatic after 5 successes in a row without a rollback, and only after the human says yes once.
+
+## Levels
+
+| Level | Examples | Normal | Godmode |
+|---|---|---|---|
+| 0 Read | Try again, check, diagnose | alone | alone |
+| 1 Parts of ZenArch | Restart the server, a plugin or an adapter | alone, recorded | alone, recorded |
+| 2 Files of ZenArch | Rebuild the index, start a new audit segment, bring back the last good settings | alone after a copy, then a notice | the same |
+| 3 Outside ZenArch | Put back ZenArch's own sensor entries in the agent tool's settings, start a local agent company | asks | alone after a copy, then a notice |
+| 4 Never | Loosen a protection, the deny lists, permissions, autonomy, trusted folders, keys, spending; delete a log; end an agent session | refused | refused |
+
+Level 3 in godmode puts back only what the human accepted before: the sensor entries ZenArch itself wrote at setup, unchanged. A new hook, a changed command or any other permission change still asks, as everywhere in godmode (`GODMODE_ASKS`).
+
+These repair levels are about repairs only. They do not replace the risk levels of the policy engine: a repair that acts goes through it, and the stricter answer wins.
+
+## Who repairs the repairer
+A web page cannot start a program. If the server is dead, a Retry button has nobody to talk to. So a small part stays alive.
+
+| Option | Verdict |
+|---|---|
+| A. A small guardian process that starts the server, watches its heartbeat and starts it again; after repeated crashes it serves a small safe page on the same port | **Chosen:** the port always answers, so Retry always works |
+| B. The service manager of the operating system | Three behaviours to support, some need administrator rights |
+| C. Retry in the page only | Does not help when the server is dead, the most important fault |
+
+## Part 1: the connection and the Retry button
+| State | Shown | Behaviour |
+|---|---|---|
+| Live | "Live" | A server heartbeat every 25 s; two missed ones mean the connection is lost |
+| Lost | "Connection lost, try 2 of 3" and **Retry** | Waits 1, 2, then 4 s, each with a small random part; Retry tries now |
+| Repairing | "ZenArch is repairing itself" and the current step | After 3 failed tries; keeps trying every 5 s while the guardian works |
+| Repaired | "Connected again. Cause: ..." for a few seconds | The cause comes from the incident, or "not known" |
+| Needs you | One sentence and one button for the proposed step | After the safe remedies are used up, or after 60 s with no answer from the port |
+
+- The state machine is a pure function with its own tests. Never by colour alone. The area is announced politely, once per change.
+- Waking the PC, coming back to the page and the browser's `online` event try at once.
+- A refused token is not a lost connection: the page says so and shows how to sign in (P2-121).
+- Every other connection uses the same badge and the same words: adapters, local models, channels, isolated plugins.
+
+## Part 2: the guardian
+- No package and no model. It starts `serve` as its child, with the same arguments and the same log file, and gets a heartbeat over the child's IPC channel every 5 s. No heartbeat for 30 s means frozen: the server is ended and started again. A PC that slept is not a freeze: a jump of the clock resets the wait.
+- At most 3 restarts in 10 minutes, after 1, 2 and 4 s. Ten healthy minutes reset the count.
+- Beyond that: **safe mode** on the same port and the same loopback address. No plugin, no adapter, no phone listener. It serves one static page with the reason, the last lines of the log (redacted), Retry, and "start without plugins". It keeps the token, host and origin checks of the normal server.
+- `zenarch stop`, an update and a normal exit are not faults: no restart. The emergency stop does not stop the guardian, because it starts no action of an agent.
+- Two guardians never run for one data home (the existing lock with its takeover rule).
+- It never touches an agent or a session.
+- Off in Settings, or `zenarch serve --no-guardian`. Its memory is measured by a script before it is on by default; the whole of ZenArch stays under the 200 MB goal.
+
+## Part 3: the repair engine
+One loop per part, one remedy at a time: **watch, diagnose, plan, act, verify, roll back**.
+1. **Check:** `check(): { state: "ok" | "weak" | "broken", evidence }`. Read only, bounded, no secret in the evidence. Checks run at start, on a failure signal and at a slow pace, never in a tight loop.
+2. **Diagnose:** plain rules from symptoms to a cause. No model.
+3. **Remedy:** `{ id, cause, level, steps, verify, rollback }`. Steps come from a fixed list of functions in the core. A remedy never holds a command line, a path outside the data home or a web address.
+4. **Act** through `requestAction` with the source `repair`, after a copy of what will change. The policy engine and the audit log see every step.
+5. **Verify** with the same independent check, never with the remedy's own word. A failure rolls back, then tries the next remedy.
+
+**Limits:** 3 tries in 10 minutes per part, then the part is set aside and the human is told. The emergency stop also stops repairs of levels 1 to 3.
+
+**The audit log is special.** Every action is written there first, so the audit log cannot be repaired through the normal path. Its remedy: keep the damaged file as it is, start a new segment whose first entry says why and holds the hash of the old file. No line is ever deleted or rewritten, and `audit verify` shows the break and the reason. When the clock went back, the entry keeps the order by number and records both times.
+
+**First remedies:** server down (guardian), index rebuild, audit segment, clock went back, sensors missing (level 3), isolated plugin off (one clean start, then set aside), adapter silent (slower tries, then "start it yourself" or level 3), disk almost full (tell the human, never delete), control document damaged (bring back the last good copy, only when it is not looser than the damaged one can be shown to be; otherwise ask).
+
+## Part 4: incidents and the Health page
+Each repair leaves one incident: part, symptoms, cause, remedy, result, time taken, what the human decided. No message content, no secret, no path outside the data home. Kept in the journal as `repair.incident`.
+
+The **Health** page lists the parts with their state, the last incidents in plain words, and each remedy with its record on this PC. A quiet notice tells about levels 2 and 3; nothing rings for level 0 and 1.
+
+## Part 5: learning
+Plain counts, no model:
+
+| What | How |
+|---|---|
+| Which remedy first | Success rate for the same symptom on this PC, with a small prior so one lucky try does not win |
+| Promotion from "asks" to "alone" | Proposed after 5 successes in a row without a rollback; the human says yes once; level 4 never |
+| Demotion | Two failures in a row put a remedy back to "asks" until the human looks |
+| Early warning | The same fault in the same situation 3 times becomes a notice before it happens |
+| Ageing | A lesson loses weight with time and is dropped when the part changes its major version |
+
+**Protections:** a lesson comes only from a check ZenArch measured or from a decision of the human, never from a text written by an agent, a page or a file. The rules of level 4 sit in the core, where learning cannot reach them. Every lesson shows its evidence and is undone with one click.
+
+## Part 6: an unknown fault
+No cause matches: ZenArch writes a short summary (redacted by the secret scanner) and shows it whole on a card. With a yes it goes to the lead session as untrusted text through the send gate. The answer is a draft of a remedy built only from the fixed steps. It is tried on a copy of the data, then shown, then added after another yes.
+
+## Tests
+Each fault has a test that causes it, then sees it repaired or rolled back. A remedy that lies about its success is caught by the check. A loop of faults ends set aside. Levels: level 3 asks in normal mode; level 4 is refused in both modes.
+
+## Limits
+The numbers (3 tries, 10 minutes, 5 successes) are first values in one table, reviewed after a week of use.
