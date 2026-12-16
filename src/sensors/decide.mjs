@@ -23,6 +23,7 @@ import { dataHome, truncateStrings } from "./observe.mjs";
 import { evaluate } from "./policy-engine.mjs";
 import { appendInbox, inboxEntry } from "./policy-inbox.mjs";
 import { agentOf, loadPolicySettings, modeOf } from "./policy-settings.mjs";
+import { sessionTrusted } from "./trusted-folders.mjs";
 
 const MAX_INPUT_BYTES = 1024 * 1024;
 const DEFAULT_WAIT_MS = 25_000;
@@ -106,11 +107,11 @@ export function engineAnswer(text, data, userHome = homedir(), now = new Date())
   try {
     const p = JSON.parse(text);
     if (p === null || typeof p !== "object" || p.hook_event_name !== "PermissionRequest" || typeof p.tool_name !== "string") return undefined;
-    const { policy, settings, damaged } = loadPolicySettings(data);
+    const { policy, settings, trusted, damaged } = loadPolicySettings(data);
     if (damaged.includes("deny")) return undefined;
     const mode = modeOf(p.permission_mode, policy);
     const cwd = typeof p.cwd === "string" ? p.cwd : "/";
-    const r = evaluate({ source: "agent", ...agentOf(p.session_id), project: path.basename(cwd), trusted: false, mode, tool: p.tool_name, input: p.tool_input, cwd, home: userHome, data }, settings);
+    const r = evaluate({ source: "agent", ...agentOf(p.session_id), project: path.basename(cwd), trusted: sessionTrusted(trusted, p, { home: userHome, data }), mode, tool: p.tool_name, input: p.tool_input, cwd, home: userHome, data }, settings);
     if (r.decision === "ask") return undefined;
     const decision = r.decision === "allow" ? { behavior: "allow" } : { behavior: "deny", message: `ZenArch: ${r.why}`.slice(0, MAX_MESSAGE) };
     const logged = r.decision === "deny" || r.rule.startsWith("approval:");

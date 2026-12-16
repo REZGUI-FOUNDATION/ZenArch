@@ -59,7 +59,16 @@ export function agentOf(sessionId) {
 
 const list = (value, key) => (value !== null && typeof value === "object" && value.v === 1 && Array.isArray(value[key]) ? value[key] : undefined);
 
-/** Read the four documents under `<data>/control/`. Never throws. */
+/** The rules and the trusted list of one autonomy document; a damaged list trusts nothing and the rules still hold. Pure. */
+function parseAutonomy(value) {
+  const rules = list(value, "rules");
+  if (rules === undefined) return undefined;
+  const trusted = value.trustedProjects ?? [];
+  const good = Array.isArray(trusted) && trusted.every((t) => typeof t === "string");
+  return { rules, trusted: good ? trusted : [], good };
+}
+
+/** Read the four documents under `<data>/control/`. `trusted`: the human's trusted projects (P4-062). Never throws. */
 export function loadPolicySettings(data) {
   const dir = path.join(data, "control");
   const damaged = [];
@@ -74,10 +83,11 @@ export function loadPolicySettings(data) {
     return parsed;
   };
   const policy = read("policy", parsePolicy, DEFAULT_POLICY) ?? { ...DEFAULT_POLICY, godmode: false };
-  const autonomy = read("autonomy", (v) => list(v, "rules"), []) ?? [];
+  const { rules: autonomy, trusted, good } = read("autonomy", parseAutonomy, undefined) ?? { rules: [], trusted: [], good: true };
+  if (!good) damaged.push("autonomy");
   const approvals = read("approvals", (v) => list(v, "approvals"), []) ?? [];
   const deny = read("deny", (v) => list(v, "entries"), []);
   // A damaged stop file reads as stopped: it fails safe.
   const halted = read("halt", parseHalt, { halted: false })?.halted ?? true;
-  return { policy, settings: { autonomy, approvals, deny: deny ?? [], halted }, damaged };
+  return { policy, settings: { autonomy, approvals, deny: deny ?? [], halted }, trusted, damaged };
 }
