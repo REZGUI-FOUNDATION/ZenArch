@@ -16,7 +16,10 @@ import { outsideAlone } from "../core/repair/levels.ts";
 import type { RepairLevel } from "../core/repair/levels.ts";
 import { readRepairOutside } from "../core/repair/setting.ts";
 import type { RepairOutside } from "../core/repair/setting.ts";
+import type { AutoShare } from "../core/repair/share-gh.ts";
 import type { Route } from "./http.ts";
+import { shareView } from "./share-route.ts";
+import type { ShareView } from "./share-route.ts";
 import { readJsonWrite, reply } from "./write.ts";
 
 export const HEALTH_PATH = "/api/health";
@@ -44,19 +47,21 @@ export interface HealthView {
   incidents: ShownIncident[];
   lessons: LessonView[];
   shared: SharedView;
+  /** "Help develop ZenArch" (P6-107): the same object as GET /api/policy/share. */
+  share?: ShareView;
   setting: { repairOutside: RepairOutside; aloneNow: boolean };
 }
 
-export function healthView(home: string, engine: RepairEngine, history: IncidentHistory, shared: SharedRepairs, now: Date = new Date()): HealthView {
+export function healthView(home: string, engine: RepairEngine, history: IncidentHistory, shared: SharedRepairs, now: Date = new Date(), auto?: AutoShare): HealthView {
   const parts = engine.state();
   const state = parts.length === 0 ? "unknown" : parts.some((p) => p.state === "broken") ? "broken" : parts.some((p) => p.state === "weak") ? "weak" : "ok";
   const waiting = parts.flatMap((p) => (p.waits === undefined ? [] : [{ part: p.part, ...(p.symptom === undefined ? {} : { symptom: p.symptom }), evidence: p.evidence, since: p.since, ...p.waits }]));
   const aloneNow = outsideAlone(home);
-  return { v: 1, state, parts, waiting, incidents: history.recent(), lessons: lessonsView(home, engine.remedies, aloneNow, now), shared: shared.view(), setting: { repairOutside: readRepairOutside(home), aloneNow } };
+  return { v: 1, state, parts, waiting, incidents: history.recent(), lessons: lessonsView(home, engine.remedies, aloneNow, now), shared: shared.view(), ...(auto === undefined ? {} : { share: shareView(home, engine, auto, now) }), setting: { repairOutside: readRepairOutside(home), aloneNow } };
 }
 
-export function healthRoute(home: string, engine: RepairEngine, history: IncidentHistory, shared: SharedRepairs, now: () => Date = () => new Date(), changed: () => void = () => undefined): Route {
-  const view = () => healthView(home, engine, history, shared, now());
+export function healthRoute(home: string, engine: RepairEngine, history: IncidentHistory, shared: SharedRepairs, now: () => Date = () => new Date(), changed: () => void = () => undefined, auto?: AutoShare): Route {
+  const view = () => healthView(home, engine, history, shared, now(), auto);
   /** False when the line could not be written: then nothing runs, except for the audit log itself, whose repair has its own line. */
   const audited = (action: string, part: string, detail?: object): boolean => {
     try {
