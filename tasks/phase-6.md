@@ -35,7 +35,7 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 | P6-020 | Chat channel: Telegram as the first example; its bot token and rule 4; what a message may carry; how a reply becomes an answer | design | ✅ done | any | - | [design](../docs/design/P6-020-chat-channel.md) |
 | P6-021 | The bots lead: what it is (an agent the human marks to lead bots, never ZenArch itself), what it may do, at which risk levels | design | ✅ done | any | - | [design](../docs/design/P6-021-bots-lead.md) |
 | P6-022 | Core: the channel contract of `adapter-bot` plugins: a message in is an event; a message out is an action through the policy engine and the send gate | feat | ✅ done | any | P6-020, P3-040, P4-028 | [design](../docs/design/P6-020-chat-channel.md) |
-| P6-023 | Plugin: Telegram channel, isolated, its token kept like the local gateway key, never logged or sent to the browser (board Q3) | feat | 🟢 ready | any | P6-022, P6-028, P4-015 | [design](../docs/design/P6-020-chat-channel.md) |
+| P6-023 | Plugin: Telegram channel, isolated, its token kept like the local gateway key, never logged or sent to the browser (board Q3) | feat | ✅ done | any | P6-022, P6-028, P4-015 | [design](../docs/design/P6-020-chat-channel.md) |
 | P6-024 | A decision answered from the channel: allow or deny from the paired chat only, human source and channel in the audit | feat | ✅ done | any | P6-022, P6-028, P6-029, P2-003 | [design](../docs/design/P6-020-chat-channel.md) |
 | P6-025 | Core: the bots lead mark, human source only, audited, like the "may lead" mark | feat | ✅ done | any | P6-021, P3-025 | [design](../docs/design/P6-021-bots-lead.md) |
 | P6-026 | Test: a decision answered from a fake channel; a reply from an unpaired chat refused and audited (milestone M6-B) | test | ✅ done | any | P6-024 | - |
@@ -95,5 +95,5 @@ Found while trying `main` on a real PC on 16/12/2026. Built after the other rows
 | P6-083 | UI: an "Add a task" button and form in the Tasks tab; today a task can only be added from the CLI or by a lead | feat | ✅ done | any | - | - |
 | P6-084 | UI: the Command page at the Headquarters level is wider than a 1024 px window (the sessions table, LTR and RTL); no horizontal page scroll | bug | ✅ done | any | - | - |
 | P6-085 | The cookie `zenarch_token` is shared by every port of one host, so a second ZenArch (the demo) signs the first one out; a cookie name per port, the old name still read once | bug | ✅ done | any | P2-121 | - |
-| P6-086 | CI: the workflows `pr hygiene` and `dependabot auto-merge` end in `startup_failure` on every run since 11/12/2026; find the cause and fix it, or remove them | bug | 🟢 ready | any | - | - |
+| P6-086 | CI: the workflows `pr hygiene` and `dependabot auto-merge` end in `startup_failure` on every run since 11/12/2026; find the cause and fix it, or remove them | bug | ✅ done | any | - | - |
 | P6-087 | Flaky test `test/approvals-store.test.ts`: the random id or hash can contain `e2e`; check the command text only in the detail fields | bug | ✅ done | any | - | - |
