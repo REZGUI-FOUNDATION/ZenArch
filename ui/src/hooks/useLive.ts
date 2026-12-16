@@ -2,6 +2,8 @@
 // lib/reconnect.ts whenever it is lost (P6-092).
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { parseSitrep } from "../lib/api.ts";
+import { parseControl, parseControlText } from "../lib/control.ts";
+import type { Control } from "../lib/control.ts";
 import { parseDecisions } from "../lib/decisions.ts";
 import { causeOf, START } from "../lib/link.ts";
 import type { Cause, Link } from "../lib/link.ts";
@@ -11,19 +13,26 @@ import { INITIAL, reduce } from "../lib/stream.ts";
 import type { LiveState } from "../lib/stream.ts";
 
 const CHECK_MS = 30_000;
+/** A stream that opens faster than this shows its state with no "not known" before it. */
+const STILL_MS = 500;
 /** The page looks at its own clock this often; a gap far longer than that means the PC slept. */
 const TICK_MS = 5000;
 const get = (url: string, ms: number) => fetch(url, { credentials: "same-origin", cache: "no-store", signal: AbortSignal.timeout(ms) });
 
-async function ask(): Promise<Answer> {
+/** The question of reconnect.ts. Its answer carries the stop state: the only other source while the stream is down (P6-123). */
+async function ask(read: (c: Control) => void): Promise<Answer> {
+  let control: Control = {};
   try {
     const res = await get("/api/halt", 5000);
+    if (res.ok) control = parseControl(await res.json().catch(() => undefined));
     if (res.status === 401) return "denied";
     if (res.status === 429) return "busy";
     if (res.status === 503) return ((await res.json()) as { safeMode?: unknown }).safeMode === true ? "safe" : "silent";
     return "ok"; // any other answer is ZenArch: the stream says the rest
   } catch {
     return "silent";
+  } finally {
+    read(control);
   }
 }
 
@@ -40,6 +49,8 @@ export interface Live extends LiveState {
   link: Link;
   /** Try now. */
   retry(): void;
+  /** The server's answer to the stop button or the mode switch. */
+  answered(control: Control): void;
 }
 
 export function useLive(): Live {
@@ -48,6 +59,9 @@ export function useLive(): Live {
   const line = useRef<Reconnect>(undefined);
   useEffect(() => {
     let alive = true;
+    let parked = false;
+    const read = () => ask((control) => { if (alive) dispatch({ type: "read", control }); });
+    const still = setTimeout(() => dispatch({ type: "still" }), STILL_MS);
     fetch("/api/sitrep", { credentials: "same-origin", cache: "no-store" })
       .then(async (res) => {
         const sitrep = res.ok ? parseSitrep(await res.text()) : undefined;
@@ -55,7 +69,7 @@ export function useLive(): Live {
       })
       .catch(() => undefined);
     const l = reconnect({
-      ask,
+      ask: read,
       cause,
       open({ alive: heard, beat, replaced }) {
         const source = new EventSource("/api/stream");
@@ -63,6 +77,7 @@ export function useLive(): Live {
         source.addEventListener("open", () => dispatch({ type: "open" }));
         on("ping", beat);
         on("replaced", replaced); // too many live pages on this phone: this one, the oldest, waits
+        on("state", (e) => dispatch({ type: "control", control: parseControlText(e.data) }));
         on("sitrep", (e) => {
           const sitrep = parseSitrep(e.data);
           if (sitrep) dispatch({ type: "message", id: Number(e.lastEventId), sitrep, at: Date.now() });
@@ -75,8 +90,10 @@ export function useLive(): Live {
       },
       onLink(next, e) {
         setLink(next);
+        parked = next.phase === "parked";
         if (e.type === "lost" || e.type === "failed" || e.type === "parked") dispatch({ type: "error", at: Date.now() });
         else if (e.type === "denied") dispatch({ type: "denied" });
+        if (e.type === "parked") void read();
       },
     });
     line.current = l;
@@ -88,12 +105,14 @@ export function useLive(): Live {
       seen = Date.now();
       if (slept) back();
     }, TICK_MS);
-    const check = setInterval(() => l.check(), CHECK_MS);
+    // A waiting page has no stream and makes no tries: this slow read is all it knows of the stop, and only while it is seen.
+    const check = setInterval(() => { if (parked && document.visibilityState === "visible") void read(); else l.check(); }, CHECK_MS);
     document.addEventListener("visibilitychange", back);
     addEventListener("pageshow", back);
     addEventListener("online", online);
     return () => {
       alive = false;
+      clearTimeout(still);
       clearInterval(tick);
       clearInterval(check);
       document.removeEventListener("visibilitychange", back);
@@ -103,5 +122,6 @@ export function useLive(): Live {
     };
   }, []);
   const retry = useCallback(() => line.current?.again(true), []);
-  return { ...state, link, retry };
+  const answered = useCallback((control: Control) => dispatch({ type: "answer", control }), []);
+  return { ...state, link, retry, answered };
 }

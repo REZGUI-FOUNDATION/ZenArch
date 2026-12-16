@@ -3,7 +3,10 @@
 // Each message carries an increasing id, so the browser never lets an old update win.
 // A second event, `decisions` (P2-004, #177), carries the pending permission requests whenever a request
 // appears, is answered or ends (the decision folders change), and once when a client connects.
-// A paired phone gets the same two events (P6-018), its report without full folder paths; the stream ends
+// A third event, `state` (P6-123), says whether everything is stopped and whether godmode is on: first at connect, at once
+// when either changes (no wait, whoever changed it: this page, another one, the command line or an agent), and again with
+// each ping. A phone gets the stop only. A state that cannot be read is sent as `halted: null`: not known, never a guess.
+// A paired phone gets the same events (P6-018), its report without full folder paths; the stream ends
 // instead of sending once the phone is revoked. One phone keeps at most MAX_PHONE_STREAMS open: a new one ends the
 // oldest, since a phone that lost its network leaves dead streams behind, and refusing would lock its live page out.
 // The ended page is told with a `replaced` event, so it waits until it is looked at again instead of reconnecting.
@@ -13,8 +16,10 @@ import type { ServerResponse } from "node:http";
 import path from "node:path";
 import { withRisk } from "../core/decision-risk.ts";
 import { listPending } from "../core/decisions.ts";
+import { readHalt } from "../core/halt.ts";
 import { resolveInside } from "../core/paths.ts";
 import { phoneLive } from "../core/phones.ts";
+import { readPolicy } from "../core/policy-store.ts";
 import { SECURITY_HEADERS } from "./guard.ts";
 import type { Route } from "./http.ts";
 import { phoneOf } from "./phone-request.ts";
@@ -73,6 +78,13 @@ export function fingerprint(dir: string): string {
   }
 }
 
+/** The stop and the mode as the screen needs them. Null: cannot be read now. */
+function controlState(home: string, phone: boolean): { halted: boolean | null; godmode?: boolean | null; resumeOnPc?: true } {
+  const read = (f: () => boolean): boolean | null => { try { return f(); } catch { return null; } };
+  const halted = read(() => readHalt(home).halted);
+  return phone ? { halted, resumeOnPc: true } : { halted, godmode: read(() => readPolicy(home).godmode) };
+}
+
 export function createStream(home: string, options: { pollMs?: number; pingMs?: number } = {}): Stream {
   const dir = resolveInside(home, "events");
   mkdirSync(dir, { recursive: true, mode: 0o700 });
@@ -85,6 +97,7 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
   let seq = 0;
   const message = (phone = false): string => `id: ${++seq}\nevent: sitrep\ndata: ${JSON.stringify(currentSitrep(home, new Date(), !phone, true))}\n\n`;
   const decisions = (): string => `id: ${++seq}\nevent: decisions\ndata: ${JSON.stringify({ pending: withRisk(listPending(home), home) })}\n\n`;
+  const state = (phone = false): string => `event: state\ndata: ${JSON.stringify(controlState(home, phone))}\n\n`;
   const broadcast = (make: (phone: boolean) => string) => () => {
     const made = new Map<boolean, string>(); // one text for the PC, one for the phones, each made once and only if needed
     for (const [res, phone] of clients) {
@@ -99,6 +112,13 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
       res.write(text);
     }
   };
+  let lastState = state();
+  const tellState = (): void => {
+    const now = state();
+    if (now === lastState) return;
+    lastState = now;
+    broadcast(state)();
+  };
   const coalescer = new Coalescer(broadcast(message));
   const decided = new Coalescer(broadcast(decisions));
   const decisionDirs = ["decisions/pending", "decisions/answers"].map((sub) => resolveInside(home, sub));
@@ -106,7 +126,7 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
   const watchers: FSWatcher[] = [];
   for (const [d, c] of [[dir, coalescer], [control, coalescer], ...decisionDirs.map((d) => [d, decided] as const)] as const) {
     try {
-      const w = watch(d, () => c.poke());
+      const w = watch(d, () => { if (d === control) tellState(); c.poke(); });
       w.on("error", () => undefined);
       watchers.push(w);
     } catch {
@@ -117,13 +137,14 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
   let last = both();
   let lastDecisions = decisionDirs.map(fingerprint).join("#");
   const poll = setInterval(() => {
+    tellState();
     const now = both();
     if (now !== last) { last = now; coalescer.poke(); }
     const nowDecisions = decisionDirs.map(fingerprint).join("#");
     if (nowDecisions !== lastDecisions) { lastDecisions = nowDecisions; decided.poke(); }
   }, options.pollMs ?? 1000);
   poll.unref();
-  const ping = setInterval(broadcast(() => PING), options.pingMs ?? 25_000);
+  const ping = setInterval(broadcast((phone) => PING + state(phone)), options.pingMs ?? 25_000);
   ping.unref();
 
   const route: Route = (req, res, url) => {
@@ -136,7 +157,7 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
       clients.delete(old);
       old.end("event: replaced\ndata: {}\n\n");
     }
-    res.write(`retry: 2000\n${message(phone !== undefined)}${decisions()}${PING}`);
+    res.write(`retry: 2000\n${state(phone !== undefined)}${message(phone !== undefined)}${decisions()}${PING}`);
     clients.set(res, phone);
     req.on("close", () => clients.delete(res));
     return true;

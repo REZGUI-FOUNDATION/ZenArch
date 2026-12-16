@@ -9,7 +9,7 @@ import { halt, resume } from "../src/core/halt.ts";
 import { readPolicy } from "../src/core/policy-store.ts";
 import { policyRoute } from "../src/server/policy-route.ts";
 import { startServer } from "../src/server/http.ts";
-import { getMode, parseGodmode, setGodmode } from "../ui/src/lib/godmode.ts";
+import { parseGodmode, setGodmode } from "../ui/src/lib/godmode.ts";
 
 const dirs: string[] = [];
 after(() => dirs.forEach((d) => rmSync(d, { recursive: true, force: true })));
@@ -52,12 +52,11 @@ describe("the godmode switch (P2-038)", () => {
     const seen: string[] = [];
     const ok = (async (_u: string | URL | Request, init?: RequestInit) => { seen.push(String(init?.body)); return new Response(JSON.stringify({ godmode: true })); }) as typeof fetch;
     assert.deepEqual(await setGodmode(true, ok), { ok: true, godmode: true });
-    assert.deepEqual(await getMode(ok), { ok: true, godmode: true });
-    assert.deepEqual(seen, ['{"op":"godmode-on","confirm":true}', "undefined"]);
+    assert.deepEqual(seen, ['{"op":"godmode-on","confirm":true}']);
     const bad = (async () => new Response(JSON.stringify({ error: "damaged" }), { status: 400 })) as typeof fetch;
     assert.deepEqual(await setGodmode(false, bad), { ok: false, why: "damaged" });
     const odd = (async () => new Response(JSON.stringify({ watch: {} }))) as typeof fetch;
-    assert.deepEqual(await getMode(odd), { ok: false, why: "unexpected answer" });
+    assert.deepEqual(await setGodmode(true, odd), { ok: false, why: "unexpected answer" });
     const down = (async () => { throw new Error("offline"); }) as typeof fetch;
     assert.deepEqual(await setGodmode(true, down), { ok: false, why: "offline" });
   });
