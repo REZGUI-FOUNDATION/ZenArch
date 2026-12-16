@@ -49,6 +49,7 @@ import { createUpdateChecker } from "./update-checker.ts";
 import { updateDisabledRoute, updateRoute } from "./update-route.ts";
 import { autonomyRoute } from "./autonomy-route.ts";
 import { policyRoute } from "./policy-route.ts";
+import { guardianRoute, type Watched } from "./guardian-route.ts";
 import { pushRoute } from "./push-route.ts";
 import { startPushWatch } from "./push-watch.ts";
 import { budgetsRoute } from "./budgets-route.ts";
@@ -88,6 +89,8 @@ export interface ServeOptions {
   token?: string;
   /** The running version; turns on the update routes and the update checker (#111). */
   currentVersion?: string;
+  /** The guardian that watches this server (P6-093); after an update it makes the new start, not this process. */
+  guardian?: Watched & { renew(port: number): Promise<void> };
 }
 
 export interface Serving {
@@ -152,7 +155,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   // Phone access (P6-003, P6-013, P6-014): one pairing code at a time, shared by the PC card and the /pair page.
   const uiDir = options.uiDir ?? UI_DIR;
   const phones = new PhoneControl(options.home, phoneCodes, () => phoneRoutes(options.home, uiDir), (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
-  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), reviewRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), denyRoute(options.home), approvalsRoute(options.home), policyRoute(options.home), budgetsRoute(options.home), haltRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), handoffRoute(options.home), agentsRoute(options.home), locksRoute(options.home), attentionRoute(options.home), catalogRoute(), recipesRoute(options.home), phoneRoute(options.home, phoneCodes, phones), inboxRoute(options.home), capturesRoute(options.home), captureSortRoute(options.home), botsRoute(options.home), connectClaudeRoute(options.home), connectUndoRoute(options.home, () => connectFile())];
+  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), reviewRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), denyRoute(options.home), approvalsRoute(options.home), policyRoute(options.home), guardianRoute(options.home, options.guardian), budgetsRoute(options.home), haltRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), handoffRoute(options.home), agentsRoute(options.home), locksRoute(options.home), attentionRoute(options.home), catalogRoute(), recipesRoute(options.home), phoneRoute(options.home, phoneCodes, phones), inboxRoute(options.home), capturesRoute(options.home), captureSortRoute(options.home), botsRoute(options.home), connectClaudeRoute(options.home), connectUndoRoute(options.home, () => connectFile())];
   let restart = (): void => undefined;
   const current = options.currentVersion;
   const checker = current === undefined ? undefined : createUpdateChecker({ home: options.home, current, activity, restart: () => restart() });
@@ -173,6 +176,10 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   restart = () => {
     void (async () => {
       await serving.stop();
+      if (options.guardian !== undefined) {
+        await options.guardian.renew(server.port);
+        process.exit(0);
+      }
       const entry = process.argv[1];
       if (entry !== undefined) {
         spawn(process.execPath, [entry, "serve", "--port", String(server.port), "--no-open"], { detached: true, stdio: "ignore", env: { ...process.env, [TOKEN_ENV]: server.token } }).unref();

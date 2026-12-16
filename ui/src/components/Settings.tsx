@@ -9,6 +9,7 @@ import type { Assistant, Prefs, Theme } from "../lib/prefs.ts";
 import { BudgetsCard } from "./BudgetsCard.tsx";
 import { ConnectClaude } from "./ConnectClaude.tsx";
 import { ClearUploads } from "./ClearUploads.tsx";
+import { GuardianSetting } from "./GuardianSetting.tsx";
 import { LeadCapSetting } from "./LeadCapSetting.tsx";
 import { LocalModelCard } from "./LocalModelCard.tsx";
 import { PolicyLists } from "./PolicyLists.tsx";
@@ -58,6 +59,7 @@ export function Settings({ prefs, set, t, onKeys, update, onUpdate, quiet, onQui
       <PhoneCard t={t} />
       <ClearUploads t={t} />
       <LeadCapSetting t={t} />
+      <GuardianSetting t={t} />
       <PolicyLists t={t} />
       <VoiceSetting t={t} on={prefs.voice} onChange={(voice) => set({ voice })} />
       <Choice<Theme> legend={t("settings.theme")} value={prefs.theme} onPick={(theme) => set({ theme })}

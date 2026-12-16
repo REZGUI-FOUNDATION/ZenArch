@@ -7,6 +7,7 @@ import { attentionEn } from "./i18n-attention.ts";
 import { botsEn } from "./i18n-bots.ts";
 import { budgetsEn } from "./i18n-budgets.ts";
 import { connectEn } from "./i18n-connect.ts";
+import { guardianEn } from "./i18n-guardian.ts";
 import { haltEn } from "./i18n-halt.ts";
 import { inboxEn } from "./i18n-inbox.ts";
 import { phoneEn } from "./i18n-phone.ts";
@@ -20,7 +21,7 @@ import { wizardEn } from "./i18n-wizard.ts";
 export type Lang = "en" | "ar";
 
 const en = {
-  ...inboxEn, ...haltEn, ...policyEn, ...pushEn, ...reviewEn, ...wizardEn, ...attentionEn,
+  ...guardianEn, ...inboxEn, ...haltEn, ...policyEn, ...pushEn, ...reviewEn, ...wizardEn, ...attentionEn,
   ...botsEn, ...connectEn, ...budgetsEn, ...modeEn, ...tasksEn, ...phoneEn,
   ...arrivedEn,
 ...phoneEn,
