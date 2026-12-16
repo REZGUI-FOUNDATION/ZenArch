@@ -36,7 +36,7 @@ test("a broken or hand-edited leads.json gives no lead it should not", () => {
   try {
     mkdirSync(path.join(home, "control"), { recursive: true });
     writeFileSync(path.join(home, "control", "leads.json"), "{ not json");
-    assert.deepEqual(readLeads(home), {});
+    assert.throws(() => readLeads(home), /damaged/);
     writeFileSync(path.join(home, "control", "leads.json"), JSON.stringify({ v: 1, leads: { "session:ok": { marked: "x" }, "bad id": { marked: "x" }, "session:nomark": true } }));
     assert.deepEqual(Object.keys(readLeads(home)), ["session:ok"]);
   } finally {
