@@ -15,12 +15,12 @@ export const CODE_TTL_MS = 5 * 60_000;
 export const MAX_TRIES = 5;
 
 const Name = z.string().trim().min(1).max(60);
-const Item = z.object({ id: z.string().uuid(), name: Name, paired: z.string(), tokenHash: z.string().regex(/^[0-9a-f]{64}$/), revoked: z.string().optional() }).strict();
+const Item = z.object({ id: z.string().uuid(), name: Name, paired: z.string(), tokenHash: z.string().regex(/^[0-9a-f]{64}$/), revoked: z.string().optional(), push: z.object({ endpoint: z.string().max(2048), at: z.string() }).strict().optional() }).strict();
 const Doc = z.object({ v: z.literal(1), items: z.array(Item).max(200) });
 type Item = z.infer<typeof Item>;
 
 /** A phone as the screen sees it: never the token hash. */
-export interface Phone { id: string; name: string; paired: string; revoked?: string }
+export interface Phone { id: string; name: string; paired: string; revoked?: string; /** True when this phone opted in to push (P6-007); the endpoint never leaves the server. */ push?: true }
 
 const sha = (text: string): string => createHash("sha256").update(text).digest("hex");
 const same = (a: string, b: string): boolean => timingSafeEqual(Buffer.from(a, "hex"), Buffer.from(b, "hex"));
@@ -36,7 +36,7 @@ function items(home: string): Item[] {
   return parsed.data.items;
 }
 
-const view = (p: Item): Phone => ({ id: p.id, name: p.name, paired: p.paired, ...(p.revoked === undefined ? {} : { revoked: p.revoked }) });
+const view = (p: Item): Phone => ({ id: p.id, name: p.name, paired: p.paired, ...(p.revoked === undefined ? {} : { revoked: p.revoked }), ...(p.push === undefined ? {} : { push: true as const }) });
 
 /** Every phone, newest last, without token hashes. */
 export function listPhones(home: string): Phone[] {
@@ -112,6 +112,7 @@ export function revokePhone(home: string, source: Source, id: string, now: Date 
   if (item === undefined) throw new Error("unknown phone");
   if (item.revoked !== undefined) return view(item);
   item.revoked = now.toISOString();
+  delete item.push; // a push subscription dies with its phone
   const doc: { v: 1; items: Item[] } = { v: 1, items: list };
   writeDoc(home, PHONES_DOC, doc);
   audit(home, "human", "phone.revoke", { name: item.name }, now, id);
@@ -135,4 +136,25 @@ export function phoneForToken(home: string, token: unknown): Phone | undefined {
   let found: Item | undefined;
   for (const p of items(home)) if (same(p.tokenHash, h) && p.revoked === undefined) found = p;
   return found === undefined ? undefined : view(found);
+}
+
+/** The push endpoints of the live phones that opted in. Server side only. */
+export function pushTargets(home: string): { id: string; endpoint: string }[] {
+  return items(home).flatMap((p) => (p.revoked === undefined && p.push !== undefined ? [{ id: p.id, endpoint: p.push.endpoint }] : []));
+}
+
+/**
+ * Opt a live phone in (its endpoint) or out (undefined). The audit says which phone, never the endpoint. A phone that is
+ * revoked or unknown cannot opt in. `why` is `gone` when the push service said the subscription ended.
+ */
+export function setPush(home: string, id: string, endpoint: string | undefined, now: Date = new Date(), why?: "gone"): Phone {
+  const list = items(home);
+  const item = list.find((p) => p.id === id);
+  if (item === undefined || item.revoked !== undefined) throw new Error("unknown or revoked phone");
+  if (endpoint === undefined) delete item.push;
+  else item.push = { endpoint, at: now.toISOString() };
+  const doc: { v: 1; items: Item[] } = { v: 1, items: list };
+  writeDoc(home, PHONES_DOC, doc);
+  audit(home, "phone", endpoint === undefined ? (why === "gone" ? "push.gone" : "push.optout") : "push.optin", { name: item.name }, now, id);
+  return view(item);
 }
