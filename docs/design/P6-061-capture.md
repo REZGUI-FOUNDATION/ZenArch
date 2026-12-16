@@ -34,7 +34,7 @@ ZenArch never fetches the link, never transcribes the voice note, never reads te
 4. Rules are added and removed by the human only, audited.
 
 ## Server
-`POST /api/captures` (one file as the raw body with `kind` and `name` in the query, as chat uploads do, or one link as JSON; P6-064 chose this over multipart), on the `127.0.0.1` listener and on the phone listener's allow-list (P6-001). `GET /api/captures/<id>` serves the file to the cockpit only (same checks as uploads). `POST /api/captures/sort`. All writes pass the shared write checks.
+`POST /api/captures` (one file as the raw body with `kind` and `name` in the query, as chat uploads do, or one link as JSON; P6-064 chose this over multipart), on the `127.0.0.1` listener and on the phone listener's allow-list (P6-001). `GET /api/captures/<id>` serves the file to the cockpit only (same checks as uploads). `POST /api/captures/sort` (also from a paired phone), and the rules at `GET` and `POST /api/captures/rules` and `POST /api/captures/rules/remove` (PC only, P6-071). All writes pass the shared write checks.
 
 ## Security under the policy engine and rule 14
 - A capture is data, never an order. A link in it is not opened, and an agent gets a capture only when the human hands it on, through the send gate (S2 to an agent session).
