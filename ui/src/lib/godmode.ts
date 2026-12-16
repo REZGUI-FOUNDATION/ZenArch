@@ -1,4 +1,4 @@
-// The mode switch's data (P2-038): `godmode` from GET /api/policy, changed by a confirmed POST. The word on screen
+// The mode switch's data (P2-038): changed by a confirmed POST /api/policy, and told by the live stream (P6-123). The word on screen
 // comes only from the server's own answer; a failure is a failure and changes nothing.
 export type ModeResult = { ok: true; godmode: boolean } | { ok: false; why: string };
 
@@ -21,6 +21,5 @@ async function call(init?: RequestInit, doFetch: typeof fetch = fetch): Promise<
   }
 }
 
-export const getMode = (doFetch?: typeof fetch) => call(undefined, doFetch);
 export const setGodmode = (on: boolean, doFetch?: typeof fetch) =>
   call({ method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op: on ? "godmode-on" : "godmode-off", confirm: true }) }, doFetch);

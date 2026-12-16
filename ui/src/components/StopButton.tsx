@@ -1,33 +1,31 @@
 // The emergency stop (P2-053), always in the top bar: a button, one confirm, then a "Stopped" state with
-// Resume. The state is the server's: it is read on load and every few seconds (the command line can stop too),
-// and "Stopped" shows only after the server said so. A failed request says it failed and changes nothing.
+// Resume. The state is the server's, sent over the live stream the moment it changes, also by the command line or
+// an agent (P6-123). "Stopped" shows only after the server said so; with no stream the button says "not known", and still works. A failed request says it failed and changes nothing.
 // Stopped is told by shape (a square) and word, never by colour alone. Focus goes to the confirm, and back.
 import { OctagonX } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { getHalt, haltNow, resumeNow } from "../lib/halt.ts";
+import { useControl } from "../hooks/useControl.ts";
+import { haltNow, resumeNow } from "../lib/halt.ts";
 import type { HaltResult } from "../lib/halt.ts";
 import type { T } from "../lib/i18n.ts";
 import { Dialog } from "./Dialog.tsx";
 
-const POLL_MS = 5000;
 const pill = "flex min-h-9 items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors active:scale-[0.97]";
 
 /** `compact`: the short word and a 44 px target, for the phone's top bar (P6-005). */
 export function StopButton({ t, compact = false }: { t: T; compact?: boolean }) {
-  const [halted, setHalted] = useState(false);
-  const [onPc, setOnPc] = useState(false); // a paired phone stops; resuming is done on the PC
+  const { control, onAnswer } = useControl();
+  const halted = control?.halted === true;
+  const unknown = control !== undefined && control.halted === undefined;
+  const onPc = control?.resumeOnPc === true; // a paired phone stops; resuming is done on the PC
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [why, setWhy] = useState<string>();
   const [resumeWhy, setResumeWhy] = useState<string>();
   const confirm = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    let alive = true;
-    const read = () => void getHalt().then((r) => { if (alive && r.ok) { setHalted(r.halted); setOnPc(r.resumeOnPc === true); } });
-    read();
-    const timer = setInterval(read, POLL_MS);
-    return () => { alive = false; clearInterval(timer); };
-  }, []);
+    if (halted) setAsking(false); // stopped from elsewhere: the question is answered
+  }, [halted]);
   useEffect(() => {
     if (!asking) return;
     const id = setTimeout(() => confirm.current?.focus(), 0); // after the dialog's own first focus
@@ -40,8 +38,8 @@ export function StopButton({ t, compact = false }: { t: T; compact?: boolean }) 
     if (r.ok) done(r);
     else failed(r.why);
   };
-  const stop = () => void run(haltNow, setWhy, (r) => { setHalted(r.halted); setAsking(false); setWhy(undefined); });
-  const resume = () => void run(resumeNow, setResumeWhy, (r) => { setHalted(r.halted); setResumeWhy(undefined); });
+  const stop = () => void run(haltNow, setWhy, (r) => { onAnswer({ halted: r.halted }); setAsking(false); setWhy(undefined); });
+  const resume = () => void run(resumeNow, setResumeWhy, (r) => { onAnswer({ halted: r.halted, godmode: false }); setResumeWhy(undefined); });
   if (halted) {
     return (
       <div role="group" aria-label={t("halt.stopped")} className="flex flex-wrap items-center gap-2 rounded-full border-2 border-torii bg-raised py-0.5 ps-3 pe-0.5 max-sm:ms-auto">
@@ -54,8 +52,12 @@ export function StopButton({ t, compact = false }: { t: T; compact?: boolean }) 
   }
   return (
     <>
-      <button type="button" onClick={() => { setWhy(undefined); setAsking(true); }} aria-label={compact ? t("halt.button") : undefined} className={`${pill} border-torii bg-raised text-ink hover:bg-sunken ${compact ? "min-h-11 shrink-0" : ""}`}>
-        <OctagonX size={16} strokeWidth={1.75} aria-hidden /><span>{t(compact ? "halt.short" : "halt.button")}</span>
+      <button type="button" onClick={() => { setWhy(undefined); setAsking(true); }} title={unknown ? t("halt.unknownNote") : undefined}
+        aria-label={compact ? `${t("halt.button")}${unknown ? `, ${t("halt.unknown")}` : ""}` : undefined} className={`${pill} border-torii bg-raised text-ink hover:bg-sunken ${compact ? "min-h-11 shrink-0 max-sm:gap-1.5 max-sm:px-2.5" : ""}`}>
+        <OctagonX size={16} strokeWidth={1.75} aria-hidden /><span className={compact ? "grid text-start leading-4" : "flex items-baseline gap-2"}>
+          {t(compact ? "halt.short" : "halt.button")}
+          {unknown && <span className={`font-normal whitespace-nowrap text-stone ${compact ? "text-[11px] leading-3.5" : "text-xs"}`}>{t(compact ? "halt.unknownShort" : "halt.unknown")}</span>}
+        </span>
       </button>
       {asking && (
         <Dialog title={t("halt.title")} closeLabel={t("halt.cancel")} onClose={() => setAsking(false)}>
