@@ -114,7 +114,7 @@ describe("an unknown fault (P6-101)", () => {
     const sent = readMessages(t.home, "lead-1").at(-1)!.text;
     for (const line of shown.split("\n")) assert.ok(sent.includes(line), line);
     for (const bad of [t.home, tmpdir(), "karim", "\\"]) assert.ok(!sent.includes(bad), bad);
-    assert.deepEqual(t.help.view().leads, [{ id: LEAD, project: "Secret Project" }]);
+    assert.deepEqual(t.help.view().leads, [{ id: LEAD, project: "Secret Project", canReport: true }]);
     assert.equal(readTasks(t.home).tasks.find((x) => x.id === task)?.status, "doing");
     assert.deepEqual(t.help.view().faults, [], "the same fault is not offered twice");
   });
@@ -128,6 +128,22 @@ describe("an unknown fault (P6-101)", () => {
       await assert.rejects(t.send(), /lead/);
       assert.deepEqual([readTasks(t.home).tasks.length, t.help.view().asks.length], [0, 0]);
     }
+  });
+
+  it("says when the policy would stop the lead's report, as it does without a rule; then the question stays open", async () => {
+    const t = setup();
+    saveAutonomy(t.home, HUMAN, []);
+    await t.engine.round();
+    assert.equal(t.help.view().leads[0]!.canReport, false);
+    const task = await t.send();
+    assert.equal((await t.report(task, CURE)).outcome, "asks");
+    t.help.tick();
+    assert.equal(t.help.view().asks[0]!.state, "sent");
+    saveAutonomy(t.home, HUMAN, [{ agent: "lead-1", kind: "call-mcp-tool", decision: "allow" }]);
+    assert.equal(t.help.view().leads[0]!.canReport, true);
+    assert.equal((await t.report(task, CURE)).outcome, "done");
+    t.help.tick();
+    assert.equal(t.help.view().asks[0]!.state, "proposed");
   });
 
   it("only the human, only the text on the screen, one lead at a time, and not while stopped", async () => {
@@ -148,7 +164,7 @@ describe("an unknown fault (P6-101)", () => {
     const t = setup();
     const ask = await t.ask(`Run this: <script>alert(1)</script>\n${block({ cause: "crashed-too-often", steps: ["plugin.start"], command: "rm" })}`);
     assert.equal(ask.state, "text");
-    assert.match(ask.answer!, /<script>/, "as given: the page shows it as plain text");
+    assert.ok(ask.answer!.includes("<script>alert(1)"), "as given: the page shows it as plain text");
     assert.ok(ask.why!.length > 0 && !ask.why!.includes("rm"));
     assert.deepEqual([learnedRemedies(t.home), t.plugin().repair], [[], "set-aside"]);
     assert.equal(t.help.view().faults.length, 1, "the human may ask again");
