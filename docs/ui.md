@@ -207,10 +207,13 @@ The theme follows the operating system (light or dark), with a manual switch in 
 
 ## The Health page (phase 6)
 - It shows the object of `GET /api/health`, which also comes with the live stream (design: [P6-090](design/P6-090-self-repair.md), part 4). The words for the codes are in `ui/src/lib/i18n-repair.ts`; a code without a word is shown as it is.
-- **Order:** what waits for you, the parts (what is wrong first), the last repairs, what ZenArch learned, the repairs of the community, and the setting for repairs outside ZenArch.
+- **Order:** what waits for you, the faults ZenArch cannot repair, a fault that keeps coming back, the parts (what is wrong first), the last repairs, what was asked of a lead, what ZenArch learned, the repairs of the community, and the setting for repairs outside ZenArch.
 - A repair that waits says what will happen and its level before **Repair** and **Not now**. A repair by itself is one line; its tries, steps, and the state before and after open below it.
 - What lets more happen later asks first in a dialog that says what it allows: let one repair run alone, turn on the repairs of the community, repair outside ZenArch while godmode is allowed. Taking it back is one click.
 - **The sign:** a short link under the title in the top bar, only when a part is weak or broken, or a repair waits. Nothing is shown while all is well.
+- **A fault ZenArch cannot repair** shows the whole text that would leave, the choice of the lead session, **Send to the lead** and **Not now** (quiet for a day). When nothing can be sent it says why and has no Send button: no marked lead, none connected, all of them busy, or everything stopped. When a rule must let the session report first, it says so with the link to [autonomy.md](autonomy.md).
+- What a lead wrote is shown as the text of an agent. A repair it proposed waits like every other one, and **Forget** takes it away after a confirm.
+- **It keeps coming back:** the same fault three times. A calm line with **Seen**; it has no sign in the top bar.
 - On the PC only. The phone layout and a paired phone never show it, and the live stream never sends it to a phone.
 
 ### Help develop ZenArch
