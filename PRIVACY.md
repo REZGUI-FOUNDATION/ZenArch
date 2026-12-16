@@ -7,7 +7,7 @@ It is written from the code. Where the code does not settle a fact, it says `[TO
 
 - No telemetry. No analytics. No account. No update check.
 - Everything stays on your PC, in one folder you can delete.
-- The only network traffic is on your own machine: the browser talking to the ZenArch server, the server reading a local Paperclip, and, only if you turn it on, the server talking to your own local model gateway (see Network).
+- Unless you choose to share a repair (see Network), the only network traffic is on your own machine: the browser talking to the ZenArch server, the server reading a local Paperclip, and, only if you turn it on, the server talking to your own local model gateway (see Network).
 - ZenArch never changes your agents' files or sessions. The one thing it changes in Claude Code is your settings file, and only when you run the setup command.
 
 ## What ZenArch reads
@@ -69,6 +69,7 @@ It errs on the side of hiding too much. It is pattern based, so it cannot catch 
 - Every response carries a strict Content Security Policy (own files only, no framing), `no-store` and `no-referrer` (`guard.ts:62-84`).
 - **Outgoing connections: one.** The Paperclip adapter sends GET requests to `http://127.0.0.1:3100/api` (companies, agents, issues, live runs, approvals), every 30 s by default (`client.ts`, `plugin.ts:37`). It refuses any non-loopback address, sends no key or cookie, and keeps only allow-listed fields: ids, names, roles, titles, statuses, the last heartbeat time, the manager id, and an error reason cut to 100 characters (`normalize.ts`). Start the server with `--no-paperclip` to turn it off.
 - **Local model gateway (off by default).** Only when you turn it on in Settings, or press Test connection, the server sends requests to the OpenAI-compatible endpoint you typed: `GET <endpoint>/models` and `POST <endpoint>/chat/completions` with the last 20 messages of the local conversation (at most 24000 characters). The endpoint must be `127.0.0.1`, `::1` or `localhost`; any other host and any redirect are refused in code (`local-model.ts`, `local-model-client.ts`). Your key goes only in the `Authorization` header of those requests. It is never written to a log, the journal or the audit, and never sent back to the browser, which only learns whether a key is saved. Note: what your gateway does next is up to the gateway; many forward your messages to an online model provider. ZenArch never changes Claude Code's settings or `ANTHROPIC_BASE_URL`.
+- **Sharing a repair (off until you say yes).** When ZenArch learned a repair that could help others, it shows you the exact file: fixed names and counts, no path, no name, no time and no message. With Share it opens the project's public form on GitHub in your browser, and you send it there yourself. Only if you choose "Always share" does ZenArch start `gh`, the GitHub tool you signed in to, to open a public issue under your name, at most 3 a week. It reads and stores no token. `control/share.json` keeps the list of what was sent, and one click turns it off. Nothing is counted when you refuse ([design](docs/design/P6-091-shared-learning.md)).
 - The sensors and the Claude Code adapter use no network (`observe.mjs:5`, `statusline.mjs:6`, `plugin.ts:6`). `statusline.mjs` runs your own status line command if you had one, the same as before.
 
 ## The browser UI

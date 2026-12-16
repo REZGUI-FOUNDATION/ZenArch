@@ -51,6 +51,20 @@ The place in Settings is called **Help develop ZenArch**: what is shared and wha
 
 Nothing leaves before one of these two choices. There is no counting of people who refuse.
 
+### As built (P6-107, the server half)
+- **What is offered:** only a repair this PC learned by itself. The core's own repairs are on every PC already, so nobody is asked about them.
+- **The record** is `control/share.json`: the choice, what was refused or put off (30 days), and the last 100 sendings with the exact file, the link and how it ended. A damaged record offers and sends nothing.
+- **Share now** returns the address of the project's form with the file in it. ZenArch sends nothing there, and it cannot know whether the last button was pressed, so it says "opened". A file too long for an address gives the empty form and the text to copy.
+- **Always share opens an issue, not a pull request from a fork.** A pull request would put a copy of the repository and a branch in the person's account, and it needs the right to write code there. An issue needs the least and leaves one line in their account. A maintainer turns a good one into the file.
+- **How it starts `gh`:** `gh auth status` first, then a search for an issue with the same id, then `gh issue create`. The arguments are a list, without a shell, and the text goes in through the standard input. The token variables of ZenArch's own environment are taken out, so only the person's own sign-in counts. ZenArch never asks `gh` for the token and keeps nothing of what it says about the account.
+- **The decision:** each sending is the action `repair.share`, a publish of level 3, to this one repository. The stop, the deny lists and a rule of the person win. A publish always asks. For the person the click is the answer. For ZenArch the standing choice is, for this kind and this repository only, and it ends with the choice.
+- **Never twice by itself.** The record is written before `gh` starts. A crash or a timeout in the middle is kept as "unknown". A failed one comes back as a question.
+
+| Route | Does |
+|---|---|
+| `GET /api/policy/share` | The choice, the repairs that could be shared with their exact file, and what was sent. Also `share` in `GET /api/health` and in the event `health` |
+| `POST /api/policy/share` | `op`: `mode` (with `confirm: true`), `open`, `later`, `never`, `again`, `seen`. The person on the PC only, never a phone, never an agent (D3) |
+
 ## Getting in
 - A contribution is one file, `repairs/<part>/<id>.json`, with a schema. The file holds step names from the core's list. It cannot hold a command, a path, an address or a level above 2. A level 3 or 4 repair is never accepted from outside.
 - Automatic checks: the schema, the secret scanner, and a test that causes the fault in a temporary home, runs the repair, checks the result, then makes the check fail and sees the rollback.
