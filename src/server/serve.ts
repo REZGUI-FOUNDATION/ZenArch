@@ -19,6 +19,9 @@ import { quotaCell } from "../core/sitrep.ts";
 import { startSecretsAudit } from "../core/secrets-audit.ts";
 import { readRateLimits } from "./source.ts";
 import { Registry } from "../core/registry.ts";
+import { Health } from "../core/repair/check.ts";
+import { checkContext } from "../core/repair/checks.ts";
+import { LiveParts } from "../core/repair/live.ts";
 import { startServer } from "./http.ts";
 import type { Activity, Route, RunningServer } from "./http.ts";
 import { activityRoute } from "./activity-route.ts";
@@ -88,6 +91,8 @@ export interface Serving {
   server: RunningServer;
   /** The phone listener (P6-003), only while phone access is on and its address is on this PC. */
   readonly phone: PhoneListener | undefined;
+  /** The state of each part of ZenArch (P6-095): `current()` reads it, `run()` checks again. */
+  readonly health: Health;
   stop(): Promise<void>;
 }
 
@@ -104,15 +109,16 @@ export function phoneRoutes(home: string, uiDir: string): Route[] {
 
 export async function serve(options: ServeOptions): Promise<Serving> {
   const registry = new Registry(new EventBus());
-  const claude = options.projectsDir === undefined ? { home: options.home } : { home: options.home, projectsDir: options.projectsDir };
+  const live = new LiveParts();
+  const claude = { home: options.home, live, ...(options.projectsDir === undefined ? {} : { projectsDir: options.projectsDir }) };
   registry.register(createClaudeCodePlugin(claude));
   await registry.enable("claude-code");
   if (options.paperclip !== false) {
-    registry.register(createPaperclipPlugin({ home: options.home }));
+    registry.register(createPaperclipPlugin({ home: options.home, live }));
     await registry.enable("paperclip");
   }
   if (options.openclaw !== undefined) {
-    registry.register(createOpenClawPlugin({ home: options.home, url: options.openclaw }));
+    registry.register(createOpenClawPlugin({ home: options.home, url: options.openclaw, live }));
     await registry.enable("openclaw");
   }
   const stream = createStream(options.home);
@@ -168,14 +174,21 @@ export async function serve(options: ServeOptions): Promise<Serving> {
     })();
   };
   checker?.start();
+  // The checks run once the server answers, then at a slow pace (P6-095). They only read.
+  // A server given its own projects folder (demo, tests) reads the settings beside it, never the user's real file.
+  const settingsFile = options.projectsDir === undefined ? connectFile() : path.join(path.dirname(options.projectsDir), "settings.json");
+  const health = new Health(checkContext(options.home, { live, settingsFile }));
+  void health.start();
   const serving: Serving = {
     server,
+    health,
     get phone() {
       return phones.listener;
     },
     async stop() {
       await phones.stop();
       checker?.stop();
+      health.stop();
       cleaner.stop();
       policyInbox.stop();
       recurring.stop();

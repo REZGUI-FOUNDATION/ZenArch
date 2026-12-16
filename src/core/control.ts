@@ -114,14 +114,19 @@ export class DamagedDocument extends Error {
 export function readDoc(home: string, name: string): unknown {
   const text = readText(controlPath(home, name, ".json"));
   if (text === undefined) return undefined;
-  let value: unknown;
-  try {
-    value = JSON.parse(text);
-  } catch {
-    throw new DamagedDocument(name);
-  }
-  if (typeof value !== "object" || value === null || Array.isArray(value)) throw new DamagedDocument(name);
+  const value = parseDoc(text);
+  if (value === undefined) throw new DamagedDocument(name);
   return value;
+}
+
+/** The text as one JSON object, or undefined when it is not one. Pure; shared with the health check (P6-095). */
+export function parseDoc(text: string): object | undefined {
+  try {
+    const value: unknown = JSON.parse(text);
+    return typeof value === "object" && value !== null && !Array.isArray(value) ? value : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /** Write a document whole: a temp file, flushed, then renamed over the old one. A damaged old one is never replaced. */
