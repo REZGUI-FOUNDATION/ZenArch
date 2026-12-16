@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { COOKIE_NAME, readCookie, refusal, SECURITY_HEADERS, TOKEN_HEADER, tokenCookie, tokenMatches } from "./guard.ts";
+import { COOKIE_NAME, cookieName, readCookie, refusal, SECURITY_HEADERS, TOKEN_HEADER, tokenCookie, tokenMatches } from "./guard.ts";
 import { currentSitrep } from "./source.ts";
 
 export const DEFAULT_PORT = 3700;
@@ -90,14 +90,14 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
     const given = url.searchParams.get("token");
     if (given !== null) {
       if (!tokenMatches(given, token)) return fail(res, 401);
-      return send(res, 303, "text/plain; charset=utf-8", "", { location: url.pathname, "set-cookie": tokenCookie(token) });
+      return send(res, 303, "text/plain; charset=utf-8", "", { location: url.pathname, "set-cookie": tokenCookie(token, port) });
     }
-    const cookie = readCookie(req.headers.cookie, COOKIE_NAME);
+    const cookie = readCookie(req.headers.cookie, cookieName(port)) ?? readCookie(req.headers.cookie, COOKIE_NAME); // the old shared name is still read; the reply sets the new one
     if (!tokenMatches(cookie ?? header(req, TOKEN_HEADER), token)) {
       if (req.method === "GET" && !url.pathname.startsWith("/api/") && (header(req, "accept") ?? "").includes("text/html")) return send(res, 401, "text/html; charset=utf-8", SIGN_IN_PAGE);
       return fail(res, 401);
     }
-    if (cookie !== undefined) res.setHeader("set-cookie", tokenCookie(token)); // the open cockpit keeps its cookie fresh
+    if (cookie !== undefined) res.setHeader("set-cookie", tokenCookie(token, port)); // the open cockpit keeps its cookie fresh
     if (url.pathname === "/api/sitrep") return send(res, 200, "application/json; charset=utf-8", JSON.stringify(currentSitrep(options.home, new Date(), true))); // the local UI: with full folder paths (P1-092)
     for (const route of routes) if (await route(req, res, url)) return;
     if (url.pathname === "/") return send(res, 200, "text/html; charset=utf-8", PLACEHOLDER);

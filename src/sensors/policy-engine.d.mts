@@ -12,7 +12,7 @@ export interface PolicyRequest {
 }
 export interface Approval { id: string; project?: string; tool: string; command: string }
 export interface PersonalDeny { tool?: string; text: string }
-export interface PolicySettings { autonomy?: readonly AutonomyRule[]; approvals?: readonly Approval[]; deny?: readonly PersonalDeny[]; spend?: readonly string[]; halted?: boolean }
+export interface PolicySettings { autonomy?: readonly AutonomyRule[]; approvals?: readonly Approval[]; deny?: readonly PersonalDeny[]; spend?: readonly string[]; halted?: boolean; stops?: Readonly<Record<string, string>> }
 export interface PolicyDecision { decision: Decision; level: Level; kind: ActionKind; rule: string; why: string }
 
 export const GODMODE_ASKS: readonly ActionKind[];

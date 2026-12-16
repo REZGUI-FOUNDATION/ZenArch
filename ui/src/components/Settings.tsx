@@ -11,6 +11,7 @@ import { ClearUploads } from "./ClearUploads.tsx";
 import { LeadCapSetting } from "./LeadCapSetting.tsx";
 import { LocalModelCard } from "./LocalModelCard.tsx";
 import { PolicyLists } from "./PolicyLists.tsx";
+import { PhoneCard } from "./PhoneCard.tsx";
 import { PolicyCard } from "./PolicyCard.tsx";
 import { QuietSetting } from "./QuietSetting.tsx";
 import type { Quiet } from "../lib/quiet.ts";
@@ -52,6 +53,7 @@ export function Settings({ prefs, set, t, onKeys, update, onUpdate, quiet, onQui
       <ConnectClaude t={t} />
       <PolicyCard t={t} />
       <TrustedCard t={t} />
+      <PhoneCard t={t} />
       <ClearUploads t={t} />
       <LeadCapSetting t={t} />
       <PolicyLists t={t} />

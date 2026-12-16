@@ -44,7 +44,7 @@ The tasks of phase 4, one pull request each. What the phase delivers and its mil
 | P4-038 | Docs: autonomy per agent, project and kind of action | docs | ✅ done | any | P4-034 | - |
 | P4-039 | Core: budget rules and the pure over-budget check (warn, stop) | feat | ✅ done | any | P4-006 | - |
 | P4-040 | Core: counters per session from the journal (tool calls, minutes) | feat | ✅ done | any | P4-039 | - |
-| P4-041 | Policy engine denies the next request of a session over a stop budget, audited (milestone M4-F) | feat | 🟢 ready | any | P4-040, P2-032 | - |
+| P4-041 | Policy engine denies the next request of a session over a stop budget, audited (milestone M4-F) | feat | ✅ done | any | P4-040, P2-032 | - |
 | P4-042 | Default budgets: none; a warn-only line at 80 % of the 5-hour limit when the status line reports it (board 15/12/2026, Q5) | feat | ✅ done | any | P4-039 | [Q5](../docs/design/BOARD_QUESTIONS_P45.md) |
 | P4-043 | Sensor: post-write secret check on file-writing tools, path and kinds only, never the secret | feat | ✅ done | any | P4-006 | - |
 | P4-044 | A written secret shows in "needs you" (milestone M4-F) | feat | ✅ done | any | P4-043 | - |
