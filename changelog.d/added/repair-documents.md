@@ -1,1 +1,0 @@
-A damaged settings file is repaired when that is safe: ZenArch keeps the damaged file and a last good copy, never brings a protection back looser than before, and asks you about everything else (thanks @reztahardz)

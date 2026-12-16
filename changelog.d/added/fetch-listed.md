@@ -1,1 +1,0 @@
-A fetch that reaches only listed hosts: the host is checked before the request and before each redirect, HTTPS only, with size, time and redirect caps and no cookie, for the Radar and the registry install (thanks @reztahardz)

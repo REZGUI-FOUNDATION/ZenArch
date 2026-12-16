@@ -1,1 +1,0 @@
-Board answers for phase 6: a phone push carries no content, an official chat channel plugin may keep its bot token (AGENTS.md rule 4 amended, opt-in), and outgoing webhooks go only to destinations the user adds (thanks @reztahardz)

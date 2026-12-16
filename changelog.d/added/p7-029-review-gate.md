@@ -1,1 +1,0 @@
-Core: with the review gate on, a non-human "done" of a delegated task needs no failed check and a reviewer pass newer than its last report; otherwise it is refused and audited `task.done.refused` with reason `review`. Off by default. (thanks @reztahardz)

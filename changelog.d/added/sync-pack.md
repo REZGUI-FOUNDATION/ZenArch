@@ -1,1 +1,0 @@
-Sync, local part: a sync pack seals the records of some control logs for one paired device, encrypted and signed with Node crypto; any changed byte, wrong receiver or wrong sender is refused, and nothing sends it yet (thanks @reztahardz)

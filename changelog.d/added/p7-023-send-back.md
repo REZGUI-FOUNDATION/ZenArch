@@ -1,1 +1,0 @@
-Core: send back: a failed review returns the task from review to doing with its lead, the reasons go to the lead by its channel through the send gate, audited `review.sent-back` without the reasons; after three, the task stays in review for the human. (thanks @reztahardz)

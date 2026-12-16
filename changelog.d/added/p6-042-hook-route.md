@@ -1,1 +1,0 @@
-Incoming webhooks: a program posts to /connect/hook with its webhook token; ZenArch keeps one journal record with the body redacted, labelled and cut, refuses web pages, big bodies and more than 30 calls a minute, and never acts on it (thanks @reztahardz)

@@ -1,1 +1,0 @@
-In channel mode the ZenArch MCP server lists write tools for tasks and file locks; each call is an action from that agent session through the policy engine and the audit log, and a refused call returns its reason (thanks @reztahardz)

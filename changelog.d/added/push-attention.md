@@ -1,1 +1,0 @@
-The attention level of each alert and the quiet hours decide which web push goes out: only levels that notify and only what the quiet hours let through, with the push urgency set by the highest level (thanks @reztahardz)

@@ -1,1 +1,0 @@
-Core: the review step: the human assigns a reviewer that did no part of the work (ZenArch only proposes the project's default), and the reviewer's verdict is kept in a new receipt with the checks by rule. (thanks @reztahardz)

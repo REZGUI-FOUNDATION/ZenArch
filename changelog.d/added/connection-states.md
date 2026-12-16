@@ -1,1 +1,0 @@
-The top bar now tells the state of the connection in words on the computer and on the phone: lost with its tries counted, repairing, restored with the cause, or needs you, with a Retry button that tries at once (thanks @reztahardz)

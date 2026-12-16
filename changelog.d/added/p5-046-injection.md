@@ -1,1 +1,0 @@
-Prompt injection marks without a model: hidden Unicode tags, bidi overrides, zero-width runs, "ignore previous instructions" phrases and fake system messages; marked text keeps its content (thanks @reztahardz)

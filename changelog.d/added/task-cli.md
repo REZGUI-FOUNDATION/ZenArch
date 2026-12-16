@@ -1,1 +1,0 @@
-New command `zenarch task add`, `move` and `list`: writes go through the policy engine with the source `agent`, so a shell cannot get around it; allow the agent `cli` in the autonomy rules to let them run (thanks @reztahardz)

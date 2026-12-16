@@ -1,1 +1,0 @@
-The Agents tab lists the registered bots with their channel, what they may do, when they ask, their highest level and their heartbeat, and a bot can be removed after a second confirmation (thanks @reztahardz)

@@ -1,1 +1,0 @@
-Script: `node scripts/measure-leads.mjs` prints the memory and CPU of the ZenArch server and of each interactive session once a second, then the peaks, to measure the lead cap on a real laptop (thanks @reztahardz)

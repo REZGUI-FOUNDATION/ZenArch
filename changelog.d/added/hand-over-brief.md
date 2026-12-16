@@ -1,1 +1,0 @@
-The core writes the hand-over brief for a fresh lead session: the wake brief plus the goal, the decisions taken, the open steps and the files in use; the replacement rule waits for 60 % of the context window and never while the lead waits for you (thanks @reztahardz)

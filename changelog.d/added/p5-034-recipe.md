@@ -1,1 +1,0 @@
-Install recipe format and its check: steps are programs with fixed arguments, answers fill whole arguments only, no shells, no keys, no print mode, an undo for every change and a test before "ready" (thanks @reztahardz)

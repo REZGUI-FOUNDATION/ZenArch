@@ -1,1 +1,0 @@
-A second copy of ZenArch on the same PC no longer offers a repair that would take the Claude Code entries away from the first one, and after an update the Health page says that the new version needs more entries instead of saying that something removed them. (thanks @reztahardz)

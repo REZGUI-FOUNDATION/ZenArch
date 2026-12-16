@@ -1,1 +1,0 @@
-On a phone the cockpit opens on Needs you, with a bottom bar (Needs you, Command, Inbox, More), a full-width decision card with large Allow and Deny buttons, and Stop always in view (thanks @reztahardz)

@@ -1,1 +1,0 @@
-Core: a lead may ask for a child task one level down (`task.delegate`), through the event bus, the policy engine and the audit log; the new lead must be marked "may lead" and in the asking lead's team, at most three levels. (thanks @reztahardz)

@@ -1,1 +1,0 @@
-ZenArch learns from its own repairs: the remedy that works comes first, a repair that failed twice asks again, and after five successes it may propose to run one alone, only with your yes and with a one-click undo (thanks @reztahardz)

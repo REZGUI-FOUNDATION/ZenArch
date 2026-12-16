@@ -1,1 +1,0 @@
-On a busy day ZenArch works less: the check for written secrets reads only the new lines of the journal each minute, and the live report rests between two updates, so it takes at most about a fifth of one core. (thanks @reztahardz)

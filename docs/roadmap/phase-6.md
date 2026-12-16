@@ -1,6 +1,6 @@
 # Phase 6: Field communications (after 1.0)
 
-**State:** later; rows written 15/12/2026, still coarse until phase 5 ends. **Tasks:** [tasks/phase-6.md](../../tasks/phase-6.md). Levels and statuses: [README.md](README.md). Board questions: [BOARD_QUESTIONS_P6_P10.md](../design/BOARD_QUESTIONS_P6_P10.md).
+**State:** built, in public preview since 0.2.0 (16/12/2026); its exit condition waits for real use. **Tasks:** [tasks/phase-6.md](../../tasks/phase-6.md). Levels and statuses: [README.md](README.md). Board questions: [BOARD_QUESTIONS_P6_P10.md](../design/BOARD_QUESTIONS_P6_P10.md).
 
 ## Goal
 The human decides from the phone as well as from the PC, and every channel lands in one inbox.
@@ -20,7 +20,7 @@ The human decides from the phone as well as from the PC, and every channel lands
 | M6-C | One inbox | Webhooks and one inbox for all channels | Every channel lands in one list | ✅ done | P6-040 to P6-047 |
 | M6-D | Bots registry and capture | One profile format for bots; photo, link, voice and screenshot sorted into the right project | A capture reaches the right project | ✅ done | P6-060 to P6-068 |
 | M6-F | Self-repair and shared learning | ZenArch reconnects, repairs itself, checks the result, learns from it, and shares a repair with your consent | Each fault of the list comes back or asks, with an incident | ✅ done | P6-090 to P6-107, P6-109, P6-110 |
-| M6-E | Phase exit | One real day decided from the phone, then the release | The exit condition passes | 🙋 board | P6-080 to P6-081 |
+| M6-E | Phase exit | One real day decided from the phone, then the release | The exit condition passes | 🔨 doing | P6-080 to P6-081 |
 
 ## Exit condition
 From [ROADMAP.md](../../ROADMAP.md), phase 6: a full working day decided from the phone (M6-A to M6-D, checked in M6-E).

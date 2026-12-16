@@ -51,7 +51,7 @@ ZenArch (تُنطق «زِن-آرك») حزام لا نموذج: تطبيق وي
 
 - **macOS وLinux:** `curl -fsSL https://rezgui-foundation.github.io/ZenArch/install.sh | sh`
 - **Windows (PowerShell):** `irm https://rezgui-foundation.github.io/ZenArch/install.ps1 | iex`
-- **أي نظام فيه Node.js 24 أو أحدث:** `npm install -g https://github.com/REZGUI-FOUNDATION/ZenArch/releases/download/v0.1.0/zenarch-0.1.0.tgz`
+- **أي نظام فيه Node.js 24 أو أحدث:** `npm install -g https://github.com/REZGUI-FOUNDATION/ZenArch/releases/download/v0.2.0/zenarch-0.2.0.tgz`
 - `zenarch` ليس على npm بعد. لا تثبّت من npm حزمة بهذا الاسم، فلن تكون لنا.
 
 المثبّتان يفحصان Node.js ثم يشغّلان npm، ثم يشغّلان ZenArch: أيقونة على سطح المكتب، والتشغيل عند الدخول إلى الجهاز، وتُفتح القمرة في متصفحك (`ZENARCH_NO_START=1` يتخطى ذلك). على Windows بلا Node.js أصلاً، يسأل المثبّت مرة واحدة (Y/n) ويثبّت Node.js LTS عبر winget ثم يكمل. وإلا، إن غاب Node.js 24 طبعا الأمر الذي يجلبه (`winget install OpenJS.NodeJS` أو `brew install node` أو nvm أو fnm) وتوقفا.
@@ -85,8 +85,8 @@ ZENARCH_CHAT=1 claude --dangerously-load-development-channels server:zenarch
 - Node.js 24 أو أحدث.
 - Windows 10 أو 11، أو macOS، أو Linux.
 - متصفح حديث.
-- الذاكرة: الهدف أقل من 200 MB في الخمول؛ قاس `npm run measure:memory` about 84 MB على البيانات التجريبية.
-- القرص: الحزمة about 440 kB (about 840 kB بعد الفك) حسب `npm pack`.
+- الذاكرة: الهدف أقل من 200 MB في الخمول؛ قاس `npm run measure:memory` نحو 102 MB للخادم على البيانات التجريبية. ويضاف إليه الحارس، وهو عملية صغيرة تعيد تشغيل الخادم بعد أي انهيار: أخذ الاثنان معًا نحو 160 MB على حاسوب الاختبار لدينا (ويندوز).
+- القرص: الحزمة نحو 1 MB (نحو 2.7 MB بعد الفك) حسب `npm pack`.
 - للمحادثة: Claude Code (القنوات، معاينة بحثية) أو بوابة محلية متوافقة مع OpenAI.
 - اختياري: Claude Code لرؤية جلساتك الحقيقية، وشركة وكلاء محلية (Paperclip أول محوّل) لعرض المنسّق.
 

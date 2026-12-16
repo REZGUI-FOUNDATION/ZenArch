@@ -1,1 +1,0 @@
-ZenArch's own repairs have fixed levels: inside its folder they run alone, outside it they ask unless you allow them in godmode with a new setting, and nothing that loosens a protection is ever done (thanks @reztahardz)

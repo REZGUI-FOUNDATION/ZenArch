@@ -1,6 +1,6 @@
 # Phase 2: Decision room
 
-**State:** current phase. **Release:** 0.2.0. **Tasks:** [tasks/phase-2.md](../../tasks/phase-2.md). Levels and statuses: [README.md](README.md).
+**State:** built, in public preview since 0.2.0 (16/12/2026); its exit condition waits for real use. **Tasks:** [tasks/phase-2.md](../../tasks/phase-2.md). Levels and statuses: [README.md](README.md).
 
 ## Goal
 Every decision an agent needs from you reaches one card in ZenArch, with its risk, its effect and its source. You answer there, or stop everything with one button. Nothing is decided behind your back, and a native prompt is never blocked: when ZenArch is down or slow, the agent tool falls back to its own prompt.
@@ -32,7 +32,7 @@ Phase 1 lets you see. Phase 2 lets you decide from the same screen. Decisions, r
 | M2-G | Situation report | Pending decisions, their age and risk, in the report and through MCP | The report and the MCP tool list them in tests | ✅ done | P2-070 to P2-072 |
 | M2-H | Daily Review | A short daily summary of decisions, sessions and quota, also saved as Markdown | The view and the file are built from the journal and the audit | ✅ done | P2-080 to P2-083 |
 | M2-I | Attention manager | Five attention levels, quiet hours and "why now?" on every alert | Quiet hours hold back low alerts (test) | ✅ done | P2-090 to P2-094 |
-| M2-J | Phase exit and 0.2.0 | One real week through Needs-you, then the 0.2.0 release | The exit conditions below all pass | 🙋 board | P2-100 to P2-101 |
+| M2-J | Phase exit and 0.2.0 | One real week through Needs-you, then the 0.2.0 release | The exit conditions below all pass | 🔨 doing | P2-100 to P2-101 |
 
 ## Exit conditions
 From [ROADMAP.md](../../ROADMAP.md), phase 2.

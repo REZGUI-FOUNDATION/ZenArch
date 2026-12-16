@@ -1,1 +1,0 @@
-You can hand a task to a live session you marked as lead: the hand-off goes through the policy engine and the audit log, records the delegation, sends the brief as a channel message and moves the task to doing; an unmarked or quiet session, a full lead cap or a lead that hands work on is refused (thanks @reztahardz)

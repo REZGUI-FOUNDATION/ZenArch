@@ -1,1 +1,0 @@
-When ZenArch crashes again and again, a small safe page answers on the same address: what happened, the last log lines without secrets, Retry, and "Start without plugins", in English and Arabic (thanks @reztahardz)

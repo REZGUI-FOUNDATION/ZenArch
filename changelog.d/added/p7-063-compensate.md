@@ -1,1 +1,0 @@
-Core: after a failed step of a linked operation, ZenArch proposes each compensation in reverse order and waits for the human: an approved action runs through the policy engine and leaves a receipt; a git line is shown to copy and marked handled. (thanks @reztahardz)

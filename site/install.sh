@@ -11,7 +11,7 @@
 # Read it before you run it: it is short on purpose.
 set -eu
 
-VERSION="${ZENARCH_VERSION:-0.1.0}"
+VERSION="${ZENARCH_VERSION:-0.2.0}"
 TARBALL="https://github.com/REZGUI-FOUNDATION/ZenArch/releases/download/v${VERSION}/zenarch-${VERSION}.tgz"
 
 need_node() {

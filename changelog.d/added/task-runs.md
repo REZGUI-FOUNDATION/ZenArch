@@ -1,1 +1,0 @@
-Task board: `tasks/runs.md` says which unattended run owns which rows; `node scripts/tasks.mjs next --run <key>` gives a run its next task, and `check` refuses a row owned by two runs or kept in the wrong phase file (thanks @reztahardz)

@@ -1,1 +1,0 @@
-ZenArch now checks its own parts when it starts and every ten minutes (disk, audit log, settings files, index, sensors, plugins and adapters); the checks only read, and `zenarch doctor` now says when sensor entries are missing or point to a script that is gone (thanks @reztahardz)

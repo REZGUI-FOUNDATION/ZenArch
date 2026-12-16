@@ -1,1 +1,0 @@
-ZenArch can wake the lead session with its brief: a channel message to a live session you marked as lead, or a new visible terminal; at most one automatic wake every 30 minutes, none at 90 % of the 5-hour limit, each wake audited (thanks @reztahardz)
