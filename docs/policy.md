@@ -18,7 +18,7 @@ L0 reads only. L1 is an easy local change (an edit in a trusted project). L2 rea
 |---|---|---|
 | When | the agent tool runs in any other mode | the agent tool runs in `bypassPermissions` and godmode is on in the policy |
 | L0 reads | allowed | allowed |
-| Edits | allowed in a [trusted folder](autonomy.md#trusted-folders), else ask | allowed |
+| Edits | allowed in a [trusted folder](autonomy.md#trusted-folders), except files that other programs run or load later; else ask | allowed |
 | L2 | asks, unless an autonomy rule or a remembered approval allows it | allowed |
 | L3 | always asks | allowed, except the three kinds below |
 | Still asks | | `spend`, `change-security-settings`, `change-autonomy` |
@@ -26,6 +26,8 @@ L0 reads only. L1 is an easy local change (an edit in a trusted project). L2 rea
 godmode is per session, from that session's permission mode. When godmode is off in the policy, a session in `bypassPermissions` gets the normal rules. The `publish` floor holds in normal mode only (board answer 3).
 
 ## Order of evaluation
+An action that a bot asks ZenArch for (source `bot:<id>`) meets the bot's own limits first. It is refused when the bot is unknown or removed, when the kind is not in its list, or when the level is above its ceiling. A bot set to `ask` asks even where a rule allows. These limits never allow anything, and they cover only actions that go through ZenArch, not what a bot does elsewhere. The rest of the order is the same for everyone:
+
 1. The fixed deny list: deny.
 2. The emergency stop ([halt.md](halt.md)): deny, in both modes.
 3. The personal deny list, then an autonomy rule that says deny ([autonomy.md](autonomy.md)): deny, in both modes.
@@ -55,6 +57,14 @@ All three change only from the human source, and each change is audited.
 
 ## Watching, then on
 For the first three days the policy only watches: the fixed lists hold, and what would have asked is counted per rule (Settings shows the counts). You turn it on with one confirm; it never turns itself on. A damaged settings file never widens anything: a damaged policy turns godmode off, damaged rules are ignored, a damaged personal deny list makes every action ask, a damaged stop file reads as stopped.
+
+## When ZenArch repairs itself
+A repair is an action too (`repair.run`): the engine and the audit log see it. Its level comes from a fixed table (`src/core/repair/levels.ts`), never from the repair.
+- **Levels 1 and 2** (parts and files of ZenArch) run alone. Your deny list, a rule of yours and the emergency stop still win.
+- **Level 3** (outside ZenArch's folder) asks. It runs alone only when the godmode switch is on **and** you set `repairOutside` to `godmode`. The default is `ask`.
+- **Level 4** (loosen a protection, delete a log, end a session) is refused in every mode, also for you.
+
+While a policy document is damaged, every action is refused. One fixed repair per document may act, and its result is never looser than stopped, godmode off, no trust and no rule that allows. A damaged deny list always asks you.
 
 ## What never changes
 - Only the human source changes the policy, godmode or the lists, or resumes after a stop. Agents, automations and devices are refused and audited (`policy.refused`, `halt.refused`).

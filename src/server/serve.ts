@@ -21,9 +21,11 @@ import { startBudgetStops } from "../core/budget-stop.ts";
 import { quotaCell } from "../core/sitrep.ts";
 import { startSecretsAudit } from "../core/secrets-audit.ts";
 import { readRateLimits } from "./source.ts";
+import { keepCopies } from "../core/control-copies.ts";
 import { Registry } from "../core/registry.ts";
 import { Health } from "../core/repair/check.ts";
 import { checkContext } from "../core/repair/checks.ts";
+import { RepairEngine } from "../core/repair/engine.ts";
 import { LiveParts } from "../core/repair/live.ts";
 import { startServer } from "./http.ts";
 import type { Activity, Route, RunningServer } from "./http.ts";
@@ -53,6 +55,8 @@ import { updateDisabledRoute, updateRoute } from "./update-route.ts";
 import { autonomyRoute } from "./autonomy-route.ts";
 import { trustedRoute } from "./trusted-route.ts";
 import { policyRoute } from "./policy-route.ts";
+import { guardianRoute, type Watched } from "./guardian-route.ts";
+import { repairRoute } from "./repair-route.ts";
 import { pushRoute } from "./push-route.ts";
 import { startPushWatch } from "./push-watch.ts";
 import { budgetsRoute } from "./budgets-route.ts";
@@ -92,6 +96,8 @@ export interface ServeOptions {
   token?: string;
   /** The running version; turns on the update routes and the update checker (#111). */
   currentVersion?: string;
+  /** The guardian that watches this server (P6-093); after an update it makes the new start, not this process. */
+  guardian?: Watched & { renew(port: number): Promise<void> };
 }
 
 export interface Serving {
@@ -100,6 +106,8 @@ export interface Serving {
   readonly phone: PhoneListener | undefined;
   /** The state of each part of ZenArch (P6-095): `current()` reads it, `run()` checks again. */
   readonly health: Health;
+  /** The repair engine (P6-096): `state()` reads, `answer()` and `retry()` are for the human, `signal()` for a failure. */
+  readonly repairs: RepairEngine;
   stop(): Promise<void>;
 }
 
@@ -110,8 +118,8 @@ function fiveHour(home: string): number | undefined {
 }
 
 /** The routes a signed-in phone may reach: a short list, never the settings or the connect routes (P1-103 tests it). */
-export function phoneRoutes(home: string, uiDir: string): Route[] {
-  return [decisionsRoute(home), tasksRoute(home), inboxRoute(home), capturesRoute(home), captureSortRoute(home), pushRoute(home), staticRoute(uiDir)];
+export function phoneRoutes(home: string, uiDir: string, stream?: Route): Route[] {
+  return [...(stream === undefined ? [] : [stream]), haltRoute(home), decisionsRoute(home), tasksRoute(home), inboxRoute(home), capturesRoute(home), captureSortRoute(home), pushRoute(home), staticRoute(uiDir)];
 }
 
 export async function serve(options: ServeOptions): Promise<Serving> {
@@ -158,8 +166,8 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   const pairing = new PairingBook(options.home);
   // Phone access (P6-003, P6-013, P6-014): one pairing code at a time, shared by the PC card and the /pair page.
   const uiDir = options.uiDir ?? UI_DIR;
-  const phones = new PhoneControl(options.home, phoneCodes, () => phoneRoutes(options.home, uiDir), (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
-  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), reviewRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), trustedRoute(options.home), denyRoute(options.home), approvalsRoute(options.home), policyRoute(options.home), budgetsRoute(options.home), haltRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), handoffRoute(options.home), agentsRoute(options.home), locksRoute(options.home), attentionRoute(options.home), catalogRoute(), recipesRoute(options.home), phoneRoute(options.home, phoneCodes, phones), inboxRoute(options.home), capturesRoute(options.home), captureSortRoute(options.home), botsRoute(options.home), connectClaudeRoute(options.home), connectUndoRoute(options.home, () => connectFile())];
+  const phones = new PhoneControl(options.home, phoneCodes, () => phoneRoutes(options.home, uiDir, stream.route), (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
+  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), reviewRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), trustedRoute(options.home), denyRoute(options.home), approvalsRoute(options.home), policyRoute(options.home), guardianRoute(options.home, options.guardian), repairRoute(options.home), budgetsRoute(options.home), haltRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), handoffRoute(options.home), agentsRoute(options.home), locksRoute(options.home), attentionRoute(options.home), catalogRoute(), recipesRoute(options.home), phoneRoute(options.home, phoneCodes, phones), inboxRoute(options.home), capturesRoute(options.home), captureSortRoute(options.home), botsRoute(options.home), connectClaudeRoute(options.home), connectUndoRoute(options.home, () => connectFile())];
   let restart = (): void => undefined;
   const current = options.currentVersion;
   const checker = current === undefined ? undefined : createUpdateChecker({ home: options.home, current, activity, restart: () => restart() });
@@ -180,6 +188,10 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   restart = () => {
     void (async () => {
       await serving.stop();
+      if (options.guardian !== undefined) {
+        await options.guardian.renew(server.port);
+        process.exit(0);
+      }
       const entry = process.argv[1];
       if (entry !== undefined) {
         spawn(process.execPath, [entry, "serve", "--port", String(server.port), "--no-open"], { detached: true, stdio: "ignore", env: { ...process.env, [TOKEN_ENV]: server.token } }).unref();
@@ -188,14 +200,19 @@ export async function serve(options: ServeOptions): Promise<Serving> {
     })();
   };
   checker?.start();
-  // The checks run once the server answers, then at a slow pace (P6-095). They only read.
+  // The checks run once the server answers, then at a slow pace (P6-095), and the engine repairs what it may (P6-096).
   // A server given its own projects folder (demo, tests) reads the settings beside it, never the user's real file.
   const settingsFile = options.projectsDir === undefined ? connectFile() : path.join(path.dirname(options.projectsDir), "settings.json");
-  const health = new Health(checkContext(options.home, { live, settingsFile }));
-  void health.start();
+  const checks = checkContext(options.home, { live, settingsFile });
+  const health = new Health(checks);
+  keepCopies(options.home); // a document changed by hand while ZenArch was off gets its copy now (P6-098)
+  const repairs = new RepairEngine(checks, health);
+  live.onFault = (area) => repairs.signal(area);
+  void repairs.start();
   const serving: Serving = {
     server,
     health,
+    repairs,
     get phone() {
       return phones.listener;
     },
@@ -203,7 +220,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
       unlisten();
       await phones.stop();
       checker?.stop();
-      health.stop();
+      repairs.stop();
       cleaner.stop();
       policyInbox.stop();
       recurring.stop();

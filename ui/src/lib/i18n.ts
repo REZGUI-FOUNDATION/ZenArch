@@ -6,26 +6,30 @@ import { arrivedEn } from "./i18n-arrived.ts";
 import { attentionEn } from "./i18n-attention.ts";
 import { botsEn } from "./i18n-bots.ts";
 import { budgetsEn } from "./i18n-budgets.ts";
+import { captureEn } from "./i18n-capture.ts";
 import { connectEn } from "./i18n-connect.ts";
+import { guardianEn } from "./i18n-guardian.ts";
 import { haltEn } from "./i18n-halt.ts";
 import { inboxEn } from "./i18n-inbox.ts";
 import { phoneEn } from "./i18n-phone.ts";
+import { placesEn } from "./i18n-places.ts";
 import { modeEn } from "./i18n-mode.ts";
 import { policyEn } from "./i18n-policy.ts";
 import { pushEn } from "./i18n-push.ts";
 import { reviewEn } from "./i18n-review.ts";
 import { tasksEn } from "./i18n-tasks.ts";
+import { trustedEn } from "./i18n-trusted.ts";
 import { wizardEn } from "./i18n-wizard.ts";
 
 export type Lang = "en" | "ar";
 
 const en = {
-  ...inboxEn, ...haltEn, ...policyEn, ...pushEn, ...reviewEn, ...wizardEn, ...attentionEn,
-  ...botsEn, ...connectEn, ...budgetsEn, ...modeEn, ...tasksEn, ...phoneEn,
-  ...arrivedEn,
-...phoneEn,
-  ...modeEn, ...wizardEn, ...arrivedEn, ...attentionEn, ...botsEn, ...connectEn,
+  ...guardianEn, ...inboxEn, ...haltEn, ...modeEn, ...policyEn, ...reviewEn, ...wizardEn,
+  ...tasksEn, ...attentionEn, ...botsEn, ...connectEn, ...phoneEn, ...arrivedEn,
   ...tasksEn,
+...trustedEn,
+  ...wizardEn, ...attentionEn, ...botsEn, ...connectEn, ...phoneEn, ...arrivedEn,
+...placesEn, ...captureEn, ...pushEn, ...budgetsEn,
   "tab.command": "Command",
   "tab.sessions": "Sessions",
   "tab.agents": "Agents",
@@ -240,6 +244,7 @@ const en = {
   "security.noTelemetry": "No telemetry: nothing about you leaves this machine.",
   "security.audit": "Audit log",
   "security.chainOk": "Chain intact: {n} entries checked.",
+  "security.chainExplained": "The chain holds, with {breaks} explained break(s): {n} entries checked. The last one is in {file}, line {line}. Run zenarch audit verify to see why.",
   "security.chainBroken": "Chain broken at {day}, line {line}: {reason}.",
   "security.empty": "No entries yet. Every change you make here is recorded as soon as it happens.",
   "security.unreadable": "The audit log could not be read. Reload the page; if it stays, restart npm run serve.",

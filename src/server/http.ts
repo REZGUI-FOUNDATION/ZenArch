@@ -4,11 +4,11 @@ import { createServer } from "node:http";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { DamagedDocument } from "../core/control.ts";
+import { BIND_HOST, DEFAULT_PORT } from "./guard.ts";
 import { COOKIE_NAME, cookieName, readCookie, refusal, SECURITY_HEADERS, TOKEN_HEADER, tokenCookie, tokenMatches } from "./guard.ts";
 import { currentSitrep } from "./source.ts";
 
-export const DEFAULT_PORT = 3700;
-export const BIND_HOST = "127.0.0.1";
+export { BIND_HOST, DEFAULT_PORT };
 
 /** A route answers and returns true, or returns false to let the next one try. */
 export type Route = (req: IncomingMessage, res: ServerResponse, url: URL) => boolean | Promise<boolean>;

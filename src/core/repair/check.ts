@@ -17,6 +17,7 @@ export const SYMPTOMS = [
   "disk-low", "disk-full", "audit-tail-damaged", "audit-clock-back", "document-damaged", "index-unreadable",
   "sensors-missing", "sensors-partial", "sensors-moved", "sensors-silent", "settings-unreadable",
   "plugin-stopped", "adapter-silent", "check-failed", "check-slow",
+  "server-stopped", "server-frozen", // named by the guardian (P6-093), not by a check: a dead server checks nothing
 ] as const;
 export type Symptom = (typeof SYMPTOMS)[number];
 
@@ -65,7 +66,6 @@ export class Health {
   readonly #limitMs: number;
   readonly #states = new Map<string, PartState>();
   #running: Promise<unknown> = Promise.resolve();
-  #timer: NodeJS.Timeout | undefined;
 
   constructor(ctx: CheckContext, checks: Record<Area, Check> = CHECKS, limitMs: number = CHECK_LIMIT_MS) {
     this.#ctx = ctx;
@@ -89,17 +89,6 @@ export class Health {
   /** The last known state of each part. Runs nothing. */
   current(): PartState[] {
     return [...this.#states.values()].map((p) => ({ ...p, evidence: { ...p.evidence } }));
-  }
-
-  /** Check now, then at a slow pace until `stop`. */
-  start(everyMs: number = ROUND_MS): Promise<PartState[]> {
-    this.#timer ??= setInterval(() => void this.run(), everyMs).unref();
-    return this.run();
-  }
-
-  stop(): void {
-    clearInterval(this.#timer);
-    this.#timer = undefined;
   }
 
   async #one(area: Area): Promise<Finding[]> {
