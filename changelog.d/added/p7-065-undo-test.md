@@ -1,0 +1,1 @@
+Test: milestone M7-D, a linked operation with fake steps fails at its third step and the done steps are undone in reverse order, each compensation run only after the human approves it. (thanks @reztahardz)

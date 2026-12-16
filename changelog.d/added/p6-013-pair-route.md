@@ -1,0 +1,1 @@
+Pair a phone: the phone listener serves a pairing page; the phone that types the live code gets its own cookie and may then answer decisions, audited as that phone, within rate limits (thanks @reztahardz)

@@ -22,9 +22,11 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 | P6-010 | Live check on a real phone: pair, install, answer a decision, revoke [TO VERIFY] which phone browsers to cover | test | 🎨 design | day | P6-009 | - |
 | P6-011 | Docs: `docs/phone.md` (how the phone reaches the cockpit, what leaves the PC, how to revoke a phone) | docs | 🎨 design | any | P6-009 | - |
 | P6-012 | Core: phone settings in the control document `phone.json` (off by default, address, port), the pure private-address check against the PC's interfaces, human source only, audited | feat | ✅ done | any | P6-001 | [design](../docs/design/P6-001-phone-access.md) |
-| P6-013 | Server: the `/pair` page and route on the second listener, the phone cookie, and the allow-list of phone writes | feat | 🟢 ready | any | P6-003, P6-004 | [design](../docs/design/P6-001-phone-access.md) |
-| P6-014 | UI: Settings, Phone: turn it on, pick the address, show a pairing code, list and revoke phones | feat | 🟢 ready | any | P6-012, P6-013 | [design](../docs/design/P6-001-phone-access.md) |
-| P6-015 | Server: HTTPS on the second listener with a certificate and key the user already has (two file paths in `phone.json`), the phone cookie then `Secure` | feat | 🟢 ready | any | P6-003 | [design](../docs/design/P6-002-web-app-push.md) |
+| P6-013 | Server: the `/pair` page and route on the second listener, the phone cookie, and the allow-list of phone writes | feat | ✅ done | any | P6-003, P6-004 | [design](../docs/design/P6-001-phone-access.md) |
+| P6-014 | Server: phone access routes on `127.0.0.1` (settings, pairing code, list and revoke) and the phone listener control in `serve.ts`, with the pair route (P6-013) | feat | ✅ done | any | P6-012, P6-013 | [design](../docs/design/P6-001-phone-access.md) |
+| P6-015 | Server: HTTPS on the second listener with a certificate and key the user already has (two file paths in `phone.json`), the phone cookie then `Secure` | feat | ✅ done | any | P6-003 | [design](../docs/design/P6-002-web-app-push.md) |
+| P6-016 | Server: a paired phone answers a human step (`/api/tasks/step/answer` on the phone allow-list, source `phone:<id>`) | feat | 🟢 ready | any | P6-013 | [design](../docs/design/P6-001-phone-access.md) |
+| P6-017 | UI: Settings, Phone: turn it on, pick the address, show a pairing code, list and revoke phones | feat | 🟢 ready | any | P6-014 | [design](../docs/design/P6-001-phone-access.md) |
 
 ## B. First chat channel (M6-B)
 
@@ -55,7 +57,7 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 | P6-046 | Test: one item from each channel lands once in the inbox (milestone M6-C) | test | 🎨 design | any | P6-044, P6-024, P6-042 | - |
 | P6-047 | Docs: `docs/webhooks.md` and the inbox | docs | 🎨 design | any | P6-046 | - |
 | P6-048 | Core: the connection kind `webhook`, and the pure redact-and-label of a webhook body (secret scanner, S2 or S3, cut at 16 KiB) | feat | ✅ done | any | P6-040 | [design](../docs/design/P6-040-webhooks.md) |
-| P6-049 | Server: `GET /api/inbox` (filter by channel, titles through the send gate) and `POST /api/inbox/read` | feat | 🟢 ready | any | P6-044 | [design](../docs/design/P6-041-inbox.md) |
+| P6-049 | Server: `GET /api/inbox` (filter by channel, titles through the send gate) and `POST /api/inbox/read` | feat | ✅ done | any | P6-044 | [design](../docs/design/P6-041-inbox.md) |
 
 ## D. Bots registry and capture (M6-D)
 
@@ -65,7 +67,7 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 | P6-061 | Universal capture: photo, link, voice file, screenshot; where it is stored; its sensitivity label; who sorts it into a project | design | ✅ done | any | - | [design](../docs/design/P6-061-capture.md) |
 | P6-062 | Core: bot profiles in the control state, checked and audited; bots join the agent register | feat | ✅ done | any | P6-060, P6-069, P3-023 | [design](../docs/design/P6-060-bot-profile.md) |
 | P6-063 | UI: the bots registry in the Agents tab | feat | 🟢 ready | any | P6-062 | [design](../docs/design/P6-060-bot-profile.md) |
-| P6-064 | Server: capture upload route (photo, screenshot, voice file, link), size limits, label S2, kept in the data home | feat | 🟢 ready | any | P6-061, P6-070, P4-029 | [design](../docs/design/P6-061-capture.md) |
+| P6-064 | Server: capture upload route (photo, screenshot, voice file, link), size limits, label S2, kept in the data home | feat | ✅ done | any | P6-061, P6-070, P4-029 | [design](../docs/design/P6-061-capture.md) |
 | P6-065 | Core: sort a capture into a project by the rule the board picks (Q6) | feat | 🟢 ready | any | P6-064 | [design](../docs/design/P6-061-capture.md) |
 | P6-066 | UI: a capture button on the phone layout, with the project chosen or suggested | feat | 🟢 ready | any | P6-064, P6-005 | [design](../docs/design/P6-061-capture.md) |
 | P6-067 | Test: a capture reaches the right project (milestone M6-D) | test | 🎨 design | any | P6-065 | - |

@@ -15,16 +15,16 @@ Rows are coarse: they are split again when phase 6 ends. A build row stays `desi
 | P7-003 | Core: delegation records with a parent and a depth; a delegation past the depth limit refused and audited (pure) | feat | ✅ done | any | P7-001, P3-031 | - |
 | P7-004 | Core: a lead may delegate one level down when the board's rule allows it (Q7), through the policy engine | feat | ✅ done | any | P7-003, P7-005, P7-011, P2-032 | [Q7](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 | P7-005 | Core: teams in the control state (create, members, lead), human source only, audited | feat | ✅ done | any | P7-002, P3-023, P3-025 | - |
-| P7-006 | Core: reports roll up: each level's report joins its parent's with links, receipts kept per level | feat | 🟢 ready | any | P7-003, P3-034, P3-057 | - |
+| P7-006 | Core: reports roll up: each level's report joins its parent's with links, receipts kept per level | feat | ✅ done | any | P7-003, P3-034, P3-057 | - |
 | P7-007 | Dispatcher: the lead cap counts the leads of every level; extra work stays queued | feat | ✅ done | any | P7-003, P3-064 | - |
 | P7-008 | UI: the delegation tree of a task, level by level, with the state of each level | feat | 🟢 ready | any | P7-006 | - |
-| P7-009 | Test: a fake task goes down three levels and comes back with a report that links the receipt of every level (milestone M7-A) | test | 🟢 ready | any | P7-004, P7-006, P7-007 | - |
-| P7-010 | Docs: `docs/delegation.md` for several levels and teams | docs | 🟢 ready | any | P7-009, P3-038 | - |
+| P7-009 | Test: a fake task goes down three levels and comes back with a report that links the receipt of every level (milestone M7-A) | test | ✅ done | any | P7-004, P7-006, P7-007 | - |
+| P7-010 | Docs: `docs/delegation.md` for several levels and teams | docs | ✅ done | any | P7-009, P3-038 | - |
 | P7-011 | Core: the brief of a lower level: the parent task, "level N of 3", and whether it may delegate again (pure) | feat | ✅ done | any | P7-003 | - |
 | P7-012 | Server: `GET /api/teams` and the human write route, audited `team.change` | feat | 🟢 ready | any | P7-005 | - |
 | P7-013 | UI: teams in the Agents tab, lead first, members with their heartbeat (read only) | feat | 🟢 ready | any | P7-012 | - |
 | P7-014 | Core: ask the human once per tree: the human's approval of the first child of a root task lets the later children of that tree go to the autonomy rules (Q7) | feat | ✅ done | any | P7-004 | [Q7](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
-| P7-015 | MCP: `zenarch_delegate` in channel mode: the holding lead asks for a child task; the request goes to `task.delegate` with the channel's own session as the source | feat | 🟢 ready | any | P7-004, P3-034 | - |
+| P7-015 | MCP: `zenarch_delegate` in channel mode: the holding lead asks for a child task; the request goes to `task.delegate` with the channel's own session as the source | feat | ✅ done | any | P7-004, P3-034 | - |
 
 ## B. Review gate (M7-B)
 
@@ -38,7 +38,7 @@ Rows are coarse: they are split again when phase 6 ends. A build row stays `desi
 | P7-025 | Test: a weak result (no test run, or a file outside the folder) is sent back (milestone M7-B) | test | ✅ done | any | P7-021, P7-023 | - |
 | P7-026 | Docs: `docs/review-gate.md` (what is checked, who reviews, what "done" means now) | docs | 🟢 ready | any | P7-025 | - |
 | P7-027 | Core: the review settings in the control document `review.json` (on or off, test commands, default reviewers), off by default, human source only, audited | feat | ✅ done | any | P7-020, P3-010 | - |
-| P7-028 | MCP: `zenarch_review_task` in channel mode, accepted only from the assigned reviewer; the verdict to the review step | feat | 🟢 ready | any | P7-022, P3-034 | - |
+| P7-028 | MCP: `zenarch_review_task` in channel mode, accepted only from the assigned reviewer; the verdict to the review step | feat | ✅ done | any | P7-022, P3-034 | - |
 | P7-029 | Core: when the review gate is on, a non-human "done" of a delegated task needs proof, no failed check and a reviewer "pass" newer than the last report; else refused and audited `task.done.refused` reason `review` | feat | ✅ done | any | P7-022, P7-027 | [Q8](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 
 ## C. Models tab (M7-C)
@@ -66,7 +66,7 @@ Rows are coarse: they are split again when phase 6 ends. A build row stays `desi
 | P7-062 | Core: operation records in the control state: steps, checkpoints, the compensation of each step (pure fold) | feat | ✅ done | any | P7-060, P3-010 | - |
 | P7-063 | Core: after a failed step, the compensations in reverse order as actions at their own risk level (board Q10) | feat | ✅ done | any | P7-062, P7-067, P3-040, P3-060 | [Q10](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 | P7-064 | Core: the context bridge pack from the brief, the receipts and the report, labelled and passed through the send gate | feat | ✅ done | any | P7-061, P2-064, P4-028 | - |
-| P7-065 | Test: a failed step is undone with fake steps, each compensation approved first (milestone M7-D) | test | 🟢 ready | any | P7-063 | - |
+| P7-065 | Test: a failed step is undone with fake steps, each compensation approved first (milestone M7-D) | test | ✅ done | any | P7-063 | - |
 | P7-066 | Docs: `docs/linked-operations.md` and the context bridge | docs | 🟢 ready | any | P7-065, P7-064 | - |
 | P7-067 | Core: the compensation of one step (git from the checkpoint and the receipt, a given action, or none) and the next one to propose, in reverse order (pure) | feat | ✅ done | any | P7-062, P3-060 | - |
 | P7-068 | UI: an operation, step by step: checkpoint, receipt, effect, and the compensation card | feat | 🟢 ready | any | P7-063 | - |

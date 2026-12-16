@@ -9,7 +9,7 @@ import { commandName, splitShell, stripWrappers } from "./shell.mjs";
 const EDIT_TOOLS = new Set(["Edit", "MultiEdit", "Write", "NotebookEdit"]);
 const HOME_WORD = String.raw`(~|\$HOME|\$\{HOME\}|%USERPROFILE%|\$env:USERPROFILE)`;
 const CREDENTIALS_WORD = new RegExp(String.raw`(^|[=@:'"])${HOME_WORD}[\\/]+\.claude[\\/]+\.credentials\.json`, "i");
-const ROUTES = /^(https?:\/\/)?(127\.0\.0\.1|localhost|\[::1\])(:\d+)?\/api\/(decisions\/answer|autonomy|policy)\b/i;
+const ROUTES = /^(https?:\/\/)?(127\.0\.0\.1|localhost|\[::1\])(:\d+)?\/api\/(decisions\/answer|autonomy|policy|resume)\b/i;
 const CD = new Set(["cd", "pushd", "set-location", "sl", "chdir"]);
 const DELETE = new Set(["rm", "rmdir", "del", "erase", "rd", "remove-item", "ri"]);
 const DISK = new Set(["mkfs", "wipefs", "format-volume", "clear-disk", "diskpart"]);

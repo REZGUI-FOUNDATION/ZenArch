@@ -12,7 +12,7 @@ Rows are coarse: they are split again when phase 9 ends. A build row stays `desi
 |---|---|---|---|---|---|---|
 | P10-001 | End-to-end encrypted sync between one user's devices: what syncs (the control state, never the index), the transport, keys held only by the devices, the merge of append-only logs | design | ✅ done | any | - | [design](../docs/design/P10-001-sync.md) |
 | P10-002 | Sync cryptography from Node's built-in `crypto` only ([TO VERIFY] which primitives), and pairing two devices with a code on both screens | design | ✅ done | any | - | [design](../docs/design/P10-002-sync-crypto.md) |
-| P10-003 | Core: a sync pack of the control logs since a sequence number, encrypted and signed (pure) | feat | 🟢 ready | any | P10-002, P3-010 | - |
+| P10-003 | Core: a sync pack of the control logs since a sequence number, encrypted and signed (pure) | feat | ✅ done | any | P10-002, P3-010 | - |
 | P10-004 | Core: merge the append-only control logs of two devices, in order, duplicates dropped (pure) | feat | ✅ done | any | P10-001, P3-010 | - |
 | P10-005 | Sync transport as the board picks (Q21) | feat | 🙋 board | any | P10-003, P10-004 | [Q21](../docs/design/BOARD_QUESTIONS_P6_P10.md) |
 | P10-006 | Device pairing for sync (code on both screens), list and revoke, audited | feat | 🟢 ready | any | P10-002, P6-004 | - |
@@ -55,7 +55,7 @@ Rows are coarse: they are split again when phase 9 ends. A build row stays `desi
 | P10-063 | UI: each node on the network map, linked only to the centre | feat | 🟢 ready | any | P10-061, P1-050 | - |
 | P10-064 | Test: a second process as a remote node reports to the cockpit; an unsigned command is refused (milestone M10-D) | test | 🟢 ready | any | P10-061 | - |
 | P10-065 | Docs: `docs/edge-nodes.md` | docs | 🟢 ready | any | P10-064 | - |
-| P10-066 | Core: connection kind `node` and the pure forward queue of a node (order, cap, count of dropped events) | feat | 🟢 ready | any | P10-060, P5-011 | [design](../docs/design/P10-060-edge-nodes.md) |
+| P10-066 | Core: connection kind `node` and the pure forward queue of a node (order, cap, count of dropped events) | feat | ✅ done | any | P10-060, P5-011 | [design](../docs/design/P10-060-edge-nodes.md) |
 
 ## E. Phase exit (M10-E)
 
