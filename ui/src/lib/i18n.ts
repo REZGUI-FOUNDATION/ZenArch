@@ -10,6 +10,7 @@ import { inboxEn } from "./i18n-inbox.ts";
 import { modeEn } from "./i18n-mode.ts";
 import { policyEn } from "./i18n-policy.ts";
 import { reviewEn } from "./i18n-review.ts";
+import { trustedEn } from "./i18n-trusted.ts";
 import { wizardEn } from "./i18n-wizard.ts";
 
 export type Lang = "en" | "ar";
@@ -17,7 +18,7 @@ export type Lang = "en" | "ar";
 const en = {
   ...inboxEn, ...haltEn, ...modeEn,
   ...policyEn, ...reviewEn,
-  ...wizardEn,
+  ...trustedEn, ...wizardEn,
   ...attentionEn, ...botsEn, ...connectEn,
   "tab.command": "Command",
   "tab.sessions": "Sessions",

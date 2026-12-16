@@ -14,6 +14,7 @@ import { PolicyLists } from "./PolicyLists.tsx";
 import { PolicyCard } from "./PolicyCard.tsx";
 import { QuietSetting } from "./QuietSetting.tsx";
 import type { Quiet } from "../lib/quiet.ts";
+import { TrustedCard } from "./TrustedCard.tsx";
 import { VoiceSetting } from "./VoiceSetting.tsx";
 import { beep } from "../lib/sound.ts";
 import { ReportProblem } from "./ReportProblem.tsx";
@@ -50,6 +51,7 @@ export function Settings({ prefs, set, t, onKeys, update, onUpdate, quiet, onQui
       <LocalModelCard t={t} />
       <ConnectClaude t={t} />
       <PolicyCard t={t} />
+      <TrustedCard t={t} />
       <ClearUploads t={t} />
       <LeadCapSetting t={t} />
       <PolicyLists t={t} />
