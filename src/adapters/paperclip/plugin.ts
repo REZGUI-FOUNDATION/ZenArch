@@ -7,6 +7,8 @@
 import { AGENTS_RECORD, REACHABLE_RECORD, UNREACHABLE_RECORD } from "../../core/agents.ts";
 import { Journal } from "../../core/journal.ts";
 import type { Plugin, PluginContext } from "../../core/registry.ts";
+import { Pulse } from "../../core/repair/live.ts";
+import type { LiveParts } from "../../core/repair/live.ts";
 import { DEFAULT_BASE_URL, PaperclipClient } from "./client.ts";
 
 export const MANIFEST = {
@@ -24,6 +26,8 @@ export interface PaperclipPluginOptions {
   companies?: string[];
   /** Default 30 s; at least 1 s. */
   pollMs?: number;
+  /** Where the polls report for the health checks (P6-095). */
+  live?: LiveParts;
 }
 
 const SOURCE = "paperclip";
@@ -39,6 +43,8 @@ export function createPaperclipPlugin(options: PaperclipPluginOptions): Plugin {
       const last = new Map<string, string>();
       let lastError: string | undefined;
       let busy = false;
+      const pulse = new Pulse();
+      const unlist = options.live?.add(`adapter:${SOURCE}`, pulse);
       let stopped = false;
       const poll = async (): Promise<void> => {
         if (busy || stopped) return;
@@ -55,7 +61,9 @@ export function createPaperclipPlugin(options: PaperclipPluginOptions): Plugin {
           }
           if (lastError !== undefined && !stopped) journal.append(REACHABLE_RECORD, {}, { source: SOURCE });
           lastError = undefined;
+          pulse.ok();
         } catch (error) {
+          pulse.fail();
           const message = (error instanceof Error ? error.message : String(error)).slice(0, 200);
           if (!stopped && message !== lastError) {
             lastError = message;
@@ -74,6 +82,7 @@ export function createPaperclipPlugin(options: PaperclipPluginOptions): Plugin {
       ctx.onDispose(() => {
         stopped = true;
         clearInterval(timer);
+        unlist?.();
       });
       void poll();
     },
