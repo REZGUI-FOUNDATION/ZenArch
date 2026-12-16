@@ -50,9 +50,9 @@ export function ModeSwitch({ t }: { t: T }) {
       <span className="font-semibold">{stopped ? t("gm.stopped") : god ? t("gm.god") : t("gm.normal")}</span>
     </span>
   );
-  if (stopped) return <div className={`${pill} border-hairline bg-raised`} title={t("gm.stoppedNote")}>{label}</div>;
+  if (stopped) return <div className={`${pill} border-hairline bg-raised`} title={`${t("gm.hint")} ${t("gm.stoppedNote")}`}>{label}</div>;
   return (
-    <div className={`${pill} border-hairline bg-raised py-0.5 pe-0.5`}>
+    <div className={`${pill} border-hairline bg-raised py-0.5 pe-0.5`} title={t("gm.hint")}>
       {label}
       {god ? (
         <button type="button" disabled={busy} onClick={() => void change(false)} className="min-h-8 rounded-full border border-strong px-3 text-sm hover:border-ink disabled:opacity-50">{t("gm.turnOff")}</button>

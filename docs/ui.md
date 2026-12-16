@@ -187,7 +187,7 @@ The theme follows the operating system (light or dark), with a manual switch in 
 
 ## Mode switch
 
-- Next to the stop button in the top bar: "Mode: Normal" or "Mode: Godmode", with a shield shape and the word, from the server (`GET /api/policy`, read every few seconds). godmode here means that sessions in `bypassPermissions` get the godmode rules; the engine is in [policy.md](policy.md).
-- Turning godmode on asks one confirm that says what still asks (spending, permission and hook changes, autonomy changes) and what is always refused (the fixed deny list). Turning it off is one click. Both are `POST /api/policy` with `confirm: true`, human source, audited as `policy.change`.
-- While everything is stopped the switch says "Stopped" and cannot change; after a resume godmode is off until you turn it on.
+- Next to the stop button in the top bar: "Godmode: allowed", "Godmode: off" or "Godmode: off (stopped)", with a shield shape and the word, from the server (`GET /api/policy`, read every few seconds). It is not a mode for everything: it allows the godmode rules only for sessions you started in bypass permissions; all others follow the normal rules (the title line says so). The engine is in [policy.md](policy.md).
+- Allowing godmode asks one confirm that says what still asks (spending, permission and hook changes, autonomy changes) and what is always refused (the fixed deny list). Turn off is one click. Both are `POST /api/policy` with `confirm: true`, human source, audited as `policy.change`.
+- While everything is stopped the switch says "off (stopped)" and cannot change; after a resume godmode is off until you turn it on.
 - A failed request says so and the word stays as the server last said it. Nothing is shown before the server has answered.
