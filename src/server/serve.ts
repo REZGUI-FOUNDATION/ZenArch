@@ -61,6 +61,9 @@ import { healthRoute, healthView } from "./health-route.ts";
 import { SharedRepairs } from "../core/repair/shared-load.ts";
 import { shareRoute } from "./share-route.ts";
 import { AutoShare, closeCutSendings } from "../core/repair/share-gh.ts";
+import { learnedRemedies } from "../core/repair/learned.ts";
+import { UnknownFaults } from "../core/repair/unknown.ts";
+import { unknownRoute } from "./unknown-route.ts";
 import { IncidentHistory } from "../core/repair/history.ts";
 import { pushRoute } from "./push-route.ts";
 import { startPushWatch } from "./push-watch.ts";
@@ -161,15 +164,18 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   const checks = checkContext(options.home, { live, settingsFile });
   const health = new Health(checks);
   const shared = new SharedRepairs(options.home); // the repairs of the community in this release (P6-102): they ask
-  const repairs = new RepairEngine(checks, health, { shared: () => shared.remedies() });
+  const repairs = new RepairEngine(checks, health, { shared: () => shared.remedies(), local: () => learnedRemedies(options.home) });
   const history = new IncidentHistory(options.home);
   closeCutSendings(options.home);
   // Sends only when the human chose "Always share" (P6-107); without that choice it reads one small file and stops.
   const sharing = new AutoShare(options.home, () => repairs.remedies);
-  const stream = createStream(options.home, { health: () => healthView(options.home, repairs, history, shared, new Date(), sharing) });
+  // An unknown fault goes to a lead session only after a yes (P6-101); then this looks for its report.
+  const help = new UnknownFaults(options.home, repairs, history);
+  const stream = createStream(options.home, { health: () => healthView(options.home, repairs, history, shared, new Date(), sharing, help) });
   repairs.onRecord = (data, at) => { history.add(data, at); stream.healthChanged(); };
   repairs.onRound = () => { stream.healthChanged(); void sharing.tick(); };
   sharing.onChange = () => stream.healthChanged();
+  help.onChange = () => stream.healthChanged();
   const cleaner = startDecisionCleaner(options.home);
   newKey(options.home); // a fresh answer key at each start (P2-119): answers signed before no longer count
   // Policy decisions the hooks wrote to their inbox go to the audit log every two seconds (P2-037).
@@ -193,7 +199,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   // Phone access (P6-003, P6-013, P6-014): one pairing code at a time, shared by the PC card and the /pair page.
   const uiDir = options.uiDir ?? UI_DIR;
   const phones = new PhoneControl(options.home, phoneCodes, () => phoneRoutes(options.home, uiDir, stream.route), (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
-  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), reviewRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), trustedRoute(options.home), denyRoute(options.home), approvalsRoute(options.home), policyRoute(options.home), guardianRoute(options.home, options.guardian), repairRoute(options.home), repairRoute(options.home, undefined, () => stream.healthChanged()), healthRoute(options.home, repairs, history, shared, undefined, () => stream.healthChanged(), sharing), shareRoute(options.home, repairs, sharing, undefined, () => stream.healthChanged()), budgetsRoute(options.home), haltRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), handoffRoute(options.home), agentsRoute(options.home), locksRoute(options.home), attentionRoute(options.home), catalogRoute(), recipesRoute(options.home), phoneRoute(options.home, phoneCodes, phones), inboxRoute(options.home), capturesRoute(options.home), captureSortRoute(options.home), botsRoute(options.home), connectClaudeRoute(options.home), connectUndoRoute(options.home, () => connectFile())];
+  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), reviewRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), trustedRoute(options.home), denyRoute(options.home), approvalsRoute(options.home), policyRoute(options.home), guardianRoute(options.home, options.guardian), repairRoute(options.home), repairRoute(options.home, undefined, () => stream.healthChanged()), healthRoute(options.home, repairs, history, shared, undefined, () => stream.healthChanged(), sharing, help), unknownRoute(help, () => stream.healthChanged()), shareRoute(options.home, repairs, sharing, undefined, () => stream.healthChanged()), budgetsRoute(options.home), haltRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), handoffRoute(options.home), agentsRoute(options.home), locksRoute(options.home), attentionRoute(options.home), catalogRoute(), recipesRoute(options.home), phoneRoute(options.home, phoneCodes, phones), inboxRoute(options.home), capturesRoute(options.home), captureSortRoute(options.home), botsRoute(options.home), connectClaudeRoute(options.home), connectUndoRoute(options.home, () => connectFile())];
   let restart = (): void => undefined;
   const current = options.currentVersion;
   const checker = current === undefined ? undefined : createUpdateChecker({ home: options.home, current, activity, restart: () => restart() });
@@ -230,6 +236,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   keepCopies(options.home); // a document changed by hand while ZenArch was off gets its copy now (P6-098)
   live.onFault = (area) => repairs.signal(area);
   void repairs.start();
+  help.start();
   const serving: Serving = {
     server,
     health,
@@ -243,6 +250,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
       await phones.stop();
       checker?.stop();
       repairs.stop();
+      help.stop();
       cleaner.stop();
       policyInbox.stop();
       recurring.stop();
