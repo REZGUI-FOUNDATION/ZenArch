@@ -154,7 +154,7 @@ Plain counts, no model:
 - **Undo.** One call: a promotion goes back to where it began, a demotion back to the core table. Undoing a promotion also works while everything is stopped.
 - **Where lessons come from.** The engine writes them from what the check measured, never from the journal or a text. Agents cannot write the file (D2) or call the route (D3). A damaged file teaches nothing, and the core table alone decides. Each change of state is one audit line, `repair.lesson`.
 
-Not built yet: the early warning (P6-110).
+- **Early warning** (P6-110, `src/core/repair/warnings.ts`). The same part, symptom and cause for the third time in the last 14 days is in `warnings` of `GET /api/health`, also when each repair worked. A time counts when it was repaired, or when the fault is there now. A fault that went away by itself does not count, because a restart in the middle of a fault looks the same. It starts nothing. `POST /api/policy/repair/warning` with `part`, `symptom` and `cause` marks it as seen, and the count starts again.
 
 ## Part 6: an unknown fault
 No cause matches: ZenArch writes a short summary (redacted by the secret scanner) and shows it whole on a card. With a yes it goes to the lead session as untrusted text through the send gate. The answer is a draft of a remedy built only from the fixed steps. It is tried on a copy of the data, then shown, then added after another yes.
