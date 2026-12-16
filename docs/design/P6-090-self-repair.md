@@ -31,9 +31,13 @@ When something in ZenArch breaks, the human finds out late and repairs it by han
 | 3 Outside ZenArch | Put back ZenArch's own sensor entries in the agent tool's settings, start a local agent company | asks | alone after a copy, then a notice |
 | 4 Never | Loosen a protection, the deny lists, permissions, autonomy, trusted folders, keys, spending; delete a log; end an agent session | refused | refused |
 
+**When level 3 runs alone** (board, 16/12/2026). Godmode belongs to a session, and a repair has no session. So two things must both be true: the godmode switch in the top bar says allowed, and the human turned on one setting made for this, `repairOutside: "godmode"`. The default is `"ask"`. Only the human changes it, each change is audited, and it is refused while everything is stopped. The Health page shows it. A step marked "always asks" in the core table asks even then.
+
 Level 3 in godmode puts back only what the human accepted before: the sensor entries ZenArch itself wrote at setup, unchanged. A new hook, a changed command or any other permission change still asks, as everywhere in godmode (`GODMODE_ASKS`).
 
 These repair levels are about repairs only. They do not replace the risk levels of the policy engine: a repair that acts goes through it, and the stricter answer wins.
+
+**While a policy document is damaged** the engine refuses every action, so it would refuse its own repair. One narrow exception exists: a fixed remedy per document, level 2 at most, on that one document, after a copy. The result is never looser than the safe reading: stopped, godmode off, no trust, no autonomy rule that allows, no remembered approval. The personal deny list has no such remedy, because a lost entry cannot be excluded: it asks. The table is `SAFE_REPAIRS` in `src/core/repair/levels.ts`.
 
 ## Who repairs the repairer
 A web page cannot start a program. If the server is dead, a Retry button has nobody to talk to. So a small part stays alive.
@@ -83,6 +87,19 @@ One loop per part, one remedy at a time: **watch, diagnose, plan, act, verify, r
 
 ## Part 4: incidents and the Health page
 Each repair leaves one incident: part, symptoms, cause, remedy, result, time taken, what the human decided. No message content, no secret, no path outside the data home. Kept in the journal as `repair.incident`.
+
+The record (`src/core/repair/incident.ts`, version 1) is a whole picture of one try of one remedy. The newest record with the same `incident`, `try` and `remedy` wins.
+
+| Field | Holds |
+|---|---|
+| `incident`, `try` | `inc-` and 8 hex digits for one fault of one part; 1, 2, 3, or 0 when nothing was tried |
+| `part`, `state`, `symptom`, `evidence` | What the check saw: codes, numbers and short words |
+| `cause`, `remedy`, `level`, `steps` | The diagnosis, the remedy (or null), its level, and each step with `ok` and `ms` |
+| `result` | `started`, `repaired`, `rolled-back`, `rollback-failed`, `asked`, `declined`, `refused`, `set-aside`, `told` |
+| `allowed`, `rule` | `alone`, `human` or `no`; the policy rule, or `tries`, `remedies`, `disk`, `audit` |
+| `after`, `ms` | What the same check said afterwards (or null), and the time taken |
+
+A record that still says `started` means that ZenArch stopped in the middle of that try.
 
 The **Health** page lists the parts with their state, the last incidents in plain words, and each remedy with its record on this PC. A quiet notice tells about levels 2 and 3; nothing rings for level 0 and 1.
 
