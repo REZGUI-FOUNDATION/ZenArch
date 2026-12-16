@@ -1,7 +1,9 @@
 // zenarch doctor: a one-screen check of what ZenArch needs (#111). Read only; it changes nothing.
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { createServer } from "node:net";
 import path from "node:path";
+import { sensorEntries } from "../adapters/claude-code/sensor-entries.ts";
+import type { SensorEntries } from "../adapters/claude-code/sensor-entries.ts";
 import { defaultSensorPaths } from "../adapters/claude-code/setup.ts";
 import { readHomeAcl, sidLabel } from "../core/home-acl.ts";
 import { zenarchHome } from "../core/paths.ts";
@@ -35,6 +37,14 @@ export function homeAccess(home: string, read = readHomeAcl): Check | undefined 
     : { ok: false, name: "Data home access", detail: `also readable by ${r.others.map(sidLabel).join(", ")}; remove them in the folder's Security tab, or set ZENARCH_HOME to a private folder` };
 }
 
+function sensorDetail(e: SensorEntries, settings: string): string {
+  if (e.state === "installed") return `installed in ${settings}`;
+  if (e.state === "none") return "not installed (optional): zenarch setup";
+  if (e.state === "unreadable") return `${settings} cannot be read as settings; it is left alone`;
+  if (e.state === "moved") return `${e.gone} of them name a script that is gone: zenarch setup`;
+  return `${e.missing} of ${e.expected} are missing: zenarch setup`;
+}
+
 export async function runDoctor(args: string[], io: Io): Promise<number> {
   if (args.length > 0) {
     io.err("Usage: zenarch doctor");
@@ -44,15 +54,14 @@ export async function runDoctor(args: string[], io: Io): Promise<number> {
   const home = zenarchHome();
   const sensors = defaultSensorPaths();
   const settings = claudeSettingsFile();
-  const settingsText = existsSync(settings) ? readFileSync(settings, "utf8") : "";
-  // Any ZenArch observer counts: from a checkout (src) or an installed package (dist).
-  const installed = /(?:src|dist)[\\/]+sensors[\\/]+observe\.mjs/.test(settingsText);
+  // The same reading as the health check of the server (P6-095).
+  const hooks = sensorEntries(settings, sensors);
   const free = await portFree(DEFAULT_PORT);
   const checks: Check[] = [
     { ok: major >= 24, name: "Node.js", detail: `${process.versions.node} (needs 24 or newer)` },
     { ok: true, name: "Data home", detail: existsSync(home) ? `${home}${hasEvents(home) ? "" : " (no events yet)"}` : `${home} (not created yet)` },
     { ok: existsSync(sensors.observe) && existsSync(sensors.statusline), name: "Sensor files", detail: path.dirname(sensors.observe) },
-    { ok: installed, name: "Claude Code sensors", detail: installed ? `installed in ${settings}` : `not installed (optional): zenarch setup` },
+    { ok: hooks.state === "installed", name: "Claude Code sensors", detail: sensorDetail(hooks, settings) },
     { ok: free, name: "Port", detail: `127.0.0.1:${DEFAULT_PORT}${free ? " is free" : " is in use (ZenArch may already be running)"}` },
     { ok: existsSync(path.join(UI_DIR, "index.html")), name: "UI build", detail: UI_DIR },
   ];

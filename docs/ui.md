@@ -98,7 +98,7 @@ Below 640 px (`sm`) the same app, components and data take a phone layout (`ui/s
 
 - **Four places** in a bar at the bottom: Needs you (opens by default), Command, Inbox, More. Counts sit on Needs you and Inbox (unread). The current place has a filled icon, a heavier word and `aria-current`. Places are addresses (`#inbox`), so the back button and links work; on a wide screen `#inbox` opens the Needs-you tab, where the inbox is.
 - **More** holds every other tab of the view level, the jump box, the view level, the theme, the language, the godmode switch and "Report a problem".
-- **Top bar:** the title, the link state, and Stop, always in view. A tab under More has a way back.
+- **Top bar:** the title, the link state, the + button that keeps a capture ([capture.md](capture.md)), and Stop, always in view. A tab under More has a way back.
 - **Decision card:** edge to edge; Allow and Deny share the width, 56 px high, just above the bar however long the request is. A tap in the first 0.4 seconds of a new card is ignored, so a second tap on the last card never answers the next one. Deny shows the note field without opening the keyboard. "Always allow here" is not offered on a phone.
 - **Keyboard:** while a text field has the focus on a touch screen, the bottom bar steps aside. Fields use 16 px text, so the page does not zoom.
 - **A paired phone** (the second listener) has no routes for chats, tasks, the audit log and the policy, so those are not shown and More says where they are.
