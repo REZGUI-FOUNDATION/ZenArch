@@ -1,5 +1,7 @@
 // The bots registry in the Agents tab (P6-063): GET /api/bots lists the bot profiles, POST /api/bots/remove
 // removes one. The server takes changes only from the human and audits each one (design P6-060).
+import { readOffered } from "./offered.ts";
+
 export interface Bot { id: string; name: string; channel: string; owner: string; capabilities: string[]; autonomy: "ask" | "rules"; ceiling: "L0" | "L1" | "L2" }
 
 const text = (v: unknown): v is string => typeof v === "string";
@@ -31,7 +33,7 @@ export function errorOf(body: string): string | undefined {
 
 export async function fetchBots(doFetch: typeof fetch = fetch): Promise<Bot[] | undefined> {
   try {
-    const res = await doFetch("/api/bots", { credentials: "same-origin", cache: "no-store" });
+    const res = await readOffered("/api/bots", doFetch);
     return res.ok ? parseBots(await res.json()) : undefined;
   } catch {
     return undefined;

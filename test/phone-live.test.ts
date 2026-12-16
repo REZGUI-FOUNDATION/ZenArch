@@ -14,7 +14,7 @@ import { pendingRequest } from "../src/sensors/decide.mjs";
 import { PHONE_COOKIE, PHONE_WRITE_PATHS, phoneHost, startPhoneListener } from "../src/server/phone-listener.ts";
 import { phoneRoutes } from "../src/server/serve.ts";
 import { currentSitrep } from "../src/server/source.ts";
-import { createStream } from "../src/server/sse.ts";
+import { createStream, MAX_PHONE_STREAMS } from "../src/server/sse.ts";
 
 const ADDRESS = "192.168.1.20";
 const human = { kind: "human" } as const;
@@ -78,6 +78,28 @@ describe("a paired phone's live stream and stop (P6-018)", () => {
       assert.ok(sessions.length > 0 && sessions.every((s) => !("path" in s)), "no full folder path");
       assert.ok(report.includes("Sign the form"), "the human's open step, which a phone may answer (P6-016)");
       assert.ok(currentSitrep(home, new Date(), true).sessions.some((s) => "path" in s), "the PC gets it");
+    } finally {
+      await close();
+    }
+  });
+
+  it("keeps at most MAX_PHONE_STREAMS streams of one phone: a new one ends the oldest and says so (P6-120)", async () => {
+    const { listener, headers, close } = await setup();
+    const open = () => new Promise<{ text: () => string; ended: Promise<void> }>((resolve, reject) => {
+      const req = request({ host: "127.0.0.1", port: listener.port, path: "/api/stream", headers }, (res) => {
+        let buf = "";
+        const ended = new Promise<void>((done) => res.on("end", done));
+        res.on("data", (c: Buffer) => { buf += c.toString(); if (buf.includes("event: decisions")) resolve({ text: () => buf, ended }); });
+      });
+      req.on("error", reject);
+      req.end();
+    });
+    try {
+      const streams = [];
+      for (let i = 0; i <= MAX_PHONE_STREAMS; i += 1) streams.push(await open());
+      await streams[0]!.ended;
+      assert.match(streams[0]!.text(), /event: replaced\ndata: \{\}\n\n$/);
+      assert.ok(streams.slice(1).every((s) => !s.text().includes("replaced")), "the newer ones stay");
     } finally {
       await close();
     }

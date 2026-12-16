@@ -9,11 +9,13 @@ export interface Source {
   onerror: ((e: Event) => unknown) | null;
   close(): void;
 }
+export interface Hooks { alive(): void; beat(): void; replaced(): void }
 export type Answer = "ok" | "denied" | Failure;
 
 export interface ReconnectDeps {
-  /** Open the stream; `alive` must be called for each message, and `beat` for each beat of the server. */
-  open(hooks: { alive(): void; beat(): void }): Source;
+  /** Open the stream; `alive` must be called for each message, `beat` for each beat of the server, and `replaced` when the
+   *  server ends it for a newer page of the same phone (P6-120). */
+  open(hooks: Hooks): Source;
   /** Ask the server one small question. Never throws. */
   ask(): Promise<Answer>;
   /** Why it was away; asked once after a loss. Never throws. */
@@ -30,8 +32,11 @@ const SETTLE_MS = 6000;
 const SEEN_MS = 500;
 
 export interface Reconnect {
-  /** Retry, or the PC, the page or the network came back: try now. Does nothing while the connection is good. */
+  /** Retry, or the PC, the page or the network came back: try now. Does nothing while the connection is good. A page that
+   *  waits for another one moves only for Retry or `wake`, or hidden pages would take the stream from each other. */
   again(byHuman?: boolean): void;
+  /** The page is looked at: a waiting page takes its turn again, any other page does as `again`. */
+  wake(): void;
   /** Ask whether the sign-in still holds, and whether the server went silent. */
   check(): void;
   stop(): void;
@@ -73,7 +78,7 @@ export function reconnect(deps: ReconnectDeps): Reconnect {
   };
   const failed = (failure: Failure): void => {
     close();
-    if (lostAt === 0) lostAt = now();
+    if (lostAt === 0 && !(link.phase === "parked" && failure === "busy")) lostAt = now();
     tell({ type: "failed", at: now(), failure });
     timer = setTimeout(() => void attempt(), waitMs(link, random(), failure === "busy"));
   };
@@ -83,6 +88,15 @@ export function reconnect(deps: ReconnectDeps): Reconnect {
     lostAt = now();
     tell({ type: "lost", at: lostAt });
     timer = setTimeout(() => void attempt(), waitMs(link, random()));
+  };
+
+  const park = (): void => {
+    turn++;
+    clearTimeout(timer);
+    clearTimeout(settle);
+    close();
+    lostAt = 0; // not a loss: coming back needs no cause and no "connected again"
+    tell({ type: "parked" });
   };
 
   const attempt = async (byHuman = false): Promise<void> => {
@@ -95,7 +109,7 @@ export function reconnect(deps: ReconnectDeps): Reconnect {
     if (answer !== "ok") return failed(answer);
     close();
     beats = false;
-    const opened = deps.open({ alive: () => void (heard = now()), beat: () => void (beats = true) });
+    const opened = deps.open({ alive: () => void (heard = now()), beat: () => void (beats = true), replaced: () => { if (source === opened) park(); } });
     source = opened;
     let up = false;
     opened.onopen = () => {
@@ -111,17 +125,26 @@ export function reconnect(deps: ReconnectDeps): Reconnect {
         settle = setTimeout(() => tell({ type: "settled" }), SETTLE_MS);
       });
     };
-    opened.onerror = () => (up && !down(link) ? lost() : failed("silent"));
+    // ZenArch answered a moment ago: a stream refused to a waiting page is the phone's limit (EventSource hides the 429), not a loss.
+    opened.onerror = () => (up && !down(link) ? lost() : failed(link.phase === "parked" ? "busy" : "silent"));
   };
   void attempt();
+
+  const resume = (byHuman: boolean): void => {
+    if (link.trying && !byHuman) return; // a press always starts a new try: a button must never look dead
+    tell({ type: "again", at: now(), byHuman });
+    void attempt(byHuman);
+  };
 
   return {
     again(byHuman = false) {
       if (stopped) return;
-      if (!down(link)) return this.check();
-      if (link.trying && !byHuman) return; // a press always starts a new try: a button must never look dead
-      tell({ type: "again", at: now(), byHuman });
-      void attempt(byHuman);
+      if (link.phase === "parked" ? byHuman : down(link)) return resume(byHuman);
+      this.check();
+    },
+    wake() {
+      if (!stopped && link.phase === "parked") resume(false);
+      else this.again();
     },
     check() {
       if (stopped || down(link) || source === undefined) return;
