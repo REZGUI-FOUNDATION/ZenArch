@@ -1,8 +1,9 @@
 {
   "name": "zenarch",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "A light local cockpit where one human supervises many AI agents.",
   "license": "MIT",
+  "mcpName": "io.github.REZGUI-FOUNDATION/zenarch",
   "type": "module",
   "repository": {
     "type": "git",

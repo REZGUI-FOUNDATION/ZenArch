@@ -1,4 +1,5 @@
 // One-step open (#166): stable token, server.json, port probe, and the sign-in page.
+import { createServer as createHttpServer } from "node:http";
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { createServer } from "node:net";
@@ -41,6 +42,26 @@ test("findRunning answers only when the server accepts the token", async () => {
     assert.equal(startUrlFor(server.port, token), server.startUrl);
   } finally {
     await server.close();
+  }
+});
+
+test("a server that is slow to build the report still counts as running", async () => {
+  const home = tempHome();
+  const token = stableToken(home);
+  const asked: string[] = [];
+  const slow = createHttpServer((req, res) => {
+    asked.push(req.url ?? "");
+    if (req.url === "/") res.end("ok"); // anything else never answers
+  });
+  await new Promise<void>((r) => slow.listen(0, "127.0.0.1", () => r()));
+  try {
+    const port = (slow.address() as { port: number }).port;
+    writeServerFile(home, { pid: process.pid, port, token, version: "0.1.0" });
+    assert.equal((await findRunning(home))?.port, port);
+    assert.deepEqual(asked, ["/"]);
+  } finally {
+    slow.closeAllConnections();
+    await new Promise<void>((r) => slow.close(() => r()));
   }
 });
 
