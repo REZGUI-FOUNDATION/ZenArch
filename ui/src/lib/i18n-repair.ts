@@ -174,7 +174,7 @@ export const repairAr: Record<keyof typeof repairEn, string> = {
   "repair.do.audit-segment": "بدء جزء جديد من سجل التدقيق بعد السطر التالف. لا يُحذف أي سطر ولا يُعاد كتابته.",
   "repair.do.audit-clock-segment": "بدء جزء جديد من سجل التدقيق بعد قفزة الساعة. لا يُحذف أي سطر ولا يُعاد كتابته.",
   "repair.do.halt-stopped": "إبقاء كل شيء متوقّفًا، وكتابة ملف سليم يقول ذلك.",
-  "repair.do.policy-strict": "كتابة ملف سليم فيه godmode مُطفأ.",
+  "repair.do.policy-strict": "كتابة ملف سليم فيه الوضع المطلق متوقّف.",
   "repair.do.autonomy-strict": "كتابة ملف سليم بلا ثقة وبلا أي قاعدة تسمح.",
   "repair.do.approvals-none": "كتابة ملف سليم بلا أي موافقة محفوظة. ستُسأل من جديد.",
   "repair.do.stops-again": "إنشاء هذا الملف من جديد مما يعرفه ZenArch.",

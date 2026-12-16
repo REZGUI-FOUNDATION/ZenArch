@@ -44,24 +44,23 @@ function Try({ i, h, t, lang }: { i: Incident; h: Health; t: T; lang: Lang }) {
   const r = resultOf(i, t);
   const why = whyText(i, t);
   const seen = evidenceText(i.part, i.evidence, t);
+  const ran = i.steps.length > 0; // asked, told or not allowed: nothing ran, so there is no before and after
   return (
     <div>
       <p className="flex flex-wrap items-center gap-x-2">
-        {i.try > 0 && <span className="font-semibold">{t("health.incidents.try", { n: i.try })}</span>}
+        {ran && <span className="font-semibold">{t("health.incidents.try", { n: i.try })}</span>}
         <Status kind={r.kind} word={r.word} />
         {i.allowed !== "no" && <span className="text-stone">{t(`health.incidents.by.${i.allowed}`)}</span>}
         <span className="text-stone tabular-nums">{clock(i.ts, lang)}</span>
       </p>
       {why !== undefined && <p className="mt-1">{why}</p>}
       {i.remedy !== null && i.level !== null && i.level < 4 && <p className="mt-1">{willText(i.remedy, h, t)} <span className="text-stone">{t(`health.level.${i.level}`)}</span></p>}
-      {i.try > 0 && (
+      {ran && (
         <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
           <dt className="text-stone">{t("health.incidents.before")}</dt>
           <dd>{stateText(i.state, t)}{seen.length > 0 && <>. <Facts of={seen} /></>}</dd>
           <dt className="text-stone">{t("health.incidents.steps")}</dt>
-          <dd>{i.steps.length === 0 ? t("health.incidents.noSteps") : (
-            <ol>{i.steps.map((s, n) => <li key={n}>{stepText(s.step, t)}{!s.ok && `: ${t("health.incidents.stepFailed")}`} <bdi className="text-stone tabular-nums">({s.ms} ms)</bdi></li>)}</ol>
-          )}</dd>
+          <dd><ol>{i.steps.map((s, n) => <li key={n}>{stepText(s.step, t)}{!s.ok && `: ${t("health.incidents.stepFailed")}`} <bdi className="text-stone tabular-nums">({s.ms} ms)</bdi></li>)}</ol></dd>
           <dt className="text-stone">{t("health.incidents.after")}</dt>
           <dd>{i.after === null ? t("health.incidents.notChecked") : `${stateText(i.after.state, t)}${i.after.symptom === null ? "" : `. ${faultText(i.after.symptom, t)}`}`}</dd>
         </dl>

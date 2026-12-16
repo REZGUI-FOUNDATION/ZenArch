@@ -31,7 +31,7 @@ export function evidenceText(part: string, e: Evidence, t: T): string[] {
   const out: string[] = [];
   const say = (key: Key, vars?: Record<string, string | number>): void => void out.push(t(key, vars));
   const area = part.split(":", 1)[0];
-  if (area === "disk" && n("freeMb") !== undefined) say("repair.seen.free", { size: n("freeMb")! < 1024 ? `${n("freeMb")} MB` : `${(n("freeMb")! / 1024).toFixed(1)} GB` });
+  if (area === "disk" && n("freeMb") !== undefined) say("repair.seen.free", { size: `\u2066${n("freeMb")! < 1024 ? `${n("freeMb")} MB` : `${(n("freeMb")! / 1024).toFixed(1)} GB`}\u2069` });
   if (area === "audit" && n("aheadSeconds") !== undefined) say("repair.seen.ahead", { n: n("aheadSeconds")! });
   if (area === "audit" && typeof e["file"] === "string") say("repair.seen.file", { name: e["file"] });
   if (area === "control") {
