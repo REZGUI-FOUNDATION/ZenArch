@@ -1,7 +1,7 @@
 // Milestone M3-G (P3-011): rebuilding the index loses no control record. The control state lives in
 // <home>/control/ and is never read or written by the index; this test proves it byte for byte.
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -12,7 +12,7 @@ import { Journal } from "../src/core/journal.ts";
 /** Every file under the control folder with its bytes, by relative path. */
 function snapshot(home: string): Record<string, string> {
   const dir = path.join(home, "control");
-  return Object.fromEntries(readdirSync(dir).sort().map((n) => [n, readFileSync(path.join(dir, n), "base64")]));
+  return Object.fromEntries(readdirSync(dir, { recursive: true }).map(String).filter((n) => statSync(path.join(dir, n)).isFile()).sort().map((n) => [n, readFileSync(path.join(dir, n), "base64")]));
 }
 
 test("deleting and rebuilding the index leaves every control record unchanged (milestone M3-G)", () => {

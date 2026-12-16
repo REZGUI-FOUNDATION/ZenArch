@@ -1,0 +1,1 @@
+ZenArch starts itself again when it crashes or freezes: a small guardian watches the server started by `zenarch`, the icon or the login start, and never an agent. Turn it off in Settings or with `--no-guardian` (thanks @reztahardz)

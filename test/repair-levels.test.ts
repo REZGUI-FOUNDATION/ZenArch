@@ -44,28 +44,28 @@ const lines = (home: string) => readdirSync(path.join(home, "audit")).map((f) =>
 describe("repair levels (P6-096)", () => {
   it("the level is the highest of the steps, and an unknown step is level 4", () => {
     assert.equal(levelOf(["adapter.retry"]), 0);
-    assert.equal(levelOf(["adapter.retry", "index.rebuild"]), 2);
-    for (const steps of [[], ["audit.delete"], ["index.rebuild", "policy.loosen"], ["constructor.name"], ["toString"], ["__proto__"]]) assert.equal(levelOf(steps), 4, String(steps));
+    assert.equal(levelOf(["adapter.retry", "index.remove"]), 2);
+    for (const steps of [[], ["audit.delete"], ["index.remove", "policy.loosen"], ["constructor.name"], ["toString"], ["__proto__"]]) assert.equal(levelOf(steps), 4, String(steps));
     assert.ok(Object.isFrozen(STEPS) && Object.isFrozen(SAFE_REPAIRS));
   });
 
   it("levels 1 and 2 run alone, level 3 asks, level 4 is refused for everyone, each with an audit line", async () => {
     const home = fresh();
-    assert.equal(await ask(home, "adapter:x", ["adapter.slow"]), "done");
-    assert.equal(await ask(home, "index", ["index.rebuild"]), "done");
+    assert.equal(await ask(home, "adapter:x", ["plugin.start"]), "done");
+    assert.equal(await ask(home, "index", ["index.remove"]), "done");
     assert.equal(await ask(home, "sensors", ["sensors.restore"]), "asks");
     assert.equal(await ask(home, "sensors", ["sensors.restore"], "any-remedy", HUMAN), "done");
-    for (const source of [REPAIR_SOURCE, HUMAN]) for (const steps of [["session.end"], ["index.rebuild", "deny.clear"]]) assert.equal(await ask(home, "index", steps, "x", source), "refused");
+    for (const source of [REPAIR_SOURCE, HUMAN]) for (const steps of [["session.end"], ["index.remove", "deny.clear"]]) assert.equal(await ask(home, "index", steps, "x", source), "refused");
     assert.deepEqual(new AuditLog(home).verify().ok, true);
     assert.match(lines(home), /"action":"action.allow","actor":"automation:repair"|"actor":"automation:repair","action":"action.allow"/);
   });
 
   it("nobody else starts a repair, and the parameters cannot say a level, a path or a command", async () => {
     const home = fresh();
-    for (const source of [{ kind: "agent", id: "repair" }, { kind: "automation", id: "other" }, { kind: "device", id: "repair" }]) assert.equal(await ask(home, "index", ["index.rebuild"], "x", source), "refused");
-    const params = { remedy: "x", steps: ["index.rebuild"] };
+    for (const source of [{ kind: "agent", id: "repair" }, { kind: "automation", id: "other" }, { kind: "device", id: "repair" }]) assert.equal(await ask(home, "index", ["index.remove"], "x", source), "refused");
+    const params = { remedy: "x", steps: ["index.remove"] };
     const handlers = { "repair.run": () => assert.fail("must not run") };
-    for (const bad of [{ ...params, level: 0 }, { ...params, path: "x" }, { remedy: "a b", steps: params.steps }, { remedy: "x", steps: ["rm -rf /"] }, { remedy: "x", steps: ["https://x.y"] }, { remedy: "x", steps: Array(6).fill("index.rebuild") }])
+    for (const bad of [{ ...params, level: 0 }, { ...params, path: "x" }, { remedy: "a b", steps: params.steps }, { remedy: "x", steps: ["rm -rf /"] }, { remedy: "x", steps: ["https://x.y"] }, { remedy: "x", steps: Array(6).fill("index.remove") }])
       assert.equal((await requestAction({ kind: "repair.run", target: "index", params: bad, source: REPAIR_SOURCE }, { home, handlers })).outcome, "refused", JSON.stringify(bad));
     for (const target of ["../x", "C:/x", "control:../deny", "control:a/b", ""]) assert.equal((await requestAction({ kind: "repair.run", target, params, source: REPAIR_SOURCE }, { home, handlers })).outcome, "refused", target);
     const none = await requestAction({ kind: "repair.run", target: "index", params, source: REPAIR_SOURCE }, { home });
@@ -75,15 +75,15 @@ describe("repair levels (P6-096)", () => {
   it("the emergency stop stops levels 1 to 3, also for the human", async () => {
     const home = fresh();
     halt(home, HUMAN);
-    for (const steps of [["plugin.start"], ["index.rebuild"], ["sensors.restore"]]) for (const source of [REPAIR_SOURCE, HUMAN]) assert.equal(await ask(home, "index", steps, "x", source), "refused");
+    for (const steps of [["plugin.start"], ["index.remove"], ["sensors.restore"]]) for (const source of [REPAIR_SOURCE, HUMAN]) assert.equal(await ask(home, "index", steps, "x", source), "refused");
   });
 
   it("the human's own rules are stricter and win", async () => {
     const home = fresh();
     saveAutonomy(home, HUMAN, [{ agent: "repair", kind: "call-mcp-tool", decision: "ask" }]);
-    assert.equal(await ask(home, "index", ["index.rebuild"]), "asks");
+    assert.equal(await ask(home, "index", ["index.remove"]), "asks");
     saveAutonomy(home, HUMAN, [{ agent: "repair", kind: "call-mcp-tool", decision: "deny" }]);
-    assert.equal(await ask(home, "index", ["index.rebuild"]), "refused");
+    assert.equal(await ask(home, "index", ["index.remove"]), "refused");
     saveAutonomy(home, HUMAN, [{ agent: "repair", kind: "call-mcp-tool", decision: "allow" }]);
     assert.equal(await ask(home, "sensors", ["sensors.restore"]), "asks", "a rule that allows never lowers a repair level");
   });
@@ -161,10 +161,10 @@ describe("a damaged policy document lets one fixed repair through (P6-096)", () 
       damage(home, doc);
       assert.equal(await ask(home, `control:${doc}`, [step], remedy), "done", doc);
       assert.equal(await ask(home, `control:${doc}`, [step], "other-remedy"), "refused", `${doc}: another remedy id`);
-      assert.equal(await ask(home, `control:${doc}`, [step, "index.rebuild"], remedy), "refused", `${doc}: one more step`);
-      assert.equal(await ask(home, `control:${doc}`, ["index.rebuild"], remedy), "refused", `${doc}: another step`);
+      assert.equal(await ask(home, `control:${doc}`, [step, "index.remove"], remedy), "refused", `${doc}: one more step`);
+      assert.equal(await ask(home, `control:${doc}`, ["index.remove"], remedy), "refused", `${doc}: another step`);
       assert.equal(await ask(home, `control:${docs.find((d) => d !== doc)}`, [step], remedy), "refused", `${doc}: another document`);
-      assert.equal(await ask(home, "index", ["index.rebuild"]), "refused", `${doc}: any other repair waits`);
+      assert.equal(await ask(home, "index", ["index.remove"]), "refused", `${doc}: any other repair waits`);
       assert.equal(await ask(home, "sensors", ["sensors.restore"], "x", HUMAN), "refused", `${doc}: also for the human`);
     }
   });
@@ -180,8 +180,12 @@ describe("a damaged policy document lets one fixed repair through (P6-096)", () 
     const home = fresh();
     damage(home, "deny");
     assert.equal(await ask(home, "control:deny", ["document.safe"], "deny-strict"), "refused");
-    assert.equal(await ask(home, "control:deny", ["document.restore"], "document-restore"), "refused");
+    assert.equal(await ask(home, "control:deny", ["document.restore"], "document-restore"), "asks");
+    saveRepairOutside(home, HUMAN, "godmode");
+    assert.equal(outsideAlone(home), true);
+    assert.equal(await ask(home, "control:deny", ["document.restore"], "document-restore"), "asks", "also with both switches on");
     assert.equal(await ask(home, "control:deny", ["document.restore"], "document-restore", HUMAN), "done");
+    assert.equal(await ask(home, "control:phone", ["document.restore"], "document-restore", HUMAN), "refused", "another document waits");
     damage(home, "halt", '{"v":1,"halted":true}');
     assert.equal(await ask(home, "control:deny", ["document.restore"], "document-restore", HUMAN), "refused");
   });

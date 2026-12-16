@@ -50,12 +50,26 @@ export class PluginSupervisor {
   }
 
   /** Start the plugin. Resets the restart count (the human enabled it). */
-  async enable(options: Record<string, unknown> = {}): Promise<void> {
+  async enable(options: Record<string, unknown> = this.#options): Promise<void> {
     if (this.#state === "enabled") return;
     this.#options = options;
     this.#restarts = 0;
     this.#state = "enabled";
     await this.#launch();
+  }
+
+  /** One clean start (a repair, P6-098): when it does not stay up for `stayMs`, it is left off, with no more restarts. */
+  async startOnce(stayMs: number): Promise<void> {
+    await this.enable();
+    await new Promise((resolve) => setTimeout(resolve, stayMs));
+    if (this.#state === "enabled" && this.#restarts === 0) return;
+    clearTimeout(this.#timer);
+    this.#timer = undefined;
+    const current = this.#current;
+    this.#current = undefined;
+    await current?.stop();
+    if (this.#state !== "disabled") this.#state = "crashed";
+    throw new Error("the plugin does not stay up");
   }
 
   /** Stop the plugin and any pending restart. */

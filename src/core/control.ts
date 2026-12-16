@@ -5,6 +5,7 @@
 //   <name>.jsonl   one append-only record log; the current state is a pure fold of it (tasks, locks, receipts)
 // The index rebuild never reads or writes this folder. No secret is ever stored here.
 import { appendFileSync, chmodSync, closeSync, fsyncSync, mkdirSync, openSync, readFileSync, writeSync } from "node:fs";
+import { keepCopy } from "./control-copies.ts";
 import { resolveInside } from "./paths.ts";
 import { replaceFile } from "../sensors/replace-file.mjs";
 
@@ -133,15 +134,17 @@ export function parseDoc(text: string): object | undefined {
 /** Write a document whole: a temp file, flushed, then renamed over the old one. A damaged old one is never replaced. */
 export function writeDoc(home: string, name: string, value: { v: number }): void {
   readDoc(home, name); // every writer passes here, so no caller can drop what a damaged file still holds
+  const text = `${JSON.stringify(value, null, 2)}\n`;
   const tmp = controlPath(home, name, ".json.tmp");
   ensureDir(home);
   const fd = openSync(tmp, "w", 0o600);
   try {
-    writeSync(fd, `${JSON.stringify(value, null, 2)}\n`);
+    writeSync(fd, text);
     fsyncSync(fd);
   } finally {
     closeSync(fd);
   }
   chmodSync(tmp, 0o600);
   replaceFile(tmp, controlPath(home, name, ".json"));
+  keepCopy(home, name, text); // for a repair, should this file be damaged later (P6-098)
 }

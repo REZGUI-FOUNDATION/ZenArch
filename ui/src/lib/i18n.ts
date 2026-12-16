@@ -8,6 +8,7 @@ import { botsEn } from "./i18n-bots.ts";
 import { budgetsEn } from "./i18n-budgets.ts";
 import { captureEn } from "./i18n-capture.ts";
 import { connectEn } from "./i18n-connect.ts";
+import { guardianEn } from "./i18n-guardian.ts";
 import { haltEn } from "./i18n-halt.ts";
 import { inboxEn } from "./i18n-inbox.ts";
 import { linkEn } from "./i18n-link.ts";
@@ -25,7 +26,7 @@ import { wizardEn } from "./i18n-wizard.ts";
 export type Lang = "en" | "ar";
 
 const en = {
-  ...linkEn, ...inboxEn, ...haltEn, ...modeEn, ...policyEn, ...reviewEn, ...wizardEn,
+  ...linkEn, ...guardianEn, ...inboxEn, ...haltEn, ...modeEn, ...policyEn, ...reviewEn, ...wizardEn,
   ...tasksEn, ...attentionEn, ...botsEn, ...connectEn, ...phoneEn, ...arrivedEn,
   ...placesEn, ...captureEn, ...pushEn, ...budgetsEn, ...whyEn, ...trustedEn,
   "tab.command": "Command",
@@ -239,6 +240,7 @@ const en = {
   "security.noTelemetry": "No telemetry: nothing about you leaves this machine.",
   "security.audit": "Audit log",
   "security.chainOk": "Chain intact: {n} entries checked.",
+  "security.chainExplained": "The chain holds, with {breaks} explained break(s): {n} entries checked. The last one is in {file}, line {line}. Run zenarch audit verify to see why.",
   "security.chainBroken": "Chain broken at {day}, line {line}: {reason}.",
   "security.empty": "No entries yet. Every change you make here is recorded as soon as it happens.",
   "security.unreadable": "The audit log could not be read. Reload the page; if it stays, restart npm run serve.",

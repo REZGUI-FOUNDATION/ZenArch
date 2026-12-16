@@ -43,7 +43,7 @@ export function createPaperclipPlugin(options: PaperclipPluginOptions): Plugin {
       const last = new Map<string, string>();
       let lastError: string | undefined;
       let busy = false;
-      const pulse = new Pulse();
+      const pulse = new Pulse(() => poll(), () => options.live?.onFault("adapter"));
       const unlist = options.live?.add(`adapter:${SOURCE}`, pulse);
       let stopped = false;
       const poll = async (): Promise<void> => {
@@ -77,7 +77,7 @@ export function createPaperclipPlugin(options: PaperclipPluginOptions): Plugin {
           busy = false;
         }
       };
-      const timer = setInterval(() => void poll(), pollMs);
+      const timer = setInterval(() => void (pulse.wait() || poll()), pollMs);
       timer.unref();
       ctx.onDispose(() => {
         stopped = true;

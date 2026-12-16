@@ -8,12 +8,14 @@ import { pathToFileURL } from "node:url";
 
 import { defaultEnv, claudeConfigDir } from "../../adapters/claude-code/discover.ts";
 import { sensorEntries } from "../../adapters/claude-code/sensor-entries.ts";
+import { readAccepted } from "../../adapters/claude-code/sensors-accepted.ts";
 import { defaultSensorPaths } from "../../adapters/claude-code/setup.ts";
 import { loadPolicySettings } from "../../sensors/policy-settings.mjs";
 import { AuditLog } from "../audit.ts";
 import { parseDoc } from "../control.ts";
 import { resolveInside } from "../paths.ts";
 import type { Area, Check, CheckContext, Finding } from "./check.ts";
+import { copyFacts } from "./documents.ts";
 import { LiveParts } from "./live.ts";
 
 const MB = 1024 * 1024;
@@ -24,6 +26,8 @@ const MAX_DOC = 4 * MB;
 const MAX_DOCS = 200;
 /** An agent worked this long after the last event of the sensors: they are silent. */
 const SILENT_MS = 10 * 60_000;
+/** The clock went back by more than this: waiting for it to pass would stop every action for too long. */
+const CLOCK_FAR_MS = 2 * 60_000;
 /** SQLite result codes SQLITE_CORRUPT and SQLITE_NOTADB (https://www.sqlite.org/rescode.html). */
 const DAMAGED_DB = new Set([11, 26]);
 
@@ -35,9 +39,13 @@ const disk: Check = async (ctx) => {
 };
 
 const audit: Check = (ctx) => {
-  const problem = new AuditLog(ctx.home).problem(ctx.now());
-  if (problem === undefined) return [{ part: "audit", state: "ok", evidence: {} }];
-  if (problem.kind === "clock") return [{ part: "audit", state: "broken", symptom: "audit-clock-back", evidence: { aheadSeconds: Math.round(problem.aheadMs / 1000) } }];
+  const log = new AuditLog(ctx.home);
+  const problem = log.problem(ctx.now());
+  if (problem === undefined) {
+    ctx.live.auditHead = log.head();
+    return [{ part: "audit", state: "ok", evidence: {} }];
+  }
+  if (problem.kind === "clock") return [{ part: "audit", state: "broken", symptom: "audit-clock-back", evidence: { aheadSeconds: Math.round(problem.aheadMs / 1000), far: problem.aheadMs > CLOCK_FAR_MS } }];
   return [{ part: "audit", state: "broken", symptom: "audit-tail-damaged", evidence: { file: problem.file } }];
 };
 
@@ -58,7 +66,7 @@ const control: Check = async (ctx) => {
   // The documents of the policy must also have the right shape: the engine refuses every action without it.
   for (const name of loadPolicySettings(ctx.home, ctx.now()).damaged) if (!bad.has(name)) bad.set(name, "wrong-shape");
   if (bad.size === 0) return [{ part: "control", state: "ok", evidence: { documents: names.length, tooLarge: large } }];
-  return [...bad].map(([name, how]): Finding => ({ part: `control:${name}`, state: "broken", symptom: "document-damaged", evidence: { document: name, how } }));
+  return [...bad].map(([name, how]): Finding => ({ part: `control:${name}`, state: "broken", symptom: "document-damaged", evidence: { document: name, how, ...copyFacts(ctx.home, name, ctx.now()) } }));
 };
 
 const index: Check = (ctx) => {
@@ -97,11 +105,13 @@ const sensors: Check = (ctx) => {
   const e = sensorEntries(ctx.settingsFile, ctx.sensors);
   const beat = heartbeat(ctx.home);
   const minutes = beat === undefined ? -1 : Math.max(0, Math.round((ctx.now().getTime() - beat) / 60_000));
-  const evidence = { entries: e.state, missing: e.missing, expected: e.expected, gone: e.gone, lastEventMinutes: minutes };
+  const accepted = readAccepted(ctx.home, ctx.sensors);
+  const evidence = { entries: e.state, accepted, missing: e.missing, expected: e.expected, gone: e.gone, lastEventMinutes: minutes };
   const say = (state: Finding["state"], symptom: NonNullable<Finding["symptom"]>): Finding[] => [{ part: "sensors", state, symptom, evidence }];
   if (e.state === "unreadable") return say("weak", "settings-unreadable");
-  // Never installed is a choice. No entry but an event once came: they were there, and someone removed them.
-  if (e.state === "none") return beat === undefined ? [{ part: "sensors", state: "ok", evidence }] : say("broken", "sensors-missing");
+  // Never installed, or removed by the human, is a choice. No entry, but they were accepted or an event once came:
+  // something else took them away.
+  if (e.state === "none") return accepted === "no" || (accepted === "unknown" && beat === undefined) ? [{ part: "sensors", state: "ok", evidence }] : say("broken", "sensors-missing");
   if (e.state === "moved") return say("broken", "sensors-moved");
   if (e.state === "partial") return say("weak", "sensors-partial");
   const seen = ctx.live.agentSeenAt?.getTime();
