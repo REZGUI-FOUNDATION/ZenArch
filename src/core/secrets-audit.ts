@@ -5,7 +5,7 @@
 // (`secrets-audited`, the last 1000), so a restart never audits a line twice.
 import path from "node:path";
 
-import { readDoc, writeDoc } from "./control.ts";
+import { DamagedDocument, readDoc, writeDoc } from "./control.ts";
 import { Journal, utcDay } from "./journal.ts";
 
 export const AUDITED_DOC = "secrets-audited";
@@ -47,11 +47,20 @@ export function auditSecretsWritten(home: string, now: Date, audit: AuditFn): nu
 
 /** Run auditSecretsWritten now and once a minute. A failure never stops the server. */
 export function startSecretsAudit(home: string, audit: AuditFn, everyMs: number = TICK_MS): { stop(): void } {
+  let told = false;
   const run = (): void => {
     try {
       auditSecretsWritten(home, new Date(), audit);
-    } catch {
-      // the next tick tries again
+      told = false;
+    } catch (e) {
+      // The next tick tries again. A damaged record stops this audit, so the audit log says it once.
+      if (!(e instanceof DamagedDocument) || told) return;
+      told = true;
+      try {
+        audit({ action: "secrets.audit-stopped", target: AUDITED_DOC, detail: { reason: e.message } });
+      } catch {
+        // the audit log itself cannot be written
+      }
     }
   };
   run();

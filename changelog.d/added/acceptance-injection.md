@@ -1,0 +1,1 @@
+A task goal with a known prompt injection mark gets one visible warning line in the brief a lead receives, and the acceptance suite proves the injection mark and the refusal of two agents on one file (thanks @reztahardz)

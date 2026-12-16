@@ -5,7 +5,7 @@ You write a goal as a task. ZenArch hands it to a lead, an interactive agent ses
 Every step below is an action ([actions.md](actions.md)): it passes the event bus, the policy engine and the audit log before it runs.
 
 ## The brief
-The brief is a fixed Markdown text around the task (`src/core/brief.ts`): the task id, the goal quoted line by line as you typed it, the folder, the limits (one level, stay in the folder), the evidence asked for, the report format, and the board's instruction to rewrite the order for its target. The same task always gives the same brief. It is saved as `<home>/briefs/<task>.md`, readable by you only.
+The brief is a fixed Markdown text around the task (`src/core/brief.ts`): the task id, the goal quoted line by line as you typed it, the folder, the limits (one level, stay in the folder), the evidence asked for, the report format, and the board's instruction to rewrite the order for its target. If the title or the goal carries a known prompt injection mark (`src/sensors/injection.mjs`: hidden tag characters, bidirectional overrides, runs of zero-width characters, "ignore previous instructions" phrases, text posing as a system message), the brief has one warning line before the goal. The goal itself is never changed, and the scanner uses fixed patterns, so it finds the common shapes and misses new ones. The same task always gives the same brief. It is saved as `<home>/briefs/<task>.md`, readable by you only.
 
 ## The hand-off
 `POST /api/tasks/handoff` with `{ id, to, session? }`.

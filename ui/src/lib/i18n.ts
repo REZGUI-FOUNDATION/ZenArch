@@ -2,23 +2,26 @@
 // The Arabic words live in i18n-ar.ts; every key must exist there, or the type check fails. "{name}" marks a value.
 
 import { ar } from "./i18n-ar.ts";
+import { arrivedEn } from "./i18n-arrived.ts";
 import { attentionEn } from "./i18n-attention.ts";
 import { botsEn } from "./i18n-bots.ts";
 import { connectEn } from "./i18n-connect.ts";
 import { haltEn } from "./i18n-halt.ts";
 import { inboxEn } from "./i18n-inbox.ts";
+import { phoneEn } from "./i18n-phone.ts";
+import { modeEn } from "./i18n-mode.ts";
 import { policyEn } from "./i18n-policy.ts";
 import { pushEn } from "./i18n-push.ts";
 import { reviewEn } from "./i18n-review.ts";
+import { tasksEn } from "./i18n-tasks.ts";
 import { wizardEn } from "./i18n-wizard.ts";
 
 export type Lang = "en" | "ar";
 
 const en = {
-  ...inboxEn, ...haltEn,
-  ...policyEn, ...pushEn, ...reviewEn,
-  ...wizardEn,
-  ...attentionEn, ...botsEn, ...connectEn,
+  ...inboxEn, ...haltEn, ...policyEn, ...pushEn, ...reviewEn, ...phoneEn,
+  ...modeEn, ...wizardEn, ...arrivedEn, ...attentionEn, ...botsEn, ...connectEn,
+  ...tasksEn,
   "tab.command": "Command",
   "tab.sessions": "Sessions",
   "tab.agents": "Agents",
@@ -77,7 +80,8 @@ const en = {
   "link.connecting": "Connecting",
   "link.live": "Live",
   "link.lost": "Link lost at {time}. This is the last picture.",
-  "link.denied": "This browser has no access yet. Open the start URL that npm run serve printed.",
+  "link.deniedShort": "Signed out",
+  "link.denied": "ZenArch refused this browser: its sign-in was removed or has expired. Run zenarch in a terminal to open the cockpit signed in again.",
   "level.seat": "Central Command",
   "level.ops": "Operations room",
   "level.hq": "Headquarters",

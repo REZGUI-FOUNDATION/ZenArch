@@ -46,7 +46,7 @@ export function addressProblem(address: unknown, interfaces: readonly string[]):
 
 const validPort = (port: unknown): port is number => typeof port === "number" && Number.isInteger(port) && port >= 1024 && port <= 65535;
 
-/** The saved settings; a missing or damaged document means off. */
+/** The saved settings; a missing or wrong-shaped document means off. */
 export function readPhoneSettings(home: string): PhoneSettings {
   const doc = readDoc(home, PHONE_DOC);
   if (typeof doc !== "object" || doc === null) return { ...PHONE_OFF };

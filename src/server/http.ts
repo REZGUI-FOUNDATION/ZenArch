@@ -3,7 +3,8 @@ import { randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { COOKIE_NAME, readCookie, refusal, SECURITY_HEADERS, TOKEN_HEADER, tokenCookie, tokenMatches } from "./guard.ts";
+import { DamagedDocument } from "../core/control.ts";
+import { COOKIE_NAME, cookieName, readCookie, refusal, SECURITY_HEADERS, TOKEN_HEADER, tokenCookie, tokenMatches } from "./guard.ts";
 import { currentSitrep } from "./source.ts";
 
 export const DEFAULT_PORT = 3700;
@@ -26,6 +27,8 @@ export interface ServerOptions {
   /** Only 127.0.0.1 is accepted until authentication exists (AGENTS.md rule 6). */
   host?: string;
   token?: string;
+  /** The token as it is now (P2-121): read for each request, so a rotation takes effect at once. Defaults to `token`. */
+  liveToken?: () => string;
   /** Extra routes, tried after the built-in ones (static files, the stream). */
   routes?: Route[];
   /** The bridged tools' door (P5-013): tried for /connect/ paths before the server token check; it checks its own token. */
@@ -72,11 +75,12 @@ const PLACEHOLDER = `<!doctype html><html lang="en"><head><meta charset="utf-8">
 export async function startServer(options: ServerOptions): Promise<RunningServer> {
   const host = options.host ?? BIND_HOST;
   if (host !== BIND_HOST) throw new Error(`ZenArch binds ${BIND_HOST} only; "${host}" needs authentication, which does not exist yet`);
-  const token = options.token ?? randomBytes(32).toString("base64url");
+  const first = options.token ?? randomBytes(32).toString("base64url");
   const routes = options.routes ?? [];
   let port = options.port ?? DEFAULT_PORT;
 
   const handle = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
+    const token = options.liveToken?.() ?? first;
     const url = new URL(req.url ?? "/", `http://${BIND_HOST}:${port}`);
     const status = refusal({ method: req.method, host: req.headers.host, origin: req.headers.origin, fetchSite: header(req, "sec-fetch-site") }, port, url.pathname);
     if (status !== undefined) return fail(res, status);
@@ -87,12 +91,14 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
     const given = url.searchParams.get("token");
     if (given !== null) {
       if (!tokenMatches(given, token)) return fail(res, 401);
-      return send(res, 303, "text/plain; charset=utf-8", "", { location: url.pathname, "set-cookie": tokenCookie(token) });
+      return send(res, 303, "text/plain; charset=utf-8", "", { location: url.pathname, "set-cookie": tokenCookie(token, port) });
     }
-    if (!tokenMatches(readCookie(req.headers.cookie, COOKIE_NAME) ?? header(req, TOKEN_HEADER), token)) {
+    const cookie = readCookie(req.headers.cookie, cookieName(port)) ?? readCookie(req.headers.cookie, COOKIE_NAME); // the old shared name is still read; the reply sets the new one
+    if (!tokenMatches(cookie ?? header(req, TOKEN_HEADER), token)) {
       if (req.method === "GET" && !url.pathname.startsWith("/api/") && (header(req, "accept") ?? "").includes("text/html")) return send(res, 401, "text/html; charset=utf-8", SIGN_IN_PAGE);
       return fail(res, 401);
     }
+    if (cookie !== undefined) res.setHeader("set-cookie", tokenCookie(token, port)); // the open cockpit keeps its cookie fresh
     if (url.pathname === "/api/sitrep") return send(res, 200, "application/json; charset=utf-8", JSON.stringify(currentSitrep(options.home, new Date(), true))); // the local UI: with full folder paths (P1-092)
     for (const route of routes) if (await route(req, res, url)) return;
     if (url.pathname === "/") return send(res, 200, "text/html; charset=utf-8", PLACEHOLDER);
@@ -108,8 +114,10 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
         act.lastEnd = Date.now();
       });
     }
-    handle(req, res).catch(() => {
-      if (!res.headersSent) fail(res, 500);
+    handle(req, res).catch((e: unknown) => {
+      // A damaged control document says so, whatever the route (P4-064); any other failure says nothing.
+      if (!res.headersSent && e instanceof DamagedDocument) send(res, 500, "application/json; charset=utf-8", JSON.stringify({ error: e.message }));
+      else if (!res.headersSent) fail(res, 500);
       else res.destroy();
     });
   });
@@ -120,8 +128,8 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
   port = (server.address() as AddressInfo).port;
   return {
     port,
-    token,
-    startUrl: `http://${BIND_HOST}:${port}/?token=${token}`,
+    token: first,
+    startUrl: `http://${BIND_HOST}:${port}/?token=${first}`,
     close: () => new Promise<void>((resolve) => {
       server.closeAllConnections();
       server.close(() => resolve());

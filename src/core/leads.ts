@@ -11,7 +11,7 @@ const MAX_LEADS = 1000;
 
 export interface LeadMark { marked: string }
 
-/** The marks by register id; a missing or broken document means no agent may lead. */
+/** The marks by register id; a missing or wrong-shaped document means no agent may lead. */
 export function readLeads(home: string): Record<string, LeadMark> {
   const doc = readDoc(home, LEADS_DOC);
   const leads = typeof doc === "object" && doc !== null ? (doc as Record<string, unknown>)["leads"] : undefined;

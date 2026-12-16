@@ -22,7 +22,7 @@ export function normHost(value: unknown): string | undefined {
 
 const listOf = (v: unknown): string[] => (Array.isArray(v) ? v.map(normHost).filter((h): h is string => h !== undefined).slice(0, MAX_HOSTS) : []);
 
-/** The host lists; a missing or broken document means both are empty. */
+/** The host lists; a missing or wrong-shaped document means both are empty. */
 export function readHosts(home: string): ComputerHosts {
   const doc = readDoc(home, COMPUTER_DOC);
   const d = typeof doc === "object" && doc !== null ? (doc as Record<string, unknown>) : {};
