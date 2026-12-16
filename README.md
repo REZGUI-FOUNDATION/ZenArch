@@ -64,6 +64,7 @@ ZenArch (say "Zen-Arc") is **a harness, not a model**: a local web cockpit where
 ## What works today
 
 <p align="center"><img src="docs/assets/screens/zenarch-demo.webp" width="100%" alt="Animated tour of zenarch demo with fake data: the cockpit, the Needs you page with a permission request, the answer Allow, the task board, the audit log, the Health page, a chat with a local model, then the cockpit in Arabic."></p>
+
 | You can | More |
 |---|---|
 | See every Claude Code session and agent company on one screen, with what waits for you first | [ui.md](docs/ui.md) |
