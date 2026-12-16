@@ -10,7 +10,7 @@ import type { Key, Lang, T } from "../lib/i18n.ts";
 
 export const channelWord = (id: string, t: T): string => {
   const { family, name } = splitChannel(id);
-  return t(`arrived.ch.${family}` as Key, { name });
+  return t(`arrived.ch.${family}` as Key, { name: name.replace(/^(phone:[0-9a-f]{8})[0-9a-f-]+$/, "$1") }); // a phone's id, short as a session's
 };
 
 function Row({ item, t, lang, onMark }: { item: ArrivedItem; t: T; lang: Lang; onMark: (i: ArrivedItem) => void }) {

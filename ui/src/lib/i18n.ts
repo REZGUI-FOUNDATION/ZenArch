@@ -6,6 +6,7 @@ import { arrivedEn } from "./i18n-arrived.ts";
 import { attentionEn } from "./i18n-attention.ts";
 import { botsEn } from "./i18n-bots.ts";
 import { budgetsEn } from "./i18n-budgets.ts";
+import { captureEn } from "./i18n-capture.ts";
 import { connectEn } from "./i18n-connect.ts";
 import { guardianEn } from "./i18n-guardian.ts";
 import { haltEn } from "./i18n-halt.ts";
@@ -28,7 +29,7 @@ const en = {
   ...tasksEn,
 ...trustedEn,
   ...wizardEn, ...attentionEn, ...botsEn, ...connectEn, ...phoneEn, ...arrivedEn,
-...placesEn, ...pushEn, ...budgetsEn,
+...placesEn, ...captureEn, ...pushEn, ...budgetsEn,
   "tab.command": "Command",
   "tab.sessions": "Sessions",
   "tab.agents": "Agents",
