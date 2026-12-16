@@ -78,7 +78,7 @@ export function reconnect(deps: ReconnectDeps): Reconnect {
   };
   const failed = (failure: Failure): void => {
     close();
-    if (lostAt === 0) lostAt = now();
+    if (lostAt === 0 && !(link.phase === "parked" && failure === "busy")) lostAt = now();
     tell({ type: "failed", at: now(), failure });
     timer = setTimeout(() => void attempt(), waitMs(link, random(), failure === "busy"));
   };
