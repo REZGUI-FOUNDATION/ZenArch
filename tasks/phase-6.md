@@ -55,7 +55,7 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 | P6-044 | Core: the inbox fold: one list from Needs you, human steps, channel messages and webhooks, read state in the control state (pure) | feat | ✅ done | any | P6-041, P2-041, P3-053 | [design](../docs/design/P6-041-inbox.md) |
 | P6-045 | UI: the inbox view, with a filter by channel | feat | ✅ done | any | P6-044, P6-049 | [design](../docs/design/P6-041-inbox.md) |
 | P6-046 | Test: one item from each channel lands once in the inbox (milestone M6-C) | test | ✅ done | any | P6-044, P6-024, P6-042 | - |
-| P6-047 | Docs: `docs/webhooks.md` and the inbox | docs | 🟢 ready | any | P6-046 | - |
+| P6-047 | Docs: `docs/webhooks.md` and the inbox | docs | ✅ done | any | P6-046 | - |
 | P6-048 | Core: the connection kind `webhook`, and the pure redact-and-label of a webhook body (secret scanner, S2 or S3, cut at 16 KiB) | feat | ✅ done | any | P6-040 | [design](../docs/design/P6-040-webhooks.md) |
 | P6-049 | Server: `GET /api/inbox` (filter by channel, titles through the send gate) and `POST /api/inbox/read` | feat | ✅ done | any | P6-044 | [design](../docs/design/P6-041-inbox.md) |
 
