@@ -14,19 +14,20 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 | P6-002 | Installable web app and push: manifest, service worker, what a push may carry; whether a private-network address is a secure context for them [TO VERIFY] | design | ✅ done | any | - | [design](../docs/design/P6-002-web-app-push.md) |
 | P6-003 | Server: a second listener on the address the user picks, off by default, phone sign-in required; the `127.0.0.1` listener unchanged (board Q1: A) | feat | ✅ done | any | P6-001, P6-012, P6-004 | [design](../docs/design/P6-001-phone-access.md) |
 | P6-004 | Core: paired phones in the control state (pair with a code shown on the PC screen, list, revoke), human source only, audited | feat | ✅ done | any | P6-001, P5-011 | [design](../docs/design/P6-001-phone-access.md) |
-| P6-005 | UI: phone layout of the cockpit: Needs you first, the decision card at full width; a bottom bar: Needs you, Command, Inbox, More (board 16/12/2026: A) | feat | 🟢 ready | any | P6-001, P2-044 | - |
+| P6-005 | UI: phone layout of the cockpit: Needs you first, the decision card at full width; a bottom bar: Needs you, Command, Inbox, More (board 16/12/2026: A) | feat | ✅ done | any | P6-001, P2-044 | - |
 | P6-006 | UI: web app manifest and a service worker that caches the UI shell only, never data | feat | ✅ done | any | P6-002 | [design](../docs/design/P6-002-web-app-push.md) |
 | P6-007 | Push: one push when Needs you changes, its content limited by the send gate (board Q2: A) | feat | ✅ done | any | P6-002, P6-015, P4-028, P2-091 | [design](../docs/design/P6-002-web-app-push.md) |
-| P6-008 | The attention manager on the phone: levels and quiet hours decide which push goes out | feat | 🟢 ready | any | P6-007, P2-092 | - |
-| P6-009 | Test: a decision answered from a phone-size browser through the second listener, audited with the human source and the paired phone (milestone M6-A) | test | 🟢 ready | any | P6-003, P6-004, P6-005, P6-013 | - |
+| P6-008 | The attention manager on the phone: levels and quiet hours decide which push goes out | feat | ✅ done | any | P6-007, P2-092 | - |
+| P6-009 | Test: a decision answered from a phone-size browser through the second listener, audited with the human source and the paired phone (milestone M6-A) | test | ✅ done | any | P6-003, P6-004, P6-005, P6-013 | - |
 | P6-010 | Live check on a real phone: pair, install, answer a decision, revoke [TO VERIFY] which phone browsers to cover | test | 🙋 board | day | P6-009 | - |
-| P6-011 | Docs: `docs/phone.md` (how the phone reaches the cockpit, what leaves the PC, how to revoke a phone) | docs | 🟢 ready | any | P6-009 | - |
+| P6-011 | Docs: `docs/phone.md` (how the phone reaches the cockpit, what leaves the PC, how to revoke a phone) | docs | ✅ done | any | P6-009 | - |
 | P6-012 | Core: phone settings in the control document `phone.json` (off by default, address, port), the pure private-address check against the PC's interfaces, human source only, audited | feat | ✅ done | any | P6-001 | [design](../docs/design/P6-001-phone-access.md) |
 | P6-013 | Server: the `/pair` page and route on the second listener, the phone cookie, and the allow-list of phone writes | feat | ✅ done | any | P6-003, P6-004 | [design](../docs/design/P6-001-phone-access.md) |
 | P6-014 | Server: phone access routes on `127.0.0.1` (settings, pairing code, list and revoke) and the phone listener control in `serve.ts`, with the pair route (P6-013) | feat | ✅ done | any | P6-012, P6-013 | [design](../docs/design/P6-001-phone-access.md) |
 | P6-015 | Server: HTTPS on the second listener with a certificate and key the user already has (two file paths in `phone.json`), the phone cookie then `Secure` | feat | ✅ done | any | P6-003 | [design](../docs/design/P6-002-web-app-push.md) |
 | P6-016 | Server: a paired phone answers a human step (`/api/tasks/step/answer` on the phone allow-list, source `phone:<id>`) | feat | ✅ done | any | P6-013 | [design](../docs/design/P6-001-phone-access.md) |
 | P6-017 | UI: Settings, Phone: turn it on, pick the address, show a pairing code, list and revoke phones | feat | ✅ done | any | P6-014 | [design](../docs/design/P6-001-phone-access.md) |
+| P6-018 | Server: a paired phone gets the live stream (its report without full folder paths, cut when the phone is revoked) and may press the emergency stop; resuming stays on the PC | feat | ✅ done | any | P6-013, P2-053 | [design](../docs/design/P6-001-phone-access.md) |
 
 ## B. First chat channel (M6-B)
 
@@ -70,7 +71,7 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 | P6-063 | UI: the bots registry in the Agents tab | feat | ✅ done | any | P6-062, P6-072 | [design](../docs/design/P6-060-bot-profile.md) |
 | P6-064 | Server: capture upload route (photo, screenshot, voice file, link), size limits, label S2, kept in the data home | feat | ✅ done | any | P6-061, P6-070, P4-029 | [design](../docs/design/P6-061-capture.md) |
 | P6-065 | Core: sort a capture into a project by the rule the board picks (Q6) | feat | ✅ done | any | P6-064 | [design](../docs/design/P6-061-capture.md) |
-| P6-066 | UI: a capture button on the phone layout, with the project chosen or suggested | feat | 🟢 ready | any | P6-064, P6-005 | [design](../docs/design/P6-061-capture.md) |
+| P6-066 | UI: a capture button on the phone layout, with the project chosen or suggested | feat | ✅ done | any | P6-064, P6-005 | [design](../docs/design/P6-061-capture.md) |
 | P6-067 | Test: a capture reaches the right project (milestone M6-D) | test | ✅ done | any | P6-065 | - |
 | P6-068 | Docs: `docs/capture.md` and the bot profile format | docs | ✅ done | any | P6-067 | - |
 | P6-069 | Core: the pure check of a bot profile, format v1 (fields, capabilities from the action kinds, ceiling L0 to L2, a higher format refused) | feat | ✅ done | any | P6-060 | [design](../docs/design/P6-060-bot-profile.md) |
@@ -98,6 +99,10 @@ Found while trying `main` on a real PC on 16/12/2026. Built after the other rows
 | P6-086 | CI: the workflows `pr hygiene` and `dependabot auto-merge` end in `startup_failure` on every run since 11/12/2026; find the cause and fix it, or remove them | bug | ✅ done | any | - | - |
 | P6-087 | Flaky test `test/approvals-store.test.ts`: the random id or hash can contain `e2e`; check the command text only in the detail fields | bug | ✅ done | any | - | - |
 | P6-108 | Windows: saving a file fails with EPERM while another program reads it; try again for a short time, in the core and in the hooks | bug | ✅ done | any | - | - |
+| P6-120 | Phone, server side and shell: the push test does not depend on the clock of the runner, a notification tap goes to Needs you, the pairing address shows https and IPv6 brackets, a cap on live streams per phone, and slower reads of the Agents and Sessions parts | bug | ✅ done | any | P6-007, P6-018 | [design](../docs/design/P6-001-phone-access.md) |
+| P6-089 | Core: the limits of a bot (what it may do, highest level, when it asks) are checked in `requestAction` before the policy engine; an unknown or removed bot is refused; the form and Remove say so | feat | ✅ done | any | P6-062, P6-073 | [design](../docs/design/P6-060-bot-profile.md) |
+| P6-121 | Settings: a paired phone shows only the cards it can use, with one line that the rest is on the PC; on the PC, the Phone card sets or clears the two certificate paths (human only, audited, files checked); a refusal is told in the language of the screen | feat | ✅ done | any | P6-120, P6-015 | [design](../docs/design/P6-002-web-app-push.md) |
+| P6-122 | UI: the list of captures (kind, age, project, a picture for images only), from the inbox and More, on PC and phone: open one safely, sort it later; HEIC photos kept as files; inbox titles and refusals in the language of the screen | feat | ✅ done | any | P6-066, P6-071 | [design](../docs/design/P6-061-capture.md) |
 
 ## G. Self-repair and shared learning (M6-F, the board, 16/12/2026)
 Built after the other rows of phase 6 and before phase 7. Meant to be one of the things ZenArch is known for.
@@ -106,9 +111,9 @@ Built after the other rows of phase 6 and before phase 7. Meant to be one of the
 |---|---|---|---|---|---|---|
 | P6-090 | Self-repair and learning from repairs: connection states, guardian, repair engine, incidents, learning (board 16/12/2026) | design | ✅ done | any | - | [design](../docs/design/P6-090-self-repair.md) |
 | P6-091 | Shared learning: a repair learned on one PC reaches the others by an open contribution, with consent and review, no hub and no telemetry (board idea, 16/12/2026) | design | ✅ done | any | P6-090 | [design](../docs/design/P6-091-shared-learning.md) |
-| P6-092 | UI: the connection states next to "Live": a pure state machine, tries counted, waits of 1, 2 and 4 s, and a Retry button | feat | 🟢 ready | any | P6-090 | [design](../docs/design/P6-090-self-repair.md) |
-| P6-093 | The guardian: starts the server, gets its heartbeat, starts it again (3 times in 10 minutes), knows a wanted stop; its memory measured by a script | feat | 🟢 ready | any | P6-090 | [design](../docs/design/P6-090-self-repair.md) |
-| P6-094 | Safe mode: after repeated crashes the guardian serves one small page on the same port (reason, redacted log, Retry, start without plugins) | feat | 🟢 ready | any | P6-093 | [design](../docs/design/P6-090-self-repair.md) |
+| P6-092 | UI: the connection states next to "Live": a pure state machine, tries counted, waits of 1, 2 and 4 s, and a Retry button | feat | ✅ done | any | P6-090 | [design](../docs/design/P6-090-self-repair.md) |
+| P6-093 | The guardian: starts the server, gets its heartbeat, starts it again (3 times in 10 minutes), knows a wanted stop; its memory measured by a script | feat | ✅ done | any | P6-090 | [design](../docs/design/P6-090-self-repair.md) |
+| P6-094 | Safe mode: after repeated crashes the guardian serves one small page on the same port (reason, redacted log, Retry, start without plugins) | feat | ✅ done | any | P6-093 | [design](../docs/design/P6-090-self-repair.md) |
 | P6-095 | Core: the contract of a check and the first checks (sensors, index, audit log, plugins, adapters, disk, control documents), read only and bounded | feat | ✅ done | any | P6-090 | [design](../docs/design/P6-090-self-repair.md) |
 | P6-096 | Core: the repair engine: diagnose, act through `requestAction` with the source `repair`, verify, roll back, limits; the repair levels in normal mode and godmode | feat | ✅ done | any | P6-095 | [design](../docs/design/P6-090-self-repair.md) |
 | P6-097 | Repair of the audit log: a damaged tail or a clock that went back starts a new segment linked to the old one; no line deleted or rewritten; `audit verify` explains it | feat | ✅ done | any | P6-095 | [design](../docs/design/P6-090-self-repair.md) |

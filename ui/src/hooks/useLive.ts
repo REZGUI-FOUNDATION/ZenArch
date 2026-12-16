@@ -1,55 +1,107 @@
-// Connects the screen to the server: one fetch for the first picture, then the SSE stream.
-import { useEffect, useReducer } from "react";
+// Connects the screen to the server: one fetch for the first picture, then the SSE stream, opened again by
+// lib/reconnect.ts whenever it is lost (P6-092).
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { parseSitrep } from "../lib/api.ts";
 import { parseDecisions } from "../lib/decisions.ts";
+import { causeOf, START } from "../lib/link.ts";
+import type { Cause, Link } from "../lib/link.ts";
+import { reconnect } from "../lib/reconnect.ts";
+import type { Answer, Reconnect } from "../lib/reconnect.ts";
 import { INITIAL, reduce } from "../lib/stream.ts";
 import type { LiveState } from "../lib/stream.ts";
 
-const PROBE_MS = 30_000;
+const CHECK_MS = 30_000;
+/** The page looks at its own clock this often; a gap far longer than that means the PC slept. */
+const TICK_MS = 5000;
+const get = (url: string, ms: number) => fetch(url, { credentials: "same-origin", cache: "no-store", signal: AbortSignal.timeout(ms) });
 
-export function useLive(): LiveState {
+async function ask(): Promise<Answer> {
+  try {
+    const res = await get("/api/halt", 5000);
+    if (res.status === 401) return "denied";
+    if (res.status === 429) return "busy";
+    if (res.status === 503) return ((await res.json()) as { safeMode?: unknown }).safeMode === true ? "safe" : "silent";
+    return "ok"; // any other answer is ZenArch: the stream says the rest
+  } catch {
+    return "silent";
+  }
+}
+
+async function cause(lostAt: number): Promise<Cause> {
+  try {
+    const res = await get("/api/guardian", 1500);
+    return res.ok ? causeOf(await res.json(), lostAt) : "unknown";
+  } catch {
+    return "unknown";
+  }
+}
+
+export interface Live extends LiveState {
+  link: Link;
+  /** Try now. */
+  retry(): void;
+}
+
+export function useLive(): Live {
   const [state, dispatch] = useReducer(reduce, INITIAL);
+  const [link, setLink] = useState<Link>(START);
+  const line = useRef<Reconnect>(undefined);
   useEffect(() => {
     let alive = true;
     fetch("/api/sitrep", { credentials: "same-origin", cache: "no-store" })
       .then(async (res) => {
-        if (!alive) return;
-        if (res.status === 401) return dispatch({ type: "denied" });
         const sitrep = res.ok ? parseSitrep(await res.text()) : undefined;
         if (sitrep && alive) dispatch({ type: "snapshot", sitrep, at: Date.now() });
       })
       .catch(() => undefined);
-    const source = new EventSource("/api/stream");
-    source.onopen = () => dispatch({ type: "open" });
-    source.addEventListener("sitrep", (e: MessageEvent<string>) => {
-      const sitrep = parseSitrep(e.data);
-      if (sitrep) dispatch({ type: "message", id: Number(e.lastEventId), sitrep, at: Date.now() });
+    const l = reconnect({
+      ask,
+      cause,
+      open({ alive: heard, beat, replaced }) {
+        const source = new EventSource("/api/stream");
+        const on = (name: string, fn: (e: MessageEvent<string>) => void) => source.addEventListener(name, (e: MessageEvent<string>) => { heard(); fn(e); });
+        source.addEventListener("open", () => dispatch({ type: "open" }));
+        on("ping", beat);
+        on("replaced", replaced); // too many live pages on this phone: this one, the oldest, waits
+        on("sitrep", (e) => {
+          const sitrep = parseSitrep(e.data);
+          if (sitrep) dispatch({ type: "message", id: Number(e.lastEventId), sitrep, at: Date.now() });
+        });
+        on("decisions", (e) => {
+          const decisions = parseDecisions(e.data);
+          if (decisions) dispatch({ type: "decisions", decisions });
+        });
+        return source;
+      },
+      onLink(next, e) {
+        setLink(next);
+        if (e.type === "lost" || e.type === "failed" || e.type === "parked") dispatch({ type: "error", at: Date.now() });
+        else if (e.type === "denied") dispatch({ type: "denied" });
+      },
     });
-    source.addEventListener("decisions", (e: MessageEvent<string>) => {
-      const decisions = parseDecisions(e.data);
-      if (decisions) dispatch({ type: "decisions", decisions });
-    });
-    // P2-121: a cookie the server refuses (a rotated token, an expired cookie) is told in words, and the stream stops.
-    const probe = () => {
-      fetch("/api/halt", { credentials: "same-origin", cache: "no-store" })
-        .then((res) => {
-          if (res.status === 401 && alive) {
-            source.close();
-            dispatch({ type: "denied" });
-          }
-        })
-        .catch(() => undefined);
-    };
-    source.onerror = () => {
-      dispatch({ type: "error", at: Date.now() });
-      probe();
-    };
-    const timer = setInterval(probe, PROBE_MS);
+    line.current = l;
+    const back = () => { if (document.visibilityState === "visible") l.wake(); };
+    const online = () => l.again();
+    let seen = Date.now();
+    const tick = setInterval(() => {
+      const slept = Date.now() - seen > 4 * TICK_MS;
+      seen = Date.now();
+      if (slept) back();
+    }, TICK_MS);
+    const check = setInterval(() => l.check(), CHECK_MS);
+    document.addEventListener("visibilitychange", back);
+    addEventListener("pageshow", back);
+    addEventListener("online", online);
     return () => {
       alive = false;
-      clearInterval(timer);
-      source.close();
+      clearInterval(tick);
+      clearInterval(check);
+      document.removeEventListener("visibilitychange", back);
+      removeEventListener("pageshow", back);
+      removeEventListener("online", online);
+      l.stop();
     };
   }, []);
-  return state;
+  const retry = useCallback(() => line.current?.again(true), []);
+  return { ...state, link, retry };
 }

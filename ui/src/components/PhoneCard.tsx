@@ -3,9 +3,12 @@
 // request says so and changes nothing. No token or token hash is ever on the screen.
 import { useEffect, useState } from "react";
 import type { T } from "../lib/i18n.ts";
-import { getPhone, newPairCode, revokePhone, setPhoneAccess } from "../lib/phone.ts";
+import { getPhone, hostPort, newPairCode, pairUrl, revokePhone, setPhoneAccess } from "../lib/phone.ts";
 import type { PhoneResult, PhoneView } from "../lib/phone.ts";
+import { whyWords } from "../lib/why.ts";
+import { PhoneTls } from "./PhoneTls.tsx";
 
+const ltr = (text: string): string => `\u2066${text}\u2069`; // an address keeps its order inside Arabic words
 const small = "min-h-9 rounded-md border border-strong px-3 py-1.5 text-sm hover:border-ink disabled:cursor-not-allowed disabled:opacity-50";
 
 export function PhoneCard({ t }: { t: T }) {
@@ -30,7 +33,7 @@ export function PhoneCard({ t }: { t: T }) {
     return (
       <section aria-labelledby="phone-title" className="border-b border-hairline py-5">
         <h2 id="phone-title" className="font-semibold">{t("phone.title")}</h2>
-        <p className="mt-2 text-sm text-stone">{why === undefined ? t("phone.loading") : t("phone.failed", { why })}</p>
+        <p className="mt-2 text-sm text-stone">{why === undefined ? t("phone.loading") : t("phone.failed", { why: whyWords(why, t) })}</p>
       </section>
     );
   }
@@ -56,7 +59,7 @@ export function PhoneCard({ t }: { t: T }) {
       <p className="mt-2 text-sm text-stone">{t("phone.what")}</p>
       <p role="status" className="mt-3 flex items-center gap-2 text-sm font-semibold">
         <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden className="shrink-0">{on ? <rect x="1.5" y="1.5" width="9" height="9" className="fill-ink" /> : <circle cx="6" cy="6" r="3.4" fill="none" className="stroke-stone" strokeWidth="1.4" />}</svg>
-        {!on ? t("phone.state.off") : view.listening ? t("phone.state.on", { address: shown, port: view.settings.port }) : t("phone.state.onNotListening")}
+        {!on ? t("phone.state.off") : view.listening ? t("phone.state.on", { at: ltr(hostPort(shown, view.settings.port)) }) : t("phone.state.onNotListening")}
       </p>
       {on && view.listening && <p className="mt-1 text-sm">{view.secure ? t("phone.secure") : t("phone.plain")}</p>}
       <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -74,9 +77,10 @@ export function PhoneCard({ t }: { t: T }) {
       {code !== undefined && on && (
         <div role="status" className="mt-3 rounded-md border border-hairline bg-raised p-3">
           <p className="font-mono text-lg font-semibold tracking-widest" dir="ltr">{t("phone.code", { code })}</p>
-          <p className="mt-1 text-sm" dir="auto">{t("phone.codeHow", { address: shown, port: view.settings.port })}</p>
+          <p className="mt-1 text-sm" dir="auto">{t("phone.codeHow", { url: ltr(pairUrl(view.secure, shown, view.settings.port)) })}</p>
         </div>
       )}
+      <PhoneTls view={view} onSaved={(v) => { setView(v); setCode(undefined); }} t={t} />
       <h3 className="mt-4 text-sm font-semibold">{t("phone.list")}</h3>
       {view.phones.length === 0 ? <p className="mt-1 text-sm text-stone">{t("phone.none")}</p> : (
         <ul className="mt-1 divide-y divide-hairline text-sm">
@@ -95,7 +99,7 @@ export function PhoneCard({ t }: { t: T }) {
           ))}
         </ul>
       )}
-      {why !== undefined && <p role="alert" className="mt-2 text-sm text-torii">{t("phone.failed", { why })}</p>}
+      {why !== undefined && <p role="alert" className="mt-2 text-sm text-torii">{t("phone.failed", { why: whyWords(why, t) })}</p>}
     </section>
   );
 }

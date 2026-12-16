@@ -2,6 +2,7 @@
 import type { AgentRow, Sitrep } from "../lib/api.ts";
 import { clock, count } from "../lib/format.ts";
 import type { Key, Lang, T } from "../lib/i18n.ts";
+import { usePace } from "../hooks/usePace.ts";
 import { useRegister } from "../hooks/useRegister.ts";
 import { companyAgentId } from "../lib/register.ts";
 import { NUM, th, td } from "./Sessions.tsx";
@@ -12,7 +13,8 @@ const kindOf = (a: AgentRow) => (a.needsYou ? "needs" : a.state);
 
 export function Agents({ s, t, lang }: { s: Sitrep; t: T; lang: Lang }) {
   const n = (x: number) => count(x, lang);
-  const register = useRegister(s.to);
+  const version = usePace(s.to);
+  const register = useRegister(version);
   return (
     <section aria-labelledby="agents-title" className="py-6">
       <h1 id="agents-title" className="text-2xl font-semibold">{t("tab.agents")}</h1>
@@ -57,7 +59,7 @@ export function Agents({ s, t, lang }: { s: Sitrep; t: T; lang: Lang }) {
           </div>
         );
       })}
-      <Bots t={t} lang={lang} register={register} version={s.to} />
+      <Bots t={t} lang={lang} register={register} version={version} />
     </section>
   );
 }

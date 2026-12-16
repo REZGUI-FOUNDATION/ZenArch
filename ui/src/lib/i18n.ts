@@ -6,26 +6,29 @@ import { arrivedEn } from "./i18n-arrived.ts";
 import { attentionEn } from "./i18n-attention.ts";
 import { botsEn } from "./i18n-bots.ts";
 import { budgetsEn } from "./i18n-budgets.ts";
+import { captureEn } from "./i18n-capture.ts";
 import { connectEn } from "./i18n-connect.ts";
+import { guardianEn } from "./i18n-guardian.ts";
 import { haltEn } from "./i18n-halt.ts";
 import { inboxEn } from "./i18n-inbox.ts";
+import { linkEn } from "./i18n-link.ts";
 import { phoneEn } from "./i18n-phone.ts";
+import { placesEn } from "./i18n-places.ts";
 import { modeEn } from "./i18n-mode.ts";
 import { policyEn } from "./i18n-policy.ts";
 import { pushEn } from "./i18n-push.ts";
 import { reviewEn } from "./i18n-review.ts";
 import { tasksEn } from "./i18n-tasks.ts";
+import { trustedEn } from "./i18n-trusted.ts";
+import { whyEn } from "./i18n-why.ts";
 import { wizardEn } from "./i18n-wizard.ts";
 
 export type Lang = "en" | "ar";
 
 const en = {
-  ...inboxEn, ...haltEn, ...policyEn, ...pushEn, ...reviewEn, ...wizardEn, ...attentionEn,
-  ...botsEn, ...connectEn, ...budgetsEn, ...modeEn, ...tasksEn, ...phoneEn,
-  ...arrivedEn,
-...phoneEn,
-  ...modeEn, ...wizardEn, ...arrivedEn, ...attentionEn, ...botsEn, ...connectEn,
-  ...tasksEn,
+  ...linkEn, ...guardianEn, ...inboxEn, ...haltEn, ...modeEn, ...policyEn, ...reviewEn, ...wizardEn,
+  ...tasksEn, ...attentionEn, ...botsEn, ...connectEn, ...phoneEn, ...arrivedEn,
+  ...placesEn, ...captureEn, ...pushEn, ...budgetsEn, ...whyEn, ...trustedEn,
   "tab.command": "Command",
   "tab.sessions": "Sessions",
   "tab.agents": "Agents",
@@ -81,10 +84,6 @@ const en = {
   "state.needs": "Needs you",
   "state.autorun": "Auto run",
   "state.paused": "Paused",
-  "link.connecting": "Connecting",
-  "link.live": "Live",
-  "link.lost": "Link lost at {time}. This is the last picture.",
-  "link.deniedShort": "Signed out",
   "link.denied": "ZenArch refused this browser: its sign-in was removed or has expired. Run zenarch in a terminal to open the cockpit signed in again.",
   "level.seat": "Central Command",
   "level.ops": "Operations room",
@@ -202,6 +201,7 @@ const en = {
   "conn.refuse": "Refuse",
   "nav.label": "Sections",
   "level.label": "View level",
+  "settings.onPc": "The other settings are on the PC. This phone shows the ones it can use.",
   "settings.local": "Kept in this browser only. Nothing is sent anywhere.",
   "settings.language": "Language",
   "settings.browser": "Browser language",
