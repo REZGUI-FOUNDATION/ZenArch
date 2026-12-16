@@ -2,7 +2,7 @@
 
 One row per unattended run (since 15/12/2026). How it works: [README.md](README.md). A run takes only its own rows, in the order its brief gives. A run with nothing left to build ends with its report.
 
-**PAUSED by the board, 15/12/2026.** Every run finishes the one task it has in progress, up to its merge, then stops: no new row and no new pull request, even if `next` prints one. This holds over every other line of this file until the board removes this paragraph.
+**Partly resumed by the board, 16/12/2026.** Only `policy`, `policy-2`, `needs-you`, `alerts` and `lead-review` go on, and only with their rows of phases 1 and 2 (`P1-` and `P2-`). A run that has no such row left stops with its report, even if `next` prints a row of a later phase. Every other run stays paused: no new row and no new pull request. This holds over every other line of this file until the board changes this paragraph.
 
 | Key | Run | Branch or log | Rows |
 |---|---|---|---|
