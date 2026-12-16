@@ -1,6 +1,6 @@
 {
   "name": "zenarch",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A light local cockpit where one human supervises many AI agents.",
   "license": "MIT",
   "type": "module",

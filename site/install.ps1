@@ -12,7 +12,7 @@
 
 & {
   $ErrorActionPreference = 'Continue'
-  $version = if ($env:ZENARCH_VERSION) { $env:ZENARCH_VERSION } else { '0.1.0' }
+  $version = if ($env:ZENARCH_VERSION) { $env:ZENARCH_VERSION } else { '0.2.0' }
   $tarball = "https://github.com/REZGUI-FOUNDATION/ZenArch/releases/download/v$version/zenarch-$version.tgz"
 
   function Show-NodeHelp([string]$why) {

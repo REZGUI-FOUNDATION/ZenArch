@@ -1,11 +1,11 @@
 ---
 title: ZenArch roadmap
 lastUpdated: 2026-12-16
-currentVersion: 0.1.0 (public preview, 13/12/2026)
+currentVersion: 0.2.0 (public preview, 16/12/2026)
 ---
 # ZenArch roadmap
 
-> **Approved by the maintainers (11/12/2026), extended 13/12/2026** with the second ChatGPT and Gemini consultation (items marked *(13/12)*). Phase 1 shipped as 0.1.0. **Phases 2 to 6 are built too, and are in public preview.** Their exit conditions ask for days and weeks of real use, so none of them is called done yet. Phases 7 to 10 wait until that use has shown what to fix.
+> **Approved by the maintainers (11/12/2026), extended 13/12/2026** with the second ChatGPT and Gemini consultation (items marked *(13/12)*). Phase 1 shipped as 0.1.0. **Phases 2 to 6 are built too, and shipped together as the 0.2.0 public preview.** Their exit conditions ask for days and weeks of real use, so none of them is called done yet. Phases 7 to 10 wait until that use has shown what to fix.
 
 <p align="center"><img src="docs/assets/diagrams/growing.svg" width="100%" alt="The ZenArch path: phases 0 to 6 are built, 1.0 comes when phases 1 to 5 have been used and checked, then chains of agents, the marketplace, then life, home, devices and scale, and beyond that one gateway between people and every machine."></p>
 

@@ -1,6 +1,6 @@
 # Phase 3: Orders and tasks
 
-**State:** design notes started by the phase 3 cloud run (15/12/2026); see [docs/design/](../design/). **Release:** 0.3.0. **Tasks:** [tasks/phase-3.md](../../tasks/phase-3.md). Levels and statuses: [README.md](README.md).
+**State:** built, in public preview since 0.2.0 (16/12/2026); its exit condition waits for real use. **Tasks:** [tasks/phase-3.md](../../tasks/phase-3.md). Levels and statuses: [README.md](README.md).
 
 ## Goal
 You give a goal in plain words. ZenArch turns it into a brief, hands it to a delegated lead, and calls you only for exceptions. The result comes back as a short summary and a Markdown report, with evidence.

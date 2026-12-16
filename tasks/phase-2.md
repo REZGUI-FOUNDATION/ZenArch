@@ -124,4 +124,4 @@ Exit condition: 100% of permission requests in watched sessions go through Needs
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
 | P2-100 | One week with every permission request through Needs-you (exit condition) | test | 🙋 board | board | P2-011, P2-041, P2-045 | - |
-| P2-101 | Release 0.2.0: changelog, notes, package | chore | 🙋 board | board | P2-100 | - |
+| P2-101 | Release 0.2.0, a public preview of phases 2 to 6: changelog, notes, package (board 16/12/2026: released before the week of P2-100, so everyone can try it) | chore | ✅ done | board | - | - |

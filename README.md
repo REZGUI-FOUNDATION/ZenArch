@@ -126,7 +126,7 @@ irm https://rezgui-foundation.github.io/ZenArch/install.ps1 | iex
 
 **Any system with Node.js 24+**
 ```
-npm install -g https://github.com/REZGUI-FOUNDATION/ZenArch/releases/download/v0.1.0/zenarch-0.1.0.tgz
+npm install -g https://github.com/REZGUI-FOUNDATION/ZenArch/releases/download/v0.2.0/zenarch-0.2.0.tgz
 ```
 `zenarch` is not on npm yet. Do not install a package of that name from npm: it would not be ours.
 
@@ -172,8 +172,8 @@ Chat like a modern chat app: Markdown replies with code copy, file and image att
 - Node.js 24 or newer.
 - Windows 10 or 11, macOS, or Linux.
 - A modern browser.
-- Memory: the goal is under 200 MB idle; `npm run measure:memory` measured about 84 MB on the demo data.
-- Disk: the package is about 440 kB (about 840 kB unpacked), from `npm pack`, plus one dependency (zod).
+- Memory: the goal is under 200 MB idle; `npm run measure:memory` measured about 102 MB for the server on the demo data. The guardian, a small second process that starts the server again after a crash, comes on top: both together took about 160 MB on our Windows test PC.
+- Disk: the package is about 1 MB (about 2.7 MB unpacked), from `npm pack`, plus one dependency (zod).
 - For chat: Claude Code (channels, a research preview) or a local OpenAI-compatible gateway. Claude Code also shows your real sessions.
 - Optional: a local agent company (Paperclip is the first adapter), for the orchestrator view.
 

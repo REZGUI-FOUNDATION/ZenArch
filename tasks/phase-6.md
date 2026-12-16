@@ -85,7 +85,7 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
 | P6-080 | A full working day decided from the phone (exit condition) | test | 🙋 board | board | P6-010, P6-026, P6-046, P6-067 | - |
-| P6-081 | Release of phase 6: changelog, notes, package (version number: board) | chore | 🙋 board | board | P6-080 | - |
+| P6-081 | Release of phase 6: changelog, notes, package (board 16/12/2026: in the 0.2.0 preview, before P6-080) | chore | ✅ done | board | - | - |
 
 ## F. Clean-up before phase 7 (the board, 16/12/2026)
 Found while trying `main` on a real PC on 16/12/2026. Built after the other rows of phase 6.

@@ -1,6 +1,6 @@
 # Phase 5: Wider command (then 1.0)
 
-**State:** designed 15/12/2026 (notes `docs/design/P5-*`); rows split in tasks/phase-5.md. **Release:** 0.5.0, then 1.0 when every exit condition of phases 1 to 5 still passes. **Tasks:** [tasks/phase-5.md](../../tasks/phase-5.md). Levels and statuses: [README.md](README.md).
+**State:** built, in public preview since 0.2.0 (16/12/2026); its exit condition waits for real use. 1.0 comes when every exit condition of phases 1 to 5 still passes. **Tasks:** [tasks/phase-5.md](../../tasks/phase-5.md). Levels and statuses: [README.md](README.md).
 
 ## Goal
 Four agents of different kinds run from the same screen, a developer adds a new tool in under an hour, and anyone installs ZenArch in two commands.
