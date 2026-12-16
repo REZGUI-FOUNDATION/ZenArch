@@ -73,3 +73,15 @@ export async function answerStep(id: string, step: string, answer: "done" | "dec
     return false;
   }
 }
+
+/** Add a task to the inbox column (P6-083): POST /api/tasks with a title and an optional goal. The server checks and audits. */
+export async function addTask(title: string, goal: string, doFetch: typeof fetch = fetch): Promise<{ ok: true } | { ok: false; why: string }> {
+  try {
+    const res = await doFetch("/api/tasks", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ title: title.trim(), ...(goal.trim() === "" ? {} : { goal }) }) });
+    if (res.ok) return { ok: true };
+    const e = ((await res.json().catch(() => undefined)) as { error?: unknown } | undefined)?.error;
+    return { ok: false, why: typeof e === "string" ? e.slice(0, 200) : `HTTP ${res.status}` };
+  } catch (e) {
+    return { ok: false, why: (e as Error).message };
+  }
+}
