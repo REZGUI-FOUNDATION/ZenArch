@@ -20,11 +20,13 @@ test("a wide screen keeps its tabs: the inbox is under Needs you, and there is n
   assert.equal(screenOf("inbox", seat, false), "needs");
   assert.equal(screenOf("inbox", visibleTabs("seat", ["needs"]), false), "command");
   assert.equal(screenOf("more", seat, false), "command");
+  for (const phone of [true, false]) assert.equal(screenOf("captures", seat, phone), "captures", "the list of kept things (P6-111)");
 });
 
 test("every other tab is under More, so nothing is lost on a phone", () => {
   assert.deepEqual(moreTabs([...TABS]), ["sessions", "agents", "tasks", "quota", "security", "settings"]);
   assert.equal(placeOf("sessions"), "more");
+  assert.equal(placeOf("captures"), "more", "so the phone's header shows the way back");
   assert.equal(placeOf("inbox"), "inbox");
   assert.deepEqual(offeredTabs([...TABS], false), [...TABS]);
   assert.deepEqual(moreTabs(offeredTabs([...TABS], true)), ["sessions", "agents", "quota", "settings"], "a paired phone has no route for tasks and the audit log");

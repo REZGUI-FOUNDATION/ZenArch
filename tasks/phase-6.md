@@ -101,6 +101,7 @@ Found while trying `main` on a real PC on 16/12/2026. Built after the other rows
 | P6-108 | Windows: saving a file fails with EPERM while another program reads it; try again for a short time, in the core and in the hooks | bug | ✅ done | any | - | - |
 | P6-109 | Phone, server side and shell: the push test does not depend on the clock of the runner, a notification tap goes to Needs you, the pairing address shows https and IPv6 brackets, a cap on live streams per phone, and slower reads of the Agents and Sessions parts | bug | ✅ done | any | P6-007, P6-018 | [design](../docs/design/P6-001-phone-access.md) |
 | P6-110 | Settings: a paired phone shows only the cards it can use, with one line that the rest is on the PC; on the PC, the Phone card sets or clears the two certificate paths (human only, audited, files checked); a refusal is told in the language of the screen | feat | ✅ done | any | P6-109, P6-015 | [design](../docs/design/P6-002-web-app-push.md) |
+| P6-111 | UI: the list of captures (kind, age, project, a picture for images only), from the inbox and More, on PC and phone: open one safely, sort it later; HEIC photos kept as files; inbox titles and refusals in the language of the screen | feat | ✅ done | any | P6-066, P6-071 | [design](../docs/design/P6-061-capture.md) |
 
 ## G. Self-repair and shared learning (M6-F, the board, 16/12/2026)
 Built after the other rows of phase 6 and before phase 7. Meant to be one of the things ZenArch is known for.

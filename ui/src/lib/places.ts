@@ -5,8 +5,8 @@ import type { TabId } from "./prefs.ts";
 
 export const PLACES = ["needs", "command", "inbox", "more"] as const;
 export type PlaceId = (typeof PLACES)[number];
-/** What the page shows: a tab, or one of the two screens only the phone layout has. */
-export type Screen = TabId | "inbox" | "more";
+/** What the page shows: a tab, one of the two screens only the phone layout has, or the list of kept things (P6-111). */
+export type Screen = TabId | "inbox" | "more" | "captures";
 
 /** The phone layout starts below this width; the same line as Tailwind's `sm`. */
 export const PHONE_QUERY = "(width < 40rem)";
@@ -17,6 +17,7 @@ export const PHONE_QUERY = "(width < 40rem)";
  * `#inbox` opens that tab.
  */
 export function screenOf(hash: string, tabs: readonly TabId[], phone: boolean): Screen {
+  if (hash === "captures") return hash;
   const tab = tabs.find((t) => t === hash);
   if (phone) return PLACES.find((p) => p === hash) ?? tab ?? "needs";
   if (hash === "inbox" && tabs.includes("needs")) return "needs";

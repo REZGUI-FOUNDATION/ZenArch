@@ -1,0 +1,1 @@
+Kept things: a list of your captures, from the inbox or More, to open them safely and to pick a project later. HEIC photos are kept too, and the inbox titles and refusals are in Arabic on an Arabic screen (P6-111). (thanks @reztahardz)

@@ -18,6 +18,16 @@ export const whyEn = {
   "why.tls-missing": "one of the two files is not there",
   "why.tls-unreadable": "ZenArch may not read one of the two files",
   "why.tls-pair": "these two files are not a certificate and its key (PEM files, the key without a password)",
+  "why.capture-type": "this kind of file is not taken; photos: JPEG, PNG, WebP or HEIC; voice: M4A, MP3, Ogg or WAV",
+  "why.capture-empty": "the file is empty",
+  "why.capture-big": "the file is too big: 10 MiB for an image, 20 MiB for a voice note",
+  "why.capture-mismatch": "what is in the file is not what its name says",
+  "why.capture-link": "a link starts with http:// or https:// and has at most 2000 characters",
+  "why.capture-note": "the note is not text",
+  "why.capture-link-big": "the link and its note are too long",
+  "why.capture-source": "the PC does not know this phone",
+  "why.capture-gone": "this one is not there any more",
+  "why.capture-project": "a project is a folder name on one line",
 } as const;
 
 export const whyAr: Record<keyof typeof whyEn, string> = {
@@ -38,4 +48,14 @@ export const whyAr: Record<keyof typeof whyEn, string> = {
   "why.tls-missing": "أحد الملفين غير موجود",
   "why.tls-unreadable": "لا يستطيع ZenArch قراءة أحد الملفين",
   "why.tls-pair": "هذان الملفان ليسا شهادة ومفتاحها (ملفات PEM، والمفتاح بلا كلمة سر)",
+  "why.capture-type": "هذا النوع من الملفات غير مقبول. الصور: JPEG أو PNG أو WebP أو HEIC، والصوت: M4A أو MP3 أو Ogg أو WAV",
+  "why.capture-empty": "الملف فارغ",
+  "why.capture-big": "الملف أكبر من المسموح: 10 MiB للصورة و20 MiB للملاحظة الصوتية",
+  "why.capture-mismatch": "محتوى الملف ليس ما يقوله اسمه",
+  "why.capture-link": "يبدأ الرابط بـ http:// أو https:// ولا يزيد على 2000 حرف",
+  "why.capture-note": "الملاحظة ليست نصًا",
+  "why.capture-link-big": "الرابط وملاحظته أطول من المسموح",
+  "why.capture-source": "لا يعرف الحاسوب هذا الهاتف",
+  "why.capture-gone": "لم يعد هذا موجودًا",
+  "why.capture-project": "المشروع اسم مجلد في سطر واحد",
 };

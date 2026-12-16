@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useState } from "react";
 import { Agents } from "./components/Agents.tsx";
 import { Connections } from "./components/Connections.tsx";
 import { DailyReview } from "./components/DailyReview.tsx";
+import { Captures } from "./components/Captures.tsx";
 import { ChooseAssistant } from "./components/ChooseAssistant.tsx";
 import { Command } from "./components/Command.tsx";
 import { JumpBox } from "./components/JumpBox.tsx";
@@ -63,7 +64,7 @@ export function App() {
   const tabs = offeredTabs(visibleTabs(prefs.level, prefs.tabsOff), paired);
   const screen = useTab(tabs, phone);
   // The places only a phone has are never reached on a wide screen.
-  const tab = screen === "inbox" || screen === "more" ? "needs" : screen;
+  const tab = screen === "inbox" || screen === "more" || screen === "captures" ? "needs" : screen;
   useLayoutEffect(() => { if (phone) scrollTo(0, 0); }, [phone, screen]);
   const [update, refreshUpdate] = useUpdate();
   const [jump, setJump] = useState(false);
@@ -119,6 +120,7 @@ export function App() {
           {(chosen || paired) && screen === "command" && s && <Command canChat={!paired} s={s} live={live} now={now} t={t} lang={lang} level={prefs.level} voice={speechSupported(window as unknown as SpeechHost)} voiceOn={prefs.voice} onVoiceOn={() => setPrefs({ voice: true })} assistant={prefs.assistant} onAssistant={(assistant) => setPrefs({ assistant })} pins={pins} noticeSeen={prefs.launchNoticeSeen === true} onNoticeSeen={() => setPrefs({ launchNoticeSeen: true })} initialSession={fresh} />}
           {open && screen === "needs" && s && <NeedsTab s={s} live={live} t={t} lang={lang} pins={pins} />}
           {open && screen === (phone ? "inbox" : "needs") && <InboxView t={t} lang={lang} arrived={arrived} />}
+          {open && screen === "captures" && <Captures projects={s?.sessions.map((x) => x.project) ?? []} onChanged={() => void arrived.load()} now={now} phone={phone} t={t} lang={lang} />}
           {open && screen === "sessions" && s && <Sessions s={s} t={t} lang={lang} pins={pins} />}
           {open && screen === "agents" && s && <Agents s={s} t={t} lang={lang} />}
           {open && !paired && screen === "agents" && <Connections t={t} lang={lang} version={s?.to ?? ""} />}
