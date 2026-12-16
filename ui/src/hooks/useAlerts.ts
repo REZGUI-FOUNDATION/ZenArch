@@ -2,6 +2,7 @@
 // The body ends with "why now?" of the newest item (P2-093). Quiet hours (P2-092, lib/quiet.ts) hold these alerts and send one digest notification when they end.
 import { useEffect, useRef } from "react";
 import { decideAlert } from "../lib/alerts.ts";
+import { PHONE_QUERY } from "../lib/places.ts";
 import { applyQuiet } from "../lib/quiet.ts";
 import type { PassLevel } from "../lib/quiet.ts";
 import { beep, isAway } from "../lib/sound.ts";
@@ -9,9 +10,9 @@ import type { Prefs } from "../lib/prefs.ts";
 
 function show(body: string, tag: string): void {
   if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
-  // The same tag makes a repeat replace the one on screen; a click brings this tab to the front.
+  // The same tag makes a repeat replace the one on screen; a click brings this tab to the front, on a phone at Needs you.
   const n = new Notification("ZenArch", { body, tag });
-  n.onclick = () => { window.focus(); n.close(); };
+  n.onclick = () => { window.focus(); if (matchMedia(PHONE_QUERY).matches) location.hash = "needs"; n.close(); };
 }
 
 export function useAlerts(keys: readonly string[] | undefined, prefs: Pick<Prefs, "notify" | "sound">, body: (n: number, fresh: readonly string[]) => string, quiet: { now: boolean; passes: PassLevel; digest: (n: number) => string }): void {
