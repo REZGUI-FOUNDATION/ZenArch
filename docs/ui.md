@@ -179,3 +179,8 @@ The theme follows the operating system (light or dark), with a manual switch in 
 ## Still open
 
 - Texts that come from the server (a blocker such as "silent for 12 min", a quota reason, an agent's error) stay in English in the Arabic UI until the server sends codes instead of sentences `[TO VERIFY]`.
+
+## Stop button
+
+- A "Stop everything" button sits in the top bar on every tab and level, phone width included. One confirm (focus goes to it and returns after), then a "Stopped" state: a square shape and the word, with a Resume button. Resume needs the human and says so to the server (`confirm: true`).
+- The state is the server's (`GET /api/halt`, read every few seconds, so a stop from the command line shows too). "Stopped" shows only after the server says so; a failed request says it failed and changes nothing.
