@@ -5,6 +5,7 @@
 // browser sends only the id: the file and the backup are named by the server from its own state, never by the browser.
 import { readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { recordAccepted } from "../adapters/claude-code/sensors-accepted.ts";
 import { AuditLog } from "../core/audit.ts";
 import { readConnectState, saveConnectState, sha256 } from "../core/claude-connect-state.ts";
 import { DamagedDocument } from "../core/control.ts";
@@ -74,6 +75,7 @@ export function applyUndo(home: string, file: string, wanted: string, audit: (mo
     writeFileSync(tmp, l.backup, { mode: 0o600 });
     replaceFile(tmp, file);
   }
+  recordAccepted(home, false); // the human took the entries out: their absence is no fault (P6-098)
   try {
     saveConnectState(home, { v: 1, active: false });
   } catch {

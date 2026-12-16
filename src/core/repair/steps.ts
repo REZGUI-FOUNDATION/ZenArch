@@ -4,6 +4,7 @@ import { AuditLog } from "../audit.ts";
 import { startSegment } from "../audit-segment.ts";
 import type { CheckContext } from "./check.ts";
 import { DOCUMENT_STEPS } from "./documents.ts";
+import { PART_STEPS } from "./parts.ts";
 
 export interface StepContext extends CheckContext { part: string }
 /** Puts back exactly what the step changed. */
@@ -21,4 +22,5 @@ export const STEP_FUNCTIONS: Readonly<Record<string, Step>> = Object.freeze({
     };
   },
   ...DOCUMENT_STEPS,
+  ...PART_STEPS,
 });

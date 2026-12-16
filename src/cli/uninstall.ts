@@ -3,6 +3,7 @@
 // Shows the plan first; changes only with --yes. The data folder stays; npm removes the program.
 import { existsSync, rmSync } from "node:fs";
 import { homedir } from "node:os";
+import { forgetAccepted } from "../adapters/claude-code/sensors-accepted.ts";
 import { planRemove, readSettings, writeSettings } from "../adapters/claude-code/setup.ts";
 import { zenarchHome } from "../core/paths.ts";
 import { autostartFile, legacyAutostartFile, type Platform } from "./autostart.ts";
@@ -70,7 +71,11 @@ export function runUninstall(args: string[], io: Io, deps: UninstallDeps = realD
   };
   if (auto) step("autostart off", () => rmSync(deps.autostart));
   step("icon removed", () => deps.removeIcon());
-  if (hooks.changes.length > 0) step("Claude Code hooks removed", () => `backup: ${writeSettings(deps.settings, hooks.next)}`);
+  if (hooks.changes.length > 0) step("Claude Code hooks removed", () => {
+    const backup = writeSettings(deps.settings, hooks.next);
+    forgetAccepted(deps.home); // a later install must not put back what the human removed now
+    return `backup: ${backup}`;
+  });
   io.out(`Last steps, if you want them: zenarch stop, then npm uninstall -g zenarch. Delete ${deps.home} to remove your data.`);
   return failed > 0 ? 1 : 0;
 }
