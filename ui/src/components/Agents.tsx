@@ -28,7 +28,7 @@ export function Agents({ s, t, lang }: { s: Sitrep; t: T; lang: Lang }) {
               {c.unreachableSince !== undefined && <span className="text-sm font-normal"><Status kind="stuck" word={t("report.unreachable", { time: clock(c.unreachableSince, lang) })} /></span>}
               {c.pendingApprovals > 0 && <span className="ms-auto text-sm"><Status kind="needs" word={c.pendingApprovals === 1 ? t("reason.approvalsOne") : t("reason.approvals", { n: n(c.pendingApprovals) })} /></span>}
             </h2>
-            <div className="mt-2 overflow-x-auto rounded-lg border border-hairline">
+            <div className="relative mt-2 overflow-x-auto rounded-lg border border-hairline">
               <table className="w-full text-sm">
                 <thead className="border-b border-hairline bg-raised">
                   <tr>{(["col.status", "col.agent", "col.role", "col.native", "col.issues", "col.runs", "col.queue", "col.heartbeat", "col.error"] as Key[]).map((k) => <th key={k} scope="col" className={`${th} ${NUM.has(k) || k === "col.queue" ? "text-end" : "text-start"}`}>{t(k)}</th>)}</tr>
