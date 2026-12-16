@@ -217,6 +217,16 @@ test("the driver: a replaced page stays closed until it is looked at or Retry is
     assert.equal(h.link().phase, "live");
 
     h.sources[2]!.hooks.replaced();
+    h.server("busy");
+    h.line.wake();
+    await h.flush();
+    assert.deepEqual([h.link().phase, h.link().trying], ["parked", false], "told to wait: still calm");
+    h.server("ok");
+    await h.pass(10_000);
+    await h.up();
+    assert.equal(h.link().phase, "live", "and it takes its turn by itself after a look");
+
+    h.sources[3]!.hooks.replaced();
     h.server("silent");
     h.line.wake();
     await h.flush();
@@ -227,7 +237,7 @@ test("the driver: a replaced page stays closed until it is looked at or Retry is
     assert.equal(h.link().phase, "repaired");
     h.line.stop();
     h.line.wake();
-    assert.equal(h.sources.length, 4);
+    assert.equal(h.sources.length, 5);
   } finally {
     h.line.stop();
     mock.timers.reset();
