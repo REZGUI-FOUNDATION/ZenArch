@@ -10,6 +10,7 @@ import { captureEn } from "./i18n-capture.ts";
 import { connectEn } from "./i18n-connect.ts";
 import { guardianEn } from "./i18n-guardian.ts";
 import { haltEn } from "./i18n-halt.ts";
+import { healthEn } from "./i18n-health.ts";
 import { inboxEn } from "./i18n-inbox.ts";
 import { linkEn } from "./i18n-link.ts";
 import { phoneEn } from "./i18n-phone.ts";
@@ -17,6 +18,7 @@ import { placesEn } from "./i18n-places.ts";
 import { modeEn } from "./i18n-mode.ts";
 import { policyEn } from "./i18n-policy.ts";
 import { pushEn } from "./i18n-push.ts";
+import { repairEn } from "./i18n-repair.ts";
 import { reviewEn } from "./i18n-review.ts";
 import { tasksEn } from "./i18n-tasks.ts";
 import { trustedEn } from "./i18n-trusted.ts";
@@ -29,6 +31,7 @@ const en = {
   ...linkEn, ...guardianEn, ...inboxEn, ...haltEn, ...modeEn, ...policyEn, ...reviewEn, ...wizardEn,
   ...tasksEn, ...attentionEn, ...botsEn, ...connectEn, ...phoneEn, ...arrivedEn,
   ...placesEn, ...captureEn, ...pushEn, ...budgetsEn, ...whyEn, ...trustedEn,
+  ...healthEn, ...repairEn,
   "tab.command": "Command",
   "tab.sessions": "Sessions",
   "tab.agents": "Agents",
@@ -190,7 +193,6 @@ const en = {
   "conn.revokeConfirm": "Revoke {name}? Its token stops working.",
   "conn.yes": "Yes",
   "conn.no": "No",
-  "conn.quiet": "quiet",
   "conn.revoked": "revoked",
   "conn.never": "no report yet",
   "conn.failed": "That did not work: {error}",
@@ -462,8 +464,6 @@ const en = {
   "local.hideKey": "Hide the key",
   "local.removeKey": "Remove key",
   "local.test": "Test connection",
-  "local.connected": "Connected: {n} models",
-  "local.testFailed": "Not connected: {why}",
   "local.model": "Model",
   "local.noModel": "(none chosen)",
   "local.save": "Save",

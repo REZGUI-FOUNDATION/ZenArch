@@ -1,0 +1,1 @@
+The Health page: the state of each part of ZenArch, the repairs that wait for your yes, the last repairs with what they did, what ZenArch learned, and the repairs of the community; a small sign in the top bar only when something is wrong; the same state words and Retry on every other connection (thanks @reztahardz)

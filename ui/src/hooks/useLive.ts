@@ -5,6 +5,8 @@ import { parseSitrep } from "../lib/api.ts";
 import { parseControl, parseControlText } from "../lib/control.ts";
 import type { Control } from "../lib/control.ts";
 import { parseDecisions } from "../lib/decisions.ts";
+import { parseHealth } from "../lib/health.ts";
+import type { Health } from "../lib/health.ts";
 import { causeOf, START } from "../lib/link.ts";
 import type { Cause, Link } from "../lib/link.ts";
 import { reconnect } from "../lib/reconnect.ts";
@@ -49,6 +51,8 @@ export interface Live extends LiveState {
   link: Link;
   /** Try now. */
   retry(): void;
+  /** The health the server gave with the answer to a click: shown at once, before the stream brings it. */
+  onHealth(h: Health): void;
   /** The server's answer to the stop button or the mode switch. */
   answered(control: Control): void;
 }
@@ -87,6 +91,10 @@ export function useLive(): Live {
           const decisions = parseDecisions(e.data);
           if (decisions) dispatch({ type: "decisions", decisions });
         });
+        on("health", (e) => {
+          const health = parseHealth(e.data);
+          if (health) dispatch({ type: "health", health });
+        });
         return source;
       },
       onLink(next, e) {
@@ -123,6 +131,7 @@ export function useLive(): Live {
     };
   }, []);
   const retry = useCallback(() => line.current?.again(true), []);
+  const onHealth = useCallback((health: Health) => dispatch({ type: "health", health }), []);
   const answered = useCallback((control: Control) => dispatch({ type: "answer", control }), []);
-  return { ...state, link, retry, answered };
+  return { ...state, link, retry, onHealth, answered };
 }

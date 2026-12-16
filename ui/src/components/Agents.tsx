@@ -4,14 +4,30 @@ import { clock, count } from "../lib/format.ts";
 import type { Key, Lang, T } from "../lib/i18n.ts";
 import { usePace } from "../hooks/usePace.ts";
 import { useRegister } from "../hooks/useRegister.ts";
+import { useRetry } from "../hooks/useRetry.ts";
+import { postHealth, RETRY } from "../lib/health.ts";
+import type { Live } from "../hooks/useLive.ts";
 import { companyAgentId } from "../lib/register.ts";
 import { NUM, th, td } from "./Sessions.tsx";
 import { Beat, Bots } from "./Bots.tsx";
+import { ConnState, RetryButton } from "./LinkState.tsx";
 import { Status } from "./Status.tsx";
 
 const kindOf = (a: AgentRow) => (a.needsYou ? "needs" : a.state);
 
-export function Agents({ s, t, lang }: { s: Sitrep; t: T; lang: Lang }) {
+/** An orchestrator that does not answer, with the same word and Retry as every connection (P6-109). Retry asks it again now. */
+function Lost({ part, name, since, live, t }: { part: string; name: string; since: string; live: Pick<Live, "health" | "onHealth">; t: T }) {
+  const [asked, retry] = useRetry(async () => { const r = await postHealth(RETRY, { part }); if (r.health !== undefined) live.onHealth(r.health); });
+  return (
+    <span className="flex flex-wrap items-center gap-2 self-center text-sm font-normal">
+      <ConnState phase="lost" more={since} t={t} />
+      {live.health?.parts.some((p) => p.part === part) === true && <RetryButton asked={asked} onRetry={retry} about={name} t={t} />}
+    </span>
+  );
+}
+
+/** A paired phone gets no health and has no route to ask again, so it shows the state alone. */
+export function Agents({ s, t, lang, live: link }: { s: Sitrep; t: T; lang: Lang; live: Pick<Live, "health" | "onHealth"> }) {
   const n = (x: number) => count(x, lang);
   const version = usePace(s.to);
   const register = useRegister(version);
@@ -27,7 +43,7 @@ export function Agents({ s, t, lang }: { s: Sitrep; t: T; lang: Lang }) {
               <bdi>{c.companyName ?? c.company}</bdi>
               <span className="text-sm font-normal text-stone">{t("report.company", { n: n(live.length) })}</span>
               <span className="text-sm font-normal text-stone">{t("report.seen", { time: clock(c.seenAt, lang) })}</span>
-              {c.unreachableSince !== undefined && <span className="text-sm font-normal"><Status kind="stuck" word={t("report.unreachable", { time: clock(c.unreachableSince, lang) })} /></span>}
+              {c.unreachableSince !== undefined && <Lost part={`adapter:${c.source}`} name={c.companyName ?? c.company} since={t("report.unreachable", { time: clock(c.unreachableSince, lang) })} live={link} t={t} />}
               {c.pendingApprovals > 0 && <span className="ms-auto text-sm"><Status kind="needs" word={c.pendingApprovals === 1 ? t("reason.approvalsOne") : t("reason.approvals", { n: n(c.pendingApprovals) })} /></span>}
             </h2>
             <div className="relative mt-2 overflow-x-auto rounded-lg border border-hairline">

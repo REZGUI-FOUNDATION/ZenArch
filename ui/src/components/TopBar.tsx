@@ -4,6 +4,8 @@ import { Bell, Moon, Search, Sun } from "lucide-react";
 import type { Key, T } from "../lib/i18n.ts";
 import type { Level, TabId } from "../lib/prefs.ts";
 import type { Link } from "../lib/link.ts";
+import type { Health } from "../lib/health.ts";
+import { HealthSign } from "./HealthSign.tsx";
 import { LinkWord } from "./LinkState.tsx";
 import { Mark } from "./Mark.tsx";
 import { TAB_ICON } from "./Sidebar.tsx";
@@ -14,16 +16,19 @@ const LEVELS: Level[] = ["seat", "ops", "hq"];
 
 interface Props {
   tabs: TabId[]; tab: TabId; level: Level; onLevel: (l: Level) => void;
-  link: Link; needs: number; onJump: () => void; dark: boolean; onTheme: () => void; t: T;
+  link: Link; health: Health | undefined; needs: number; onJump: () => void; dark: boolean; onTheme: () => void; t: T;
 }
 
-export function TopBar({ tabs, tab, level, onLevel, link, needs, onJump, dark, onTheme, t }: Props) {
+export function TopBar({ tabs, tab, level, onLevel, link, health, needs, onJump, dark, onTheme, t }: Props) {
   return (
     <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-hairline px-4 py-3 sm:px-6">
       <a href="#command" className="lg:hidden" aria-label="ZenArch"><Mark size={24} /></a>
       <div className="min-w-0">
         <h1 className="text-xl font-semibold tracking-tight">{t(`tab.${tab}` as Key)}</h1>
-        <p className="text-sm text-stone" aria-live="polite">{needs > 0 ? t("top.waitSome", { n: needs }) : t("top.waitNone")}</p>
+        <div className="flex flex-wrap items-center gap-x-3 text-sm">
+          <p className="text-stone" aria-live="polite">{needs > 0 ? t("top.waitSome", { n: needs }) : t("top.waitNone")}</p>
+          <HealthSign health={health} t={t} />
+        </div>
       </div>
       <button type="button" onClick={onJump} aria-label={t("jump.open")} aria-keyshortcuts="Control+K"
         className="ms-auto flex items-center gap-2 rounded-full border border-hairline bg-raised px-3 py-1.5 text-sm text-stone transition-colors hover:text-ink active:scale-[0.97]">
