@@ -148,7 +148,7 @@ describe("the audit log goes on after a break (P6-097)", () => {
     assert.deepEqual([t.names(), t.results()], [[`${DAY}.jsonl`], ["audit-segment refused no"]]);
     const u = setup();
     appendFileSync(u.file(), HALF);
-    const act = () => requestAction({ kind: "repair.run", target: "index", params: { remedy: "x", steps: ["index.rebuild"] }, source: { kind: "automation", id: "repair" } }, { home: u.home, now: u.world.now, handlers: { "repair.run": () => 1 } });
+    const act = () => requestAction({ kind: "repair.run", target: "index", params: { remedy: "x", steps: ["index.remove"] }, source: { kind: "automation", id: "repair" } }, { home: u.home, now: u.world.now, handlers: { "repair.run": () => 1 } });
     await assert.rejects(act(), /tail is broken/);
     await round(u);
     assert.equal((await act()).outcome, "done");

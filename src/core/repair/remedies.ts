@@ -31,6 +31,18 @@ export const REMEDIES: readonly Remedy[] = [
   // Anything else may hold a protection, or what the human just typed: ask.
   { id: "document-restore", symptom: "document-damaged", cause: "document-damaged", when: { copy: true }, steps: ["document.restore"] },
   { id: "document-tell", symptom: "document-damaged", cause: "no-good-copy", when: { copy: false }, steps: [] },
+  { id: "index-remove", symptom: "index-unreadable", cause: "index-damaged", steps: ["index.remove"] },
+  // The entries the human accepted at the setup may come back alone (with both switches); any other entry asks.
+  ...(["sensors-missing", "sensors-partial", "sensors-moved"] as const).flatMap((symptom): Remedy[] => [
+    { id: "sensors-put-back", symptom, cause: "entries-removed", when: { accepted: "yes" }, steps: ["sensors.restore"] },
+    { id: "sensors-install", symptom, cause: "entries-changed", when: { accepted: "changed" }, steps: ["sensors.install"] },
+    { id: "sensors-install", symptom, cause: "entries-removed", when: { accepted: "unknown" }, steps: ["sensors.install"] },
+  ]),
+  { id: "sensors-tell", symptom: "sensors-silent", cause: "no-event", steps: [] },
+  { id: "settings-tell", symptom: "settings-unreadable", cause: "settings-not-json", steps: [] },
+  { id: "plugin-start", symptom: "plugin-stopped", cause: "crashed-too-often", steps: ["plugin.start"] },
+  { id: "adapter-retry", symptom: "adapter-silent", cause: "no-answer", when: { silent: true }, steps: ["adapter.retry"] },
+  { id: "adapter-tell", symptom: "adapter-silent", cause: "not-running", when: { silent: true }, steps: [] },
   { id: "disk-tell", symptom: "disk-full", cause: "no-space", steps: [] },
   { id: "disk-tell", symptom: "disk-low", cause: "little-space", steps: [] },
 ];
