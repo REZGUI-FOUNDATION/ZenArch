@@ -1,6 +1,7 @@
 // The phone layout (P6-005, board 16/12/2026: A): four places in a bar at the bottom. "Needs you" comes first and
 // opens by default; "Inbox" is a place of its own; "More" holds every other tab. Pure: the place and the screen
 // from the address, so links, the back button and a notification work the same on a phone and on a wide screen.
+import { TABS } from "./prefs.ts";
 import type { TabId } from "./prefs.ts";
 
 export const PLACES = ["needs", "command", "inbox", "more"] as const;
@@ -28,10 +29,13 @@ export function screenOf(hash: string, tabs: readonly TabId[], phone: boolean): 
 export const placeOf = (screen: Screen): PlaceId => PLACES.find((p) => p === screen) ?? "more";
 
 /** Tabs a paired phone cannot read: their routes are not on the phone listener's list (docs/design/P6-001-phone-access.md). */
-const PC_ONLY: readonly TabId[] = ["tasks", "security"];
+const PC_ONLY: readonly TabId[] = ["tasks", "health", "security"];
 
-/** The tabs to offer: all of them on the PC, the readable ones on a paired phone. */
-export const offeredTabs = (tabs: TabId[], paired: boolean): TabId[] => (paired ? tabs.filter((t) => !PC_ONLY.includes(t)) : tabs);
+/** The tabs to offer: all of them on the PC, the readable ones on a paired phone. The phone layout never has Health (P6-109). */
+export const offeredTabs = (tabs: TabId[], paired: boolean, phone = false): TabId[] => (paired ? tabs.filter((t) => !PC_ONLY.includes(t)) : phone ? tabs.filter((t) => t !== "health") : tabs);
+
+/** Health open without a tab of its own, at the first level or turned off: the list shows it while it is open. */
+export const withOpen = (tabs: TabId[], open: TabId): TabId[] => (open === "health" ? TABS.filter((t) => t === open || tabs.includes(t)) : tabs);
 
 /** The tabs listed under More, in their usual order. */
 export const moreTabs = (tabs: readonly TabId[]): TabId[] => tabs.filter((t) => placeOf(t) === "more");

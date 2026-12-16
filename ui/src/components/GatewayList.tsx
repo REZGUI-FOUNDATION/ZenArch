@@ -1,9 +1,11 @@
 // The saved local gateways (P1-096, #247): one row per gateway with test, edit and remove, and a form to
 // add or edit one. The key is typed into a masked field, sent once on Save, then cleared; never kept here.
 import { useState } from "react";
+import { useRetry } from "../hooks/useRetry.ts";
 import { removeGateway, saveGateway, testConnection } from "../lib/assistant.ts";
 import type { PublicAssistantSettings, SavedGateway, TestResult } from "../lib/assistant.ts";
 import type { T } from "../lib/i18n.ts";
+import { ConnState, RetryButton } from "./LinkState.tsx";
 
 const field = "w-full rounded-md border border-strong bg-paper px-3 py-1.5 text-sm placeholder:text-stone focus-visible:outline-2 focus-visible:outline-torii";
 const small = "rounded-md border border-strong px-2.5 py-1 text-xs hover:border-ink disabled:cursor-not-allowed disabled:opacity-50";
@@ -11,6 +13,17 @@ const tag = "rounded-full border border-hairline px-2 py-0.5 text-xs text-stone"
 
 interface Draft { id?: string; name: string; endpoint: string; key: string; images: boolean }
 const EMPTY: Draft = { name: "", endpoint: "", key: "", images: false };
+
+/** The state of one gateway after a test, as every connection shows it (P6-109). */
+function Tested({ g, r, onCheck, t }: { g: SavedGateway; r: TestResult; onCheck: () => Promise<void>; t: T }) {
+  const [asked, retry] = useRetry(onCheck);
+  return (
+    <div role="status" className="flex flex-wrap items-center gap-2 text-xs">
+      <ConnState phase={r.ok ? "live" : "lost"} more={r.ok ? t("local.models", { n: r.models.length }) : r.error} t={t} />
+      {!r.ok && <RetryButton asked={asked} onRetry={retry} about={g.name} t={t} />}
+    </div>
+  );
+}
 
 export function GatewayList({ t, saved, onSaved }: { t: T; saved: PublicAssistantSettings; onSaved: (s: PublicAssistantSettings) => void }) {
   const [draft, setDraft] = useState<Draft>();
@@ -70,7 +83,7 @@ export function GatewayList({ t, saved, onSaved }: { t: T; saved: PublicAssistan
                 </span>
               </div>
               <span dir="ltr" className="text-start text-xs text-stone">{g.endpoint}</span>
-              {r !== undefined && <p role="status" className={`text-xs ${r.ok ? "" : "text-torii"}`}>{r.ok ? t("local.connected", { n: r.models.length }) : t("local.testFailed", { why: r.error })}</p>}
+              {r !== undefined && <Tested g={g} r={r} onCheck={() => check(g.id)} t={t} />}
             </li>
           );
         })}

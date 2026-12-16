@@ -3,10 +3,12 @@
 // The key is typed into a masked field, sent once on Save, then cleared; it is never kept in the browser.
 import { Eye, EyeOff } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useRetry } from "../hooks/useRetry.ts";
 import { ASSISTANT_SAVED, getAssistant, saveAssistant, testConnection } from "../lib/assistant.ts";
 import type { PublicAssistantSettings, TestResult } from "../lib/assistant.ts";
 import type { T } from "../lib/i18n.ts";
 import { GatewayList } from "./GatewayList.tsx";
+import { ConnState, RetryButton } from "./LinkState.tsx";
 
 const field = "w-full rounded-md border border-strong bg-paper px-3 py-1.5 text-sm placeholder:text-stone focus-visible:outline-2 focus-visible:outline-torii";
 const small = "rounded-md border border-strong px-3 py-1.5 text-sm hover:border-ink disabled:cursor-not-allowed disabled:opacity-50";
@@ -50,12 +52,12 @@ export function LocalModelCard({ t }: { t: T }) {
   };
   const check = async () => {
     setBusy(true);
-    setTest(undefined);
     const r = await testConnection({ ...(endpoint.trim() !== "" ? { endpoint: endpoint.trim() } : {}), ...(key !== "" ? { key } : {}) });
     setBusy(false);
     setTest(r);
     if (r.ok) setModels(r.models);
   };
+  const [asked, retry] = useRetry(check);
   const options = model !== "" && !models.includes(model) ? [model, ...models] : models;
 
   return (
@@ -83,8 +85,9 @@ export function LocalModelCard({ t }: { t: T }) {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <button type="button" disabled={busy || (endpoint.trim() === "" && saved.local.endpoint === "")} onClick={() => void check()} className={small}>{t("local.test")}</button>
-            {test !== undefined && <p role="status" className={`text-sm ${test.ok ? "" : "text-torii"}`}>{test.ok ? t("local.connected", { n: test.models.length }) : t("local.testFailed", { why: test.error })}</p>}
+            {test?.ok !== false && <button type="button" disabled={busy || (endpoint.trim() === "" && saved.local.endpoint === "")} onClick={() => void check()} className={small}>{t("local.test")}</button>}
+            {test?.ok === false && <RetryButton asked={asked} onRetry={retry} about={t("local.title")} t={t} />}
+            {test !== undefined && <p role="status" className="text-sm"><ConnState phase={test.ok ? "live" : "lost"} more={test.ok ? t("local.models", { n: test.models.length }) : test.error} t={t} /></p>}
           </div>
           <label className="flex flex-col gap-1 text-sm">{t("local.model")}
             <select value={model} onChange={(e) => setModel(e.target.value)} dir="ltr" className={field}>

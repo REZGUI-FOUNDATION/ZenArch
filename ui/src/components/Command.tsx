@@ -18,7 +18,7 @@ import { pinFirst } from "../lib/pins.ts";
 import type { Pins } from "../lib/pins.ts";
 import type { Assistant, Level } from "../lib/prefs.ts";
 import { toRows } from "../lib/rows.ts";
-import type { LiveState } from "../lib/stream.ts";
+import type { Live } from "../hooks/useLive.ts";
 import { AssistantDrawer } from "./AssistantDrawer.tsx";
 import { CommandMap } from "./CommandMap.tsx";
 import { Activity } from "./Activity.tsx";
@@ -37,7 +37,7 @@ import { Welcome } from "./Welcome.tsx";
 import { isFirstRun } from "../lib/welcome.ts";
 import { StatTiles } from "./StatTiles.tsx";
 
-interface Props { s: Sitrep; live: LiveState; now: number; t: T; lang: Lang; level: Level; voice: boolean; voiceOn: boolean; onVoiceOn: () => void; assistant: Assistant | undefined; onAssistant: (a: Assistant) => void; pins: Pins; noticeSeen: boolean; onNoticeSeen: () => void; /** A session to select at once (just started from the first screen). */ initialSession?: string | undefined; /** False on a paired phone: its listener has no chat routes (P6-005). */ canChat?: boolean }
+interface Props { s: Sitrep; live: Live; now: number; t: T; lang: Lang; level: Level; voice: boolean; voiceOn: boolean; onVoiceOn: () => void; assistant: Assistant | undefined; onAssistant: (a: Assistant) => void; pins: Pins; noticeSeen: boolean; onNoticeSeen: () => void; /** A session to select at once (just started from the first screen). */ initialSession?: string | undefined; /** False on a paired phone: its listener has no chat routes (P6-005). */ canChat?: boolean }
 
 export function Command({ s, live, now, t, lang, level, voice, voiceOn, onVoiceOn, assistant, onAssistant, pins, noticeSeen, onNoticeSeen, initialSession, canChat = true }: Props) {
   const rows = pinFirst(toRows(s), pins.pinned, (r) => r.session);
@@ -95,7 +95,7 @@ export function Command({ s, live, now, t, lang, level, voice, voiceOn, onVoiceO
           report: <div className="py-4"><Report s={s} t={t} lang={lang} /></div>,
           needs: <div className="py-4">{needs}</div>,
           sessions: <Sessions s={s} t={t} lang={lang} pins={pins} />,
-          agents: <Agents s={s} t={t} lang={lang} />,
+          agents: <Agents s={s} t={t} lang={lang} live={live} />,
           quota: <Quota quota={s.quota} t={t} lang={lang} now={now} />,
           security: <Security t={t} lang={lang} version={s.to} />,
         }} />

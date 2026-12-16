@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useState } from "react";
 import { Agents } from "./components/Agents.tsx";
 import { Connections } from "./components/Connections.tsx";
+import { Health } from "./components/Health.tsx";
 import { DailyReview } from "./components/DailyReview.tsx";
 import { Captures } from "./components/Captures.tsx";
 import { ChooseAssistant } from "./components/ChooseAssistant.tsx";
@@ -39,7 +40,7 @@ import { toAsks, waitingCount } from "./lib/needs.ts";
 import { pageTitle } from "./lib/inbox.ts";
 import { splitMuted, toggleId } from "./lib/pins.ts";
 import type { Pins } from "./lib/pins.ts";
-import { offeredTabs } from "./lib/places.ts";
+import { offeredTabs, withOpen } from "./lib/places.ts";
 import { visibleTabs } from "./lib/prefs.ts";
 import { toRows } from "./lib/rows.ts";
 import { isHelpKey, isTypingTarget } from "./lib/welcome.ts";
@@ -61,8 +62,9 @@ export function App() {
   const open = chosen || phone || paired;
   const lang = prefs.lang ?? browserLang(navigator.languages);
   const t: T = (key, vars) => translate(lang, key, vars);
-  const tabs = offeredTabs(visibleTabs(prefs.level, prefs.tabsOff), paired);
-  const screen = useTab(tabs, phone);
+  const own = offeredTabs(visibleTabs(prefs.level, prefs.tabsOff), paired, phone);
+  const screen = useTab(phone || paired ? own : withOpen(own, "health"), phone);
+  const tabs = screen === "health" ? withOpen(own, screen) : own;
   // The places only a phone has are never reached on a wide screen.
   const tab = screen === "inbox" || screen === "more" || screen === "captures" ? "needs" : screen;
   useLayoutEffect(() => { if (phone || screen === "captures") scrollTo(0, 0); }, [phone, screen]);
@@ -102,14 +104,14 @@ export function App() {
       <div className="min-w-0">
         {live.status === "denied" && <p role="alert" className="border-b-2 border-torii bg-raised px-4 py-3 text-sm font-semibold sm:px-6">{t("link.denied")}</p>}
         <UpdateBanner info={update} t={t} />
-        {phone ? <PhoneHeader screen={screen} link={live.link} needs={needs} projects={s?.sessions.map((x) => x.project) ?? []} onKept={() => void arrived.load()} t={t} /> : <TopBar tabs={tabs} tab={tab} level={prefs.level} onLevel={(level) => setPrefs({ level })} link={live.link}
+        {phone ? <PhoneHeader screen={screen} link={live.link} needs={needs} projects={s?.sessions.map((x) => x.project) ?? []} onKept={() => void arrived.load()} t={t} /> : <TopBar tabs={tabs} tab={tab} level={prefs.level} onLevel={(level) => setPrefs({ level })} link={live.link} health={live.health}
           needs={needs} onJump={() => setJump(true)} dark={dark} onTheme={() => setPrefs({ theme: dark ? "light" : "dark" })} t={t} />}
         <LinkSay link={live.link} t={t} />
         <LinkCard link={live.link} seenAt={live.receivedAt} onRetry={live.retry} t={t} lang={lang} />
         {jump && <JumpBox tabs={tabs} rows={rows} t={t} onClose={() => setJump(false)} />}
         {help && <ShortcutsHelp t={t} onClose={() => setHelp(false)} />}
         <main className="mx-auto max-w-[1600px] px-4 sm:px-6">
-          {assistant.ready && !paired && !chosen && (phone ? screen === "command" : tab !== "settings") && (
+          {assistant.ready && !paired && !chosen && (phone ? screen === "command" : tab !== "settings" && tab !== "health") && (
             <ChooseAssistant t={t} noticeSeen={prefs.launchNoticeSeen === true} onNoticeSeen={() => setPrefs({ launchNoticeSeen: true })}
               onPick={(assistant, session) => { setFresh(session); setPrefs({ assistant }); }} />
           )}
@@ -121,10 +123,11 @@ export function App() {
           {open && screen === (phone ? "inbox" : "needs") && <InboxView t={t} lang={lang} arrived={arrived} />}
           {open && screen === "captures" && <Captures projects={s?.sessions.map((x) => x.project) ?? []} onChanged={() => void arrived.load()} now={now} phone={phone} t={t} lang={lang} />}
           {open && screen === "sessions" && s && <Sessions s={s} t={t} lang={lang} pins={pins} />}
-          {open && screen === "agents" && s && <Agents s={s} t={t} lang={lang} />}
+          {open && screen === "agents" && s && <Agents s={s} t={t} lang={lang} live={live} />}
           {open && !paired && screen === "agents" && <Connections t={t} lang={lang} version={s?.to ?? ""} />}
           {open && screen === "tasks" && <Tasks t={t} lang={lang} version={s?.to ?? ""} />}
           {open && screen === "quota" && s && <Quota quota={s.quota} t={t} lang={lang} now={now} />}
+          {screen === "health" && <Health h={live.health} onHealth={live.onHealth} t={t} lang={lang} />}
           {open && screen === "security" && <Security t={t} lang={lang} version={s?.to ?? ""} />}
         </main>
       </div>
