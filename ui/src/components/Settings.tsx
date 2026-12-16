@@ -17,6 +17,7 @@ import { PolicyCard } from "./PolicyCard.tsx";
 import { PushSetting } from "./PushSetting.tsx";
 import { QuietSetting } from "./QuietSetting.tsx";
 import type { Quiet } from "../lib/quiet.ts";
+import { TrustedCard } from "./TrustedCard.tsx";
 import { VoiceSetting } from "./VoiceSetting.tsx";
 import { beep } from "../lib/sound.ts";
 import { ReportProblem } from "./ReportProblem.tsx";
@@ -55,6 +56,7 @@ export function Settings({ prefs, set, t, onKeys, update, onUpdate, quiet, onQui
       <PolicyCard t={t} />
       <BudgetsCard t={t} />
       <PushSetting t={t} />
+      <TrustedCard t={t} />
       <PhoneCard t={t} />
       <ClearUploads t={t} />
       <LeadCapSetting t={t} />
