@@ -7,6 +7,7 @@ import { readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { AuditLog } from "../core/audit.ts";
 import { readConnectState, saveConnectState, sha256 } from "../core/claude-connect-state.ts";
+import { DamagedDocument } from "../core/control.ts";
 import type { ConnectState } from "../core/claude-connect-state.ts";
 import { requestAction } from "../core/request-action.ts";
 import type { Handler } from "../core/request-action.ts";
@@ -25,7 +26,13 @@ interface Look { view: UndoView; state?: Active; backup?: Buffer; current?: Buff
 const no = (reason: string): Look => ({ view: { available: false, reason } });
 
 function look(home: string, file: string): Look {
-  const state = readConnectState(home);
+  let state: ConnectState | undefined;
+  try {
+    state = readConnectState(home);
+  } catch (e) {
+    if (e instanceof DamagedDocument) return no("ZenArch's record of the connect is damaged, so nothing is undone");
+    throw e;
+  }
   if (state === undefined || !state.active) return no("there is nothing to undo");
   let current: Buffer;
   try {

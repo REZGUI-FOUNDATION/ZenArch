@@ -8,14 +8,15 @@ import { existsSync } from "node:fs";
 
 import { AuditLog } from "./audit.ts";
 import { resolveInside } from "./paths.ts";
-import { readDoc, type Source, writeDoc } from "./control.ts";
+import { DamagedDocument, readDoc, type Source, writeDoc } from "./control.ts";
 import { listPending, writeAnswer } from "./decisions.ts";
 import { readPolicy, savePolicy } from "./policy-store.ts";
 import { HALT_MESSAGE, parseHalt } from "../sensors/policy-settings.mjs";
 
 export const HALT_DOC = "halt";
 
-export interface HaltState { halted: boolean; since?: string; by?: string }
+/** `damaged`: the file is there but cannot be read, so it counts as stopped. */
+export interface HaltState { halted: boolean; since?: string; by?: string; damaged?: true }
 
 /** Thrown when a resume does not come from the human. */
 export class ResumeRefused extends Error {
@@ -27,7 +28,12 @@ const who = (s: Source) => `${s.kind}${s.id ? `:${s.id}` : ""}`;
 /** The stop state; not halted when the file is missing. A damaged file reads as halted: it fails safe. */
 export function readHalt(home: string): HaltState {
   if (!existsSync(resolveInside(home, `control/${HALT_DOC}.json`))) return { halted: false };
-  return parseHalt(readDoc(home, HALT_DOC)) ?? { halted: true };
+  try {
+    return parseHalt(readDoc(home, HALT_DOC)) ?? { halted: true, damaged: true };
+  } catch (e) {
+    if (e instanceof DamagedDocument) return { halted: true, damaged: true };
+    throw e;
+  }
 }
 
 /** Stop: deny every pending request and every new action until resume. Returns how many pending were denied. */
@@ -51,8 +57,9 @@ export function resume(home: string, source: Source, now: Date = new Date()): Ha
     throw new ResumeRefused(`only the human resumes, not ${source.kind}`);
   }
   const doc = { v: 1, halted: false, since: now.toISOString(), by: who(source) };
+  const { godmode } = readPolicy(home); // a damaged policy throws here, before anything resumes
   writeDoc(home, HALT_DOC, doc);
-  if (readPolicy(home).godmode) savePolicy(home, source, { godmode: false }, now);
+  if (godmode) savePolicy(home, source, { godmode: false }, now);
   audit.append({ actor: who(source), action: "halt.off" }, { at: now });
   return { halted: false, since: doc.since, by: doc.by };
 }
