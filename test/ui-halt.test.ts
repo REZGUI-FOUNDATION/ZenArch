@@ -17,6 +17,7 @@ test("stop and resume post confirm: true to their routes and read the server's a
   assert.deepEqual(await resumeNow(f), { ok: true, halted: false });
   assert.deepEqual(seen, ['/api/halt POST {"confirm":true}', '/api/resume POST {"confirm":true}']);
   assert.deepEqual(await getHalt(f), { ok: true, halted: true });
+  assert.deepEqual(await getHalt(reply(200, { halted: true, resumeOnPc: true })), { ok: true, halted: true, resumeOnPc: true }, "a paired phone (P6-018)");
 });
 
 test("a failed request is never a stopped state: server error, odd body, network down", async () => {
