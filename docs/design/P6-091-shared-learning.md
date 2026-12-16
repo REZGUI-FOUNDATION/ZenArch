@@ -71,6 +71,8 @@ Nothing leaves before one of these two choices. There is no counting of people w
 
 The text must be exactly what ZenArch writes, so nothing hides in spaces, double fields or escapes. The maker builds it from the codes of the repair and the counts of its lesson, after five checked successes. The remedy's own id, its part's name and every time stay on the PC.
 
+The automatic check is `node scripts/check-repairs.ts` (P6-104), run by `.github/workflows/checks.yml` for a pull request that touches `repairs/`, with read-only rights and no secret. A fault it cannot cause yet is refused with that reason. The guide for contributors is [repairs/README.md](../../repairs/README.md).
+
 ## Coming out
 - Shared repairs arrive only inside a release, with the checks that protect a release. Never a live download.
 - On a new PC a shared repair starts as "asks", whatever its record elsewhere. Its record elsewhere only decides the order among remedies that ask. Local results decide the rest (P6-090, part 5).
