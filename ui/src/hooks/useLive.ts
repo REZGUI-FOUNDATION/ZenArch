@@ -31,6 +31,8 @@ export function useLive(): LiveState {
         const decisions = parseDecisions(e.data);
         if (decisions) dispatch({ type: "decisions", decisions });
       });
+      // Too many live pages on this phone: this one, the oldest, waits until it is looked at again.
+      source.addEventListener("replaced", () => live.park());
       return source;
     };
     // P2-121: a cookie the server refuses (a rotated token, an expired cookie) is told in words, and the stream stops.
@@ -38,21 +40,24 @@ export function useLive(): LiveState {
       fetch("/api/halt", { credentials: "same-origin", cache: "no-store" })
         .then((res) => {
           if (res.status === 401 && alive) {
-            stop();
+            live.stop();
             dispatch({ type: "denied" });
           }
         })
         .catch(() => undefined);
     };
-    const stop = keepOpen(connect, () => {
+    const live = keepOpen(connect, () => {
       dispatch({ type: "error", at: Date.now() });
       probe();
     });
+    const wake = () => { if (document.visibilityState === "visible") live.wake(); };
+    document.addEventListener("visibilitychange", wake);
     const timer = setInterval(probe, PROBE_MS);
     return () => {
       alive = false;
       clearInterval(timer);
-      stop();
+      document.removeEventListener("visibilitychange", wake);
+      live.stop();
     };
   }, []);
   return state;

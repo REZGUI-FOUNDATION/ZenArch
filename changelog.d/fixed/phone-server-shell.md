@@ -1,0 +1,1 @@
+On a phone: a tap on a notification opens Needs you, the pairing address shows `https://` and IPv6 as it must be typed, at most 3 pages of one phone stay live, and the Agents and Sessions tabs ask the PC less often (P6-109). (thanks @reztahardz)

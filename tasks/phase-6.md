@@ -99,6 +99,7 @@ Found while trying `main` on a real PC on 16/12/2026. Built after the other rows
 | P6-086 | CI: the workflows `pr hygiene` and `dependabot auto-merge` end in `startup_failure` on every run since 11/12/2026; find the cause and fix it, or remove them | bug | ✅ done | any | - | - |
 | P6-087 | Flaky test `test/approvals-store.test.ts`: the random id or hash can contain `e2e`; check the command text only in the detail fields | bug | ✅ done | any | - | - |
 | P6-108 | Windows: saving a file fails with EPERM while another program reads it; try again for a short time, in the core and in the hooks | bug | ✅ done | any | - | - |
+| P6-109 | Phone, server side and shell: the push test does not depend on the clock of the runner, a notification tap goes to Needs you, the pairing address shows https and IPv6 brackets, a cap on live streams per phone, and slower reads of the Agents and Sessions parts | bug | ✅ done | any | P6-007, P6-018 | [design](../docs/design/P6-001-phone-access.md) |
 
 ## G. Self-repair and shared learning (M6-F, the board, 16/12/2026)
 Built after the other rows of phase 6 and before phase 7. Meant to be one of the things ZenArch is known for.

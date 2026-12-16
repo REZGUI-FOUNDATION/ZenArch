@@ -8,7 +8,7 @@ test("a stream the browser gave up on is opened again; one it still retries is l
   try {
     const made: (Source & { readyState: number; closed: boolean })[] = [];
     let errors = 0;
-    const stop = keepOpen(() => {
+    const { stop, wake } = keepOpen(() => {
       const s = { readyState: 0, onerror: null, closed: false, close() { this.closed = true; } };
       made.push(s);
       return s;
@@ -25,9 +25,26 @@ test("a stream the browser gave up on is opened again; one it still retries is l
     made[1]!.readyState = 2;
     made[1]!.onerror!({} as Event);
     stop();
+
     mock.timers.tick(REOPEN_MS);
     assert.deepEqual([made.length, made[1]!.closed], [2, true]);
+    wake();
+    assert.equal(made.length, 2, "stopped for good");
   } finally {
     mock.timers.reset();
   }
+});
+
+test("a parked stream stays closed until the page is looked at again (P6-109)", () => {
+  const made: (Source & { closed: boolean })[] = [];
+  let errors = 0;
+  const live = keepOpen(() => { const s = { readyState: 1, onerror: null, closed: false, close() { this.closed = true; } }; made.push(s); return s; }, () => errors++);
+  live.wake();
+  assert.equal(made.length, 1, "not parked: nothing to wake");
+  live.park();
+  assert.deepEqual([made[0]!.closed, errors], [true, 1]);
+  live.wake();
+  live.wake();
+  assert.equal(made.length, 2);
+  live.stop();
 });
