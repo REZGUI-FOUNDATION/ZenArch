@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import type { T } from "../lib/i18n.ts";
 import { getPhone, hostPort, newPairCode, pairUrl, revokePhone, setPhoneAccess } from "../lib/phone.ts";
 import type { PhoneResult, PhoneView } from "../lib/phone.ts";
+import { whyWords } from "../lib/why.ts";
+import { PhoneTls } from "./PhoneTls.tsx";
 
 const ltr = (text: string): string => `\u2066${text}\u2069`; // an address keeps its order inside Arabic words
 const small = "min-h-9 rounded-md border border-strong px-3 py-1.5 text-sm hover:border-ink disabled:cursor-not-allowed disabled:opacity-50";
@@ -31,7 +33,7 @@ export function PhoneCard({ t }: { t: T }) {
     return (
       <section aria-labelledby="phone-title" className="border-b border-hairline py-5">
         <h2 id="phone-title" className="font-semibold">{t("phone.title")}</h2>
-        <p className="mt-2 text-sm text-stone">{why === undefined ? t("phone.loading") : t("phone.failed", { why })}</p>
+        <p className="mt-2 text-sm text-stone">{why === undefined ? t("phone.loading") : t("phone.failed", { why: whyWords(why, t) })}</p>
       </section>
     );
   }
@@ -78,6 +80,7 @@ export function PhoneCard({ t }: { t: T }) {
           <p className="mt-1 text-sm" dir="auto">{t("phone.codeHow", { url: ltr(pairUrl(view.secure, shown, view.settings.port)) })}</p>
         </div>
       )}
+      <PhoneTls view={view} onSaved={(v) => { setView(v); setCode(undefined); }} t={t} />
       <h3 className="mt-4 text-sm font-semibold">{t("phone.list")}</h3>
       {view.phones.length === 0 ? <p className="mt-1 text-sm text-stone">{t("phone.none")}</p> : (
         <ul className="mt-1 divide-y divide-hairline text-sm">
@@ -96,7 +99,7 @@ export function PhoneCard({ t }: { t: T }) {
           ))}
         </ul>
       )}
-      {why !== undefined && <p role="alert" className="mt-2 text-sm text-torii">{t("phone.failed", { why })}</p>}
+      {why !== undefined && <p role="alert" className="mt-2 text-sm text-torii">{t("phone.failed", { why: whyWords(why, t) })}</p>}
     </section>
   );
 }

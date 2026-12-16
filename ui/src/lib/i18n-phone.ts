@@ -25,6 +25,16 @@ export const phoneEn = {
   "phone.revokeSure": "Revoke {name}? It is signed out at once.",
   "phone.revokeYes": "Revoke now",
   "phone.back": "Keep it",
+  "phone.tls.title": "HTTPS certificate",
+  "phone.tls.set": "set",
+  "phone.tls.unset": "not set",
+  "phone.tls.what": "Two files your phone already trusts, for the address above. ZenArch reads them when the door opens, keeps only their paths, and makes no certificate.",
+  "phone.tls.cert": "Certificate file, full path",
+  "phone.tls.key": "Key file, full path",
+  "phone.tls.save": "Check and save",
+  "phone.tls.clear": "Stop using them",
+  "phone.tls.saved": "Saved. Phones now open the https address. Pair one again if it asks.",
+  "phone.tls.cleared": "The paths are cleared. The files are untouched, and the door is not encrypted.",
 } as const;
 
 export const phoneAr: Record<keyof typeof phoneEn, string> = {
@@ -53,4 +63,14 @@ export const phoneAr: Record<keyof typeof phoneEn, string> = {
   "phone.revokeSure": "إلغاء {name}؟ يخرج من الجلسة فورًا.",
   "phone.revokeYes": "ألغِ الآن",
   "phone.back": "أبقِه",
+  "phone.tls.title": "شهادة HTTPS",
+  "phone.tls.set": "محددة",
+  "phone.tls.unset": "غير محددة",
+  "phone.tls.what": "ملفان يثق بهما هاتفك من قبل، للعنوان أعلاه. يقرؤهما ZenArch عند فتح الباب، ولا يحفظ إلا مساريهما، ولا يصنع شهادة.",
+  "phone.tls.cert": "ملف الشهادة، المسار الكامل",
+  "phone.tls.key": "ملف المفتاح، المسار الكامل",
+  "phone.tls.save": "افحص واحفظ",
+  "phone.tls.clear": "أوقف استعمالهما",
+  "phone.tls.saved": "حُفظ. تفتح الهواتف الآن عنوان https. اقترن بالهاتف من جديد إن طلب ذلك.",
+  "phone.tls.cleared": "مُسح المساران. لم يُمس الملفان، والباب غير مشفّر.",
 };

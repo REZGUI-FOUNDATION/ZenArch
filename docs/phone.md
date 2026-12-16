@@ -53,12 +53,14 @@ A browser gives some features only to a "secure context": an `https://` page, or
 
 ZenArch makes no certificate. You bring one your phone already trusts, for example one your private network issues for your PC's name. ZenArch keeps the two file paths, never the files.
 
-1. Turn phone access **off** in Settings.
-2. In `<home>/control/phone.json`, add the full paths: `"cert": "<full path of the certificate>"` and `"key": "<full path of the key>"`. Both or neither. On Windows write the paths with `/` or with `\\`, as JSON needs.
-3. Turn phone access **on**. Settings says "This door uses HTTPS." If the files cannot be read, the door stays closed and Settings says it did not open.
-4. Pair again at the `https://` address. Settings shows it.
+1. On the PC: Settings, **Phone**, **HTTPS certificate**. Write the full paths of the certificate and of its key (PEM files, the key without a password).
+2. Press **Check and save**. ZenArch reads both files to see that they belong together, keeps only their paths, and never shows what is in them. The change is in the audit log as `phone.settings`.
+3. With phone access on, the door opens again at once, and Settings says "This door uses HTTPS."
+4. Open the `https://` address on the phone. Settings shows it when you pair.
 
-There is no field for this in Settings yet. The address in the browser is still the IP address you picked: the second door answers to that address only, so the certificate must cover it. A certificate for a name alone makes the browser warn.
+**Stop using them** clears the two paths; the files stay where they are. If a file is moved later, the door does not open and Settings says so.
+
+The address in the browser is still the IP address you picked: the second door answers to that address only, so the certificate must cover it. A certificate for a name alone makes the browser warn.
 
 ## Revoke a phone
 

@@ -4,7 +4,7 @@
 // PC and the paired phones. POST /api/phone: change the settings (phone.ts). POST /api/phone/code: show a
 // pairing code. POST /api/phone/revoke: revoke a phone. All writes are the human's, through the shared checks.
 // None of these paths is on the phone allow-list: a phone never changes phone access or pairing.
-import { addressProblem, isPrivateAddress, localAddresses, readPhoneSettings, setPhoneSettings } from "../core/phone.ts";
+import { addressProblem, isPrivateAddress, localAddresses, phoneReason, readPhoneSettings, setPhoneSettings } from "../core/phone.ts";
 import { listPhones, type PairingCodes, revokePhone } from "../core/phones.ts";
 import type { Route } from "./http.ts";
 import { pairRoute } from "./pair-route.ts";
@@ -83,7 +83,9 @@ export function phoneRoute(home: string, codes: PairingCodes, control: PhoneCont
       await control.restart();
       return reply(res, 200, phoneView(home, control));
     } catch (e) {
-      return reply(res, 400, { error: e instanceof Error ? e.message : "refused" });
+      const error = e instanceof Error ? e.message : "refused";
+      const code = phoneReason(error);
+      return reply(res, 400, { error, ...(code === undefined ? {} : { code }) });
     }
   };
 }

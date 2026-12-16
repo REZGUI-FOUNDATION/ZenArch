@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import type { Key, T } from "../lib/i18n.ts";
 import { fetchPushKey, keyBytes, tellCockpit } from "../lib/push.ts";
 import type { PushState } from "../lib/push.ts";
+import { whyWords } from "../lib/why.ts";
 
 const btn = "min-h-10 rounded-md border border-strong px-3 py-1.5 text-sm hover:border-ink focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-50";
 const supported = (): boolean => typeof window !== "undefined" && window.isSecureContext && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
@@ -28,7 +29,7 @@ export function PushSetting({ t }: { t: T }) {
     return () => { alive = false; };
   }, []);
   if (key === undefined) return null;
-  const fail = (why: string): void => setNote({ key: "push.failed", vars: { why: why === "" ? t("push.offline") : why } });
+  const fail = (why: string): void => setNote({ key: "push.failed", vars: { why: why === "" ? t("push.offline") : whyWords(why, t) } });
   const turnOn = async (): Promise<void> => {
     setBusy(true);
     setNote(undefined);
