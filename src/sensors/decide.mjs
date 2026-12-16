@@ -4,7 +4,7 @@
 // updatedPermissions: ZenArch never grants itself a permission. It FAILS OPEN: no valid answer in time, or
 // any error, means no output and exit 0. No network. Installed by `zenarch setup` (P2-011). No dependencies.
 // It asks the policy engine first (P2-036): allow when a choice of the human allows (a remembered approval, an
-// autonomy rule, godmode), deny when the engine refuses, else the card.
+// autonomy rule, a trusted folder, godmode), deny when the engine refuses, else the card.
 // Docs (read 14/12/2026): https://code.claude.com/docs/en/hooks , "PermissionRequest input" and
 // "PermissionRequest decision control" (exit code 2 is not a decision here; default timeout 600 s).
 // P2-119 (#331): an answer counts only with the server's mac (answer-mac.mjs); a refused one is one journal line.
@@ -24,6 +24,7 @@ import { dataHome, truncateStrings } from "./observe.mjs";
 import { evaluate } from "./policy-engine.mjs";
 import { appendInbox, inboxEntry } from "./policy-inbox.mjs";
 import { agentOf, loadPolicySettings, modeOf } from "./policy-settings.mjs";
+import { sessionTrusted } from "./trusted-folders.mjs";
 import { replaceFile } from "./replace-file.mjs";
 
 const MAX_INPUT_BYTES = 1024 * 1024;
@@ -108,9 +109,10 @@ const HUMAN_ONLY = new Set(["ExitPlanMode", "AskUserQuestion"]);
 
 /**
  * True when an engine `allow` comes from the human's own choice. The default table ("it only reads") does not count:
- * the agent tool was about to ask, by the human's rules there, so only another rule of theirs may answer for them.
+ * the agent tool was about to ask, by the human's rules there, so only another choice of theirs may answer for them:
+ * godmode, a remembered approval, an autonomy rule, or a trusted folder (the one way an edit is allowed by the table).
  */
-const chosen = (rule) => rule === "mode:godmode" || rule.startsWith("approval:") || rule.startsWith("autonomy:");
+const chosen = ({ rule, kind }) => rule !== "mode:normal" || kind === "edit-project-files";
 
 /**
  * The policy engine's answer first (P2-036): `allow` when a choice of the human allows, `deny` when the engine
@@ -120,12 +122,12 @@ export function engineAnswer(text, data, userHome = homedir(), now = new Date())
   try {
     const p = JSON.parse(text);
     if (p === null || typeof p !== "object" || p.hook_event_name !== "PermissionRequest" || typeof p.tool_name !== "string") return undefined;
-    const { policy, settings, damaged } = loadPolicySettings(data);
+    const { policy, settings, trusted, damaged } = loadPolicySettings(data);
     if (damaged.includes("deny")) return undefined;
     const mode = modeOf(p.permission_mode, policy);
     const cwd = typeof p.cwd === "string" ? p.cwd : "/";
-    const r = evaluate({ source: "agent", ...agentOf(p.session_id), project: path.basename(cwd), trusted: false, mode, tool: p.tool_name, input: p.tool_input, cwd, home: userHome, data }, settings);
-    if (r.decision === "ask" || (r.decision === "allow" && (HUMAN_ONLY.has(p.tool_name) || !chosen(r.rule)))) return undefined;
+    const r = evaluate({ source: "agent", ...agentOf(p.session_id), project: path.basename(cwd), trusted: sessionTrusted(trusted, p, { home: userHome, data }), mode, tool: p.tool_name, input: p.tool_input, cwd, home: userHome, data }, settings);
+    if (r.decision === "ask" || (r.decision === "allow" && (HUMAN_ONLY.has(p.tool_name) || !chosen(r)))) return undefined;
     const decision = r.decision === "allow" ? { behavior: "allow" } : { behavior: "deny", message: `ZenArch: ${r.why}`.slice(0, MAX_MESSAGE) };
     const logged = r.decision === "deny" || r.rule.startsWith("approval:");
     const entry = logged ? inboxEntry(r, { session: p.session_id, tool: p.tool_name, mode, source: "agent", hook: "PermissionRequest" }, now) : undefined;

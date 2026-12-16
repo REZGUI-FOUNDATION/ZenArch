@@ -3,16 +3,20 @@
 // itself a permission: a change is accepted only from the human source; a change asked by an agent, an
 // automation or a device is refused, audited (`autonomy.refused`) and nothing is written. Every accepted
 // change is audited (`autonomy.change`) with the rules before and after, as plain text.
+import { homedir } from "node:os";
 import { z } from "zod";
 
 import { AuditLog } from "./audit.ts";
 import { ACTION_KINDS, type AutonomyRule, describeRule } from "./autonomy.ts";
 import { readDoc, type Source, writeDoc } from "./control.ts";
+import { folderProblem } from "../sensors/trusted-folders.mjs";
 
 export const AUTONOMY_DOC = "autonomy";
 const NAME = z.string().min(1).max(200);
+/** A folder path (read by the hooks for real sessions) or the plain name of a task's project (read by requestAction). */
+const TRUSTED = z.string().min(1).max(1000);
 const Rule = z.object({ agent: NAME.optional(), project: NAME.optional(), kind: z.enum(ACTION_KINDS), decision: z.enum(["allow", "ask", "deny"]) }).strict();
-const Doc = z.object({ v: z.literal(1), rules: z.array(Rule).max(500), trustedProjects: z.array(NAME).max(200).optional() });
+const Doc = z.object({ v: z.literal(1), rules: z.array(Rule).max(500), trustedProjects: z.array(TRUSTED).max(200).optional() });
 type DocValue = z.infer<typeof Doc>;
 
 /** Thrown when a change does not come from the human. */
@@ -38,7 +42,7 @@ export function readAutonomy(home: string): AutonomyRule[] {
   return readDocValue(home).rules as AutonomyRule[];
 }
 
-/** The projects the human marked as trusted (task P4-036): there the default table allows project edits. */
+/** The projects the human marked as trusted (P4-036, P4-062): folder paths, or plain names of task projects. */
 export function readTrustedProjects(home: string): string[] {
   return readDocValue(home).trustedProjects ?? [];
 }
@@ -53,17 +57,28 @@ function human(audit: AuditLog, source: Source, now: Date): string {
   return who;
 }
 
-/** Replace the trusted project list. Same rule as the rules: only the human, every change audited. */
-export function saveTrustedProjects(home: string, source: Source, projects: unknown, now: Date = new Date()): string[] {
+/** A plain project name: no separator, and not `.`, `..`, `~` or a drive such as `D:`. */
+const isProjectName = (entry: string): boolean => !/[\\/]/.test(entry) && !/^(\.{1,2}|~|[a-z]:)$/i.test(entry);
+
+/**
+ * Replace the trusted project list. Same rule as the rules: only the human, every change audited. A new entry
+ * that is not a plain name must be a folder that can be trusted: never a drive, the home folder or a relative path.
+ */
+export function saveTrustedProjects(home: string, source: Source, projects: unknown, now: Date = new Date(), userHome: string = homedir()): string[] {
   const audit = new AuditLog(home);
   const who = human(audit, source, now);
-  const parsed = z.array(NAME).max(200).safeParse(projects);
+  const parsed = z.array(TRUSTED).max(200).safeParse(projects);
   if (!parsed.success) throw new Error(`invalid trusted projects: ${parsed.error.issues[0]?.message ?? "unknown"}`);
   const doc = readDocValue(home);
   const after = [...new Set(parsed.data)];
+  const before = doc.trustedProjects ?? [];
+  for (const entry of after) {
+    const problem = before.includes(entry) || isProjectName(entry) ? undefined : folderProblem(entry, { home: userHome, data: home });
+    if (problem !== undefined) throw new Error(problem);
+  }
   const next: DocValue = { ...doc, trustedProjects: after };
   writeDoc(home, AUTONOMY_DOC, next);
-  audit.append({ actor: who, action: "autonomy.trusted", detail: { before: doc.trustedProjects ?? [], after } }, { at: now });
+  audit.append({ actor: who, action: "autonomy.trusted", detail: { before, after } }, { at: now });
   return after;
 }
 

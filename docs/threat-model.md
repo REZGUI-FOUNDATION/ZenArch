@@ -27,7 +27,7 @@ Out of scope: an attacker who already runs code as the same user with no agent i
 | Write routes | Only the paths in `WRITE_PATHS` accept POST. Each also needs a same-origin `Origin` and `Sec-Fetch-Site`, JSON, and a 16 KiB body. Risky ones need `confirm: true` set by the board (autonomy, forget). | `src/server/write.ts`, `src/server/guard.ts` |
 | Static UI files | Served from the built folder only, path checked | `src/server/static.ts` |
 | Hook sensors | Zero-dependency scripts that Claude Code runs; input size capped, secrets redacted before writing; they fail open so a bug never blocks an agent | `src/sensors/observe.mjs`, `src/sensors/secrets.mjs` |
-| Decision hook | Prints only allow or deny, never new permissions; fails open (no answer means the native prompt) [TO VERIFY on PermissionRequest, see `src/sensors/decide.mjs`]. Not installed yet. | `src/sensors/decide.mjs` |
+| Decision hook | Prints only allow or deny, never new permissions; fails open (no answer means the native prompt, checked live on Windows 11, [decisions.md](decisions.md)). Allows only by a choice of the human, never a plan. Installed by `zenarch setup`. | `src/sensors/decide.mjs` |
 | MCP server | stdio only, no port. Every tool reply passes the send gate (S3 never leaves; S2 up to the ceiling). | `src/mcp/stdio.ts`, `src/mcp/tools.ts`, `src/core/send-gate.ts` |
 | Local model gateway | Off by default; loopback URLs only, checked again before each request; redirects refused; key file owner-only, never sent to the browser or logged. Turns pass the send gate. | `src/core/local-model-client.ts`, `src/server/assistant-route.ts` |
 | Agent company adapter | GET only, loopback only, redirects refused, timeout | `src/adapters/paperclip/client.ts` |
