@@ -5,6 +5,7 @@ import { DailyReview } from "./components/DailyReview.tsx";
 import { Captures } from "./components/Captures.tsx";
 import { ChooseAssistant } from "./components/ChooseAssistant.tsx";
 import { Command } from "./components/Command.tsx";
+import { LinkCard, LinkSay } from "./components/LinkState.tsx";
 import { JumpBox } from "./components/JumpBox.tsx";
 import { InboxView } from "./components/InboxView.tsx";
 import { NeedsTab } from "./components/NeedsTab.tsx";
@@ -32,7 +33,6 @@ import { usePrefs } from "./hooks/usePrefs.ts";
 import { useTab } from "./hooks/useTab.ts";
 import { useUpdate } from "./hooks/useUpdate.ts";
 import { groupsOf } from "./lib/arrived.ts";
-import { clock } from "./lib/format.ts";
 import { browserLang, dirOf, translate } from "./lib/i18n.ts";
 import type { Key, T } from "./lib/i18n.ts";
 import { toAsks, waitingCount } from "./lib/needs.ts";
@@ -81,9 +81,6 @@ export function App() {
     document.documentElement.lang = lang;
     document.documentElement.dir = dirOf(lang);
   }, [lang]);
-  const linkWord = live.status === "lost" && live.lostAt !== undefined
-    ? t("link.lost", { time: clock(new Date(live.lostAt).toISOString(), lang) })
-    : t(live.status === "live" ? "link.live" : live.status === "denied" ? "link.deniedShort" : "link.connecting");
   const s = live.sitrep;
   const rows = s ? toRows(s) : [];
   const sessions = rows.filter((r) => r.key.startsWith("s:")).length;
@@ -105,8 +102,10 @@ export function App() {
       <div className="min-w-0">
         {live.status === "denied" && <p role="alert" className="border-b-2 border-torii bg-raised px-4 py-3 text-sm font-semibold sm:px-6">{t("link.denied")}</p>}
         <UpdateBanner info={update} t={t} />
-        {phone ? <PhoneHeader screen={screen} link={live.status} linkWord={linkWord} needs={needs} projects={s?.sessions.map((x) => x.project) ?? []} onKept={() => void arrived.load()} t={t} /> : <TopBar tabs={tabs} tab={tab} level={prefs.level} onLevel={(level) => setPrefs({ level })} link={live.status} linkWord={linkWord}
+        {phone ? <PhoneHeader screen={screen} link={live.link} needs={needs} projects={s?.sessions.map((x) => x.project) ?? []} onKept={() => void arrived.load()} t={t} /> : <TopBar tabs={tabs} tab={tab} level={prefs.level} onLevel={(level) => setPrefs({ level })} link={live.link}
           needs={needs} onJump={() => setJump(true)} dark={dark} onTheme={() => setPrefs({ theme: dark ? "light" : "dark" })} t={t} />}
+        <LinkSay link={live.link} t={t} />
+        <LinkCard link={live.link} seenAt={live.receivedAt} onRetry={live.retry} t={t} lang={lang} />
         {jump && <JumpBox tabs={tabs} rows={rows} t={t} onClose={() => setJump(false)} />}
         {help && <ShortcutsHelp t={t} onClose={() => setHelp(false)} />}
         <main className="mx-auto max-w-[1600px] px-4 sm:px-6">
