@@ -11,6 +11,8 @@ import type { Manifest } from "./manifest.ts";
 import { resolveInside } from "./paths.ts";
 import { IsolatedPlugin } from "./plugin-host.ts";
 import { PluginSupervisor } from "./plugin-supervisor.ts";
+import { item } from "./repair/check.ts";
+import type { LiveParts } from "./repair/live.ts";
 import { type Plugin, PluginError } from "./registry.ts";
 
 export interface IsolateOptions {
@@ -21,6 +23,8 @@ export interface IsolateOptions {
   memoryMb?: number;
   /** Restart wait, for tests (plugin-supervisor.ts default). */
   backoffMs?: (n: number) => number;
+  /** Where the plugin reports its state for the health checks (P6-095). */
+  live?: LiveParts;
 }
 
 /** The plugin's own data folder: <home>/plugins-data/<name>. */
@@ -60,6 +64,14 @@ export function isolatedPlugin(manifest: Manifest, pluginDir: string, entry: str
       });
       audit.append({ actor: "zenarch", action: "plugin.isolated.start", target: manifest.name, detail: { dataDir } });
       ctx.onDispose(() => supervisor.disable());
+      const unlist = o.live?.add(`plugin:${item(manifest.name)}`, {
+        finding: () => {
+          const evidence = { state: supervisor.state, restarts: supervisor.restarts };
+          if (supervisor.gaveUp) return { state: "broken", symptom: "plugin-stopped", evidence };
+          return { state: "ok", evidence };
+        },
+      });
+      if (unlist !== undefined) ctx.onDispose(unlist);
       await supervisor.enable({ ...ctx.options });
     },
   };

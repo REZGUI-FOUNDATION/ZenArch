@@ -7,7 +7,7 @@
 // still fork it; verify() finds that. If the tail of the log is broken, append() refuses rather than fork it.
 
 import { createHash } from "node:crypto";
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
+import { appendFileSync, closeSync, existsSync, fstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync } from "node:fs";
 import { z } from "zod";
 
 import { splitLines, utcDay } from "./journal.ts";
@@ -85,10 +85,36 @@ function parseEntry(text: string): AuditEntry | string {
   return json as AuditEntry;
 }
 
+/** A clock this far behind the last entry went back; less than this passes by itself in a moment. */
+export const CLOCK_SLACK_MS = 5000;
+
+/** Why the log cannot take an entry now: its last line is damaged, or the clock is behind its last entry. */
+export type AuditProblem = { kind: "tail"; file: string; reason: string } | { kind: "clock"; file: string; last: string; aheadMs: number };
+
+/** The last line of a file, read from its end in growing pieces, so a long day costs the same as a short one. */
+function lastLine(file: string): { text: string; torn: boolean } | undefined {
+  const fd = openSync(file, "r");
+  try {
+    const { size } = fstatSync(fd);
+    if (size === 0) return undefined;
+    for (let want = 64 * 1024; ; want *= 4) {
+      const buf = Buffer.alloc(Math.min(want, size));
+      const got = buf.subarray(0, readSync(fd, buf, 0, buf.length, size - buf.length));
+      const torn = got.at(-1) !== 0x0a;
+      const body = torn ? got : got.subarray(0, -1);
+      const cut = body.lastIndexOf(0x0a);
+      if (cut >= 0 || buf.length === size) return { text: body.subarray(cut + 1).toString("utf8"), torn };
+    }
+  } finally {
+    closeSync(fd);
+  }
+}
+
 export class AuditLog {
   readonly #home: string;
   #tail: { seq: number; hash: string; ts: string } | undefined;
   #broken: string | undefined;
+  #day = "";
 
   constructor(home: string) {
     this.#home = home;
@@ -127,6 +153,15 @@ export class AuditLog {
   head(): { seq: number; hash: string } | undefined {
     this.#loadTail();
     return this.#tail && { seq: this.#tail.seq, hash: this.#tail.hash };
+  }
+
+  /** What stops append() now, or undefined. Read only; used by the health check (P6-095). */
+  problem(now: Date = new Date()): AuditProblem | undefined {
+    this.#loadTail();
+    const file = `${this.#day}.jsonl`;
+    if (this.#broken !== undefined) return { kind: "tail", file, reason: this.#broken };
+    const aheadMs = this.#tail === undefined ? 0 : Date.parse(this.#tail.ts) - now.getTime();
+    return aheadMs > CLOCK_SLACK_MS ? { kind: "clock", file, last: this.#tail!.ts, aheadMs } : undefined;
   }
 
   /** The hash of the entry with this seq, or undefined when no valid line has it. Read only. */
@@ -176,14 +211,14 @@ export class AuditLog {
     this.#tail = undefined;
     this.#broken = undefined;
     for (const day of this.#days().reverse()) {
-      const text = readFileSync(resolveInside(this.#home, `audit/${day}.jsonl`), "utf8");
-      const { lines, torn } = splitLines(text);
-      if (lines.length === 0) continue;
-      if (torn) {
+      const last = lastLine(resolveInside(this.#home, `audit/${day}.jsonl`));
+      if (last === undefined) continue;
+      this.#day = day;
+      if (last.torn) {
         this.#broken = `${day}: torn last line`;
         return;
       }
-      const entry = parseEntry(lines[lines.length - 1] as string);
+      const entry = parseEntry(last.text);
       if (typeof entry === "string") this.#broken = `${day}: ${entry}`;
       else this.#tail = { seq: entry.seq, hash: entry.hash, ts: entry.ts };
       return;
