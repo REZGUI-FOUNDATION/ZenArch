@@ -5,6 +5,7 @@ import { DailyReview } from "./components/DailyReview.tsx";
 import { ChooseAssistant } from "./components/ChooseAssistant.tsx";
 import { Command } from "./components/Command.tsx";
 import { JumpBox } from "./components/JumpBox.tsx";
+import { InboxView } from "./components/InboxView.tsx";
 import { NeedsTab } from "./components/NeedsTab.tsx";
 import { Quota } from "./components/Quota.tsx";
 import { Security } from "./components/Security.tsx";
@@ -100,6 +101,7 @@ export function App() {
           {tab === "settings" && <Settings prefs={prefs} set={setPrefs} t={t} onKeys={() => setHelp(true)} quiet={quiet} onQuiet={setQuiet} update={update} onUpdate={refreshUpdate} />}
           {chosen && tab === "command" && s && <Command s={s} live={live} now={now} t={t} lang={lang} level={prefs.level} voice={speechSupported(window as unknown as SpeechHost)} voiceOn={prefs.voice} onVoiceOn={() => setPrefs({ voice: true })} assistant={prefs.assistant} onAssistant={(assistant) => setPrefs({ assistant })} pins={pins} noticeSeen={prefs.launchNoticeSeen === true} onNoticeSeen={() => setPrefs({ launchNoticeSeen: true })} initialSession={fresh} />}
           {chosen && tab === "needs" && s && <NeedsTab s={s} live={live} t={t} lang={lang} pins={pins} />}
+          {chosen && tab === "needs" && <InboxView t={t} lang={lang} version={s?.to ?? ""} />}
           {chosen && tab === "sessions" && s && <Sessions s={s} t={t} lang={lang} pins={pins} />}
           {chosen && tab === "agents" && s && <Agents s={s} t={t} lang={lang} />}
           {chosen && tab === "agents" && <Connections t={t} lang={lang} version={s?.to ?? ""} />}

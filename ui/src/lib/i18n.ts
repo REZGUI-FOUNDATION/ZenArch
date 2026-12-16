@@ -2,6 +2,7 @@
 // The Arabic words live in i18n-ar.ts; every key must exist there, or the type check fails. "{name}" marks a value.
 
 import { ar } from "./i18n-ar.ts";
+import { arrivedEn } from "./i18n-arrived.ts";
 import { attentionEn } from "./i18n-attention.ts";
 import { botsEn } from "./i18n-bots.ts";
 import { connectEn } from "./i18n-connect.ts";
@@ -18,7 +19,7 @@ export type Lang = "en" | "ar";
 const en = {
   ...inboxEn, ...haltEn, ...phoneEn, ...policyEn, ...reviewEn, ...modeEn,
   ...wizardEn,
-  ...attentionEn, ...botsEn, ...connectEn,
+  ...arrivedEn, ...attentionEn, ...botsEn, ...connectEn,
   "tab.command": "Command",
   "tab.sessions": "Sessions",
   "tab.agents": "Agents",
