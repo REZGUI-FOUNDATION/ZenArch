@@ -17,7 +17,7 @@ export type AuditFn = (entry: { action: string; target: string; detail: unknown 
 /** Kinds that can never be turned on: their actions are L4 (deny list case D6). */
 export const LOCKED_KINDS: readonly string[] = [...SAFETY_KINDS, ...MOTION_KINDS];
 
-/** The kinds turned on; a missing or broken document means none. */
+/** The kinds turned on; a missing or wrong-shaped document means none. */
 export function readDeviceActions(home: string): DeviceKind[] {
   const doc = readDoc(home, DEVICES_DOC);
   const list = typeof doc === "object" && doc !== null ? (doc as Record<string, unknown>)["actions"] : undefined;
