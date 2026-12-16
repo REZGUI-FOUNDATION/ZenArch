@@ -9,6 +9,7 @@ import { ensureHome, zenarchHome } from "../core/paths.ts";
 import { findRunning, readServerFile, readTokenFile, removeServerFile, startUrlFor, type ServerInfo } from "../server/server-file.ts";
 import { cliBin, writeAutostart } from "./autostart.ts";
 import { banner, glyphs, tickLine, type Depth, type Glyphs } from "./banner.ts";
+import { compareVersions } from "../core/update.ts";
 import { version, type Io } from "./main.ts";
 import { openBrowser } from "./open.ts";
 import { say } from "./say.ts";
@@ -25,6 +26,8 @@ export interface StartDeps {
   /** Adds the desktop icon on the first interactive run; true if added now. */
   firstRun(home: string): boolean;
   waitMs: number;
+  /** Ends the running server, so a newer install can take its place. Not set: a running server is always kept. */
+  stop?(home: string): Promise<void>;
   /** The branded screen (P1-063): set only when stdout is a terminal. */
   screen?: () => Screen | undefined;
 }
@@ -66,7 +69,13 @@ function firstRunSetup(on: boolean): void {
 }
 
 const realDeps: StartDeps = { find: (home) => findRunning(home), spawnServer: spawnDetached, open: openBrowser, firstRun: (home) => shortcutOnFirstRun(home, firstRunSetup), waitMs: 45_000, // time for the guardian to use up its starts and show the safe page (P6-094)
-  screen: terminalScreen };
+  screen: terminalScreen,
+  stop: async () => void (await runStop([], { out: () => undefined, err: () => undefined })) };
+
+/** True when the running server is from an older ZenArch than this one: after an upgrade it would go on serving the old code. */
+export function isOlder(running: string, installed: string): boolean {
+  return /^\d+\.\d+\.\d+/.test(running) && compareVersions(installed, running) > 0;
+}
 
 /** Reuses the running server or starts one in the background, opens the browser, and returns. */
 export async function runStart(args: string[], io: Io, deps: StartDeps = realDeps): Promise<number> {
@@ -99,6 +108,11 @@ export async function runStart(args: string[], io: Io, deps: StartDeps = realDep
   if (screen) io.out(banner(screen.version, screen.depth, screen.glyphs));
   const line = (s: string): string => (screen ? tickLine(s, screen.depth, screen.glyphs) : s);
   let info = port === undefined ? await deps.find(home) : undefined;
+  if (info !== undefined && deps.stop !== undefined && isOlder(info.version, version())) {
+    io.out(line(say("upgrading", info.version, version())));
+    await deps.stop(home);
+    info = await deps.find(home); // still there: it could not be ended, so open that one
+  }
   if (info === undefined && !wait) {
     // The desktop icon: the server opens the browser itself, so the launcher can exit now.
     deps.spawnServer(home, open ? [...pass, "--open"] : pass);
