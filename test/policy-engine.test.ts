@@ -62,6 +62,7 @@ describe("policy engine (P2-032)", () => {
     assert.equal(ask("Bash", { command: "npm publish" }, g).decision, "allow", "the publish floor does not hold in godmode");
     assert.equal(ask("Edit", { file_path: "~/.claude/settings.json", old_string: "a", new_string: "b" }, g).decision, "ask");
     assert.equal(ask("mcp__shop__buy", {}, g, { spend: ["mcp__shop__buy"] }).decision, "ask");
+    assert.equal(ask("mcp__stripe__create_payment_intent", {}, g, {}).decision, "ask", "with no list: by its name");
   });
 
   it("the fixed list comes first and wins over every setting", () => {

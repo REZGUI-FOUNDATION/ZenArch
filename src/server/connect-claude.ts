@@ -109,7 +109,7 @@ export function applyConnectPlan(wanted: string, options: ConnectPlanOptions, ho
 }
 
 /** GET /api/connect-claude shows the plan and writes nothing. POST writes the plan with this id (P1-103). */
-export function connectClaudeRoute(home: string, options: ConnectPlanOptions = {}): Route {
+export function connectClaudeRoute(home: string, options: ConnectPlanOptions = {}, changed: () => void = () => undefined): Route {
   return async (req, res, url) => {
     if (url.pathname !== CONNECT_CLAUDE_PATH) return false;
     if (req.method === "GET" || req.method === "HEAD") return reply(res, 200, { ...buildConnectPlan(options), undo: undoView(home, connectFile(options)) });
@@ -126,6 +126,7 @@ export function connectClaudeRoute(home: string, options: ConnectPlanOptions = {
     const out = await requestAction({ kind: "claude.connect", target: "claude-code", params: b, source: { kind: "human" } }, { home, handlers: { "claude.connect": handler } });
     if (out.outcome === "done") {
       const r = out.result as ConnectResult;
+      if (r.written) changed();
       if (r.written) return reply(res, 200, { written: true, backup: r.backup, changes: r.changes, undo: r.undo });
       return reply(res, 409, { written: false, error: r.plan.state === "plan" ? "the settings file changed since the plan was shown" : r.plan.state === "connected" ? "Claude Code is already connected" : "the settings file cannot be used", plan: r.plan });
     }

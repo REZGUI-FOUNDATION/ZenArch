@@ -24,13 +24,14 @@ export function parsePlan(v: unknown): Plan | undefined {
   return undefined;
 }
 
-export interface Group { key: "observer" | "lock" | "decide" | "status" | "reply" | "other"; n: number }
+export interface Group { key: "moved" | "observer" | "lock" | "decide" | "status" | "reply" | "other"; n: number }
 
 /** The changes in a few plain lines: how many of each kind. `other` is what the card has no words for. Pure. */
 export function groupChanges(changes: string[]): Group[] {
-  const count = { observer: 0, lock: 0, decide: 0, status: 0, reply: 0, other: 0 };
+  const count = { moved: 0, observer: 0, lock: 0, decide: 0, status: 0, reply: 0, other: 0 };
   for (const c of changes) {
-    if (/observer hook$/.test(c)) count.observer++;
+    if (/^update .* hook path$/.test(c)) count.moved++;
+    else if (/observer hook$/.test(c)) count.observer++;
     else if (/lock hook$/.test(c)) count.lock++;
     else if (/decision hook$/.test(c)) count.decide++;
     else if (/status line/.test(c)) count.status++;
