@@ -17,7 +17,7 @@ import { startRecurring } from "../core/recurring.ts";
 import { startSecretsAudit } from "../core/secrets-audit.ts";
 import { Registry } from "../core/registry.ts";
 import { startServer } from "./http.ts";
-import type { Activity, RunningServer } from "./http.ts";
+import type { Activity, Route, RunningServer } from "./http.ts";
 import { activityRoute } from "./activity-route.ts";
 import { assistantRoute } from "./assistant-route.ts";
 import { auditRoute } from "./audit-route.ts";
@@ -86,6 +86,11 @@ export interface Serving {
   stop(): Promise<void>;
 }
 
+/** The routes a signed-in phone may reach: a short list, never the settings or the connect routes (P1-103 tests it). */
+export function phoneRoutes(home: string, uiDir: string): Route[] {
+  return [decisionsRoute(home), tasksRoute(home), inboxRoute(home), capturesRoute(home), captureSortRoute(home), staticRoute(uiDir)];
+}
+
 export async function serve(options: ServeOptions): Promise<Serving> {
   const registry = new Registry(new EventBus());
   const claude = options.projectsDir === undefined ? { home: options.home } : { home: options.home, projectsDir: options.projectsDir };
@@ -121,8 +126,8 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   // Phone access (P6-003, P6-013, P6-014): one pairing code at a time, shared by the PC card and the /pair page.
   const phoneCodes = new PairingCodes();
   const uiDir = options.uiDir ?? UI_DIR;
-  const phones = new PhoneControl(options.home, phoneCodes, () => [decisionsRoute(options.home), tasksRoute(options.home), inboxRoute(options.home), capturesRoute(options.home), captureSortRoute(options.home), staticRoute(uiDir)], (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
-  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), reviewRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), denyRoute(options.home), approvalsRoute(options.home), policyRoute(options.home), haltRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), handoffRoute(options.home), agentsRoute(options.home), locksRoute(options.home), attentionRoute(options.home), catalogRoute(), recipesRoute(options.home), phoneRoute(options.home, phoneCodes, phones), inboxRoute(options.home), capturesRoute(options.home), captureSortRoute(options.home), botsRoute(options.home), connectClaudeRoute()];
+  const phones = new PhoneControl(options.home, phoneCodes, () => phoneRoutes(options.home, uiDir), (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
+  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), reviewRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), denyRoute(options.home), approvalsRoute(options.home), policyRoute(options.home), haltRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), handoffRoute(options.home), agentsRoute(options.home), locksRoute(options.home), attentionRoute(options.home), catalogRoute(), recipesRoute(options.home), phoneRoute(options.home, phoneCodes, phones), inboxRoute(options.home), capturesRoute(options.home), captureSortRoute(options.home), botsRoute(options.home), connectClaudeRoute(options.home)];
   let restart = (): void => undefined;
   const current = options.currentVersion;
   const checker = current === undefined ? undefined : createUpdateChecker({ home: options.home, current, activity, restart: () => restart() });

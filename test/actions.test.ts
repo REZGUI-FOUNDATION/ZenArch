@@ -17,7 +17,7 @@ const bad = (v: unknown, part: string) => {
 };
 
 test("the list of kinds is closed", () => {
-  assert.deepEqual([...ACTION_KINDS], ["task.create", "task.edit", "task.move", "task.handoff", "task.report", "task.ask", "lock.take", "lock.release", "channel.send", "webhook.send", "task.delegate", "task.review"]);
+  assert.deepEqual([...ACTION_KINDS], ["task.create", "task.edit", "task.move", "task.handoff", "task.report", "task.ask", "lock.take", "lock.release", "channel.send", "webhook.send", "task.delegate", "task.review", "claude.connect"]);
   bad({ kind: "task.delete", target: T, params: {}, source: human }, "the kind is one of");
   bad({ kind: "shell.run", target: "", params: {}, source: human }, "the kind is one of");
 });
