@@ -13,14 +13,15 @@ import { placesEn } from "./i18n-places.ts";
 import { modeEn } from "./i18n-mode.ts";
 import { policyEn } from "./i18n-policy.ts";
 import { reviewEn } from "./i18n-review.ts";
+import { tasksEn } from "./i18n-tasks.ts";
 import { wizardEn } from "./i18n-wizard.ts";
 
 export type Lang = "en" | "ar";
 
 const en = {
-  ...inboxEn, ...haltEn, ...phoneEn, ...policyEn, ...reviewEn, ...modeEn,
-  ...wizardEn, ...placesEn,
-  ...arrivedEn, ...attentionEn, ...botsEn, ...connectEn,
+  ...inboxEn, ...haltEn, ...modeEn, ...policyEn, ...reviewEn, ...wizardEn,
+  ...tasksEn, ...attentionEn, ...botsEn, ...connectEn, ...phoneEn, ...arrivedEn,
+  ...placesEn,
   "tab.command": "Command",
   "tab.sessions": "Sessions",
   "tab.agents": "Agents",
