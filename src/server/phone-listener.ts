@@ -28,10 +28,11 @@ export const PHONE_COOKIE = "zenarch_phone";
 export const PAIR_PATH = "/pair";
 
 /** Paths a phone may POST to: pairing, answering a decision (P6-013), the inbox read state (P6-049), a capture
- *  (P6-064). Never a
+ *  (P6-064), the emergency stop (P6-018; it only adds safety, and resuming stays on the PC). Never a
  *  chat, a launch, autonomy, the assistant, the update, connections, phone settings or pairing codes. */
-export const PHONE_WRITE_PATHS: readonly string[] = [PAIR_PATH, "/api/decisions/answer", "/api/tasks/step/answer", "/api/inbox/read", "/api/captures", "/api/captures/sort", "/api/push"];
-/** Requests a minute per paired phone (P6-001); beyond, 429. */
+export const PHONE_WRITE_PATHS: readonly string[] = [PAIR_PATH, "/api/decisions/answer", "/api/tasks/step/answer", "/api/inbox/read", "/api/captures", "/api/captures/sort", "/api/halt", "/api/push"];
+/** Data requests a minute per paired phone (P6-001); beyond, 429. The page's own files do not count (P6-018):
+ *  opening it twice would use most of the minute, and the live stream would then be refused. */
 export const PHONE_RATE_PER_MINUTE = 60;
 
 export interface PhoneListenerOptions {
@@ -84,7 +85,7 @@ export function phoneRefusal(req: { method?: string | undefined; host?: string |
 export function phoneSitrepRoute(home: string): Route {
   return (req, res, url) => {
     if (url.pathname !== "/api/sitrep" || req.method !== "GET") return false;
-    send(res, 200, "application/json; charset=utf-8", JSON.stringify(currentSitrep(home, new Date(), false)));
+    send(res, 200, "application/json; charset=utf-8", JSON.stringify(currentSitrep(home, new Date(), false, true)));
     return true;
   };
 }
@@ -112,7 +113,7 @@ export async function startPhoneListener(options: PhoneListenerOptions): Promise
       if (req.method === "GET" && !url.pathname.startsWith("/api/")) return send(res, 401, "text/html; charset=utf-8", PAGE);
       return send(res, 401, "text/plain; charset=utf-8", "This phone is not paired, or it was revoked.\n");
     }
-    if (!allow(phone.id)) return send(res, 429, "text/plain; charset=utf-8", "Too many requests from this phone: wait a minute.\n");
+    if (url.pathname.startsWith("/api/") && !allow(phone.id)) return send(res, 429, "text/plain; charset=utf-8", "Too many requests from this phone: wait a minute.\n");
     phoneOf.set(req, phone);
     for (const route of options.routes) if (await route(req, res, url)) return;
     send(res, 404, "text/plain; charset=utf-8", "Not found.\n");
