@@ -112,6 +112,30 @@ describe("the sensor entries (P6-098)", () => {
     assert.deepEqual([t.state("sensors")?.state, t.state("sensors")?.repair], ["ok", "none"]);
   });
 
+  it("an older version's entries, with no record: the cause says this version needs more, not that something removed them", async () => {
+    const t = setup();
+    const { next } = planInstall(MINE, t.ctx.sensors);
+    delete (next["hooks"] as Record<string, unknown>)["SubagentStart"];
+    t.write(next);
+    await t.engine.round(["sensors"]);
+    assert.deepEqual([t.state("sensors")?.waits?.remedy, t.state("sensors")?.waits?.cause], ["sensors-install", "entries-new"]);
+  });
+
+  it("never takes the entries of another copy of ZenArch on this PC, also when they were ours and both switches are on", async () => {
+    const t = setup();
+    const script = path.join(t.base, "other", "src", "sensors", "observe.mjs");
+    mkdirSync(path.dirname(script), { recursive: true });
+    writeFileSync(script, "");
+    recordAccepted(t.home, t.ctx.sensors);
+    saveRepairOutside(t.home, HUMAN, "godmode");
+    const { next } = planInstall(MINE, { observe: script, statusline: t.ctx.sensors.statusline });
+    t.write(next);
+    await t.engine.round(["sensors"]);
+    assert.deepEqual(t.results(), ["sensors sensors-other-tell told"]);
+    assert.equal(t.state("sensors")?.symptom, "sensors-other-copy");
+    assert.deepEqual(t.read(), next, "nothing is written");
+  });
+
   it("one entry missing and one that names a script that is gone come back", async () => {
     for (const change of [(h: Record<string, unknown>) => void delete h["PreToolUse"], (h: Record<string, unknown>) => void (h["SessionStart"] = [{ hooks: [{ type: "command", command: 'node "/gone/src/sensors/observe.mjs"' }] }])]) {
       const t = setup();
