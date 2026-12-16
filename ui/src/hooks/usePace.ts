@@ -1,4 +1,4 @@
-// When the Agents and Sessions tabs read their extra parts again (P6-109): the register, the bots, the file locks. On a
+// When the Agents and Sessions tabs read their extra parts again (P6-120): the register, the bots, the file locks. On a
 // wide screen with every report; on a phone at most once in PHONE_PACE_MS, or a busy PC would cost it a request per event.
 import { useEffect, useRef, useState } from "react";
 import { paceWait, PHONE_PACE_MS } from "../lib/offered.ts";

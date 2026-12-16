@@ -22,7 +22,7 @@ import { currentSitrep } from "./source.ts";
 
 export const QUIET_MS = 250;
 export const MAX_WAIT_MS = 1000;
-/** Live streams one paired phone may hold at once (P6-109). */
+/** Live streams one paired phone may hold at once (P6-120). */
 export const MAX_PHONE_STREAMS = 3;
 
 /** Calls flush once a burst of pokes goes quiet, but never later than maxMs after the first poke. */

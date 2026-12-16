@@ -8,7 +8,7 @@ export const REOPEN_MS = 10_000;
 export interface Kept {
   /** End it for good. */
   stop: () => void;
-  /** The server ended it for a newer page of this phone (P6-109): stay closed until `wake`. */
+  /** The server ended it for a newer page of this phone (P6-120): stay closed until `wake`. */
   park: () => void;
   /** The page is looked at again: open a parked stream. */
   wake: () => void;
