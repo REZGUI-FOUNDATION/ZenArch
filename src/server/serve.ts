@@ -14,7 +14,10 @@ import { ensureWatchStart } from "../core/policy-watch.ts";
 import { EventBus } from "../core/events.ts";
 import { PairingBook } from "../core/pairing.ts";
 import { startRecurring } from "../core/recurring.ts";
+import { startBudgetStops } from "../core/budget-stop.ts";
+import { quotaCell } from "../core/sitrep.ts";
 import { startSecretsAudit } from "../core/secrets-audit.ts";
+import { readRateLimits } from "./source.ts";
 import { Registry } from "../core/registry.ts";
 import { startServer } from "./http.ts";
 import type { Activity, Route, RunningServer } from "./http.ts";
@@ -43,6 +46,9 @@ import { createUpdateChecker } from "./update-checker.ts";
 import { updateDisabledRoute, updateRoute } from "./update-route.ts";
 import { autonomyRoute } from "./autonomy-route.ts";
 import { policyRoute } from "./policy-route.ts";
+import { pushRoute } from "./push-route.ts";
+import { startPushWatch } from "./push-watch.ts";
+import { budgetsRoute } from "./budgets-route.ts";
 import { connectClaudeRoute, connectFile } from "./connect-claude.ts";
 import { connectUndoRoute } from "./connect-claude-undo.ts";
 import { liveTokenReader } from "./server-file.ts";
@@ -88,9 +94,15 @@ export interface Serving {
   stop(): Promise<void>;
 }
 
+/** The shared 5-hour limit in percent, when the status line reports it (for the stop budgets, P4-041). */
+function fiveHour(home: string): number | undefined {
+  const cell = quotaCell(readRateLimits(home));
+  return cell.recorded ? cell.fiveHourPct : undefined;
+}
+
 /** The routes a signed-in phone may reach: a short list, never the settings or the connect routes (P1-103 tests it). */
 export function phoneRoutes(home: string, uiDir: string): Route[] {
-  return [decisionsRoute(home), tasksRoute(home), inboxRoute(home), capturesRoute(home), captureSortRoute(home), staticRoute(uiDir)];
+  return [decisionsRoute(home), tasksRoute(home), inboxRoute(home), capturesRoute(home), captureSortRoute(home), pushRoute(home), staticRoute(uiDir)];
 }
 
 export async function serve(options: ServeOptions): Promise<Serving> {
@@ -121,6 +133,8 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   const schedulerAudit = new AuditLog(options.home);
   const recurring = startRecurring(options.home, (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
   // Files an agent wrote with a secret in them (P4-060): one audit entry per journal line, once a minute.
+  const pushes = startPushWatch(options.home);
+  const budgets = startBudgetStops(options.home, (e) => schedulerAudit.append({ actor: "zenarch", ...e }), () => fiveHour(options.home));
   const secrets = startSecretsAudit(options.home, (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
   const port = options.port;
   const activity: Activity = { inFlight: 0, lastEnd: 0 };
@@ -129,7 +143,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   const phoneCodes = new PairingCodes();
   const uiDir = options.uiDir ?? UI_DIR;
   const phones = new PhoneControl(options.home, phoneCodes, () => phoneRoutes(options.home, uiDir), (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
-  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), reviewRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), denyRoute(options.home), approvalsRoute(options.home), policyRoute(options.home), haltRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), handoffRoute(options.home), agentsRoute(options.home), locksRoute(options.home), attentionRoute(options.home), catalogRoute(), recipesRoute(options.home), phoneRoute(options.home, phoneCodes, phones), inboxRoute(options.home), capturesRoute(options.home), captureSortRoute(options.home), botsRoute(options.home), connectClaudeRoute(options.home), connectUndoRoute(options.home, () => connectFile())];
+  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), reviewRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), denyRoute(options.home), approvalsRoute(options.home), policyRoute(options.home), budgetsRoute(options.home), haltRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), handoffRoute(options.home), agentsRoute(options.home), locksRoute(options.home), attentionRoute(options.home), catalogRoute(), recipesRoute(options.home), phoneRoute(options.home, phoneCodes, phones), inboxRoute(options.home), capturesRoute(options.home), captureSortRoute(options.home), botsRoute(options.home), connectClaudeRoute(options.home), connectUndoRoute(options.home, () => connectFile())];
   let restart = (): void => undefined;
   const current = options.currentVersion;
   const checker = current === undefined ? undefined : createUpdateChecker({ home: options.home, current, activity, restart: () => restart() });
@@ -170,6 +184,8 @@ export async function serve(options: ServeOptions): Promise<Serving> {
       policyInbox.stop();
       recurring.stop();
       secrets.stop();
+      pushes.stop();
+      budgets.stop();
       stream.close();
       await server.close();
       for (const name of ["openclaw", "paperclip", "claude-code"]) if (registry.state(name) === "enabled") await registry.disable(name);
