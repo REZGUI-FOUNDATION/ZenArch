@@ -213,6 +213,12 @@ The theme follows the operating system (light or dark), with a manual switch in 
 - **The sign:** a short link under the title in the top bar, only when a part is weak or broken, or a repair waits. Nothing is shown while all is well.
 - On the PC only. The phone layout and a paired phone never show it, and the live stream never sends it to a phone.
 
+### Help develop ZenArch
+- A place in Settings, on the PC only: what is shared and what never is, the three choices (ask me each time, always share, never), and what was sent with its link. The words are in `ui/src/lib/i18n-share.ts`.
+- **Always share** asks first. The dialog says that each repair becomes public under your GitHub name, the limit a week, and how to turn it off. Why nothing is sent by itself now (no GitHub tool, not signed in, the limit, a rule) is written under the choice.
+- **One card at most**, here and nowhere else. It shows the exact file, and the title and the reason can be changed; the file on the card follows them. **Share now** opens the filled-in page on GitHub, where the last button is yours. **Not now** and **Never** take the card away. A file that is too long for an address gets a Copy button and the steps.
+- The Health page has one quiet line that leads here, only while a repair is offered or a sending was not looked at yet.
+
 ## Connection
 - The header of both layouts says the state in one word with its shape: Connecting, Live, Lost, Repairing, Restored, Needs you, Signed out, Stopped. The place keeps one width, so nothing in the bar moves.
 - While there is no connection, a card under the header says it in a sentence: "Connection lost, try 2 of 3", then "ZenArch is repairing itself", then what you can do. **Retry** tries at once and shows "Trying..." for at least half a second. The card lies over the page and pushes nothing.

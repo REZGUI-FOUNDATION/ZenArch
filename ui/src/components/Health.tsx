@@ -9,6 +9,7 @@ import { ANSWER, inOrder, RETRY } from "../lib/health.ts";
 import type { Health as View, Part, Waiting } from "../lib/health.ts";
 import { causeText, evidenceText, faultText, kindOfState, originText, partName, resultWord, stateText, tipText, willText } from "../lib/health-words.ts";
 import type { Lang, T } from "../lib/i18n.ts";
+import { hasNews, offerOf, wantShare } from "../lib/share.ts";
 import { HealthLessons } from "./HealthLessons.tsx";
 import { HealthOutside } from "./HealthOutside.tsx";
 import { Facts, Failed, main, quiet, Section } from "./HealthParts.tsx";
@@ -64,6 +65,7 @@ export function Health({ h, onHealth, t, lang }: { h: View | undefined; onHealth
           <HealthLessons h={h} act={act} onSaid={setSaid} t={t} lang={lang} />
           <HealthShared h={h} act={act} t={t} />
           <HealthOutside h={h} act={act} t={t} />
+          {hasNews(h.share) && <p className="mt-6 text-sm"><a href="#settings" onClick={wantShare} className="underline underline-offset-2 hover:text-torii">{t(offerOf(h.share!) === undefined ? "share.hint.sent" : "share.hint")}</a></p>}
         </>
       )}
     </section>

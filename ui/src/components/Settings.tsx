@@ -1,5 +1,6 @@
 // Settings (phase 1): language with full right-to-left Arabic, and the theme. Stored in this browser only.
 import type { Lang, T } from "../lib/i18n.ts";
+import type { Health } from "../lib/health.ts";
 import type { SetPrefs } from "../hooks/usePrefs.ts";
 import { useState } from "react";
 import { ASSISTANTS, TABS } from "../lib/prefs.ts";
@@ -24,6 +25,7 @@ import { VoiceSetting } from "./VoiceSetting.tsx";
 import { beep } from "../lib/sound.ts";
 import { ReportProblem } from "./ReportProblem.tsx";
 import { InstallWizard } from "./InstallWizard.tsx";
+import { ShareSetting } from "./ShareSetting.tsx";
 
 export function Choice<V extends string>({ legend, value, options, onPick, bare, named }: { legend: string; value: V; options: [V, string][]; onPick: (v: V) => void; bare?: boolean; /** A heading above already shows the legend: say it to a screen reader only. */ named?: boolean }) {
   return (
@@ -41,7 +43,7 @@ export function Choice<V extends string>({ legend, value, options, onPick, bare,
   );
 }
 
-export function Settings({ prefs, set, t, onKeys, update, onUpdate, quiet, onQuiet, on }: { /** Where this page runs; undefined until the server answered. A paired phone gets only what it can use (P6-121). */ on: "pc" | "phone" | undefined; prefs: Prefs; set: SetPrefs; t: T; onKeys: () => void; update?: UpdateInfo | undefined; onUpdate?: () => void; quiet: Quiet; onQuiet: (q: Quiet) => void }) {
+export function Settings({ prefs, set, t, lang, health, onHealth, onKeys, update, onUpdate, quiet, onQuiet, on }: { lang: Lang; /** Not on the phone layout, so the part that needs it shows nothing there. */ health: Health | undefined; onHealth: (h: Health) => void; /** Where this page runs; undefined until the server answered. A paired phone gets only what it can use (P6-121). */ on: "pc" | "phone" | undefined; prefs: Prefs; set: SetPrefs; t: T; onKeys: () => void; update?: UpdateInfo | undefined; onUpdate?: () => void; quiet: Quiet; onQuiet: (q: Quiet) => void }) {
   const [saveFailed, setSaveFailed] = useState(false);
   const pickUpdate = (mode: UpdateMode) => void postMode(mode).then((r) => { setSaveFailed(!r.ok); if (r.ok) onUpdate?.(); });
   const pickLang = (v: Lang | "auto") => set(v === "auto" ? { lang: undefined } : { lang: v });
@@ -69,6 +71,7 @@ export function Settings({ prefs, set, t, onKeys, update, onUpdate, quiet, onQui
       <LeadCapSetting t={t} />
       <GuardianSetting t={t} />
       <p className="border-b border-hairline py-5 text-sm max-sm:hidden"><a href="#health" className="underline underline-offset-2 hover:text-torii">{t("health.settings")}</a></p>
+      <ShareSetting health={health} onHealth={onHealth} t={t} lang={lang} />
       <PolicyLists t={t} />
       <VoiceSetting t={t} on={prefs.voice} onChange={(voice) => set({ voice })} />
       </>}

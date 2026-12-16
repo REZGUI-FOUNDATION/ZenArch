@@ -76,8 +76,10 @@ export function willText(remedy: string, h: Health, t: T): string {
   const own = word(t, "do", remedy);
   if (own !== undefined) return own;
   const steps = stepsOf(h, remedy);
-  return steps === undefined ? t("health.waits.unknown", { id: remedy }) : t("health.waits.steps", { steps: steps.map((s) => word(t, "will", s) ?? s).join(t("health.waits.then")) });
+  return steps === undefined ? t("health.waits.unknown", { id: remedy }) : willSteps(steps, t);
 }
+/** The same sentence from the steps alone. */
+export const willSteps = (steps: readonly string[], t: T): string => t("health.waits.steps", { steps: steps.map((s) => word(t, "will", s) ?? s).join(t("health.waits.then")) });
 
 export const originText = (w: Pick<Waiting, "origin">, t: T): string | undefined => (w.origin === "core" ? undefined : t(`health.waits.${w.origin}`));
 export const stepText = (step: string, t: T): string => word(t, "step", step) ?? step;
