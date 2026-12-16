@@ -13,6 +13,8 @@ import { newIncident, writeIncident } from "./incident.ts";
 import type { Incident, IncidentResult } from "./incident.ts";
 import { decideRepair, levelOf, REPAIR_SOURCE } from "./levels.ts";
 import type { RepairLevel } from "./levels.ts";
+import { inOrder } from "./learning.ts";
+import { recordOutcome, scoreOf } from "./lessons.ts";
 import { diagnose, REMEDIES } from "./remedies.ts";
 import type { Remedy } from "./remedies.ts";
 import { STEP_FUNCTIONS } from "./steps.ts";
@@ -54,7 +56,7 @@ type Try = { result: IncidentResult; steps: Incident["steps"]; after: Incident["
 export class RepairEngine {
   readonly #ctx: CheckContext;
   readonly #health: Health;
-  readonly #remedies: readonly Remedy[];
+  readonly remedies: readonly Remedy[];
   readonly #steps: Readonly<Record<string, Step>>;
   readonly #confirmMs: number;
   readonly #memory = new Map<string, Memory>();
@@ -71,7 +73,7 @@ export class RepairEngine {
   constructor(ctx: CheckContext, health: Health, options: EngineOptions = {}) {
     this.#ctx = ctx;
     this.#health = health;
-    this.#remedies = options.remedies ?? REMEDIES;
+    this.remedies = options.remedies ?? REMEDIES;
     this.#steps = options.steps ?? STEP_FUNCTIONS;
     this.#confirmMs = options.confirmMs ?? CONFIRM_MS;
   }
@@ -166,7 +168,7 @@ export class RepairEngine {
         this.#memory.set(p.part, m);
       }
       if (this.#aside.has(p.part) || m.waiting !== undefined) return;
-      const all = diagnose(p, this.#remedies);
+      const all = inOrder(diagnose(p, this.remedies), scoreOf(this.#ctx.home, this.#ctx.now()));
       const r = all.find((x) => !m.used.has(x.id));
       if (all.length === 0) return; // an unknown fault is shown as it is (P6-101)
       if (r === undefined) return this.#setAside(p, m, "remedies");
@@ -222,6 +224,8 @@ export class RepairEngine {
     if (done !== undefined) {
       this.#write(p, m, r, done, allowed, out.rule, ms());
       m.used.add(r.id);
+      // Only what the check measured is a lesson: a check that could not look says nothing about the remedy.
+      if (done.after?.symptom !== "check-failed" && done.after?.symptom !== "check-slow") recordOutcome(this.#ctx.home, p.symptom!, r, done.result === "repaired", this.#ctx.now());
       if (done.result === "repaired") this.#memory.delete(p.part); // the same fault later is a new incident
       return done.result !== "repaired";
     }
@@ -239,11 +243,11 @@ export class RepairEngine {
    * the line has nowhere to go. It takes the same decision, and the first entry of the new segment is its line.
    */
   async #request(p: PartState, r: Remedy, source: Source, run: () => Promise<IncidentResult>): Promise<ActionOutcome> {
-    const action = { kind: "repair.run", target: p.part, params: { remedy: r.id, steps: r.steps }, source };
+    const action = { kind: "repair.run", target: p.part, params: { remedy: r.id, steps: r.steps, symptom: p.symptom }, source };
     if (p.part !== "audit") return requestAction(action, { home: this.#ctx.home, now: this.#ctx.now(), handlers: { "repair.run": run } });
     const envelope = checkEnvelope(action);
     if ("error" in envelope || r.steps.length !== 1 || r.steps[0] !== "audit.segment") return { outcome: "refused", rule: "params", why: "only a new segment repairs the audit log" };
-    const verdict = decideRepair(this.#ctx.home, envelope);
+    const verdict = decideRepair(this.#ctx.home, envelope, this.#ctx.now());
     if (verdict.decision !== "allow") return { outcome: verdict.decision === "ask" ? "asks" : "refused", rule: verdict.rule, why: verdict.why };
     return { outcome: "done", rule: verdict.rule, result: await run() };
   }

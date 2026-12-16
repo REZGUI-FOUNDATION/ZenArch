@@ -81,8 +81,8 @@ function projectOf(home: string, a: ActionEnvelope): string | undefined {
   return readTasks(home).tasks.find((t) => t.id === a.target)?.project;
 }
 
-function decide(home: string, a: ActionEnvelope): PolicyDecision {
-  if (a.kind === "repair.run") return decideRepair(home, a);
+function decide(home: string, a: ActionEnvelope, now: Date): PolicyDecision {
+  if (a.kind === "repair.run") return decideRepair(home, a, now);
   const loaded = loadPolicySettings(home);
   if (loaded.damaged.length > 0) return { decision: "deny", level: "L4", kind: "call-mcp-tool", rule: "settings", why: `Refused: the ${loaded.damaged.join(", ")} settings are damaged.` };
   const project = projectOf(home, a);
@@ -119,7 +119,7 @@ export async function requestAction(input: unknown, ctx: ActionContext): Promise
   try {
     const bus = ctx.bus ?? new EventBus();
     const refusal = await bus.bail<z.infer<typeof ACTION_REQUEST.schema>, GuardRefusal>(ACTION_REQUEST, { kind: env.kind, target: env.target, source: env.source, fields: Object.keys(env.params) });
-    verdict = refusal !== undefined ? { decision: "deny", rule: "guard", why: `Refused: ${String(refusal.refuse).slice(0, 300)}.` } : decide(home, env);
+    verdict = refusal !== undefined ? { decision: "deny", rule: "guard", why: `Refused: ${String(refusal.refuse).slice(0, 300)}.` } : decide(home, env, now);
   } catch {
     verdict = { decision: "deny", rule: "error", why: "Refused: the policy check failed." };
   }
