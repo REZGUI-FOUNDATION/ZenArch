@@ -48,7 +48,7 @@ ZenArch (say "Zen-Arc") is **a harness, not a model**: a local web cockpit where
 > **Found what you were looking for?** One screen for all your AI agents and agent companies. No API keys. Nothing runs in secret, and what matters waits for your yes. A light core that runs on an old laptop, an open plugin system, and a public map that already covers bots, phone, memory, a marketplace, your home and your devices. If you were about to build this yourself: build it here, as a plugin, credited by name.
 
 > [!NOTE]
-> **Early, being built in the open.** Phase 0 (proofs) is done. Phase 1 (read-only operations picture) is built. **0.1.0 is a public preview:** install it, run `zenarch demo`, and tell us what breaks. Many buttons are visible but marked with the phase that brings them. See [ROADMAP.md](ROADMAP.md).
+> **A public preview, built in the open.** Phases 1 to 6 are built: the picture, decisions, orders and tasks, hardening, wider command, and the phone. They still need weeks of real use before 1.0. Install it, run `zenarch demo`, and tell us what breaks. What was not tried live yet is listed under [What works today](#what-works-today).
 
 > **The core is MIT and free, forever.** Anyone can use it, and anyone can help build it.
 
@@ -60,6 +60,23 @@ ZenArch (say "Zen-Arc") is **a harness, not a model**: a local web cockpit where
 - **Runs on a weak PC.** Files, hooks, SQLite and a watcher that spends no tokens. No Postgres, Redis or Docker in the core.
 
 <p align="center"><img src="docs/assets/diagrams/promise.svg" width="100%" alt="The ZenArch promise, four pillars: native with no keys; you decide; everything is a plugin; light, for everyone."></p>
+
+## What works today
+| You can | More |
+|---|---|
+| See every Claude Code session and agent company on one screen, with what waits for you first | [ui.md](docs/ui.md) |
+| Answer permission requests from the cockpit, with the risk and the effect of each one | [decisions.md](docs/decisions.md) |
+| Set what an agent may do: a fixed deny list, your own lists, trusted folders, normal mode and godmode | [policy.md](docs/policy.md), [autonomy.md](docs/autonomy.md) |
+| Stop everything with one button | [halt.md](docs/halt.md) |
+| Give a goal, hand it to a lead session, and get a report with proof | [tasks.md](docs/tasks.md), [delegation.md](docs/delegation.md) |
+| Chat with a Claude Code session or with a local model | [chat.md](docs/chat.md), [local-model.md](docs/local-model.md) |
+| Connect more tools: Paperclip, OpenClaw, ACP, stdio, HTTP and REST bridges | [adapters.md](docs/adapters.md), [openclaw.md](docs/openclaw.md) |
+| Open the cockpit on your phone in your own network, and answer there (off until you pair) | [phone.md](docs/phone.md) |
+| Get and send messages: Telegram, webhooks, one inbox | [channels.md](docs/channels.md), [webhooks.md](docs/webhooks.md) |
+| Set budgets, back up, restore, and forget one session | [budgets.md](docs/budgets.md), [backup.md](docs/backup.md) |
+| Let ZenArch repair itself, learn which repairs work, and share one if you agree | [self-repair.md](docs/self-repair.md) |
+
+**Not tried live yet.** The tests pass on Windows, macOS and Linux, but nobody has used these for real: a physical phone, a real Telegram bot, sharing a repair on GitHub, and the desktop icon and autostart on macOS and Linux. If you try one, [tell us](https://github.com/REZGUI-FOUNDATION/ZenArch/issues/new/choose).
 
 ## Why ZenArch
 Your work is spread across many AI tools: coding agents in terminals, agent companies with their own task boards, chat apps, files. Each one asks you to come to it. You lose time switching, and you miss what is waiting for your decision.
@@ -76,14 +93,14 @@ ZenArch does **not** replace your tools. It reads them, directs them, and brings
 <p align="center"><img src="docs/assets/diagrams/how-it-works.svg" alt="How ZenArch works: your agents report through small adapters; ZenArch turns every signal into one situation report; what needs a human decision goes to Needs you, everything else is summarized; you decide and every action is logged." width="800"></p>
 
 ## The whole map
-<p align="center"><img src="docs/assets/diagrams/growing.svg" width="100%" alt="The gateway keeps growing: phase 0 done, phase 1 being built now, version 1.0 at the end of phase 5, then phone and bots, chains of agents, the marketplace, then life, home, devices and scale, and beyond that one gateway between people and every machine."></p>
+<p align="center"><img src="docs/assets/diagrams/growing.svg" width="100%" alt="The gateway keeps growing: phases 0 to 6 are built, 1.0 comes when phases 1 to 5 have been used and checked, then chains of agents, the marketplace, then life, home, devices and scale, and beyond that one gateway between people and every machine."></p>
 
 Everything below is already on the public map, in order. Nothing is hidden for later.
 
 | Family | What joins | When |
 |---|---|---|
-| AI agents | Coding agents, agent companies, the situation report, "needs you", decisions, orders | Version 1.0 (phases 1 to 5) |
-| Field and channels | Phone (same web page), Telegram first, webhooks, one inbox, a bots registry | Phase 6 |
+| AI agents | Coding agents, agent companies, the situation report, "needs you", decisions, orders | Built, in preview (phases 1 to 5) |
+| Field and channels | Phone (same web page), Telegram first, webhooks, one inbox, a bots registry | Built, in preview (phase 6) |
 | Chain of command | Multi-level delegation, teams, review gate, receipts, model choice per role | Phase 7 |
 | Headquarters | Second Brain (Markdown memory, graph), tool radar, open plugin registry, ready-made profiles, domain packs | Phase 8 |
 | Life and the physical world | Mail, calendar, voice, then home, cameras, energy, network and vehicles: observe first, then limited actions with your approval | Phase 9 |
@@ -169,7 +186,7 @@ Your data folder `~/.zenarch` stays until you delete it yourself.
 Developers: `npm ci`, then `npm test`. `npm run zenarch -- <command>` runs the CLI from the sources.
 
 ## How it is built
-<p align="center"><img src="docs/assets/diagrams/architecture.svg" alt="ZenArch architecture: you, in command, use a browser (later a paired phone or a server); the local core on 127.0.0.1 (loader, event bus, policy engine, audit log, storage) loads plugins that connect to orchestrators, harnesses, providers and bots. Full text below." width="800"></p>
+<p align="center"><img src="docs/assets/diagrams/architecture.svg" alt="ZenArch architecture: you, in command, use a browser (or a paired phone, later a server); the local core on 127.0.0.1 (loader, event bus, policy engine, audit log, storage) loads plugins that connect to orchestrators, harnesses, providers and bots. Full text below." width="800"></p>
 
 <details>
 <summary>Full text: architecture, stack and the layers under ZenArch</summary>
@@ -193,11 +210,11 @@ ZenArch is **one universal local web app**, not one app per operating system.
 
 - **Stack (locked 11/12/2026).** Node.js 24 LTS (minimum) and TypeScript. Storage is the built-in `node:sqlite` as a rebuildable index, plus append-only JSONL event files, under `~/.zenarch`. The interface is React 19 + Tailwind 4 with shadcn-style components, built with Vite into static files that the server serves. No Next.js server, no Electron, no `better-sqlite3` or `node-pty` in the core.
 - **Everything is a plugin.** The core is five parts: loader, event bus, policy engine, audit log and storage. Adapters, tabs and sensors are plugins with declared permissions that the core enforces. The policy engine and the deny list are never plugins.
-- **Secrets redaction (Phase 1).** Secrets are redacted before anything is stored or displayed, starting in the first phase.
-- **The browser is the only platform (decided 11/12/2026).** Everything you see and use runs in a web page, so ZenArch works wherever a browser works. There are no native desktop apps (no Electron, no Tauri). A small Node.js core service runs next to your agents (same code on Windows, macOS and Linux) because hooks and session files are local. A phone uses the same page later, in its browser or installed as a PWA.
+- **Secrets redaction.** Secrets are redacted before anything is stored or displayed.
+- **The browser is the only platform (decided 11/12/2026).** Everything you see and use runs in a web page, so ZenArch works wherever a browser works. There are no native desktop apps (no Electron, no Tauri). A small Node.js core service runs next to your agents (same code on Windows, macOS and Linux) because hooks and session files are local. A phone uses the same page, in its browser or installed as a PWA.
 - **Everything is a Plugin.** The core stays tiny (plugin loader, event bus, policy engine, audit, storage). Tabs, adapters, leads and sensors are plugins. Shape ZenArch to your own philosophy with ready-made profiles, or build your own; the most requested community plugins can be adopted into the official bundle (with their authors, under MIT).
 - **Local by default.** The server binds to `127.0.0.1`. Nothing is reachable from outside unless you turn it on.
-- **Phone access (planned, Phase 3).** The same page, opened from your phone after device pairing. Remote access is off until paired; it fails closed.
+- **Phone access.** The same page, opened from your phone after device pairing, in your own network. It is off until you turn it on and pair. See [docs/phone.md](docs/phone.md).
 - **Server deployment (planned).** The same app can run on a server you control. Binding beyond `127.0.0.1` will require authentication.
 
 ### The layers under ZenArch, by role
@@ -231,7 +248,7 @@ Every new tool joins through one small adapter plugin and a minimal contract: **
 6. **Build small.** A few sections first; a new one only when the previous one is used.
 7. **Manual, then assisted, then automatic.** No task becomes automatic before the first two steps.
 8. **The human sees everything.** No hidden orders; every action is logged.
-9. **Privacy fails closed.** If the allowed path breaks, ZenArch stops and warns; it never sends data elsewhere silently. No telemetry. The app never auto-updates itself.
+9. **Privacy fails closed.** If the allowed path breaks, ZenArch stops and warns; it never sends data elsewhere silently. No telemetry. ZenArch updates itself only if you turn that on.
 10. **No "done" without evidence.** Facts are kept apart from assumptions.
 11. **Light, for everyone.** The core runs on a weak laptop. Heavy features are optional add-ons.
 12. **Rolling development.** We use ZenArch while we build it; essentials before extras.

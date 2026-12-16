@@ -1,6 +1,6 @@
 // The sidebar of the app shell (#88): the mark, the tabs in groups with their counts, and the road
 // ahead (greyed items with the roadmap phase that brings them, nothing hidden: ROADMAP rule 12).
-import { Activity, Bot, Brain, Compass, Inbox, Gauge, KanbanSquare, MessageSquareReply, Network, Settings2, ShieldCheck, SquareTerminal } from "lucide-react";
+import { Activity, Bot, Brain, Compass, Inbox, Gauge, KanbanSquare, Network, Settings2, ShieldCheck, SquareTerminal } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { Key, T } from "../lib/i18n.ts";
 import type { TabId } from "../lib/prefs.ts";
@@ -13,9 +13,8 @@ const GROUPS: { title?: Key; tabs: TabId[] }[] = [
   { title: "nav.watch", tabs: ["sessions", "agents", "tasks", "quota"] },
   { title: "nav.trust", tabs: ["health", "security", "settings"] },
 ];
-// Phases from ROADMAP.md (version 1 and after 1.0 tables).
+// What is not built yet, with its phase in ROADMAP.md.
 const ROAD: { key: Key; icon: LucideIcon; phase: number }[] = [
-  { key: "road.decisions", icon: MessageSquareReply, phase: 2 },
   { key: "road.models", icon: Bot, phase: 7 },
   { key: "road.brain", icon: Brain, phase: 8 },
 ];
