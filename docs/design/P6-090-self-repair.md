@@ -27,7 +27,7 @@ When something in ZenArch breaks, the human finds out late and repairs it by han
 |---|---|---|---|
 | 0 Read | Try again, check, diagnose | alone | alone |
 | 1 Parts of ZenArch | Restart the server, a plugin or an adapter | alone, recorded | alone, recorded |
-| 2 Files of ZenArch | Rebuild the index, start a new audit segment, bring back the last good settings | alone after a copy, then a notice | the same |
+| 2 Files of ZenArch | Remove a damaged index, start a new audit segment, bring back the last good settings | alone after a copy, then a notice | the same |
 | 3 Outside ZenArch | Put back ZenArch's own sensor entries in the agent tool's settings, start a local agent company | asks | alone after a copy, then a notice |
 | 4 Never | Loosen a protection, the deny lists, permissions, autonomy, trusted folders, keys, spending; delete a log; end an agent session | refused | refused |
 
@@ -85,7 +85,20 @@ One loop per part, one remedy at a time: **watch, diagnose, plan, act, verify, r
 
 `audit verify` answers 3 for a chain that holds across an explained break, 1 for a broken one and 0 for a whole one. A break is explained only when it is what a crash leaves: one last line that is not JSON or lost its end. A changed entry, a second damaged line, known entries that are gone, or an old file that changed later stay 1 ([audit.md](../audit.md)). This repair alone does not pass through `requestAction`, because its audit line has nowhere to go: it takes the same decision, and the first entry of the new segment is its line.
 
-**First remedies:** server down (guardian), index rebuild, audit segment, clock went back, sensors missing (level 3), isolated plugin off (one clean start, then set aside), adapter silent (slower tries, then "start it yourself" or level 3), disk almost full (tell the human, never delete), control document damaged (the table in [control-state.md](../control-state.md), "A damaged document": made again, brought back strict, or asked).
+**First remedies.** What has a live effect in the running server today, and what waits for a user:
+
+| Fault | Remedy | Level | Live today |
+|---|---|---|---|
+| Server down | The guardian | 1 | With P6-093 |
+| Audit log: damaged last line, clock that went back | A new segment | 2 | Yes |
+| Control document damaged | Made again, brought back strict, or asked: the table in [control-state.md](../control-state.md), "A damaged document" | 2 or asks | Yes |
+| Sensor entries missing, partly missing or moved | Put back the entries the human accepted at the setup; new or changed entries always ask. Only the hooks, never the status line or a permission | 3 | Yes |
+| Adapter silent | One more try, fewer polls (down to one in four), then tell the human to start the tool | 0 | Yes |
+| Sensors silent, settings not readable, disk almost full | Tell the human. Nothing is deleted | - | Yes |
+| Isolated plugin off | One clean start; if it does not stay up, set aside | 1 | No: `zenarch serve` loads no third-party plugin yet |
+| Index damaged | Removed; the next reader builds it from the journal | 2 | No: nothing in the server reads `index.db` yet |
+
+Sensors that the human removed (`zenarch setup --remove`, the undo of the connect card, `zenarch uninstall`) are a choice and not a fault: `control/sensors-accepted.json` remembers it. It holds a hash of the accepted entries, no path.
 
 ## Part 4: incidents and the Health page
 Each repair leaves one incident: part, symptoms, cause, remedy, result, time taken, what the human decided. No message content, no secret, no path outside the data home. Kept in the journal as `repair.incident`.

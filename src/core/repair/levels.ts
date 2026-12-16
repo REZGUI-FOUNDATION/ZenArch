@@ -14,15 +14,15 @@ interface Step { level: RepairLevel; asks?: true }
 
 export const STEPS: Readonly<Record<string, Step>> = Object.freeze({
   "adapter.retry": { level: 0 },
-  "adapter.slow": { level: 1 },
   "plugin.start": { level: 1 },
-  "index.rebuild": { level: 2 },
+  "index.remove": { level: 2 },
   "audit.segment": { level: 2 },
   "document.own": { level: 2 },
   "document.safe": { level: 2 },
   "document.uncut": { level: 2 },
   "document.restore": { level: 3, asks: true },
   "sensors.restore": { level: 3 },
+  "sensors.install": { level: 3, asks: true },
 });
 
 export const levelOf = (steps: readonly string[]): RepairLevel =>
@@ -78,7 +78,7 @@ export function decideRepair(home: string, a: ActionEnvelope): PolicyDecision {
   if (policy.decision === "ask" && policy.rule.startsWith("autonomy:") && !human) return say("ask", policy.rule, policy.why);
   if (level < 3) return say("allow", "repair-level", `Allowed: a repair of level ${level} inside ZenArch.`);
   if (human) return say("allow", "repair-level", "Allowed: the human said yes to this repair.");
-  if (steps.some((s) => STEPS[s]!.asks === true)) return say("ask", "repair-level", "Asks: nothing proves that the copy is not looser than what you had.");
+  if (steps.some((s) => STEPS[s]!.asks === true)) return say("ask", "repair-level", "Asks: nothing proves that you accepted exactly this before.");
   if (outsideAlone(home)) return say("allow", "repair-level", "Allowed: you let ZenArch put its own entries back in godmode.");
   return say("ask", "repair-level", "Asks: this repair changes something outside ZenArch.");
 }
