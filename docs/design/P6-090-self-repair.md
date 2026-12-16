@@ -85,7 +85,7 @@ One loop per part, one remedy at a time: **watch, diagnose, plan, act, verify, r
 
 `audit verify` answers 3 for a chain that holds across an explained break, 1 for a broken one and 0 for a whole one. A break is explained only when it is what a crash leaves: one last line that is not JSON or lost its end. A changed entry, a second damaged line, known entries that are gone, or an old file that changed later stay 1 ([audit.md](../audit.md)). This repair alone does not pass through `requestAction`, because its audit line has nowhere to go: it takes the same decision, and the first entry of the new segment is its line.
 
-**First remedies:** server down (guardian), index rebuild, audit segment, clock went back, sensors missing (level 3), isolated plugin off (one clean start, then set aside), adapter silent (slower tries, then "start it yourself" or level 3), disk almost full (tell the human, never delete), control document damaged (bring back the last good copy, only when it is not looser than the damaged one can be shown to be; otherwise ask).
+**First remedies:** server down (guardian), index rebuild, audit segment, clock went back, sensors missing (level 3), isolated plugin off (one clean start, then set aside), adapter silent (slower tries, then "start it yourself" or level 3), disk almost full (tell the human, never delete), control document damaged (the table in [control-state.md](../control-state.md), "A damaged document": made again, brought back strict, or asked).
 
 ## Part 4: incidents and the Health page
 Each repair leaves one incident: part, symptoms, cause, remedy, result, time taken, what the human decided. No message content, no secret, no path outside the data home. Kept in the journal as `repair.incident`.
