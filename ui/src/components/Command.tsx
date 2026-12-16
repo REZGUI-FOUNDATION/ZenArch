@@ -37,9 +37,9 @@ import { Welcome } from "./Welcome.tsx";
 import { isFirstRun } from "../lib/welcome.ts";
 import { StatTiles } from "./StatTiles.tsx";
 
-interface Props { s: Sitrep; live: LiveState; now: number; t: T; lang: Lang; level: Level; voice: boolean; voiceOn: boolean; onVoiceOn: () => void; assistant: Assistant | undefined; onAssistant: (a: Assistant) => void; pins: Pins; noticeSeen: boolean; onNoticeSeen: () => void; /** A session to select at once (just started from the first screen). */ initialSession?: string | undefined }
+interface Props { s: Sitrep; live: LiveState; now: number; t: T; lang: Lang; level: Level; voice: boolean; voiceOn: boolean; onVoiceOn: () => void; assistant: Assistant | undefined; onAssistant: (a: Assistant) => void; pins: Pins; noticeSeen: boolean; onNoticeSeen: () => void; /** A session to select at once (just started from the first screen). */ initialSession?: string | undefined; /** False on a paired phone: its listener has no chat routes (P6-005). */ canChat?: boolean }
 
-export function Command({ s, live, now, t, lang, level, voice, voiceOn, onVoiceOn, assistant, onAssistant, pins, noticeSeen, onNoticeSeen, initialSession }: Props) {
+export function Command({ s, live, now, t, lang, level, voice, voiceOn, onVoiceOn, assistant, onAssistant, pins, noticeSeen, onNoticeSeen, initialSession, canChat = true }: Props) {
   const rows = pinFirst(toRows(s), pins.pinned, (r) => r.session);
   const [picked, setPicked] = useState<string | undefined>(initialSession);
   const row = rows.find((r) => r.session !== undefined && r.session === picked);
@@ -58,10 +58,10 @@ export function Command({ s, live, now, t, lang, level, voice, voiceOn, onVoiceO
   const [newChat, setNewChat] = useState(0);
   const tools = <ChatTools newChat={newChat} t={t} target={target} localEnabled={local.enabled} onAssistant={onAssistant} session={selected} live={chat.live} names={names}
     onSession={setPicked} threads={threads} noticeSeen={noticeSeen} onNoticeSeen={onNoticeSeen} cwd={target === "local" ? null : chat.cwd} />;
-  const bar = <CommandBar t={t} lang={lang} chat={chat} local={local} voice={voice} voiceOn={voiceOn} onVoiceOn={onVoiceOn} onNewChat={() => setNewChat((n) => n + 1)} onSession={setPicked} target={target} tools={tools} usage={<UsageLine t={t} lang={lang} quota={s.quota} line={chat.line} now={now} />} thread={threads.thread} onAssistant={onAssistant}
+  const bar = !canChat ? <p className="border-t border-hairline py-4 text-sm text-stone">{t("places.noChat")}</p> : <CommandBar t={t} lang={lang} chat={chat} local={local} voice={voice} voiceOn={voiceOn} onVoiceOn={onVoiceOn} onNewChat={() => setNewChat((n) => n + 1)} onSession={setPicked} target={target} tools={tools} usage={<UsageLine t={t} lang={lang} quota={s.quota} line={chat.line} now={now} />} thread={threads.thread} onAssistant={onAssistant}
     {...(selected !== undefined ? { session: selected } : {})} {...(name !== undefined ? { name } : {})} />;
   const top = <StatTiles counts={tally(rows)} needs={waitingCount(s, live.decisions)} oldest={oldestWait(s.needsYou.map((x) => x.waitingMs))} quota={s.quota} t={t} lang={lang} />;
-  const welcome = isFirstRun(s) && <Welcome t={t} assistant={assistant} onPick={onAssistant} />;
+  const welcome = canChat && isFirstRun(s) && <Welcome t={t} assistant={assistant} onPick={onAssistant} />;
   const [brief, setBrief] = useState(false);
   const closeBrief = useCallback(() => setBrief(false), []);
   const feed = useActivity(s.to);

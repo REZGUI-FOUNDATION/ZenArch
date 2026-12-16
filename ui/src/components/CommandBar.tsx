@@ -93,7 +93,7 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
   const waiting = !isLocal && isWaiting(messages, Date.now());
 
   return (
-    <div className={`sticky bottom-0 z-30 bg-gradient-to-t from-paper from-60% to-transparent pt-4 pb-3 max-sm:bg-paper max-sm:bg-none max-sm:pt-2 ${drag ? "rounded-xl outline-2 outline-dashed outline-torii" : ""}`}
+    <div className={`sticky bottom-(--bar) z-20 bg-gradient-to-t from-paper from-60% to-transparent pt-4 pb-3 max-sm:bg-paper max-sm:bg-none max-sm:pt-2 ${drag ? "rounded-xl outline-2 outline-dashed outline-torii" : ""}`}
       onDragOver={(e) => { if (capable && e.dataTransfer.types.includes("Files")) { e.preventDefault(); setDrag(true); } }}
       onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDrag(false); }}
       onDrop={(e) => { setDrag(false); if (capable && e.dataTransfer.files.length > 0) { e.preventDefault(); att.add([...e.dataTransfer.files]); } }}>

@@ -12,7 +12,8 @@ import { Dialog } from "./Dialog.tsx";
 const POLL_MS = 5000;
 const pill = "flex min-h-9 items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors active:scale-[0.97]";
 
-export function StopButton({ t }: { t: T }) {
+/** `compact`: the short word and a 44 px target, for the phone's top bar (P6-005). */
+export function StopButton({ t, compact = false }: { t: T; compact?: boolean }) {
   const [halted, setHalted] = useState(false);
   const [onPc, setOnPc] = useState(false); // a paired phone stops; resuming is done on the PC
   const [asking, setAsking] = useState(false);
@@ -53,15 +54,15 @@ export function StopButton({ t }: { t: T }) {
   }
   return (
     <>
-      <button type="button" onClick={() => { setWhy(undefined); setAsking(true); }} className={`${pill} border-torii bg-raised text-ink hover:bg-sunken`}>
-        <OctagonX size={16} strokeWidth={1.75} aria-hidden /><span>{t("halt.button")}</span>
+      <button type="button" onClick={() => { setWhy(undefined); setAsking(true); }} aria-label={compact ? t("halt.button") : undefined} className={`${pill} border-torii bg-raised text-ink hover:bg-sunken ${compact ? "min-h-11 shrink-0" : ""}`}>
+        <OctagonX size={16} strokeWidth={1.75} aria-hidden /><span>{t(compact ? "halt.short" : "halt.button")}</span>
       </button>
       {asking && (
         <Dialog title={t("halt.title")} closeLabel={t("halt.cancel")} onClose={() => setAsking(false)}>
           <p className="text-sm">{t("halt.body")}</p>
           {why !== undefined && <p role="alert" className="mt-2 text-sm text-torii">{t("halt.failed", { why })}</p>}
           <div className="mt-4 flex justify-end">
-            <button ref={confirm} type="button" onClick={stop} disabled={busy} className="min-h-10 rounded-md border-2 border-torii bg-ink px-4 text-sm font-semibold text-paper disabled:opacity-50">{t("halt.confirm")}</button>
+            <button ref={confirm} type="button" onClick={stop} disabled={busy} className="min-h-10 max-sm:min-h-12 max-sm:w-full rounded-md border-2 border-torii bg-ink px-4 text-sm font-semibold text-paper disabled:opacity-50">{t("halt.confirm")}</button>
           </div>
         </Dialog>
       )}

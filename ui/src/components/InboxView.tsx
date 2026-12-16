@@ -1,13 +1,12 @@
-// The inbox view (P6-045), under the Needs-you list: everything that arrived in one list, each item once, with
+// The inbox view (P6-045), under the Needs-you list, and a place of its own on a phone (P6-005): everything that arrived in one list, each item once, with
 // a filter by channel. Three groups: to do (answered in the list above), unread, read. Titles only, masked by
 // the server's send gate. Marking read or unread is the human's; a failure says so and changes nothing.
-import { useCallback, useEffect, useState } from "react";
-import { channelsOf, fetchArrived, filterChannel, groupsOf, markArrived, splitChannel } from "../lib/arrived.ts";
-import type { Arrived, ArrivedItem } from "../lib/arrived.ts";
+import { useState } from "react";
+import type { ArrivedState } from "../hooks/useArrived.ts";
+import { channelsOf, filterChannel, groupsOf, markArrived, splitChannel } from "../lib/arrived.ts";
+import type { ArrivedItem } from "../lib/arrived.ts";
 import { clock } from "../lib/format.ts";
 import type { Key, Lang, T } from "../lib/i18n.ts";
-
-const POLL_MS = 15_000;
 
 export const channelWord = (id: string, t: T): string => {
   const { family, name } = splitChannel(id);
@@ -20,22 +19,15 @@ function Row({ item, t, lang, onMark }: { item: ArrivedItem; t: T; lang: Lang; o
       <span className="rounded-full border border-hairline px-2 text-xs">{t(`arrived.kind.${item.kind}` as Key)}</span>
       <span className="min-w-0 flex-1 break-words font-semibold"><bdi>{item.title}</bdi></span>
       <span className="text-xs text-stone"><bdi>{channelWord(item.channel, t)}</bdi> · {clock(item.at, lang)}</span>
-      {!item.todo && <button type="button" onClick={() => onMark(item)} className="min-h-9 rounded-md border border-strong px-3 text-xs hover:border-ink">{item.read ? t("arrived.markUnread") : t("arrived.markRead")}</button>}
+      {!item.todo && <button type="button" onClick={() => onMark(item)} className="min-h-9 max-sm:min-h-11 rounded-md border border-strong px-3 text-xs hover:border-ink">{item.read ? t("arrived.markUnread") : t("arrived.markRead")}</button>}
     </li>
   );
 }
 
-export function InboxView({ t, lang, version }: { t: T; lang: Lang; version: string }) {
-  const [data, setData] = useState<Arrived>();
-  const [failed, setFailed] = useState(false);
+export function InboxView({ t, lang, arrived }: { t: T; lang: Lang; arrived: ArrivedState }) {
+  const { data, failed, load } = arrived;
   const [channel, setChannel] = useState<string>();
   const [why, setWhy] = useState<string>();
-  const load = useCallback(() => fetchArrived().then((a) => { if (a) { setData(a); setFailed(false); } else setFailed(true); }), []);
-  useEffect(() => {
-    void load();
-    const timer = setInterval(() => void load(), POLL_MS);
-    return () => clearInterval(timer);
-  }, [load, version]);
   const mark = async (i: ArrivedItem) => {
     const r = await markArrived(i.id, !i.read);
     setWhy(r.ok ? undefined : r.why);
@@ -46,7 +38,7 @@ export function InboxView({ t, lang, version }: { t: T; lang: Lang; version: str
   const g = groupsOf(shown);
   const chip = (id: string | undefined, label: string) => (
     <button key={id ?? "all"} type="button" role="radio" aria-checked={channel === id} onClick={() => setChannel(id)}
-      className={`min-h-9 whitespace-nowrap rounded-full px-3 text-sm ${channel === id ? "bg-raised font-semibold text-ink shadow-[0_0_0_1px_var(--hairline)]" : "text-stone hover:text-ink"}`}>{label}</button>
+      className={`min-h-9 max-sm:min-h-11 whitespace-nowrap rounded-full px-3 text-sm ${channel === id ? "bg-raised font-semibold text-ink shadow-[0_0_0_1px_var(--hairline)]" : "text-stone hover:text-ink"}`}>{label}</button>
   );
   const group = (key: "todo" | "unread" | "read", items: ArrivedItem[]) => items.length > 0 && (
     <section key={key} aria-label={t(`arrived.${key}` as Key)} className="mt-4">
@@ -56,7 +48,7 @@ export function InboxView({ t, lang, version }: { t: T; lang: Lang; version: str
     </section>
   );
   return (
-    <section aria-labelledby="arrived-title" className="border-t border-hairline py-6">
+    <section aria-labelledby="arrived-title" className="border-t border-hairline py-6 max-sm:border-t-0 max-sm:py-4">
       <h2 id="arrived-title" className="text-lg font-semibold">{t("arrived.title")}</h2>
       <p className="mt-1 text-sm text-stone">{t("arrived.hint")}</p>
       {data === undefined ? <p className="mt-3 text-sm text-stone">{failed ? t("arrived.failed") : t("arrived.loading")}</p> : (
