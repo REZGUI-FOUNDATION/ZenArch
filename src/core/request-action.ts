@@ -14,6 +14,7 @@ import { delegateChild } from "./delegate.ts";
 import { defineEvent, EventBus } from "./events.ts";
 import { handoffHandler } from "./handoff.ts";
 import { askHandler } from "./ask.ts";
+import { decideRepair } from "./repair/levels.ts";
 import { reportHandler } from "./report.ts";
 import { createTask, editTask, moveTask, readTasks } from "./tasks.ts";
 import { reviewTask } from "./send-back.ts";
@@ -78,6 +79,7 @@ function projectOf(home: string, a: ActionEnvelope): string | undefined {
 }
 
 function decide(home: string, a: ActionEnvelope): PolicyDecision {
+  if (a.kind === "repair.run") return decideRepair(home, a);
   const loaded = loadPolicySettings(home);
   if (loaded.damaged.length > 0) return { decision: "deny", level: "L4", kind: "call-mcp-tool", rule: "settings", why: `Refused: the ${loaded.damaged.join(", ")} settings are damaged.` };
   const project = projectOf(home, a);
