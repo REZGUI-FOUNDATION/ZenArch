@@ -17,9 +17,11 @@ import { DESTINATIONS, gate } from "../src/core/sensitivity.ts";
 import { PHONE_WRITE_PATHS, PHONE_COOKIE, phoneHost, startPhoneListener } from "../src/server/phone-listener.ts";
 import { PushWatch } from "../src/server/push-watch.ts";
 import { phoneRoutes } from "../src/server/serve.ts";
+import { isNeedsTap } from "../ui/src/lib/push.ts";
 
 const human = { kind: "human" } as const;
-const now = new Date(Date.now() + 1000);
+// A minute ahead: pairing writes its audit line at the real time, and a slow runner can need more than a second before that.
+const now = new Date(Date.now() + 60_000);
 const GOOD = "https://fcm.googleapis.com/fcm/send/abc123";
 const fresh = () => mkdtempSync(path.join(tmpdir(), "zen-push-"));
 const pair = (home: string, name = "phone") => {
@@ -147,7 +149,7 @@ describe("when a push goes out", () => {
     let count = 1;
     const sent: string[] = [];
     let t = now.getTime();
-    const watch = new PushWatch(home, { count: () => count, post: async (url) => { sent.push(url); return 201; }, now: () => new Date(t) });
+    const watch = new PushWatch(home, { count: () => ({ count }), post: async (url) => { sent.push(url); return 201; }, now: () => new Date(t) });
     assert.equal(await watch.tick(), false);
     const { phone } = pair(home);
     setPush(home, phone.id, GOOD, now);
@@ -199,9 +201,10 @@ describe("the service worker shows a fixed notification and asks the cockpit for
     const handlers: Record<string, Handler> = {};
     const shown: { title: string; options: Record<string, unknown> }[] = [];
     const fetched: string[] = [];
-    const self = { location: { origin: "https://pc.example" }, skipWaiting: () => undefined, addEventListener: (t: string, f: Handler) => (handlers[t] = f), registration: { showNotification: async (title: string, options: Record<string, unknown>) => void shown.push({ title, options }) } };
+    const clients = { log: [] as string[], open: [] as object[], matchAll: async () => clients.open, openWindow: async (u: string) => void clients.log.push(`open ${u}`) };
+    const self = { clients, location: { origin: "https://pc.example" }, skipWaiting: () => undefined, addEventListener: (t: string, f: Handler) => (handlers[t] = f), registration: { showNotification: async (title: string, options: Record<string, unknown>) => void shown.push({ title, options }) } };
     runInNewContext(readFileSync(new URL("../ui/public/sw.js", import.meta.url), "utf8"), { self, caches: {}, URL, Response, Promise, Set, Array, String, fetch: (u: string) => { fetched.push(u); return answer(); } });
-    return { handlers, shown, fetched };
+    return { handlers, shown, fetched, clients };
   };
   const push = async (handlers: Record<string, Handler>) => { const waits: Promise<unknown>[] = []; handlers["push"]?.({ waitUntil: (p: Promise<unknown>) => waits.push(p) }); await Promise.all(waits); };
 
@@ -219,6 +222,17 @@ describe("the service worker shows a fixed notification and asks the cockpit for
     const { handlers, shown } = load(async () => { throw new TypeError("offline"); });
     await push(handlers);
     assert.deepEqual([shown[0]?.title, shown[0]?.options["body"]], ["ZenArch needs you", ""]);
+  });
+
+  it("a tap brings the open page to the front and sends it to Needs you; with no page it opens one there (P6-120)", async () => {
+    const { handlers, clients } = load(async () => new Response("{}"));
+    const tap = async () => { const waits: Promise<unknown>[] = []; handlers["notificationclick"]?.({ notification: { close: () => undefined }, waitUntil: (p: Promise<unknown>) => waits.push(p) }); await Promise.all(waits); };
+    await tap();
+    assert.deepEqual(clients.log, ["open /#needs"]);
+    clients.open.push({ postMessage: (m: unknown) => clients.log.push(isNeedsTap(m) ? "needs" : "?"), focus: async () => clients.log.push("focus") });
+    await tap();
+    assert.deepEqual(clients.log, ["open /#needs", "needs", "focus"]);
+    assert.equal(isNeedsTap({ other: 1 }), false);
   });
 
   it("a push carries no data: the handler never reads event.data", async () => {

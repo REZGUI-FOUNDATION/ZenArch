@@ -4,24 +4,27 @@ import { arrivedAr } from "./i18n-arrived.ts";
 import { attentionAr } from "./i18n-attention.ts";
 import { botsAr } from "./i18n-bots.ts";
 import { budgetsAr } from "./i18n-budgets.ts";
+import { captureAr } from "./i18n-capture.ts";
 import { connectAr } from "./i18n-connect.ts";
+import { guardianAr } from "./i18n-guardian.ts";
 import { haltAr } from "./i18n-halt.ts";
 import { inboxAr } from "./i18n-inbox.ts";
+import { linkAr } from "./i18n-link.ts";
 import { phoneAr } from "./i18n-phone.ts";
+import { placesAr } from "./i18n-places.ts";
 import { modeAr } from "./i18n-mode.ts";
 import { policyAr } from "./i18n-policy.ts";
 import { pushAr } from "./i18n-push.ts";
 import { reviewAr } from "./i18n-review.ts";
 import { tasksAr } from "./i18n-tasks.ts";
+import { trustedAr } from "./i18n-trusted.ts";
+import { whyAr } from "./i18n-why.ts";
 import { wizardAr } from "./i18n-wizard.ts";
 
 export const ar: Record<Key, string> = {
-  ...inboxAr, ...haltAr, ...policyAr, ...pushAr, ...reviewAr, ...wizardAr, ...attentionAr,
-  ...botsAr, ...connectAr, ...budgetsAr, ...modeAr, ...tasksAr, ...phoneAr,
-  ...arrivedAr,
-...phoneAr,
-  ...modeAr, ...wizardAr, ...arrivedAr, ...attentionAr, ...botsAr, ...connectAr,
-  ...tasksAr,
+  ...linkAr, ...guardianAr, ...inboxAr, ...haltAr, ...modeAr, ...policyAr, ...reviewAr, ...wizardAr,
+  ...tasksAr, ...attentionAr, ...botsAr, ...connectAr, ...phoneAr, ...arrivedAr,
+  ...placesAr, ...captureAr, ...pushAr, ...budgetsAr, ...whyAr, ...trustedAr,
   "tab.command": "القيادة",
   "tab.sessions": "الجلسات",
   "tab.agents": "الوكلاء",
@@ -77,10 +80,6 @@ export const ar: Record<Key, string> = {
   "state.needs": "يحتاجك",
   "state.autorun": "تشغيل تلقائي",
   "state.paused": "موقوف",
-  "link.connecting": "جارٍ الاتصال",
-  "link.live": "مباشر",
-  "link.lost": "انقطع الاتصال عند {time}. هذه آخر صورة.",
-  "link.deniedShort": "خرجت من الجلسة",
   "link.denied": "رفض ZenArch هذا المتصفح: أُلغي تسجيل دخوله أو انتهت صلاحيته. اكتب zenarch في الطرفية لتفتح لوحة القيادة وأنت داخل من جديد.",
   "level.seat": "القيادة المركزية",
   "level.ops": "غرفة العمليات",
@@ -198,6 +197,7 @@ export const ar: Record<Key, string> = {
   "conn.refuse": "رفض",
   "nav.label": "الأقسام",
   "level.label": "مستوى العرض",
+  "settings.onPc": "بقية الإعدادات على الحاسوب. يعرض هذا الهاتف ما يستطيع استعماله.",
   "settings.local": "تُحفظ في هذا المتصفح فقط. لا يُرسل شيء إلى أي مكان.",
   "settings.language": "اللغة",
   "settings.browser": "لغة المتصفح",

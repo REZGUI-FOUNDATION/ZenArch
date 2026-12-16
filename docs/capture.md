@@ -7,14 +7,23 @@ A capture is a photo, a screenshot, a voice note or a link that you keep in one 
 
 | Kind | Accepted | Checked by | Limit |
 |---|---|---|---|
-| `photo`, `screenshot` | PNG, JPEG, WebP | the first bytes, not the name | 10 MiB |
+| `photo`, `screenshot` | PNG, JPEG, WebP, HEIC | the first bytes, not the name | 10 MiB |
 | `voice` | Ogg, MP4 audio, WAV, MP3 | the first bytes | 20 MiB |
 | `link` | one `http` or `https` address and an optional note | the address is parsed | 2000 characters, 4 KiB with the note |
 
 - **Where:** `<home>/captures/<id>/`, owner-only: the file and a small `<id>.json` with the kind, size, time, label, project and source (`pc`, or `phone:<id>`). Captures are in the backup like the rest of the data home.
 - **Label:** S2 (private). A link or note that holds a secret is S3 and the note is hidden. A capture goes to an agent only when you hand it on, through the send gate.
 - **Routes:** `POST /api/captures` (a file as the raw body with `kind` and `name` in the query, or a link as JSON `{ url, note? }`), `GET /api/captures` (the list, with a suggestion for each unsorted one), `GET /api/captures/<id>` (the file, for the cockpit). A paired phone may add and sort captures.
+- **HEIC:** the photo format of some phones is kept as it came, and offered as a file with no picture, because not every browser shows it.
 - **Audit:** `capture.add` and `capture.sort` hold the id, kind, size and project, never a link, a note or a file name.
+
+### From the phone
+Below 640 px the top bar has a + button, "Keep something": take a photo, choose an image, choose a voice note, or type a link with a note. It is kept at once; then ZenArch asks for the project. The suggestion is already chosen, the projects of your sessions are next to it, and "Another project" takes a name. Nothing is put in a project before you press the button. A voice note is a file from the phone's own recorder: ZenArch does not record. A paired phone reads project folder names, never a full path.
+
+### Kept things, the list
+**Kept things** (from the inbox, and from More on a phone) shows every capture, newest first, 20 at a time: its kind, its age, its project or "no project", and a small picture for PNG, JPEG and WebP. **Choose a project** or **Change project** sorts it at any time, and **Take it out of the project** undoes that.
+
+Opening is safe by kind: a picture opens in a new tab; a voice note or a HEIC photo is saved as a file, never played or run by ZenArch; a link opens in a new tab without telling the site where you came from. A link that holds a secret is shown with the secret hidden and cannot be opened. The address is `#captures`.
 
 ### Sorting into a project
 A new capture has no project and shows in the inbox as unread. You pick the project; ZenArch only suggests one, in this order, first match wins:
