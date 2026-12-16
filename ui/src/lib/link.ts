@@ -4,8 +4,8 @@
 // live (P6-120): it makes no tries, and goes on when the human looks at it. Times are the client's clock in ms. No DOM, no timer here.
 
 export type Phase = "connecting" | "live" | "lost" | "repairing" | "repaired" | "needs" | "denied" | "parked";
-/** Why ZenArch was started again, from GET /api/guardian (P6-093), or "unknown". */
-export type Cause = "crashed" | "no-heartbeat" | "start-failed" | "unknown";
+/** Why ZenArch was started again, from GET /api/guardian (P6-093); "stopped" when it had said goodbye; or "unknown". */
+export type Cause = "crashed" | "no-heartbeat" | "start-failed" | "stopped" | "unknown";
 /** silent: nobody answers. safe: the safe page answers (P6-094). busy: ZenArch answers "wait", as to a phone that asked too often. */
 export type Failure = "silent" | "safe" | "busy";
 
@@ -21,13 +21,15 @@ export interface Link {
   since?: number;
   /** Only when repaired. */
   cause?: Cause;
-  /** Only when the human is needed. */
-  why?: "silent" | "safe";
+  /** Only when the human is needed. stopped: ZenArch said goodbye, so nothing is wrong (P6-111). */
+  why?: "silent" | "safe" | "stopped";
 }
 
 export type LinkEvent =
   | { type: "open"; cause: Cause }
   | { type: "lost"; at: number }
+  /** The server said that the human stops it. */
+  | { type: "stopped"; at: number }
   | { type: "try" }
   | { type: "failed"; at: number; failure: Failure }
   /** The human pressed Retry, or the PC, the page or the network came back. */
@@ -52,15 +54,18 @@ export function nextLink(s: Link, e: LinkEvent): Link {
     case "denied":
       return { phase: "denied", tries: 0, trying: false };
     case "open":
-      return s.phase === "connecting" || s.phase === "live" || s.phase === "parked" ? { phase: "live", tries: 0, trying: false } : { phase: "repaired", tries: 0, trying: false, cause: e.cause };
+      return s.phase === "connecting" || s.phase === "live" || s.phase === "parked" ? { phase: "live", tries: 0, trying: false } : { phase: "repaired", tries: 0, trying: false, cause: s.why === "stopped" ? "stopped" : e.cause };
     case "parked":
       return { phase: "parked", tries: 0, trying: false };
     case "settled":
       return s.phase === "repaired" ? { phase: "live", tries: 0, trying: false } : s;
     case "lost":
       return down(s) ? s : { phase: "lost", tries: 0, trying: false, since: e.at };
+    case "stopped":
+      return { phase: "needs", tries: 0, trying: false, why: "stopped", since: e.at };
     case "again":
       if (s.phase === "parked") return { ...s, ...(e.byHuman === true ? { asked: true } : {}) };
+      if (s.why === "stopped") return { ...s, since: e.at, ...(e.byHuman === true ? { asked: true } : {}) };
       return down(s) ? { phase: "lost", tries: 0, trying: s.trying, since: e.at, ...(e.byHuman === true ? { asked: true } : {}) } : s;
     case "try":
       return { ...s, trying: true };
@@ -69,6 +74,7 @@ export function nextLink(s: Link, e: LinkEvent): Link {
       // The pages of one phone share its limit: a waiting page that is told "wait" goes on waiting, it lost nothing.
       if (e.failure === "busy" && s.phase === "parked") return { ...s, trying: false, asked: false };
       if (e.failure === "busy") return { ...s, phase: down(s) ? s.phase : "lost", trying: false, asked: false, since: s.since ?? e.at };
+      if (s.why === "stopped") return { ...s, trying: false, asked: false }; // still stopped: nothing to count
       const since = s.since ?? e.at;
       const tries = s.tries + 1;
       const base = { tries, trying: false, since };

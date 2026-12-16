@@ -1,6 +1,8 @@
 // The inbox view's data (P6-045, design docs/design/P6-041-inbox.md): GET /api/inbox, the channels to filter by,
 // the three groups and the read mark. Pure apart from fetch. The titles come masked from the server; the screen
 // never shows a body.
+import { OFFLINE, whyOf } from "./why.ts";
+
 export type ItemKind = "decision" | "step" | "message" | "webhook" | "capture";
 export interface ArrivedItem { id: string; kind: ItemKind; channel: string; title: string; at: string; label: string; todo: boolean; read: boolean }
 export interface Arrived { items: ArrivedItem[]; more: number }
@@ -40,8 +42,7 @@ export function groupsOf(items: readonly ArrivedItem[]): { todo: ArrivedItem[]; 
 export type MarkResult = { ok: true } | { ok: false; why: string };
 
 async function fail(res: Response): Promise<string> {
-  const body = (await res.json().catch(() => undefined)) as { error?: unknown } | undefined;
-  return typeof body?.error === "string" ? body.error : `HTTP ${res.status}`;
+  return whyOf(res.status, await res.json().catch(() => undefined));
 }
 
 export async function fetchArrived(doFetch: typeof fetch = fetch): Promise<Arrived | undefined> {
@@ -58,7 +59,7 @@ export async function markArrived(id: string, read: boolean, doFetch: typeof fet
   try {
     const res = await doFetch("/api/inbox/read", { method: "POST", cache: "no-store", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, read }) });
     return res.ok ? { ok: true } : { ok: false, why: await fail(res) };
-  } catch (e) {
-    return { ok: false, why: (e as Error).message };
+  } catch {
+    return { ok: false, why: OFFLINE };
   }
 }

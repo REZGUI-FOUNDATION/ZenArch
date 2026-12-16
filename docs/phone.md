@@ -26,7 +26,7 @@ Up to 10 phones can be paired. ZenArch keeps only a hash of each phone's sign-in
 | answer a step that waits for you | start a chat, or change autonomy, the policy or any connection |
 | turn its own notifications on or off | change anything for another phone |
 | mark an inbox item read or unread | turn phone access on, or pair or revoke a phone |
-| keep a photo, an image, a voice note or a link ([capture.md](capture.md)), and pick its project | change the capture rules |
+| keep a photo, an image, a voice note or a link ([capture.md](capture.md)), see what you kept, and pick its project | change the capture rules |
 | press **Stop** ([halt.md](halt.md)) | resume after a stop: that is done on the PC |
 
 Every answer passes the same checks as one from the PC. The audit log names the phone: `phone:<id>` ([audit.md](audit.md)). The screens are described in [ui.md](ui.md), "The phone layout".

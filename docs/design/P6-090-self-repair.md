@@ -154,10 +154,26 @@ Plain counts, no model:
 - **Undo.** One call: a promotion goes back to where it began, a demotion back to the core table. Undoing a promotion also works while everything is stopped.
 - **Where lessons come from.** The engine writes them from what the check measured, never from the journal or a text. Agents cannot write the file (D2) or call the route (D3). A damaged file teaches nothing, and the core table alone decides. Each change of state is one audit line, `repair.lesson`.
 
-Not built yet: the early warning (P6-110).
+- **Early warning** (P6-110, `src/core/repair/warnings.ts`). The same part, symptom and cause for the third time in the last 14 days is in `warnings` of `GET /api/health`, also when each repair worked. A time counts when it was repaired, or when the fault is there now. A fault that went away by itself does not count, because a restart in the middle of a fault looks the same. It starts nothing. `POST /api/policy/repair/warning` with `part`, `symptom` and `cause` marks it as seen, and the count starts again.
 
 ## Part 6: an unknown fault
 No cause matches: ZenArch writes a short summary (redacted by the secret scanner) and shows it whole on a card. With a yes it goes to the lead session as untrusted text through the send gate. The answer is a draft of a remedy built only from the fixed steps. It is tried on a copy of the data, then shown, then added after another yes.
+
+**As built** (P6-101: `src/core/repair/unknown.ts` asks, `src/core/repair/learned.ts` keeps what came back):
+- **What counts as unknown.** Nothing matches the fault and it lasted ten minutes, or every repair was tried and the fault is still there or came back. Not a fault whose repair you refused, by a no or by a rule.
+- **Told first.** The Health page shows the fault with the exact text. Sending needs the hash of that text, so what you read is what goes out. It never sends alone, also not in godmode.
+- **The way.** One task, the hand-off to a live session you marked as lead, and that session's report: the same actions, policy and audit lines as any other task. ZenArch starts no session and no model. With no lead, or none connected, it says so and offers nothing.
+- **The report needs your rule.** Without an autonomy rule that lets this session call a tool of ZenArch, the policy stops its report, as for every hand-off. The view says so (`canReport` of each lead), and the question stays open until you allow it.
+- **What leaves.** The part, the symptom, the codes and numbers of the check, the repairs that were tried, and the lists of steps and causes. The send gate looks at it, and a path in it stops the sending.
+- **What comes back** is text. Only one block of JSON with a cause, steps and conditions can become a repair, and it passes the checker of a shared repair ([P6-091](P6-091-shared-learning.md)): level 2 at most, the steps of that part only, no step that always asks, no policy document. The level comes from the core table. Anything else is kept as words, and nothing runs.
+- **Then it asks,** at every level, with the origin `local`. The yes that runs it also keeps it; a no takes it away. It asks each time until you promote it (part 5).
+- **Changed from the first design:** no try on a copy of the data. A plugin or an adapter has no copy, and the normal try already checks the result and puts back what it can.
+- **What it can cure today is little.** The list of steps is short, so many answers will be words only. New steps come with a release, never from an answer.
+
+| Route | Does |
+|---|---|
+| `GET /api/policy/repair/unknown` | `{ faults, leads, waits, asks, learned, damaged }`. Also `unknown` in `GET /api/health` and in the event `health` |
+| `POST /api/policy/repair/unknown` | `op`: `send` (`part`, `sha256`, `lead`), `later` (`part`, quiet for a day), `forget` (`id` of a learned repair). The person on the PC only, never a phone, never an agent (D3) |
 
 ## Tests
 Each fault has a test that causes it, then sees it repaired or rolled back. A remedy that lies about its success is caught by the check. A loop of faults ends set aside. Levels: level 3 asks in normal mode; level 4 is refused in both modes.

@@ -21,12 +21,16 @@ export const SHARE_AFTER = 5;
 /** A lesson keeps its newest 20 results, so no honest file counts more. */
 const MAX_COUNT = 20;
 
-const CAUSES: ReadonlySet<string> = new Set(REMEDIES.map((r) => r.cause));
-const PART_OF: Readonly<Partial<Record<Symptom, Area>>> = Object.freeze({
+export const CAUSES: ReadonlySet<string> = new Set(REMEDIES.map((r) => r.cause));
+/** The part each symptom belongs to; a check that could not look belongs to none. */
+export const PART_OF: Readonly<Partial<Record<Symptom, Area>>> = Object.freeze({
   "disk-low": "disk", "disk-full": "disk", "audit-tail-damaged": "audit", "audit-clock-back": "audit", "document-damaged": "control", "index-unreadable": "index",
   "sensors-missing": "sensors", "sensors-partial": "sensors", "sensors-moved": "sensors", "sensors-silent": "sensors", "settings-unreadable": "sensors", "plugin-stopped": "plugin", "adapter-silent": "adapter",
 });
 const areaOfStep = (step: string): string => (step.startsWith("document.") ? "control" : step.split(".", 1)[0]!);
+const sharable = (step: string): boolean => levelOf([step]) <= 2 && STEPS[step]!.asks !== true && step !== "document.safe";
+/** The steps a repair that is not the core's own may use for this part. Pure. */
+export const stepsFor = (area: string): string[] => Object.keys(STEPS).filter((s) => areaOfStep(s) === area && sharable(s));
 
 const line = z.string().min(3).max(200);
 const count = z.number().int().min(0).max(MAX_COUNT);
@@ -122,6 +126,31 @@ export const platform = (): Platform => ({ os: process.platform === "win32" ? "w
 
 const words = (code: string): string => code.replace(/[.-]/g, " ");
 
+/** What a repair is: everything else in the file is counted or computed. */
+export type RepairCore = Pick<SharedRepair, "symptom" | "cause" | "steps"> & { when?: SharedRepair["when"] };
+
+function draft(core: RepairCore, counts: SharedRepair["counts"], version: string, on: Platform, edit: { title?: string; reason?: string } = {}) {
+  const part = PART_OF[core.symptom] as Area;
+  const title = `Repair for ${words(core.symptom)}`;
+  const reason = `The cause is ${words(core.cause)}. The steps are ${core.steps.map(words).join(", then ")}. The check confirmed each success.`;
+  const made = {
+    v: 1, id: sharedId(core), part, version, symptom: core.symptom, cause: core.cause, ...(core.when === undefined ? {} : { when: core.when }), steps: core.steps,
+    check: part, rollback: "undo-steps", counts, os: on.os, node: on.node, title: edit.title ?? title, reason: edit.reason ?? reason,
+  } as SharedRepair;
+  // Judged first as raw data, so a field the schema does not know stops it; then written in the one fixed way.
+  const raw = schema.safeParse(made);
+  return { made, edited: made.title !== title || made.reason !== reason, text: raw.success ? fileText(raw.data) : undefined };
+}
+
+/**
+ * The same judge for a repair that did nothing yet (P6-101): could it ever become a shared file? Its counts are the
+ * fewest it would need. Pure.
+ */
+export function checkCore(core: RepairCore, version: string, on: Platform = platform()): Checked {
+  const { text } = draft(core, { tries: SHARE_AFTER, successes: SHARE_AFTER, rollbacks: 0 }, version, on);
+  return text === undefined ? { problems: ["it names something ZenArch does not know"] } : checkShared(text);
+}
+
 /**
  * The exact file for a repair this PC learned, or why there is none. It takes the codes of the remedy and counts from
  * the lesson; the remedy's own id, its part and every time stay here. The result passes `checkShared` or is not given.
@@ -132,18 +161,9 @@ export function makeShared(remedy: Remedy, lesson: Lesson, now: Now, on: Platfor
   const successes = results.filter((o) => o.ok).length;
   if (results.at(-1)?.ok !== true) return { problems: ["the last result was not a success"] };
   const core = { symptom: remedy.symptom, cause: remedy.cause, steps: remedy.steps, ...(remedy.when === undefined ? {} : { when: remedy.when as SharedRepair["when"] }) };
-  const part = PART_OF[remedy.symptom] as Area;
-  const title = `Repair for ${words(remedy.symptom)}`;
-  const reason = `The cause is ${words(remedy.cause)}. The steps are ${remedy.steps.map(words).join(", then ")}. The check confirmed each success.`;
-  const made = {
-    v: 1, id: sharedId(core), part, version: now.version, symptom: remedy.symptom, cause: remedy.cause, ...(core.when === undefined ? {} : { when: core.when }), steps: remedy.steps,
-    check: part, rollback: "undo-steps", counts: { tries: results.length, successes, rollbacks: results.length - successes }, os: on.os, node: on.node, title: edit.title ?? title, reason: edit.reason ?? reason,
-  } as SharedRepair;
-  // Judged first as raw data, so a field the schema does not know stops it; then written in the one fixed way.
-  const raw = schema.safeParse(made);
-  if (!raw.success) return { problems: ["this repair holds something that cannot be shared"] };
-  const text = fileText(raw.data);
+  const { made, edited, text } = draft(core, { tries: results.length, successes, rollbacks: results.length - successes }, now.version, on, edit);
+  if (text === undefined) return { problems: ["this repair holds something that cannot be shared"] };
   const checked = checkShared(text);
   if (checked.repair === undefined) return { problems: checked.problems };
-  return { id: made.id, path: `repairs/${part}/${made.id}.json`, text, repair: checked.repair, edited: made.title !== title || made.reason !== reason };
+  return { id: made.id, path: `repairs/${made.part}/${made.id}.json`, text, repair: checked.repair, edited };
 }
