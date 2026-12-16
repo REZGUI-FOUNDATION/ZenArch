@@ -13,18 +13,20 @@ import { openBrowser } from "./open.ts";
 import { say } from "./say.ts";
 import { showStartError } from "./start-error.ts";
 
-const USAGE = "Usage: zenarch [serve] [--port <n>] [--no-paperclip] [--openclaw <ws://127.0.0.1:port>] [--open | --no-open] [--guardian | --no-guardian]";
+const USAGE = "Usage: zenarch [serve] [--port <n>] [--no-paperclip] [--no-plugins] [--openclaw <ws://127.0.0.1:port>] [--open | --no-open] [--guardian | --no-guardian]";
 
 /** Resolves only after Ctrl+C (or SIGTERM) has stopped the server. */
 export async function runServe(args: string[], io: Io): Promise<number> {
   let port: number | undefined;
   let open = false;
   let paperclip = true;
+  let plugins = true;
   let openclaw: string | undefined;
   for (let i = 0; i < args.length; i++) {
     const a = args[i]!;
     if (a === "--port" && args[i + 1] !== undefined) port = Number(args[++i]);
     else if (a === "--no-paperclip") paperclip = false;
+    else if (a === "--no-plugins") plugins = false;
     else if (a === "--openclaw" && args[i + 1] !== undefined) openclaw = args[++i]!;
     else if (a === "--open") open = true;
     else if (a === "--no-open") open = false;
@@ -72,7 +74,7 @@ export async function runServe(args: string[], io: Io): Promise<number> {
   }
   let running: Awaited<ReturnType<typeof serve>>;
   try {
-    running = await serve({ home, port: chosen, paperclip, ...(openclaw !== undefined ? { openclaw } : {}), currentVersion: version(), token, ...(isGuarded() ? { guardian: { restartedAfter: restartedAfter(), renew: (p: number) => tell({ t: "renew", port: p }) } } : {}) });
+    running = await serve({ home, port: chosen, paperclip, plugins, ...(openclaw !== undefined ? { openclaw } : {}), currentVersion: version(), token, ...(isGuarded() ? { guardian: { restartedAfter: restartedAfter(), noPlugins: !plugins, renew: (p: number) => tell({ t: "renew", port: p }) } } : {}) });
   } catch (e) {
     // Started from the icon or at login: no terminal shows this, so the browser does (#169).
     // With a guardian it may start on the next try; the guardian says so when it gives up.
