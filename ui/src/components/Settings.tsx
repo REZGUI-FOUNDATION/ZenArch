@@ -6,6 +6,7 @@ import { ASSISTANTS, TABS } from "../lib/prefs.ts";
 import { postMode } from "../lib/update.ts";
 import type { UpdateInfo, UpdateMode } from "../lib/update.ts";
 import type { Assistant, Prefs, Theme } from "../lib/prefs.ts";
+import { BudgetsCard } from "./BudgetsCard.tsx";
 import { ConnectClaude } from "./ConnectClaude.tsx";
 import { ClearUploads } from "./ClearUploads.tsx";
 import { LeadCapSetting } from "./LeadCapSetting.tsx";
@@ -50,6 +51,7 @@ export function Settings({ prefs, set, t, onKeys, update, onUpdate, quiet, onQui
       <LocalModelCard t={t} />
       <ConnectClaude t={t} />
       <PolicyCard t={t} />
+      <BudgetsCard t={t} />
       <ClearUploads t={t} />
       <LeadCapSetting t={t} />
       <PolicyLists t={t} />
