@@ -94,8 +94,8 @@ export function Command({ s, live, now, t, lang, level, voice, voiceOn, onVoiceO
           rows: <div className="py-3"><Rows rows={rows} t={t} pick={pick} pins={pins} /></div>,
           report: <div className="py-4"><Report s={s} t={t} lang={lang} /></div>,
           needs: <div className="py-4">{needs}</div>,
-          sessions: <Sessions s={s} t={t} lang={lang} pins={pins} />,
-          agents: <Agents s={s} t={t} lang={lang} live={live} />,
+          sessions: <Sessions s={s} t={t} lang={lang} pins={pins} pc={canChat} />,
+          agents: <Agents s={s} t={t} lang={lang} live={live} pc={canChat} />,
           quota: <Quota quota={s.quota} t={t} lang={lang} now={now} />,
           security: <Security t={t} lang={lang} version={s.to} />,
         }} />
@@ -115,7 +115,7 @@ export function Command({ s, live, now, t, lang, level, voice, voiceOn, onVoiceO
       <div className="border-t border-hairline py-6"><Report s={s} t={t} lang={lang} /></div>
       {level === "ops" && (
         <div className="border-t border-hairline">
-          <Sessions s={s} t={t} lang={lang} pins={pins} />
+          <Sessions s={s} t={t} lang={lang} pins={pins} pc={canChat} />
           <Quota quota={s.quota} t={t} lang={lang} now={now} />
         </div>
       )}

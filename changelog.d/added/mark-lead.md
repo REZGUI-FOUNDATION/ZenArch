@@ -1,0 +1,1 @@
+Mark a session as a lead in the Sessions tab, and take it back with one click: it asks first and says what a lead may do, what it may not, and how many may work at once; a lead carries the word "Lead" in Sessions and Agents (thanks @reztahardz)

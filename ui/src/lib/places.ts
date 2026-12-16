@@ -34,8 +34,8 @@ const PC_ONLY: readonly TabId[] = ["tasks", "health", "security"];
 /** The tabs to offer: all of them on the PC, the readable ones on a paired phone. The phone layout never has Health (P6-109). */
 export const offeredTabs = (tabs: TabId[], paired: boolean, phone = false): TabId[] => (paired ? tabs.filter((t) => !PC_ONLY.includes(t)) : phone ? tabs.filter((t) => t !== "health") : tabs);
 
-/** Health open without a tab of its own, at the first level or turned off: the list shows it while it is open. */
-export const withOpen = (tabs: TabId[], open: TabId): TabId[] => (open === "health" ? TABS.filter((t) => t === open || tabs.includes(t)) : tabs);
+/** A place a link opens without a tab of its own: Health, at the first level or turned off, and Sessions turned off. The list shows it while it is open. */
+export const withOpen = (tabs: TabId[], open: TabId): TabId[] => (open === "health" || open === "sessions" ? TABS.filter((t) => t === open || tabs.includes(t)) : tabs);
 
 /** The tabs listed under More, in their usual order. */
 export const moreTabs = (tabs: readonly TabId[]): TabId[] => tabs.filter((t) => placeOf(t) === "more");

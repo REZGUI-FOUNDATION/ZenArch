@@ -16,6 +16,7 @@ import { placesAr } from "./i18n-places.ts";
 import { modeAr } from "./i18n-mode.ts";
 import { policyAr } from "./i18n-policy.ts";
 import { pushAr } from "./i18n-push.ts";
+import { leadAr } from "./i18n-lead.ts";
 import { repairAr } from "./i18n-repair.ts";
 import { shareAr } from "./i18n-share.ts";
 import { unknownAr } from "./i18n-unknown.ts";
@@ -29,7 +30,7 @@ export const ar: Record<Key, string> = {
   ...linkAr, ...guardianAr, ...inboxAr, ...haltAr, ...modeAr, ...policyAr, ...reviewAr, ...wizardAr,
   ...tasksAr, ...attentionAr, ...botsAr, ...connectAr, ...phoneAr, ...arrivedAr,
   ...placesAr, ...captureAr, ...pushAr, ...budgetsAr, ...whyAr, ...trustedAr,
-  ...healthAr, ...repairAr, ...shareAr, ...unknownAr,
+  ...healthAr, ...repairAr, ...shareAr, ...unknownAr, ...leadAr,
   "tab.command": "القيادة",
   "tab.sessions": "الجلسات",
   "tab.agents": "الوكلاء",

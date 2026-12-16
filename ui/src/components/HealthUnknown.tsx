@@ -8,6 +8,7 @@ import { leadName, UNKNOWN } from "../lib/health.ts";
 import type { Health, Learned, UnknownFault, UnknownView } from "../lib/health.ts";
 import { evidenceText, faultText, partName, willText } from "../lib/health-words.ts";
 import type { Lang, T } from "../lib/i18n.ts";
+import { wantLead } from "../lib/lead-mark.ts";
 import { Facts, Failed, main, quiet, Section, Sure } from "./HealthParts.tsx";
 import { Shape, Status } from "./Status.tsx";
 
@@ -75,7 +76,7 @@ function Fault({ f, u, busy, working, onSend, onLater, t, lang, children }: Faul
         </>
       ) : (
         <>
-          <p className="mt-3 max-w-prose">{t(`unknown.wait.${u.waits ?? "not-live"}`)} {u.waits === "no-lead" && <Doc page="agent-register.md#who-may-lead">{t("unknown.lead")}</Doc>}</p>
+          <p className="mt-3 max-w-prose">{t(`unknown.wait.${u.waits ?? "not-live"}`)} {u.waits === "no-lead" && <a href="#sessions" onClick={wantLead} className="underline underline-offset-2 hover:text-torii">{t("unknown.lead")}</a>}</p>
           <details className="mt-2"><summary className="w-fit cursor-pointer text-stone">{t("unknown.text")}</summary>{text}</details>
         </>
       )}
