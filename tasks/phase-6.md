@@ -71,7 +71,7 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 | P6-065 | Core: sort a capture into a project by the rule the board picks (Q6) | feat | ✅ done | any | P6-064 | [design](../docs/design/P6-061-capture.md) |
 | P6-066 | UI: a capture button on the phone layout, with the project chosen or suggested | feat | 🟢 ready | any | P6-064, P6-005 | [design](../docs/design/P6-061-capture.md) |
 | P6-067 | Test: a capture reaches the right project (milestone M6-D) | test | ✅ done | any | P6-065 | - |
-| P6-068 | Docs: `docs/capture.md` and the bot profile format | docs | 🟢 ready | any | P6-067 | - |
+| P6-068 | Docs: `docs/capture.md` and the bot profile format | docs | ✅ done | any | P6-067 | - |
 | P6-069 | Core: the pure check of a bot profile, format v1 (fields, capabilities from the action kinds, ceiling L0 to L2, a higher format refused) | feat | ✅ done | any | P6-060 | [design](../docs/design/P6-060-bot-profile.md) |
 | P6-070 | Core: the capture store in `<home>/captures/` (photo, screenshot, voice file, link), type checks by first bytes, size limits, label S2 or S3 | feat | ✅ done | any | P6-061 | [design](../docs/design/P6-061-capture.md) |
 | P6-071 | Server: `POST /api/captures/sort` and the capture rules routes (`GET` and `POST` `/api/captures/rules`, `POST /api/captures/rules/remove`), human only, with the suggestion in the capture list | feat | ✅ done | any | P6-065 | [design](../docs/design/P6-061-capture.md) |
