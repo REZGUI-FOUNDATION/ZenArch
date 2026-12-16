@@ -11,6 +11,7 @@ import { connectEn } from "./i18n-connect.ts";
 import { guardianEn } from "./i18n-guardian.ts";
 import { haltEn } from "./i18n-halt.ts";
 import { inboxEn } from "./i18n-inbox.ts";
+import { linkEn } from "./i18n-link.ts";
 import { phoneEn } from "./i18n-phone.ts";
 import { placesEn } from "./i18n-places.ts";
 import { modeEn } from "./i18n-mode.ts";
@@ -24,7 +25,7 @@ import { wizardEn } from "./i18n-wizard.ts";
 export type Lang = "en" | "ar";
 
 const en = {
-  ...guardianEn, ...inboxEn, ...haltEn, ...modeEn, ...policyEn, ...reviewEn, ...wizardEn,
+  ...linkEn, ...guardianEn, ...inboxEn, ...haltEn, ...modeEn, ...policyEn, ...reviewEn, ...wizardEn,
   ...tasksEn, ...attentionEn, ...botsEn, ...connectEn, ...phoneEn, ...arrivedEn,
   ...tasksEn,
 ...trustedEn,
@@ -85,10 +86,6 @@ const en = {
   "state.needs": "Needs you",
   "state.autorun": "Auto run",
   "state.paused": "Paused",
-  "link.connecting": "Connecting",
-  "link.live": "Live",
-  "link.lost": "Link lost at {time}. This is the last picture.",
-  "link.deniedShort": "Signed out",
   "link.denied": "ZenArch refused this browser: its sign-in was removed or has expired. Run zenarch in a terminal to open the cockpit signed in again.",
   "level.seat": "Central Command",
   "level.ops": "Operations room",

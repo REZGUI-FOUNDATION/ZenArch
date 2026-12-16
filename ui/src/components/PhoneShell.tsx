@@ -7,17 +7,17 @@ import type { LucideIcon } from "lucide-react";
 import type { Key, T } from "../lib/i18n.ts";
 import { badge, placeOf, PLACES } from "../lib/places.ts";
 import type { PlaceId, Screen } from "../lib/places.ts";
-import type { LinkStatus } from "../lib/stream.ts";
+import type { Link } from "../lib/link.ts";
 import { CaptureButton } from "./CaptureButton.tsx";
+import { LinkWord } from "./LinkState.tsx";
 import { Mark } from "./Mark.tsx";
-import { Shape } from "./Status.tsx";
 import { StopButton } from "./StopButton.tsx";
 
 const ICON: Record<PlaceId, LucideIcon> = { needs: Inbox, command: Compass, inbox: Mail, more: Ellipsis };
 
-interface HeadProps { screen: Screen; link: LinkStatus; linkWord: string; needs: number; projects: readonly (string | undefined)[]; onKept: () => void; t: T }
+interface HeadProps { screen: Screen; link: Link; needs: number; projects: readonly (string | undefined)[]; onKept: () => void; t: T }
 
-export function PhoneHeader({ screen, link, linkWord, needs, projects, onKept, t }: HeadProps) {
+export function PhoneHeader({ screen, link, needs, projects, onKept, t }: HeadProps) {
   const under = placeOf(screen) === "more" && screen !== "more";
   return (
     <header className="sticky top-0 z-30 flex min-h-(--head) flex-wrap items-center gap-2.5 border-b border-hairline bg-paper px-4 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-2">
@@ -26,10 +26,7 @@ export function PhoneHeader({ screen, link, linkWord, needs, projects, onKept, t
       ) : <Mark size={24} />}
       <div className="min-w-22 flex-1">
         <h1 className="truncate text-lg leading-6 font-semibold tracking-tight">{t(`tab.${screen}` as Key)}</h1>
-        <p role="status" className="flex items-center gap-1.5 text-xs text-stone">
-          {link !== "denied" && <Shape kind={link === "live" ? "working" : link === "lost" ? "stuck" : "idle"} />}
-          <span className="truncate">{linkWord}</span>
-        </p>
+        <p className="flex items-center gap-1.5 text-xs text-stone"><LinkWord link={link} t={t} /></p>
         <p className="sr-only" aria-live="polite">{needs > 0 ? t("top.waitSome", { n: needs }) : t("top.waitNone")}</p>
       </div>
       <CaptureButton projects={projects} onKept={onKept} t={t} />
