@@ -16,6 +16,8 @@ export interface ServerFault {
   /** The exit code of the server, or null (ended by a signal, or frozen). */
   code: number | null;
   ms: number;
+  /** The human asked for this start on the safe page (P6-094). */
+  human?: boolean;
 }
 /** "rolled-back" is the word of the incidents for "the fault is still there after this try". */
 export type FaultResult = "started" | "repaired" | "rolled-back" | "set-aside";
@@ -29,7 +31,7 @@ export function recordFault(home: string, f: ServerFault, result: FaultResult, a
   const tried = f.try > 0;
   if (result === "started" || result === "set-aside") {
     try {
-      new AuditLog(home).append({ actor: "zenarch:guardian", action: result === "started" ? "guardian.restart" : "guardian.gave-up", target: "server", detail: { incident: f.incident, try: f.try, cause: f.cause } }, { at });
+      new AuditLog(home).append({ actor: f.human === true ? "board" : "zenarch:guardian", action: result === "started" ? "guardian.restart" : "guardian.gave-up", target: "server", detail: { incident: f.incident, try: f.try, cause: f.cause } }, { at });
     } catch {
       // The audit log has its own check and its own repair.
     }
@@ -50,7 +52,7 @@ export function recordFault(home: string, f: ServerFault, result: FaultResult, a
         steps: tried && result !== "started" ? [{ step: "server.start", ok, ms: f.ms }] : [],
         level: tried ? 1 : null,
         result,
-        allowed: tried ? "alone" : "no",
+        allowed: !tried ? "no" : f.human === true ? "human" : "alone",
         rule: result === "set-aside" ? "tries" : null,
         after: result === "repaired" ? { state: "ok", symptom: null } : result === "rolled-back" ? { state: "broken", symptom } : null,
         ms: f.ms,

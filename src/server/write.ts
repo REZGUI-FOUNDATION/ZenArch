@@ -2,7 +2,7 @@
 // a 16 KiB body limit and a JSON parse. The token check already ran in http.ts.
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { fetchSiteAllowed, originAllowed } from "./guard.ts";
-import { send } from "./http.ts";
+import { send } from "./request-gate.ts";
 import { phoneOf } from "./phone-request.ts";
 
 export const MAX_BODY = 16 * 1024;

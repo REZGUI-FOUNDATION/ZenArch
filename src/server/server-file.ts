@@ -5,7 +5,7 @@ import { randomBytes } from "node:crypto";
 import { chmodSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import path from "node:path";
-import { BIND_HOST, DEFAULT_PORT, TOKEN_HEADER } from "./guard.ts";
+import { BIND_HOST, DEFAULT_PORT, SAFE_HEADER, TOKEN_HEADER } from "./guard.ts";
 import { replaceFile } from "../sensors/replace-file.mjs";
 
 export const TOKEN_FILE = "auth-token";
@@ -119,7 +119,7 @@ export async function findRunning(home: string, fetchImpl: typeof fetch = fetch)
   try {
     const res = await fetchImpl(`http://${BIND_HOST}:${info.port}/api/sitrep`, { headers: { [TOKEN_HEADER]: info.token }, signal: AbortSignal.timeout(1500) });
     await res.body?.cancel();
-    return res.ok ? info : undefined;
+    return res.ok || res.headers.has(SAFE_HEADER) ? info : undefined; // the safe page (P6-094) is ZenArch too: open it
   } catch {
     return undefined;
   }

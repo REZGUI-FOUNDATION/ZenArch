@@ -89,6 +89,8 @@ export interface ServeOptions {
   token?: string;
   /** The running version; turns on the update routes and the update checker (#111). */
   currentVersion?: string;
+  /** False: no adapter and no channel, the "start without plugins" of the safe page (P6-094). Default true. */
+  plugins?: boolean;
   /** The guardian that watches this server (P6-093); after an update it makes the new start, not this process. */
   guardian?: Watched & { renew(port: number): Promise<void> };
 }
@@ -114,14 +116,17 @@ export function phoneRoutes(home: string, uiDir: string): Route[] {
 export async function serve(options: ServeOptions): Promise<Serving> {
   const bus = new EventBus();
   const registry = new Registry(bus);
+  const plugins = options.plugins !== false;
   const claude = options.projectsDir === undefined ? { home: options.home } : { home: options.home, projectsDir: options.projectsDir };
-  registry.register(createClaudeCodePlugin(claude));
-  await registry.enable("claude-code");
-  if (options.paperclip !== false) {
+  if (plugins) {
+    registry.register(createClaudeCodePlugin(claude));
+    await registry.enable("claude-code");
+  }
+  if (plugins && options.paperclip !== false) {
     registry.register(createPaperclipPlugin({ home: options.home }));
     await registry.enable("paperclip");
   }
-  if (options.openclaw !== undefined) {
+  if (plugins && options.openclaw !== undefined) {
     registry.register(createOpenClawPlugin({ home: options.home, url: options.openclaw }));
     await registry.enable("openclaw");
   }
@@ -129,8 +134,10 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   // answers each message (P6-022, P6-024, P6-088). No token, no polling.
   const phoneCodes = new PairingCodes(); // the code shown in Settings, Phone also pairs a chat (the first message that is the code)
   const unlisten = listenChannels(options.home, bus, phoneCodes, (m) => handleChannelMessage(options.home, bus, m));
-  registry.register(createTelegramPlugin({ home: options.home }));
-  await registry.enable("telegram");
+  if (plugins) {
+    registry.register(createTelegramPlugin({ home: options.home }));
+    await registry.enable("telegram");
+  }
   const stream = createStream(options.home);
   const cleaner = startDecisionCleaner(options.home);
   newKey(options.home); // a fresh answer key at each start (P2-119): answers signed before no longer count

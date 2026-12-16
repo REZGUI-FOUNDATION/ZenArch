@@ -67,9 +67,9 @@ function setup(modes: string, limits: Limits = LIMITS) {
   const said: string[] = [];
   const renewed: string[][] = [];
   const shown: string[] = [];
-  const guardian = new Guardian({ home, entry: path.join(home, "fake.mjs"), args: ["--open", "--no-paperclip"], limits, say: (l) => void said.push(l), renew: (a) => void renewed.push(a), showError: (_h, why) => void shown.push(why) });
+  const guardian = new Guardian({ home, entry: path.join(home, "fake.mjs"), args: ["--open", "--no-paperclip"], limits, say: (l) => void said.push(l), renew: (a) => void renewed.push(a), open: (url) => void shown.push(url) });
   const starts = (): string[] => (existsSync(path.join(home, "starts")) ? readFileSync(path.join(home, "starts"), "utf8").trim().split("\n") : []);
-  const incidents = () => new Journal(home).readAll().records.filter((r) => r.type === "repair.incident").map((r) => r.data as { incident: string; try: number; result: string; cause: string; part: string; level: number | null });
+  const incidents = () => new Journal(home).readAll().records.filter((r) => r.type === "repair.incident").map((r) => r.data as { incident: string; try: number; result: string; cause: string; part: string; level: number | null; allowed: string });
   return { home, guardian, said, shown, renewed, starts, incidents };
 }
 after(() => delete process.env["FAKE_DIR"]);
@@ -101,14 +101,42 @@ describe("the guardian (P6-093)", { concurrency: false }, () => {
     assert.equal(await run, 0);
   });
 
-  it("gives up after three new starts, and says so", { timeout: 60_000 }, async () => {
-    const t = setup("never");
-    assert.equal(await t.guardian.run(), 1);
+  it("after three new starts: safe mode, and the human's two buttons", { timeout: 60_000 }, async () => {
+    const t = setup("never,never,never,never,never,ok");
+    const run = t.guardian.run();
+    assert.ok(await until(() => readServerFile(t.home) !== undefined));
     assert.equal(t.starts().length, 4);
     assert.match(t.starts()[3]!, /--open/, "never ready, so the browser was never opened");
     assert.deepEqual(t.incidents().map((i) => `${i.try}:${i.result}`), ["1:started", "1:rolled-back", "2:started", "2:rolled-back", "3:started", "3:rolled-back", "0:set-aside"]);
-    assert.match(t.said.at(-1)!, /not started again/);
-    assert.equal(t.shown.length, 1, "the icon has no terminal: the browser shows why");
+    assert.match(t.said.at(-1)!, /Safe mode answers/);
+    const safe = readServerFile(t.home)!;
+    assert.equal(safe.pid, process.pid);
+    assert.deepEqual(t.shown, [`http://127.0.0.1:${safe.port}/?token=${safe.token}`], "the icon has no terminal: the browser shows why");
+    assert.equal((await findRunning(t.home))?.port, safe.port, "`zenarch` opens the safe page");
+    const origin = `http://127.0.0.1:${safe.port}`;
+    const press = (action: string) => fetch(`${origin}/api/safe-mode`, { method: "POST", headers: { "x-zenarch-token": safe.token, origin, "content-type": "application/json" }, body: JSON.stringify({ action, confirm: true }) });
+    const since = async () => ((await (await fetch(`${origin}/api/sitrep`, { headers: { "x-zenarch-token": safe.token } })).json()) as { since: string }).since;
+    const first = await since();
+    assert.equal((await press("retry")).status, 202);
+    assert.ok(await until(async () => (await since().catch(() => first)) !== first), "one more failed start, and the page is back at once");
+    assert.equal(t.starts().length, 5);
+    assert.doesNotMatch(t.starts()[4]!, /--open/, "the page waits by itself: no second tab");
+    assert.equal((await press("no-plugins")).status, 202);
+    assert.ok(await until(() => t.incidents().at(-1)?.result === "repaired"));
+    assert.match(t.starts()[5]!, /--no-plugins/);
+    assert.equal(t.incidents().at(-1)!.allowed, "human");
+    t.guardian.stop();
+    assert.equal(await run, 0);
+  });
+
+  it("a wanted stop ends safe mode too", { timeout: 60_000 }, async () => {
+    const t = setup("never", { ...LIMITS, waitsMs: [] });
+    const run = t.guardian.run();
+    assert.ok(await until(() => readServerFile(t.home) !== undefined));
+    t.guardian.stop();
+    assert.equal(await run, 0);
+    assert.equal(readServerFile(t.home), undefined);
+    assert.equal(t.starts().length, 1);
   });
 
   it("a normal end is not a fault; an update hands over to a new guardian", { timeout: 60_000 }, async () => {

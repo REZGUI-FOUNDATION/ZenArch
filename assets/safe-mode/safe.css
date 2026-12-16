@@ -1,0 +1,25 @@
+/* The safe page (P6-094). The colours are the brand tokens (docs/brand/tokens.css), repeated here because this page
+   must not need the UI build. System fonts only. */
+:root { color-scheme: light; --paper: #f6f4ef; --sunken: #ecebe4; --ink: #15171c; --stone: #62666d; --torii: #c6402a; --line: #8a8d92; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --paper: #15171c; --sunken: #101216; --ink: #f6f4ef; --stone: #9aa0a8; --torii: #ff6b4a; --line: #6b7280; } }
+:root[data-theme="dark"] { color-scheme: dark; --paper: #15171c; --sunken: #101216; --ink: #f6f4ef; --stone: #9aa0a8; --torii: #ff6b4a; --line: #6b7280; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.6 system-ui, sans-serif; }
+main { max-width: 44rem; margin: 0 auto; padding: clamp(1.25rem, 5vw, 4rem) 1.25rem; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-block-end: 2rem; }
+h1 { font-size: 1.5rem; line-height: 1.3; margin: 0 0 0.75rem; text-wrap: balance; }
+h2 { font-size: 1rem; margin: 2rem 0 0.5rem; }
+p { margin: 0 0 0.75rem; max-width: 65ch; }
+.quiet { color: var(--stone); font-size: 0.875rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-block: 1.5rem 0.75rem; }
+button { font: inherit; min-height: 2.75rem; padding: 0.5rem 1.1rem; border: 1px solid var(--line); border-radius: 0.5rem; background: transparent; color: inherit; cursor: pointer; transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1); }
+button:hover { border-color: var(--ink); }
+button:active { transform: scale(0.97); }
+button.main { background: var(--ink); color: var(--paper); border-color: var(--ink); font-weight: 600; }
+button:disabled { opacity: 0.5; cursor: default; transform: none; }
+:focus-visible { outline: 2px solid var(--torii); outline-offset: 2px; }
+#state { min-height: 1.6em; }
+pre { margin: 0; padding: 1rem; background: var(--sunken); border-radius: 0.5rem; font: 0.8125rem/1.55 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 22rem; overflow: auto; }
+/* Both languages are in the page; without JavaScript both show. */
+html[data-lang="en"] [lang="ar"], html[data-lang="ar"] [lang="en"] { display: none; }
+@media (prefers-reduced-motion: reduce) { button { transition: none; } button:active { transform: none; } }
