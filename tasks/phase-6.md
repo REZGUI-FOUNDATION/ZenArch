@@ -90,7 +90,7 @@ Found while trying `main` on a real PC on 16/12/2026. Built after the other rows
 
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
-| P6-082 | The Security tab (`security.readOnly`) and the start line of `zenarch serve` still say "read only"; say what is true now: which writes exist, human only, audited | bug | 🟢 ready | any | - | - |
+| P6-082 | The Security tab (`security.readOnly`) and the start line of `zenarch serve` still say "read only"; say what is true now: which writes exist, human only, audited | bug | ✅ done | any | - | - |
 | P6-083 | UI: an "Add a task" button and form in the Tasks tab; today a task can only be added from the CLI or by a lead | feat | 🟢 ready | any | - | - |
 | P6-084 | UI: the Command page at the Headquarters level is wider than a 1024 px window (the sessions table, LTR and RTL); no horizontal page scroll | bug | 🟢 ready | any | - | - |
 | P6-085 | The cookie `zenarch_token` is shared by every port of one host, so a second ZenArch (the demo) signs the first one out; a cookie name per port, the old name still read once | bug | 🟢 ready | any | P2-121 | - |
