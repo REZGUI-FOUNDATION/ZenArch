@@ -21,7 +21,7 @@ export function ShareSetting({ health, onHealth, t, lang }: { health: Health | u
   const [opened, setOpened] = useState<Opened>();
   const title = useCallback((el: HTMLElement | null) => {
     if (el === null || !takeWanted()) return;
-    el.scrollIntoView({ block: "start" });
+    requestAnimationFrame(() => el.scrollIntoView({ block: "start" })); // after App took the new place to its top
     el.focus({ preventScroll: true });
   }, []);
   const share = health?.share;
