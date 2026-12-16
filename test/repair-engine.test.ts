@@ -131,7 +131,7 @@ describe("the repair engine (P6-096)", () => {
     await t.engine.round();
     await t.engine.round();
     assert.deepEqual(t.results(), ["0 outside asked"], "asked once, not every round");
-    assert.deepEqual(part(t.engine).waits, { remedy: "outside", cause: "test", level: 3 });
+    assert.deepEqual(part(t.engine).waits, { remedy: "outside", cause: "test", level: 3, origin: "core" });
     assert.throws(() => t.engine.answer("index", "outside", true, { kind: "automation", id: "repair" }), /only the human/);
     assert.equal(await t.engine.answer("index", "other", true, HUMAN), false);
     assert.equal(t.world.broken, true);

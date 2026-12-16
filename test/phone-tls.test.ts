@@ -1,13 +1,13 @@
 // Task P6-015: HTTPS on the phone listener with a certificate and key the user already has.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { request } from "node:https";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
 
-import { readPhoneSettings, setPhoneSettings, tlsProblem } from "../src/core/phone.ts";
+import { PHONE_REASONS, readPhoneSettings, setPhoneSettings, tlsProblem } from "../src/core/phone.ts";
 import { phoneCookie, phoneHost, phoneRefusal, startPhoneListener } from "../src/server/phone-listener.ts";
 
 const ADDRESS = "192.168.1.20";
@@ -31,6 +31,11 @@ describe("phone listener over https (P6-015)", () => {
     assert.match(tlsProblem(path.join(home, "a.pem"), path.join(home, "b.pem"))!, /not there/);
     assert.equal(tlsProblem(null, null), undefined);
     if (pair === undefined) return;
+    writeFileSync(path.join(home, "other.pem"), "not a certificate, and a line that must not be repeated");
+    assert.equal(tlsProblem(pair.cert, path.join(home, "other.pem")), PHONE_REASONS["tls-pair"]);
+    assert.equal(tlsProblem(pair.key, pair.cert), PHONE_REASONS["tls-pair"], "swapped");
+    assert.equal(tlsProblem(home, pair.key), PHONE_REASONS["tls-pair"], "a folder");
+    assert.equal(tlsProblem(pair.cert, pair.key), undefined);
     assert.throws(() => setPhoneSettings(home, { kind: "agent", id: "x" }, pair, [ADDRESS], at(0)), /only the human/);
     setPhoneSettings(home, human, pair, [ADDRESS], at(1));
     assert.deepEqual([readPhoneSettings(home).cert, readPhoneSettings(home).key], [pair.cert, pair.key]);

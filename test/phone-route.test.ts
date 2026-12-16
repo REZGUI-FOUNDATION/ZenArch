@@ -45,13 +45,15 @@ describe("phone access routes on the PC (P6-014)", () => {
       const refused = await call(s.port, "POST", "/api/phone", { on: true, address: "8.8.8.8" });
       assert.equal(refused.status, 400);
       assert.match(String(refused.body["error"]), /private-network/);
+      assert.equal(refused.body["code"], "phone-not-private", "the screen has its own words for the code");
+      assert.equal((await call(s.port, "POST", "/api/phone", { cert: path.join(home, "none.pem"), key: path.join(home, "none.pem") })).body["code"], "tls-missing");
       assert.equal(control.listener, undefined);
       assert.equal((await call(s.port, "PUT", "/api/phone")).status, 405);
     } finally {
       await s.close();
     }
     const audit = readdirSync(path.join(home, "audit")).flatMap((f) => readFileSync(path.join(home, "audit", f), "utf8").split("\n").filter(Boolean).map((l) => (JSON.parse(l) as { action: string }).action));
-    assert.deepEqual(audit, ["phone.pair", "phone.revoke", "phone.refused"]);
+    assert.deepEqual(audit, ["phone.pair", "phone.revoke", "phone.refused", "phone.refused"]);
   });
 
   it("is served by serve() on 127.0.0.1, with no phone listener while access is off", async () => {

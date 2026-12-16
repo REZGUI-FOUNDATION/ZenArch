@@ -31,7 +31,7 @@ When something in ZenArch breaks, the human finds out late and repairs it by han
 | 3 Outside ZenArch | Put back ZenArch's own sensor entries in the agent tool's settings, start a local agent company | asks | alone after a copy, then a notice |
 | 4 Never | Loosen a protection, the deny lists, permissions, autonomy, trusted folders, keys, spending; delete a log; end an agent session | refused | refused |
 
-**When level 3 runs alone** (board, 16/12/2026). Godmode belongs to a session, and a repair has no session. So two things must both be true: the godmode switch in the top bar says allowed, and the human turned on one setting made for this, `repairOutside: "godmode"`. The default is `"ask"`. Only the human changes it, each change is audited, and it is refused while everything is stopped. The Health page shows it. A step marked "always asks" in the core table asks even then.
+**When level 3 runs alone** (board, 16/12/2026). Godmode belongs to a session, and a repair has no session. So two things must both be true: the godmode switch in the top bar says allowed, and the human turned on one setting made for this, `repairOutside: "godmode"`. The default is `"ask"`. Only the human changes it, each change is audited, and it is refused while everything is stopped. The Health page shows it. A step marked "always asks" in the core table asks even then. One narrower way exists: a promotion of one single remedy (part 5) stands in for the setting, never for the godmode switch.
 
 Level 3 in godmode puts back only what the human accepted before: the sensor entries ZenArch itself wrote at setup, unchanged. A new hook, a changed command or any other permission change still asks, as everywhere in godmode (`GODMODE_ASKS`).
 
@@ -124,6 +124,7 @@ A record that still says `started` means that ZenArch stopped in the middle of t
 | The event `health` on `GET /api/stream` | The same object, when a page connects, after each record and after each round of checks |
 | `POST /api/policy/repair/answer` | `{ part, remedy, yes }`. Only the remedy that waits now; anything else is 409 and nothing runs |
 | `POST /api/policy/repair/retry` | `{ part }`. The part leaves "set aside" and is checked and repaired at once, by the same levels as always |
+| `POST /api/policy/repair/lesson` | `{ symptom, remedy, op }`, with `op` `promote` (also `confirm: true`), `refuse` or `undo` (part 5). The object of `GET /api/health` lists every lesson with its evidence in `lessons` |
 | `/api/policy/repair` | Reads and changes `repairOutside` |
 
 The writes act as the human, on the PC only, never from a paired phone. They are under `/api/policy`, so the fixed deny case D3 refuses an agent that calls them. Each is one line in the audit log first (`repair.answer`, `repair.retry`), with the part and the remedy only; without that line nothing runs. A record in the journal with another shape than the table above is not shown.
@@ -142,6 +143,18 @@ Plain counts, no model:
 | Ageing | A lesson loses weight with time and is dropped when the part changes its major version |
 
 **Protections:** a lesson comes only from a check ZenArch measured or from a decision of the human, never from a text written by an agent, a page or a file. The rules of level 4 sit in the core, where learning cannot reach them. Every lesson shows its evidence and is undone with one click.
+
+**As built** (P6-100: the rules are pure in `src/core/repair/learning.ts`, the store is `src/core/repair/lessons.ts`). One lesson per symptom and remedy, in `control/repair-lessons.json`:
+- **Order.** The score is the weighted share of successes, with two imaginary tries, one good and one bad. Remedies swap places only with others of the same level, so a lesson never puts a repair outside ZenArch before one inside it.
+- **Proposal.** Five successes in a row, for a remedy that asks today and could run alone. The same fault again within ten minutes of a cure is not one more success. A no starts the count again.
+- **What a promotion does.** For a level 3 remedy it stands for `repairOutside`, for this one symptom and remedy, and the godmode switch must still be on. For a remedy that went back to "asks" after failures, it lifts that. Your rules, the deny list and the stop still win.
+- **What it can never do.** A step that always asks (`sensors.install`, `document.restore`), level 4 and unknown steps are never proposed, and a file changed by hand that says otherwise is not believed: the floor is checked again at the decision.
+- **Demotion.** Two failures in a row, also for levels 1 and 2. It stays until the human undoes it or says yes to a new proposal. Level 0 only looks, so it never asks.
+- **Ageing.** A result counts half after 60 days and nothing after 180. A promotion ends with its last success that still counts, with other steps, and with a new major version (before 1.0, a new minor one). Every part repaired today is ZenArch's own, so the version is ZenArch's.
+- **Undo.** One call: a promotion goes back to where it began, a demotion back to the core table. Undoing a promotion also works while everything is stopped.
+- **Where lessons come from.** The engine writes them from what the check measured, never from the journal or a text. Agents cannot write the file (D2) or call the route (D3). A damaged file teaches nothing, and the core table alone decides. Each change of state is one audit line, `repair.lesson`.
+
+Not built yet: the early warning (P6-110).
 
 ## Part 6: an unknown fault
 No cause matches: ZenArch writes a short summary (redacted by the secret scanner) and shows it whole on a card. With a yes it goes to the lead session as untrusted text through the send gate. The answer is a draft of a remedy built only from the fixed steps. It is tried on a copy of the data, then shown, then added after another yes.
