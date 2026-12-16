@@ -30,7 +30,7 @@ export const PAIR_PATH = "/pair";
 /** Paths a phone may POST to: pairing, answering a decision (P6-013), the inbox read state (P6-049), a capture
  *  (P6-064). Never a
  *  chat, a launch, autonomy, the assistant, the update, connections, phone settings or pairing codes. */
-export const PHONE_WRITE_PATHS: readonly string[] = [PAIR_PATH, "/api/decisions/answer", "/api/inbox/read", "/api/captures"];
+export const PHONE_WRITE_PATHS: readonly string[] = [PAIR_PATH, "/api/decisions/answer", "/api/inbox/read", "/api/captures", "/api/captures/sort"];
 /** Requests a minute per paired phone (P6-001); beyond, 429. */
 export const PHONE_RATE_PER_MINUTE = 60;
 

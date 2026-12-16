@@ -6,6 +6,7 @@
 import { AuditLog } from "../core/audit.ts";
 import { CAPTURE_KINDS, type CaptureKind, CaptureError, captureFile, listCaptures, MAX_LINK, MAX_VOICE, readCapture, saveCaptureFile, saveCaptureLink } from "../core/captures.ts";
 import { readFileSync } from "node:fs";
+import { suggestProject } from "../core/capture-sort.ts";
 import { send } from "./http.ts";
 import type { Route } from "./http.ts";
 import { phoneOf } from "./phone-request.ts";
@@ -26,7 +27,7 @@ export function capturesRoute(home: string, clock: () => Date = () => new Date()
       return true;
     }
     if (url.pathname !== CAPTURES_PATH) return false;
-    if (req.method === "GET") return reply(res, 200, { captures: listCaptures(home) });
+    if (req.method === "GET") return reply(res, 200, { captures: listCaptures(home).map((c) => ({ ...c, suggestion: c.project === undefined ? (suggestProject(home, c) ?? null) : null })) });
     if (req.method !== "POST") return reply(res, 405, { error: "GET or POST only" });
     if (!sameOriginWrite(req, res)) return true;
     const phone = phoneOf.get(req);
