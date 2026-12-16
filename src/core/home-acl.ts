@@ -50,16 +50,19 @@ export function sidLabel(sid: string): string {
 
 export type AclResult = { ok: true; others: string[] } | { ok: false; why: string };
 
+/** Windows's own tool by full path: a terminal such as Git Bash has another `whoami` first in its PATH. */
+const system32 = (file: string): string => path.join(process.env["SystemRoot"] ?? "C:/Windows", "System32", file);
+
 /** Read the ACL of `dir` on Windows. Read only: icacls `/save` only writes a copy of the ACL to a temp file. */
 export function readHomeAcl(dir: string): AclResult {
   if (process.platform !== "win32") return { ok: false, why: "only on Windows" };
-  const who = spawnSync("whoami", ["/user", "/fo", "csv", "/nh"], { encoding: "utf8", windowsHide: true, timeout: 10_000 });
+  const who = spawnSync(system32("whoami.exe"), ["/user", "/fo", "csv", "/nh"], { encoding: "utf8", windowsHide: true, timeout: 10_000 });
   const userSid = /S-1-[0-9-]+/.exec(who.stdout ?? "")?.[0];
   if (userSid === undefined) return { ok: false, why: "whoami gave no SID" };
   const tmp = mkdtempSync(path.join(tmpdir(), "zenarch-acl-"));
   try {
     const file = path.join(tmp, "acl.txt");
-    const r = spawnSync("icacls", [dir, "/save", file, "/q"], { encoding: "utf8", windowsHide: true, timeout: 10_000 });
+    const r = spawnSync(system32("icacls.exe"), [dir, "/save", file, "/q"], { encoding: "utf8", windowsHide: true, timeout: 10_000 });
     if (r.status !== 0) return { ok: false, why: `icacls exited with ${r.status ?? "a signal"}` };
     // icacls writes UTF-16LE: the name on one line (it may start with a drive, "D:\\"), the SDDL on the next.
     const sddl = readFileSync(file, "utf16le").split(/\r?\n/).map((l) => l.replace(/^\uFEFF/, "")).find((l) => /^(?:O:|G:|D:(?![\\/]))/.test(l));

@@ -411,6 +411,7 @@ Pending entries are the fragments in [changelog.d/](changelog.d/).
 - A damaged settings file in the control folder is no longer read as empty: ZenArch says it is damaged, refuses the save and leaves the file as it is, so your rules are not lost (thanks @reztahardz)
 - A card for a permission request goes away when the request was answered in the session, and a late answer changes nothing and says so (thanks @reztahardz)
 - The header, the Needs you tile and the side badge count decision cards the same way as the Needs you panel (thanks @reztahardz)
+- `zenarch doctor` reads the data folder permissions also from Git Bash: it calls the Windows tools by their full path (thanks @reztahardz)
 - The speed test of the emergency stop no longer fails when a shared CI runner pauses; on a normal PC the limit stays one second. (thanks @reztahardz)
 - The Command page at the Headquarters level no longer scrolls sideways: table wrappers now contain their hidden labels. (thanks @reztahardz)
 - File locks: two sessions can no longer both take over the same expired lock (thanks @reztahardz)
