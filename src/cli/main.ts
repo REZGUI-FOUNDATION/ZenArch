@@ -12,6 +12,7 @@ import { runRun } from "./run.ts";
 import { runDemo } from "./demo.ts";
 import { runBridge } from "./bridge.ts";
 import { runDoctor } from "./doctor.ts";
+import { runHalt, runResume } from "./halt.ts";
 import { runForget } from "./forget.ts";
 import { runServe } from "./serve.ts";
 import { runSetup } from "./setup.ts";
@@ -42,6 +43,8 @@ const COMMANDS: Record<string, Command> = {
   demo: { summary: "Serve fake demo data with a live writer", run: runDemo },
   run: { summary: "Record an auto run: start or end (the blue glow of the map)", run: (args, io) => runRun(args, io) },
   task: { summary: "Add, move or list tasks; writes go through the policy engine as an agent", run: (args, io) => runTask(args, io) },
+  halt: { summary: "Emergency stop: deny every pending request and new action (no server needed)", run: (args, io) => runHalt(args, io) },
+  resume: { summary: "Resume after a stop: refused here, the human uses the cockpit button", run: (args, io) => runResume(args, io) },
   audit: { summary: "Check the audit log's hash chain: verify (read only)", run: runAudit },
   plugins: { summary: "Check a plugin folder, or accept it into the lock (--yes writes)", run: runPlugins },
   backup: { summary: "Copy the data home to a new folder (keys left out)", run: runBackup },
