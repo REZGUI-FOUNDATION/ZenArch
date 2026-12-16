@@ -2,20 +2,20 @@
 // with no console window, so no terminal has to stay open. `zenarch serve` stays the foreground form.
 // Server output goes to <home>/logs/server.log (rotated once at 1 MB).
 import { spawn } from "node:child_process";
-import { closeSync, mkdirSync, openSync, renameSync, statSync } from "node:fs";
-import path from "node:path";
+import { closeSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
+import { stopGuardian } from "../core/guardian-lock.ts";
 import { ensureHome, zenarchHome } from "../core/paths.ts";
-import { findRunning, readServerFile, removeServerFile, startUrlFor, type ServerInfo } from "../server/server-file.ts";
+import { findRunning, readServerFile, readTokenFile, removeServerFile, startUrlFor, type ServerInfo } from "../server/server-file.ts";
 import { cliBin, writeAutostart } from "./autostart.ts";
 import { banner, glyphs, tickLine, type Depth, type Glyphs } from "./banner.ts";
 import { version, type Io } from "./main.ts";
 import { openBrowser } from "./open.ts";
 import { say } from "./say.ts";
+import { logFile, openLog } from "./server-log.ts";
 import { applyShortcut, shortcutOnFirstRun } from "./shortcut.ts";
 
-const USAGE = "Usage: zenarch [--port <n>] [--no-paperclip] [--openclaw <ws://127.0.0.1:port>] [--no-open] [--no-wait] [--verbose]";
-const LOG_LIMIT = 1024 * 1024;
+const USAGE = "Usage: zenarch [--port <n>] [--no-paperclip] [--openclaw <ws://127.0.0.1:port>] [--no-open] [--no-wait] [--no-guardian] [--verbose]";
 
 export interface StartDeps {
   find(home: string): Promise<ServerInfo | undefined>;
@@ -41,23 +41,12 @@ function terminalScreen(): Screen | undefined {
   return { depth: process.stdout.getColorDepth() as Depth, glyphs: glyphs(process.platform, process.env), version: version() };
 }
 
-export function logFile(home: string): string {
-  return path.join(home, "logs", "server.log");
-}
-
 function spawnDetached(home: string, args: string[]): { exited: () => boolean } {
-  const file = logFile(home);
-  mkdirSync(path.dirname(file), { recursive: true });
-  try {
-    if (statSync(file).size > LOG_LIMIT) renameSync(file, `${file}.1`);
-  } catch {
-    // No log yet.
-  }
-  const fd = openSync(file, "a");
+  const fd = openLog(home);
   let exited = false;
   try {
     const child = spawn(process.execPath, [cliBin(), "serve", ...args], { detached: true, windowsHide: true, stdio: ["ignore", fd, fd] });
-    child.on("exit", () => void (exited = true));
+    child.on("exit", (code) => void (exited = code !== 0)); // 0: ZenArch already runs here, keep looking for it
     child.on("error", () => void (exited = true));
     child.unref();
   } finally {
@@ -76,12 +65,14 @@ function firstRunSetup(on: boolean): void {
   applyShortcut(on);
 }
 
-const realDeps: StartDeps = { find: (home) => findRunning(home), spawnServer: spawnDetached, open: openBrowser, firstRun: (home) => shortcutOnFirstRun(home, firstRunSetup), waitMs: 20_000, screen: terminalScreen };
+const realDeps: StartDeps = { find: (home) => findRunning(home), spawnServer: spawnDetached, open: openBrowser, firstRun: (home) => shortcutOnFirstRun(home, firstRunSetup), waitMs: 45_000, // time for the guardian to use up its starts and show the safe page (P6-094)
+  screen: terminalScreen };
 
 /** Reuses the running server or starts one in the background, opens the browser, and returns. */
 export async function runStart(args: string[], io: Io, deps: StartDeps = realDeps): Promise<number> {
   const pass: string[] = [];
   let open = true;
+  let guardian = true;
   let verbose = false;
   let wait = true;
   let port: string | undefined;
@@ -91,6 +82,7 @@ export async function runStart(args: string[], io: Io, deps: StartDeps = realDep
     else if (a === "--open") open = true;
     else if (a === "--verbose") verbose = true;
     else if (a === "--no-wait") wait = false;
+    else if (a === "--no-guardian") guardian = false;
     else if (a === "--no-paperclip") pass.push(a);
     else if (a === "--openclaw" && args[i + 1] !== undefined) pass.push(a, args[++i]!);
     else if (a === "--port" && /^\d{1,5}$/.test(args[i + 1] ?? "")) pass.push(a, (port = args[++i]!));
@@ -99,6 +91,8 @@ export async function runStart(args: string[], io: Io, deps: StartDeps = realDep
       return 2;
     }
   }
+  // The guardian starts the server again when it crashes (P6-093), unless Settings or this flag turn it off.
+  if (guardian) pass.push("--guardian");
   const home = ensureHome(zenarchHome());
   // Never from the icon or autostart (--no-wait): they keep no window.
   const screen = wait ? deps.screen?.() : undefined;
@@ -130,14 +124,33 @@ export async function runStart(args: string[], io: Io, deps: StartDeps = realDep
   return 0;
 }
 
-/** Stops the background server named by server.json. */
-export async function runStop(args: string[], io: Io, find: StartDeps["find"] = realDeps.find): Promise<number> {
+const kill = (pid: number | undefined): void => {
+  try {
+    if (pid !== undefined) process.kill(pid, "SIGKILL");
+  } catch {
+    // Already gone.
+  }
+};
+
+/** Stops the guardian and its server; a server with no guardian is the one named by server.json. */
+export async function runStop(args: string[], io: Io, find: StartDeps["find"] = realDeps.find, stopGuard: typeof stopGuardian = stopGuardian): Promise<number> {
   if (args.length > 0) {
     io.err("Usage: zenarch stop");
     return 2;
   }
   const home = zenarchHome();
   const info = readServerFile(home);
+  const guard = await stopGuard(home, readTokenFile(home) ?? info?.token);
+  if (guard !== "none") {
+    if (guard !== "stopped") {
+      // It answered with its own number but did not end: end it first, or it would start the server again.
+      kill(guard.pid);
+      kill(guard.child);
+      if (guard.child !== undefined) removeServerFile(home, guard.child);
+    }
+    io.out(say("stopped"));
+    return 0;
+  }
   if (info === undefined || (await find(home)) === undefined) {
     io.out(say("notRunning"));
     return 0;

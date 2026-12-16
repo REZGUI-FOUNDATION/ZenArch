@@ -16,6 +16,9 @@ A capture is a photo, a screenshot, a voice note or a link that you keep in one 
 - **Routes:** `POST /api/captures` (a file as the raw body with `kind` and `name` in the query, or a link as JSON `{ url, note? }`), `GET /api/captures` (the list, with a suggestion for each unsorted one), `GET /api/captures/<id>` (the file, for the cockpit). A paired phone may add and sort captures.
 - **Audit:** `capture.add` and `capture.sort` hold the id, kind, size and project, never a link, a note or a file name.
 
+### From the phone
+Below 640 px the top bar has a + button, "Keep something": take a photo, choose an image, choose a voice note, or type a link with a note. It is kept at once; then ZenArch asks for the project. The suggestion is already chosen, the projects of your sessions are next to it, and "Another project" takes a name. Nothing is put in a project before you press the button. A voice note is a file from the phone's own recorder: ZenArch does not record. A paired phone reads project folder names, never a full path.
+
 ### Sorting into a project
 A new capture has no project and shows in the inbox as unread. You pick the project; ZenArch only suggests one, in this order, first match wins:
 1. A rule for the link's host name (`capture-rules.json`, set by you: `{ domain, project }`).
