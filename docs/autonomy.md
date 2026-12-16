@@ -2,7 +2,7 @@
 
 Autonomy says, for one agent, one project and one kind of action, whether a request runs, asks you, or is refused. There is no global switch. Design: [docs/design/P4-005-autonomy.md](design/P4-005-autonomy.md).
 
-> State (16/12/2026): the rules, their storage and the `/api/autonomy` route are built, and the policy engine reads them for each request. The policy hooks name the session as the rule's `agent` (`session:<session id>`, the register id), and the project is the last name of the session's folder. A rule can only make the engine stricter than its floors: the fixed deny list, the halt, the personal deny list and L3 ask in normal mode hold whatever a rule says (`test/policy-autonomy.test.ts`). There is no settings screen yet.
+> State (16/12/2026): the rules, their storage and the `/api/autonomy` route are built, and the policy engine reads them for each request. The policy hooks name the session as the rule's `agent` (`session:<session id>`, the register id), and the project is the last name of the session's folder. A rule can only make the engine stricter than its floors: the fixed deny list, the halt, the personal deny list and L3 ask in normal mode hold whatever a rule says (`test/policy-autonomy.test.ts`). The trusted folders have a card in Settings; the rules have no screen yet.
 
 ## Kinds of action
 `read`, `edit-project-files`, `run-shell`, `fetch-web`, `call-mcp-tool`, `git-push`, `publish`, `send-message`, `spend`, `change-security-settings`, `change-autonomy`. Only a change to the core adds a kind.
@@ -32,7 +32,7 @@ The code is `src/core/autonomy.ts` (pure) and its tests are in `test/autonomy.te
 
 **What can never be trusted:** a whole drive, your home folder or a folder that holds it, the ZenArch home, the agent tool's `~/.claude`, a relative path and a network path. The hooks check this again, so an unsafe entry written by hand does nothing. A damaged document trusts nothing.
 
-`GET /api/autonomy/trusted` returns the list and the folders ZenArch already knows. `POST` takes `{ "op": "add" | "remove", "folder": "...", "confirm": true }` with the same checks as the rules, on the PC only, never from a paired phone.
+Settings > Trusted folders shows the list, adds a folder after a confirm and removes one. `GET /api/autonomy/trusted` returns the list and the folders ZenArch already knows. `POST` takes `{ "op": "add" | "remove", "folder": "...", "confirm": true }` with the same checks as the rules, on the PC only, never from a paired phone.
 
 ## The system never grants itself a permission
 - The rules are in `<home>/control/autonomy.json`, part of the control state: an index rebuild never touches them.

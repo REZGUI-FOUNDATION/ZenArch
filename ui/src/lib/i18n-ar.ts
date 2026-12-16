@@ -13,15 +13,18 @@ import { policyAr } from "./i18n-policy.ts";
 import { pushAr } from "./i18n-push.ts";
 import { reviewAr } from "./i18n-review.ts";
 import { tasksAr } from "./i18n-tasks.ts";
+import { trustedAr } from "./i18n-trusted.ts";
 import { wizardAr } from "./i18n-wizard.ts";
 
 export const ar: Record<Key, string> = {
-  ...inboxAr, ...haltAr, ...policyAr, ...pushAr, ...reviewAr, ...wizardAr, ...attentionAr,
+  ...inboxAr, ...haltAr, ...modeAr, ...policyAr, ...pushAr, ...reviewAr, ...wizardAr, ...attentionAr,
   ...botsAr, ...connectAr, ...budgetsAr, ...modeAr, ...tasksAr, ...phoneAr,
   ...arrivedAr,
 ...phoneAr,
   ...modeAr, ...wizardAr, ...arrivedAr, ...attentionAr, ...botsAr, ...connectAr,
   ...tasksAr,
+...trustedAr,
+  ...wizardAr, ...attentionAr, ...botsAr, ...connectAr, ...phoneAr, ...arrivedAr,
   "tab.command": "القيادة",
   "tab.sessions": "الجلسات",
   "tab.agents": "الوكلاء",
