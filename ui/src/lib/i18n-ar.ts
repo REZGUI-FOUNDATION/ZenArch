@@ -239,6 +239,7 @@ export const ar: Record<Key, string> = {
   "security.noTelemetry": "بلا قياس عن بُعد: لا شيء عنك يغادر هذا الجهاز.",
   "security.audit": "سجل التدقيق",
   "security.chainOk": "السلسلة سليمة: فُحص {n} قيد.",
+  "security.chainExplained": "السلسلة متصلة، وفيها انقطاعات مفسَّرة عددها {breaks}: فُحص {n} قيد. آخرها في {file}، السطر {line}. شغّل zenarch audit verify لترى السبب.",
   "security.chainBroken": "السلسلة مكسورة في {day}، السطر {line}: {reason}.",
   "security.empty": "لا قيود بعد. كل تغيير تجريه هنا يُسجَّل فور حدوثه.",
   "security.unreadable": "تعذّرت قراءة سجل التدقيق. أعد تحميل الصفحة؛ وإن بقي، أعد تشغيل npm run serve.",
