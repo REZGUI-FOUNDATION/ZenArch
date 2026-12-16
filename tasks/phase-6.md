@@ -27,6 +27,7 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 | P6-015 | Server: HTTPS on the second listener with a certificate and key the user already has (two file paths in `phone.json`), the phone cookie then `Secure` | feat | ✅ done | any | P6-003 | [design](../docs/design/P6-002-web-app-push.md) |
 | P6-016 | Server: a paired phone answers a human step (`/api/tasks/step/answer` on the phone allow-list, source `phone:<id>`) | feat | ✅ done | any | P6-013 | [design](../docs/design/P6-001-phone-access.md) |
 | P6-017 | UI: Settings, Phone: turn it on, pick the address, show a pairing code, list and revoke phones | feat | ✅ done | any | P6-014 | [design](../docs/design/P6-001-phone-access.md) |
+| P6-018 | Server: a paired phone gets the live stream (its report without full folder paths, cut when the phone is revoked) and may press the emergency stop; resuming stays on the PC | feat | ✅ done | any | P6-013, P2-053 | [design](../docs/design/P6-001-phone-access.md) |
 
 ## B. First chat channel (M6-B)
 
