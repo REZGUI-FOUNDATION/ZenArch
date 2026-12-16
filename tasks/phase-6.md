@@ -20,7 +20,7 @@ Rows are coarse: they are split again when phase 5 ends. A build row stays `desi
 | P6-008 | The attention manager on the phone: levels and quiet hours decide which push goes out | feat | 🟢 ready | any | P6-007, P2-092 | - |
 | P6-009 | Test: a decision answered from a phone-size browser through the second listener, audited with the human source and the paired phone (milestone M6-A) | test | ✅ done | any | P6-003, P6-004, P6-005, P6-013 | - |
 | P6-010 | Live check on a real phone: pair, install, answer a decision, revoke [TO VERIFY] which phone browsers to cover | test | 🙋 board | day | P6-009 | - |
-| P6-011 | Docs: `docs/phone.md` (how the phone reaches the cockpit, what leaves the PC, how to revoke a phone) | docs | 🟢 ready | any | P6-009 | - |
+| P6-011 | Docs: `docs/phone.md` (how the phone reaches the cockpit, what leaves the PC, how to revoke a phone) | docs | ✅ done | any | P6-009 | - |
 | P6-012 | Core: phone settings in the control document `phone.json` (off by default, address, port), the pure private-address check against the PC's interfaces, human source only, audited | feat | ✅ done | any | P6-001 | [design](../docs/design/P6-001-phone-access.md) |
 | P6-013 | Server: the `/pair` page and route on the second listener, the phone cookie, and the allow-list of phone writes | feat | ✅ done | any | P6-003, P6-004 | [design](../docs/design/P6-001-phone-access.md) |
 | P6-014 | Server: phone access routes on `127.0.0.1` (settings, pairing code, list and revoke) and the phone listener control in `serve.ts`, with the pair route (P6-013) | feat | ✅ done | any | P6-012, P6-013 | [design](../docs/design/P6-001-phone-access.md) |
