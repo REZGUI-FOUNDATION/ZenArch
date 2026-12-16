@@ -46,7 +46,7 @@ The tasks of phase 5, one pull request each. What the phase delivers and its mil
 | P5-042 | Acceptance: multi-step task with a fake agent | test | ✅ done | any | P5-007 | - |
 | P5-043 | Acceptance: resume after the server is killed mid-task | test | ✅ done | any | P5-007 | - |
 | P5-044 | Core: file claims, a second claim on the same file refused, through the policy engine | feat | ✅ done | any | P5-007, P2-032 | - |
-| P5-045 | Acceptance: an unauthorised command is refused and audited | test | 🟢 ready | any | P5-007, P2-032 | - |
+| P5-045 | Acceptance: an unauthorised command is refused and audited | test | ✅ done | any | P5-007, P2-032 | - |
 | P5-046 | Sensor: injection pattern scanner (no model) and the mark on forwarded text | feat | ✅ done | any | P5-007 | - |
 | P5-047 | Acceptance: injection detected, plus two agents on one file refused (milestone M5-G) | test | 🟢 ready | any | P5-044, P5-046 | - |
 | P5-048 | OpenClaw adapter: opt-in with `zenarch serve --openclaw <url>` (loopback only) and `zenarch openclaw secret [--remove]` reading the secret from stdin | feat | ✅ done | any | P5-023, P5-024 | [Q13](../docs/design/BOARD_QUESTIONS_P45.md) |
