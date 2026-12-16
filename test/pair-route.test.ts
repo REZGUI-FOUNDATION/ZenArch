@@ -82,6 +82,7 @@ describe("pairing a phone (P6-013)", () => {
         for (let i = 0; i <= PHONE_RATE_PER_MINUTE; i++) statuses.push((await call(second.port, "/api/decisions", { host: h2, cookie })).status);
         assert.equal(statuses.at(-2), 200);
         assert.equal(statuses.at(-1), 429);
+        assert.equal((await call(second.port, "/assets/app.js", { host: h2, cookie })).status, 404, "the page's own files do not count (P6-018)");
       } finally {
         await second.close();
       }

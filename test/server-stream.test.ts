@@ -62,6 +62,35 @@ test("stream: first report at once, a new journal record arrives with a higher i
   }
 });
 
+test("stream: a wanted stop says bye before the end, a plain close does not (P6-111)", async () => {
+  for (const wanted of [true, false]) {
+    const home = mkdtempSync(path.join(tmpdir(), "zen-sse-bye-"));
+    const stream = createStream(home, { pollMs: 60_000 });
+    const s = await startServer({ home, port: 0, token: "t", routes: [stream.route] });
+    try {
+      const text = await new Promise<string>((resolve, reject) => {
+        let buf = "";
+        const req = request({ host: "127.0.0.1", port: s.port, path: "/api/stream", headers: { host: `127.0.0.1:${s.port}`, "x-zenarch-token": "t" } }, (res) => {
+          res.on("data", (chunk) => {
+            buf += chunk;
+            if (!buf.endsWith("event: ping\ndata:\n\n")) return;
+            if (wanted) stream.bye();
+            stream.close();
+          });
+          res.on("end", () => resolve(buf));
+        });
+        req.on("error", reject);
+        req.end();
+      });
+      assert.equal(text.endsWith("event: bye\ndata:\n\n"), wanted);
+    } finally {
+      stream.close();
+      await s.close();
+      rmSync(home, { recursive: true, force: true });
+    }
+  }
+});
+
 test("stream: a decisions event at connect, then again when a request appears and when it is answered", async () => {
   const home = mkdtempSync(path.join(tmpdir(), "zen-sse-dec-"));
   const stream = createStream(home, { pollMs: 200 });

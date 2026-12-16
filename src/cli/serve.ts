@@ -2,30 +2,35 @@
 // Prints the start URL once: open it in your browser; it swaps the token for a cookie.
 // `zenarch` with no command runs this with --open (#111).
 import { loopbackUrl } from "../adapters/openclaw/client.ts";
+import { LIMITS } from "../core/guardian.ts";
 import { ensureHome, zenarchHome } from "../core/paths.ts";
 import { serve, TOKEN_ENV } from "../server/serve.ts";
 import { candidatePorts, findRunning, portFree, removeServerFile, stableToken, startUrlFor, writeServerFile } from "../server/server-file.ts";
 import { hasEvents } from "./doctor.ts";
+import { isGuarded, restartedAfter, tell, whenAskedToStop } from "./guarded.ts";
 import { version, type Io } from "./main.ts";
 import { openBrowser } from "./open.ts";
 import { say } from "./say.ts";
 import { showStartError } from "./start-error.ts";
 
-const USAGE = "Usage: zenarch [serve] [--port <n>] [--no-paperclip] [--openclaw <ws://127.0.0.1:port>] [--open | --no-open]";
+const USAGE = "Usage: zenarch [serve] [--port <n>] [--no-paperclip] [--no-plugins] [--openclaw <ws://127.0.0.1:port>] [--open | --no-open] [--guardian | --no-guardian]";
 
 /** Resolves only after Ctrl+C (or SIGTERM) has stopped the server. */
 export async function runServe(args: string[], io: Io): Promise<number> {
   let port: number | undefined;
   let open = false;
   let paperclip = true;
+  let plugins = true;
   let openclaw: string | undefined;
   for (let i = 0; i < args.length; i++) {
     const a = args[i]!;
     if (a === "--port" && args[i + 1] !== undefined) port = Number(args[++i]);
     else if (a === "--no-paperclip") paperclip = false;
+    else if (a === "--no-plugins") plugins = false;
     else if (a === "--openclaw" && args[i + 1] !== undefined) openclaw = args[++i]!;
     else if (a === "--open") open = true;
     else if (a === "--no-open") open = false;
+    else if (a === "--guardian" || a === "--no-guardian") continue; // decided before this runs (zenarch.ts)
     else {
       io.err(USAGE);
       return 2;
@@ -69,14 +74,16 @@ export async function runServe(args: string[], io: Io): Promise<number> {
   }
   let running: Awaited<ReturnType<typeof serve>>;
   try {
-    running = await serve({ home, port: chosen, paperclip, ...(openclaw !== undefined ? { openclaw } : {}), currentVersion: version(), token });
+    running = await serve({ home, port: chosen, paperclip, plugins, ...(openclaw !== undefined ? { openclaw } : {}), currentVersion: version(), token, ...(isGuarded() ? { guardian: { restartedAfter: restartedAfter(), noPlugins: !plugins, renew: (p: number) => tell({ t: "renew", port: p }) } } : {}) });
   } catch (e) {
     // Started from the icon or at login: no terminal shows this, so the browser does (#169).
-    if (open) showStartError(home, (e as Error).message);
+    // With a guardian it may start on the next try; the guardian says so when it gives up.
+    if (open && !isGuarded()) showStartError(home, (e as Error).message);
     throw e;
   }
   const server = running.server;
   writeServerFile(home, { pid: process.pid, port: server.port, token: server.token, version: version() });
+  await tell({ t: "ready", port: server.port });
   if (port === undefined && server.port !== 3700) io.out(`Port 3700 is busy (another program), so ZenArch uses ${server.port}.`);
   io.out(`ZenArch is running. Open this once:\n  ${server.startUrl}\nPress Ctrl+C to stop.`);
   if (!hasEvents(home)) {
@@ -84,11 +91,18 @@ export async function runServe(args: string[], io: Io): Promise<number> {
   }
   if (open) openBrowser(running.server.startUrl);
   return new Promise<number>((resolve) => {
-    const stop = (): void => {
+    let stopped = false;
+    const stop = (wanted: boolean): void => {
+      if (stopped) return;
+      stopped = true;
       removeServerFile(home, process.pid);
-      void running.stop().then(() => resolve(0));
+      void running.stop(wanted).then(() => resolve(0));
     };
-    process.once("SIGINT", stop);
-    process.once("SIGTERM", stop);
+    process.once("SIGINT", () => stop(true));
+    process.once("SIGTERM", () => stop(true));
+    whenAskedToStop((wanted) => {
+      setTimeout(() => process.exit(0), LIMITS.stopMs).unref(); // a slow close never keeps it alive
+      stop(wanted);
+    });
   });
 }
