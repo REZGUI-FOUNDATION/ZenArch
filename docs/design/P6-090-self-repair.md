@@ -83,6 +83,8 @@ One loop per part, one remedy at a time: **watch, diagnose, plan, act, verify, r
 
 **The audit log is special.** Every action is written there first, so the audit log cannot be repaired through the normal path. Its remedy: keep the damaged file as it is, start a new segment whose first entry says why and holds the hash of the old file. No line is ever deleted or rewritten, and `audit verify` shows the break and the reason. When the clock went back, the entry keeps the order by number and records both times.
 
+`audit verify` answers 3 for a chain that holds across an explained break, 1 for a broken one and 0 for a whole one. A break is explained only when it is what a crash leaves: one last line that is not JSON or lost its end. A changed entry, a second damaged line, known entries that are gone, or an old file that changed later stay 1 ([audit.md](../audit.md)). This repair alone does not pass through `requestAction`, because its audit line has nowhere to go: it takes the same decision, and the first entry of the new segment is its line.
+
 **First remedies:** server down (guardian), index rebuild, audit segment, clock went back, sensors missing (level 3), isolated plugin off (one clean start, then set aside), adapter silent (slower tries, then "start it yourself" or level 3), disk almost full (tell the human, never delete), control document damaged (bring back the last good copy, only when it is not looser than the damaged one can be shown to be; otherwise ask).
 
 ## Part 4: incidents and the Health page

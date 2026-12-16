@@ -17,6 +17,9 @@ export interface Remedy {
 }
 
 export const REMEDIES: readonly Remedy[] = [
+  { id: "audit-segment", symptom: "audit-tail-damaged", cause: "last-line-damaged", steps: ["audit.segment"] },
+  // A clock that is a little behind is right again in a moment; only a real step back needs a segment.
+  { id: "audit-clock-segment", symptom: "audit-clock-back", cause: "clock-went-back", when: { far: true }, steps: ["audit.segment"] },
   { id: "disk-tell", symptom: "disk-full", cause: "no-space", steps: [] },
   { id: "disk-tell", symptom: "disk-low", cause: "little-space", steps: [] },
 ];
