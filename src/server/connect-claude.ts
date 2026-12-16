@@ -9,6 +9,9 @@ import type { Env } from "../adapters/claude-code/discover.ts";
 import { defaultSensorPaths, planInstall, writeSettings } from "../adapters/claude-code/setup.ts";
 import type { SensorPaths } from "../adapters/claude-code/setup.ts";
 import type { Route } from "./http.ts";
+import { saveConnectState, sha256 } from "../core/claude-connect-state.ts";
+import type { ConnectState } from "../core/claude-connect-state.ts";
+import { undoView } from "./connect-claude-undo.ts";
 import { AuditLog } from "../core/audit.ts";
 import { requestAction } from "../core/request-action.ts";
 import type { Handler } from "../core/request-action.ts";
@@ -83,35 +86,44 @@ function compute(options: ConnectPlanOptions): Computed {
 export const buildConnectPlan = (options: ConnectPlanOptions = {}): ConnectPlan => compute(options).plan;
 
 export type ConnectResult =
-  | { written: true; backup: string | null; changes: string[] }
+  | { written: true; backup: string | null; changes: string[]; undo: boolean }
   | { written: false; plan: ConnectPlan };
 
 /** Re-read the file and rebuild the plan; write only when its id is the one the human saw. The audit goes first. */
-export function applyConnectPlan(wanted: string, options: ConnectPlanOptions, audit: (changes: string[]) => void, now: Date = new Date()): ConnectResult {
+export function applyConnectPlan(wanted: string, options: ConnectPlanOptions, hooks: { audit: (changes: string[]) => void; record?: (s: ConnectState) => void }, now: Date = new Date()): ConnectResult {
   const { plan, next } = compute(options);
   if (plan.state !== "plan" || next === undefined || plan.planId !== wanted) return { written: false, plan };
-  audit(plan.changes);
+  hooks.audit(plan.changes);
   const backup = writeSettings(plan.file, next, now);
-  return { written: true, backup: backup === "" ? null : path.basename(backup), changes: plan.changes };
+  // What the undo needs to check later: hashes and the backup's base name, never the text. No record, no undo.
+  let undo = false;
+  try {
+    hooks.record?.({ v: 1, active: true, wrote: sha256(plannedText(next)), hadFile: backup !== "", backup: backup === "" ? null : path.basename(backup), backupSha: backup === "" ? null : sha256(readFileSync(backup)), at: now.toISOString() } as ConnectState);
+    undo = hooks.record !== undefined;
+  } catch {
+    undo = false;
+  }
+  return { written: true, backup: backup === "" ? null : path.basename(backup), changes: plan.changes, undo };
 }
 
 /** GET /api/connect-claude shows the plan and writes nothing. POST writes the plan with this id (P1-103). */
 export function connectClaudeRoute(home: string, options: ConnectPlanOptions = {}): Route {
   return async (req, res, url) => {
     if (url.pathname !== CONNECT_CLAUDE_PATH) return false;
-    if (req.method === "GET" || req.method === "HEAD") return reply(res, 200, buildConnectPlan(options));
+    if (req.method === "GET" || req.method === "HEAD") return reply(res, 200, { ...buildConnectPlan(options), undo: undoView(home, connectFile(options)) });
     if (req.method !== "POST") return reply(res, 405, { error: "GET or POST only" });
     const body = await readJsonWrite(req, res);
     if (body === undefined) return true;
     const b = typeof body === "object" && body !== null && !Array.isArray(body) ? (body as Record<string, unknown>) : {};
     const handler: Handler = (h, _action, now) =>
-      applyConnectPlan(String(_action.params["plan"]), options, (changes) => {
-        new AuditLog(h).append({ actor: "human", action: "claude.connect", target: "claude-code", detail: { changes } }, { at: now });
+      applyConnectPlan(String(_action.params["plan"]), options, {
+        audit: (changes) => void new AuditLog(h).append({ actor: "human", action: "claude.connect", target: "claude-code", detail: { changes } }, { at: now }),
+        record: (s) => saveConnectState(h, s),
       }, now);
     const out = await requestAction({ kind: "claude.connect", target: "claude-code", params: b, source: { kind: "human" } }, { home, handlers: { "claude.connect": handler } });
     if (out.outcome === "done") {
       const r = out.result as ConnectResult;
-      if (r.written) return reply(res, 200, { written: true, backup: r.backup, changes: r.changes });
+      if (r.written) return reply(res, 200, { written: true, backup: r.backup, changes: r.changes, undo: r.undo });
       return reply(res, 409, { written: false, error: r.plan.state === "plan" ? "the settings file changed since the plan was shown" : r.plan.state === "connected" ? "Claude Code is already connected" : "the settings file cannot be used", plan: r.plan });
     }
     if (out.outcome === "failed") return reply(res, 500, { error: "nothing was written" });
