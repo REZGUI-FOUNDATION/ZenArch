@@ -57,6 +57,7 @@ import { trustedRoute } from "./trusted-route.ts";
 import { policyRoute } from "./policy-route.ts";
 import { guardianRoute, type Watched } from "./guardian-route.ts";
 import { repairRoute } from "./repair-route.ts";
+import { restartRoute } from "./restart-route.ts";
 import { healthRoute, healthView } from "./health-route.ts";
 import { SharedRepairs } from "../core/repair/shared-load.ts";
 import { shareRoute } from "./share-route.ts";
@@ -207,6 +208,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   const checker = current === undefined ? undefined : createUpdateChecker({ home: options.home, current, activity, restart: () => restart() });
   if (checker !== undefined && current !== undefined) routes.push(updateRoute({ home: options.home, current, checker, restart: () => restart() }));
   else routes.push(updateDisabledRoute());
+  routes.push(restartRoute(options.home, activity, () => restart()));
   const server = await startServer({
     home: options.home,
     ...(port === undefined ? {} : { port }),
