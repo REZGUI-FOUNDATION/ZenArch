@@ -2,6 +2,8 @@
 // The type list and the limits are a copy of src/core/uploads.ts (test/ui-attachments.test.ts compares them).
 // No DOM here: the callers pass in fetch and file objects.
 
+import { errorText } from "./why.ts";
+
 export const MAX_UPLOAD = 10 * 1024 * 1024;
 export const MAX_FILES = 5;
 /** Images up to this size get a small preview in the chip. */
@@ -57,12 +59,7 @@ export function isUploadInfo(v: unknown): v is UploadInfo {
 export type UploadResult = { ok: true; upload: UploadInfo } | { ok: false; why?: string };
 
 function bodyError(text: string): string | undefined {
-  try {
-    const e = (JSON.parse(text) as Record<string, unknown> | null)?.["error"];
-    return typeof e === "string" && e !== "" ? e.slice(0, 200) : undefined;
-  } catch {
-    return undefined;
-  }
+  return errorText(text);
 }
 
 /** POST the raw file. A network failure gives no `why`; a refusal gives the server's sentence. */
@@ -83,7 +80,9 @@ export async function uploadFile(session: string, file: Blob & { name: string },
     try {
       const u = (JSON.parse(body) as Record<string, unknown> | null)?.["upload"];
       if (isUploadInfo(u)) return { ok: true, upload: { id: u.id, name: u.name, size: u.size, kind: u.kind } };
-    } catch { /* falls through */ }
+    } catch {
+      // silent: the answer is reported just below as unexpected
+    }
     return { ok: false, why: "unexpected answer" };
   }
   return { ok: false, why: bodyError(body) ?? `HTTP ${res.status}` };
@@ -102,7 +101,9 @@ export async function clearUploads(doFetch: typeof fetch = fetch): Promise<{ ok:
   try {
     const n = (JSON.parse(body) as Record<string, unknown> | null)?.["removed"];
     if (typeof n === "number") return { ok: true, removed: n };
-  } catch { /* falls through */ }
+  } catch {
+    // silent: the answer is reported just below as unexpected
+  }
   return { ok: false, why: "unexpected answer" };
 }
 

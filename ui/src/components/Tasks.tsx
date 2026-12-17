@@ -9,6 +9,7 @@ import { AddTask } from "./AddTask.tsx";
 import { ReceiptPanel } from "./ReceiptPanel.tsx";
 import { TaskCalendar } from "./TaskCalendar.tsx";
 import { Reading } from "./WaitingMark.tsx";
+import { whyWords } from "../lib/why.ts";
 
 const MOVES: TaskStatus[] = [...COLUMNS, "cancelled"];
 
@@ -48,7 +49,7 @@ export function Tasks({ t, lang, version }: { t: T; lang: Lang; version: string 
   useEffect(load, [load, version]);
   const move = async (id: string, status: TaskStatus): Promise<void> => {
     const r = await moveTask(id, status);
-    setError(r.ok ? undefined : t("tasks.moveFailed", { why: r.why ?? t("tasks.offline") }));
+    setError(r.ok ? undefined : t("tasks.moveFailed", { why: r.why === undefined ? t("tasks.offline") : whyWords(r.why, t) }));
     load();
   };
   const cols = columnsOf(tasks ?? []);

@@ -43,10 +43,12 @@ export function useChat(selected: string | undefined, signal: string): Chat {
     const readLive = () => read("/api/chat").then((text) => {
       const ids = text === undefined ? undefined : parseLive(text);
       if (alive && ids) setLive((old) => (old.size === ids.length && ids.every((id) => old.has(id)) ? old : new Set(ids)));
+    // silent: a read: no answer means not loaded, the part keeps what it shows, and the link card says when the PC does not answer; the next pass asks again
     }).catch(() => undefined);
     const readMessages = (id: string) => read(`/api/chat?session=${encodeURIComponent(id)}`).then((text) => {
       const c = text === undefined ? undefined : parseConversation(text);
       if (alive && c) { setMessages(c.messages); setCwd(c.cwd); setBranch(c.branch); setLine(c.line); }
+    // silent: a read: no answer means not loaded, the part keeps what it shows, and the link card says when the PC does not answer; the next pass asks again
     }).catch(() => undefined);
     const pass = () => {
       if (document.visibilityState !== "visible") return;

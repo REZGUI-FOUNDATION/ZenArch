@@ -20,6 +20,7 @@ export async function fetchPushKey(doFetch: typeof fetch = fetch): Promise<strin
     const key = typeof body === "object" && body !== null ? (body as { key?: unknown }).key : undefined;
     return typeof key === "string" && /^[\w-]{80,100}$/.test(key) ? key : undefined;
   } catch {
+    // silent: a read: no answer means not loaded, the part keeps what it shows, and the link card says when the PC does not answer
     return undefined;
   }
 }

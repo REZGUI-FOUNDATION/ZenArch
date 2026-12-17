@@ -42,7 +42,9 @@ export function DailyReview({ t, lang }: { t: T; lang: Lang }) {
   }, [open]);
   if (!open || review === undefined) return null;
   const close = () => {
-    try { localStorage.setItem(REVIEW_KEY, localDay(new Date())); } catch { /* private mode: it shows again next time */ }
+    try { localStorage.setItem(REVIEW_KEY, localDay(new Date())); } catch {
+      // silent: blocked storage: the review shows again next time
+    }
     setOpen(false);
   };
   const more = (n: number) => t("review.more", { n: count(n, lang) });

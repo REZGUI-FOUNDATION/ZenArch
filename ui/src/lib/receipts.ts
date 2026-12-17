@@ -36,6 +36,7 @@ export async function fetchReceipts(task: string, doFetch: typeof fetch = fetch)
     const res = await doFetch(`/api/tasks/receipts?task=${encodeURIComponent(task)}`, { cache: "no-store", credentials: "same-origin" });
     return res.ok ? parseReceipts(await res.json()) : undefined;
   } catch {
+    // silent: a read: no answer means not loaded, the part keeps what it shows, and the link card says when the PC does not answer
     return undefined;
   }
 }

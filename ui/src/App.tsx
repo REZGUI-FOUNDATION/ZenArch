@@ -11,6 +11,8 @@ import { LinkCard, LinkSay } from "./components/LinkState.tsx";
 import { JumpBox } from "./components/JumpBox.tsx";
 import { InboxView } from "./components/InboxView.tsx";
 import { NeedsTab } from "./components/NeedsTab.tsx";
+import { PanelBoundary } from "./components/PanelBoundary.tsx";
+import { ProblemNotice } from "./components/ProblemNotice.tsx";
 import { PhoneMore } from "./components/PhoneMore.tsx";
 import { PhoneBar, PhoneHeader } from "./components/PhoneShell.tsx";
 import { Quota } from "./components/Quota.tsx";
@@ -143,29 +145,30 @@ function Cockpit({ live }: { live: Live }) {
           needs={needs} onJump={() => setJump(true)} dark={dark} onTheme={() => setPrefs({ theme: dark ? "light" : "dark" })} t={t} assistant={prefs.assistant} pill={!paired} watch={live.gateway} />}
         <LinkSay link={live.link} t={t} />
         <LinkCard link={live.link} seenAt={live.receivedAt} onRetry={live.retry} t={t} lang={lang} />
+        <ProblemNotice problems={live.problems} t={t} lang={lang} onList={live.onProblems} />
         {jump && <JumpBox tabs={tabs} rows={rows} t={t} onClose={() => setJump(false)} />}
         {help && <ShortcutsHelp t={t} onClose={() => setHelp(false)} />}
         <main className="mx-auto max-w-[1600px] px-4 sm:px-6">
           {/* P6-146: the first picture has not come yet; the tabs that read it would be blank. */}
           {!s && live.status !== "denied" && NEEDS_PICTURE.includes(screen) && <WaitingMark block size={72} label={t("wait.app")} what={t("wait.app.slow")} late={t("wait.late")} className="min-h-[50vh]" />}
-          {phone && screen === "more" && <PhoneMore tabs={tabs} counts={{ sessions, agents: rows.length - sessions }} prefs={prefs} set={setPrefs} onJump={() => setJump(true)} paired={paired} t={t} />}
-          {chosen && (phone ? screen === "command" : screen !== "captures") && <DailyReview t={t} lang={lang} />}
-          {screen === "settings" && <Settings on={!assistant.ready ? undefined : paired ? "phone" : "pc"} prefs={prefs} set={setPrefs} t={t} lang={lang} health={phone ? undefined : live.health} onHealth={live.onHealth} onKeys={() => setHelp(true)} quiet={quiet} onQuiet={setQuiet} update={update} onUpdate={refreshUpdate} />}
-          {(chosen || paired) && screen === "command" && s && <Command canChat={!paired} s={s} live={live} now={now} t={t} lang={lang} level={prefs.level} assistant={prefs.assistant} onAssistant={(assistant) => setPrefs({ assistant })} pins={pins} chatLive={side.chat.live} picked={side.picked} onPick={side.setPicked} />}
-          {open && screen === "needs" && s && <NeedsTab s={s} live={live} t={t} lang={lang} pins={pins} />}
-          {open && screen === (phone ? "inbox" : "needs") && <InboxView t={t} lang={lang} arrived={arrived} />}
-          {open && screen === "captures" && <Captures projects={s?.sessions.map((x) => x.project) ?? []} onChanged={() => void arrived.load()} now={now} phone={phone} t={t} lang={lang} />}
-          {open && screen === "sessions" && s && <Sessions s={s} t={t} lang={lang} pins={pins} pc={!paired && !phone} />}
-          {open && screen === "agents" && s && <Agents s={s} t={t} lang={lang} live={live} pc={!paired && !phone} />}
-          {open && !paired && screen === "agents" && <Connections t={t} lang={lang} version={s?.to ?? ""} />}
-          {open && screen === "tasks" && <Tasks t={t} lang={lang} version={s?.to ?? ""} />}
-          {open && screen === "quota" && s && <Quota quota={s.quota} t={t} lang={lang} now={now} />}
-          {screen === "health" && <Health h={live.health} onHealth={live.onHealth} t={t} lang={lang} />}
-          {open && screen === "security" && <Security t={t} lang={lang} version={s?.to ?? ""} />}
+          {phone && screen === "more" && <PanelBoundary panel="more" t={t}><PhoneMore tabs={tabs} counts={{ sessions, agents: rows.length - sessions }} prefs={prefs} set={setPrefs} onJump={() => setJump(true)} paired={paired} t={t} /></PanelBoundary>}
+          {chosen && (phone ? screen === "command" : screen !== "captures") && <PanelBoundary panel="review" t={t}><DailyReview t={t} lang={lang} /></PanelBoundary>}
+          {screen === "settings" && <PanelBoundary panel="settings" t={t}><Settings on={!assistant.ready ? undefined : paired ? "phone" : "pc"} prefs={prefs} set={setPrefs} t={t} lang={lang} health={phone ? undefined : live.health} onHealth={live.onHealth} onKeys={() => setHelp(true)} quiet={quiet} onQuiet={setQuiet} update={update} onUpdate={refreshUpdate} /></PanelBoundary>}
+          {(chosen || paired) && screen === "command" && s && <PanelBoundary panel="command" t={t}><Command canChat={!paired} s={s} live={live} now={now} t={t} lang={lang} level={prefs.level} assistant={prefs.assistant} onAssistant={(assistant) => setPrefs({ assistant })} pins={pins} chatLive={side.chat.live} picked={side.picked} onPick={side.setPicked} /></PanelBoundary>}
+          {open && screen === "needs" && s && <PanelBoundary panel="needs" t={t}><NeedsTab s={s} live={live} t={t} lang={lang} pins={pins} /></PanelBoundary>}
+          {open && screen === (phone ? "inbox" : "needs") && <PanelBoundary panel="inbox" t={t}><InboxView t={t} lang={lang} arrived={arrived} /></PanelBoundary>}
+          {open && screen === "captures" && <PanelBoundary panel="captures" t={t}><Captures projects={s?.sessions.map((x) => x.project) ?? []} onChanged={() => void arrived.load()} now={now} phone={phone} t={t} lang={lang} /></PanelBoundary>}
+          {open && screen === "sessions" && s && <PanelBoundary panel="sessions" t={t}><Sessions s={s} t={t} lang={lang} pins={pins} pc={!paired && !phone} /></PanelBoundary>}
+          {open && screen === "agents" && s && <PanelBoundary panel="agents" t={t}><Agents s={s} t={t} lang={lang} live={live} pc={!paired && !phone} /></PanelBoundary>}
+          {open && !paired && screen === "agents" && <PanelBoundary panel="tools" t={t}><Connections t={t} lang={lang} version={s?.to ?? ""} /></PanelBoundary>}
+          {open && screen === "tasks" && <PanelBoundary panel="tasks" t={t}><Tasks t={t} lang={lang} version={s?.to ?? ""} /></PanelBoundary>}
+          {open && screen === "quota" && s && <PanelBoundary panel="quota" t={t}><Quota quota={s.quota} t={t} lang={lang} now={now} /></PanelBoundary>}
+          {screen === "health" && <PanelBoundary panel="health" t={t}><Health h={live.health} onHealth={live.onHealth} t={t} lang={lang} /></PanelBoundary>}
+          {open && screen === "security" && <PanelBoundary panel="security" t={t}><Security t={t} lang={lang} version={s?.to ?? ""} /></PanelBoundary>}
         </main>
       </div>
-      {(chosen || prefs.connectSkipped === true) && !paired && s && <ChatDock watch={live.gateway} s={s} now={now} t={t} lang={lang} side={side} assistant={prefs.assistant} onAssistant={(assistant) => setPrefs({ assistant })} saved={prefs.chat} onSaved={(chat) => setPrefs({ chat })}
-        voice={speechSupported(window as unknown as SpeechHost)} voiceOn={prefs.voice} onVoiceOn={() => setPrefs({ voice: true })} noticeSeen={prefs.launchNoticeSeen === true} onNoticeSeen={() => setPrefs({ launchNoticeSeen: true })} />}
+      {(chosen || prefs.connectSkipped === true) && !paired && s && <PanelBoundary panel="chat" t={t}><ChatDock watch={live.gateway} s={s} now={now} t={t} lang={lang} side={side} assistant={prefs.assistant} onAssistant={(assistant) => setPrefs({ assistant })} saved={prefs.chat} onSaved={(chat) => setPrefs({ chat })}
+        voice={speechSupported(window as unknown as SpeechHost)} voiceOn={prefs.voice} onVoiceOn={() => setPrefs({ voice: true })} noticeSeen={prefs.launchNoticeSeen === true} onNoticeSeen={() => setPrefs({ launchNoticeSeen: true })} /></PanelBoundary>}
       {phone && <PhoneBar screen={screen} needs={needs} unread={unread} t={t} />}
     </div>
   );

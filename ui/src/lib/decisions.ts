@@ -45,6 +45,7 @@ export function parseDecisions(text: string): Decision[] | undefined {
   try {
     v = JSON.parse(text);
   } catch {
+    // silent: text that is not the JSON we asked for is no answer: the caller treats it as undefined
     return undefined;
   }
   const list = typeof v === "object" && v !== null ? (v as Record<string, unknown>)["pending"] : undefined;

@@ -100,6 +100,7 @@ export function parseSitrep(text: string): Sitrep | undefined {
   try {
     value = JSON.parse(text);
   } catch {
+    // silent: text that is not the JSON we asked for is no answer: the caller treats it as undefined
     return undefined;
   }
   if (typeof value !== "object" || value === null) return undefined;

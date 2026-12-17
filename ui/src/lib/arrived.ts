@@ -42,14 +42,17 @@ export function groupsOf(items: readonly ArrivedItem[]): { todo: ArrivedItem[]; 
 export type MarkResult = { ok: true } | { ok: false; why: string };
 
 async function fail(res: Response): Promise<string> {
+  // silent: the error body only gives a better reason; the status is shown when it cannot be read
   return whyOf(res.status, await res.json().catch(() => undefined));
 }
 
 export async function fetchArrived(doFetch: typeof fetch = fetch): Promise<Arrived | undefined> {
   try {
     const res = await doFetch("/api/inbox", { cache: "no-store", credentials: "same-origin" });
+    // silent: a read: no answer means not loaded, the part keeps what it shows, and the link card says when the PC does not answer
     return res.ok ? parseArrived(await res.json().catch(() => undefined)) : undefined;
   } catch {
+    // silent: a read: no answer means not loaded, the part keeps what it shows, and the link card says when the PC does not answer
     return undefined;
   }
 }

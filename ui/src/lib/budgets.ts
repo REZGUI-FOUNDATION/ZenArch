@@ -43,6 +43,7 @@ export async function fetchBudgets(doFetch: typeof fetch = fetch): Promise<Budge
     const res = await doFetch("/api/budgets", { credentials: "same-origin", cache: "no-store" });
     return res.ok ? parseBudgets(await res.json()) : undefined;
   } catch {
+    // silent: a read: no answer means not loaded, the part keeps what it shows, and the link card says when the PC does not answer
     return undefined;
   }
 }
@@ -59,6 +60,7 @@ export async function saveBudgets(rules: Budget[], doFetch: typeof fetch = fetch
   try {
     body = JSON.parse(await res.text());
   } catch {
+    // silent: the error body only gives a better reason; the status is shown when it cannot be read
     body = undefined;
   }
   if (res.ok) return isObj(body) && Array.isArray(body["rules"]) ? { ok: true, rules: parseBudgets(body) } : { ok: false, why: `HTTP ${res.status}` };

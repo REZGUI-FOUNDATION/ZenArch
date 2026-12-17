@@ -42,7 +42,10 @@ function obj(v: unknown): Record<string, unknown> | undefined {
 }
 
 function parse(text: string): unknown {
-  try { return JSON.parse(text); } catch { return undefined; }
+  try { return JSON.parse(text); } catch {
+    // silent: text that is not the JSON we asked for is no answer: the caller treats it as undefined
+    return undefined;
+  }
 }
 
 export function parseSettings(v: unknown): PublicAssistantSettings | undefined {

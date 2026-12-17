@@ -24,6 +24,8 @@ export const ROWS: readonly Row[] = [
   ["ZEN-CHAT-09", "weak", "retry", "The gateway answered with an error.", "ردّت البوابة بخطأ.", "ZenArch kept no part of it. Try again, or look at the gateway.", "لم يحتفظ ZenArch بأي جزء منه. حاول مرة أخرى أو افحص البوابة."],
   ["ZEN-CHAT-10", "weak", "retry", "The answer of the gateway could not be read.", "تعذّرت قراءة ردّ البوابة.", "ZenArch dropped it. Try again, or check that the address is an OpenAI-compatible gateway.", "تجاهله ZenArch. حاول مرة أخرى أو تأكد أن العنوان بوابة متوافقة مع OpenAI."],
   ["ZEN-CHAT-11", "weak", "retry", "The chat session could not be started.", "تعذّر بدء جلسة المحادثة.", "Nothing was started. Try again.", "لم يبدأ شيء. حاول مرة أخرى."],
+  // The page: a panel that threw.
+  ["ZEN-UI-01", "weak", "retry", "A part of this page stopped working.", "توقف جزء من هذه الصفحة عن العمل.", "The rest of the page goes on. Reload that part, or reload the page.", "تتابع بقية الصفحة عملها. أعد تحميل هذا الجزء أو الصفحة كلها."],
   // Connecting tools.
   ["ZEN-CONN-01", "broken", "connect", "ZenArch could not connect to Claude Code.", "تعذّر على ZenArch أن يتصل بـ Claude Code.", "Nothing was changed in its settings. Try Connect again.", "لم يتغيّر شيء في إعداداته. اضغط «اتصال» مرة أخرى."],
   ["ZEN-CONN-02", "weak", "connect", "The connection could not be undone.", "تعذّر التراجع عن الاتصال.", "The settings are as they were. Try again, or remove the entries by hand.", "الإعدادات كما كانت. حاول مرة أخرى أو احذف الإدخالات بيدك."],

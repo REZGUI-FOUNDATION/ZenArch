@@ -14,6 +14,7 @@ export function useUpdate(): [UpdateInfo | undefined, () => void] {
         const parsed = text === undefined ? undefined : parseUpdate(text);
         if (alive && parsed) setInfo(parsed);
       })
+      // silent: a read: no answer means not loaded, the part keeps what it shows, and the link card says when the PC does not answer; no news of an update is not a fault of the page
       .catch(() => undefined);
     return () => { alive = false; };
   }, [tick]);
