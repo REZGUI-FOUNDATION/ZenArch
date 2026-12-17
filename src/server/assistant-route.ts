@@ -4,11 +4,14 @@
 import { randomUUID } from "node:crypto";
 import { AuditLog } from "../core/audit.ts";
 import { appendInbox, appendOutbox, MAX_TEXT, readMessages } from "../core/chat.ts";
-import { chatCompletion, listModels } from "../core/local-model-client.ts";
+import { chatCompletion, codeOf, GatewayError, listModels } from "../core/local-model-client.ts";
 import { publicSettings, readKey, readSettings, saveSettings } from "../core/local-model.ts";
+import { chooseModel } from "../core/model-choice.ts";
 import { gateTurns } from "../core/send-gate.ts";
 import { DESTINATIONS } from "../core/sensitivity.ts";
+import { detectRoute } from "./detect-route.ts";
 import { gatewaysRoute, hideKey } from "./gateways-route.ts";
+import type { DiscoverOptions } from "../core/gateway-discovery.ts";
 import type { SettingsPatch } from "../core/local-model.ts";
 import { SECURITY_HEADERS } from "./guard.ts";
 import { attachTo, resolveFiles } from "./local-attach.ts";
@@ -61,7 +64,7 @@ function patchFrom(b: Record<string, unknown>): SettingsPatch | undefined {
   return patch;
 }
 
-export function assistantRoute(home: string): Route {
+export function assistantRoute(home: string, discovery: DiscoverOptions = {}): Route {
   let audit: AuditLog | undefined;
   let busy = false;
   const log = (input: { action: string; target: string; detail: unknown }): void => {
@@ -69,6 +72,7 @@ export function assistantRoute(home: string): Route {
     audit.append({ actor: "board", ...input });
   };
   const gateways = gatewaysRoute(home, log);
+  const detect = detectRoute(home, discovery);
 
   const settingsRoute: Route = async (req, res, url) => {
     if (url.pathname === "/api/assistant") {
@@ -87,7 +91,7 @@ export function assistantRoute(home: string): Route {
       log({ action: "assistant.settings", target: "local-model", detail: { choice: saved.choice ?? null, enabled: saved.local.enabled, endpointSet: saved.local.endpoint !== "", modelSet: saved.local.model !== "", keyChanged } });
       return reply(res, 200, saved);
     }
-    return gateways(req, res, url);
+    return (await gateways(req, res, url)) || detect(req, res, url);
   };
 
   return async (req, res, url) => {
@@ -110,7 +114,7 @@ export function assistantRoute(home: string): Route {
     const text = asObject(body)["text"];
     if (typeof text !== "string" || text.trim() === "" || text.length > MAX_TEXT) return reply(res, 400, { error: `text must be 1 to ${MAX_TEXT} characters` });
     const s = readSettings(home).local;
-    if (!s.enabled || s.model === "" || s.endpoint === "") return reply(res, 409, { error: "the local model is off" });
+    if (!s.enabled || s.endpoint === "") return reply(res, 409, { error: "the local model is off" });
     const found = resolveFiles(home, LOCAL, asObject(body)["files"]);
     if ("error" in found) return reply(res, 400, { error: found.error });
     const attached = attachTo(text, found.uploads, s.images);
@@ -125,7 +129,7 @@ export function assistantRoute(home: string): Route {
     try {
       const id = randomUUID();
       const sent = appendInbox(home, session, text, id, attached.files);
-      log({ action: "chat.local.send", target: s.model, detail: { message: id, length: text.length, thread } });
+      log({ action: "chat.local.send", target: s.model === "" ? "(automatic)" : s.model, detail: { message: id, length: text.length, thread } });
       res.writeHead(200, { ...SECURITY_HEADERS, "content-type": "application/x-ndjson; charset=utf-8" });
       const line = (v: unknown): void => {
         if (!res.destroyed) res.write(`${JSON.stringify(v)}\n`);
@@ -135,10 +139,13 @@ export function assistantRoute(home: string): Route {
         // P4-030: protected data (S3) never reaches the model; a held turn is replaced and audited, never its text.
         const gated = gateTurns([{ role: "system", content: REPLY_LANGUAGE }, ...historyFor(home, thread, id).slice(0, -1), { role: "user", content: attached.content }], DESTINATIONS["local-model"]!);
         for (const h of gated.held) log({ action: "send.held", target: "local-model", detail: { level: h.label.level, reason: h.label.reason, turn: h.index, thread } });
-        const full = await chatCompletion({ endpoint: s.endpoint, key, model: s.model, messages: gated.turns, onDelta: (delta) => line({ delta }), signal: abort.signal });
+        // No model saved: use the one the gateway suggests now (its own automatic route, else a chat model).
+        const model = s.model !== "" ? s.model : chooseModel(await listModels(s.endpoint, key));
+        if (model === undefined) throw new GatewayError("no-model", "the gateway lists no model to use");
+        const full = await chatCompletion({ endpoint: s.endpoint, key, model, messages: gated.turns, onDelta: (delta) => line({ delta }), signal: abort.signal });
         line({ reply: appendOutbox(home, session, id, full) });
       } catch (e) {
-        line({ error: hideKey(e, key) });
+        line({ error: hideKey(e, key), code: codeOf(e) });
       }
       res.end();
     } finally {
