@@ -6,6 +6,7 @@ import { fetchPlan, groupChanges, postConnect } from "../lib/connect-claude.ts";
 import type { Done, Plan } from "../lib/connect-claude.ts";
 import type { Key, T } from "../lib/i18n.ts";
 import { CopyLine } from "./CopyLine.tsx";
+import { Reading } from "./WaitingMark.tsx";
 
 const btn = "min-h-10 rounded-md border border-strong px-3 py-1.5 text-sm hover:border-ink focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-50";
 
@@ -42,7 +43,7 @@ export function ConnectClaude({ t }: { t: T }) {
       <h2 id="connect-title" className="font-semibold">{t("connect.title")}</h2>
       <p className="mt-2 text-sm text-stone">{t("connect.intro")}</p>
       {note !== undefined && <p role={note.bad ? "alert" : "status"} className={`mt-2 text-sm ${note.bad ? "text-torii" : ""}`}>{t(note.key, note.vars)}</p>}
-      {!loaded ? <p className="mt-2 text-sm text-stone">{t("connect.loading")}</p> : plan === undefined ? (
+      {!loaded ? <Reading t={t} label={t("connect.loading")} className="mt-2" /> : plan === undefined ? (
         <p role="alert" className="mt-2 text-sm text-torii">{t("connect.unread")}</p>
       ) : plan.state === "unreadable" ? (
         <p role="alert" className="mt-2 text-sm text-torii">{t("connect.unreadable", { why: plan.reason })}</p>

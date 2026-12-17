@@ -6,6 +6,7 @@ import { fetchBudgets, ruleOf, saveBudgets } from "../lib/budgets.ts";
 import type { Budget, Draft } from "../lib/budgets.ts";
 import { METRICS } from "../lib/budgets.ts";
 import type { Key, T } from "../lib/i18n.ts";
+import { Reading } from "./WaitingMark.tsx";
 
 const btn = "min-h-10 rounded-md border border-strong px-3 py-1.5 text-sm hover:border-ink focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-50";
 const field = "min-h-10 rounded-md border border-strong bg-paper px-2 py-1.5 text-sm focus-visible:outline-2";
@@ -47,7 +48,7 @@ export function BudgetsCard({ t }: { t: T }) {
       <h2 id="budgets-title" className="font-semibold">{t("budgets.title")}</h2>
       <p className="mt-2 text-sm text-stone">{t("budgets.intro")}</p>
       {note !== undefined && <p role={note.bad ? "alert" : "status"} className={`mt-2 text-sm ${note.bad ? "text-torii" : ""}`}>{t(note.key, note.vars)}</p>}
-      {!loaded ? <p className="mt-2 text-sm text-stone">{t("budgets.loading")}</p> : rules === undefined ? <p role="alert" className="mt-2 text-sm text-torii">{t("budgets.unread")}</p> : (
+      {!loaded ? <Reading t={t} label={t("budgets.loading")} className="mt-2" /> : rules === undefined ? <p role="alert" className="mt-2 text-sm text-torii">{t("budgets.unread")}</p> : (
         <>
           {rules.length === 0 ? <p className="mt-2 text-sm text-stone">{t("budgets.none")}</p> : (
             <div className="mt-3 overflow-x-auto rounded-lg border border-hairline">

@@ -24,6 +24,7 @@ import { ModeMenu } from "./ModeMenu.tsx";
 import { readChoice, saveMode } from "../lib/claude-choice.ts";
 import type { Mode } from "../lib/claude-choice.ts";
 import { Soon } from "./Soon.tsx";
+import { WaitingMark } from "./WaitingMark.tsx";
 import type { Assistant } from "../lib/prefs.ts";
 import { AudioLines } from "lucide-react";
 
@@ -118,7 +119,8 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
         </>}
         label={capable ? t("cmdbar.chatWith", { name: title }) : t("cmdbar.placeholder")} describedBy="cmdbar-note" />
       {quick ? (
-        <p id="cmdbar-note" role="status" className={`mt-1 px-1 text-xs ${qs.state.step === "failed" ? "text-torii" : "text-stone"}`}>
+        <p id="cmdbar-note" role="status" className={`mt-1 flex items-start gap-2 px-1 text-xs ${qs.state.step === "failed" ? "text-torii" : "text-stone"}`}>
+          {qs.state.step === "starting" && <WaitingMark size={18} label={t("wait.start")} what={t("wait.start.slow")} late={t("wait.late")} className="shrink-0" />}
           {qs.state.step === "starting" ? t("quick.starting", { folder: qs.state.folder })
             : qs.state.step === "failed" ? t("quick.failed", { why: qs.state.why === "noTerminal" ? t("launch.noTerminal") : qs.state.why === "timeout" ? t("launch.timeout") : qs.state.why })
             : t("quick.hint")}

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { changePolicy, getPolicy } from "../lib/policy.ts";
 import type { PolicyResult, PolicyView } from "../lib/policy.ts";
 import type { T } from "../lib/i18n.ts";
+import { Reading } from "./WaitingMark.tsx";
 
 const small = "rounded-md border border-strong px-3 py-1.5 text-sm hover:border-ink disabled:cursor-not-allowed disabled:opacity-50";
 
@@ -28,7 +29,7 @@ export function PolicyCard({ t }: { t: T }) {
     <section aria-labelledby="policy-title" className="border-b border-hairline py-5">
       <h2 id="policy-title" className="font-semibold">{t("policy.title")}</h2>
       {w === undefined ? (
-        <p className="mt-2 text-sm text-stone">{why === undefined ? t("policy.loading") : t("policy.failed", { why })}</p>
+        why === undefined ? <Reading t={t} label={t("policy.loading")} className="mt-2" /> : <p className="mt-2 text-sm text-stone">{t("policy.failed", { why })}</p>
       ) : (
         <>
           <p className="mt-2 text-sm">{w.state === "on" ? t("policy.on") : w.ready ? t("policy.watchDone") : t("policy.watching", { days: w.daysLeft })}</p>

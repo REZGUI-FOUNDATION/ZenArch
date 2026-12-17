@@ -7,6 +7,7 @@ import { clock } from "../lib/format.ts";
 import type { Lang, T } from "../lib/i18n.ts";
 import { SentFiles } from "./AttachChips.tsx";
 import { Markdown } from "./Markdown.tsx";
+import { WaitingMark } from "./WaitingMark.tsx";
 
 export interface Failed { text: string }
 
@@ -45,14 +46,9 @@ function CopyButton({ t, text }: { t: T; text: string }) {
   );
 }
 
+/** From send to the first word: the moving mark, after 300 ms (P6-146). */
 function Dots({ t }: { t: T }) {
-  return (
-    <span role="status" aria-label={t("chat.waiting")} className="flex h-5 items-center gap-1">
-      {[0, 150, 300].map((d) => (
-        <span key={d} style={{ animationDelay: `${d}ms` }} className="size-1.5 rounded-full bg-stone animate-bounce motion-reduce:animate-none" />
-      ))}
-    </span>
-  );
+  return <WaitingMark size={22} label={t("chat.waiting")} what={t("wait.reply.slow")} late={t("wait.late")} className="min-h-6" />;
 }
 
 function Bubble({ t, lang, m, sender }: { t: T; lang: Lang; m: ChatMessage; sender: string }) {

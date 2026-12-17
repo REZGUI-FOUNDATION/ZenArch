@@ -21,6 +21,7 @@ import { Tasks } from "./components/Tasks.tsx";
 import { Sidebar } from "./components/Sidebar.tsx";
 import { TopBar } from "./components/TopBar.tsx";
 import { UpdateBanner } from "./components/UpdateBanner.tsx";
+import { WaitingMark } from "./components/WaitingMark.tsx";
 import { useAlerts } from "./hooks/useAlerts.ts";
 import { useArrived } from "./hooks/useArrived.ts";
 import { ControlContext } from "./hooks/useControl.ts";
@@ -48,6 +49,9 @@ import { toRows } from "./lib/rows.ts";
 import { isHelpKey, isTypingTarget } from "./lib/welcome.ts";
 import { speechSupported } from "./lib/voice.ts";
 import type { SpeechHost } from "./lib/voice.ts";
+
+/** The tabs that draw from the first situation report. */
+const NEEDS_PICTURE: readonly string[] = ["command", "needs", "sessions", "agents", "quota", "security"];
 
 export function App() {
   const live = useLive();
@@ -119,6 +123,8 @@ function Cockpit({ live }: { live: Live }) {
         {jump && <JumpBox tabs={tabs} rows={rows} t={t} onClose={() => setJump(false)} />}
         {help && <ShortcutsHelp t={t} onClose={() => setHelp(false)} />}
         <main className="mx-auto max-w-[1600px] px-4 sm:px-6">
+          {/* P6-146: the first picture has not come yet; the tabs that read it would be blank. */}
+          {!s && live.status !== "denied" && NEEDS_PICTURE.includes(screen) && <WaitingMark block size={72} label={t("wait.app")} what={t("wait.app.slow")} late={t("wait.late")} className="min-h-[50vh]" />}
           {assistant.ready && !paired && !chosen && (phone ? screen === "command" : tab !== "settings" && tab !== "health") && (
             <ChooseAssistant t={t} noticeSeen={prefs.launchNoticeSeen === true} onNoticeSeen={() => setPrefs({ launchNoticeSeen: true })}
               onPick={(assistant, session) => { setFresh(session); setPrefs({ assistant }); }} />

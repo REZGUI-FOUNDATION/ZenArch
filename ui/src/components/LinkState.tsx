@@ -8,6 +8,7 @@ import { down, tryNumber, TRIES } from "../lib/link.ts";
 import type { Link, Phase } from "../lib/link.ts";
 import type { Kind } from "../lib/rows.ts";
 import { Shape } from "./Status.tsx";
+import { WaitingMark } from "./WaitingMark.tsx";
 
 const SHAPE: Record<Phase, Kind | "done"> = { connecting: "idle", live: "working", lost: "stuck", repairing: "stuck", repaired: "done", needs: "needs", denied: "needs", parked: "idle" };
 const WORDS = [...(Object.keys(SHAPE) as Phase[]), "stopped"] as const;
@@ -67,7 +68,7 @@ export function RetryButton({ asked, onRetry, look = "quiet", about, t }: { aske
   return (
     <button type="button" onClick={onRetry} {...(about === undefined ? {} : { "aria-label": `${word} ${about}` })}
       className={`flex shrink-0 items-center gap-2 rounded-md px-3 py-1.5 text-sm transition-transform duration-150 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 max-sm:min-h-11 ${BUTTON[look]}`}>
-      <RotateCw size={15} strokeWidth={2} aria-hidden className={asked ? "animate-spin motion-reduce:animate-none" : ""} />
+      {asked ? <WaitingMark silent size={18} ground={look === "main" ? "paper" : "ink"} label={t("wait.retry")} fallback={<RotateCw size={15} strokeWidth={2} aria-hidden />} /> : <RotateCw size={15} strokeWidth={2} aria-hidden />}
       <Steady words={[t("link.retry"), t("link.trying")]} now={word} />
     </button>
   );

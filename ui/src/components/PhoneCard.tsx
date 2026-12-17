@@ -7,6 +7,7 @@ import { getPhone, hostPort, newPairCode, pairUrl, revokePhone, setPhoneAccess }
 import type { PhoneResult, PhoneView } from "../lib/phone.ts";
 import { whyWords } from "../lib/why.ts";
 import { PhoneTls } from "./PhoneTls.tsx";
+import { Reading } from "./WaitingMark.tsx";
 
 const ltr = (text: string): string => `\u2066${text}\u2069`; // an address keeps its order inside Arabic words
 const small = "min-h-9 rounded-md border border-strong px-3 py-1.5 text-sm hover:border-ink disabled:cursor-not-allowed disabled:opacity-50";
@@ -33,7 +34,7 @@ export function PhoneCard({ t }: { t: T }) {
     return (
       <section aria-labelledby="phone-title" className="border-b border-hairline py-5">
         <h2 id="phone-title" className="font-semibold">{t("phone.title")}</h2>
-        <p className="mt-2 text-sm text-stone">{why === undefined ? t("phone.loading") : t("phone.failed", { why: whyWords(why, t) })}</p>
+        {why === undefined ? <Reading t={t} label={t("phone.loading")} className="mt-2" /> : <p className="mt-2 text-sm text-stone">{t("phone.failed", { why: whyWords(why, t) })}</p>}
       </section>
     );
   }

@@ -3,6 +3,7 @@
 // Tools that ask to pair (P5-049, board Q7) show with their name and six-digit code; Confirm sends that
 // code, Refuse drops the request. The list is read again every 5 s while this screen is open.
 import { useEffect, useState } from "react";
+import { Reading } from "./WaitingMark.tsx";
 import { useRetry } from "../hooks/useRetry.ts";
 import { clock } from "../lib/format.ts";
 import type { Lang, T } from "../lib/i18n.ts";
@@ -100,7 +101,7 @@ export function Connections({ t, lang, version }: { t: T; lang: Lang; version: s
           </ul>
         </div>
       )}
-      {rows.length === 0 ? <p className="mt-2 text-sm text-stone">{t("conn.none")}</p> : (
+      {view === undefined ? <Reading t={t} label={t("wait.read")} className="mt-2" /> : rows.length === 0 ? <p className="mt-2 text-sm text-stone">{t("conn.none")}</p> : (
         <div className="relative mt-2 overflow-x-auto rounded-lg border border-hairline">
           <table className="w-full text-sm">
             <thead className="border-b border-hairline bg-raised">

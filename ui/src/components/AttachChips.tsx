@@ -1,9 +1,10 @@
 // Chips for attached files (#142): in the composer with a state and a remove button, and small ones under a sent
 // message (name and size only, never a path). File names are shown as text, with dir="auto".
-import { FileText, Image as ImageIcon, Loader2, Paperclip, X } from "lucide-react";
+import { FileText, Image as ImageIcon, Paperclip, X } from "lucide-react";
 import { formatBytes } from "../lib/attachments.ts";
 import type { Chip, UploadInfo } from "../lib/attachments.ts";
 import type { T } from "../lib/i18n.ts";
+import { WaitingMark } from "./WaitingMark.tsx";
 
 function Icon({ kind }: { kind: Chip["kind"] }) {
   return kind === "image" ? <ImageIcon size={16} aria-hidden /> : kind === "text" ? <FileText size={16} aria-hidden /> : <Paperclip size={16} aria-hidden />;
@@ -26,7 +27,7 @@ export function ChipList({ t, chips, onRemove }: { t: T; chips: readonly Chip[];
             {c.state === "error"
               ? <span role="alert" className="text-torii">{errorText(t, c)}</span>
               : <span className="inline-flex items-center gap-1 text-stone"><bdi>{formatBytes(c.size)}</bdi>
-                {c.state === "uploading" ? <><Loader2 size={11} aria-hidden className="animate-spin motion-reduce:animate-none" />{t("attach.uploading")}</> : <>{" · "}{t("attach.done")}</>}</span>}
+                {c.state === "uploading" ? <><WaitingMark silent size={16} label={t("wait.upload")} />{t("attach.uploading")}</> : <>{" · "}{t("attach.done")}</>}</span>}
           </span>
           <button type="button" onClick={() => onRemove(c.key)} aria-label={t("attach.remove", { name: c.name })}
             className="grid size-10 shrink-0 place-items-center rounded-e-lg text-stone outline-offset-0 hover:text-ink focus-visible:outline-2">

@@ -7,6 +7,7 @@ import { folderBase } from "../lib/newchat.ts";
 import { addTrusted, fetchTrusted, removeTrusted, trustedWhy } from "../lib/trusted.ts";
 import type { TrustedResult, TrustedView } from "../lib/trusted.ts";
 import { Shape } from "./Status.tsx";
+import { Reading } from "./WaitingMark.tsx";
 
 const button = "min-h-10 rounded-md border border-strong px-3 py-1.5 text-sm hover:border-ink disabled:cursor-not-allowed disabled:opacity-50";
 const field = "min-h-10 w-full rounded-md border border-strong bg-paper px-2 text-sm disabled:opacity-50";
@@ -47,7 +48,7 @@ export function TrustedCard({ t }: { t: T }) {
       <p className="mt-2 text-sm">{t("trusted.allows")}</p>
       <p className="mt-2 text-sm">{t("trusted.asks")}</p>
       <p className="mt-2 text-xs text-stone">{t("trusted.waits")}</p>
-      {view === undefined ? note === undefined && <p className="mt-3 text-sm text-stone">{t("trusted.loading")}</p> : (
+      {view === undefined ? note === undefined && <Reading t={t} label={t("trusted.loading")} className="mt-3" /> : (
         <>
           {view.trusted.length === 0 ? <p className="mt-3 text-sm text-stone">{t("trusted.none")}</p> : (
             <ul className="mt-3 divide-y divide-hairline">
