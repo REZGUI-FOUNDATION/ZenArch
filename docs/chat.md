@@ -6,6 +6,9 @@ No Claude Code? You can also chat with a model behind your own local OpenAI-comp
 
 ZenArch never runs `claude -p` or the Agent SDK. The session is your own interactive Claude Code.
 
+## After a connect (P6-134)
+The first local chat of a gateway starts with two messages: the model's greeting, then the ZenArch check. The check is a card drawn from the message ZenArch wrote itself (`from: "zenarch"`, `data.rows`): it carries the mark and the words "ZenArch check", and its rows are in the language of the screen. A model cannot sign one. While Claude Code is off, the sensors row says "optional". Three starter questions show under the last message while the thread has no message of yours; pressing one sends it as your message.
+
 ## Requirements
 - Claude Code with channels (tested on 2.1.346, Windows 11, 13/12/2026).
 - The ZenArch MCP server registered in Claude Code, for example `claude mcp add zenarch -s user -- node <repo>/src/cli/zenarch.ts mcp`. `zenarch setup` does not register it [TO VERIFY for later versions].

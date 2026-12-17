@@ -3,6 +3,7 @@ import type { Lang, T } from "../lib/i18n.ts";
 import type { Health } from "../lib/health.ts";
 import type { SetPrefs } from "../hooks/usePrefs.ts";
 import { useState } from "react";
+import { openConnect } from "../lib/connect-call.ts";
 import { ASSISTANTS, TABS } from "../lib/prefs.ts";
 import { offeredTabs } from "../lib/places.ts";
 import { postMode } from "../lib/update.ts";
@@ -58,6 +59,10 @@ export function Settings({ prefs, set, t, lang, health, onHealth, onKeys, update
       {pc && <>
       <Choice<Assistant | ""> legend={t("settings.assistant")} value={prefs.assistant ?? ""} onPick={(a) => { if (a) set({ assistant: a }); }}
         options={ASSISTANTS.map((a): [Assistant, string] => [a, t(a === "local" ? "welcome.local" : "welcome.channels")])} />
+      <section className="border-b border-hairline py-5">
+        <p className="text-sm text-stone">{t("cs.settings.note")}</p>
+        <button type="button" onClick={openConnect} className="mt-2 min-h-10 rounded-lg border border-ink px-4 text-sm font-semibold transition-transform active:scale-[0.97]">{t("cs.settings.go")}</button>
+      </section>
       <LocalModelCard t={t} />
       <ConnectClaude t={t} />
       <PolicyCard t={t} />

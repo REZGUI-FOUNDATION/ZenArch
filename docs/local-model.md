@@ -17,12 +17,25 @@ Examples of such gateways, none of them official or endorsed: FreeLLMAPI, OmniRo
 - `local-model.<id>.key`: the key of each other saved gateway. Removing a gateway deletes its key file.
 
 ## Use it
-1. Start your gateway and note its address, for example `http://127.0.0.1:11434/v1`. ZenArch adds `/v1` if you leave it out.
-2. Run `zenarch` and open the start URL it prints.
-3. On first entry, the welcome card asks you to choose your assistant. Pick **Local model gateway**. You can change this later in Settings.
-4. In the local model card: type the endpoint and, if your gateway needs one, the key. Press **Test connection**: ZenArch asks the gateway for its model list (`GET /v1/models`).
-5. Pick a model, tick **Use a local model**, and press **Save**. The key field empties; the page only shows that a key is saved.
-6. In the command bar, choose the **Local model** target and type. The reply streams in as it arrives (`POST /v1/chat/completions` with `stream: true`; a gateway that ignores streaming still works).
+1. Start your gateway. You do not need its address.
+2. Run `zenarch` and open the start URL it prints. The **connect screen** is the first page until a model is connected (P6-134, see below).
+3. ZenArch looks for gateways by itself. The best one found is already chosen, with one big button, for example **Start with OmniRoute**. Press it.
+4. If the gateway wants a key, one field appears: pasting starts the connection at once, typing needs Enter or the button. A link opens the gateway's own page in a new tab, where you copy the key.
+5. The steps show as they really happen. Then the cockpit opens with the chat at the side: a greeting, the ZenArch check, and three starter questions.
+6. Type in the chat box. The reply streams in as it arrives (`POST /v1/chat/completions` with `stream: true`; a gateway that ignores streaming still works).
+
+Later, the connect screen opens from the status pill in the top bar ("OmniRoute, connected", or "Connect a model"), from **Settings**, and from the first-run card on the Command page. **Look around first, without a model** leaves it and does not come back by itself.
+
+The old way still works for a rare case: in **Settings**, the local model card takes an address, a key and a model by hand, with **Test connection**.
+
+## The connect screen (P6-134)
+- **Tiles.** Claude and ChatGPT on top (ChatGPT is grey and says "soon"), then one wide card, "A model on your computer", with OmniRoute, FreeLLMAPI and Ollama. Each has a dot and a word: ready (green), needs a key (ochre), error (red), not found (hollow grey). FreeLLMAPI has two known ports and one tile: the best state wins. LM Studio and other saved gateways appear only when found or saved. The tiles are letters, not company logos. The three dots of the big mark take the state of the three gateways.
+- **The choice.** A saved gateway that answers, then one that is ready, then Claude Code if it is connected, then one that needs a key, then one with an error. Nothing found: Ollama is suggested, with a link to its site.
+- **The key.** It is sent once in the body of one request and is never kept in the page. The field also shows when the hello step fails with `key-refused` and no key was sent, because some gateways list their models freely but want a key to chat.
+- **A failure** is one plain sentence for its code and one button that fixes it; other ways stay folded. **Another address** is folded at the bottom, for the rare case.
+- **Claude Code** uses the same plan, backup and undo as the Settings card.
+- **After success** the chat shows the greeting and then the check, a card drawn from the message ZenArch wrote itself (`from: "zenarch"`, `data.rows`), with the mark and the words "ZenArch check", in the language of the screen. While Claude Code is off the sensors row says "optional" and is not a fault. Three starter questions appear while you have said nothing in the thread: what is ZenArch, connect Claude Code (or what needs me, if it is connected), add my first task.
+- **Keyboard.** Enter presses the big button, and a polite status line says each result.
 
 ## Several gateways
 You can save up to 10 gateways, for example FreeLLMAPI and OmniRoute side by side. One of them is active: the chat uses it.
