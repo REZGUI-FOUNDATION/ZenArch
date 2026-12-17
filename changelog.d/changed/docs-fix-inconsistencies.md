@@ -1,0 +1,1 @@
+Docs: fix stale status claims (published package and build step in AGENTS.md, signed decision answers and closed #332/#333 in the threat model, the two memory figures and early later-phase modules in the roadmap) (thanks @reztahardz)
