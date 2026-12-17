@@ -18,6 +18,8 @@ import { assistantConnectRoute } from "./assistant-connect-route.ts";
 import type { HandshakeDeps } from "./connect-handshake.ts";
 import { Health } from "../core/repair/check.ts";
 import { checkContext } from "../core/repair/checks.ts";
+import { GatewayWatch } from "./gateway-watch.ts";
+import { switchRoute } from "./gateway-switch-route.ts";
 import { detectRoute } from "./detect-route.ts";
 import { gatewaysRoute, hideKey } from "./gateways-route.ts";
 import type { DiscoverOptions } from "../core/gateway-discovery.ts";
@@ -76,7 +78,7 @@ function patchFrom(b: Record<string, unknown>): SettingsPatch | undefined {
 /** What the connect handshake reads from the server; the defaults run the real checks and read Claude Code's real settings. */
 export type ConnectDeps = Partial<Omit<HandshakeDeps, "home">>;
 
-export function assistantRoute(home: string, discovery: DiscoverOptions = {}, connectDeps: ConnectDeps = {}): Route {
+export function assistantRoute(home: string, discovery: DiscoverOptions = {}, connectDeps: ConnectDeps = {}, watch?: GatewayWatch): Route {
   let audit: AuditLog | undefined;
   let busy = false;
   const log = (input: { action: string; target: string; detail: unknown }): void => {
@@ -85,11 +87,14 @@ export function assistantRoute(home: string, discovery: DiscoverOptions = {}, co
   };
   const gateways = gatewaysRoute(home, log);
   const detect = detectRoute(home, discovery);
+  // Without the server's watcher (tests) one is made that never looks: no page is open to it.
+  const watcher = watch ?? new GatewayWatch({ home, pages: () => 0 });
+  const switching = switchRoute(home, watcher, log);
   const connect = assistantConnectRoute({ home, parts: (areas) => new Health(checkContext(home)).run(areas), claudeConnected: () => buildConnectPlan().state === "connected", ...connectDeps }, log, discovery.places);
 
   const settingsRoute: Route = async (req, res, url) => {
     if (url.pathname === "/api/assistant") {
-      if (req.method === "GET" || req.method === "HEAD") return reply(res, 200, publicSettings(home));
+      if (req.method === "GET" || req.method === "HEAD") return reply(res, 200, { ...publicSettings(home), gatewayWatch: watcher.view() });
       const body = await readJsonWrite(req, res);
       if (body === undefined) return true;
       const patch = patchFrom(asObject(body));
@@ -104,7 +109,7 @@ export function assistantRoute(home: string, discovery: DiscoverOptions = {}, co
       log({ action: "assistant.settings", target: "local-model", detail: { choice: saved.choice ?? null, enabled: saved.local.enabled, endpointSet: saved.local.endpoint !== "", modelSet: saved.local.model !== "", keyChanged } });
       return reply(res, 200, saved);
     }
-    return (await gateways(req, res, url)) || (await detect(req, res, url)) || connect(req, res, url);
+    return (await gateways(req, res, url)) || (await detect(req, res, url)) || (await connect(req, res, url)) || switching(req, res, url);
   };
 
   return async (req, res, url) => {
@@ -164,6 +169,7 @@ export function assistantRoute(home: string, discovery: DiscoverOptions = {}, co
         line({ reply: appendOutbox(home, session, id, full) });
       } catch (e) {
         line({ error: hideKey(e, key), code: codeOf(e) });
+        watcher.chatFailed(codeOf(e)); // P6-132: a gateway that cannot be reached is looked at now
       }
       res.end();
     } finally {
