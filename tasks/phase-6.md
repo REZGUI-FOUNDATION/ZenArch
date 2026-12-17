@@ -143,8 +143,8 @@ From the first outside user's trial. Goes out in 0.2.3.
 | P6-127 | Core: the automatic model: the gateway's own routes (auto, fusion) first, else the last or first chat model; no cut at 500 models | feat | ✅ done | any | P6-125 | [design](../docs/design/P6-125-connect-first.md) |
 | P6-128 | Server: the connect handshake as a stream of steps, saved only after a real reply; the greeting by the model and the check signed by ZenArch | feat | 🟢 ready | any | P6-126, P6-127, P6-130 | [design](../docs/design/P6-125-connect-first.md) |
 | P6-129 | Core: the time limit of a local reply is on silence, not on the whole reply; each failure has a code | feat | ✅ done | any | P6-125 | [design](../docs/design/P6-125-connect-first.md) |
-| P6-130 | The assistant skill: a short core always sent and topics added by the question | feat | 🟢 ready | any | P6-125 | [design](../docs/design/P6-125-connect-first.md) |
-| P6-131 | The assistant's read-only tools, and suggested actions as buttons from a closed list | feat | 🟢 ready | any | P6-130 | [design](../docs/design/P6-125-connect-first.md) |
+| P6-130 | The assistant skill: a short core always sent and topics added by the question | feat | ✅ done | any | P6-125 | [design](../docs/design/P6-125-connect-first.md) |
+| P6-131 | The assistant's read-only tools, and suggested actions as buttons from a closed list | feat | ✅ done | any | P6-130 | [design](../docs/design/P6-125-connect-first.md) |
 | P6-132 | Watch the active gateway; ask before another saved gateway takes over | feat | 🟢 ready | any | P6-126, P6-129 | [design](../docs/design/P6-125-connect-first.md) |
 | P6-133 | CLI: `zenarch restart` and `zenarch repair`, on the existing guardian and repair engine | feat | ✅ done | any | P6-125 | [design](../docs/design/P6-125-connect-first.md) |
 | P6-134 | UI: the connect screen, first until something is connected | feat | 🟢 ready | any | P6-128 | [design](../docs/design/P6-125-connect-first.md) |
