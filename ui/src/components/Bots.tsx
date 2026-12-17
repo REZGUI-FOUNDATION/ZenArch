@@ -3,6 +3,7 @@
 // Adding and changing open the form (P6-073); removing asks once more. The server takes each only from the human
 // and audits it.
 import { useEffect, useRef, useState } from "react";
+import { Reading } from "./WaitingMark.tsx";
 import { type Bot, fetchBots, removeBot } from "../lib/bots.ts";
 import type { Key, Lang, T } from "../lib/i18n.ts";
 import type { Heartbeat, RegisterRow } from "../lib/register.ts";
@@ -36,7 +37,7 @@ export function Bots({ t, lang, register, version }: { t: T; lang: Lang; registe
     void fetchBots().then((b) => { if (alive && b !== undefined) setBots(b); });
     return () => { alive = false; };
   }, [version]);
-  if (bots === undefined) return null;
+  if (bots === undefined) return <Reading t={t} label={t("wait.read")} className="mt-4" />;
   const sep = lang === "ar" ? "، " : ", ";
   const remove = async (b: Bot): Promise<void> => {
     setBusy(true);

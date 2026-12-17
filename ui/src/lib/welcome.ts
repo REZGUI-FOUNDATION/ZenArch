@@ -24,7 +24,9 @@ export function isHelpKey(e: { key: string; ctrlKey: boolean; metaKey: boolean; 
 export const SHORTCUTS: readonly { keys: readonly string[]; what: Key }[] = [
   { keys: ["Ctrl", "K"], what: "keys.jump" },
   { keys: ["?"], what: "keys.help" },
+  { keys: ["Ctrl", "."], what: "keys.chat" },
   { keys: ["Esc"], what: "keys.close" },
+  { keys: ["Esc"], what: "keys.chatFull" },
   { keys: ["↑", "↓"], what: "keys.pick" },
   { keys: ["Enter"], what: "keys.go" },
   { keys: ["+", "-", "0"], what: "keys.map" },

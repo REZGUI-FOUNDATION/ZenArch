@@ -1,13 +1,8 @@
 // The command screen. Seat: layout A. Operations room: layout A, then the full sessions view and
 // the quota in detail. Headquarters: every section as a panel to drag, reorder and keep.
-import { UsageLine } from "./UsageLine.tsx";
-import { useCallback, useMemo, useState, useEffect } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useActivity } from "../hooks/useActivity.ts";
 import { useCatalog } from "../hooks/useCatalog.ts";
-import { useChat } from "../hooks/useChat.ts";
-import { useLocalChat } from "../hooks/useLocalChat.ts";
-import { useThreads } from "../hooks/useThreads.ts";
-import { sessionName } from "../lib/newchat.ts";
 import type { Sitrep } from "../lib/api.ts";
 import type { Lang, T } from "../lib/i18n.ts";
 import { lastContact } from "../lib/contact.ts";
@@ -24,8 +19,6 @@ import { CommandMap } from "./CommandMap.tsx";
 import { Activity } from "./Activity.tsx";
 import { Agents } from "./Agents.tsx";
 import { Board } from "./Board.tsx";
-import { ChatTools } from "./ChatTools.tsx";
-import { CommandBar } from "./CommandBar.tsx";
 import { NeedsYou } from "./NeedsYou.tsx";
 import { Quota } from "./Quota.tsx";
 import { Report } from "./Report.tsx";
@@ -37,36 +30,20 @@ import { Welcome } from "./Welcome.tsx";
 import { isFirstRun } from "../lib/welcome.ts";
 import { StatTiles } from "./StatTiles.tsx";
 
-interface Props { s: Sitrep; live: Live; now: number; t: T; lang: Lang; level: Level; voice: boolean; voiceOn: boolean; onVoiceOn: () => void; assistant: Assistant | undefined; onAssistant: (a: Assistant) => void; pins: Pins; noticeSeen: boolean; onNoticeSeen: () => void; /** A session to select at once (just started from the first screen). */ initialSession?: string | undefined; /** False on a paired phone: its listener has no chat routes (P6-005). */ canChat?: boolean }
+interface Props { s: Sitrep; live: Live; now: number; t: T; lang: Lang; level: Level; assistant: Assistant | undefined; onAssistant: (a: Assistant) => void; pins: Pins; /** The sessions with a live chat, for the lists (the chat itself lives above the tabs, P6-135). */ chatLive: ReadonlySet<string>; /** The selected session and how to select one. */ picked: string | undefined; onPick: (id: string | undefined) => void; /** False on a paired phone: its listener has no chat routes (P6-005). */ canChat?: boolean }
 
-export function Command({ s, live, now, t, lang, level, voice, voiceOn, onVoiceOn, assistant, onAssistant, pins, noticeSeen, onNoticeSeen, initialSession, canChat = true }: Props) {
+export function Command({ s, live, now, t, lang, level, assistant, onAssistant, pins, chatLive, picked, onPick, canChat = true }: Props) {
   const rows = pinFirst(toRows(s), pins.pinned, (r) => r.session);
-  const [picked, setPicked] = useState<string | undefined>(initialSession);
-  const row = rows.find((r) => r.session !== undefined && r.session === picked);
   // A live session can be selected before the situation report lists it (a session just started).
   const selected = picked;
-  // With no chat there is nothing to read again on each report: those reads would only use up a phone's limit.
-  const signal = canChat ? s.to : "";
-  const chat = useChat(selected, signal);
-  const threads = useThreads();
-  const local = useLocalChat(threads.thread);
-  // Keep the Chats list current: on load, on a thread switch and after each message.
-  useEffect(threads.refresh, [threads.refresh, threads.thread, local.messages.length]);
-  const names = useMemo(() => new Map(rows.flatMap((r) => (r.session !== undefined ? [[r.session, r.name] as const] : []))), [rows]);
-  const name = row?.name ?? (selected !== undefined ? sessionName(selected, names, chat.cwd) ?? t("chat.newSession") : undefined);
-  const pick = { live: chat.live, ...(selected !== undefined ? { selected } : {}), onSelect: setPicked };
-  const target = assistant === "local" ? "local" : "claude";
-  // "New chat" from the + menu: ChatTools owns the dialog, so it watches this counter.
-  const [newChat, setNewChat] = useState(0);
-  const tools = <ChatTools newChat={newChat} t={t} target={target} localEnabled={local.enabled} onAssistant={onAssistant} session={selected} live={chat.live} names={names}
-    onSession={setPicked} threads={threads} noticeSeen={noticeSeen} onNoticeSeen={onNoticeSeen} cwd={target === "local" ? null : chat.cwd} />;
-  const bar = !canChat ? <p className="border-t border-hairline py-4 text-sm text-stone">{t("places.noChat")}</p> : <CommandBar t={t} lang={lang} chat={chat} local={local} voice={voice} voiceOn={voiceOn} onVoiceOn={onVoiceOn} onNewChat={() => setNewChat((n) => n + 1)} onSession={setPicked} target={target} tools={tools} usage={<UsageLine t={t} lang={lang} quota={s.quota} line={chat.line} now={now} />} thread={threads.thread} onAssistant={onAssistant}
-    {...(selected !== undefined ? { session: selected } : {})} {...(name !== undefined ? { name } : {})} />;
+  const pick = { live: chatLive, ...(selected !== undefined ? { selected } : {}), onSelect: onPick };
+  // The chat is above every tab (ChatDock): this page only says when there is none.
+  const bar = !canChat ? <p className="border-t border-hairline py-4 text-sm text-stone">{t("places.noChat")}</p> : null;
   const top = <StatTiles counts={tally(rows)} needs={waitingCount(s, live.decisions)} oldest={oldestWait(s.needsYou.map((x) => x.waitingMs))} quota={s.quota} t={t} lang={lang} />;
   const welcome = canChat && isFirstRun(s) && <Welcome t={t} assistant={assistant} onPick={onAssistant} />;
   const [brief, setBrief] = useState(false);
   const closeBrief = useCallback(() => setBrief(false), []);
-  const feed = useActivity(signal);
+  const feed = useActivity(canChat ? s.to : "");
   const catalog = useCatalog();
   const contact = useMemo(() => lastContact(s, Array.isArray(feed) ? feed : undefined), [s, feed]);
   const direct = useMemo(() => directFrom(s), [s]);

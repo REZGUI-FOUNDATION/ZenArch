@@ -9,6 +9,7 @@ import type { PublicAssistantSettings, TestResult } from "../lib/assistant.ts";
 import type { T } from "../lib/i18n.ts";
 import { GatewayList } from "./GatewayList.tsx";
 import { ConnState, RetryButton } from "./LinkState.tsx";
+import { Reading, WaitingMark } from "./WaitingMark.tsx";
 
 const field = "w-full rounded-md border border-strong bg-paper px-3 py-1.5 text-sm placeholder:text-stone focus-visible:outline-2 focus-visible:outline-torii";
 const small = "rounded-md border border-strong px-3 py-1.5 text-sm hover:border-ink disabled:cursor-not-allowed disabled:opacity-50";
@@ -50,10 +51,13 @@ export function LocalModelCard({ t }: { t: T }) {
     if (r.ok) { load(r.value); window.dispatchEvent(new Event(ASSISTANT_SAVED)); setNote({ bad: false, text: t(patch.key === "" ? "local.removed" : "local.saved") }); }
     else setNote({ bad: true, text: t("local.saveFailed", { why: r.error }) });
   };
+  const [testing, setTesting] = useState(false);
   const check = async () => {
     setBusy(true);
+    setTesting(true);
     const r = await testConnection({ ...(endpoint.trim() !== "" ? { endpoint: endpoint.trim() } : {}), ...(key !== "" ? { key } : {}) });
     setBusy(false);
+    setTesting(false);
     setTest(r);
     if (r.ok) setModels(r.models);
   };
@@ -63,7 +67,7 @@ export function LocalModelCard({ t }: { t: T }) {
   return (
     <fieldset className="border-b border-hairline py-5" aria-describedby="local-note">
       <legend className="float-start w-48 pe-4 font-semibold">{t("local.title")}</legend>
-      {saved === undefined ? <p className="text-sm text-stone" role={loadFailed ? "alert" : undefined}>{t(loadFailed ? "local.loadFailed" : "local.loading")}</p> : (
+      {saved === undefined ? loadFailed ? <p className="text-sm text-stone" role="alert">{t("local.loadFailed")}</p> : <Reading t={t} label={t("local.loading")} /> : (
         <div className="flex flex-col gap-3">
           <label className="flex cursor-pointer items-center gap-2 text-sm">
             <input type="checkbox" role="switch" className="size-4 accent-ink" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
@@ -87,6 +91,7 @@ export function LocalModelCard({ t }: { t: T }) {
           <div className="flex flex-wrap items-center gap-3">
             {test?.ok !== false && <button type="button" disabled={busy || (endpoint.trim() === "" && saved.local.endpoint === "")} onClick={() => void check()} className={small}>{t("local.test")}</button>}
             {test?.ok === false && <RetryButton asked={asked} onRetry={retry} about={t("local.title")} t={t} />}
+            {testing && <WaitingMark words size={20} label={t("wait.test")} what={t("wait.test.slow")} />}
             {test !== undefined && <p role="status" className="text-sm"><ConnState phase={test.ok ? "live" : "lost"} more={test.ok ? t("local.models", { n: test.models.length }) : test.error} t={t} /></p>}
           </div>
           <label className="flex flex-col gap-1 text-sm">{t("local.model")}

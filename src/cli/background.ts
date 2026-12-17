@@ -15,6 +15,7 @@ import { openBrowser } from "./open.ts";
 import { say } from "./say.ts";
 import { logFile, openLog } from "./server-log.ts";
 import { applyShortcut, shortcutOnFirstRun } from "./shortcut.ts";
+import { terminalWaiter, type Waiter } from "./waiting.ts";
 
 const USAGE = "Usage: zenarch [--port <n>] [--no-paperclip] [--openclaw <ws://127.0.0.1:port>] [--no-open] [--no-wait] [--no-guardian] [--verbose]";
 
@@ -30,6 +31,8 @@ export interface StartDeps {
   stop?(home: string): Promise<void>;
   /** The branded screen (P1-063): set only when stdout is a terminal. */
   screen?: () => Screen | undefined;
+  /** The moving line while ZenArch starts (P6-146). Not set: no line. */
+  waiter?: (noWait: boolean) => Waiter;
 }
 
 export interface Screen {
@@ -70,6 +73,7 @@ function firstRunSetup(on: boolean): void {
 
 const realDeps: StartDeps = { find: (home) => findRunning(home), spawnServer: spawnDetached, open: openBrowser, firstRun: (home) => shortcutOnFirstRun(home, firstRunSetup), waitMs: 45_000, // time for the guardian to use up its starts and show the safe page (P6-094)
   screen: terminalScreen,
+  waiter: terminalWaiter,
   stop: async () => void (await runStop([], { out: () => undefined, err: () => undefined })) };
 
 /** True when the running server is from an older ZenArch than this one: after an upgrade it would go on serving the old code. */
@@ -119,11 +123,16 @@ export async function runStart(args: string[], io: Io, deps: StartDeps = realDep
     return 0;
   }
   if (info === undefined) {
+    const stopLine = deps.waiter?.(!wait).start("Starting ZenArch", "Still starting. The first start can take a while.");
     const child = deps.spawnServer(home, pass);
     const end = Date.now() + deps.waitMs;
-    while (info === undefined && !child.exited() && Date.now() < end) {
-      await sleep(150);
-      info = await deps.find(home);
+    try {
+      while (info === undefined && !child.exited() && Date.now() < end) {
+        await sleep(150);
+        info = await deps.find(home);
+      }
+    } finally {
+      stopLine?.();
     }
   }
   if (info === undefined) {
@@ -147,11 +156,15 @@ const kill = (pid: number | undefined): void => {
 };
 
 /** Stops the guardian and its server; a server with no guardian is the one named by server.json. */
-export async function runStop(args: string[], io: Io, find: StartDeps["find"] = realDeps.find, stopGuard: typeof stopGuardian = stopGuardian): Promise<number> {
+export async function runStop(args: string[], io: Io, find: StartDeps["find"] = realDeps.find, stopGuard: typeof stopGuardian = stopGuardian, waiter: Waiter = terminalWaiter()): Promise<number> {
   if (args.length > 0) {
     io.err("Usage: zenarch stop");
     return 2;
   }
+  return waiter.during("Stopping ZenArch", () => stopNow(io, find, stopGuard), "Still stopping. Waiting for the server to end.");
+}
+
+async function stopNow(io: Io, find: StartDeps["find"], stopGuard: typeof stopGuardian): Promise<number> {
   const home = zenarchHome();
   const info = readServerFile(home);
   const guard = await stopGuard(home, readTokenFile(home) ?? info?.token);

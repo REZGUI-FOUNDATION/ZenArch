@@ -7,6 +7,7 @@ import { clock } from "../lib/format.ts";
 import type { Lang, T } from "../lib/i18n.ts";
 import { SentFiles } from "./AttachChips.tsx";
 import { Markdown } from "./Markdown.tsx";
+import { WaitingMark } from "./WaitingMark.tsx";
 
 export interface Failed { text: string }
 
@@ -23,6 +24,8 @@ interface Props {
   failed?: Failed | undefined;
   onRetry: () => void;
   onEdit: () => void;
+  /** In the panel: the log takes the room that is left and scrolls inside it. The full page keeps a reading width. */
+  fill?: boolean | "wide";
 }
 
 const ICON = "grid size-10 place-items-center rounded-md text-stone outline-offset-0 hover:bg-ink/5 hover:text-ink focus-visible:outline-2";
@@ -45,14 +48,9 @@ function CopyButton({ t, text }: { t: T; text: string }) {
   );
 }
 
+/** From send to the first word: the moving mark, after 300 ms (P6-146). */
 function Dots({ t }: { t: T }) {
-  return (
-    <span role="status" aria-label={t("chat.waiting")} className="flex h-5 items-center gap-1">
-      {[0, 150, 300].map((d) => (
-        <span key={d} style={{ animationDelay: `${d}ms` }} className="size-1.5 rounded-full bg-stone animate-bounce motion-reduce:animate-none" />
-      ))}
-    </span>
-  );
+  return <WaitingMark size={22} label={t("chat.waiting")} what={t("wait.reply.slow")} late={t("wait.late")} className="min-h-6" />;
 }
 
 function Bubble({ t, lang, m, sender }: { t: T; lang: Lang; m: ChatMessage; sender: string }) {
@@ -74,7 +72,7 @@ function Bubble({ t, lang, m, sender }: { t: T; lang: Lang; m: ChatMessage; send
   );
 }
 
-export function ChatLog({ t, lang, scope, messages, senderOut, waiting, streaming, failed, onRetry, onEdit }: Props) {
+export function ChatLog({ t, lang, scope, messages, senderOut, waiting, streaming, failed, onRetry, onEdit, fill = false }: Props) {
   const list = useRef<HTMLOListElement>(null);
   const [away, setAway] = useState(false);
   const toEnd = (): void => { const el = list.current; if (el) el.scrollTop = el.scrollHeight; setAway(false); };
@@ -83,9 +81,9 @@ export function ChatLog({ t, lang, scope, messages, senderOut, waiting, streamin
   useEffect(() => { if (!away) toEnd(); }, [messages.length, streaming, waiting, failed]);
 
   return (
-    <div className="relative">
+    <div className={`relative ${fill ? "flex min-h-0 flex-1 flex-col" : ""}`}>
       <ol ref={list} onScroll={onScroll} role="log" aria-live="polite" aria-relevant="additions" tabIndex={0} aria-label={t("chat.title", { name: senderOut })}
-        className="flex max-h-[45vh] flex-col gap-3 overflow-y-auto px-4 py-3 text-sm outline-offset-[-2px] focus-visible:outline-2 sm:max-h-[50vh]">
+        className={`flex flex-col gap-3 overflow-y-auto py-3 text-sm outline-offset-[-2px] focus-visible:outline-2 ${fill ? `min-h-0 flex-1 ${fill === "wide" ? "px-[max(1rem,calc((100%-44rem)/2))]" : "px-4"}` : "max-h-[45vh] px-4 sm:max-h-[50vh]"}`}>
         {messages.length === 0 && streaming === undefined && !failed && <li className="text-stone">{t("chat.empty")}</li>}
         {messages.map((m) => <Bubble key={m.id} t={t} lang={lang} m={m} sender={senderOut} />)}
         {streaming !== undefined && (

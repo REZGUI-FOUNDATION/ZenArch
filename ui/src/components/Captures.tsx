@@ -11,6 +11,7 @@ import type { Lang, T } from "../lib/i18n.ts";
 import { whyWords } from "../lib/why.ts";
 import { Dialog } from "./Dialog.tsx";
 import { PickProject } from "./PickProject.tsx";
+import { Reading } from "./WaitingMark.tsx";
 
 const ICON: Record<CaptureKind, LucideIcon> = { photo: File, screenshot: Image, voice: Mic, link: Link };
 const button = "min-h-9 rounded-md border border-strong px-3 text-sm hover:border-ink active:scale-[0.97] max-sm:min-h-11";
@@ -41,7 +42,7 @@ export function Captures({ projects, onChanged, now, phone, t, lang }: Props) {
       <h1 id="captures-title" className="text-2xl font-semibold max-sm:sr-only">{t("tab.captures")}</h1>
       <p className="mt-1 text-sm text-stone">{t("capture.list.hint")}</p>
       {why !== undefined && <p role="alert" className="mt-3 text-sm text-torii">{why}</p>}
-      {rows === undefined ? why === undefined && <p className="mt-3 text-sm text-stone">{t("capture.list.loading")}</p>
+      {rows === undefined ? why === undefined && <Reading t={t} label={t("capture.list.loading")} className="mt-3" />
         : rows.length === 0 ? <p className="mt-3">{t("capture.list.none")}</p> : (
           <ul className="mt-4 divide-y divide-hairline border-y border-hairline">
             {rows.slice(0, shown).map((c) => <Row key={c.id} c={c} now={now} onPick={() => setPicking(c)} t={t} lang={lang} />)}

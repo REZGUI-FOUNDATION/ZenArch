@@ -5,6 +5,7 @@ import { Health } from "./components/Health.tsx";
 import { DailyReview } from "./components/DailyReview.tsx";
 import { Captures } from "./components/Captures.tsx";
 import { ChooseAssistant } from "./components/ChooseAssistant.tsx";
+import { ChatDock } from "./components/ChatDock.tsx";
 import { Command } from "./components/Command.tsx";
 import { LinkCard, LinkSay } from "./components/LinkState.tsx";
 import { JumpBox } from "./components/JumpBox.tsx";
@@ -21,6 +22,7 @@ import { Tasks } from "./components/Tasks.tsx";
 import { Sidebar } from "./components/Sidebar.tsx";
 import { TopBar } from "./components/TopBar.tsx";
 import { UpdateBanner } from "./components/UpdateBanner.tsx";
+import { WaitingMark } from "./components/WaitingMark.tsx";
 import { useAlerts } from "./hooks/useAlerts.ts";
 import { useArrived } from "./hooks/useArrived.ts";
 import { ControlContext } from "./hooks/useControl.ts";
@@ -31,6 +33,7 @@ import { useQuiet } from "./hooks/useQuiet.ts";
 import { isQuietAt } from "./lib/quiet.ts";
 import { alertBody } from "./lib/why-now.ts";
 import { useAssistantSync } from "./hooks/useAssistantSync.ts";
+import { useChatSide } from "./hooks/useChatSide.ts";
 import { usePhone } from "./hooks/usePhone.ts";
 import { usePrefs } from "./hooks/usePrefs.ts";
 import { useTab } from "./hooks/useTab.ts";
@@ -49,6 +52,9 @@ import { isHelpKey, isTypingTarget } from "./lib/welcome.ts";
 import { speechSupported } from "./lib/voice.ts";
 import type { SpeechHost } from "./lib/voice.ts";
 
+/** The tabs that draw from the first situation report. */
+const NEEDS_PICTURE: readonly string[] = ["command", "needs", "sessions", "agents", "quota", "security"];
+
 export function App() {
   const live = useLive();
   return <ControlContext value={{ control: live.control, onAnswer: live.answered }}><Cockpit live={live} /></ControlContext>;
@@ -58,8 +64,6 @@ function Cockpit({ live }: { live: Live }) {
   const now = useNow();
   const [prefs, setPrefs] = usePrefs();
   const assistant = useAssistantSync(prefs.assistant, (assistant) => setPrefs({ assistant }));
-  // A session just started from the first screen: the command tab selects it.
-  const [fresh, setFresh] = useState<string>();
   // The phone layout (P6-005) shows Needs you first, with no assistant to choose before.
   const phone = usePhone();
   const chosen = prefs.assistant !== undefined;
@@ -92,6 +96,8 @@ function Cockpit({ live }: { live: Live }) {
     document.documentElement.dir = dirOf(lang);
   }, [lang]);
   const s = live.sitrep;
+  // The chat lives above the tabs (P6-135); a session just started from the first screen is selected in it.
+  const side = useChatSide(s, !paired);
   const rows = s ? toRows(s) : [];
   const sessions = rows.filter((r) => r.key.startsWith("s:")).length;
   const needs = s ? waitingCount(s, live.decisions) : 0;
@@ -119,14 +125,16 @@ function Cockpit({ live }: { live: Live }) {
         {jump && <JumpBox tabs={tabs} rows={rows} t={t} onClose={() => setJump(false)} />}
         {help && <ShortcutsHelp t={t} onClose={() => setHelp(false)} />}
         <main className="mx-auto max-w-[1600px] px-4 sm:px-6">
+          {/* P6-146: the first picture has not come yet; the tabs that read it would be blank. */}
+          {!s && live.status !== "denied" && NEEDS_PICTURE.includes(screen) && <WaitingMark block size={72} label={t("wait.app")} what={t("wait.app.slow")} late={t("wait.late")} className="min-h-[50vh]" />}
           {assistant.ready && !paired && !chosen && (phone ? screen === "command" : tab !== "settings" && tab !== "health") && (
             <ChooseAssistant t={t} noticeSeen={prefs.launchNoticeSeen === true} onNoticeSeen={() => setPrefs({ launchNoticeSeen: true })}
-              onPick={(assistant, session) => { setFresh(session); setPrefs({ assistant }); }} />
+              onPick={(assistant, session) => { side.setPicked(session); setPrefs({ assistant }); }} />
           )}
           {phone && screen === "more" && <PhoneMore tabs={tabs} counts={{ sessions, agents: rows.length - sessions }} prefs={prefs} set={setPrefs} onJump={() => setJump(true)} paired={paired} t={t} />}
           {chosen && (phone ? screen === "command" : screen !== "captures") && <DailyReview t={t} lang={lang} />}
           {screen === "settings" && <Settings on={!assistant.ready ? undefined : paired ? "phone" : "pc"} prefs={prefs} set={setPrefs} t={t} lang={lang} health={phone ? undefined : live.health} onHealth={live.onHealth} onKeys={() => setHelp(true)} quiet={quiet} onQuiet={setQuiet} update={update} onUpdate={refreshUpdate} />}
-          {(chosen || paired) && screen === "command" && s && <Command canChat={!paired} s={s} live={live} now={now} t={t} lang={lang} level={prefs.level} voice={speechSupported(window as unknown as SpeechHost)} voiceOn={prefs.voice} onVoiceOn={() => setPrefs({ voice: true })} assistant={prefs.assistant} onAssistant={(assistant) => setPrefs({ assistant })} pins={pins} noticeSeen={prefs.launchNoticeSeen === true} onNoticeSeen={() => setPrefs({ launchNoticeSeen: true })} initialSession={fresh} />}
+          {(chosen || paired) && screen === "command" && s && <Command canChat={!paired} s={s} live={live} now={now} t={t} lang={lang} level={prefs.level} assistant={prefs.assistant} onAssistant={(assistant) => setPrefs({ assistant })} pins={pins} chatLive={side.chat.live} picked={side.picked} onPick={side.setPicked} />}
           {open && screen === "needs" && s && <NeedsTab s={s} live={live} t={t} lang={lang} pins={pins} />}
           {open && screen === (phone ? "inbox" : "needs") && <InboxView t={t} lang={lang} arrived={arrived} />}
           {open && screen === "captures" && <Captures projects={s?.sessions.map((x) => x.project) ?? []} onChanged={() => void arrived.load()} now={now} phone={phone} t={t} lang={lang} />}
@@ -139,6 +147,8 @@ function Cockpit({ live }: { live: Live }) {
           {open && screen === "security" && <Security t={t} lang={lang} version={s?.to ?? ""} />}
         </main>
       </div>
+      {chosen && !paired && s && <ChatDock s={s} now={now} t={t} lang={lang} side={side} assistant={prefs.assistant} onAssistant={(assistant) => setPrefs({ assistant })} saved={prefs.chat} onSaved={(chat) => setPrefs({ chat })}
+        voice={speechSupported(window as unknown as SpeechHost)} voiceOn={prefs.voice} onVoiceOn={() => setPrefs({ voice: true })} noticeSeen={prefs.launchNoticeSeen === true} onNoticeSeen={() => setPrefs({ launchNoticeSeen: true })} />}
       {phone && <PhoneBar screen={screen} needs={needs} unread={unread} t={t} />}
     </div>
   );

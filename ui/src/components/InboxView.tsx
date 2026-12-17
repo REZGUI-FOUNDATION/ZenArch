@@ -9,6 +9,7 @@ import { clock } from "../lib/format.ts";
 import type { Key, Lang, T } from "../lib/i18n.ts";
 import { arrivedTitle } from "../lib/server-text.ts";
 import { whyWords } from "../lib/why.ts";
+import { Reading } from "./WaitingMark.tsx";
 
 export const channelWord = (id: string, t: T): string => {
   const { family, name } = splitChannel(id);
@@ -54,7 +55,7 @@ export function InboxView({ t, lang, arrived }: { t: T; lang: Lang; arrived: Arr
       <h2 id="arrived-title" className="text-lg font-semibold">{t("arrived.title")}</h2>
       <p className="mt-1 text-sm text-stone">{t("arrived.hint")}</p>
       <p className="mt-1"><a href="#captures" className="inline-flex min-h-9 items-center text-sm underline underline-offset-2 hover:text-torii max-sm:min-h-11">{t("arrived.kept")}</a></p>
-      {data === undefined ? <p className="mt-3 text-sm text-stone">{failed ? t("arrived.failed") : t("arrived.loading")}</p> : (
+      {data === undefined ? failed ? <p className="mt-3 text-sm text-stone">{t("arrived.failed")}</p> : <Reading t={t} label={t("arrived.loading")} className="mt-3" /> : (
         <>
           {channels.length > 1 && (
             <div role="radiogroup" aria-label={t("arrived.filter")} className="mt-3 flex w-full gap-1 overflow-x-auto rounded-full border border-hairline bg-sunken p-0.5">

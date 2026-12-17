@@ -6,6 +6,7 @@ import { backupHome } from "../core/backup.ts";
 import { zenarchHome } from "../core/paths.ts";
 import { checkBackup, restoreHome } from "../core/restore.ts";
 import type { Io } from "./main.ts";
+import { terminalWaiter, type Waiter } from "./waiting.ts";
 
 function parse(args: string[], allowYes: boolean): { target?: string; home: string; yes: boolean } | undefined {
   let target: string | undefined;
@@ -21,7 +22,7 @@ function parse(args: string[], allowYes: boolean): { target?: string; home: stri
   return target === undefined ? undefined : { target, home: home ?? zenarchHome(), yes };
 }
 
-export function runBackup(args: string[], io: Io): number {
+export function runBackup(args: string[], io: Io, waiter: Waiter = terminalWaiter()): number {
   const p = parse(args, false);
   if (p === undefined) {
     io.err("Usage: zenarch backup <folder> [--home <dir>]");
@@ -32,7 +33,15 @@ export function runBackup(args: string[], io: Io): number {
     return 1;
   }
   try {
-    const { folder, manifest } = backupHome(p.home, p.target!);
+    // The copy blocks this process, so the line is drawn once and cleared after.
+    const end = waiter.start("Copying the data home", undefined, { still: true });
+    let done: ReturnType<typeof backupHome>;
+    try {
+      done = backupHome(p.home, p.target!);
+    } finally {
+      end();
+    }
+    const { folder, manifest } = done;
     io.out(`Backup written: ${folder} (${manifest.files.length} files). Keys, the index and the server token are left out.`);
     return 0;
   } catch (e) {

@@ -13,6 +13,7 @@ import type { T } from "../lib/i18n.ts";
 import type { Assistant } from "../lib/prefs.ts";
 import { Dialog } from "./Dialog.tsx";
 import { LocalModelCard } from "./LocalModelCard.tsx";
+import { Reading } from "./WaitingMark.tsx";
 
 interface Props { t: T; target: "claude" | "local"; localEnabled: boolean; model: string; onAssistant: (a: Assistant) => void }
 
@@ -127,7 +128,7 @@ export function ModelPicker({ t, target, localEnabled, model, onAssistant }: Pro
                   <Tick on={target === "local" && isActive(sub) && m === model} /><bdi className="flex-1 truncate">{m}</bdi>
                 </button>
               ))}
-              {localEnabled && models === "loading" && <p role="status" className="px-2 py-1 text-xs text-stone">{t("picker.loading")}</p>}
+              {localEnabled && models === "loading" && <Reading t={t} label={t("picker.loading")} className="px-2 py-1" />}
               {localEnabled && typeof models === "object" && !Array.isArray(models) && <p role="alert" className="px-2 py-1 text-xs text-torii">{t("chat.failed", { why: models.error })}</p>}
               <button type="button" role="menuitem" onClick={() => { close(); setSetup(localEnabled ? "edit" : "new"); }} className={`${ITEM} text-stone hover:text-ink`}>
                 <Plus size={14} aria-hidden /><span className="flex-1">{t(localEnabled ? "picker.edit" : "chat.setupLocal")}</span>

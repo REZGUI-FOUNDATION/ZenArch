@@ -121,3 +121,75 @@ body { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
   @keyframes drawer-in { from { opacity: 0; transform: translateX(12px); } }
   @media (prefers-reduced-motion: reduce) { .map-breathe, .map-pulse, .map-flow, .map-glow-pulse, .drawer { animation: none; } .map-glow { transition: none; } }
 }
+
+/* P6-146 the moving mark. The arc is drawn dim and still; a wedge of torii turns behind a still mask of the same arc, so the
+   light sweeps over it. Only the wedge's transform moves (compositor); the mask never changes. With reduced motion the wedge is
+   gone and the three dots change in turn (opacity only). */
+@layer components {
+  .wmark { position: relative; display: inline-block; flex: none; --wmark-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3.5 12.5a8.5 8.5 0 0 1 17 0' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
+  .wmark > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .wmark-arc { opacity: 0.25; }
+  .wmark-sweep { position: absolute; inset: 0; overflow: hidden; -webkit-mask: var(--wmark-mask) center / 100% 100% no-repeat; mask: var(--wmark-mask) center / 100% 100% no-repeat; }
+  /* Twice the size, centred on the arc's centre (12, 12.5 of 24). */
+  .wmark-comet { position: absolute; left: -50%; top: -47.9167%; width: 200%; height: 200%; background: conic-gradient(from 0deg, transparent 0deg 190deg, var(--torii) 350deg 360deg); animation: wmark-turn 1.1s linear infinite; will-change: transform; }
+  @keyframes wmark-turn { to { transform: rotate(1turn); } }
+  @keyframes wmark-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+  @media (prefers-reduced-motion: reduce) {
+    .wmark-sweep { display: none; }
+    .wmark-arc { opacity: 1; }
+    .wmark-dot { animation: wmark-dot 1.5s ease-in-out infinite; }
+  }
+}
+@layer components {
+  /* After a minute the sweep stops: it never turns for ever. */
+  .wmark[data-still="true"] .wmark-sweep { display: none; }
+  .wmark[data-still="true"] .wmark-arc { opacity: 1; }
+}
+
+/* P6-135 the chat in three sizes. The panel and the button are always mounted, so the conversation, the draft and the
+   running reply survive a change of size or of tab; a folded panel is hidden and inert. Open and fold move only opacity and
+   transform; the jump between side and full is not animated, and a change from the keyboard has no animation at all. */
+@layer components {
+  .chat-panel {
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    position: fixed; z-index: 40; display: flex; flex-direction: column; min-height: 0;
+    inset-inline-end: 8px; inset-block-end: calc(var(--bar) + 8px);
+    width: min(25rem, calc(100vw - 16px)); height: min(36rem, calc(100dvh - var(--bar) - 5rem));
+    background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: 14px;
+    box-shadow: 0 18px 50px -18px rgb(0 0 0 / 0.45);
+    transform-origin: bottom right;
+    transition: opacity 220ms var(--ease-drawer), transform 320ms var(--ease-drawer), visibility 0s;
+  }
+  [dir="rtl"] .chat-panel { transform-origin: bottom left; }
+  @media (width >= 900px) {
+    .chat-panel { inset-inline-end: 12px; inset-block: 12px; height: auto; width: 25rem; }
+  }
+  .chat-panel[data-size="full"] { inset-inline: 12px; inset-block: 12px; width: auto; height: auto; }
+  @media (width < 40rem) {
+    .chat-panel[data-size="full"] { inset: 0; border-radius: 0; border-width: 0; padding-top: env(safe-area-inset-top); }
+  }
+  .chat-panel[data-size="min"] {
+    opacity: 0; transform: translateY(14px) scale(0.96); visibility: hidden; pointer-events: none;
+    transition: opacity 150ms cubic-bezier(0.23, 1, 0.32, 1), transform 180ms cubic-bezier(0.23, 1, 0.32, 1), visibility 0s 180ms;
+  }
+  .chat-fab {
+    position: fixed; z-index: 39; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%;
+    inset-inline-end: 20px; inset-block-end: calc(var(--bar) + 20px);
+    background: var(--ink); box-shadow: 0 10px 26px -8px rgb(0 0 0 / 0.5);
+    transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1), transform 200ms cubic-bezier(0.23, 1, 0.32, 1), visibility 0s;
+  }
+  .chat-fab:active { transform: scale(0.97); }
+  .chat-fab[data-on="false"] { opacity: 0; transform: scale(0.9); visibility: hidden; pointer-events: none; transition: opacity 150ms ease-out, transform 150ms ease-out, visibility 0s 150ms; }
+  .chat-panel[data-instant="true"], .chat-fab[data-instant="true"] { transition: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .chat-panel, .chat-fab { transition: opacity 150ms ease-out, visibility 0s; }
+    .chat-panel[data-size="min"], .chat-fab[data-on="false"] { transform: none; transition: opacity 150ms ease-out, visibility 0s 150ms; }
+    .chat-fab:active { transform: none; }
+  }
+  .wmark[data-still="true"] .wmark-dot { animation: none; }
+}
+
+/* The page makes room for the side panel: never covered at 900 px and wider. Outside the layers, to win over the body rule above. */
+@media (width >= 900px) {
+  html[data-chat="side"] body { padding-inline-end: 26.5rem; }
+}

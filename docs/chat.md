@@ -101,3 +101,19 @@ Under the plugin the reply tool is `mcp__plugin_zenarch_zenarch__zenarch_reply`;
 
 ## Working folder
 The chat header shows the folder the session works in (its `cwd`, from `link.json`) while the session runs. "Open folder" asks the server (`POST /api/chat/open-folder` with the session id) to open it in your file manager: `explorer` on Windows, `open` on macOS, `xdg-open` on Linux, run without a shell. The route takes a session id, never a path, so it opens only the folder of a live session. Each open adds a `chat.open-folder` entry to the audit log (session id only, no path).
+
+## Waiting (P6-146)
+Every wait has one face: the ZenArch mark, with the arc sweeping over the three dots. It replaces the bouncing dots (from send to the first word), the spinners (send button, upload chip, Retry) and the plain "loading" lines of the first load, of each tab's first read and of the Settings cards.
+- **When.** Nothing for the first 300 ms, so a quick answer never flashes. Then the mark, with words for a screen reader (`role="status"`). After 10 seconds a line says what it waits for. After a minute the sweep stops and the line says there is no answer: it never turns for ever.
+- **How.** CSS only, on `transform` and `opacity`: a wedge of torii light turns behind a still mask of the arc, so no stroke is animated. With reduced motion the arc stays and the three dots change in turn. Sizes 16 to 96 px.
+- **In the terminal.** `src/cli/waiting.ts` draws one line, redrawn in place, in `zenarch` (start), `stop`, `update` (the registry check) and `backup`. Only on a real terminal with colour: a pipe, CI, `NO_COLOR`, `TERM=dumb` and `--no-wait` get no redraw, only the command's own lines. The cursor is shown again at the end, on error and on Ctrl+C. `zenarch update --yes` leaves npm's own output alone while it installs.
+
+## The chat in three sizes (P6-135)
+The chat is above every tab, not only Command, and the sticky box at the bottom of Command is gone. It is mounted once for the whole cockpit (`ChatDock`), so a change of tab or of size keeps the conversation, the draft, the attachments and a reply that is still running.
+- **Sizes.** `min`: a round button at the end of the screen with the mark, a dot for the state (a chat is open, one can be started, or nothing is connected) and a count of replies that came while it was folded. `side`: a panel beside the page; from 900 px wide the page makes room and is never covered, below that the panel floats over with space above it. `full`: the whole page.
+- **First time.** `side` when a local model is on or a Claude chat is live, else `min`. After that the size you chose is kept in the browser (`chat` in the preferences).
+- **Keys.** Ctrl or Cmd with a full stop opens the chat at the side or folds it; Escape in the full page goes back to the side. A change from the keyboard has no animation. Focus goes to the box on open and back to the button on close.
+- **Motion.** Open and fold move only opacity and transform. The jump between side and full is not animated. With reduced motion only opacity changes.
+- **Log.** It fills the panel and scrolls inside it; "jump to the latest" stays. In the full page it keeps a reading width.
+- **Phone.** The same three sizes, as a sheet above the bottom bar (the full size covers it). A paired phone has no chat, as before: nothing about permissions changes.
+- Target, chats, project menu, mode, model picker, attachments, voice, the usage line and New chat all work as in the old bar.

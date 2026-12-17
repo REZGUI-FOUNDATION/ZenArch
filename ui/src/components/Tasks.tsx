@@ -8,6 +8,7 @@ import type { TaskCard, TaskStatus } from "../lib/tasks.ts";
 import { AddTask } from "./AddTask.tsx";
 import { ReceiptPanel } from "./ReceiptPanel.tsx";
 import { TaskCalendar } from "./TaskCalendar.tsx";
+import { Reading } from "./WaitingMark.tsx";
 
 const MOVES: TaskStatus[] = [...COLUMNS, "cancelled"];
 
@@ -55,6 +56,7 @@ export function Tasks({ t, lang, version }: { t: T; lang: Lang; version: string 
     <section aria-labelledby="tasks-title" className="py-6">
       <h1 id="tasks-title" className="text-2xl font-semibold">{t("tab.tasks")}</h1>
       <div className="mt-3"><AddTask t={t} onAdded={load} /></div>
+      {tasks === undefined && <Reading t={t} label={t("wait.read")} className="mt-3" />}
       {tasks !== undefined && tasks.length === 0 && <p className="mt-3 text-stone">{t("tasks.none")}</p>}
       {error !== undefined && <p role="alert" className="mt-3 text-sm text-torii">{error}</p>}
       <div role="group" aria-label={t("tasks.view")} className="mt-3 flex gap-2 text-sm">

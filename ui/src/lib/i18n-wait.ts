@@ -1,0 +1,43 @@
+// Words of the moving mark (P6-146): what each wait says to a screen reader, and the line after 10 seconds. English and Arabic.
+
+export const waitEn = {
+  "wait.app": "Connecting to ZenArch",
+  "wait.app.slow": "ZenArch has not answered yet. If it is starting, wait a little. If not, run zenarch in a terminal.",
+  "wait.late": "No answer after a minute. Reload the page, or open Health.",
+  "wait.read": "Reading",
+  "wait.read.slow": "This is slower than usual. The server may be busy.",
+  "wait.reply": "Waiting for the first word of the reply",
+  "wait.reply.slow": "The model is slow to start. Keep waiting, or stop and try again.",
+  "wait.sending": "Sending",
+  "wait.start": "Starting the Claude chat",
+  "wait.start.slow": "A terminal window is opening for the chat. This can take a minute.",
+  "wait.upload": "Uploading the file",
+  "wait.upload.slow": "The file is large or the disk is slow.",
+  "wait.update": "Installing the update",
+  "wait.update.slow": "An install can take a minute. Do not close this page.",
+  "wait.test": "Asking the gateway",
+  "wait.test.slow": "The gateway has not answered. Check that it is running.",
+  "wait.retry": "Trying again",
+  "wait.models": "Reading the models",
+} as const;
+
+export const waitAr: Record<keyof typeof waitEn, string> = {
+  "wait.app": "نتّصل بـ ZenArch",
+  "wait.app.slow": "لم يردّ ZenArch بعد. إن كان يبدأ الآن فانتظر قليلاً، وإلا شغّل zenarch في الطرفية.",
+  "wait.late": "لا جواب بعد دقيقة. أعد تحميل الصفحة، أو افتح الصحة.",
+  "wait.read": "نقرأ",
+  "wait.read.slow": "أبطأ من المعتاد. قد يكون الخادم مشغولاً.",
+  "wait.reply": "ننتظر أول كلمة من الرد",
+  "wait.reply.slow": "النموذج بطيء في البدء. انتظر، أو أوقف وأعد المحاولة.",
+  "wait.sending": "جارٍ الإرسال",
+  "wait.start": "نبدأ محادثة Claude",
+  "wait.start.slow": "تُفتح نافذة طرفية للمحادثة. قد يستغرق ذلك دقيقة.",
+  "wait.upload": "نرفع الملف",
+  "wait.upload.slow": "الملف كبير أو القرص بطيء.",
+  "wait.update": "نثبّت التحديث",
+  "wait.update.slow": "قد يستغرق التثبيت دقيقة. لا تغلق هذه الصفحة.",
+  "wait.test": "نسأل البوابة",
+  "wait.test.slow": "لم تردّ البوابة. تأكد أنها تعمل.",
+  "wait.retry": "نحاول من جديد",
+  "wait.models": "نقرأ النماذج",
+};
