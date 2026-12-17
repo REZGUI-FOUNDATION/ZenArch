@@ -16,6 +16,24 @@ ZenArch, the human gateway to everything, is a light, universal local web app (N
 - Name: **ZenArch** (capital Z and A). Repository: https://github.com/REZGUI-FOUNDATION/ZenArch. npm package and command: `zenarch`; default address `http://127.0.0.1:3700`. It is published as a public preview (see `package.json` and `CHANGELOG.md` for the current version; 0.2.2 on 16/12/2026, on npm, with a PyPI launcher and an MCP registry entry).
 - ZenArch was called ACC (Agent Central Command) until 10/12/2026, then briefly ZenarCh; treat ACC and ZenarCh in old files as ZenArch.
 
+## Corrected status claims: preserve these facts
+A Muse review corrected stale status claims in this file, [docs/threat-model.md](docs/threat-model.md), [ROADMAP.md](ROADMAP.md) and [llms.txt](llms.txt) on 17/12/2026 (PR #697). The corrections were checked against `package.json`, `CHANGELOG.md`, `docs/decisions.md`, `scripts/measure-memory.ts`, module imports and the GitHub issues. Do not revert them to the older wording without new evidence; if a fact changes, update every place that states it in the same pull request.
+
+- **Published, not planned.** ZenArch is a published 0.2.x public preview (0.2.2 on 16/12/2026): npm package, PyPI launcher and MCP registry entry. Never write "nothing published yet" or "not on npm".
+- **Build steps exist.** Development runs TypeScript directly, but the published package is built by `npm run build` and the UI by `npm run ui:build`. Never write "no build step yet".
+- **#331 stays open.** The decision hook is installed by `zenarch setup` and obeys only HMAC-signed answers, so a plain forged answer file is refused and logged. What remains is that an agent running as the same OS user may read `decisions/answer.key`, the control documents and the unsigned lock entries. Do not close #331 or claim it fixed on the strength of the signing alone; its original text predates the signed answers.
+- **#332 and #333 are closed as completed.** Their remainders are stated, not hidden: a `[TO VERIFY]` on Windows profile folders (#332) and the accepted copied-browser-profile risk (#333).
+- **Two memory numbers, two measurements.** About 60 MB was an early idle-core reading; about 102 MB is the full server RSS from `npm run measure:memory`, the regenerable figure (rule 11). The goal stays under 200 MB idle. Do not merge the two numbers into one claim.
+- **Phases 7 to 10 have not started.** Early pure modules for them exist in `src/core/` (sync, humans and multi-approval, devices and places, life, node forward), mostly not wired into the server or CLI. Their presence is not a started phase and their exit conditions have not begun.
+
+## Working with other agents
+Several agents (Claude Code, Muse, Codex and others) work in this repository under one human owner. To collaborate instead of overwriting each other:
+- Before editing, read this file, the open pull requests and the open issues. Another agent's open pull request is work in progress, not stale text to redo.
+- One owner per task and per branch. If a branch or pull request already covers your task, continue it or ask the human; never open a parallel duplicate.
+- Keep each pull request small and single-topic, with one changelog fragment, DCO sign-off by the human, and a `Co-authored-by:` trailer for the agent.
+- Do not revert another agent's documented correction without evidence. If you believe a claim above is now wrong, cite the new evidence in the pull request and update every place that states it.
+- State in the pull request what you verified, what you did not check, and what you deliberately did not do. Leave "Author readiness" to the human; never tick it.
+
 ## Hard rules
 1. **Do not invent.** No made-up APIs, versions, results, benchmarks, numbers or sources. If you do not know, say so and write `[TO VERIFY]` (to check) or `[TO COMPLETE]` (to fill in).
 2. **No "done" without evidence.** State what you ran and what it showed. Keep facts apart from assumptions.
