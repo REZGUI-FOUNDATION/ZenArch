@@ -4,7 +4,7 @@ import { Connections } from "./components/Connections.tsx";
 import { Health } from "./components/Health.tsx";
 import { DailyReview } from "./components/DailyReview.tsx";
 import { Captures } from "./components/Captures.tsx";
-import { ChooseAssistant } from "./components/ChooseAssistant.tsx";
+import { ConnectScreen } from "./components/ConnectScreen.tsx";
 import { ChatDock } from "./components/ChatDock.tsx";
 import { Command } from "./components/Command.tsx";
 import { LinkCard, LinkSay } from "./components/LinkState.tsx";
@@ -39,6 +39,9 @@ import { usePrefs } from "./hooks/usePrefs.ts";
 import { useTab } from "./hooks/useTab.ts";
 import { useUpdate } from "./hooks/useUpdate.ts";
 import { groupsOf } from "./lib/arrived.ts";
+import { ASSISTANT_SAVED } from "./lib/assistant.ts";
+import { CONNECT_OPEN } from "./lib/connect-call.ts";
+import type { Arrived } from "./lib/connect-steps.ts";
 import { browserLang, dirOf, translate } from "./lib/i18n.ts";
 import type { Key, T } from "./lib/i18n.ts";
 import { toAsks, waitingCount } from "./lib/needs.ts";
@@ -82,6 +85,13 @@ function Cockpit({ live }: { live: Live }) {
   useLayoutEffect(() => { if (phone || shown.current !== screen) scrollTo(0, 0); shown.current = screen; }, [phone, screen]);
   const [update, refreshUpdate] = useUpdate();
   const [jump, setJump] = useState(false);
+  // The connect screen (P6-134): first until a model is chosen, and opened later from the top bar, Settings or the first-run card.
+  const [connectOpen, setConnectOpen] = useState(false);
+  useEffect(() => {
+    const show = (): void => setConnectOpen(true);
+    addEventListener(CONNECT_OPEN, show);
+    return () => removeEventListener(CONNECT_OPEN, show);
+  }, []);
   const [help, setHelp] = useState(false);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -111,7 +121,18 @@ function Cockpit({ live }: { live: Live }) {
   useAlerts(shownAsks?.map((a) => a.key), prefs, (n, fresh) => alertBody(n, shownAsks?.find((a) => a.key === fresh[fresh.length - 1]), t, lang),
     { now: isQuietAt(quiet, new Date(now)), passes: quiet.passes, digest: (n) => t("quiet.digest", { n }) });
   const pins: Pins = { muted: prefs.muted, pinned: prefs.pinned, onMute: (id) => setPrefs({ muted: toggleId(prefs.muted, id) }), onPin: (id) => setPrefs({ pinned: toggleId(prefs.pinned, id) }) };
+  const showConnect = !paired && assistant.ready && (connectOpen || (prefs.assistant === undefined && prefs.connectSkipped !== true));
+  const arrive = (a: Arrived): void => {
+    side.threads.select(a.thread);
+    setPrefs({ assistant: "local", chat: "side" });
+    window.dispatchEvent(new Event(ASSISTANT_SAVED));
+    setConnectOpen(false);
+  };
   const dark = prefs.theme === "dark" || (prefs.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+  if (showConnect) {
+    return <ConnectScreen t={t} lang={lang} onArrived={arrive} onClaude={() => { setPrefs({ assistant: "claude-channels" }); setConnectOpen(false); }}
+      onSkip={() => { setPrefs({ connectSkipped: true }); setConnectOpen(false); }} {...(prefs.assistant !== undefined || prefs.connectSkipped === true ? { onClose: () => setConnectOpen(false) } : {})} />;
+  }
   return (
     <div className={`grid lg:grid-cols-[15rem_minmax(0,1fr)] ${phone ? "grid-cols-1 pb-(--bar)" : "min-h-dvh"}`}>
       <Sidebar tabs={tabs} tab={tab} counts={{ sessions, agents: rows.length - sessions }} needs={needs} t={t} />
@@ -119,7 +140,7 @@ function Cockpit({ live }: { live: Live }) {
         {live.status === "denied" && <p role="alert" className="border-b-2 border-torii bg-raised px-4 py-3 text-sm font-semibold sm:px-6">{t("link.denied")}</p>}
         <UpdateBanner info={update} t={t} />
         {phone ? <PhoneHeader screen={screen} link={live.link} needs={needs} projects={s?.sessions.map((x) => x.project) ?? []} onKept={() => void arrived.load()} t={t} /> : <TopBar tabs={tabs} tab={tab} level={prefs.level} onLevel={(level) => setPrefs({ level })} link={live.link} health={live.health}
-          needs={needs} onJump={() => setJump(true)} dark={dark} onTheme={() => setPrefs({ theme: dark ? "light" : "dark" })} t={t} />}
+          needs={needs} onJump={() => setJump(true)} dark={dark} onTheme={() => setPrefs({ theme: dark ? "light" : "dark" })} t={t} assistant={prefs.assistant} pill={!paired} />}
         <LinkSay link={live.link} t={t} />
         <LinkCard link={live.link} seenAt={live.receivedAt} onRetry={live.retry} t={t} lang={lang} />
         {jump && <JumpBox tabs={tabs} rows={rows} t={t} onClose={() => setJump(false)} />}
@@ -127,10 +148,6 @@ function Cockpit({ live }: { live: Live }) {
         <main className="mx-auto max-w-[1600px] px-4 sm:px-6">
           {/* P6-146: the first picture has not come yet; the tabs that read it would be blank. */}
           {!s && live.status !== "denied" && NEEDS_PICTURE.includes(screen) && <WaitingMark block size={72} label={t("wait.app")} what={t("wait.app.slow")} late={t("wait.late")} className="min-h-[50vh]" />}
-          {assistant.ready && !paired && !chosen && (phone ? screen === "command" : tab !== "settings" && tab !== "health") && (
-            <ChooseAssistant t={t} noticeSeen={prefs.launchNoticeSeen === true} onNoticeSeen={() => setPrefs({ launchNoticeSeen: true })}
-              onPick={(assistant, session) => { side.setPicked(session); setPrefs({ assistant }); }} />
-          )}
           {phone && screen === "more" && <PhoneMore tabs={tabs} counts={{ sessions, agents: rows.length - sessions }} prefs={prefs} set={setPrefs} onJump={() => setJump(true)} paired={paired} t={t} />}
           {chosen && (phone ? screen === "command" : screen !== "captures") && <DailyReview t={t} lang={lang} />}
           {screen === "settings" && <Settings on={!assistant.ready ? undefined : paired ? "phone" : "pc"} prefs={prefs} set={setPrefs} t={t} lang={lang} health={phone ? undefined : live.health} onHealth={live.onHealth} onKeys={() => setHelp(true)} quiet={quiet} onQuiet={setQuiet} update={update} onUpdate={refreshUpdate} />}
@@ -147,7 +164,7 @@ function Cockpit({ live }: { live: Live }) {
           {open && screen === "security" && <Security t={t} lang={lang} version={s?.to ?? ""} />}
         </main>
       </div>
-      {chosen && !paired && s && <ChatDock s={s} now={now} t={t} lang={lang} side={side} assistant={prefs.assistant} onAssistant={(assistant) => setPrefs({ assistant })} saved={prefs.chat} onSaved={(chat) => setPrefs({ chat })}
+      {(chosen || prefs.connectSkipped === true) && !paired && s && <ChatDock s={s} now={now} t={t} lang={lang} side={side} assistant={prefs.assistant} onAssistant={(assistant) => setPrefs({ assistant })} saved={prefs.chat} onSaved={(chat) => setPrefs({ chat })}
         voice={speechSupported(window as unknown as SpeechHost)} voiceOn={prefs.voice} onVoiceOn={() => setPrefs({ voice: true })} noticeSeen={prefs.launchNoticeSeen === true} onNoticeSeen={() => setPrefs({ launchNoticeSeen: true })} />}
       {phone && <PhoneBar screen={screen} needs={needs} unread={unread} t={t} />}
     </div>

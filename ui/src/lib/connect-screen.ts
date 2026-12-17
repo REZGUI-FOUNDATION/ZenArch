@@ -1,0 +1,130 @@
+// The connect screen (P6-134, docs/design/P6-125-connect-first.md): which tiles to draw from what the server found, which one
+// is chosen already, what its big button says, and when to ask for a key. Pure, no DOM. A key is never kept here.
+
+export type Dot = "ready" | "key" | "bad" | "off";
+export type ServerState = "ready" | "needs-key" | "error" | "absent";
+
+/** One row of POST /api/assistant/detect. */
+export interface Found {
+  kind: string;
+  port: number;
+  endpoint: string;
+  gatewayId?: string;
+  name: string;
+  state: ServerState;
+  code?: string;
+  confirmed: boolean;
+}
+
+/** What the connect call is given: a saved gateway, or a known place. */
+export type Aim = { gatewayId: string } | { kind: string; port: number };
+
+export interface Tile {
+  id: string;
+  name: string;
+  letter: string;
+  dot: Dot;
+  /** A saved gateway of the person. */
+  saved: boolean;
+  aim: Aim;
+  /** The address of its own page, when it has one (the key lives there). */
+  page: string;
+  /** Why it is an error, when it is. */
+  code?: string;
+}
+
+export const DOT_OF: Record<ServerState, Dot> = { ready: "ready", "needs-key": "key", error: "bad", absent: "off" };
+/** Best first: the order in which a tile with two ports takes its state. */
+const RANK: Record<Dot, number> = { ready: 0, key: 1, bad: 2, off: 3 };
+/** The three tiles that are always drawn, in this order. */
+export const MAIN_KINDS = ["omniroute", "freellmapi", "ollama"] as const;
+/** The letter of a tile: Ollama takes L (the drawing), since O is OmniRoute's. */
+const LETTER: Record<string, string> = { omniroute: "O", freellmapi: "F", ollama: "L", lmstudio: "M" };
+export const OLLAMA_SITE = "https://ollama.com/download";
+
+const str = (v: unknown): string | undefined => (typeof v === "string" ? v : undefined);
+const obj = (v: unknown): Record<string, unknown> | undefined => (typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : undefined);
+const STATES: readonly string[] = ["ready", "needs-key", "error", "absent"];
+
+/** The rows of the server's answer; a row that does not look right is left out. */
+export function parseDetect(v: unknown): Found[] | undefined {
+  const list = obj(v)?.["gateways"];
+  if (!Array.isArray(list)) return undefined;
+  const out: Found[] = [];
+  for (const raw of list) {
+    const r = obj(raw);
+    const state = str(r?.["state"]);
+    if (r === undefined || state === undefined || !STATES.includes(state) || typeof r["kind"] !== "string" || typeof r["port"] !== "number" || typeof r["endpoint"] !== "string" || typeof r["name"] !== "string") continue;
+    out.push({ kind: r["kind"], port: r["port"], endpoint: r["endpoint"], name: r["name"], state: state as ServerState, confirmed: r["confirmed"] === true,
+      ...(typeof r["gatewayId"] === "string" ? { gatewayId: r["gatewayId"] } : {}), ...(typeof r["code"] === "string" ? { code: r["code"] } : {}) });
+  }
+  return out;
+}
+
+const better = (a: Found, b: Found): boolean => RANK[DOT_OF[a.state]] < RANK[DOT_OF[b.state]] || (RANK[DOT_OF[a.state]] === RANK[DOT_OF[b.state]] && a.gatewayId !== undefined && b.gatewayId === undefined);
+
+/** The page of a gateway on this computer: its own address, which only the person who needs a key opens. */
+export const pageOf = (port: number): string => `http://127.0.0.1:${port}/`;
+
+/** The tiles of the local card. FreeLLMAPI has two known ports and one tile: the best state wins. LM Studio and other saved
+ *  gateways appear only when found or saved. Before the first answer (`rows` undefined) the three main tiles are "off". */
+export function localTiles(rows: readonly Found[] | undefined): Tile[] {
+  const list = rows ?? [];
+  const tiles: Tile[] = [];
+  const byKind = new Map<string, Found>();
+  for (const r of list) {
+    if (r.kind === "other") continue;
+    const had = byKind.get(r.kind);
+    if (had === undefined || better(r, had)) byKind.set(r.kind, r);
+  }
+  const make = (r: Found, id: string, name: string): Tile => ({
+    id, name, letter: LETTER[id] ?? name.slice(0, 1).toUpperCase(), dot: DOT_OF[r.state], saved: r.gatewayId !== undefined,
+    aim: r.gatewayId !== undefined ? { gatewayId: r.gatewayId } : { kind: r.kind, port: r.port }, page: pageOf(r.port), ...(r.code === undefined ? {} : { code: r.code }),
+  });
+  const nameOf = (kind: string, r: Found | undefined): string => (kind === "omniroute" ? "OmniRoute" : kind === "freellmapi" ? "FreeLLMAPI" : kind === "ollama" ? "Ollama" : r?.name ?? kind);
+  for (const kind of MAIN_KINDS) {
+    const r = byKind.get(kind);
+    tiles.push(r === undefined ? { id: kind, name: nameOf(kind, undefined), letter: LETTER[kind] ?? nameOf(kind, undefined).slice(0, 1), dot: "off", saved: false, aim: { kind, port: kind === "ollama" ? 11434 : kind === "omniroute" ? 20128 : 31415 }, page: pageOf(kind === "ollama" ? 11434 : kind === "omniroute" ? 20128 : 31415) } : make(r, kind, nameOf(kind, r)));
+  }
+  for (const [kind, r] of byKind) {
+    if ((MAIN_KINDS as readonly string[]).includes(kind)) continue;
+    if (r.state !== "absent" || r.gatewayId !== undefined) tiles.push(make(r, kind, nameOf(kind, r)));
+  }
+  for (const r of list) if (r.kind === "other") tiles.push(make(r, `gw:${r.gatewayId ?? r.port}`, r.name));
+  return tiles;
+}
+
+/** The state of the Claude tile, from the plan of the existing connect flow. */
+export type ClaudeState = "connected" | "plan" | "none" | "seek";
+
+export const claudeDot = (c: ClaudeState): Dot => (c === "connected" || c === "plan" ? "ready" : "off");
+
+/** The tile that is chosen already: a saved gateway that answers, then one that is ready, Claude connected, one that needs a key,
+ *  one with an error. Nothing found (a Claude Code that could be connected is not "found"): Ollama, which needs no key and no account. */
+export function chooseTile(tiles: readonly Tile[], claude: ClaudeState): string {
+  const first = (f: (t: Tile) => boolean): Tile | undefined => tiles.find(f);
+  const hit = first((t) => t.saved && t.dot === "ready") ?? first((t) => t.dot === "ready");
+  if (hit !== undefined) return hit.id;
+  if (claude === "connected") return "claude";
+  return (first((t) => t.dot === "key") ?? first((t) => t.dot === "bad"))?.id ?? "ollama";
+}
+
+/** Which of the words under a tile: its key into the i18n files. */
+export const DOT_WORD: Record<Dot, "cs.dot.ready" | "cs.dot.key" | "cs.dot.bad" | "cs.dot.off"> = {
+  ready: "cs.dot.ready", key: "cs.dot.key", bad: "cs.dot.bad", off: "cs.dot.off",
+};
+
+/** The three dots of the big mark take the state of the three main gateways; hollow ones stay as they are. */
+export const markDots = (tiles: readonly Tile[]): Dot[] => MAIN_KINDS.map((k) => tiles.find((t) => t.id === k)?.dot ?? "off");
+
+/** What the lead line under the title says, as a key and the name to put in it. */
+export function leadOf(tiles: readonly Tile[], chosen: string, seeking: boolean): { key: "cs.lead.seek" | "cs.lead.ready" | "cs.lead.key" | "cs.lead.bad" | "cs.lead.none" | "cs.lead.claude"; name: string } {
+  if (seeking) return { key: "cs.lead.seek", name: "" };
+  const t = tiles.find((x) => x.id === chosen);
+  if (chosen === "claude") return { key: "cs.lead.claude", name: "Claude" };
+  if (t === undefined || t.dot === "off") return { key: "cs.lead.none", name: "Ollama" };
+  return { key: t.dot === "ready" ? "cs.lead.ready" : t.dot === "key" ? "cs.lead.key" : "cs.lead.bad", name: t.name };
+}
+
+/** The Claude tile's state from the plan of the existing connect flow (undefined: the server did not answer). */
+export const claudeOf = (plan: { state: string } | undefined): ClaudeState => (plan?.state === "connected" ? "connected" : plan?.state === "plan" ? "plan" : "none");

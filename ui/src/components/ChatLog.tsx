@@ -3,9 +3,11 @@
 import { ArrowDown, Check, Copy, RotateCcw, Pencil } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { ChatMessage } from "../lib/chat.ts";
+import { checkOf } from "../lib/check-card.ts";
 import { clock } from "../lib/format.ts";
-import type { Lang, T } from "../lib/i18n.ts";
+import type { Key, Lang, T } from "../lib/i18n.ts";
 import { SentFiles } from "./AttachChips.tsx";
+import { CheckCard } from "./CheckCard.tsx";
 import { Markdown } from "./Markdown.tsx";
 import { WaitingMark } from "./WaitingMark.tsx";
 
@@ -26,6 +28,8 @@ interface Props {
   onEdit: () => void;
   /** In the panel: the log takes the room that is left and scrolls inside it. The full page keeps a reading width. */
   fill?: boolean | "wide";
+  /** The starter questions, shown under the last message while the person has said nothing (P6-134). */
+  starters?: { keys: Key[]; onPick: (text: string) => void } | undefined;
 }
 
 const ICON = "grid size-10 place-items-center rounded-md text-stone outline-offset-0 hover:bg-ink/5 hover:text-ink focus-visible:outline-2";
@@ -53,8 +57,13 @@ function Dots({ t }: { t: T }) {
   return <WaitingMark size={22} label={t("chat.waiting")} what={t("wait.reply.slow")} late={t("wait.late")} className="min-h-6" />;
 }
 
+/** A message written a moment ago slides in; an old one is simply there. */
+const isFresh = (m: ChatMessage): boolean => Date.now() - Date.parse(m.at) < 15_000;
+
 function Bubble({ t, lang, m, sender }: { t: T; lang: Lang; m: ChatMessage; sender: string }) {
   const mine = m.dir === "in";
+  const check = checkOf(m);
+  if (check !== undefined) return <li className="flex flex-col items-start"><CheckCard t={t} rows={check} fresh={isFresh(m)} /></li>;
   return (
     <li className={`group flex flex-col ${mine ? "items-end" : "items-start"}`}>
       <div className="flex items-center gap-2 text-xs text-stone">
@@ -72,7 +81,7 @@ function Bubble({ t, lang, m, sender }: { t: T; lang: Lang; m: ChatMessage; send
   );
 }
 
-export function ChatLog({ t, lang, scope, messages, senderOut, waiting, streaming, failed, onRetry, onEdit, fill = false }: Props) {
+export function ChatLog({ t, lang, scope, messages, senderOut, waiting, streaming, failed, onRetry, onEdit, fill = false, starters }: Props) {
   const list = useRef<HTMLOListElement>(null);
   const [away, setAway] = useState(false);
   const toEnd = (): void => { const el = list.current; if (el) el.scrollTop = el.scrollHeight; setAway(false); };
@@ -90,6 +99,14 @@ export function ChatLog({ t, lang, scope, messages, senderOut, waiting, streamin
           <li className="flex flex-col items-start">
             <span className="text-xs text-stone">{senderOut}</span>
             {streaming === "" ? <Dots t={t} /> : <div data-md dir="auto" className="w-full break-words text-sm"><Markdown text={streaming} t={t} /></div>}
+          </li>
+        )}
+        {starters !== undefined && starters.keys.length > 0 && streaming === undefined && (
+          <li className="arrive flex flex-col gap-2" style={{ transitionDelay: "500ms" }}>
+            <span>{t("cs.starter.lead")}</span>
+            <span className="flex flex-wrap gap-2">
+              {starters.keys.map((k) => <button key={k} type="button" onClick={() => starters.onPick(t(k))} className="min-h-10 rounded-full border border-strong px-3.5 text-sm transition-transform active:scale-[0.97] motion-reduce:active:scale-100">{t(k)}</button>)}
+            </span>
           </li>
         )}
         {streaming === undefined && waiting && <li className="flex flex-col items-start"><Dots t={t} /></li>}

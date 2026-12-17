@@ -19,6 +19,9 @@ export interface ChatMessage {
   replyTo?: string;
   /** Files sent with the message (name, size and kind only). */
   files?: UploadInfo[];
+  /** Written by ZenArch itself (P6-128), not by a model: its `data` is drawn as a card. */
+  from?: "zenarch";
+  data?: unknown;
 }
 
 export function isMessage(v: unknown): v is ChatMessage {

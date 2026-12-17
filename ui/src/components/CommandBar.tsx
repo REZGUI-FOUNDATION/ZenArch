@@ -8,6 +8,8 @@ import { useVoice } from "../hooks/useVoice.ts";
 import { useQuickStart } from "../hooks/useQuickStart.ts";
 import type { LocalChat } from "../hooks/useLocalChat.ts";
 import { localNote, readyIds } from "../lib/attachments.ts";
+import { checkOf, claudeOn, starters as startersOf } from "../lib/check-card.ts";
+import { openConnect } from "../lib/connect-call.ts";
 import { CHAT_MAX, sendChat } from "../lib/chat.ts";
 import { draftKey, getDraft, isWaiting, setDraft } from "../lib/composer.ts";
 import type { Lang, T } from "../lib/i18n.ts";
@@ -58,7 +60,7 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
   const note = localNote(att.chips, isLocal, local.images);
   const holding = att.chips.some((c) => c.state === "uploading") || note === "noImages";
   useEffect(() => mic.stop, [key]); // eslint-disable-line react-hooks/exhaustive-deps
-  const sender = isLocal ? t("local.name", { model: local.model }) : t("chat.claude");
+  const sender = isLocal ? t("local.name", { model: local.model === "" ? t("cs.auto") : local.model }) : t("chat.claude");
 
   /** Send `body`; on failure it stays visible in a failed bubble with Retry and Edit. */
   const submit = async (raw: string): Promise<void> => {
@@ -95,6 +97,8 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
   const title = isLocal ? sender : name ?? "";
   const waiting = !isLocal && isWaiting(messages, Date.now());
 
+  const checkRows = isLocal ? [...messages].reverse().map(checkOf).find((r) => r !== undefined) : undefined;
+  const starterKeys = isLocal ? startersOf(messages, claudeOn(checkRows)) : [];
   const wide = size === "full";
   const room = wide ? "mx-auto w-full max-w-[44rem]" : "";
   return (
@@ -105,9 +109,14 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
       <ChatHeader t={t} title={title} size={size} state={dockState({ capable, quick })} onSize={onSize} />
       {drag && <p role="status" className="px-4 pt-1 text-xs text-torii">{t("attach.drop")}</p>}
       {capable ? (
-        <ChatLog t={t} lang={lang} scope={key} messages={messages} senderOut={sender} waiting={waiting} streaming={isLocal ? local.streaming : undefined} fill={wide ? "wide" : true}
+        <ChatLog t={t} lang={lang} scope={key} messages={messages} senderOut={sender} waiting={waiting} streaming={isLocal ? local.streaming : undefined} fill={wide ? "wide" : true} starters={{ keys: starterKeys, onPick: (text) => void submit(text) }}
           failed={here} onRetry={() => void submit(here?.text ?? "")} onEdit={() => { if (here) { edit(here.text); setFailed(undefined); } }} />
-      ) : <p className="min-h-0 flex-1 overflow-y-auto px-4 py-3 text-sm text-stone">{t("dock.blank")}</p>}
+      ) : (
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 text-sm text-stone">
+          <p>{local.enabled ? t("dock.blank") : t("cs.blank")}</p>
+          {!local.enabled && <button type="button" onClick={openConnect} className="mt-3 min-h-10 rounded-full border border-strong px-3.5 text-ink transition-transform active:scale-[0.97]">{t("cs.blank.go")}</button>}
+        </div>
+      )}
       <div className={`shrink-0 px-3 pt-2 pb-3 ${room}`}>
       <Composer t={t} value={text} onChange={edit} onSend={() => submit(text.trim())} capable={capable || quick} busy={busy}
         files={ids.length} blocked={holding} onFiles={att.add}

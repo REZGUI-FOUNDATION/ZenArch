@@ -8,6 +8,7 @@ import { botsEn } from "./i18n-bots.ts";
 import { budgetsEn } from "./i18n-budgets.ts";
 import { captureEn } from "./i18n-capture.ts";
 import { connectEn } from "./i18n-connect.ts";
+import { csEn } from "./i18n-cs.ts";
 import { dockEn } from "./i18n-dock.ts";
 import { waitEn } from "./i18n-wait.ts";
 import { guardianEn } from "./i18n-guardian.ts";
@@ -34,7 +35,7 @@ export type Lang = "en" | "ar";
 
 const en = {
   ...linkEn, ...guardianEn, ...waitEn, ...dockEn, ...inboxEn, ...haltEn, ...modeEn, ...policyEn, ...reviewEn, ...wizardEn,
-  ...tasksEn, ...attentionEn, ...botsEn, ...connectEn, ...phoneEn, ...arrivedEn,
+  ...tasksEn, ...attentionEn, ...botsEn, ...connectEn, ...csEn, ...phoneEn, ...arrivedEn,
   ...placesEn, ...captureEn, ...pushEn, ...budgetsEn, ...whyEn, ...trustedEn,
   ...healthEn, ...repairEn, ...shareEn, ...unknownEn, ...leadEn,
   "tab.command": "Command",

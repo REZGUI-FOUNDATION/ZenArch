@@ -1,11 +1,9 @@
 # Connecting an assistant
 
-ZenArch works with two kinds of assistant, one or both.
+The first page of ZenArch is the connect screen. It looks for models on this computer by itself, chooses the best one, and shows one big button: **Start with** the name. After that it opens from the status pill in the top bar (it says who answers, or **Connect a model**) and from **Settings**.
 
-**Claude Code.** ZenArch adds its hooks, a status line wrapper and a reply permission to Claude Code's settings file. It shows the plan first, makes a backup, and writes only after the person presses the button. Where: **Settings**, card **Connect Claude Code** (الإعدادات، ربط Claude Code). **Undo** works while the file is still as ZenArch wrote it.
+**A model on the computer.** OmniRoute, FreeLLMAPI and Ollama are always shown, each with a dot and a word: ready, needs a key, error or not found. If one needs a key, paste it in the field and the connection starts. The key is sent once and not kept in the page.
 
-**A local model gateway.** A program the person runs on their own computer, such as Ollama or LM Studio. Off by default. Where: **Settings**, card **Local model** (النموذج المحلي). Type its address, press **Test connection** (اختبر الاتصال), pick a model, tick **Use a local model**, press **Save**. The address must be on this computer, and a key, if one is needed, stays on this computer.
+**Claude Code.** Press its tile to see the plan. ZenArch makes a backup first and writes only after the person presses the button. **Undo** works afterwards.
 
-On the first visit a welcome card asks which assistant to use. Settings can change it later.
-
-If a connection fails, say so plainly and point to the Local model card. Do not guess the cause.
+If a step fails, the screen says why in one sentence and offers one button. Do not guess the cause. Nothing found: suggest Ollama, which is free and needs no key.

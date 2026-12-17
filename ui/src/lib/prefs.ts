@@ -42,6 +42,8 @@ export interface Prefs {
   launchNoticeSeen?: boolean;
   /** The size of the chat (P6-135). Unset: the first time, which depends on whether a model or a live chat is there. */
   chat?: ChatSize;
+  /** "Look around first, without a model" was chosen on the connect screen (P6-134): it does not come back by itself. */
+  connectSkipped?: boolean;
 }
 
 export const DEFAULT_PREFS: Prefs = { theme: "system", level: "seat", tabsOff: [], notify: false, sound: false, muted: [], pinned: [], voice: false };
@@ -74,6 +76,7 @@ export function parsePrefs(text: string | null): Prefs {
   const assistant = pick(raw["assistant"], ["claude-channels", "local"]);
   if (assistant) prefs.assistant = assistant;
   if (raw["launchNoticeSeen"] === true) prefs.launchNoticeSeen = true;
+  if (raw["connectSkipped"] === true) prefs.connectSkipped = true;
   const chat = parseChatSize(raw["chat"]);
   if (chat) prefs.chat = chat;
   return prefs;
