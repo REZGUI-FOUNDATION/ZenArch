@@ -13,6 +13,7 @@ import { gateTurns } from "../core/send-gate.ts";
 import { DESTINATIONS } from "../core/sensitivity.ts";
 import { assistantFacts, zenarchVersion } from "./assistant-facts.ts";
 import { assistantTools } from "./assistant-toolset.ts";
+import type { PartsNow } from "./assistant-place-tools.ts";
 import { buildConnectPlan } from "./connect-claude.ts";
 import { assistantConnectRoute } from "./assistant-connect-route.ts";
 import type { HandshakeDeps } from "./connect-handshake.ts";
@@ -78,7 +79,7 @@ function patchFrom(b: Record<string, unknown>): SettingsPatch | undefined {
 /** What the connect handshake reads from the server; the defaults run the real checks and read Claude Code's real settings. */
 export type ConnectDeps = Partial<Omit<HandshakeDeps, "home">>;
 
-export function assistantRoute(home: string, discovery: DiscoverOptions = {}, connectDeps: ConnectDeps = {}, watch?: GatewayWatch): Route {
+export function assistantRoute(home: string, discovery: DiscoverOptions = {}, connectDeps: ConnectDeps = {}, watch?: GatewayWatch, parts?: PartsNow): Route {
   let audit: AuditLog | undefined;
   let busy = false;
   const log = (input: { action: string; target: string; detail: unknown }): void => {
@@ -163,7 +164,7 @@ export function assistantRoute(home: string, discovery: DiscoverOptions = {}, co
         const gated = gateTurns([{ role: "system", content: system }, ...historyFor(home, thread, id).slice(0, -1), { role: "user", content: attached.content }], DESTINATIONS["local-model"]!);
         for (const h of gated.held) log({ action: "send.held", target: "local-model", detail: { level: h.label.level, reason: h.label.reason, turn: h.index, thread } });
         // P6-131: the read-only tools, the guides and one suggested button. Each run is audited by name, never content.
-        const tools = assistantTools(home, zenarchVersion(), (action) => line({ action }));
+        const tools = assistantTools(home, zenarchVersion(), (action) => line({ action }), parts);
         const onRun = (name: string): void => log({ action: "chat.local.tool", target: name, detail: { message: id, thread } });
         const full = await chatWithTools({ endpoint: s.endpoint, key, model, messages: gated.turns, tools, home, onRun, onDelta: (delta) => line({ delta }), signal: abort.signal });
         line({ reply: appendOutbox(home, session, id, full) });

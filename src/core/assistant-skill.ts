@@ -47,7 +47,7 @@ const KEYWORDS: Record<TopicId, string[]> = {
 };
 
 /** Lower case, no accents, Arabic without marks and with one form of alef, so a keyword matches however it was typed. */
-function plain(text: string): string {
+export function plain(text: string): string {
   return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u064b-\u065f\u0640]/g, "").replace(/[\u0623\u0625\u0622]/g, "\u0627").replace(/\u0649/g, "\u064a").replace(/\u0629/g, "\u0647");
 }
 
