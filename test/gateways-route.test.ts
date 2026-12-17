@@ -67,7 +67,7 @@ test("gateways: add, list without keys, test each with its own key, use, remove,
     assert.equal(pub["active"], idA, "the first saved gateway is active");
 
     // Each saved key goes only to its own gateway.
-    assert.deepEqual((await post("/api/assistant/test", { id: idB })).json, { ok: true, models: ["m1", "m2"] });
+    assert.deepEqual((await post("/api/assistant/test", { id: idB })).json, { ok: true, models: ["m1", "m2"], routes: [], suggested: "m1" });
     assert.equal(b.auth.at(-1), `Bearer ${KEY_B}`);
     await post("/api/assistant/test", { id: idA });
     assert.equal(a.auth.at(-1), `Bearer ${KEY_A}`);

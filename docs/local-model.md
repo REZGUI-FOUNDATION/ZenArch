@@ -34,10 +34,42 @@ You can save up to 10 gateways, for example FreeLLMAPI and OmniRoute side by sid
 
 The fields above the list (endpoint, key, model, Use a local model) edit the active gateway.
 
+## Find a gateway by itself (P6-126)
+`POST /api/assistant/detect` looks for gateways without any address typed. It asks a fixed list of loopback places at once, `GET /v1/models` with a limit of 5 seconds, redirects refused and the body capped: ports 31415 and 3001 (FreeLLMAPI), 20128 (OmniRoute), 11434 (Ollama), 1234 (LM Studio), and every saved gateway. No other host, no port scan.
+
+The answer is `{ "gateways": [ { kind, port, endpoint, gatewayId?, name, state, models?, routes?, suggested?, code?, confirmed } ] }` (`routes` and `suggested` for a `ready` row, see below). `state` is `ready` (a model list), `needs-key` (401 or 403), `error` (anything else, with a `code`: `slow`, `redirect`, `too-large`, `bad-answer`, `no-model` or `http-<status>`) or `absent` (the port refused). A saved gateway on a known place is one row, with its `gatewayId`.
+
+- **A key is never sent to a place that was only found.** A saved key goes only to the saved endpoint of its own gateway; a saved gateway on a known port with another path is a row of its own and the known place gets no key.
+- **The kind is a guess from the port.** `confirmed` is true only when `GET /` (no key) gives a second sign: Ollama's exact text "Ollama is running" and a FreeLLMAPI page title [TO VERIFY]. OmniRoute and LM Studio have no sign we trust, so they stay unconfirmed: the screen says "a gateway on port N".
+
+## The automatic model (P6-127)
+Test and detect answer with `routes` (the gateway's own automatic routes that it really lists, each `{ id, group }` with group `auto` or `fusion`) and `suggested`. The routes are `auto`, `auto:*`, `auto/*`, `fusion` and `fusion:*`. The suggestion is the last model that worked if it is still listed, else `auto`, else a preferred automatic route, else the first model that is not an embedding, image, speech, rerank or moderation model. `fusion` is never suggested.
+
+The model list is no longer cut at 500: routes come first, then the rest sorted, up to 5000 ids. If you turned the local model on without choosing a model, the chat uses the suggestion at send time (it is not saved).
+
 ## Conversations
 Each target keeps its own conversation. The local one lives in `chat/_local/` in the ZenArch home. ZenArch sends the gateway the last 20 messages of it (at most 24000 characters), after one short system line that asks the model to answer in the language of your last message. One reply runs at a time.
 
+## How long a reply may take (P6-129)
+The limit is on silence, not on the whole reply. A gateway may be silent for 180 seconds before its first byte (a model may still be loading), then for 60 seconds between two bytes (a keep-alive line counts). A long reply that keeps coming is never cut for its length. A Stop ends a reply at any time.
+
 ## Errors you may see
+Each failure also has a stable `code`. The reply stream ends with `{ "error": "<sentence>", "code": "<code>" }` (the sentence is the same as before, for old clients). The text of a response is never put in an error.
+
+| Code | When | Sentence |
+|---|---|---|
+| `unreachable` | no connection | could not reach the gateway |
+| `key-refused` | HTTP 401 or 403 | HTTP 401 |
+| `no-model` | HTTP 404, or the gateway lists no model | HTTP 404 |
+| `quota` | HTTP 429 | HTTP 429 |
+| `slow` | the silence limit above | the gateway took too long |
+| `cut-off` | the connection broke during the reply | the gateway reply was cut off |
+| `empty` | no text came | the gateway sent an empty reply |
+| `stopped` | you pressed Stop | stopped |
+| `gateway-error` | HTTP 5xx or another status, or a redirect | HTTP 500 |
+| `bad-answer` | the answer is not what a gateway sends, or too large | the gateway did not answer with JSON |
+
+Other sentences you may see:
 - **"the endpoint must be http on 127.0.0.1, ::1 or localhost"**: ZenArch only talks to a gateway on your own computer.
 - **"HTTP 401"** on Test connection: the gateway refused the key.
 - **"could not reach the gateway"**: the gateway is not running, or the port is wrong.

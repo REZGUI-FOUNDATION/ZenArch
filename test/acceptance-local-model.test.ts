@@ -64,7 +64,7 @@ test("a friend with only a local gateway chooses it, tests it and chats in the c
     // Choose, test with the typed key (before saving), then save.
     await post("/api/assistant", { choice: "local" });
     const tested = JSON.parse((await post("/api/assistant/test", { endpoint: `http://127.0.0.1:${gwPort}`, key: KEY })).text) as { ok: boolean; models: string[] };
-    assert.deepEqual(tested, { ok: true, models: ["fake/model-0", MODEL] });
+    assert.deepEqual(tested, { ok: true, models: ["fake/model-0", MODEL], routes: [], suggested: "fake/model-0" });
     const saved = await post("/api/assistant", { enabled: true, endpoint: `http://127.0.0.1:${gwPort}`, key: KEY, model: MODEL });
     assert.equal(saved.status, 200);
     assert.deepEqual(JSON.parse(saved.text), { choice: "local", local: { enabled: true, endpoint: `http://127.0.0.1:${gwPort}/v1`, model: MODEL, images: false, keySet: true }, gateways: [{ id: "default", name: `127.0.0.1:${gwPort}`, endpoint: `http://127.0.0.1:${gwPort}/v1`, images: false, keySet: true }], active: "default" });

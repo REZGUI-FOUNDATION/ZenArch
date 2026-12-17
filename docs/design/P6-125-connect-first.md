@@ -17,7 +17,7 @@ Board decision, 17/12/2026, after the first outside user tried ZenArch. Without 
 ## 1. Find (P6-126)
 The server looks for gateways by itself when the connect screen opens. Nobody types an address.
 
-- It asks a fixed list of loopback addresses, all at once, `GET /v1/models`, with a short limit each (800 ms). No other host, no port scan.
+- It asks a fixed list of loopback addresses, all at once, `GET /v1/models`, with a limit of 5 s each: a closed port refuses at once, and a gateway that is there but slow must not look absent. No other host, no port scan.
 - Known places: FreeLLMAPI `31415` (desktop app) and `3001` (its documented default), OmniRoute `20128`, Ollama `11434`, LM Studio `1234`. Saved gateways are added to the list.
 - **A key is never sent to an address that was only discovered.** A saved key goes to the saved endpoint of its own gateway, as today. Another program may sit on a known port.
 - A port alone proves nothing: the kind is confirmed by a second sign in the answer where there is one. If not, the row says "a gateway on port N".
