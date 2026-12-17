@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 /** Board, 14/12/2026: answer in the language the human writes in, as Claude does. Sent first, never stored. */
 export const REPLY_LANGUAGE = "Reply in the same language as the user's latest message (for example Arabic to Arabic, English to English).";
 
-export const TOPIC_IDS = ["connect", "sessions", "decisions", "tasks", "modes", "repair", "phone", "privacy"] as const;
+export const TOPIC_IDS = ["connect", "sessions", "decisions", "tasks", "modes", "repair", "phone", "privacy", "tools"] as const;
 export type TopicId = (typeof TOPIC_IDS)[number];
 
 export interface Skill {
@@ -42,6 +42,7 @@ const KEYWORDS: Record<TopicId, string[]> = {
   modes: ["godmode", "god mode", "mode", "bypass", "autonom", "trusted", "trust", "permission", "صلاحيات", "صلاحيه", "الوضع المطلق", "وضع", "استقلاليه", "موثوق"],
   repair: ["repair", "fix", "health", "broken", "crash", "self-repair", "repar", "sante", "panne", "casse", "اصلاح", "اصلح", "صحه", "عطل", "معطل", "تصليح"],
   phone: ["phone", "mobile", "pair", "telephone", "portable", "jumel", "appair", "هاتف", "الهاتف", "جوال", "موبايل", "اقتران", "اقرن"],
+  tools: ["tool", "installed", "paperclip", "openclaw", "network map", "discover", "outil", "installe", "carte", "اداه", "ادوات", "مثبت", "خريطه", "الشبكه", "اكتشف"],
   privacy: ["privacy", "private", "data", "secret", "telemetry", "analytics", "leave", "confidential", "vie privee", "donnees", "cle", "key", "token", "خصوصيه", "بيانات", "سر", "اسرار", "مفتاح", "تتبع"],
 };
 

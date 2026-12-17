@@ -21,6 +21,7 @@ test("pickTopics: English, Arabic and French words choose a topic", () => {
     ["mon téléphone portable", ["phone"]],
     ["how do I add a task to the kanban", ["tasks"]],
     ["is my data private, do you send my key anywhere", ["privacy"]],
+    ["ابحث عن الأدوات المثبتة", ["tools"]],
     ["a session is stuck", ["sessions"]],
     ["hello", []],
     ["", []],
@@ -58,7 +59,7 @@ test("systemPrompt: core, language line, facts, then the topics; under 1200 word
 });
 
 // One word that picks each topic alone.
-const KEY_WORD: Record<(typeof TOPIC_IDS)[number], string> = { connect: "ollama", sessions: "stuck", decisions: "approve", tasks: "kanban", modes: "godmode", repair: "repair", phone: "phone", privacy: "privacy" };
+const KEY_WORD: Record<(typeof TOPIC_IDS)[number], string> = { connect: "ollama", sessions: "stuck", decisions: "approve", tasks: "kanban", modes: "godmode", repair: "repair", phone: "phone", privacy: "privacy", tools: "paperclip" };
 
 test("systemPrompt: a question with no topic gets the core only; no skill gives the language line", () => {
   const skill = loadSkill(skillDir())!;
