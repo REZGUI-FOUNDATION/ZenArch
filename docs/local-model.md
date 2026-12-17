@@ -34,6 +34,14 @@ You can save up to 10 gateways, for example FreeLLMAPI and OmniRoute side by sid
 
 The fields above the list (endpoint, key, model, Use a local model) edit the active gateway.
 
+## Find a gateway by itself (P6-126)
+`POST /api/assistant/detect` looks for gateways without any address typed. It asks a fixed list of loopback places at once, `GET /v1/models` with an 800 ms limit, redirects refused and the body capped: ports 31415 and 3001 (FreeLLMAPI), 20128 (OmniRoute), 11434 (Ollama), 1234 (LM Studio), and every saved gateway. No other host, no port scan.
+
+The answer is `{ "gateways": [ { kind, port, endpoint, gatewayId?, name, state, models?, code?, confirmed } ] }`. `state` is `ready` (a model list), `needs-key` (401 or 403), `error` (anything else, with a `code`: `redirect`, `too-large`, `bad-answer`, `no-model` or `http-<status>`) or `absent` (refused or no answer in time). A saved gateway on a known place is one row, with its `gatewayId`.
+
+- **A key is never sent to a place that was only found.** A saved key goes only to the saved endpoint of its own gateway; a saved gateway on a known port with another path is a row of its own and the known place gets no key.
+- **The kind is a guess from the port.** `confirmed` is true only when `GET /` (no key) gives a second sign: Ollama's exact text "Ollama is running" and a FreeLLMAPI page title [TO VERIFY]. OmniRoute and LM Studio have no sign we trust, so they stay unconfirmed: the screen says "a gateway on port N".
+
 ## Conversations
 Each target keeps its own conversation. The local one lives in `chat/_local/` in the ZenArch home. ZenArch sends the gateway the last 20 messages of it (at most 24000 characters), after one short system line that asks the model to answer in the language of your last message. One reply runs at a time.
 

@@ -139,7 +139,7 @@ From the first outside user's trial. Goes out in 0.2.3.
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
 | P6-125 | Connect first: find the gateways, automatic model, handshake, the assistant skill, stay connected (board 17/12/2026) | design | ✅ done | any | - | [design](../docs/design/P6-125-connect-first.md) |
-| P6-126 | Core and server: look for known local gateways at fixed loopback addresses, with a state each; never sends a key to a discovered address | feat | 🟢 ready | any | P6-125 | [design](../docs/design/P6-125-connect-first.md) |
+| P6-126 | Core and server: look for known local gateways at fixed loopback addresses, with a state each; never sends a key to a discovered address | feat | ✅ done | any | P6-125 | [design](../docs/design/P6-125-connect-first.md) |
 | P6-127 | Core: the automatic model: the gateway's own routes (auto, fusion) first, else the last or first chat model; no cut at 500 models | feat | 🟢 ready | any | P6-125 | [design](../docs/design/P6-125-connect-first.md) |
 | P6-128 | Server: the connect handshake as a stream of steps, saved only after a real reply; the greeting by the model and the check signed by ZenArch | feat | 🟢 ready | any | P6-126, P6-127, P6-130 | [design](../docs/design/P6-125-connect-first.md) |
 | P6-129 | Core: the time limit of a local reply is on silence, not on the whole reply; each failure has a code | feat | 🟢 ready | any | P6-125 | [design](../docs/design/P6-125-connect-first.md) |

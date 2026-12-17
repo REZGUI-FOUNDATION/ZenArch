@@ -8,7 +8,9 @@ import { chatCompletion, listModels } from "../core/local-model-client.ts";
 import { publicSettings, readKey, readSettings, saveSettings } from "../core/local-model.ts";
 import { gateTurns } from "../core/send-gate.ts";
 import { DESTINATIONS } from "../core/sensitivity.ts";
+import { detectRoute } from "./detect-route.ts";
 import { gatewaysRoute, hideKey } from "./gateways-route.ts";
+import type { DiscoverOptions } from "../core/gateway-discovery.ts";
 import type { SettingsPatch } from "../core/local-model.ts";
 import { SECURITY_HEADERS } from "./guard.ts";
 import { attachTo, resolveFiles } from "./local-attach.ts";
@@ -61,7 +63,7 @@ function patchFrom(b: Record<string, unknown>): SettingsPatch | undefined {
   return patch;
 }
 
-export function assistantRoute(home: string): Route {
+export function assistantRoute(home: string, discovery: DiscoverOptions = {}): Route {
   let audit: AuditLog | undefined;
   let busy = false;
   const log = (input: { action: string; target: string; detail: unknown }): void => {
@@ -69,6 +71,7 @@ export function assistantRoute(home: string): Route {
     audit.append({ actor: "board", ...input });
   };
   const gateways = gatewaysRoute(home, log);
+  const detect = detectRoute(home, discovery);
 
   const settingsRoute: Route = async (req, res, url) => {
     if (url.pathname === "/api/assistant") {
@@ -87,7 +90,7 @@ export function assistantRoute(home: string): Route {
       log({ action: "assistant.settings", target: "local-model", detail: { choice: saved.choice ?? null, enabled: saved.local.enabled, endpointSet: saved.local.endpoint !== "", modelSet: saved.local.model !== "", keyChanged } });
       return reply(res, 200, saved);
     }
-    return gateways(req, res, url);
+    return (await gateways(req, res, url)) || detect(req, res, url);
   };
 
   return async (req, res, url) => {

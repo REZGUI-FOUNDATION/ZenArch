@@ -27,7 +27,7 @@ export interface ChatCompletionOptions {
   timeoutMs?: number;
 }
 
-function gatewayUrl(endpoint: string, path: string): URL {
+export function gatewayUrl(endpoint: string, path: string): URL {
   let url: URL;
   try {
     url = new URL(`${endpoint.replace(/\/+$/, "")}${path}`);
@@ -58,7 +58,7 @@ async function call(url: URL, init: RequestInit, signal: AbortSignal, caller?: A
   }
 }
 
-async function readCapped(res: Response, limit: number): Promise<string> {
+export async function readCapped(res: Response, limit: number): Promise<string> {
   const reader = res.body?.getReader();
   if (reader === undefined) return "";
   const decoder = new TextDecoder();
