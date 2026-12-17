@@ -23,6 +23,7 @@ import { runStatus } from "./status.ts";
 import { runOpenClaw } from "./openclaw.ts";
 import { runTelegram } from "./telegram.ts";
 import { runToken } from "./token.ts";
+import { runTools } from "./tools.ts";
 import { runTask } from "./task.ts";
 import { runUninstall } from "./uninstall.ts";
 import { runUpdate } from "./update.ts";
@@ -60,6 +61,7 @@ const COMMANDS: Record<string, Command> = {
   bridge: { summary: "Run a tool and forward its bridge events to ZenArch (ZENARCH_CONNECTION)", run: runBridge },
   openclaw: { summary: "Set the OpenClaw gateway token from standard input: secret [--remove]", run: (args, io) => runOpenClaw(args, io) },
   forget: { summary: "Forget one session's data; the audit keeps that it happened (--yes writes)", run: runForget },
+  tools: { summary: "Look for the tools already on this PC: address, command, folder; --json prints JSON (read only)", run: (args, io) => runTools(args, io) },
   update: { summary: "Check for a newer version (--yes installs)", run: runUpdate },
   uninstall: { summary: "Undo autostart, the icon and our Claude Code hooks (--yes writes)", run: (args, io) => runUninstall(args, io) },
   help: { summary: "Show this help", run: (_args, io) => (io.out(usage()), 0) },
