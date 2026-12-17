@@ -4,6 +4,7 @@
 import { loopbackUrl } from "../adapters/openclaw/client.ts";
 import { LIMITS } from "../core/guardian.ts";
 import { ensureHome, zenarchHome } from "../core/paths.ts";
+import { guardProcess } from "../server/crash-guard.ts";
 import { serve, TOKEN_ENV } from "../server/serve.ts";
 import { candidatePorts, findRunning, portFree, removeServerFile, stableToken, startUrlFor, writeServerFile } from "../server/server-file.ts";
 import { hasEvents } from "./doctor.ts";
@@ -82,6 +83,7 @@ export async function runServe(args: string[], io: Io): Promise<number> {
     throw e;
   }
   const server = running.server;
+  const unguard = guardProcess(); // an error nobody caught is recorded (P6-140); a promise does not stop the server, an exception ends it with code 1
   writeServerFile(home, { pid: process.pid, port: server.port, token: server.token, version: version() });
   await tell({ t: "ready", port: server.port });
   if (port === undefined && server.port !== 3700) io.out(`Port 3700 is busy (another program), so ZenArch uses ${server.port}.`);
@@ -95,6 +97,7 @@ export async function runServe(args: string[], io: Io): Promise<number> {
     const stop = (wanted: boolean): void => {
       if (stopped) return;
       stopped = true;
+      unguard();
       removeServerFile(home, process.pid);
       void running.stop(wanted).then(() => resolve(0));
     };

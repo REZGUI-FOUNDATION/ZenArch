@@ -22,6 +22,7 @@ import { quotaCell } from "../core/sitrep.ts";
 import { startSecretsAudit } from "../core/secrets-audit.ts";
 import { readRateLimits } from "./source.ts";
 import { keepCopies } from "../core/control-copies.ts";
+import { ProblemLog, problemLog, useProblemLog } from "../core/problem-log.ts";
 import { Registry } from "../core/registry.ts";
 import { Health } from "../core/repair/check.ts";
 import { checkContext } from "../core/repair/checks.ts";
@@ -59,6 +60,7 @@ import { policyRoute } from "./policy-route.ts";
 import { guardianRoute, type Watched } from "./guardian-route.ts";
 import { repairRoute } from "./repair-route.ts";
 import { restartRoute } from "./restart-route.ts";
+import { problemsRoute, problemsView } from "./problems-route.ts";
 import { healthRoute, healthView } from "./health-route.ts";
 import { SharedRepairs } from "../core/repair/shared-load.ts";
 import { shareRoute } from "./share-route.ts";
@@ -120,6 +122,8 @@ export interface Serving {
   readonly health: Health;
   /** The repair engine (P6-096): `state()` reads, `answer()` and `retry()` are for the human, `signal()` for a failure. */
   readonly repairs: RepairEngine;
+  /** The register of open problems (P6-140): `report`, `clear`, `list`. */
+  readonly problems: ProblemLog;
   /** `wanted`: the human stopped ZenArch, so the open pages are told (P6-111). Not for an update, which starts it again. */
   stop(wanted?: boolean): Promise<void>;
 }
@@ -173,10 +177,14 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   const sharing = new AutoShare(options.home, () => repairs.remedies);
   // An unknown fault goes to a lead session only after a yes (P6-101); then this looks for its report.
   const help = new UnknownFaults(options.home, repairs, history);
+  // The register of open problems (P6-140): the page hears of each change on the live stream.
+  const problems = new ProblemLog(options.home);
+  useProblemLog(problems);
   // The watch of the active local model gateway (P6-132): looks only while a page is open and the local model is on.
   const gatewayAudit = new AuditLog(options.home);
   const watcher: GatewayWatch = new GatewayWatch({ home: options.home, pages: () => stream.pages(), onChange: () => stream.gatewayChanged(), audit: (e) => gatewayAudit.append({ actor: "zenarch", ...e }) });
-  const stream = createStream(options.home, { health: () => healthView(options.home, repairs, history, shared, new Date(), sharing, help), gateway: () => watcher.view(), onPage: () => watcher.poke() });
+  const stream = createStream(options.home, { health: () => healthView(options.home, repairs, history, shared, new Date(), sharing, help), gateway: () => watcher.view(), onPage: () => watcher.poke(), problems: () => problemsView(problems) });
+  problems.onChange = () => stream.problemsChanged();
   repairs.onRecord = (data, at) => { history.add(data, at); stream.healthChanged(); };
   options.guardian?.onRecorded?.(() => { history.reread(); stream.healthChanged(); });
   repairs.onRound = () => { stream.healthChanged(); void sharing.tick(); };
@@ -206,7 +214,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   const uiDir = options.uiDir ?? UI_DIR;
   const phones = new PhoneControl(options.home, phoneCodes, () => phoneRoutes(options.home, uiDir, stream.route), (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
   const lookAgain = (): void => void repairs.round(["sensors"]); // the Health page is right at once, not at the next round
-  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home, {}, { parts: (areas) => health.run(areas), claudeConnected: () => buildConnectPlan({ file: settingsFile }).state === "connected" }, watcher), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), reviewRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), trustedRoute(options.home), denyRoute(options.home), approvalsRoute(options.home), policyRoute(options.home), guardianRoute(options.home, options.guardian), repairRoute(options.home), repairRoute(options.home, undefined, () => stream.healthChanged()), healthRoute(options.home, repairs, history, shared, undefined, () => stream.healthChanged(), sharing, help), unknownRoute(help, () => stream.healthChanged()), shareRoute(options.home, repairs, sharing, undefined, () => stream.healthChanged()), budgetsRoute(options.home), haltRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), handoffRoute(options.home), agentsRoute(options.home), locksRoute(options.home), attentionRoute(options.home), catalogRoute(), recipesRoute(options.home), phoneRoute(options.home, phoneCodes, phones), inboxRoute(options.home), capturesRoute(options.home), captureSortRoute(options.home), botsRoute(options.home), connectClaudeRoute(options.home, {}, lookAgain), connectUndoRoute(options.home, () => connectFile(), lookAgain)];
+  const routes = [stream.route, problemsRoute(problems), chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home, {}, { parts: (areas) => health.run(areas), claudeConnected: () => buildConnectPlan({ file: settingsFile }).state === "connected" }, watcher), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), reviewRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), trustedRoute(options.home), denyRoute(options.home), approvalsRoute(options.home), policyRoute(options.home), guardianRoute(options.home, options.guardian), repairRoute(options.home), repairRoute(options.home, undefined, () => stream.healthChanged()), healthRoute(options.home, repairs, history, shared, undefined, () => stream.healthChanged(), sharing, help), unknownRoute(help, () => stream.healthChanged()), shareRoute(options.home, repairs, sharing, undefined, () => stream.healthChanged()), budgetsRoute(options.home), haltRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), handoffRoute(options.home), agentsRoute(options.home), locksRoute(options.home), attentionRoute(options.home), catalogRoute(), recipesRoute(options.home), phoneRoute(options.home, phoneCodes, phones), inboxRoute(options.home), capturesRoute(options.home), captureSortRoute(options.home), botsRoute(options.home), connectClaudeRoute(options.home, {}, lookAgain), connectUndoRoute(options.home, () => connectFile(), lookAgain)];
   let restart = (): void => undefined;
   const current = options.currentVersion;
   const checker = current === undefined ? undefined : createUpdateChecker({ home: options.home, current, activity, restart: () => restart() });
@@ -250,6 +258,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
     server,
     health,
     repairs,
+    problems,
     get phone() {
       return phones.listener;
     },
@@ -269,6 +278,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
       budgets.stop();
       stream.close();
       await server.close();
+      if (problemLog() === problems) useProblemLog(undefined);
       for (const name of ["telegram", "openclaw", "paperclip", "claude-code"]) if (registry.state(name) === "enabled") await registry.disable(name);
     },
   };

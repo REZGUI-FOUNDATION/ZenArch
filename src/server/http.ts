@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { DamagedDocument } from "../core/control.ts";
+import { routeFault } from "./fault.ts";
 import { BIND_HOST, DEFAULT_PORT } from "./guard.ts";
 import { fail, gate, send } from "./request-gate.ts";
 import { currentSitrep } from "./source.ts";
@@ -74,10 +75,11 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
       });
     }
     handle(req, res).catch((e: unknown) => {
-      // A damaged control document says so, whatever the route (P4-064); any other failure says nothing.
-      if (!res.headersSent && e instanceof DamagedDocument) send(res, 500, "application/json; charset=utf-8", JSON.stringify({ error: e.message }));
-      else if (!res.headersSent) fail(res, 500);
-      else res.destroy();
+      // A failed route answers with its code and a ref, and the stack goes to the log (P6-140). A damaged control
+      // document still says so, whatever the route (P4-064).
+      const { code, ref } = routeFault(e);
+      if (res.headersSent) res.destroy();
+      else send(res, 500, "application/json; charset=utf-8", JSON.stringify({ error: e instanceof DamagedDocument ? e.message : "ZenArch could not answer. Give the ref to whoever helps you.", code, ref }));
     });
   });
   await new Promise<void>((resolve, reject) => {

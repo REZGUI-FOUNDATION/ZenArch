@@ -56,6 +56,13 @@ The answer is only text for you, unless it holds a repair made of steps ZenArch 
 - `zenarch restart` stops the background server and starts it again on the same port, with the guardian if it had one. The open page stays signed in. The Restart and Repair buttons of the Health page use `POST /api/restart` and `POST /api/policy/repair/run`.
 
 
+## A fault always speaks: problem codes
+Every fault has a **code** like `ZEN-CHAT-03`, one plain sentence in English and Arabic, what ZenArch does about it, and one button (retry, open the Health page, repair, restart, open Settings, connect). The table is `src/core/problems-table.ts`. A code is never reused.
+- ZenArch keeps the problems that are open now in `problems.json` in its data folder: the code, how many times, the first and last time, and at most a safe word such as the part name. Never a message, a path or a key. A repeat adds to the count. A restart does not lose an open problem.
+- `GET /api/problems` lists them, newest first. `POST /api/problems/seen` says you saw one. The live stream sends a `problem` event at each change. The assistant reads them with the tool `zenarch_open_problems`.
+- A page of the server that fails answers with `{ error, code, ref }`. The `ref` is a short random id. The server log (readable by you only) holds the same `ref` with the stack. Give the ref to whoever helps you.
+- An error that nobody caught is `ZEN-CORE-01`. A promise that fails with nobody listening is recorded and the server goes on. An exception that nobody caught is recorded, then the server ends with code 1 as before, so the guardian starts it again.
+
 ## How to turn it off
 | To stop | Do this |
 |---|---|

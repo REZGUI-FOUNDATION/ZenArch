@@ -1,5 +1,6 @@
 // The read-only tools of the MCP server (part 2 of #104, P2-071). Each reads the data home on every call.
 import { listPending } from "../core/decisions.ts";
+import { ProblemLog } from "../core/problem-log.ts";
 import { sitrepMarkdown } from "../core/sitrep.ts";
 import { activityView } from "../server/activity-route.ts";
 import { registerView } from "../server/agents-route.ts";
@@ -92,6 +93,18 @@ export function makeTools(home: string, version: string, chatSession?: string): 
       run(args) {
         only(args, []);
         return JSON.stringify(registerView(home), null, 2);
+      },
+    },
+    {
+      name: "zenarch_open_problems",
+      title: "What is wrong",
+      description: "The problems ZenArch has open now, newest first: code, level, one plain sentence, what ZenArch does about it, how many times and when. Codes and counts only: no message, path or key. Read only.",
+      inputSchema: schema({}),
+      annotations: READ_ONLY,
+      run(args) {
+        only(args, []);
+        const open = new ProblemLog(home).list().map((p) => ({ code: p.code, ...(p.part === undefined ? {} : { part: p.part }), level: p.level, sentence: p.sentence.en, doing: p.doing.en, count: p.count, first: p.first, last: p.last }));
+        return JSON.stringify({ open }, null, 2);
       },
     },
   ];

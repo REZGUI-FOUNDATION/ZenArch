@@ -10,7 +10,8 @@
 // A paired phone gets the same events (P6-018), its report without full folder paths; the stream ends
 // instead of sending once the phone is revoked. One phone keeps at most MAX_PHONE_STREAMS open: a new one ends the
 // oldest, since a phone that lost its network leaves dead streams behind, and refusing would lock its live page out.
-// The ended page is told with a `replaced` event, so it waits until it is looked at again instead of reconnecting.
+// The `problem` event (P6-140) carries the open problems whenever one opens, repeats, is seen or closes, and once at
+// connect; the PC only. The ended page is told with a `replaced` event, so it waits until it is looked at again instead of reconnecting.
 import { mkdirSync, readdirSync, statSync, watch } from "node:fs";
 import type { FSWatcher } from "node:fs";
 import type { ServerResponse } from "node:http";
@@ -85,6 +86,8 @@ export interface Stream {
   gatewayChanged(): void;
   /** The health of ZenArch changed: send it to every open page. */
   healthChanged(): void;
+  /** An open problem changed: send the list to every open page. */
+  problemsChanged(): void;
   /** Tell every open page that the stop that follows is on purpose. */
   bye(): void;
   close(): void;
@@ -106,7 +109,7 @@ function controlState(home: string, phone: boolean): { halted: boolean | null; g
   return phone ? { halted, resumeOnPc: true } : { halted, godmode: read(() => readPolicy(home).godmode) };
 }
 
-export function createStream(home: string, options: { pollMs?: number; pingMs?: number; health?: () => unknown; gateway?: () => unknown; onPage?: () => void } = {}): Stream {
+export function createStream(home: string, options: { pollMs?: number; pingMs?: number; health?: () => unknown; gateway?: () => unknown; onPage?: () => void; problems?: () => unknown } = {}): Stream {
   const dir = resolveInside(home, "events");
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   // The control state too: a human step opened or answered in the task log changes the report (P3-053).
@@ -124,6 +127,7 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
   const health = (phone = false): string => (phone || options.health === undefined ? "" : `id: ${++seq}\nevent: health\ndata: ${JSON.stringify(options.health())}\n\n`);
   // The `gateway` event (P6-132): the state of the active local model gateway. For the PC only, like `health`.
   const gateway = (phone = false): string => (phone || options.gateway === undefined ? "" : `id: ${++seq}\nevent: gateway\ndata: ${JSON.stringify(options.gateway())}\n\n`);
+  const problem = (phone = false): string => (phone || options.problems === undefined ? "" : `id: ${++seq}\nevent: problem\ndata: ${JSON.stringify(options.problems())}\n\n`);
   const broadcast = (make: (phone: boolean) => string) => () => {
     const made = new Map<boolean, string>(); // one text for the PC, one for the phones, each made once and only if needed
     for (const [res, phone] of clients) {
@@ -148,6 +152,7 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
   const coalescer = new Coalescer(broadcast(message));
   const decided = new Coalescer(broadcast(decisions));
   const healthy = new Coalescer(broadcast(health));
+  const problems = new Coalescer(broadcast(problem));
   const decisionDirs = ["decisions/pending", "decisions/answers"].map((sub) => resolveInside(home, sub));
   for (const d of decisionDirs) mkdirSync(d, { recursive: true, mode: 0o700 });
   const watchers: FSWatcher[] = [];
@@ -186,7 +191,7 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
       clients.delete(old);
       old.end("event: replaced\ndata: {}\n\n");
     }
-    res.write(`retry: 2000\n${state(phone !== undefined)}${message(phone !== undefined)}${decisions()}${health(phone !== undefined)}${gateway(phone !== undefined)}${PING}`);
+    res.write(`retry: 2000\n${state(phone !== undefined)}${message(phone !== undefined)}${decisions()}${health(phone !== undefined)}${gateway(phone !== undefined)}${problem(phone !== undefined)}${PING}`);
     clients.set(res, phone);
     if (phone === undefined) options.onPage?.();
     req.on("close", () => clients.delete(res));
@@ -197,9 +202,11 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
     pages: () => [...clients.values()].filter((id) => id === undefined).length,
     gatewayChanged: broadcast(gateway),
     healthChanged: () => { if (options.health !== undefined) healthy.poke(); },
+    problemsChanged: () => { if (options.problems !== undefined) problems.poke(); },
     bye: broadcast(() => BYE),
     close() {
       healthy.stop();
+      problems.stop();
       coalescer.stop();
       decided.stop();
       clearInterval(poll);
