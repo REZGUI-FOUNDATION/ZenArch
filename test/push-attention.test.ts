@@ -57,15 +57,19 @@ describe("the watch pushes by those rules (P6-008)", () => {
 
   it("a held-back alert sends nothing in the quiet hours, and one push when the hours end; the urgency is the top level's", async () => {
     const h = home();
-    record(h, buildEvent(JSON.stringify({ hook_event_name: "PermissionRequest", session_id: "s1", cwd: "/w/site", tool_name: "Bash", tool_input: { command: "ls" } }), false));
+    // Two days ahead of the real clock: the event, the fake watch and its audit entries must all stay in front of the
+    // real timestamps home() just wrote, or the sitrep window drops the alert and the audit log refuses to go back.
+    const day = new Date(Date.now() + 2 * 24 * 3600_000);
+    const on = (hour: number, m = 0) => new Date(day.getFullYear(), day.getMonth(), day.getDate(), hour, m);
+    record(h, buildEvent(JSON.stringify({ hook_event_name: "PermissionRequest", session_id: "s1", cwd: "/w/site", tool_name: "Bash", tool_input: { command: "ls" } }), false), on(22, 30));
     setQuiet(h, human, night);
     assert.deepEqual(readQuiet(h), night);
-    let t = at(23).getTime();
+    let t = on(23).getTime();
     const urgencies: string[] = [];
     const watch = new PushWatch(h, { post: async (_u, headers) => { urgencies.push(headers["urgency"] ?? ""); return 201; }, now: () => new Date(t) });
-    assert.equal(defaultCount(h, at(23)).count, 0, "a permission asks (decision level) and waits for the digest at night");
+    assert.equal(defaultCount(h, on(23)).count, 0, "a permission asks (decision level) and waits for the digest at night");
     assert.equal(await watch.tick(), false);
-    t = at(7, 5).getTime() + 24 * 3600_000;
+    t = on(7, 5).getTime() + 24 * 3600_000;
     assert.equal(defaultCount(h, new Date(t)).count >= 1, true, "the same alert may go now");
     assert.equal(await watch.tick(), true, "the digest push");
     assert.deepEqual(urgencies, ["normal"]);
