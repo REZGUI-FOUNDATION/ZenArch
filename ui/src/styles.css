@@ -122,6 +122,11 @@ body { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
   @keyframes map-breathe { 50% { opacity: 0.6; } }
   @keyframes map-pulse { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(1.7); } }
   @keyframes drawer-in { from { opacity: 0; transform: translateX(12px); } }
+  /* P6-145 the + menu opens from its button: a small scale and a fade, 140 ms, ease-out; never from nothing. */
+  @keyframes pop-in { from { opacity: 0; transform: scale(0.95); } }
+  .pop { transform-origin: top right; animation: pop-in 140ms cubic-bezier(0.23, 1, 0.32, 1); }
+  .pop:dir(rtl) { transform-origin: top left; }
+  @media (prefers-reduced-motion: reduce) { .pop { animation-name: map-in; } }
   @media (prefers-reduced-motion: reduce) { .map-breathe, .map-pulse, .map-flow, .map-glow-pulse, .drawer { animation: none; } .map-glow { transition: none; } }
 }
 

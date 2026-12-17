@@ -11,6 +11,7 @@
 // are two or more) branch from it with their name, and their rows hang from them. Each tool and container has a +/- toggle.
 // P1-073: Shift+drag, right-drag or a two-finger twist turns the map; [ ] turn by 15 degrees; the compass or N goes back to north.
 import { Maximize2, Minus, Plus, X } from "lucide-react";
+import { ToolsPlus } from "./ToolsPlus.tsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
 import { duration } from "../lib/format.ts";
@@ -360,6 +361,7 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
           </g>
         </svg>
         <div className="absolute end-3 top-3 flex flex-col gap-1">
+          <ToolsPlus t={t} />
           <button type="button" className={btn} onClick={() => zoom(0.8)} aria-label={t("map.zoomIn")} title={t("map.zoomIn")}><Plus size={14} aria-hidden /></button>
           <button type="button" className={btn} onClick={() => zoom(1.25)} aria-label={t("map.zoomOut")} title={t("map.zoomOut")}><Minus size={14} aria-hidden /></button>
           <button type="button" className={btn} onClick={() => setVb(undefined)} aria-label={t("map.fit")} title={t("map.fit")}><Maximize2 size={14} aria-hidden /></button>

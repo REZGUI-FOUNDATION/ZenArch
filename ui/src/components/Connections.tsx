@@ -11,6 +11,7 @@ import { CopyLine } from "./CopyLine.tsx";
 import { ConnState, RetryButton } from "./LinkState.tsx";
 import { th, td } from "./Sessions.tsx";
 import { Status } from "./Status.tsx";
+import { ToolsPlus } from "./ToolsPlus.tsx";
 
 interface Row { id: string; name: string; kind: string; revoked?: string; state?: string; message?: string; lastEvent?: string; quiet: boolean }
 interface Pending { id: string; name: string; kind: string; code: string }
@@ -84,7 +85,10 @@ export function Connections({ t, lang, version }: { t: T; lang: Lang; version: s
   const rows = view?.connections ?? [];
   return (
     <section aria-labelledby="conn-title" className="mt-10">
-      <h2 id="conn-title" className="text-lg font-semibold">{t("conn.title")}</h2>
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="conn-title" className="text-lg font-semibold">{t("conn.title")}</h2>
+        <ToolsPlus t={t} />
+      </div>
       {(view?.pending ?? []).length > 0 && (
         <div className="mt-2 rounded-lg border border-hairline p-3" role="region" aria-label={t("conn.pending")}>
           <p className="text-sm font-medium">{t("conn.pending")}</p>
