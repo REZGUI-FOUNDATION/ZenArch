@@ -75,7 +75,7 @@ test("discovery: ready, needs-key, error codes and absent, all at once", async (
       ["p5", "error", undefined, "bad-answer"],
       ["p6", "error", undefined, "http-404"],
       ["p7", "error", undefined, "redirect"],
-      ["p8", "absent", undefined, undefined],
+      ["p8", "error", undefined, "slow"],
       ["p9", "absent", undefined, undefined],
     ]);
     assert.equal(rows[0]!.endpoint, `http://127.0.0.1:${ready.port}/v1`);

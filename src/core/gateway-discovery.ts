@@ -57,17 +57,19 @@ export const KNOWN_PLACES: readonly Place[] = [
 export interface DiscoverOptions {
   /** Test hook: other places (fake ports). */
   places?: readonly Place[];
-  /** Test hook: other timeout, default 800 ms. */
+  /** Test hook: other timeout, default 5 s. */
   timeoutMs?: number;
 }
 
-const PROBE_MS = 800;
+// A closed port refuses at once, so only a program that is there but slow uses this time. A running gateway was
+// seen to take 2.6 s for its model list on a weak PC (17/12/2026).
+const PROBE_MS = 5000;
 const MAX_MODELS_BODY = 4 * 1024 * 1024;
 const MAX_SIGN_BODY = 16 * 1024;
 
-type Answer = { status: number; body: string } | "absent" | "redirect" | "too-large";
+type Answer = { status: number; body: string } | "absent" | "slow" | "redirect" | "too-large";
 
-/** One GET. A network failure or a timeout is "absent"; a body over the cap is refused. */
+/** One GET. A network failure is "absent", no answer in time is "slow" (something is there); a body over the cap is refused. */
 async function get(url: URL, limit: number, ms: number, key?: string): Promise<Answer> {
   const headers: Record<string, string> = { accept: "application/json" };
   if (key !== undefined && key !== "") headers["authorization"] = `Bearer ${key}`;
@@ -80,7 +82,7 @@ async function get(url: URL, limit: number, ms: number, key?: string): Promise<A
     }
     return { status: 200, body: await readCapped(res, limit) };
   } catch (e) {
-    if (signal.aborted) return "absent";
+    if (signal.aborted) return "slow";
     if (e instanceof Error && /too large/.test(e.message)) return "too-large";
     const cause = (e as { cause?: { message?: unknown } }).cause?.message;
     return typeof cause === "string" && cause.includes("redirect") ? "redirect" : "absent";
@@ -114,6 +116,7 @@ async function probe(t: Target, ms: number): Promise<DiscoveredGateway> {
   const row: DiscoveredGateway = { kind: t.kind, port: t.port, endpoint: t.endpoint, ...(t.gatewayId === undefined ? {} : { gatewayId: t.gatewayId }), name: t.name, state: "absent", confirmed: false };
   const a = await get(url, MAX_MODELS_BODY, ms, t.key);
   if (a === "absent") return row;
+  if (a === "slow") return { ...row, state: "error", code: "slow" };
   if (a === "redirect") return { ...row, state: "error", code: "redirect" };
   if (a === "too-large") return { ...row, state: "error", code: "too-large" };
   if (a.status === 401 || a.status === 403) row.state = "needs-key";
