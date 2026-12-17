@@ -10,6 +10,7 @@ import type { Heartbeat, RegisterRow } from "../lib/register.ts";
 import { th, td } from "./Sessions.tsx";
 import { BotForm } from "./BotForm.tsx";
 import { Shape } from "./Status.tsx";
+import { whyWords } from "../lib/why.ts";
 
 /** The heartbeat as a shape and a word (the colour never comes alone): live filled, quiet hollow, gone none. */
 export function Beat({ beat, word }: { beat: Heartbeat; word: string }) {
@@ -45,7 +46,7 @@ export function Bots({ t, lang, register, version }: { t: T; lang: Lang; registe
     setBusy(false);
     setAsking(undefined);
     if (r.ok) setBots(r.bots);
-    setNote(r.ok ? { bad: false, text: t("bots.removed", { name: b.name }) } : { bad: true, text: t("bots.failed", { why: r.why ?? t("bots.offline") }) });
+    setNote(r.ok ? { bad: false, text: t("bots.removed", { name: b.name }) } : { bad: true, text: t("bots.failed", { why: r.why === undefined ? t("bots.offline") : whyWords(r.why, t) }) });
   };
   const open = (bot?: Bot) => { setForm(bot === undefined ? {} : { bot }); setNote(undefined); setAsking(undefined); };
   const close = () => { setForm(undefined); title.current?.focus(); };

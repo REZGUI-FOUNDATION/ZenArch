@@ -33,7 +33,10 @@ function safeHref(raw: string): string | undefined {
   try {
     const p = new URL(href).protocol;
     return p === "http:" || p === "https:" || p === "mailto:" ? href : undefined;
-  } catch { return undefined; }
+  } catch {
+    // silent: an address that is not a URL is not made a link
+    return undefined;
+  }
 }
 
 export function parseInline(src: string): Inline[] {

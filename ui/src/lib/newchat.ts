@@ -29,11 +29,16 @@ export function readThread(s: Pick<Storage, "getItem"> | undefined = safeStorage
 }
 
 export function saveThread(id: string, s: Pick<Storage, "setItem"> | undefined = safeStorage()): void {
-  try { s?.setItem(THREAD_KEY, id); } catch { /* blocked storage: the choice holds until the page closes */ }
+  try { s?.setItem(THREAD_KEY, id); } catch {
+    // silent: blocked storage: the choice holds until the page closes
+  }
 }
 
 function safeStorage(): Storage | undefined {
-  try { return globalThis.localStorage; } catch { return undefined; }
+  try { return globalThis.localStorage; } catch {
+    // silent: no storage: the choice holds until the page closes
+    return undefined;
+  }
 }
 
 function obj(v: unknown): Record<string, unknown> | undefined {

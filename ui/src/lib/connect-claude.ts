@@ -46,6 +46,7 @@ export async function fetchPlan(doFetch: typeof fetch = fetch): Promise<Plan | u
     const res = await doFetch("/api/connect-claude", { credentials: "same-origin", cache: "no-store" });
     return res.ok ? parsePlan(await res.json()) : undefined;
   } catch {
+    // silent: a read: no answer means not loaded, the part keeps what it shows, and the link card says when the PC does not answer
     return undefined;
   }
 }
@@ -66,6 +67,7 @@ export async function postConnect(path: "/api/connect-claude" | "/api/connect-cl
   try {
     body = JSON.parse(await res.text());
   } catch {
+    // silent: the error body only gives a better reason; the status is shown when it cannot be read
     body = undefined;
   }
   const o = isObj(body) ? body : {};

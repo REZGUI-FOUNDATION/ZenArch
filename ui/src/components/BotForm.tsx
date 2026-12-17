@@ -7,6 +7,7 @@ import { BOT_KINDS, CEILINGS, EMPTY, PLUGIN, draftOf, fetchHooks, idFrom, proble
 import type { Draft, Field, HookChoice } from "../lib/bot-form.ts";
 import type { Bot } from "../lib/bots.ts";
 import type { T } from "../lib/i18n.ts";
+import { whyWords } from "../lib/why.ts";
 
 const input = "min-h-10 w-full rounded-md border border-strong bg-paper px-2 text-sm disabled:opacity-60";
 const FIELDS: Field[] = ["name", "id", "plugin"];
@@ -54,7 +55,7 @@ export function BotForm({ t, bot, taken, onSaved, onCancel }: { t: T; bot?: Bot 
     setWhy(undefined);
     const r = await saveBot(change, d);
     setBusy(false);
-    if (r.ok) onSaved(r.bot); else setWhy(r.why ?? t("bots.offline"));
+    if (r.ok) onSaved(r.bot); else setWhy(r.why === undefined ? t("bots.offline") : whyWords(r.why, t));
   };
   // The props that tie a field to its problem, and the problem itself once the human tried to save.
   const tie = (f: Field) => (tried && bad[f] !== undefined ? { name: f, "aria-invalid": true, "aria-describedby": `${uid}-${f}` } : { name: f });

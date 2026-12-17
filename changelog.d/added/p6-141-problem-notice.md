@@ -1,0 +1,1 @@
+Show open problems as a calm notice with the sentence in your language, the code and one button, put an error boundary around each panel, show the code of a failed action and of a chat error, and give every dropped error in the page a reason (thanks @reztahardz)

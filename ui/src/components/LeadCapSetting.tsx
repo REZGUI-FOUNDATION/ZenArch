@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { fetchSlots, saveCap } from "../lib/lead-cap.ts";
 import type { LeadSlots } from "../lib/lead-cap.ts";
 import type { T } from "../lib/i18n.ts";
+import { whyWords } from "../lib/why.ts";
 
 export function LeadCapSetting({ t }: { t: T }) {
   const [slots, setSlots] = useState<LeadSlots>();
@@ -21,7 +22,7 @@ export function LeadCapSetting({ t }: { t: T }) {
     const r = await saveCap(n);
     setBusy(false);
     if (r.ok) { setSlots(r.slots); setValue(String(r.slots.cap)); }
-    setNote(r.ok ? { bad: false, text: t("settings.leadCapSaved") } : { bad: true, text: t("settings.leadCapFailed", { why: r.why ?? t("settings.leadCapOffline") }) });
+    setNote(r.ok ? { bad: false, text: t("settings.leadCapSaved") } : { bad: true, text: t("settings.leadCapFailed", { why: r.why !== undefined ? whyWords(r.why, t) : t("settings.leadCapOffline") }) });
   };
   return (
     <div className="border-b border-hairline py-5">

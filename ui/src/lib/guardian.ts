@@ -25,6 +25,7 @@ export async function fetchGuardian(doFetch: typeof fetch = fetch): Promise<Guar
     const res = await doFetch("/api/guardian", { credentials: "same-origin" });
     return res.ok ? parseGuardian(await res.json()) : undefined;
   } catch {
+    // silent: a read: no answer means not loaded, the part keeps what it shows, and the link card says when the PC does not answer
     return undefined;
   }
 }

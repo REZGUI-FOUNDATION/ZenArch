@@ -20,6 +20,7 @@ export function parseUpdate(text: string): UpdateInfo | undefined {
   try {
     v = JSON.parse(text);
   } catch {
+    // silent: text that is not the JSON we asked for is no answer: the caller treats it as undefined
     return undefined;
   }
   if (typeof v !== "object" || v === null) return undefined;

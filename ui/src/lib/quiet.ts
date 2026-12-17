@@ -39,6 +39,7 @@ export async function fetchQuiet(doFetch: typeof fetch = fetch): Promise<Quiet |
     const res = await doFetch("/api/attention/quiet", { credentials: "same-origin" });
     return res.ok ? parseQuiet(await res.json()) : undefined;
   } catch {
+    // silent: a read: no answer means not loaded, the part keeps what it shows, and the link card says when the PC does not answer
     return undefined;
   }
 }

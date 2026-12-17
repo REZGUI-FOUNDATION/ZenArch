@@ -22,6 +22,7 @@ function store(): Storage | undefined {
   try {
     return globalThis.sessionStorage;
   } catch {
+    // silent: no storage: drafts stay in memory
     return undefined;
   }
 }
@@ -33,7 +34,9 @@ function load(s: Storage | undefined): void {
     const v: unknown = JSON.parse(s?.getItem(DRAFT_STORE) ?? "{}");
     if (typeof v !== "object" || v === null) return;
     for (const [k, text] of Object.entries(v)) if (typeof text === "string" && text !== "") drafts.set(k, text.slice(0, CHAT_MAX));
-  } catch { /* a broken store is the same as no drafts */ }
+  } catch {
+    // silent: a broken store is the same as no drafts
+  }
 }
 
 export function getDraft(key: string, s: Storage | undefined = store()): string {
@@ -48,7 +51,9 @@ export function setDraft(key: string, text: string, s: Storage | undefined = sto
   while (drafts.size > MAX_DRAFTS) drafts.delete(drafts.keys().next().value as string);
   try {
     s?.setItem(DRAFT_STORE, JSON.stringify(Object.fromEntries(drafts)));
-  } catch { /* storage full or blocked: the in-memory drafts still work */ }
+  } catch {
+    // silent: storage full or blocked: the in-memory drafts still work
+  }
 }
 
 /** Test helper: forget everything held in memory. */

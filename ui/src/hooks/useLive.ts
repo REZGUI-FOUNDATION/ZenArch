@@ -9,6 +9,8 @@ import { parseHealth } from "../lib/health.ts";
 import type { Health } from "../lib/health.ts";
 import { parseWatchView } from "../lib/gateway-view.ts";
 import type { WatchView } from "../lib/gateway-view.ts";
+import { parseProblems, parseProblemsText } from "../lib/problems.ts";
+import type { Problem } from "../lib/problems.ts";
 import { causeOf, START } from "../lib/link.ts";
 import type { Cause, Link } from "../lib/link.ts";
 import { reconnect } from "../lib/reconnect.ts";
@@ -60,12 +62,17 @@ export interface Live extends LiveState {
   answered(control: Control): void;
   /** The watch of the active local gateway, from the `gateway` event (P6-132). Undefined until the stream sent one. */
   gateway: WatchView | undefined;
+  /** The open problems: the first read, then the live `problem` event (P6-141). */
+  problems: Problem[];
+  /** Read them again, or take the list that an answer gave. */
+  onProblems(list?: Problem[]): void;
 }
 
 export function useLive(): Live {
   const [state, dispatch] = useReducer(reduce, INITIAL);
   const [link, setLink] = useState<Link>(START);
   const [gateway, setGateway] = useState<WatchView>();
+  const [problems, setProblems] = useState<Problem[]>([]);
   const line = useRef<Reconnect>(undefined);
   useEffect(() => {
     let alive = true;
@@ -77,6 +84,14 @@ export function useLive(): Live {
         const sitrep = res.ok ? parseSitrep(await res.text()) : undefined;
         if (sitrep && alive) dispatch({ type: "snapshot", sitrep, at: Date.now() });
       })
+      // silent: the stream sends the first picture too, and the link card says when the PC does not answer
+      .catch(() => undefined);
+    fetch("/api/problems", { credentials: "same-origin", cache: "no-store" })
+      .then(async (res) => {
+        const list = res.ok ? parseProblems(await res.json()) : undefined;
+        if (list && alive) setProblems(list);
+      })
+      // silent: a list that cannot be read now comes with the next `problem` event; a stream that is down says so by itself
       .catch(() => undefined);
     const l = reconnect({
       ask: read,
@@ -104,6 +119,10 @@ export function useLive(): Live {
         on("gateway", (e) => {
           // silent: a broken gateway event is skipped; the next one replaces it
           try { const view = parseWatchView(JSON.parse(e.data)); if (view) setGateway(view); } catch { /* skipped */ }
+        });
+        on("problem", (e) => {
+          const list = parseProblemsText(e.data);
+          if (list) setProblems(list);
         });
         return source;
       },
@@ -143,5 +162,13 @@ export function useLive(): Live {
   const retry = useCallback(() => line.current?.again(true), []);
   const onHealth = useCallback((health: Partial<Health>) => dispatch({ type: "health", health }), []);
   const answered = useCallback((control: Control) => dispatch({ type: "answer", control }), []);
-  return { ...state, link, retry, onHealth, answered, gateway };
+  const onProblems = useCallback((list?: Problem[]) => {
+    if (list) return setProblems(list);
+    fetch("/api/problems", { credentials: "same-origin", cache: "no-store" })
+      .then(async (res) => (res.ok ? parseProblems(await res.json()) : undefined))
+      .then((next) => { if (next) setProblems(next); })
+      // silent: the list stays as it was; the live stream brings the next change
+      .catch(() => undefined);
+  }, []);
+  return { ...state, link, retry, onHealth, answered, gateway, problems, onProblems };
 }

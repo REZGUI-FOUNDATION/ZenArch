@@ -1,6 +1,7 @@
 // The bots registry in the Agents tab (P6-063): GET /api/bots lists the bot profiles, POST /api/bots/remove
 // removes one. The server takes changes only from the human and audits each one (design P6-060).
 import { readOffered } from "./offered.ts";
+import { errorText } from "./why.ts";
 
 export interface Bot { id: string; name: string; channel: string; owner: string; capabilities: string[]; autonomy: "ask" | "rules"; ceiling: "L0" | "L1" | "L2" }
 
@@ -23,12 +24,7 @@ export function parseBots(v: unknown): Bot[] {
 
 /** The server's reason in an error body, or undefined. */
 export function errorOf(body: string): string | undefined {
-  try {
-    const e = (JSON.parse(body) as Record<string, unknown> | null)?.["error"];
-    return typeof e === "string" && e !== "" ? e.slice(0, 200) : undefined;
-  } catch {
-    return undefined;
-  }
+  return errorText(body);
 }
 
 export async function fetchBots(doFetch: typeof fetch = fetch): Promise<Bot[] | undefined> {
@@ -36,6 +32,7 @@ export async function fetchBots(doFetch: typeof fetch = fetch): Promise<Bot[] | 
     const res = await readOffered("/api/bots", doFetch);
     return res.ok ? parseBots(await res.json()) : undefined;
   } catch {
+    // silent: a read: no answer means not loaded, the part keeps what it shows, and the link card says when the PC does not answer
     return undefined;
   }
 }
