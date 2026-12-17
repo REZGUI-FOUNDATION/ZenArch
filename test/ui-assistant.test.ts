@@ -12,7 +12,7 @@ test("settings and test answers are checked for shape", () => {
   assert.deepEqual(parseSettings({ local: { enabled: false, endpoint: "", model: "", keySet: false } })?.choice, undefined);
   assert.equal(parseSettings({ choice: "other", local: s.local }), undefined);
   assert.equal(parseSettings({ local: { enabled: "yes" } }), undefined);
-  assert.deepEqual(parseTest({ ok: true, models: ["a", "b"] }), { ok: true, models: ["a", "b"] });
+  assert.deepEqual(parseTest({ ok: true, models: ["a", "b"] }), { ok: true, models: ["a", "b"], routes: [] });
   assert.deepEqual(parseTest({ ok: false, error: "HTTP 401" }), { ok: false, error: "HTTP 401" });
   assert.equal(parseTest({ ok: true, models: [1] }), undefined);
 });
@@ -57,8 +57,8 @@ test("sendLocal reports a refusal, a cut stream and no network as one error", as
   const run = async (f: typeof fetch) => { const got: LocalEvent[] = []; await sendLocal("x", (e) => got.push(e), f); return got; };
   assert.deepEqual(await run((async () => new Response('{"error":"the local model is off"}', { status: 409 })) as unknown as typeof fetch), [{ kind: "error", error: "the local model is off" }]);
   assert.deepEqual(await run((async () => new Response("", { status: 500 })) as unknown as typeof fetch), [{ kind: "error", error: "HTTP 500" }]);
-  assert.deepEqual(await run((async () => new Response(JSON.stringify({ delta: "a" }) + "\n", { status: 200 })) as unknown as typeof fetch), [{ kind: "delta", text: "a" }, { kind: "error", error: "the answer ended early" }]);
-  assert.deepEqual(await run((async () => { throw new Error("x"); }) as unknown as typeof fetch), [{ kind: "error", error: "offline" }]);
+  assert.deepEqual(await run((async () => new Response(JSON.stringify({ delta: "a" }) + "\n", { status: 200 })) as unknown as typeof fetch), [{ kind: "delta", text: "a" }, { kind: "error", error: "the answer ended early", code: "cut-off" }]);
+  assert.deepEqual(await run((async () => { throw new Error("x"); }) as unknown as typeof fetch), [{ kind: "error", error: "offline", code: "offline" }]);
 });
 
 test("the key goes only in a POST body, never in a URL", async () => {
@@ -67,7 +67,7 @@ test("the key goes only in a POST body, never in a URL", async () => {
     calls.push({ url, ...(init ? { init } : {}) });
     return new Response(JSON.stringify(url.endsWith("/test") ? { ok: true, models: ["m"] } : { local: { enabled: true, endpoint: "", model: "", keySet: true } }), { status: 200 });
   }) as unknown as typeof fetch;
-  assert.deepEqual(await testConnection({ endpoint: "http://127.0.0.1:1/v1", key: FAKE }, f), { ok: true, models: ["m"] });
+  assert.deepEqual(await testConnection({ endpoint: "http://127.0.0.1:1/v1", key: FAKE }, f), { ok: true, models: ["m"], routes: [] });
   const saved = await saveAssistant({ key: FAKE }, f);
   assert.equal(saved.ok, true);
   for (const c of calls) {

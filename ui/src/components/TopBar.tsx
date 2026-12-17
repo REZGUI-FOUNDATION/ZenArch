@@ -2,6 +2,7 @@
 // state and the theme switch. Below the lg breakpoint it also carries the tabs (no sidebar there).
 import { Bell, Moon, Search, Sun } from "lucide-react";
 import type { Key, T } from "../lib/i18n.ts";
+import type { WatchView } from "../lib/gateway-view.ts";
 import type { Assistant, Level, TabId } from "../lib/prefs.ts";
 import type { Link } from "../lib/link.ts";
 import type { Health } from "../lib/health.ts";
@@ -19,10 +20,10 @@ interface Props {
   tabs: TabId[]; tab: TabId; level: Level; onLevel: (l: Level) => void;
   link: Link; health: Health | undefined; needs: number; onJump: () => void; dark: boolean; onTheme: () => void; t: T;
   /** The chosen assistant; unset on the phone's own page, which has no pill. */
-  assistant?: Assistant | undefined; pill: boolean;
+  assistant?: Assistant | undefined; pill: boolean; watch?: WatchView | undefined;
 }
 
-export function TopBar({ tabs, tab, level, onLevel, link, health, needs, onJump, dark, onTheme, t, assistant, pill }: Props) {
+export function TopBar({ tabs, tab, level, onLevel, link, health, needs, onJump, dark, onTheme, t, assistant, pill, watch }: Props) {
   return (
     <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-hairline px-4 py-3 sm:px-6">
       <a href="#command" className="lg:hidden" aria-label="ZenArch"><Mark size={24} /></a>
@@ -47,7 +48,7 @@ export function TopBar({ tabs, tab, level, onLevel, link, health, needs, onJump,
         ))}
       </div>
       <p className="flex items-center gap-2 rounded-full border border-hairline bg-raised px-3 py-1.5 text-sm"><LinkWord link={link} t={t} /></p>
-      {pill && <ModelPill t={t} assistant={assistant} />}
+      {pill && <ModelPill t={t} assistant={assistant} watch={watch} />}
       <ModeSwitch t={t} />
       <StopButton t={t} />
       <a href={tabs.includes("needs") ? "#needs" : "#command"} aria-label={needs > 0 ? t("needs.count", { n: needs }) : t("bell.none")} title={needs > 0 ? t("needs.count", { n: needs }) : t("bell.none")}

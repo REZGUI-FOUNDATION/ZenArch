@@ -1,0 +1,1 @@
+Add Stop for a local reply, one plain sentence and one button for every error code, the button a reply suggests, the gateway offer in the chat, a model menu that starts with Automatic, a calmer row under the box, and Restart and Repair buttons on the Health page (thanks @reztahardz)

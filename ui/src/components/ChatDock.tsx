@@ -9,6 +9,7 @@ import { dockState, escapeSize, isChatKey, sizeNow, toggleSize, unreadSince } fr
 import type { ChatSize } from "../lib/chat-size.ts";
 import { isWaiting } from "../lib/composer.ts";
 import type { Lang, T } from "../lib/i18n.ts";
+import type { WatchView } from "../lib/gateway-view.ts";
 import { sessionName } from "../lib/newchat.ts";
 import { badge } from "../lib/places.ts";
 import type { Assistant } from "../lib/prefs.ts";
@@ -34,11 +35,13 @@ interface Props {
   onVoiceOn: () => void;
   noticeSeen: boolean;
   onNoticeSeen: () => void;
+  /** The live watch of the active local gateway (P6-132). */
+  watch?: WatchView | undefined;
 }
 
-const DOT = { ready: "bg-moss", start: "bg-ochre", off: "bg-stone" } as const;
+const DOT = { ready: "bg-moss", start: "bg-ochre", off: "bg-stone", down: "bg-torii" } as const;
 
-export function ChatDock({ s, now, t, lang, side, assistant, onAssistant, saved, onSaved, voice, voiceOn, onVoiceOn, noticeSeen, onNoticeSeen }: Props) {
+export function ChatDock({ s, now, t, lang, side, assistant, onAssistant, saved, onSaved, voice, voiceOn, onVoiceOn, noticeSeen, onNoticeSeen, watch }: Props) {
   const { picked, setPicked, chat, threads, local } = side;
   const target = assistant === "local" ? "local" : "claude";
   const isLocal = local.enabled && target === "local";
@@ -96,14 +99,14 @@ export function ChatDock({ s, now, t, lang, side, assistant, onAssistant, saved,
   useEffect(() => { if (size !== "min") since.current = Date.now(); }, [size, messages]);
   const unread = size === "min" ? unreadSince(messages, since.current) : 0;
   const waiting = isLocal ? local.streaming === "" : isWaiting(messages, now);
-  const state = dockState({ capable, quick });
+  const state = dockState({ capable, quick, down: isLocal && watch?.watch?.state === "down" });
 
   return (
     <>
       <section ref={panel} id="chat-dock" aria-label={t("dock.title")} data-size={size} data-instant={instant ? "true" : undefined} inert={size === "min"} className="chat-panel">
         <CommandBar t={t} lang={lang} chat={chat} local={local} voice={voice} voiceOn={voiceOn} onVoiceOn={onVoiceOn} onNewChat={() => setNewChat((n) => n + 1)} onSession={setPicked}
           target={target} tools={tools} usage={<UsageLine t={t} lang={lang} quota={s.quota} line={chat.line} now={now} />} thread={threads.thread} onAssistant={onAssistant}
-          size={size} onSize={(next) => change(next)} {...(picked !== undefined ? { session: picked } : {})} {...(name !== undefined ? { name } : {})} />
+          size={size} onSize={(next) => change(next)} watch={watch} {...(picked !== undefined ? { session: picked } : {})} {...(name !== undefined ? { name } : {})} />
       </section>
       <button ref={fab} type="button" className="chat-fab" data-on={size === "min" ? "true" : "false"} data-instant={instant ? "true" : undefined} inert={size !== "min"} aria-controls="chat-dock" aria-expanded={size !== "min"}
         aria-label={unread > 0 ? t("dock.openN", { n: unread }) : t("dock.open")} title={t("dock.open")} onClick={() => change("side")}>

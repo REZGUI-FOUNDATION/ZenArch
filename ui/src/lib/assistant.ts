@@ -2,6 +2,8 @@
 // Own code, no DOM. The key is only ever sent in a request body, never kept here, never put in a URL.
 import { isMessage } from "./chat.ts";
 import type { ChatMessage } from "./chat.ts";
+import { parseWatchView } from "./gateway-view.ts";
+import type { WatchView } from "./gateway-view.ts";
 
 /** Window event fired after the local model settings are saved, so the chat target picker reads them again. */
 export const ASSISTANT_SAVED = "zenarch:assistant-saved";
@@ -15,6 +17,8 @@ export interface PublicAssistantSettings {
   local: { enabled: boolean; endpoint: string; model: string; keySet: boolean; images: boolean };
   gateways: SavedGateway[];
   active?: string;
+  /** The watch of the active gateway (P6-132); undefined when the server sent none. */
+  gatewayWatch?: WatchView;
 }
 
 /** A gateway to add (no id) or to edit. `key: ""` removes its key; no key keeps it. */
@@ -22,13 +26,14 @@ export interface GatewayInput { id?: string; name: string; endpoint: string; ima
 
 export interface AssistantPatch { choice?: AssistantChoice; enabled?: boolean; endpoint?: string; model?: string; key?: string; images?: boolean }
 
-export type TestResult = { ok: true; models: string[] } | { ok: false; error: string };
+export type TestResult = { ok: true; models: string[]; routes: { id: string; group: "auto" | "fusion" }[] } | { ok: false; error: string };
 
 export type LocalEvent =
   | { kind: "message"; message: ChatMessage }
   | { kind: "delta"; text: string }
   | { kind: "reply"; message: ChatMessage }
-  | { kind: "error"; error: string };
+  | { kind: "action"; id: string }
+  | { kind: "error"; error: string; code?: string };
 
 export type Result<V> = { ok: true; value: V } | { ok: false; error: string };
 
@@ -50,13 +55,18 @@ export function parseSettings(v: unknown): PublicAssistantSettings | undefined {
     g !== undefined && typeof g["id"] === "string" && typeof g["name"] === "string" && typeof g["endpoint"] === "string" && typeof g["keySet"] === "boolean")
     .map((g) => ({ id: g["id"] as string, name: g["name"] as string, endpoint: g["endpoint"] as string, images: g["images"] === true, keySet: g["keySet"] as boolean }));
   const active = typeof o["active"] === "string" ? { active: o["active"] } : {};
-  return { ...(choice !== undefined ? { choice } : {}), local: { enabled: l["enabled"], endpoint: l["endpoint"], model: l["model"], keySet: l["keySet"], images: l["images"] === true }, gateways, ...active };
+  const watch = parseWatchView(o["gatewayWatch"]);
+  return { ...(choice !== undefined ? { choice } : {}), ...(watch !== undefined ? { gatewayWatch: watch } : {}), local: { enabled: l["enabled"], endpoint: l["endpoint"], model: l["model"], keySet: l["keySet"], images: l["images"] === true }, gateways, ...active };
 }
 
 export function parseTest(v: unknown): TestResult | undefined {
   const o = obj(v);
   if (!o) return undefined;
-  if (o["ok"] === true && Array.isArray(o["models"]) && o["models"].every((m) => typeof m === "string")) return { ok: true, models: o["models"] as string[] };
+  if (o["ok"] === true && Array.isArray(o["models"]) && o["models"].every((m) => typeof m === "string")) {
+    const routes = (Array.isArray(o["routes"]) ? o["routes"] : []).map(obj).filter((r): r is Record<string, unknown> => r !== undefined && typeof r["id"] === "string" && (r["group"] === "auto" || r["group"] === "fusion"))
+      .map((r) => ({ id: r["id"] as string, group: r["group"] as "auto" | "fusion" }));
+    return { ok: true, models: o["models"] as string[], routes };
+  }
   if (o["ok"] === false && typeof o["error"] === "string") return { ok: false, error: o["error"] };
   return undefined;
 }
@@ -68,7 +78,8 @@ export function parseLocalLine(line: string): LocalEvent | undefined {
   if (isMessage(o["message"])) return { kind: "message", message: o["message"] };
   if (typeof o["delta"] === "string") return { kind: "delta", text: o["delta"] };
   if (isMessage(o["reply"])) return { kind: "reply", message: o["reply"] };
-  if (typeof o["error"] === "string") return { kind: "error", error: o["error"] };
+  if (typeof o["action"] === "string") return { kind: "action", id: o["action"] };
+  if (typeof o["error"] === "string") return { kind: "error", error: o["error"], ...(typeof o["code"] === "string" ? { code: o["code"] } : {}) };
   return undefined;
 }
 
@@ -130,7 +141,7 @@ export async function sendLocal(text: string, onEvent: (e: LocalEvent) => void, 
   try {
     res = await doFetch("/api/chat/local", { ...post({ text, ...(files.length > 0 ? { files } : {}), ...(thread !== "default" ? { thread } : {}) }), credentials: "same-origin", ...(signal ? { signal } : {}) });
   } catch {
-    return onEvent({ kind: "error", error: "offline" });
+    return onEvent(signal?.aborted === true ? { kind: "error", error: "stopped", code: "stopped" } : { kind: "error", error: "offline", code: "offline" });
   }
   if (!res.ok || res.body === null) return onEvent({ kind: "error", error: failure(res, await res.text().catch(() => "")) });
   const reader = res.body.getReader();
@@ -153,9 +164,9 @@ export async function sendLocal(text: string, onEvent: (e: LocalEvent) => void, 
     }
     feed(decoder.decode() + "\n");
   } catch {
-    if (!ended) return onEvent({ kind: "error", error: "offline" });
+    if (!ended) return onEvent(signal?.aborted === true ? { kind: "error", error: "stopped", code: "stopped" } : { kind: "error", error: "offline", code: "offline" });
   }
-  if (!ended) onEvent({ kind: "error", error: "the answer ended early" });
+  if (!ended) onEvent({ kind: "error", error: "the answer ended early", code: "cut-off" });
 }
 
 /** The next list after one event (pure: messages are never added twice). */

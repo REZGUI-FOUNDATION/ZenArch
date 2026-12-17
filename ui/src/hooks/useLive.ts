@@ -7,6 +7,8 @@ import type { Control } from "../lib/control.ts";
 import { parseDecisions } from "../lib/decisions.ts";
 import { parseHealth } from "../lib/health.ts";
 import type { Health } from "../lib/health.ts";
+import { parseWatchView } from "../lib/gateway-view.ts";
+import type { WatchView } from "../lib/gateway-view.ts";
 import { causeOf, START } from "../lib/link.ts";
 import type { Cause, Link } from "../lib/link.ts";
 import { reconnect } from "../lib/reconnect.ts";
@@ -56,11 +58,14 @@ export interface Live extends LiveState {
   onHealth(h: Partial<Health>): void;
   /** The server's answer to the stop button or the mode switch. */
   answered(control: Control): void;
+  /** The watch of the active local gateway, from the `gateway` event (P6-132). Undefined until the stream sent one. */
+  gateway: WatchView | undefined;
 }
 
 export function useLive(): Live {
   const [state, dispatch] = useReducer(reduce, INITIAL);
   const [link, setLink] = useState<Link>(START);
+  const [gateway, setGateway] = useState<WatchView>();
   const line = useRef<Reconnect>(undefined);
   useEffect(() => {
     let alive = true;
@@ -95,6 +100,9 @@ export function useLive(): Live {
         on("health", (e) => {
           const health = parseHealth(e.data);
           if (health) dispatch({ type: "health", health });
+        });
+        on("gateway", (e) => {
+          try { const view = parseWatchView(JSON.parse(e.data)); if (view) setGateway(view); } catch { /* a broken event is skipped */ }
         });
         return source;
       },
@@ -134,5 +142,5 @@ export function useLive(): Live {
   const retry = useCallback(() => line.current?.again(true), []);
   const onHealth = useCallback((health: Partial<Health>) => dispatch({ type: "health", health }), []);
   const answered = useCallback((control: Control) => dispatch({ type: "answer", control }), []);
-  return { ...state, link, retry, onHealth, answered };
+  return { ...state, link, retry, onHealth, answered, gateway };
 }

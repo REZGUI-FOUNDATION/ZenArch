@@ -140,7 +140,7 @@ function Cockpit({ live }: { live: Live }) {
         {live.status === "denied" && <p role="alert" className="border-b-2 border-torii bg-raised px-4 py-3 text-sm font-semibold sm:px-6">{t("link.denied")}</p>}
         <UpdateBanner info={update} t={t} />
         {phone ? <PhoneHeader screen={screen} link={live.link} needs={needs} projects={s?.sessions.map((x) => x.project) ?? []} onKept={() => void arrived.load()} t={t} /> : <TopBar tabs={tabs} tab={tab} level={prefs.level} onLevel={(level) => setPrefs({ level })} link={live.link} health={live.health}
-          needs={needs} onJump={() => setJump(true)} dark={dark} onTheme={() => setPrefs({ theme: dark ? "light" : "dark" })} t={t} assistant={prefs.assistant} pill={!paired} />}
+          needs={needs} onJump={() => setJump(true)} dark={dark} onTheme={() => setPrefs({ theme: dark ? "light" : "dark" })} t={t} assistant={prefs.assistant} pill={!paired} watch={live.gateway} />}
         <LinkSay link={live.link} t={t} />
         <LinkCard link={live.link} seenAt={live.receivedAt} onRetry={live.retry} t={t} lang={lang} />
         {jump && <JumpBox tabs={tabs} rows={rows} t={t} onClose={() => setJump(false)} />}
@@ -164,7 +164,7 @@ function Cockpit({ live }: { live: Live }) {
           {open && screen === "security" && <Security t={t} lang={lang} version={s?.to ?? ""} />}
         </main>
       </div>
-      {(chosen || prefs.connectSkipped === true) && !paired && s && <ChatDock s={s} now={now} t={t} lang={lang} side={side} assistant={prefs.assistant} onAssistant={(assistant) => setPrefs({ assistant })} saved={prefs.chat} onSaved={(chat) => setPrefs({ chat })}
+      {(chosen || prefs.connectSkipped === true) && !paired && s && <ChatDock watch={live.gateway} s={s} now={now} t={t} lang={lang} side={side} assistant={prefs.assistant} onAssistant={(assistant) => setPrefs({ assistant })} saved={prefs.chat} onSaved={(chat) => setPrefs({ chat })}
         voice={speechSupported(window as unknown as SpeechHost)} voiceOn={prefs.voice} onVoiceOn={() => setPrefs({ voice: true })} noticeSeen={prefs.launchNoticeSeen === true} onNoticeSeen={() => setPrefs({ launchNoticeSeen: true })} />}
       {phone && <PhoneBar screen={screen} needs={needs} unread={unread} t={t} />}
     </div>
