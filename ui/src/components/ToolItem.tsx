@@ -9,6 +9,10 @@ import { ConnectClaude } from "./ConnectClaude.tsx";
 import { MarkDrawing } from "./WaitingMark.tsx";
 import { Shape } from "./Status.tsx";
 
+const ROLE_KEYS: Readonly<Record<string, Key>> = { "interactive agent session": "tools.role.session", "agent company": "tools.role.company", "agent gateway": "tools.role.gateway" };
+/** The role in the reader's language; a role the table does not know stays as the server sent it. */
+const roleWord = (role: string, t: T): string => { const k = ROLE_KEYS[role]; return k === undefined ? role : t(k); };
+
 /** The tool whose connection is a plan the person reads first. An id, not a name. */
 export const PLAN_FIRST = "claude-code";
 const CODES = new Set(["start", "adapter", "refused", "slow", "redirect", "too-large", "bad-answer"]);
@@ -61,7 +65,7 @@ export function ToolItem({ r, t, onChange, busyAll = false }: { r: ToolRow; t: T
   return (
     <li className="border-b border-hairline py-3 last:border-0">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <p className="min-w-0"><bdi className="font-semibold">{r.name}</bdi> <span className="text-xs text-stone">{r.role}</span></p>
+        <p className="min-w-0"><bdi className="font-semibold">{r.name}</bdi> <span className="text-xs text-stone">{roleWord(r.role, t)}</span></p>
         <span className="text-sm"><StateMark r={r} t={t} /></span>
       </div>
       <Seen r={r} t={t} />
