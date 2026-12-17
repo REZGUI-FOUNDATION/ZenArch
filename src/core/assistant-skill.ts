@@ -84,7 +84,7 @@ export function loadSkill(dir: string = skillDir()): Skill | undefined {
       }
     }
     return { core, topics };
-  } catch {
+  } catch { // silent: no skill files means the chat falls back to the language line (design P6-125, part 4)
     return undefined;
   }
 }
