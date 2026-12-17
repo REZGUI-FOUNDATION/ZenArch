@@ -1,7 +1,7 @@
 ---
 title: ZenArch roadmap
 lastUpdated: 2026-12-16
-currentVersion: 0.2.2 (public preview, 16/12/2026)
+currentVersion: 0.2.2 (public preview, merged 16/12/2026; 0.2.1 is the newest on npm)
 ---
 # ZenArch roadmap
 

@@ -132,3 +132,23 @@ Built after the other rows of phase 6 and before phase 7. Meant to be one of the
 | P6-107 | Server: "Help develop ZenArch": ask each time, always share or never; the filled-in contribution page; always share sends an issue through the GitHub tool the human signed in to, with a notice and the list of what was sent (board 16/12/2026) | feat | ✅ done | any | P6-102 | [design](../docs/design/P6-091-shared-learning.md) |
 | P6-109 | UI: the Health page (parts, last incidents, remedies with their lessons, what waits for a yes, a proposed promotion and its undo, the `repairOutside` setting) and the same badge and Retry on every other connection | feat | ✅ done | any | P6-092, P6-099 | [design](../docs/design/P6-090-self-repair.md) |
 | P6-110 | Early warning: the same fault in the same situation three times becomes a notice, from the incidents ZenArch measured | feat | ✅ done | any | P6-099, P6-100 | [design](../docs/design/P6-090-self-repair.md) |
+
+## H. Connect first (M6-G, the board, 17/12/2026)
+From the first outside user's trial. Goes out in 0.2.3.
+
+| ID | Task | Type | Status | Lane | Needs | Link |
+|---|---|---|---|---|---|---|
+| P6-125 | Connect first: find the gateways, automatic model, handshake, the assistant skill, stay connected (board 17/12/2026) | design | ✅ done | any | - | [design](../docs/design/P6-125-connect-first.md) |
+| P6-126 | Core and server: look for known local gateways at fixed loopback addresses, with a state each; never sends a key to a discovered address | feat | 🟢 ready | any | P6-125 | [design](../docs/design/P6-125-connect-first.md) |
+| P6-127 | Core: the automatic model: the gateway's own routes (auto, fusion) first, else the last or first chat model; no cut at 500 models | feat | 🟢 ready | any | P6-125 | [design](../docs/design/P6-125-connect-first.md) |
+| P6-128 | Server: the connect handshake as a stream of steps, saved only after a real reply; the greeting by the model and the check signed by ZenArch | feat | 🟢 ready | any | P6-126, P6-127, P6-130 | [design](../docs/design/P6-125-connect-first.md) |
+| P6-129 | Core: the time limit of a local reply is on silence, not on the whole reply; each failure has a code | feat | 🟢 ready | any | P6-125 | [design](../docs/design/P6-125-connect-first.md) |
+| P6-130 | The assistant skill: a short core always sent and topics added by the question | feat | 🟢 ready | any | P6-125 | [design](../docs/design/P6-125-connect-first.md) |
+| P6-131 | The assistant's read-only tools, and suggested actions as buttons from a closed list | feat | 🟢 ready | any | P6-130 | [design](../docs/design/P6-125-connect-first.md) |
+| P6-132 | Watch the active gateway; ask before another saved gateway takes over | feat | 🟢 ready | any | P6-126, P6-129 | [design](../docs/design/P6-125-connect-first.md) |
+| P6-133 | CLI: `zenarch restart` and `zenarch repair`, on the existing guardian and repair engine | feat | 🟢 ready | any | P6-125 | [design](../docs/design/P6-125-connect-first.md) |
+| P6-134 | UI: the connect screen, first until something is connected | feat | 🎨 design | any | P6-128 | [design](../docs/design/P6-125-connect-first.md) |
+| P6-135 | UI: the chat in three sizes: floating button, side panel, full page | feat | 🎨 design | any | P6-125 | [design](../docs/design/P6-125-connect-first.md) |
+| P6-136 | UI: Stop for a local reply, errors in plain words with one button, starter questions, Restart and Repair on the Health page | feat | 🎨 design | any | P6-129, P6-133 | [design](../docs/design/P6-125-connect-first.md) |
+| P6-137 | The same skill in the plugin for interactive sessions and as a file other agents can read | feat | 🟢 ready | any | P6-130 | [design](../docs/design/P6-125-connect-first.md) |
+| P6-138 | Test: from a fresh home to a first reply with a fake gateway, and one new person timed without help | test | 🟢 ready | day | P6-134, P6-135, P6-136 | [design](../docs/design/P6-125-connect-first.md) |
