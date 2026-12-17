@@ -137,9 +137,9 @@ function parseJson(text: string): unknown {
 }
 
 /** The model ids of GET <endpoint>/models: strings only, the automatic routes first, then the rest sorted, at most 5000 (routes are never cut). */
-export async function listModels(endpoint: string, key?: string, timeoutMs = 10_000): Promise<string[]> {
+export async function listModels(endpoint: string, key?: string, timeoutMs = 10_000, stop?: AbortSignal): Promise<string[]> {
   const url = gatewayUrl(endpoint, "/models");
-  const res = await call(url, { method: "GET", headers: headers(key, true) }, AbortSignal.timeout(timeoutMs));
+  const res = await call(url, { method: "GET", headers: headers(key, true) }, AbortSignal.any([AbortSignal.timeout(timeoutMs), ...(stop === undefined ? [] : [stop])]), stop);
   if (!res.ok) {
     await res.body?.cancel();
     throw httpError(res.status);

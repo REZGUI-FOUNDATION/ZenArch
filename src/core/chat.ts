@@ -19,6 +19,16 @@ export interface ChatMessage {
   replyTo?: string;
   /** Files attached to an inbox message (#142): metadata only, never a path or content. */
   files?: ChatFile[];
+  /** Written by ZenArch itself, not by a model or the human (P6-128). Old readers ignore it. */
+  from?: "zenarch";
+  /** What a screen draws for a message from ZenArch. `text` is always a plain-words copy of it. */
+  data?: ChatData;
+}
+
+/** The check ZenArch posts after a connect: one row per part, made by code, never by the model. */
+export interface ChatData {
+  kind: "check";
+  rows: { id: string; state: "ok" | "weak" | "broken" | "off"; more?: string }[];
 }
 
 export interface ChatFile {
@@ -115,6 +125,12 @@ export function appendOutbox(home: string, sessionId: string, replyTo: string | 
   const message: ChatMessage = { id: randomUUID(), dir: "out", text, at: new Date().toISOString() };
   if (replyTo !== undefined && replyTo !== "") message.replyTo = replyTo;
   return append(home, sessionId, "outbox.jsonl", message);
+}
+
+/** A message that ZenArch writes itself, into the outbox (P6-128). Its `from` is what keeps a model from taking it for its own words. */
+export function appendFromZenarch(home: string, sessionId: string, text: string, data: ChatData): ChatMessage {
+  checkText(text);
+  return append(home, sessionId, "outbox.jsonl", { id: randomUUID(), dir: "out", text, at: new Date().toISOString(), from: "zenarch", data });
 }
 
 function parseLines(text: string): ChatMessage[] {

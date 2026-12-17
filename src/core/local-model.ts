@@ -27,6 +27,8 @@ export interface SavedGateway {
   name: string;
   endpoint: string;
   images: boolean;
+  /** The connect handshake stored its greeting and its check once for this gateway (P6-128). Absent until then. */
+  greeted?: true;
 }
 
 export interface AssistantSettings {
@@ -120,7 +122,7 @@ function readGateway(v: unknown): SavedGateway | undefined {
   if (typeof id !== "string" || !GATEWAY_ID.test(id) || typeof name !== "string" || typeof endpoint !== "string") return undefined;
   try {
     checkName(name);
-    return { id, name, endpoint: normalizeEndpoint(endpoint), images: g["images"] === true };
+    return { id, name, endpoint: normalizeEndpoint(endpoint), images: g["images"] === true, ...(g["greeted"] === true ? { greeted: true as const } : {}) };
   } catch {
     return undefined; // a hand-edited non-loopback endpoint is never used
   }
@@ -254,6 +256,16 @@ export function saveGateway(home: string, input: GatewayInput): string {
   if (input.key !== undefined) setKey(home, g.id, input.key);
   write(home, next);
   return g.id;
+}
+
+/** Remember that the greeting and the check of this gateway were stored (P6-128); `false` forgets it. */
+export function markGreeted(home: string, id: string, greeted = true): void {
+  const next = readSettings(home);
+  const g = next.gateways.find((x) => x.id === id);
+  if (g === undefined) throw new Error("no saved gateway has this id");
+  if (greeted) g.greeted = true;
+  else delete g.greeted;
+  write(home, next);
 }
 
 /** Forget a saved gateway and its key. Removing the active one makes the first left active. */
