@@ -20,7 +20,7 @@ The human decides from the phone as well as from the PC, and every channel lands
 | M6-C | One inbox | Webhooks and one inbox for all channels | Every channel lands in one list | ✅ done | P6-040 to P6-047 |
 | M6-D | Bots registry and capture | One profile format for bots; photo, link, voice and screenshot sorted into the right project | A capture reaches the right project | ✅ done | P6-060 to P6-068 |
 | M6-F | Self-repair and shared learning | ZenArch reconnects, repairs itself, checks the result, learns from it, and shares a repair with your consent | Each fault of the list comes back or asks, with an incident | ✅ done | P6-090 to P6-107, P6-109, P6-110 |
-| M6-G | Connect first | ZenArch finds the models on your computer, connects in one click, says hello, checks itself and stays connected | A new person gets a first reply without help | 🔨 doing | P6-125 to P6-138 |
+| M6-G | Connect first | ZenArch finds the models on your computer, connects in one click, says hello, checks itself and stays connected | A new person gets a first reply without help | 🔨 doing | P6-125 to P6-147 |
 | M6-E | Phase exit | One real day decided from the phone, then the release | The exit condition passes | 🔨 doing | P6-080 to P6-081 |
 
 ## Exit condition
