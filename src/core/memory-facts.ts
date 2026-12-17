@@ -24,6 +24,7 @@ export function parseSource(text: string): Source | undefined {
     try {
       return new URL(text).protocol === "https:" ? { kind: "url", ref: text } : undefined;
     } catch {
+      // silent: text that is not a URL is not a URL fact
       return undefined;
     }
   }

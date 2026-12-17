@@ -4,6 +4,7 @@
 import { alertsFromSitrep } from "../core/attention.ts";
 import { countPushable, urgencyOf } from "../core/push-attention.ts";
 import type { Counted } from "../core/push-attention.ts";
+import { clearProblem, reportProblem } from "../core/problem-log.ts";
 import { faultAlerts } from "../core/health-notices.ts";
 import { ProblemLog } from "../core/problem-log.ts";
 import { readQuiet } from "../core/quiet-hours.ts";
@@ -66,7 +67,7 @@ export function startPushWatch(home: string, options: PushWatchOptions = {}): { 
   const timer = setInterval(() => {
     if (busy) return;
     busy = true;
-    watch.tick().catch(() => undefined).finally(() => { busy = false; });
+    watch.tick().then(() => void clearProblem("ZEN-PUSH-01"), () => void reportProblem("ZEN-PUSH-01")).finally(() => { busy = false; });
   }, options.everyMs ?? TICK_MS);
   timer.unref();
   return { stop: () => clearInterval(timer) };

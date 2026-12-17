@@ -45,6 +45,7 @@ export function extractRateLimits(text) {
     const limits = parsed?.rate_limits;
     return limits !== null && typeof limits === "object" && !Array.isArray(limits) ? limits : undefined;
   } catch {
+    // silent: no readable limits file: none are shown
     return undefined;
   }
 }
@@ -84,6 +85,7 @@ export function extractSessionLine(text) {
     const costUsd = cost !== undefined && cost >= 0 && cost < 1e6 ? cost : undefined;
     return { session: p.session_id, line: { model, effort, contextPct: used, contextSize: size, cacheWarm: warm, cacheExpiresAt: expires, costUsd } };
   } catch {
+    // silent: a line that cannot be read is not saved; the status line must never break
     return undefined;
   }
 }
@@ -170,6 +172,7 @@ export function runUserCommand(command, input) {
         size += chunk.length;
       });
     } catch {
+      // silent: a status line command that cannot start is skipped (finish); the status line must never break
       finish();
     }
   });
@@ -181,7 +184,7 @@ function killTree(child) {
     if (process.platform === "win32") spawnSync("taskkill", ["/pid", String(child.pid), "/t", "/f"], { stdio: "ignore", windowsHide: true });
     else process.kill(-child.pid, "SIGKILL");
   } catch {
-    // Already gone.
+    // silent: already gone.
   }
 }
 
@@ -204,7 +207,7 @@ async function main() {
     if (home !== undefined && limits !== undefined) saveRateLimits(home, limits);
     if (home !== undefined && line !== undefined) saveSessionLine(home, line.session, line.line);
   } catch {
-    // The user's line matters more than our copy of the numbers.
+    // silent: the user's line matters more than our copy of the numbers.
   }
   const out = await runUserCommand(process.env.ZENARCH_STATUSLINE_CMD, input);
   if (out.length > 0) process.stdout.write(out);

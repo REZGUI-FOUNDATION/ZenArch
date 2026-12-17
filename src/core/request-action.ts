@@ -145,7 +145,7 @@ export async function requestAction(input: unknown, ctx: ActionContext): Promise
     try {
       write("action.fail", env.target, { ...base, why });
     } catch {
-      // The failure stands even when the audit log cannot take the second line.
+      // silent: the failure stands even when the audit log cannot take the second line.
     }
     return { outcome: "failed", rule: verdict.rule, why };
   }

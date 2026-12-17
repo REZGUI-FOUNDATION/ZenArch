@@ -1,5 +1,6 @@
 // zenarch backup <folder> and zenarch restore <backup folder> --yes (task P4-048, docs/design/P4-007-backup-forget.md).
 // backup only reads the data home; restore shows what it would do and writes only with --yes.
+import { codeLine } from "../core/problems.ts";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { backupHome } from "../core/backup.ts";
@@ -30,6 +31,7 @@ export function runBackup(args: string[], io: Io, waiter: Waiter = terminalWaite
   }
   if (!existsSync(p.home)) {
     io.err(`No ZenArch data at ${p.home}.`);
+    io.err(codeLine("ZEN-BACKUP-01", "zenarch doctor"));
     return 1;
   }
   try {
@@ -46,6 +48,7 @@ export function runBackup(args: string[], io: Io, waiter: Waiter = terminalWaite
     return 0;
   } catch (e) {
     io.err(`Backup failed: ${(e as Error).message}`);
+    io.err(codeLine("ZEN-BACKUP-01", "zenarch doctor"));
     return 1;
   }
 }
@@ -56,8 +59,10 @@ export function runRestore(args: string[], io: Io): number {
     io.err("Usage: zenarch restore <backup folder> [--yes] [--home <dir>]");
     return 2;
   }
+  let checked = false;
   try {
     const manifest = checkBackup(p.target!);
+    checked = true;
     if (!p.yes) {
       io.out(`Backup of ${manifest.createdAt}: ${manifest.files.length} files, all checked. Restoring moves ${p.home} aside first. Nothing written; run again with --yes.`);
       return 0;
@@ -67,6 +72,8 @@ export function runRestore(args: string[], io: Io): number {
     return 0;
   } catch (e) {
     io.err(`Restore refused: ${(e as Error).message}`);
+    // A backup that did not pass its check is damaged or unsafe; one that passed and still failed is a restore that failed.
+    io.err(checked ? codeLine("ZEN-BACKUP-02", "zenarch backup <folder>") : codeLine("ZEN-BACKUP-03", "zenarch backup <folder>"));
     return 1;
   }
 }

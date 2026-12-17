@@ -122,6 +122,7 @@ export function readCapture(home: string, id: unknown): Capture | undefined {
     if (c.id !== id || !CAPTURE_KINDS.includes(c.kind) || typeof c.at !== "string") return undefined;
     return c;
   } catch {
+    // silent: one damaged capture record is left out of the list; the others are listed
     return undefined;
   }
 }

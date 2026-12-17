@@ -36,6 +36,7 @@ export function sessionFolder(home: string, session: string): string | undefined
   try {
     return statSync(cwd).isDirectory() ? cwd : undefined;
   } catch {
+    // silent: a folder that cannot be read is not a folder to open
     return undefined;
   }
 }

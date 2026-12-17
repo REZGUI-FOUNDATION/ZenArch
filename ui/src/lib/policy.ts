@@ -18,6 +18,7 @@ export function parsePolicyView(v: unknown): PolicyView | undefined {
 async function call(init?: RequestInit, doFetch: typeof fetch = fetch): Promise<PolicyResult> {
   try {
     const res = await doFetch("/api/policy", { cache: "no-store", credentials: "same-origin", ...init });
+    // silent: a body that cannot be read is judged by the HTTP status just after
     const body = (await res.json().catch(() => undefined)) as unknown;
     const view = res.ok ? parsePolicyView(body) : undefined;
     if (view) return { ok: true, view };

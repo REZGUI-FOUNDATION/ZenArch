@@ -4,6 +4,7 @@
 import { loopbackUrl } from "../adapters/openclaw/client.ts";
 import { LIMITS } from "../core/guardian.ts";
 import { ensureHome, zenarchHome } from "../core/paths.ts";
+import { codeLine } from "../core/problems.ts";
 import { guardProcess } from "../server/crash-guard.ts";
 import { serve, TOKEN_ENV } from "../server/serve.ts";
 import { candidatePorts, findRunning, portFree, removeServerFile, stableToken, startUrlFor, writeServerFile } from "../server/server-file.ts";
@@ -70,6 +71,7 @@ export async function runServe(args: string[], io: Io): Promise<number> {
   if (chosen === undefined) {
     const why = port === undefined ? say("portsBusy") : say("portBusy", String(port));
     io.err(why);
+    io.err(codeLine("ZEN-SERVE-02", "zenarch --port <n>"));
     if (open) showStartError(home, why);
     return 1;
   }
@@ -80,13 +82,17 @@ export async function runServe(args: string[], io: Io): Promise<number> {
     // Started from the icon or at login: no terminal shows this, so the browser does (#169).
     // With a guardian it may start on the next try; the guardian says so when it gives up.
     if (open && !isGuarded()) showStartError(home, (e as Error).message);
+    io.err(codeLine("ZEN-SERVE-03", "zenarch restart"));
     throw e;
   }
   const server = running.server;
   const unguard = guardProcess(); // an error nobody caught is recorded (P6-140); a promise does not stop the server, an exception ends it with code 1
   writeServerFile(home, { pid: process.pid, port: server.port, token: server.token, version: version() });
   await tell({ t: "ready", port: server.port });
-  if (port === undefined && server.port !== 3700) io.out(`Port 3700 is busy (another program), so ZenArch uses ${server.port}.`);
+  if (port === undefined && server.port !== 3700) {
+    io.out(`Port 3700 is busy (another program), so ZenArch uses ${server.port}.`);
+    running.problems.report("ZEN-SERVE-01", { detail: server.port });
+  }
   io.out(`ZenArch is running. Open this once:\n  ${server.startUrl}\nPress Ctrl+C to stop.`);
   if (!hasEvents(home)) {
     io.out(`\nNo agent data yet in ${home}.\n  See it with fake data:      zenarch demo\n  Connect Claude Code:        zenarch setup`);

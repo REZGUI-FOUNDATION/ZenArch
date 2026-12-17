@@ -32,7 +32,7 @@ export function recordFault(home: string, f: ServerFault, result: FaultResult, a
     try {
       new AuditLog(home).append({ actor: f.human === true ? "board" : "zenarch:guardian", action: result === "started" ? "guardian.restart" : "guardian.gave-up", target: "server", detail: { incident: f.incident, try: f.try, cause: f.cause } }, { at });
     } catch {
-      // The audit log has its own check and its own repair.
+      // silent: the audit log has its own check and its own repair.
     }
   }
   writeIncident(

@@ -73,6 +73,7 @@ export class AutoShare {
 
   /** Send what may be sent now, one at a time. Called after each round of the checks. Never throws. */
   tick(): Promise<void> {
+    // silent: every sending keeps its own state and record; a failed pass is tried again at the next round
     this.#running ??= this.#all().catch(() => undefined).finally(() => (this.#running = undefined));
     return this.#running;
   }
@@ -130,6 +131,6 @@ export function closeCutSendings(home: string): void {
   try {
     for (const s of loadShare(home).sent.filter((x) => x.state === "sending")) keepSent(home, { ...s, state: "unknown" });
   } catch {
-    // a damaged document is the matter of its own check
+    // silent: a damaged document is the matter of its own check
   }
 }

@@ -11,6 +11,7 @@ export function parseGodmode(v: unknown): boolean | undefined {
 async function call(init?: RequestInit, doFetch: typeof fetch = fetch): Promise<ModeResult> {
   try {
     const res = await doFetch("/api/policy", { cache: "no-store", credentials: "same-origin", ...init });
+    // silent: a body that cannot be read is judged by the HTTP status just after
     const body = (await res.json().catch(() => undefined)) as unknown;
     const godmode = res.ok ? parseGodmode(body) : undefined;
     if (godmode !== undefined) return { ok: true, godmode };

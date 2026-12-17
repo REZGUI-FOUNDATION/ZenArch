@@ -54,7 +54,7 @@ function inFile(file: string, max: number): { records: JournalRecord[]; bytes: n
         const r = JSON.parse(buffer.toString("utf8", buffer.lastIndexOf(10, at) + 1, end)) as JournalRecord;
         if (r.type === INCIDENT && !Number.isNaN(Date.parse(r.ts)) && shape.safeParse(r.data).success) records.push(r);
       } catch {
-        // a broken or cut line
+        // silent: a broken or cut line
       }
       at = buffer.indexOf(MARK, end);
     }

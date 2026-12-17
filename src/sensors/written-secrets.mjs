@@ -31,6 +31,7 @@ export function secretKinds(file) {
     if (buf.subarray(0, 8192).includes(0)) return undefined;
     return Object.keys(redact(buf.toString("utf8")).found).sort();
   } catch {
+    // silent: a file that cannot be read is not scanned; the hook fails open
     return undefined;
   } finally {
     if (fd !== undefined) closeSync(fd);

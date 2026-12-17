@@ -49,6 +49,7 @@ export function parseRecord(line: string): ControlRecord | undefined {
   try {
     v = JSON.parse(line);
   } catch {
+    // silent: a line that is not a record gives undefined; the reader counts it as damaged
     return undefined;
   }
   if (typeof v !== "object" || v === null) return undefined;
@@ -129,6 +130,7 @@ export function parseDoc(text: string): object | undefined {
     const value: unknown = JSON.parse(text);
     return typeof value === "object" && value !== null && !Array.isArray(value) ? value : undefined;
   } catch {
+    // silent: text that is not one JSON object gives undefined; every caller treats it as damaged (DamagedDocument)
     return undefined;
   }
 }

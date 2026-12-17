@@ -23,6 +23,6 @@ export function beep(): void {
     osc.start(t0);
     osc.stop(t0 + 0.16);
   } catch {
-    // no audio available: stay silent
+    // silent: no audio available: stay silent
   }
 }

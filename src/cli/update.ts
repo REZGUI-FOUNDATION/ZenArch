@@ -1,4 +1,5 @@
 // zenarch update: check the npm registry for a newer version, only when asked (#111).
+import { codeLine } from "../core/problems.ts";
 import { compareVersions, fetchLatest, logRollback, npmInstall, readUpdateConfig, writeUpdateConfig, type UpdateMode } from "../core/update.ts";
 import { ensureHome, zenarchHome } from "../core/paths.ts";
 import { version, type Io } from "./main.ts";
@@ -47,6 +48,7 @@ export async function runUpdate(args: string[], io: Io, deps: UpdateDeps = {}): 
     latest = await (deps.waiter ?? terminalWaiter()).during("Checking for a newer version", () => fetchLatest(deps.fetch), "The registry is slow to answer.");
   } catch (e) {
     io.err(`Could not check for updates: ${(e as Error).message}.`);
+    io.err(codeLine("ZEN-UPD-01", "zenarch update"));
     return 1;
   }
   writeUpdateConfig(home, { ...readUpdateConfig(home), lastCheck: now().toISOString(), latest });
@@ -62,5 +64,6 @@ export async function runUpdate(args: string[], io: Io, deps: UpdateDeps = {}): 
   io.out(`Installing ZenArch ${latest}. To go back: ${rollback}`);
   const code = await (deps.install ?? (() => npmInstall()))();
   if (code !== 0) io.err(`npm exited with code ${code}`);
+  if (code !== 0) io.err(codeLine("ZEN-UPD-02", "zenarch doctor"));
   return code === 0 ? 0 : 1;
 }

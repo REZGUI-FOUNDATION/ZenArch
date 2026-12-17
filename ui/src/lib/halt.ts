@@ -12,6 +12,7 @@ export function parseHalt(v: unknown): boolean | undefined {
 async function call(path: string, init?: RequestInit, doFetch: typeof fetch = fetch): Promise<HaltResult> {
   try {
     const res = await doFetch(path, { cache: "no-store", credentials: "same-origin", ...init });
+    // silent: a body that cannot be read is judged by the HTTP status just after
     const body = (await res.json().catch(() => undefined)) as unknown;
     const halted = res.ok ? parseHalt(body) : undefined;
     if (halted !== undefined) return { ok: true, halted, ...((body as { resumeOnPc?: unknown }).resumeOnPc === true ? { resumeOnPc: true } : {}) };

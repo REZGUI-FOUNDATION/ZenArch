@@ -31,6 +31,7 @@ export function readRateLimits(home: string): unknown {
   try {
     return JSON.parse(readFileSync(file, "utf8"));
   } catch {
+    // silent: no readable file: the report shows that piece as absent
     return undefined;
   }
 }
@@ -42,6 +43,7 @@ export function readSessionLine(home: string, session: string): unknown {
   try {
     return JSON.parse(readFileSync(file, "utf8"));
   } catch {
+    // silent: no readable file: the report shows that piece as absent
     return undefined;
   }
 }

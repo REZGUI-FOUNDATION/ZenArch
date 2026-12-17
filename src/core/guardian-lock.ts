@@ -20,7 +20,7 @@ export function pipePath(home: string, platform: NodeJS.Platform = process.platf
   try {
     real = realpathSync.native(real); // a short name or a link must not give a second guardian
   } catch {
-    // No data home yet.
+    // silent: no data home yet.
   }
   const id = createHash("sha256").update(platform === "win32" ? real.toLowerCase() : real).digest("hex").slice(0, 32);
   if (platform === "win32") return `\\\\.\\pipe\\zenarch-guardian-${id}`;
@@ -116,7 +116,7 @@ async function takeOver(server: Server, where: string): Promise<boolean> {
   try {
     if (Date.now() - statSync(guard).mtimeMs > TAKEOVER_STALE_MS) rmSync(guard, { force: true });
   } catch {
-    // Nobody is replacing it.
+    // silent: nobody is replacing it.
   }
   try {
     writeFileSync(guard, "", { flag: "wx", mode: 0o600 });

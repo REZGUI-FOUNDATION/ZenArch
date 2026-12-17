@@ -22,6 +22,7 @@ export function keepCopy(home: string, name: string, text: string): void {
     writeFileSync(`${file}.tmp`, text, { mode: 0o600 });
     replaceFile(`${file}.tmp`, file);
   } catch {
+    // silent: when the new copy cannot be kept, the old copy must not stand for it: it is removed
     rmSync(file, { force: true });
   }
 }
@@ -34,6 +35,7 @@ export function readCopy(home: string, name: string): { text: string; value: obj
     const value = parseDoc(text);
     return value === undefined ? undefined : { text, value, at: statSync(file).mtime };
   } catch {
+    // silent: no readable good copy: the caller treats it as none, and the repair says so
     return undefined;
   }
 }
@@ -54,7 +56,7 @@ export function keepCopies(home: string): number {
       keepCopy(home, name, text);
       kept += 1;
     } catch {
-      // one file that cannot be read does not stop the others
+      // silent: one file that cannot be read does not stop the others
     }
   }
   return kept;

@@ -17,7 +17,7 @@ function note(kind: string, e: unknown): string {
   try {
     sink.write(redact(`[${kind} ${ref}] ZEN-CORE-01 ${e instanceof Error ? (e.stack ?? e.message) : "a value that is not an error was thrown"}`).text);
   } catch {
-    // the log is closed: the register has it
+    // silent: the log is closed: the register has it
   }
   return ref;
 }

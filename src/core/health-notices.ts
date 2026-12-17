@@ -44,7 +44,7 @@ export class HealthNotices {
     try {
       this.#observe(parts);
     } catch {
-      // the checks go on, and the next round looks again
+      // silent: the checks go on, and the next round looks again
     }
   }
 

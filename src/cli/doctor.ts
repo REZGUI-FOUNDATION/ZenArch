@@ -1,4 +1,5 @@
 // zenarch doctor: a one-screen check of what ZenArch needs (#111). Read only; it changes nothing.
+import { codeLine } from "../core/problems.ts";
 import { existsSync, readdirSync } from "node:fs";
 import { createServer } from "node:net";
 import path from "node:path";
@@ -45,6 +46,9 @@ function sensorDetail(e: SensorEntries, settings: string): string {
   return `${e.missing} of ${e.expected} are missing: zenarch setup`;
 }
 
+/** The code of the first check that is not ok (P6-143). Node.js and the built screen are what the server needs to start. */
+const doctorCode = (name: string): string => (name === "Sensor files" ? "ZEN-SENS-03" : name === "Data home access" ? "ZEN-SERVE-06" : "ZEN-SERVE-07");
+
 export async function runDoctor(args: string[], io: Io): Promise<number> {
   if (args.length > 0) {
     io.err("Usage: zenarch doctor");
@@ -70,5 +74,6 @@ export async function runDoctor(args: string[], io: Io): Promise<number> {
   for (const c of checks) io.out(`${c.ok ? "ok  " : "warn"}  ${c.name.padEnd(20)}${c.detail}`);
   const bad = checks.filter((c) => !c.ok && c.name !== "Claude Code sensors" && c.name !== "Port");
   io.out(bad.length === 0 ? "\nZenArch is ready. Try: zenarch demo" : `\n${bad.length} problem(s) above. To see what ZenArch can repair: zenarch repair`);
+  if (bad.length > 0) io.out(codeLine(doctorCode(bad[0]!.name), "zenarch repair"));
   return bad.length === 0 ? 0 : 1;
 }

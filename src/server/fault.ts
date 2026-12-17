@@ -16,7 +16,7 @@ function toLog(line: string): void {
   try {
     sink.write(redact(line).text);
   } catch {
-    // a closed log is not a reason to fail the answer
+    // silent: a closed log is not a reason to fail the answer
   }
 }
 

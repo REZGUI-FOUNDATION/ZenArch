@@ -207,7 +207,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   try {
     ensureWatchStart(options.home);
   } catch {
-    // the hook reads a missing document as watching; the next start tries again
+    // silent: the hook reads a missing document as watching; the next start tries again
   }
   // Recurring tasks (P3-015): due tasks are created once a minute while the server runs, each audited.
   const schedulerAudit = new AuditLog(options.home);

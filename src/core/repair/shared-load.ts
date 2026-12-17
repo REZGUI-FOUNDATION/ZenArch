@@ -37,6 +37,7 @@ export function loadShared(dir: string = SHARED_DIR, taken: ReadonlySet<string> 
     try {
       names = readdirSync(path.join(dir, part)).sort();
     } catch {
+      // silent: no folder for this part: nothing to load
       continue; // no folder for this part
     }
     for (const name of names) {
@@ -54,6 +55,7 @@ export function loadShared(dir: string = SHARED_DIR, taken: ReadonlySet<string> 
           else out.repairs.push(repair);
         }
       } catch {
+        // silent: bad() records the file as refused and the Health page lists it
         bad("the file cannot be read");
       }
     }

@@ -12,6 +12,7 @@ function read(file: string): string | undefined {
   try {
     return readFileSync(file, "utf8");
   } catch {
+    // silent: no readable .git file: no branch is shown
     return undefined;
   }
 }
@@ -23,6 +24,7 @@ function gitDirOf(dir: string): string | undefined {
   try {
     isDir = statSync(dotGit).isDirectory();
   } catch {
+    // silent: no .git here: no branch is shown
     return undefined;
   }
   if (isDir) return dotGit;

@@ -162,7 +162,7 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
       w.on("error", () => undefined);
       watchers.push(w);
     } catch {
-      // the poll below still sees the change
+      // silent: the poll below still sees the change
     }
   }
   // The poll catches what the watchers miss (network drives, some editors) and is the fallback.
@@ -173,6 +173,7 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
     const now = both();
     if (now !== last) { last = now; coalescer.poke(); }
     // A card that nobody waits for goes first, so the change below is seen in the same round.
+    // silent: the next poll, one second later, tries again
     try { endMovedOn(home); } catch { /* the next round tries again */ }
     const nowDecisions = decisionDirs.map(fingerprint).join("#");
     if (nowDecisions !== lastDecisions) { lastDecisions = nowDecisions; decided.poke(); }

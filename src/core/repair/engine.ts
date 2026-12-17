@@ -206,6 +206,7 @@ export class RepairEngine {
 
   #queue<T>(work: () => Promise<T>): Promise<T> {
     const next = this.#running.then(work).finally(() => this.onRound());
+    // silent: the error goes to the caller through `next`; this copy only keeps the queue going
     this.#running = next.catch(() => undefined);
     return next;
   }
@@ -323,7 +324,7 @@ export class RepairEngine {
         undo.push(await this.#steps[name]!({ ...this.#ctx, part: p.part }));
         ok = true;
       } catch {
-        // the next lines put back what the earlier steps changed
+        // silent: the next lines put back what the earlier steps changed
       }
       steps.push({ step: name, ok, ms: Math.round(performance.now() - t0) });
       if (!ok) break;

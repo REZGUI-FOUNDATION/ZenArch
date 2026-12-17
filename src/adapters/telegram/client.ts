@@ -24,6 +24,7 @@ async function call(base: string, token: string, method: string, init: RequestIn
     ...rest, redirect: "error", ...(signal === undefined ? {} : { signal }),
     ...(json === undefined ? {} : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(json) }),
   }).catch(() => { throw new Error(`Telegram ${method}: no answer`); });
+  // silent: a body that cannot be read counts as a failed call on the next line, which throws
   const body = (await res.json().catch(() => undefined)) as { ok?: unknown; result?: unknown } | undefined;
   if (!res.ok || body?.ok !== true) throw new Error(`Telegram ${method}: HTTP ${res.status}`);
   return body.result;

@@ -38,6 +38,6 @@ export function auditHeld(home: string, destination: Destination, held: { label:
   try {
     new AuditLog(home).append({ actor: "zenarch", action: "send.held", target: destination.id, detail: { level: held.label.level, reason: held.label.reason, ...detail } }, at === undefined ? {} : { at });
   } catch {
-    // The hold already happened; only its record is lost.
+    // silent: the hold already happened; only its record is lost.
   }
 }

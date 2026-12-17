@@ -24,7 +24,7 @@ function writePrivate(file: string, text: string): void {
   try {
     chmodSync(file, 0o600);
   } catch {
-    // Windows: the home folder's own permissions protect it.
+    // silent: windows: the home folder's own permissions protect it.
   }
 }
 
@@ -35,7 +35,7 @@ export function stableToken(home: string): string {
     const t = readFileSync(file, "utf8").trim();
     if (TOKEN_RE.test(t)) return t;
   } catch {
-    // Missing: create it below.
+    // silent: missing: create it below.
   }
   const t = randomBytes(32).toString("base64url");
   writePrivate(file, `${t}\n`);
@@ -48,6 +48,7 @@ export function readTokenFile(home: string): string | undefined {
     const t = readFileSync(path.join(home, TOKEN_FILE), "utf8").trim();
     return TOKEN_RE.test(t) ? t : undefined;
   } catch {
+    // silent: no readable token file: the caller makes a new token
     return undefined;
   }
 }
@@ -80,7 +81,7 @@ export function liveTokenReader(home: string, start: string): () => string {
         cached = readTokenFile(home) ?? cached; // a damaged file never brings an older token back
       }
     } catch {
-      // no file: the start token stands
+      // silent: no file: the start token stands
     }
     return cached;
   };
@@ -103,7 +104,7 @@ export function readServerFile(home: string): ServerInfo | undefined {
       return { pid: v.pid!, port: v.port!, token: v.token, version: typeof v.version === "string" ? v.version : "" };
     }
   } catch {
-    // Missing or broken: no running server known.
+    // silent: missing or broken: no running server known.
   }
   return undefined;
 }
@@ -125,6 +126,7 @@ export async function findRunning(home: string, fetchImpl: typeof fetch = fetch)
     await res.body?.cancel();
     return res.ok || res.headers.has(SAFE_HEADER) ? info : undefined; // the safe page (P6-094) is ZenArch too: open it
   } catch {
+    // silent: a server that does not answer is not running: the caller starts one or says so
     return undefined;
   }
 }

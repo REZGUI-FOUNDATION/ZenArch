@@ -63,6 +63,9 @@ export const ROWS: readonly Row[] = [
   ["ZEN-GUARD-01", "info", "open-health", "The server stopped by itself and was started again.", "توقف الخادم من تلقاء نفسه وأُعيد تشغيله.", "The guardian started it. The Health page shows the incident.", "شغّله الحارس من جديد. تعرض صفحة الصحة الحادثة."],
   ["ZEN-GUARD-02", "info", "open-health", "The server froze and was started again.", "تجمّد الخادم وأُعيد تشغيله.", "The guardian started it. The Health page shows the incident.", "شغّله الحارس من جديد. تعرض صفحة الصحة الحادثة."],
   ["ZEN-GUARD-03", "broken", "restart", "The server does not stay up, so ZenArch shows a safe page.", "الخادم لا يبقى يعمل، فيعرض ZenArch صفحة آمنة.", "The guardian stopped trying. The safe page shows the end of the log and a Retry button.", "كفّ الحارس عن المحاولة. تعرض الصفحة الآمنة آخر السجل وزر إعادة المحاولة."],
+  ["ZEN-SERVE-05", "broken", "none", "ZenArch could not stop the server that is running.", "تعذّر على ZenArch إيقاف الخادم الذي يعمل.", "Nothing was restarted. Stop it by hand, then start ZenArch again.", "لم يُعد تشغيل شيء. أوقفه بيدك ثم شغّل ZenArch من جديد."],
+  ["ZEN-SERVE-06", "weak", "none", "Other accounts on this PC can read the data folder of ZenArch.", "حسابات أخرى في هذا الجهاز تستطيع قراءة مجلد بيانات ZenArch.", "ZenArch changes nothing. Remove them in the Security tab of the folder, or choose a private folder with ZENARCH_HOME.", "لا يغيّر ZenArch شيئاً. أزلها من تبويب الأمان في المجلد أو اختر مجلداً خاصاً بالمتغير ZENARCH_HOME."],
+  ["ZEN-SERVE-07", "broken", "none", "This PC lacks what ZenArch needs to start: Node.js 24 or newer, or the built screen.", "ينقص هذا الجهاز ما يحتاجه ZenArch ليبدأ: Node.js 24 أو أحدث، أو الشاشة المبنية.", "Update Node.js or install ZenArch again, then run the check again.", "حدّث Node.js أو ثبّت ZenArch من جديد ثم أعد الفحص."],
   // Updates.
   ["ZEN-UPD-01", "weak", "retry", "ZenArch could not look for a new version.", "تعذّر على ZenArch أن يبحث عن نسخة جديدة.", "The version you have goes on working. Try again later.", "تتابع النسخة التي عندك عملها. حاول لاحقاً."],
   ["ZEN-UPD-02", "weak", "retry", "The update could not be installed.", "تعذّر تثبيت التحديث.", "The version you have is kept. The command to go back is in update.log.", "بقيت النسخة التي عندك. أمر الرجوع موجود في update.log."],
@@ -80,7 +83,7 @@ export const ROWS: readonly Row[] = [
   ["ZEN-CAP-02", "weak", "none", "The file was refused: it is too big or of a kind ZenArch does not take.", "رُفض الملف: إما أنه كبير جداً أو من نوع لا يقبله ZenArch.", "Nothing was stored. Choose a smaller file or another kind.", "لم يُخزَّن شيء. اختر ملفاً أصغر أو من نوع آخر."],
   ["ZEN-CAP-03", "weak", "retry", "A capture could not be sorted.", "تعذّر ترتيب اللقطة.", "It stays in the inbox. Try again.", "تبقى في الوارد. حاول مرة أخرى."],
   ["ZEN-TASK-01", "weak", "retry", "A task could not be saved.", "تعذّر حفظ المهمة.", "The task is as it was. Try again.", "المهمة كما كانت. حاول مرة أخرى."],
-  ["ZEN-TASK-02", "weak", "open-health", "A recurring task could not be created at its time.", "تعذّر إنشاء مهمة متكررة في وقتها.", "ZenArch tries again at the next minute and writes the fault in the audit log.", "يحاول ZenArch مرة أخرى في الدقيقة التالية ويكتب الخلل في سجل التدقيق."],
+  ["ZEN-TASK-02", "weak", "open-health", "A recurring task could not be created at its time.", "تعذّر إنشاء مهمة متكررة في وقتها.", "ZenArch tries again at the next minute.", "يحاول ZenArch مرة أخرى في الدقيقة التالية."],
   ["ZEN-RECIPE-01", "weak", "retry", "A recipe could not be run.", "تعذّر تشغيل وصفة.", "Nothing that it started is left half done. Try again.", "لا يبقى شيء مما بدأته ناقصاً. حاول مرة أخرى."],
   ["ZEN-RECIPE-02", "weak", "none", "A recipe file cannot be read.", "تعذّرت قراءة ملف وصفة.", "ZenArch skips it. Check the file.", "يتجاوزه ZenArch. افحص الملف."],
   // Backup and restore.
@@ -91,5 +94,6 @@ export const ROWS: readonly Row[] = [
   ["ZEN-REPAIR-01", "info", "none", "A part was repaired by ZenArch by itself.", "أصلح ZenArch جزءاً من تلقاء نفسه.", "Nothing to do. The Health page shows what was done.", "لا شيء مطلوب. تعرض صفحة الصحة ما جرى."],
   ["ZEN-REPAIR-02", "weak", "open-health", "A repair waits for your yes.", "إصلاح ينتظر موافقتك.", "ZenArch changes nothing until you answer.", "لا يغيّر ZenArch شيئاً حتى تجيب."],
   ["ZEN-REPAIR-03", "weak", "open-health", "ZenArch set a part aside after its repairs did not work.", "وضع ZenArch جزءاً جانباً بعد أن فشلت إصلاحاته.", "It stops trying that part. Retry it on the Health page.", "كفّ عن محاولة هذا الجزء. أعد المحاولة من صفحة الصحة."],
+  ["ZEN-REPAIR-05", "weak", "restart", "The repair could not be run through the server.", "تعذّر تشغيل الإصلاح عبر الخادم.", "Nothing was repaired, so that no second engine runs beside the server. Restart ZenArch, then try again.", "لم يُصلَح شيء كي لا يعمل محرك ثانٍ بجانب الخادم. أعد تشغيل ZenArch ثم حاول مرة أخرى."],
   ["ZEN-REPAIR-04", "broken", "open-health", "A repair failed and could not put everything back.", "فشل إصلاح ولم يستطع إعادة كل شيء كما كان.", "ZenArch stopped. Look at the incident on the Health page.", "توقف ZenArch. انظر إلى الحادثة في صفحة الصحة."],
 ];

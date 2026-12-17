@@ -18,6 +18,7 @@ export function auditBetween(home: string, from: Date, to: Date): AuditEntry[] {
       try {
         entry = JSON.parse(text) as AuditEntry;
       } catch {
+        // silent: a damaged audit line is skipped here; `zenarch audit` and the audit check name it
         continue;
       }
       const t = Date.parse(entry.ts);

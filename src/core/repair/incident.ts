@@ -54,7 +54,7 @@ export function writeIncident(home: string, data: Incident, at: Date): void {
   try {
     new Journal(home).append(INCIDENT, data, { source: "zenarch", at });
   } catch {
-    // a full disk or a closed folder: the checks say so by themselves
+    // silent: a full disk or a closed folder: the checks say so by themselves
   }
 }
 

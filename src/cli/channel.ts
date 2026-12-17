@@ -49,6 +49,7 @@ function readJson(file: string): Json | undefined {
     const v: unknown = JSON.parse(readFileSync(file, "utf8"));
     return isObject(v) ? v : undefined;
   } catch {
+    // silent: a missing or damaged file reads as absent
     return undefined;
   }
 }

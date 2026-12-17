@@ -68,6 +68,7 @@ export function classifyComputer(tool, input, hosts = {}, tools = TOOLS) {
   const read = typeof tool === "string" && Object.hasOwn(tools, tool) ? tools[tool] : undefined;
   if (typeof read !== "function") return undefined;
   let action;
+  // silent: an input that cannot be read is classified as an action the table does not know
   try { action = read(input); } catch { action = undefined; }
   return classifyAction(action ?? {}, hosts);
 }

@@ -132,6 +132,7 @@ export function readUpload(home: string, session: string, id: unknown): Upload |
     const p = resolveInside(home, `${ROOT}/${session}/${file}`);
     return existsSync(p) ? { id, name, size, kind, mime, path: p, at } : undefined;
   } catch {
+    // silent: an upload with no readable metadata is left out of the list
     return undefined;
   }
 }

@@ -70,6 +70,11 @@ A part that flaps stays listed, but a fall within 10 minutes of its last return 
 
 What may interrupt you is decided by the attention level and the quiet hours ([P2 decisions](design/P2-decisions.md)): a broken part counts as "important" for the phone push, a weak part and an info line never push, and the quiet hours hold the push as for any alert. They never decide whether the page lists a problem.
 
+### In the terminal and in the docs
+An error printed by `zenarch start`, `restart`, `repair`, `doctor`, `update`, `setup`, `backup` or `restore` ends with its code and what to type next, for example `ZEN-BACKUP-01: <what ZenArch does> Type: zenarch doctor`. The exit codes and the `--json` output are the same as before. Every code, with its sentence, is in [problems.md](problems.md), which a script makes from the table.
+
+A `catch` that drops its error is refused by `npm test` (`scripts/silent-catch.mjs`), unless the line `// silent: <reason>` is in it or just above it. Where a person started the action or sees the part, the catch reports a code instead.
+
 ## How to turn it off
 | To stop | Do this |
 |---|---|

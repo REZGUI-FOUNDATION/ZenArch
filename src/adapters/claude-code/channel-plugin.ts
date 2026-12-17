@@ -36,6 +36,7 @@ function readFile(file: string): string | undefined {
   try {
     return readFileSync(file, "utf8");
   } catch {
+    // silent: a missing or unreadable file reads as nothing, as for any optional file
     return undefined;
   }
 }
@@ -46,6 +47,7 @@ function parse(text: string | undefined): Json | undefined {
     const v: unknown = JSON.parse(text);
     return isObject(v) ? v : undefined;
   } catch {
+    // silent: text that is not a JSON object reads as nothing; the caller treats it as not set
     return undefined;
   }
 }

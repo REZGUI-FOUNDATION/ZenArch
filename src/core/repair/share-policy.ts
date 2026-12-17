@@ -27,7 +27,7 @@ export function decideShare(home: string, a: ActionEnvelope): PolicyDecision {
   try {
     always = loadShare(home).mode === "always";
   } catch {
-    // damaged: no standing yes
+    // silent: damaged: no standing yes
   }
   return always ? say("allow", "share-always", "Allowed: you chose to always share a repair that passed every check.") : say("ask", "share", "Asks: a repair is shared only with your yes.");
 }

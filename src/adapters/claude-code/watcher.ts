@@ -67,6 +67,7 @@ function listTranscripts(projectsDir: string): { items: Transcript[]; mtimes: Ma
   try {
     projects = readdirSync(projectsDir, { withFileTypes: true });
   } catch {
+    // silent: a projects folder that cannot be listed has nothing to watch; the next scan looks again
     return undefined;
   }
   for (const dir of projects) {
@@ -77,6 +78,7 @@ function listTranscripts(projectsDir: string): { items: Transcript[]; mtimes: Ma
         .filter((f) => f.isFile())
         .map((f) => f.name);
     } catch {
+      // silent: a project folder that vanished or cannot be listed is skipped; the next scan looks again
       continue;
     }
     for (const name of names) {
@@ -85,6 +87,7 @@ function listTranscripts(projectsDir: string): { items: Transcript[]; mtimes: Ma
       try {
         mtimes.set(file, statSync(file).mtimeMs);
       } catch {
+        // silent: a transcript that vanished between the listing and the stat is skipped
         continue;
       }
       items.push({ file, project: dir.name, session: name.slice(0, -".jsonl".length) });
@@ -99,6 +102,7 @@ function toEntry(t: Transcript, line: { offset: number; bytes: number; text: str
   try {
     parsed = JSON.parse(line.text);
   } catch {
+    // silent: a line that is not JSON is kept as an unparsed entry just below, not lost
     parsed = undefined;
   }
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
@@ -159,7 +163,7 @@ export class SessionWatcher {
           const size = statSync(t.file).size;
           store.set(t.file, { offset: size, size });
         } catch {
-          // gone already: nothing to baseline
+          // silent: gone already: nothing to baseline
         }
       }
       this.#prune(store, found.items);
@@ -236,7 +240,7 @@ export class SessionWatcher {
     try {
       this.#options.onError?.(error);
     } catch {
-      // an error handler that throws must not stop the watcher
+      // silent: an error handler that throws must not stop the watcher
     }
   }
 
@@ -285,7 +289,7 @@ export class SessionWatcher {
     try {
       this.#fs?.close();
     } catch {
-      // already closed
+      // silent: already closed
     }
     this.#fs = undefined;
   }

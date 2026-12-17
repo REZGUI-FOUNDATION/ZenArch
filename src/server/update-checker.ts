@@ -69,6 +69,7 @@ export function createUpdateChecker(deps: CheckerDeps): UpdateChecker {
       // Read again: the mode may have changed during the request.
       writeUpdateConfig(deps.home, { ...readUpdateConfig(deps.home), lastCheck: new Date(now()).toISOString(), latest });
     } catch {
+      // silent: offline is normal on a laptop: the check runs again each hour, and `zenarch update` prints its own error
       return; // offline or registry down: try again at the next hourly tick
     }
     ensurePolling();

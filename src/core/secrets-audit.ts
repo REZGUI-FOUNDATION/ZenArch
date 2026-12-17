@@ -45,7 +45,7 @@ function newLines(home: string, day: string, places: Places): { records: { id: s
       const r = JSON.parse(line.text) as { id?: unknown; type?: unknown; data?: unknown };
       if (r.type === "secret.written" && typeof r.id === "string") records.push({ id: r.id, data: r.data });
     } catch {
-      // a damaged line, as in the journal reader
+      // silent: a damaged line, as in the journal reader
     }
   }
   return { records, place: { cursor: got.cursor, ino } };
@@ -97,7 +97,7 @@ export function startSecretsAudit(home: string, audit: AuditFn, everyMs: number 
       try {
         audit({ action: "secrets.audit-stopped", target: AUDITED_DOC, detail: { reason: e.message } });
       } catch {
-        // the audit log itself cannot be written
+        // silent: the audit log itself cannot be written
       }
     }
   };

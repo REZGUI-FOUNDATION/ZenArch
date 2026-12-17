@@ -100,7 +100,7 @@ export function recordOutcome(home: string, symptom: string, r: Remedy, ok: bool
     save(home, put(all, key, next));
     if (next.state === "demoted" && before !== "demoted") new AuditLog(home).append({ actor: "automation:repair", action: "repair.lesson", target: r.id, detail: { symptom, op: "demote" } }, { at });
   } catch {
-    // a damaged document, a full disk or a damaged audit log: their own checks say so
+    // silent: a damaged document, a full disk or a damaged audit log: their own checks say so
   }
 }
 

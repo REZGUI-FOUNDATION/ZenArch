@@ -22,7 +22,7 @@ function folderOf(script: string): string {
   try {
     dir = realpathSync.native(dir);
   } catch {
-    // Not there: compare the written path.
+    // silent: not there: compare the written path.
   }
   return process.platform === "linux" ? dir : dir.toLowerCase();
 }

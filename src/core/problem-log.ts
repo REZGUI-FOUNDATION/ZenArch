@@ -136,7 +136,7 @@ export class ProblemLog {
     try {
       this.onChange(this.list());
     } catch {
-      // the page hears of it at its next read
+      // silent: the page hears of it at its next read
     }
   }
 
@@ -148,7 +148,7 @@ export class ProblemLog {
       chmodSync(tmp, 0o600);
       replaceFile(tmp, this.#file);
     } catch {
-      // The register stays in memory. Writing it must never become a fault of its own.
+      // silent: the register stays in memory. Writing it must never become a fault of its own.
     }
   }
 
@@ -156,7 +156,7 @@ export class ProblemLog {
     try {
       this.#log(redact(`[problem] ${e.code}${e.part === undefined ? "" : ` part=${e.part}`}${e.detail === undefined ? "" : ` detail=${e.detail}`} count=${e.count}`).text);
     } catch {
-      // a closed log is not a reason to stop
+      // silent: a closed log is not a reason to stop
     }
   }
 }

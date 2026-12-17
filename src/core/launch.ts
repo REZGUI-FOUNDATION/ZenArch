@@ -150,7 +150,7 @@ export function onPath(name: string, platform: NodeJS.Platform = process.platfor
       try {
         if (statSync(path.join(d, n)).isFile()) return true;
       } catch {
-        // not here
+        // silent: not here
       }
     }
   }

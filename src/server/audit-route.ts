@@ -25,7 +25,7 @@ export function auditView(home: string, limit = 50): AuditView {
       try {
         entries.push(JSON.parse(text) as AuditEntry);
       } catch {
-        // a bad line: verify() names it
+        // silent: a bad line: verify() names it
       }
     }
   }

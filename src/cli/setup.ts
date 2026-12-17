@@ -3,6 +3,7 @@
 // --check writes nothing and exits 1 when the sensors are missing or out of date (the recipe's test step, P5-036).
 // Never touches the network, never runs `claude`, never reads credentials.
 // Docs: see src/adapters/claude-code/setup.ts (hooks, statusline and settings pages).
+import { codeLine } from "../core/problems.ts";
 import path from "node:path";
 import { claudeConfigDir, defaultEnv } from "../adapters/claude-code/discover.ts";
 import { defaultSensorPaths, planInstall, planRemove, readSettings, writeSettings } from "../adapters/claude-code/setup.ts";
@@ -71,6 +72,7 @@ export function runSetup(args: string[], io: Io): number {
     return 0;
   } catch (error) {
     io.err(`Error: ${(error as Error).message}`);
+    io.err(codeLine("ZEN-CONN-01", "zenarch doctor"));
     return 1;
   }
 }

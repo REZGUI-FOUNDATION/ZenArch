@@ -26,6 +26,7 @@ async function ask(read: (c: Control) => void): Promise<Answer> {
   let control: Control = {};
   try {
     const res = await get("/api/halt", 5000);
+    // silent: a body that cannot be read is judged by the HTTP status just after
     if (res.ok) control = parseControl(await res.json().catch(() => undefined));
     if (res.status === 401) return "denied";
     if (res.status === 429) return "busy";

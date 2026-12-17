@@ -103,7 +103,7 @@ export function tasksRoute(home: string): Route {
         try {
           relayStepAnswer(home, task, b["step"]);
         } catch {
-          // nothing more to do: the step is answered and audited
+          // silent: nothing more to do: the step is answered and audited
         }
       } else if (p === "/api/tasks/move") {
         task = moveTask(home, HUMAN, id, b["status"]);

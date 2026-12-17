@@ -45,6 +45,7 @@ async function call(body: unknown, doFetch: typeof fetch): Promise<TrustedResult
   } catch {
     return { ok: false };
   }
+  // silent: a body that cannot be read is judged by the HTTP status just after
   const json: unknown = await res.json().catch(() => undefined);
   if (!res.ok) {
     const e = rec(json)["error"];

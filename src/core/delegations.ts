@@ -104,7 +104,7 @@ export function refuseDelegation(home: string, source: Source, task: string, rea
   try {
     new AuditLog(home).append({ actor: source.id === undefined ? source.kind : `${source.kind}:${source.id}`, action: "delegation.refused", target: task, detail: { reason } }, now === undefined ? {} : { at: now });
   } catch {
-    // The refusal stands even when the audit log cannot take the entry.
+    // silent: the refusal stands even when the audit log cannot take the entry.
   }
   throw new DelegationRefused(reason);
 }

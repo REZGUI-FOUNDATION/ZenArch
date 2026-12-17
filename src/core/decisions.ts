@@ -41,6 +41,7 @@ export function parsePending(text: string, id: string): PendingDecision | undefi
   try {
     r = JSON.parse(text);
   } catch {
+    // silent: a request file that is not JSON is not a request, so it is skipped
     return undefined;
   }
   if (r === null || typeof r !== "object" || Array.isArray(r)) return undefined;
@@ -76,7 +77,7 @@ export function listPending(home: string, now: Date = new Date()): PendingDecisi
       const record = parsePending(text, id);
       if (record !== undefined && Date.parse(record.expires) > now.getTime()) out.push(record);
     } catch {
-      // gone between readdir and read (the hook finished): skip it
+      // silent: gone between readdir and read (the hook finished): skip it
     }
   }
   return out.sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts) || a.id.localeCompare(b.id));

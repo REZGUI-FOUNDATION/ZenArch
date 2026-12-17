@@ -46,6 +46,7 @@ export async function fetchQuiet(doFetch: typeof fetch = fetch): Promise<Quiet |
 export async function saveQuiet(q: Quiet, doFetch: typeof fetch = fetch): Promise<{ ok: true; quiet: Quiet } | { ok: false; why?: string }> {
   try {
     const res = await doFetch("/api/attention/quiet", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify(q) });
+    // silent: a body that cannot be read is judged by the HTTP status just after
     const body = (await res.json().catch(() => undefined)) as Record<string, unknown> | undefined;
     if (!res.ok) return { ok: false, why: typeof body?.["error"] === "string" ? body["error"].slice(0, 200) : `HTTP ${res.status}` };
     const quiet = parseQuiet(body);

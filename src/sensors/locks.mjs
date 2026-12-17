@@ -41,6 +41,7 @@ export function parseLock(text) {
   try {
     v = JSON.parse(text);
   } catch {
+    // silent: a lock file that is not JSON is no lock
     return undefined;
   }
   if (v === null || typeof v !== "object") return undefined;
@@ -95,7 +96,7 @@ function withGuard(file, deadline, fn) {
     try {
       if (Date.now() - statSync(guard).mtimeMs > GUARD_STALE_MS) rmSync(guard, { force: true });
     } catch {
-      // released in the meantime
+      // silent: released in the meantime
     }
     if (Date.now() >= deadline) return undefined;
     pause();
@@ -186,6 +187,7 @@ export function listLocks(home, now = new Date()) {
     try {
       found = readLockFile(path.join(lockDir(home), n), Date.now() + 50);
     } catch {
+      // silent: a lock file that cannot be read now is skipped; the next listing shows it
       continue; // unreadable now: the next listing shows it
     }
     if (found?.lock !== undefined && Date.parse(found.lock.until) > now.getTime()) out.push(found.lock);

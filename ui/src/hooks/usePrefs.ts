@@ -22,7 +22,7 @@ export function usePrefs(): [Prefs, SetPrefs] {
     try {
       localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
     } catch {
-      // storage is full or blocked: the choice holds until the page closes
+      // silent: storage is full or blocked: the choice holds until the page closes
     }
   }, [prefs]);
   return [prefs, (change) => setPrefs((p) => ({ ...p, ...change }) as Prefs)];

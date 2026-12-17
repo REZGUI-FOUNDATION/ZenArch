@@ -19,13 +19,13 @@ export function openLog(home: string): number {
   try {
     if (statSync(file).size > LOG_LIMIT) renameSync(file, `${file}.1`);
   } catch {
-    // No log yet.
+    // silent: no log yet.
   }
   const fd = openSync(file, "a", 0o600);
   try {
     chmodSync(file, 0o600); // a log made by an older version
   } catch {
-    // Not ours to change: the log still works.
+    // silent: not ours to change: the log still works.
   }
   return fd;
 }

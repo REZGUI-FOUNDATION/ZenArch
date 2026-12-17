@@ -43,7 +43,7 @@ export function saveChoice(c: ClaudeChoice): void {
   try {
     localStorage.setItem(KEY, JSON.stringify(out));
   } catch {
-    // private mode: the choice lasts for this page only
+    // silent: private mode: the choice lasts for this page only
   }
 }
 
@@ -53,7 +53,7 @@ export function saveMode(m: Mode | undefined): void {
   try {
     localStorage.setItem(KEY, JSON.stringify(m === undefined ? rest : { ...rest, mode: m }));
   } catch {
-    // private mode: the choice lasts for this page only
+    // silent: private mode: the choice lasts for this page only
   }
 }
 

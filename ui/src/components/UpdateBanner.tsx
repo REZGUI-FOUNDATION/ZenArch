@@ -34,7 +34,7 @@ export function UpdateBanner({ info, t }: { info: UpdateInfo | undefined; t: T }
     try {
       localStorage.setItem(DISMISS_KEY, latest);
     } catch {
-      // blocked storage: hidden until the page closes
+      // silent: blocked storage: hidden until the page closes
     }
     setDismissed(latest);
   };

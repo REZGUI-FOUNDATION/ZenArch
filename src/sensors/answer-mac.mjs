@@ -30,6 +30,7 @@ export function readKey(home) {
     const text = readFileSync(keyFile(home), "utf8").trim();
     return KEY.test(text) ? text : undefined;
   } catch {
+    // silent: no readable key: the answer is not signed, and the hook ignores an unsigned answer
     return undefined;
   }
 }
