@@ -155,7 +155,7 @@ From the first outside user's trial. Goes out in 0.2.3.
 | P6-139 | Nothing silent, nothing hidden: faults that speak, tools found, one face for waiting, the assistant's handbook (board 17/12/2026) | design | ✅ done | any | - | [design](../docs/design/P6-139-nothing-silent.md) |
 | P6-140 | Core and server: the table of problem codes, the register of open problems, a live event, and the errors nobody caught | feat | ✅ done | any | P6-139 | [design](../docs/design/P6-139-nothing-silent.md) |
 | P6-141 | UI: a boundary around each panel, the problem notice with its code and one button, and every action that fails says so | feat | 🟢 ready | any | P6-140 | [design](../docs/design/P6-139-nothing-silent.md) |
-| P6-142 | A part that goes quiet raises a notice: each change of health from sound to not sound, once | feat | 🟢 ready | any | P6-140 | [design](../docs/design/P6-139-nothing-silent.md) |
+| P6-142 | A part that goes quiet raises a notice: each change of health from sound to not sound, once | feat | ✅ done | any | P6-140 | [design](../docs/design/P6-139-nothing-silent.md) |
 | P6-143 | The same codes in the terminal and in `docs/problems.md`, and the check that refuses a silent catch | feat | 🟢 ready | any | P6-140 | [design](../docs/design/P6-139-nothing-silent.md) |
 | P6-144 | Core: find installed tools and sessions by address, command and folder; agent companies by name | feat | 🟢 ready | any | P6-139, P6-126 | [design](../docs/design/P6-139-nothing-silent.md) |
 | P6-145 | UI: the + button on the network map: search this computer, add by hand, install a tool | feat | 🟢 ready | any | P6-144 | [design](../docs/design/P6-139-nothing-silent.md) |

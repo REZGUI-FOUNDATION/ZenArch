@@ -63,6 +63,13 @@ Every fault has a **code** like `ZEN-CHAT-03`, one plain sentence in English and
 - A page of the server that fails answers with `{ error, code, ref }`. The `ref` is a short random id. The server log (readable by you only) holds the same `ref` with the stack. Give the ref to whoever helps you.
 - An error that nobody caught is `ZEN-CORE-01`. A promise that fails with nobody listening is recorded and the server goes on. An exception that nobody caught is recorded, then the server ends with code 1 as before, so the guardian starts it again.
 
+### A part that goes quiet
+Each change of a part from sound to not sound opens one problem with the code of its symptom (a sensor, a plugin, an adapter, the index, the audit log, a settings file, the disk). The return to sound closes it. One round after another does not repeat it. A repair that ZenArch made by itself leaves one line of level "info" (`ZEN-REPAIR-01`, "fixed by itself"), not an alarm. A part that ZenArch set aside has its own line (`ZEN-REPAIR-03`).
+
+A part that flaps stays listed, but a fall within 10 minutes of its last return to sound is already marked as seen, so it does not interrupt you again.
+
+What may interrupt you is decided by the attention level and the quiet hours ([P2 decisions](design/P2-decisions.md)): a broken part counts as "important" for the phone push, a weak part and an info line never push, and the quiet hours hold the push as for any alert. They never decide whether the page lists a problem.
+
 ## How to turn it off
 | To stop | Do this |
 |---|---|

@@ -4,6 +4,8 @@
 import { alertsFromSitrep } from "../core/attention.ts";
 import { countPushable, urgencyOf } from "../core/push-attention.ts";
 import type { Counted } from "../core/push-attention.ts";
+import { faultAlerts } from "../core/health-notices.ts";
+import { ProblemLog } from "../core/problem-log.ts";
 import { readQuiet } from "../core/quiet-hours.ts";
 import { pushTargets } from "../core/phones.ts";
 import { PushPacer, sendNeedsYouPush } from "../core/push.ts";
@@ -24,7 +26,8 @@ export interface PushWatchOptions {
   now?: () => Date;
 }
 
-export const defaultCount = (home: string, now: Date): Counted => countPushable(alertsFromSitrep(currentSitrep(home, now, false)), readQuiet(home), now);
+/** The faults too (P6-142): a broken part may push at "important"; the quiet hours route it like any alert. */
+export const defaultCount = (home: string, now: Date): Counted => countPushable([...alertsFromSitrep(currentSitrep(home, now, false)), ...faultAlerts(new ProblemLog(home).list())], readQuiet(home), now);
 
 export class PushWatch {
   readonly #home: string;

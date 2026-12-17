@@ -22,6 +22,7 @@ import { quotaCell } from "../core/sitrep.ts";
 import { startSecretsAudit } from "../core/secrets-audit.ts";
 import { readRateLimits } from "./source.ts";
 import { keepCopies } from "../core/control-copies.ts";
+import { HealthNotices } from "../core/health-notices.ts";
 import { ProblemLog, problemLog, useProblemLog } from "../core/problem-log.ts";
 import { Registry } from "../core/registry.ts";
 import { Health } from "../core/repair/check.ts";
@@ -185,9 +186,17 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   const watcher: GatewayWatch = new GatewayWatch({ home: options.home, pages: () => stream.pages(), onChange: () => stream.gatewayChanged(), audit: (e) => gatewayAudit.append({ actor: "zenarch", ...e }) });
   const stream = createStream(options.home, { health: () => healthView(options.home, repairs, history, shared, new Date(), sharing, help), gateway: () => watcher.view(), onPage: () => watcher.poke(), problems: () => problemsView(problems) });
   problems.onChange = () => stream.problemsChanged();
-  repairs.onRecord = (data, at) => { history.add(data, at); stream.healthChanged(); };
+  // A part that goes quiet raises its code once, and the return to sound clears it (P6-142).
+  const notices = new HealthNotices(problems);
+  const cause = options.guardian?.restartedAfter;
+  if (cause === "crashed" || cause === "no-heartbeat") problems.report(cause === "crashed" ? "ZEN-GUARD-01" : "ZEN-GUARD-02");
+  repairs.onRecord = (data, at) => {
+    history.add(data, at);
+    if (data.result === "repaired" && data.allowed === "alone") notices.repaired(data.part);
+    stream.healthChanged();
+  };
   options.guardian?.onRecorded?.(() => { history.reread(); stream.healthChanged(); });
-  repairs.onRound = () => { stream.healthChanged(); void sharing.tick(); };
+  repairs.onRound = () => { notices.observe(repairs.state()); stream.healthChanged(); void sharing.tick(); };
   sharing.onChange = () => stream.healthChanged();
   help.onChange = () => stream.healthChanged();
   const cleaner = startDecisionCleaner(options.home);
