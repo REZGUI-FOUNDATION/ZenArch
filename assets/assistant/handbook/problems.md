@@ -81,6 +81,12 @@ What ZenArch does: Nothing was started. Try again.
 بالعربية: لم يبدأ شيء. حاول مرة أخرى.
 Button: Try again.
 
+## ZEN-UI-01: A part of this page stopped working.
+Level: weak. Arabic: توقف جزء من هذه الصفحة عن العمل.
+What ZenArch does: The rest of the page goes on. Reload that part, or reload the page.
+بالعربية: تتابع بقية الصفحة عملها. أعد تحميل هذا الجزء أو الصفحة كلها.
+Button: Try again.
+
 ## ZEN-CONN-01: ZenArch could not connect to Claude Code.
 Level: broken. Arabic: تعذّر على ZenArch أن يتصل بـ Claude Code.
 What ZenArch does: Nothing was changed in its settings. Try Connect again.
