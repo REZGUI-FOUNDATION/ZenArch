@@ -148,7 +148,7 @@ export function scan(text) {
     const name = m[1];
     let why;
     if (body.trim() === "") why = "empty block";
-    else if (name !== undefined && new RegExp(`(?<![\\w$.])${name.replace(/\$/g, "\\$")}(?![\\w$])`).test(body)) why = undefined;
+    else if (name !== undefined && new RegExp(`(?<![\\w$.])${name.replace(/[\\^$.*+?()[\]{}|]/g, "\\name.replace(/\$/g, "\\$")")}(?![\\w$])`).test(body)) why = undefined;
     else if (SPEAKS.test(body) || THROWS.test(body) || RETURNS_VALUE.test(body) || STORES.test(body)) why = undefined;
     else why = "the error is dropped";
     if (why === undefined) continue;
