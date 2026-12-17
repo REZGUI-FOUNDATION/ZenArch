@@ -52,6 +52,7 @@ export async function fetchRuns(from: Date, to: Date, doFetch: typeof fetch = fe
     const res = await doFetch(`/api/tasks/calendar?${q.toString()}`, { cache: "no-store", credentials: "same-origin" });
     return res.ok ? parseRuns(await res.json()) : undefined;
   } catch {
+    // silent: a read: no answer means not loaded, the part keeps what it shows, and the link card says when the PC does not answer
     return undefined;
   }
 }

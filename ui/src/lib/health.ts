@@ -62,6 +62,7 @@ export function parseHealth(text: string): Health | undefined {
   try {
     return toHealth(JSON.parse(text));
   } catch {
+    // silent: text that is not the JSON we asked for is no answer: the caller treats it as undefined
     return undefined;
   }
 }
@@ -106,6 +107,7 @@ export async function readHealth(doFetch: typeof fetch = fetch): Promise<Health 
     const res = await doFetch("/api/health", { credentials: "same-origin", cache: "no-store" });
     return res.ok ? toHealth(await res.json()) : undefined;
   } catch {
+    // silent: a read: no answer means not loaded, the part keeps what it shows, and the link card says when the PC does not answer
     return undefined;
   }
 }

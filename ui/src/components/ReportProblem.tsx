@@ -11,6 +11,7 @@ export function ReportProblem({ t, className }: { t: T; className?: string }) {
     fetch("/api/about", { credentials: "same-origin", cache: "no-store" })
       .then((r) => (r.ok ? r.json() : undefined))
       .then((v: unknown) => live && setAbout(parseAbout(v)))
+      // silent: the version line is extra; the report works without it
       .catch(() => undefined);
     return () => { live = false; };
   }, []);

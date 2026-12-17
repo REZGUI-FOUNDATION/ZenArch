@@ -28,6 +28,18 @@ const TABLE: Record<Code, Words> = {
   stopped: { sentence: "cs.err.stopped", button: undefined, fix: "none" },
 };
 
+/**
+ * The problem code of each gateway error kind (the table of src/core/problems.ts, CHAT_CODE: a test holds them equal). The
+ * kinds that only the page knows have none, and show no code.
+ */
+export const CHAT_PROBLEM: Partial<Record<Code, string>> = {
+  unreachable: "ZEN-CHAT-01", "key-refused": "ZEN-CHAT-02", "no-model": "ZEN-CHAT-03", quota: "ZEN-CHAT-04", slow: "ZEN-CHAT-05",
+  "cut-off": "ZEN-CHAT-06", empty: "ZEN-CHAT-07", stopped: "ZEN-CHAT-08", "gateway-error": "ZEN-CHAT-09", "bad-answer": "ZEN-CHAT-10",
+};
+
+/** The code to show small beside the sentence of a chat error, or undefined. An unknown kind is the general gateway error. */
+export const problemCodeOf = (code: string | undefined): string | undefined => (code === undefined ? undefined : isCode(code) ? CHAT_PROBLEM[code] : CHAT_PROBLEM["gateway-error"]);
+
 const isCode = (c: string): c is Code => (CODES as readonly string[]).includes(c);
 
 /** The words of a code. An unknown code gets the general sentence and "Try again", never silence. */

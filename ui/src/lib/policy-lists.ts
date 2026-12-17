@@ -37,7 +37,9 @@ async function call<V>(path: string, parse: (v: unknown) => V | undefined, body:
     return { ok: false };
   }
   let json: unknown;
-  try { json = await res.json(); } catch { /* not JSON */ }
+  try { json = await res.json(); } catch {
+    // silent: not JSON: the status below gives the reason
+  }
   if (!res.ok) {
     const e = rec(json)["error"];
     return { ok: false, why: str(e) ? e.slice(0, 200) : `HTTP ${res.status}` };

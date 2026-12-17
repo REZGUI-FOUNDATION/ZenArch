@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { clearUploads } from "../lib/attachments.ts";
 import type { T } from "../lib/i18n.ts";
+import { whyWords } from "../lib/why.ts";
 
 export function ClearUploads({ t }: { t: T }) {
   const [armed, setArmed] = useState(false);
@@ -13,7 +14,7 @@ export function ClearUploads({ t }: { t: T }) {
     const r = await clearUploads();
     setBusy(false);
     setArmed(false);
-    setNote(r.ok ? { bad: false, text: t("attach.cleared", { n: r.removed }) } : { bad: true, text: t("attach.clearFailed", { why: r.why ?? t("chat.offline") }) });
+    setNote(r.ok ? { bad: false, text: t("attach.cleared", { n: r.removed }) } : { bad: true, text: t("attach.clearFailed", { why: r.why === undefined ? t("chat.offline") : whyWords(r.why, t) }) });
   };
   return (
     <div className="border-b border-hairline py-5">

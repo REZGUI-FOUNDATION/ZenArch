@@ -1,5 +1,7 @@
 // The Tasks tab (P3-019): ZenArch's own tasks from GET /api/tasks, shown as a Kanban with six columns
 // (board answer Q3); cancelled tasks are hidden. A move goes through POST /api/tasks/move, audited there.
+import { errorText } from "./why.ts";
+
 export const COLUMNS = ["inbox", "ready", "doing", "waiting", "review", "done"] as const;
 export type Column = (typeof COLUMNS)[number];
 export type TaskStatus = Column | "cancelled";
@@ -45,6 +47,7 @@ export async function fetchTasks(doFetch: typeof fetch = fetch): Promise<TaskCar
     const res = await doFetch("/api/tasks", { cache: "no-store", credentials: "same-origin" });
     return res.ok ? parseTasks(await res.json()) : undefined;
   } catch {
+    // silent: a read: no answer means not loaded, the part keeps what it shows, and the link card says when the PC does not answer
     return undefined;
   }
 }
@@ -58,8 +61,7 @@ export async function moveTask(id: string, status: TaskStatus, doFetch: typeof f
   }
   if (res.ok) return { ok: true };
   const text = await res.text().catch(() => "");
-  let why: string | undefined;
-  try { const e = (JSON.parse(text) as Record<string, unknown> | null)?.["error"]; if (typeof e === "string" && e !== "") why = e.slice(0, 200); } catch { /* none */ }
+  const why = errorText(text);
   return { ok: false, why: why ?? `HTTP ${res.status}` };
 }
 

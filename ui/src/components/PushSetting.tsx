@@ -23,6 +23,7 @@ export function PushSetting({ t }: { t: T }) {
       setKey(k);
       if (!supported()) return setState("unsupported");
       if (Notification.permission === "denied") return setState("blocked");
+      // silent: no readable subscription is the same as notices off
       const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription().catch(() => null);
       if (alive) setState(sub === null ? "off" : "on");
     })();
@@ -54,6 +55,7 @@ export function PushSetting({ t }: { t: T }) {
     setNote(undefined);
     const told = await tellCockpit({ off: true });
     if (told.ok) {
+      // silent: the PC has already turned notices off; clearing the browser's own subscription is best effort
       const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription().catch(() => null);
       await sub?.unsubscribe().catch(() => false);
       setState("off");

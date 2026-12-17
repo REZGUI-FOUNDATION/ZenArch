@@ -13,6 +13,7 @@ async function readLive(): Promise<string[] | undefined> {
     const res = await fetch("/api/chat", { credentials: "same-origin", cache: "no-store" });
     return res.ok ? parseLive(await res.text()) : undefined;
   } catch {
+    // silent: a read: no answer means not loaded, the part keeps what it shows, and the link card says when the PC does not answer
     return undefined;
   }
 }

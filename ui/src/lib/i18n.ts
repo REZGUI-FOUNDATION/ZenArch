@@ -19,6 +19,7 @@ import { inboxEn } from "./i18n-inbox.ts";
 import { linkEn } from "./i18n-link.ts";
 import { phoneEn } from "./i18n-phone.ts";
 import { placesEn } from "./i18n-places.ts";
+import { noticeEn } from "./i18n-notice.ts";
 import { modeEn } from "./i18n-mode.ts";
 import { policyEn } from "./i18n-policy.ts";
 import { pushEn } from "./i18n-push.ts";
@@ -39,7 +40,7 @@ const en = {
   ...linkEn, ...guardianEn, ...waitEn, ...dockEn, ...inboxEn, ...haltEn, ...modeEn, ...policyEn, ...reviewEn, ...wizardEn,
   ...tasksEn, ...attentionEn, ...botsEn, ...connectEn, ...csEn, ...helpEn, ...phoneEn, ...arrivedEn,
   ...placesEn, ...captureEn, ...pushEn, ...budgetsEn, ...whyEn, ...trustedEn,
-  ...toolsEn, ...healthEn, ...repairEn, ...shareEn, ...unknownEn, ...leadEn,
+  ...noticeEn, ...toolsEn, ...healthEn, ...repairEn, ...shareEn, ...unknownEn, ...leadEn,
   "tab.command": "Command",
   "tab.sessions": "Sessions",
   "tab.agents": "Agents",

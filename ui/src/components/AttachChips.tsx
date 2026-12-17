@@ -5,13 +5,14 @@ import { formatBytes } from "../lib/attachments.ts";
 import type { Chip, UploadInfo } from "../lib/attachments.ts";
 import type { T } from "../lib/i18n.ts";
 import { WaitingMark } from "./WaitingMark.tsx";
+import { whyWords } from "../lib/why.ts";
 
 function Icon({ kind }: { kind: Chip["kind"] }) {
   return kind === "image" ? <ImageIcon size={16} aria-hidden /> : kind === "text" ? <FileText size={16} aria-hidden /> : <Paperclip size={16} aria-hidden />;
 }
 
 function errorText(t: T, c: Chip): string {
-  if (c.err === "failed") return t("attach.failed", { why: c.why ?? "" });
+  if (c.err === "failed") return t("attach.failed", { why: c.why === undefined ? "" : whyWords(c.why, t) });
   return t(c.err === "offline" ? "attach.offline" : c.err === "tooBig" ? "attach.tooBig" : c.err === "zero" ? "attach.zero" : c.err === "tooMany" ? "attach.tooMany" : "attach.badType");
 }
 

@@ -15,6 +15,7 @@ function show(body: string, tag: string): void {
   try {
     n = new Notification("ZenArch", { body, tag });
   } catch {
+    // silent: Chrome on Android allows these from a service worker only; PushSetting is the phone's way
     return; // Chrome on Android allows these from a service worker only (PushSetting.tsx is the phone's way)
   }
   n.onclick = () => { window.focus(); if (matchMedia(PHONE_QUERY).matches) location.hash = "needs"; n.close(); };

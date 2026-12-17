@@ -37,6 +37,7 @@ function json(text: string): Record<string, unknown> | undefined {
     const v: unknown = JSON.parse(text);
     return typeof v === "object" && v !== null ? (v as Record<string, unknown>) : undefined;
   } catch {
+    // silent: text that is not the JSON we asked for is no answer: the caller treats it as undefined
     return undefined;
   }
 }

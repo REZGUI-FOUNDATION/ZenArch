@@ -28,6 +28,7 @@ export async function fetchLocks(doFetch: typeof fetch = fetch): Promise<LockRow
     const res = await readOffered("/api/locks", doFetch);
     return res.ok ? parseLocks(await res.json()) : undefined;
   } catch {
+    // silent: a read: no answer means not loaded, the part keeps what it shows, and the link card says when the PC does not answer
     return undefined;
   }
 }
