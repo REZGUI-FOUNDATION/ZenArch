@@ -147,8 +147,17 @@ From the first outside user's trial. Goes out in 0.2.3.
 | P6-131 | The assistant's read-only tools, and suggested actions as buttons from a closed list | feat | 🟢 ready | any | P6-130 | [design](../docs/design/P6-125-connect-first.md) |
 | P6-132 | Watch the active gateway; ask before another saved gateway takes over | feat | 🟢 ready | any | P6-126, P6-129 | [design](../docs/design/P6-125-connect-first.md) |
 | P6-133 | CLI: `zenarch restart` and `zenarch repair`, on the existing guardian and repair engine | feat | ✅ done | any | P6-125 | [design](../docs/design/P6-125-connect-first.md) |
-| P6-134 | UI: the connect screen, first until something is connected | feat | 🎨 design | any | P6-128 | [design](../docs/design/P6-125-connect-first.md) |
-| P6-135 | UI: the chat in three sizes: floating button, side panel, full page | feat | 🎨 design | any | P6-125 | [design](../docs/design/P6-125-connect-first.md) |
-| P6-136 | UI: Stop for a local reply, errors in plain words with one button, starter questions, Restart and Repair on the Health page | feat | 🎨 design | any | P6-129, P6-133 | [design](../docs/design/P6-125-connect-first.md) |
+| P6-134 | UI: the connect screen, first until something is connected | feat | 🟢 ready | any | P6-128 | [design](../docs/design/P6-125-connect-first.md) |
+| P6-135 | UI: the chat in three sizes: floating button, side panel, full page | feat | 🟢 ready | any | P6-125 | [design](../docs/design/P6-125-connect-first.md) |
+| P6-136 | UI: Stop for a local reply, errors in plain words with one button, starter questions, Restart and Repair on the Health page | feat | 🟢 ready | any | P6-129, P6-133 | [design](../docs/design/P6-125-connect-first.md) |
 | P6-137 | The same skill in the plugin for interactive sessions and as a file other agents can read | feat | 🟢 ready | any | P6-130 | [design](../docs/design/P6-125-connect-first.md) |
 | P6-138 | Test: from a fresh home to a first reply with a fake gateway, and one new person timed without help | test | 🟢 ready | day | P6-134, P6-135, P6-136 | [design](../docs/design/P6-125-connect-first.md) |
+| P6-139 | Nothing silent, nothing hidden: faults that speak, tools found, one face for waiting, the assistant's handbook (board 17/12/2026) | design | ✅ done | any | - | [design](../docs/design/P6-139-nothing-silent.md) |
+| P6-140 | Core and server: the table of problem codes, the register of open problems, a live event, and the errors nobody caught | feat | 🟢 ready | any | P6-139 | [design](../docs/design/P6-139-nothing-silent.md) |
+| P6-141 | UI: a boundary around each panel, the problem notice with its code and one button, and every action that fails says so | feat | 🟢 ready | any | P6-140 | [design](../docs/design/P6-139-nothing-silent.md) |
+| P6-142 | A part that goes quiet raises a notice: each change of health from sound to not sound, once | feat | 🟢 ready | any | P6-140 | [design](../docs/design/P6-139-nothing-silent.md) |
+| P6-143 | The same codes in the terminal and in `docs/problems.md`, and the check that refuses a silent catch | feat | 🟢 ready | any | P6-140 | [design](../docs/design/P6-139-nothing-silent.md) |
+| P6-144 | Core: find installed tools and sessions by address, command and folder; agent companies by name | feat | 🟢 ready | any | P6-139, P6-126 | [design](../docs/design/P6-139-nothing-silent.md) |
+| P6-145 | UI: the + button on the network map: search this computer, add by hand, install a tool | feat | 🟢 ready | any | P6-144 | [design](../docs/design/P6-139-nothing-silent.md) |
+| P6-146 | The moving mark for every wait, on the page and in the terminal | feat | 🟢 ready | any | P6-139 | [design](../docs/design/P6-139-nothing-silent.md) |
+| P6-147 | The assistant's handbook, its search, its tools for health and problems, and the exam of 40 questions | feat | 🟢 ready | any | P6-131, P6-140 | [design](../docs/design/P6-139-nothing-silent.md) |
