@@ -2,6 +2,7 @@
 // OpenAI-compatible gateway. The token check runs first (http.ts); every POST also passes readJsonWrite.
 // The key is read here, sent to the gateway only, and never put in a response, an audit entry or a log.
 import { randomUUID } from "node:crypto";
+import { REPLY_LANGUAGE, systemPrompt } from "../core/assistant-skill.ts";
 import { AuditLog } from "../core/audit.ts";
 import { appendInbox, appendOutbox, MAX_TEXT, readMessages } from "../core/chat.ts";
 import { chatCompletion, codeOf, GatewayError, listModels } from "../core/local-model-client.ts";
@@ -9,6 +10,7 @@ import { publicSettings, readKey, readSettings, saveSettings } from "../core/loc
 import { chooseModel } from "../core/model-choice.ts";
 import { gateTurns } from "../core/send-gate.ts";
 import { DESTINATIONS } from "../core/sensitivity.ts";
+import { assistantFacts } from "./assistant-facts.ts";
 import { detectRoute } from "./detect-route.ts";
 import { gatewaysRoute, hideKey } from "./gateways-route.ts";
 import type { DiscoverOptions } from "../core/gateway-discovery.ts";
@@ -22,9 +24,8 @@ import { readJsonWrite, reply } from "./write.ts";
 const MAX_TURNS = 20;
 const MAX_HISTORY_CHARS = 24000;
 
-/** The last 20 messages as gateway turns, oldest dropped until the total is at most 24000 characters. */
-/** Board, 14/12/2026: answer in the language the human writes in, as Claude does. Sent first, never stored. */
-export const REPLY_LANGUAGE = "Reply in the same language as the user's latest message (for example Arabic to Arabic, English to English).";
+// The language line moved to the skill (P6-130); still exported here for the callers that import it from the route.
+export { REPLY_LANGUAGE };
 
 /** The thread's last turns, oldest first. `last` is the id of the message being answered: it always goes last (P1-068). */
 export function historyFor(home: string, thread: string = DEFAULT_THREAD, last?: string): { role: "user" | "assistant"; content: string }[] {
@@ -136,12 +137,14 @@ export function assistantRoute(home: string, discovery: DiscoverOptions = {}): R
       };
       line({ message: sent });
       try {
-        // P4-030: protected data (S3) never reaches the model; a held turn is replaced and audited, never its text.
-        const gated = gateTurns([{ role: "system", content: REPLY_LANGUAGE }, ...historyFor(home, thread, id).slice(0, -1), { role: "user", content: attached.content }], DESTINATIONS["local-model"]!);
-        for (const h of gated.held) log({ action: "send.held", target: "local-model", detail: { level: h.label.level, reason: h.label.reason, turn: h.index, thread } });
         // No model saved: use the one the gateway suggests now (its own automatic route, else a chat model).
         const model = s.model !== "" ? s.model : chooseModel(await listModels(s.endpoint, key));
         if (model === undefined) throw new GatewayError("no-model", "the gateway lists no model to use");
+        // P6-130: the skill core, the facts and the topics of this question. It still passes the gate below.
+        const system = systemPrompt({ text, facts: assistantFacts(home, model) });
+        // P4-030: protected data (S3) never reaches the model; a held turn is replaced and audited, never its text.
+        const gated = gateTurns([{ role: "system", content: system }, ...historyFor(home, thread, id).slice(0, -1), { role: "user", content: attached.content }], DESTINATIONS["local-model"]!);
+        for (const h of gated.held) log({ action: "send.held", target: "local-model", detail: { level: h.label.level, reason: h.label.reason, turn: h.index, thread } });
         const full = await chatCompletion({ endpoint: s.endpoint, key, model, messages: gated.turns, onDelta: (delta) => line({ delta }), signal: abort.signal });
         line({ reply: appendOutbox(home, session, id, full) });
       } catch (e) {

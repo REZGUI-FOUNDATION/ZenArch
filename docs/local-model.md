@@ -48,7 +48,12 @@ Test and detect answer with `routes` (the gateway's own automatic routes that it
 The model list is no longer cut at 500: routes come first, then the rest sorted, up to 5000 ids. If you turned the local model on without choosing a model, the chat uses the suggestion at send time (it is not saved).
 
 ## Conversations
-Each target keeps its own conversation. The local one lives in `chat/_local/` in the ZenArch home. ZenArch sends the gateway the last 20 messages of it (at most 24000 characters), after one short system line that asks the model to answer in the language of your last message. One reply runs at a time.
+Each target keeps its own conversation. The local one lives in `chat/_local/` in the ZenArch home. ZenArch sends the gateway the last 20 messages of it (at most 24000 characters), after one system message (the assistant skill, P6-130). One reply runs at a time.
+
+## What the model is told (P6-130)
+The system message is built from files in `assets/assistant/` that ship with ZenArch: `SKILL.md` (who the assistant is, how to speak to a beginner, what it cannot do), the line that asks it to answer in the language of your last message, a few facts, and at most two **topics** that match words in your question (English, Arabic or French): connect, sessions, decisions, tasks, modes, repair, phone, privacy. The whole message stays under 1200 words.
+
+The facts are made by code, and are only: the ZenArch version, the gateway name and model id, and four counts (sessions working, waiting for the human, stuck, open tasks). No session or project name, no path, no message text. The message goes through the send gate for `local-model` like the rest. If a skill file is missing or unreadable, the chat still works and only the language line is sent.
 
 ## How long a reply may take (P6-129)
 The limit is on silence, not on the whole reply. A gateway may be silent for 180 seconds before its first byte (a model may still be loading), then for 60 seconds between two bytes (a keep-alive line counts). A long reply that keeps coming is never cut for its length. A Stop ends a reply at any time.

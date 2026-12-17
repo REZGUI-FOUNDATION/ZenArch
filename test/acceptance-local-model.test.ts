@@ -83,7 +83,11 @@ test("a friend with only a local gateway chooses it, tests it and chats in the c
     const sent = JSON.parse(gw.seen.find((s) => s.path === "/v1/chat/completions")!.body) as { model: string; stream: boolean; messages: unknown[] };
     assert.equal(sent.model, MODEL);
     assert.equal(sent.stream, true);
-    assert.deepEqual(sent.messages, [{ role: "system", content: REPLY_LANGUAGE }, { role: "user", content: "Say hello" }]);
+    // P6-130: the system turn is the skill (core, language line, facts); the question is the last turn.
+    const turns = sent.messages as { role: string; content: string }[];
+    assert.deepEqual(turns.map((t) => t.role), ["system", "user"]);
+    assert.ok(turns[0]!.content.includes(REPLY_LANGUAGE) && turns[0]!.content.includes("ZenArch assistant"));
+    assert.equal(turns[1]!.content, "Say hello");
 
     // The key never leaves the home folder except toward the gateway.
     for (const b of bodies) assert.ok(!b.includes(KEY), "no response carries the key");
