@@ -50,7 +50,26 @@ The model list is no longer cut at 500: routes come first, then the rest sorted,
 ## Conversations
 Each target keeps its own conversation. The local one lives in `chat/_local/` in the ZenArch home. ZenArch sends the gateway the last 20 messages of it (at most 24000 characters), after one short system line that asks the model to answer in the language of your last message. One reply runs at a time.
 
+## How long a reply may take (P6-129)
+The limit is on silence, not on the whole reply. A gateway may be silent for 180 seconds before its first byte (a model may still be loading), then for 60 seconds between two bytes (a keep-alive line counts). A long reply that keeps coming is never cut for its length. A Stop ends a reply at any time.
+
 ## Errors you may see
+Each failure also has a stable `code`. The reply stream ends with `{ "error": "<sentence>", "code": "<code>" }` (the sentence is the same as before, for old clients). The text of a response is never put in an error.
+
+| Code | When | Sentence |
+|---|---|---|
+| `unreachable` | no connection | could not reach the gateway |
+| `key-refused` | HTTP 401 or 403 | HTTP 401 |
+| `no-model` | HTTP 404, or the gateway lists no model | HTTP 404 |
+| `quota` | HTTP 429 | HTTP 429 |
+| `slow` | the silence limit above | the gateway took too long |
+| `cut-off` | the connection broke during the reply | the gateway reply was cut off |
+| `empty` | no text came | the gateway sent an empty reply |
+| `stopped` | you pressed Stop | stopped |
+| `gateway-error` | HTTP 5xx or another status, or a redirect | HTTP 500 |
+| `bad-answer` | the answer is not what a gateway sends, or too large | the gateway did not answer with JSON |
+
+Other sentences you may see:
 - **"the endpoint must be http on 127.0.0.1, ::1 or localhost"**: ZenArch only talks to a gateway on your own computer.
 - **"HTTP 401"** on Test connection: the gateway refused the key.
 - **"could not reach the gateway"**: the gateway is not running, or the port is wrong.

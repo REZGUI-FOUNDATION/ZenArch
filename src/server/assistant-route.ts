@@ -4,7 +4,7 @@
 import { randomUUID } from "node:crypto";
 import { AuditLog } from "../core/audit.ts";
 import { appendInbox, appendOutbox, MAX_TEXT, readMessages } from "../core/chat.ts";
-import { chatCompletion, listModels } from "../core/local-model-client.ts";
+import { chatCompletion, codeOf, GatewayError, listModels } from "../core/local-model-client.ts";
 import { publicSettings, readKey, readSettings, saveSettings } from "../core/local-model.ts";
 import { chooseModel } from "../core/model-choice.ts";
 import { gateTurns } from "../core/send-gate.ts";
@@ -141,11 +141,11 @@ export function assistantRoute(home: string, discovery: DiscoverOptions = {}): R
         for (const h of gated.held) log({ action: "send.held", target: "local-model", detail: { level: h.label.level, reason: h.label.reason, turn: h.index, thread } });
         // No model saved: use the one the gateway suggests now (its own automatic route, else a chat model).
         const model = s.model !== "" ? s.model : chooseModel(await listModels(s.endpoint, key));
-        if (model === undefined) throw new Error("the gateway lists no model to use");
+        if (model === undefined) throw new GatewayError("no-model", "the gateway lists no model to use");
         const full = await chatCompletion({ endpoint: s.endpoint, key, model, messages: gated.turns, onDelta: (delta) => line({ delta }), signal: abort.signal });
         line({ reply: appendOutbox(home, session, id, full) });
       } catch (e) {
-        line({ error: hideKey(e, key) });
+        line({ error: hideKey(e, key), code: codeOf(e) });
       }
       res.end();
     } finally {

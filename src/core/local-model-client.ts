@@ -8,7 +8,31 @@ export const MAX_REPLY = 32000;
 export const MAX_MODELS = 5000;
 // 5000 ids with the extra fields a gateway adds to each fit in 4 MiB; 1 MiB could cut a long list.
 const MAX_JSON_BYTES = 4 * 1024 * 1024;
-const CHAT_TIMEOUT_MS = 120_000;
+/** The limit of a reply is on silence, not on its whole length (P6-129). */
+const FIRST_PIECE_MS = 180_000;
+const SILENCE_MS = 60_000;
+
+/** Why a call failed, as a stable word beside the sentence. */
+export type ErrorCode = "unreachable" | "key-refused" | "no-model" | "quota" | "slow" | "cut-off" | "empty" | "stopped" | "gateway-error" | "bad-answer";
+
+export class GatewayError extends Error {
+  readonly code: ErrorCode;
+  constructor(code: ErrorCode, message: string) {
+    super(message);
+    this.code = code;
+  }
+}
+
+/** The code of any error from this client; anything else counts as a gateway error. */
+export function codeOf(e: unknown): ErrorCode {
+  return e instanceof GatewayError ? e.code : "gateway-error";
+}
+
+/** From the status alone: a body is never read for an error, and never put in one. */
+function httpError(status: number): GatewayError {
+  const code: ErrorCode = status === 401 || status === 403 ? "key-refused" : status === 404 ? "no-model" : status === 429 ? "quota" : "gateway-error";
+  return new GatewayError(code, `HTTP ${status}`);
+}
 
 /** One part of a user turn that carries an image (#142): OpenAI content parts. */
 export type ContentPart = { type: "text"; text: string } | { type: "image_url"; image_url: { url: string } };
@@ -25,8 +49,10 @@ export interface ChatCompletionOptions {
   messages: ChatTurn[];
   onDelta: (piece: string) => void;
   signal?: AbortSignal;
-  /** Test hook; the default is 120 s for the whole reply. */
-  timeoutMs?: number;
+  /** Silence allowed before the first byte of the reply; default 180 s (a model may still be loading). */
+  firstMs?: number;
+  /** Silence allowed between two bytes after that; default 60 s. There is no limit on the whole reply. */
+  silenceMs?: number;
 }
 
 export function gatewayUrl(endpoint: string, path: string): URL {
@@ -48,19 +74,19 @@ function headers(key: string | undefined, json: boolean): Record<string, string>
 }
 
 // fetch errors carry text we do not control; map them to fixed sentences.
-async function call(url: URL, init: RequestInit, signal: AbortSignal, caller?: AbortSignal): Promise<Response> {
+async function call(url: URL, init: RequestInit, signal: AbortSignal, caller?: AbortSignal, silent?: { hit: boolean }): Promise<Response> {
   try {
     return await fetch(url, { ...init, redirect: "error", signal });
   } catch (e) {
-    if (caller?.aborted === true) throw new Error("stopped");
-    if (signal.aborted) throw new Error("the gateway took too long");
+    if (caller?.aborted === true) throw new GatewayError("stopped", "stopped");
+    if (signal.aborted || silent?.hit === true) throw new GatewayError("slow", "the gateway took too long");
     const cause = (e as { cause?: { message?: unknown } }).cause?.message;
-    if (typeof cause === "string" && cause.includes("redirect")) throw new Error("the gateway answered with a redirect, which is refused");
-    throw new Error("could not reach the gateway");
+    if (typeof cause === "string" && cause.includes("redirect")) throw new GatewayError("gateway-error", "the gateway answered with a redirect, which is refused");
+    throw new GatewayError("unreachable", "could not reach the gateway");
   }
 }
 
-export async function readCapped(res: Response, limit: number): Promise<string> {
+export async function readCapped(res: Response, limit: number, onChunk?: () => void): Promise<string> {
   const reader = res.body?.getReader();
   if (reader === undefined) return "";
   const decoder = new TextDecoder();
@@ -69,10 +95,11 @@ export async function readCapped(res: Response, limit: number): Promise<string> 
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
+    onChunk?.();
     bytes += value.length;
     if (bytes > limit) {
       await reader.cancel();
-      throw new Error("the gateway answer is too large");
+      throw new GatewayError("bad-answer", "the gateway answer is too large");
     }
     out += decoder.decode(value, { stream: true });
   }
@@ -83,7 +110,7 @@ function parseJson(text: string): unknown {
   try {
     return JSON.parse(text);
   } catch {
-    throw new Error("the gateway did not answer with JSON");
+    throw new GatewayError("bad-answer", "the gateway did not answer with JSON");
   }
 }
 
@@ -93,10 +120,10 @@ export async function listModels(endpoint: string, key?: string, timeoutMs = 10_
   const res = await call(url, { method: "GET", headers: headers(key, true) }, AbortSignal.timeout(timeoutMs));
   if (!res.ok) {
     await res.body?.cancel();
-    throw new Error(`HTTP ${res.status}`);
+    throw httpError(res.status);
   }
   const data = (parseJson(await readCapped(res, MAX_JSON_BYTES)) as { data?: unknown } | null)?.data;
-  if (!Array.isArray(data)) throw new Error("the gateway sent no model list");
+  if (!Array.isArray(data)) throw new GatewayError("bad-answer", "the gateway sent no model list");
   const ids = data.map((m: unknown) => (m as { id?: unknown } | null)?.id).filter((id): id is string => typeof id === "string" && id !== "");
   const sorted = [...new Set(ids)].sort();
   const routes = new Set(routesOf(sorted).map((r) => r.id));
@@ -115,12 +142,34 @@ function deltaOf(data: string): string {
 /** POST <endpoint>/chat/completions with stream: true; returns the whole reply (at most 32000 characters). */
 export async function chatCompletion(o: ChatCompletionOptions): Promise<string> {
   const url = gatewayUrl(o.endpoint, "/chat/completions");
-  const signal = AbortSignal.any([AbortSignal.timeout(o.timeoutMs ?? CHAT_TIMEOUT_MS), ...(o.signal === undefined ? [] : [o.signal])]);
-  const res = await call(url, { method: "POST", headers: headers(o.key, true), body: JSON.stringify({ model: o.model, messages: o.messages, stream: true }) }, signal, o.signal);
-  if (!res.ok) {
-    await res.body?.cancel();
-    throw new Error(`HTTP ${res.status}`);
+  const ctl = new AbortController();
+  const silent = { hit: false };
+  let timer: NodeJS.Timeout | undefined;
+  // Any byte, even a keep-alive, starts the silence count again. The timer never keeps the process alive.
+  const arm = (ms: number): void => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      silent.hit = true;
+      ctl.abort();
+    }, ms);
+    timer.unref();
+  };
+  const signal = AbortSignal.any([ctl.signal, ...(o.signal === undefined ? [] : [o.signal])]);
+  const silence = o.silenceMs ?? SILENCE_MS;
+  try {
+    arm(o.firstMs ?? FIRST_PIECE_MS);
+    const res = await call(url, { method: "POST", headers: headers(o.key, true), body: JSON.stringify({ model: o.model, messages: o.messages, stream: true }) }, signal, o.signal, silent);
+    if (!res.ok) {
+      await res.body?.cancel();
+      throw httpError(res.status);
+    }
+    return await readReply(res, o, signal, () => arm(silence), silent);
+  } finally {
+    clearTimeout(timer);
   }
+}
+
+async function readReply(res: Response, o: ChatCompletionOptions, signal: AbortSignal, alive: () => void, silent: { hit: boolean }): Promise<string> {
   let reply = "";
   // Returns true when the cap is reached.
   const take = (piece: string): boolean => {
@@ -134,13 +183,14 @@ export async function chatCompletion(o: ChatCompletionOptions): Promise<string> 
   try {
     if ((res.headers.get("content-type") ?? "").toLowerCase().includes("text/event-stream")) {
       const reader = res.body?.getReader();
-      if (reader === undefined) throw new Error("the gateway sent an empty reply");
+      if (reader === undefined) throw new GatewayError("empty", "the gateway sent an empty reply");
       const decoder = new TextDecoder();
       let buffer = "";
       let finished = false;
       while (!finished) {
         const { done, value } = await reader.read();
         if (done) break;
+        alive();
         buffer += decoder.decode(value, { stream: true });
         const lines = buffer.split("\n");
         buffer = lines.pop() ?? "";
@@ -156,14 +206,14 @@ export async function chatCompletion(o: ChatCompletionOptions): Promise<string> 
       }
       await reader.cancel().catch(() => undefined);
     } else {
-      const content = (parseJson(await readCapped(res, MAX_JSON_BYTES)) as { choices?: { message?: { content?: unknown } }[] }).choices?.[0]?.message?.content;
+      const content = (parseJson(await readCapped(res, MAX_JSON_BYTES, alive)) as { choices?: { message?: { content?: unknown } }[] }).choices?.[0]?.message?.content;
       if (typeof content === "string") take(content);
     }
   } catch (e) {
-    if (o.signal?.aborted === true) throw new Error("stopped");
-    if (signal.aborted) throw new Error("the gateway took too long");
-    throw e instanceof Error && /^(the gateway|HTTP )/.test(e.message) ? e : new Error("the gateway reply was cut off");
+    if (o.signal?.aborted === true) throw new GatewayError("stopped", "stopped");
+    if (silent.hit || signal.aborted) throw new GatewayError("slow", "the gateway took too long");
+    throw e instanceof GatewayError ? e : new GatewayError("cut-off", "the gateway reply was cut off");
   }
-  if (reply.trim() === "") throw new Error("the gateway sent an empty reply");
+  if (reply.trim() === "") throw new GatewayError("empty", "the gateway sent an empty reply");
   return reply;
 }
