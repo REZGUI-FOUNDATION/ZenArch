@@ -69,6 +69,6 @@ export async function runDoctor(args: string[], io: Io): Promise<number> {
   if (access !== undefined) checks.push(access);
   for (const c of checks) io.out(`${c.ok ? "ok  " : "warn"}  ${c.name.padEnd(20)}${c.detail}`);
   const bad = checks.filter((c) => !c.ok && c.name !== "Claude Code sensors" && c.name !== "Port");
-  io.out(bad.length === 0 ? "\nZenArch is ready. Try: zenarch demo" : `\n${bad.length} problem(s) above.`);
+  io.out(bad.length === 0 ? "\nZenArch is ready. Try: zenarch demo" : `\n${bad.length} problem(s) above. To see what ZenArch can repair: zenarch repair`);
   return bad.length === 0 ? 0 : 1;
 }

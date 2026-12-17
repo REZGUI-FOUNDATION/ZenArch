@@ -28,6 +28,8 @@ import { readJsonWrite, reply } from "./write.ts";
 export const HEALTH_PATH = "/api/health";
 export const REPAIR_ANSWER_PATH = "/api/policy/repair/answer";
 export const REPAIR_RETRY_PATH = "/api/policy/repair/retry";
+/** Check every part now and repair what the levels allow, as a round does (P6-133, `zenarch repair --yes`). */
+export const REPAIR_RUN_PATH = "/api/policy/repair/run";
 /** What ZenArch learned (P6-100): answer a proposed promotion, or undo a lesson. */
 export const REPAIR_LESSON_PATH = "/api/policy/repair/lesson";
 /** Turn one shared repair, or all of them, on or off (P6-102). */
@@ -84,7 +86,7 @@ export function healthRoute(home: string, engine: RepairEngine, history: Inciden
   return async (req, res, url) => {
     const at = url.pathname;
     if (at === HEALTH_PATH) return req.method === "GET" || req.method === "HEAD" ? reply(res, 200, view()) : reply(res, 405, { error: "GET only" });
-    if (at !== REPAIR_ANSWER_PATH && at !== REPAIR_RETRY_PATH && at !== REPAIR_LESSON_PATH && at !== REPAIR_SHARED_PATH && at !== REPAIR_WARNING_PATH) return false;
+    if (at !== REPAIR_ANSWER_PATH && at !== REPAIR_RETRY_PATH && at !== REPAIR_RUN_PATH && at !== REPAIR_LESSON_PATH && at !== REPAIR_SHARED_PATH && at !== REPAIR_WARNING_PATH) return false;
     if (req.method !== "POST") return reply(res, 405, { error: "POST only" });
     const body = await readJsonWrite(req, res);
     if (body === undefined) return true;
@@ -126,6 +128,12 @@ export function healthRoute(home: string, engine: RepairEngine, history: Inciden
         return reply(res, 500, { error: "Nothing was changed: the lessons or the audit log cannot be written." });
       }
       changed();
+      return reply(res, 200, { ok: true, health: view() });
+    }
+    if (at === REPAIR_RUN_PATH) {
+      if (b["confirm"] !== true) return reply(res, 400, { error: "confirm the repair first" });
+      if (!audited("repair.run-all", "all")) return reply(res, 500, unwritten);
+      await engine.round(); // the same levels, limits and records as the round at its own pace: a question stays a question
       return reply(res, 200, { ok: true, health: view() });
     }
     const part = engine.state().find((p) => p.part === b["part"]);
