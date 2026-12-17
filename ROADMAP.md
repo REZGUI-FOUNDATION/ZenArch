@@ -5,7 +5,7 @@ currentVersion: 0.2.2 (public preview, 16/12/2026)
 ---
 # ZenArch roadmap
 
-> **Approved by the maintainers (11/12/2026), extended 13/12/2026** with the second ChatGPT and Gemini consultation (items marked *(13/12)*). Phase 1 shipped as 0.1.0. **Phases 2 to 6 are built too, and shipped together as the 0.2.0 public preview.** Their exit conditions ask for days and weeks of real use, so none of them is called done yet. Phases 7 to 10 wait until that use has shown what to fix.
+> **Approved by the maintainers (11/12/2026), extended 13/12/2026** with the second ChatGPT and Gemini consultation (items marked *(13/12)*). Phase 1 shipped as 0.1.0. **Phases 2 to 6 are built too, and shipped together as the 0.2.0 public preview.** Their exit conditions ask for days and weeks of real use, so none of them is called done yet. Phases 7 to 10 wait until that use has shown what to fix. Some early pure modules for later phases already exist in `src/core/` (sync merge and pack, humans and multi-approval, devices and places, life sources, node forward): they are tested units, mostly not wired into the server or CLI yet, so the phases themselves are not started and their exit conditions have not begun.
 
 <p align="center"><img src="docs/assets/diagrams/growing.svg" width="100%" alt="The ZenArch path: phases 0 to 6 are built, 1.0 comes when phases 1 to 5 have been used and checked, then chains of agents, the marketplace, then life, home, devices and scale, and beyond that one gateway between people and every machine."></p>
 
@@ -27,7 +27,7 @@ Legend: ✅ done · 🧪 built, in preview, waiting for real use · ⏳ later ·
 - **A harness, not a model.** ZenArch connects and governs; it never thinks in place of the tools it watches.
 - **Events never act** *(13/12)*. Facts flow up on the event bus; actions flow down only through the policy engine, each with its source and its risk level. See [docs/ENTITY-MODEL.md](docs/ENTITY-MODEL.md).
 - **Native first.** Interactive agent sessions run in their own native tools. No headless print mode, no agent SDK, no API keys for the lead session, no credential reading.
-- **Light.** The reference machine is a dual-core laptop with 8 GB of RAM. Core: Node + TypeScript, built-in `node:sqlite` index, append-only JSONL. Measured on that machine: hook median about 0.1 s, idle core about 60 MB.
+- **Light.** The reference machine is a dual-core laptop with 8 GB of RAM. Core: Node + TypeScript, built-in `node:sqlite` index, append-only JSONL. Measured on that machine: hook median about 0.1 s. Memory has two different figures, from two different measurements: an early idle-core reading of about 60 MB, and `npm run measure:memory` at about 102 MB RSS for the whole server process on demo data (the guardian process comes on top; README, Requirements). The 102 MB script figure is the one anyone can regenerate; the goal is under 200 MB idle.
 - **The browser is the only platform.** No desktop app. The phone uses the same web UI.
 - **Everything is a plugin.** The core knows five things: the plugin loader, the event bus, the policy engine with its fixed deny list, the audit log, and storage. Every adapter, sensor and tab is a plugin, and the policy engine is the only part that cannot be replaced.
 - **Governance is the point.** Decisions, escalation, permission modes, audit and secret redaction are where existing dashboards are thinnest; ZenArch starts there.
