@@ -5,12 +5,14 @@ import { randomUUID } from "node:crypto";
 import { REPLY_LANGUAGE, systemPrompt } from "../core/assistant-skill.ts";
 import { AuditLog } from "../core/audit.ts";
 import { appendInbox, appendOutbox, MAX_TEXT, readMessages } from "../core/chat.ts";
-import { chatCompletion, codeOf, GatewayError, listModels } from "../core/local-model-client.ts";
+import { chatWithTools } from "../core/assistant-tools.ts";
+import { codeOf, GatewayError, listModels } from "../core/local-model-client.ts";
 import { publicSettings, readKey, readSettings, saveSettings } from "../core/local-model.ts";
 import { chooseModel } from "../core/model-choice.ts";
 import { gateTurns } from "../core/send-gate.ts";
 import { DESTINATIONS } from "../core/sensitivity.ts";
-import { assistantFacts } from "./assistant-facts.ts";
+import { assistantFacts, zenarchVersion } from "./assistant-facts.ts";
+import { assistantTools } from "./assistant-toolset.ts";
 import { detectRoute } from "./detect-route.ts";
 import { gatewaysRoute, hideKey } from "./gateways-route.ts";
 import type { DiscoverOptions } from "../core/gateway-discovery.ts";
@@ -145,7 +147,10 @@ export function assistantRoute(home: string, discovery: DiscoverOptions = {}): R
         // P4-030: protected data (S3) never reaches the model; a held turn is replaced and audited, never its text.
         const gated = gateTurns([{ role: "system", content: system }, ...historyFor(home, thread, id).slice(0, -1), { role: "user", content: attached.content }], DESTINATIONS["local-model"]!);
         for (const h of gated.held) log({ action: "send.held", target: "local-model", detail: { level: h.label.level, reason: h.label.reason, turn: h.index, thread } });
-        const full = await chatCompletion({ endpoint: s.endpoint, key, model, messages: gated.turns, onDelta: (delta) => line({ delta }), signal: abort.signal });
+        // P6-131: the read-only tools, the guides and one suggested button. Each run is audited by name, never content.
+        const tools = assistantTools(home, zenarchVersion(), (action) => line({ action }));
+        const onRun = (name: string): void => log({ action: "chat.local.tool", target: name, detail: { message: id, thread } });
+        const full = await chatWithTools({ endpoint: s.endpoint, key, model, messages: gated.turns, tools, home, onRun, onDelta: (delta) => line({ delta }), signal: abort.signal });
         line({ reply: appendOutbox(home, session, id, full) });
       } catch (e) {
         line({ error: hideKey(e, key), code: codeOf(e) });

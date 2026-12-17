@@ -4,7 +4,7 @@ ZenArch checks its own parts every 10 minutes, repairs what it safely can, and c
 
 **Where.** The **Health** page (الصحة). A small sign in the top bar opens it. It shows each part (works, weak, broken), the repairs of the last 14 days, and repairs that wait for the person.
 
-**On its own.** Restarting the server after a crash, starting a new audit file after a cut line, bringing back a damaged settings file in its safest form, rebuilding the index.
+**On its own.** Restarting the server after a crash, a new audit file after a cut line, a damaged settings file back in its safest form, a rebuilt index.
 
 **Asks first.** Anything outside ZenArch's own folder, a file that may hold a protection or the person's work, and every repair that did not ship with ZenArch itself. The person presses **Repair** (أصلِح) or **Not now**. ZenArch then checks again, and puts back what it changed if the fault is still there.
 

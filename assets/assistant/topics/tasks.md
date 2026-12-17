@@ -12,4 +12,4 @@ ZenArch keeps its own list of goals: what waits, what runs, what is done. It is 
 
 A recurring task makes a new task by itself, on a schedule the person chose.
 
-For how many tasks are open right now, use only the facts you were given.
+For how many tasks are open right now, use the facts you were given or a tool.

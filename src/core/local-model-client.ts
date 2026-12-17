@@ -3,6 +3,7 @@
 // goes only into the authorization header: no error text below ever contains the key or a response body.
 import { routesOf } from "./model-choice.ts";
 import { isLoopbackUrl } from "./local-model.ts";
+import { ToolCallBuffer } from "./tool-calls.ts";
 
 export const MAX_REPLY = 32000;
 export const MAX_MODELS = 5000;
@@ -17,9 +18,12 @@ export type ErrorCode = "unreachable" | "key-refused" | "no-model" | "quota" | "
 
 export class GatewayError extends Error {
   readonly code: ErrorCode;
-  constructor(code: ErrorCode, message: string) {
+  /** The HTTP status when the failure was one (P6-131 reads it to know that a gateway has no tool support). */
+  readonly status: number | undefined;
+  constructor(code: ErrorCode, message: string, status?: number) {
     super(message);
     this.code = code;
+    this.status = status;
   }
 }
 
@@ -31,7 +35,7 @@ export function codeOf(e: unknown): ErrorCode {
 /** From the status alone: a body is never read for an error, and never put in one. */
 function httpError(status: number): GatewayError {
   const code: ErrorCode = status === 401 || status === 403 ? "key-refused" : status === 404 ? "no-model" : status === 429 ? "quota" : "gateway-error";
-  return new GatewayError(code, `HTTP ${status}`);
+  return new GatewayError(code, `HTTP ${status}`, status);
 }
 
 /** One part of a user turn that carries an image (#142): OpenAI content parts. */
@@ -42,11 +46,29 @@ export interface ChatTurn {
   content: string | ContentPart[];
 }
 
+/** A tool the model may call, in the OpenAI chat format (P6-131). */
+export interface ToolSpec {
+  type: "function";
+  function: { name: string; description: string; parameters: Record<string, unknown> };
+}
+
+/** One call the model made. The arguments are the model's own text, not parsed yet. */
+export interface ToolCall {
+  id: string;
+  type: "function";
+  function: { name: string; arguments: string };
+}
+
+/** The turns of a tool round: the assistant's calls, then one result for each call id. */
+export type WireTurn = ChatTurn | { role: "assistant"; content: string | null; tool_calls: ToolCall[] } | { role: "tool"; tool_call_id: string; content: string };
+
 export interface ChatCompletionOptions {
   endpoint: string;
   key?: string | undefined;
   model: string;
-  messages: ChatTurn[];
+  messages: WireTurn[];
+  /** Sent as `tools` when not empty. The reply may then end in calls: use chatRound to read them. */
+  tools?: ToolSpec[];
   onDelta: (piece: string) => void;
   signal?: AbortSignal;
   /** Silence allowed before the first byte of the reply; default 180 s (a model may still be loading). */
@@ -130,17 +152,23 @@ export async function listModels(endpoint: string, key?: string, timeoutMs = 10_
   return [...sorted.filter((id) => routes.has(id)), ...sorted.filter((id) => !routes.has(id))].slice(0, MAX_MODELS);
 }
 
-function deltaOf(data: string): string {
+/** The text and the tool-call pieces of one streamed line. */
+function chunkOf(data: string): { content: string; calls: unknown } {
   try {
-    const content = (parseJson(data) as { choices?: { delta?: { content?: unknown } }[] }).choices?.[0]?.delta?.content;
-    return typeof content === "string" ? content : "";
+    const delta = (parseJson(data) as { choices?: { delta?: { content?: unknown; tool_calls?: unknown } }[] }).choices?.[0]?.delta;
+    return { content: typeof delta?.content === "string" ? delta.content : "", calls: delta?.tool_calls };
   } catch {
-    return ""; // a keep-alive or an odd line is skipped
+    return { content: "", calls: undefined }; // a keep-alive or an odd line is skipped
   }
 }
 
 /** POST <endpoint>/chat/completions with stream: true; returns the whole reply (at most 32000 characters). */
 export async function chatCompletion(o: ChatCompletionOptions): Promise<string> {
+  return (await chatRound(o)).text;
+}
+
+/** One request: the text (streamed to onDelta) and the tool calls the model ended with. Empty only when both are empty. */
+export async function chatRound(o: ChatCompletionOptions): Promise<{ text: string; calls: ToolCall[] }> {
   const url = gatewayUrl(o.endpoint, "/chat/completions");
   const ctl = new AbortController();
   const silent = { hit: false };
@@ -158,7 +186,7 @@ export async function chatCompletion(o: ChatCompletionOptions): Promise<string> 
   const silence = o.silenceMs ?? SILENCE_MS;
   try {
     arm(o.firstMs ?? FIRST_PIECE_MS);
-    const res = await call(url, { method: "POST", headers: headers(o.key, true), body: JSON.stringify({ model: o.model, messages: o.messages, stream: true }) }, signal, o.signal, silent);
+    const res = await call(url, { method: "POST", headers: headers(o.key, true), body: JSON.stringify({ model: o.model, messages: o.messages, stream: true, ...(o.tools === undefined || o.tools.length === 0 ? {} : { tools: o.tools }) }) }, signal, o.signal, silent);
     if (!res.ok) {
       await res.body?.cancel();
       throw httpError(res.status);
@@ -169,8 +197,9 @@ export async function chatCompletion(o: ChatCompletionOptions): Promise<string> 
   }
 }
 
-async function readReply(res: Response, o: ChatCompletionOptions, signal: AbortSignal, alive: () => void, silent: { hit: boolean }): Promise<string> {
+async function readReply(res: Response, o: ChatCompletionOptions, signal: AbortSignal, alive: () => void, silent: { hit: boolean }): Promise<{ text: string; calls: ToolCall[] }> {
   let reply = "";
+  const buffer = new ToolCallBuffer();
   // Returns true when the cap is reached.
   const take = (piece: string): boolean => {
     const fit = piece.slice(0, MAX_REPLY - reply.length);
@@ -185,20 +214,22 @@ async function readReply(res: Response, o: ChatCompletionOptions, signal: AbortS
       const reader = res.body?.getReader();
       if (reader === undefined) throw new GatewayError("empty", "the gateway sent an empty reply");
       const decoder = new TextDecoder();
-      let buffer = "";
+      let pending = "";
       let finished = false;
       while (!finished) {
         const { done, value } = await reader.read();
         if (done) break;
         alive();
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split("\n");
-        buffer = lines.pop() ?? "";
+        pending += decoder.decode(value, { stream: true });
+        const lines = pending.split("\n");
+        pending = lines.pop() ?? "";
         for (const raw of lines) {
           const line = raw.replace(/\r$/, "");
           if (!line.startsWith("data:")) continue;
           const data = line.slice(5).trim();
-          if (data === "[DONE]" || take(deltaOf(data))) {
+          const piece = data === "[DONE]" ? undefined : chunkOf(data);
+          if (piece !== undefined) buffer.addDelta(piece.calls);
+          if (piece === undefined || take(piece.content)) {
             finished = true;
             break;
           }
@@ -206,14 +237,16 @@ async function readReply(res: Response, o: ChatCompletionOptions, signal: AbortS
       }
       await reader.cancel().catch(() => undefined);
     } else {
-      const content = (parseJson(await readCapped(res, MAX_JSON_BYTES, alive)) as { choices?: { message?: { content?: unknown } }[] }).choices?.[0]?.message?.content;
-      if (typeof content === "string") take(content);
+      const message = (parseJson(await readCapped(res, MAX_JSON_BYTES, alive)) as { choices?: { message?: { content?: unknown; tool_calls?: unknown } }[] }).choices?.[0]?.message;
+      buffer.addMessage(message?.tool_calls);
+      if (typeof message?.content === "string") take(message.content);
     }
   } catch (e) {
     if (o.signal?.aborted === true) throw new GatewayError("stopped", "stopped");
     if (silent.hit || signal.aborted) throw new GatewayError("slow", "the gateway took too long");
     throw e instanceof GatewayError ? e : new GatewayError("cut-off", "the gateway reply was cut off");
   }
-  if (reply.trim() === "") throw new GatewayError("empty", "the gateway sent an empty reply");
-  return reply;
+  const calls = buffer.calls();
+  if (reply.trim() === "" && calls.length === 0) throw new GatewayError("empty", "the gateway sent an empty reply");
+  return { text: reply, calls };
 }

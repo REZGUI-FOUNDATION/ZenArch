@@ -55,6 +55,22 @@ The system message is built from files in `assets/assistant/` that ship with Zen
 
 The facts are made by code, and are only: the ZenArch version, the gateway name and model id, and four counts (sessions working, waiting for the human, stuck, open tasks). No session or project name, no path, no message text. The message goes through the send gate for `local-model` like the rest. If a skill file is missing or unreadable, the chat still works and only the language line is sent.
 
+## Tools and buttons (P6-131)
+The assistant may call tools, in the OpenAI chat format (`tools` in the request, `tool_calls` in the reply, streamed or not). ZenArch runs them and sends the results back. At most **4 rounds** of tools, then one last request without tools. The text of every round still streams to the page, and Stop works in every round.
+
+| Tool | What it does |
+|---|---|
+| `zenarch_situation_report`, `zenarch_needs_you`, `zenarch_pending_decisions`, `zenarch_recent_activity`, `zenarch_agents` | The read-only tools of the MCP server ([mcp.md](mcp.md)). No full folder path. |
+| `zenarch_help` `{ topic }` | Returns the short guide of one topic (the files of `assets/assistant/topics/`). |
+| `zenarch_suggest` `{ action }` | Offers one button. It runs nothing. |
+
+- **What goes to the model.** Each result passes the send gate for `local-model` (as it already passes the one of the MCP tools; the stricter wins): protected data is replaced by a placeholder and the hold is audited. A result is cut to 6000 characters; JSON stays valid (long lists are shortened and the result says so), other text is cut.
+- **Buttons.** `action` is one of: `open-health`, `open-settings`, `open-tasks`, `open-decisions`, `open-sessions`, `run-check`, `repair`, `restart`, `connect-claude`. ZenArch checks the id and adds one line to the reply stream, `{ "action": "<id>" }`, for the page to draw a button. At most one per reply; a second one gets an error as its tool result. The page draws the buttons in a later part; only a click will run anything, through the usual routes and the policy engine.
+- **A model that makes up a tool, or sends bad arguments,** gets a short error as the tool result. Nothing throws.
+- **A gateway or model without tool support.** If the first request that carries tools fails with HTTP 400, 404, 422 or 501, ZenArch sends it again once without tools and remembers it for that gateway and model until ZenArch restarts (memory only). HTTP 401, 403, 429 and 5xx are not retried.
+- **Audit.** Each tool run writes `chat.local.tool` with the tool name as the target: no arguments, no result. A held result writes `send.held` with the level and reason, never the content.
+- There is no setting for tools: they are on whenever the local chat is.
+
 ## How long a reply may take (P6-129)
 The limit is on silence, not on the whole reply. A gateway may be silent for 180 seconds before its first byte (a model may still be loading), then for 60 seconds between two bytes (a keep-alive line counts). A long reply that keeps coming is never cut for its length. A Stop ends a reply at any time.
 

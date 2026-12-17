@@ -13,4 +13,4 @@ A session is one running conversation of an AI agent, for example a Claude Code 
 
 **What the person does.** Read the state. For a session that needs them, open **Needs you**. For a stuck one, look in that session's own window. **Stop everything** (أوقف كل شيء) in the top bar denies every waiting and new action; it closes no session.
 
-For the numbers right now, use only the facts you were given. If they are not there, say you cannot see them.
+For the numbers right now, use the facts you were given or a tool. If you have neither, say you cannot see them.
