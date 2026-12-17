@@ -57,7 +57,7 @@ test("a friend with only a local gateway chooses it, tests it and chats in the c
     const post = async (p: string, b: object) => { const r = await fetch(`${origin}${p}`, { method: "POST", headers, body: JSON.stringify(b) }); const t = await r.text(); bodies.push(t); return { status: r.status, text: t }; };
 
     // Off by default, nothing chosen, and the chat refuses.
-    assert.deepEqual(await get("/api/assistant"), { local: { enabled: false, endpoint: "", model: "", images: false, keySet: false }, gateways: [] });
+    assert.deepEqual(await get("/api/assistant"), { local: { enabled: false, endpoint: "", model: "", images: false, keySet: false }, gateways: [], gatewayWatch: { watch: null, always: false } });
     assert.equal((await post("/api/chat/local", { text: "hi" })).status, 409);
     assert.equal(gw.seen.length, 0, "nothing reaches the gateway before the user turns it on");
 

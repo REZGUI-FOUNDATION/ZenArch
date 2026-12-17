@@ -31,6 +31,7 @@ import { startServer } from "./http.ts";
 import type { Activity, Route, RunningServer } from "./http.ts";
 import { activityRoute } from "./activity-route.ts";
 import { assistantRoute } from "./assistant-route.ts";
+import { GatewayWatch } from "./gateway-watch.ts";
 import { auditRoute } from "./audit-route.ts";
 import { tasksRoute } from "./tasks-route.ts";
 import { handoffRoute } from "./handoff-route.ts";
@@ -69,7 +70,7 @@ import { IncidentHistory } from "../core/repair/history.ts";
 import { pushRoute } from "./push-route.ts";
 import { startPushWatch } from "./push-watch.ts";
 import { budgetsRoute } from "./budgets-route.ts";
-import { connectClaudeRoute, connectFile } from "./connect-claude.ts";
+import { buildConnectPlan, connectClaudeRoute, connectFile } from "./connect-claude.ts";
 import { connectUndoRoute } from "./connect-claude-undo.ts";
 import { liveTokenReader } from "./server-file.ts";
 import { haltRoute } from "./halt-route.ts";
@@ -172,7 +173,10 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   const sharing = new AutoShare(options.home, () => repairs.remedies);
   // An unknown fault goes to a lead session only after a yes (P6-101); then this looks for its report.
   const help = new UnknownFaults(options.home, repairs, history);
-  const stream = createStream(options.home, { health: () => healthView(options.home, repairs, history, shared, new Date(), sharing, help) });
+  // The watch of the active local model gateway (P6-132): looks only while a page is open and the local model is on.
+  const gatewayAudit = new AuditLog(options.home);
+  const watcher: GatewayWatch = new GatewayWatch({ home: options.home, pages: () => stream.pages(), onChange: () => stream.gatewayChanged(), audit: (e) => gatewayAudit.append({ actor: "zenarch", ...e }) });
+  const stream = createStream(options.home, { health: () => healthView(options.home, repairs, history, shared, new Date(), sharing, help), gateway: () => watcher.view(), onPage: () => watcher.poke() });
   repairs.onRecord = (data, at) => { history.add(data, at); stream.healthChanged(); };
   options.guardian?.onRecorded?.(() => { history.reread(); stream.healthChanged(); });
   repairs.onRound = () => { stream.healthChanged(); void sharing.tick(); };
@@ -202,7 +206,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   const uiDir = options.uiDir ?? UI_DIR;
   const phones = new PhoneControl(options.home, phoneCodes, () => phoneRoutes(options.home, uiDir, stream.route), (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
   const lookAgain = (): void => void repairs.round(["sensors"]); // the Health page is right at once, not at the next round
-  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), reviewRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), trustedRoute(options.home), denyRoute(options.home), approvalsRoute(options.home), policyRoute(options.home), guardianRoute(options.home, options.guardian), repairRoute(options.home), repairRoute(options.home, undefined, () => stream.healthChanged()), healthRoute(options.home, repairs, history, shared, undefined, () => stream.healthChanged(), sharing, help), unknownRoute(help, () => stream.healthChanged()), shareRoute(options.home, repairs, sharing, undefined, () => stream.healthChanged()), budgetsRoute(options.home), haltRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), handoffRoute(options.home), agentsRoute(options.home), locksRoute(options.home), attentionRoute(options.home), catalogRoute(), recipesRoute(options.home), phoneRoute(options.home, phoneCodes, phones), inboxRoute(options.home), capturesRoute(options.home), captureSortRoute(options.home), botsRoute(options.home), connectClaudeRoute(options.home, {}, lookAgain), connectUndoRoute(options.home, () => connectFile(), lookAgain)];
+  const routes = [stream.route, chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home, {}, { parts: (areas) => health.run(areas), claudeConnected: () => buildConnectPlan({ file: settingsFile }).state === "connected" }, watcher), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), reviewRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), trustedRoute(options.home), denyRoute(options.home), approvalsRoute(options.home), policyRoute(options.home), guardianRoute(options.home, options.guardian), repairRoute(options.home), repairRoute(options.home, undefined, () => stream.healthChanged()), healthRoute(options.home, repairs, history, shared, undefined, () => stream.healthChanged(), sharing, help), unknownRoute(help, () => stream.healthChanged()), shareRoute(options.home, repairs, sharing, undefined, () => stream.healthChanged()), budgetsRoute(options.home), haltRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), handoffRoute(options.home), agentsRoute(options.home), locksRoute(options.home), attentionRoute(options.home), catalogRoute(), recipesRoute(options.home), phoneRoute(options.home, phoneCodes, phones), inboxRoute(options.home), capturesRoute(options.home), captureSortRoute(options.home), botsRoute(options.home), connectClaudeRoute(options.home, {}, lookAgain), connectUndoRoute(options.home, () => connectFile(), lookAgain)];
   let restart = (): void => undefined;
   const current = options.currentVersion;
   const checker = current === undefined ? undefined : createUpdateChecker({ home: options.home, current, activity, restart: () => restart() });
@@ -241,6 +245,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   live.onFault = (area) => repairs.signal(area);
   void repairs.start();
   help.start();
+  watcher.start();
   const serving: Serving = {
     server,
     health,
@@ -255,6 +260,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
       checker?.stop();
       repairs.stop();
       help.stop();
+      watcher.stop();
       cleaner.stop();
       policyInbox.stop();
       recurring.stop();

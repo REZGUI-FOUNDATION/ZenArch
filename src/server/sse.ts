@@ -6,6 +6,7 @@
 // Another event, `state` (P6-123), says whether everything is stopped and whether godmode is on: first at connect, at once
 // when either changes (no wait, whoever changed it: this page, another one, the command line or an agent), and again with
 // each ping. A phone gets the stop only. A state that cannot be read is sent as `halted: null`: not known, never a guess.
+// A `gateway` event (P6-132) carries the state of the active local model gateway, { watch, always }, at connect and at each change (PC only).
 // A paired phone gets the same events (P6-018), its report without full folder paths; the stream ends
 // instead of sending once the phone is revoked. One phone keeps at most MAX_PHONE_STREAMS open: a new one ends the
 // oldest, since a phone that lost its network leaves dead streams behind, and refusing would lock its live page out.
@@ -78,6 +79,10 @@ export class Coalescer {
 
 export interface Stream {
   route: Route;
+  /** Pages of the PC on the stream now (a phone is not counted): the gateway watch looks only while one is open (P6-132). */
+  pages(): number;
+  /** The state of the gateway changed: send it to every open page of the PC. */
+  gatewayChanged(): void;
   /** The health of ZenArch changed: send it to every open page. */
   healthChanged(): void;
   /** Tell every open page that the stop that follows is on purpose. */
@@ -101,7 +106,7 @@ function controlState(home: string, phone: boolean): { halted: boolean | null; g
   return phone ? { halted, resumeOnPc: true } : { halted, godmode: read(() => readPolicy(home).godmode) };
 }
 
-export function createStream(home: string, options: { pollMs?: number; pingMs?: number; health?: () => unknown } = {}): Stream {
+export function createStream(home: string, options: { pollMs?: number; pingMs?: number; health?: () => unknown; gateway?: () => unknown; onPage?: () => void } = {}): Stream {
   const dir = resolveInside(home, "events");
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   // The control state too: a human step opened or answered in the task log changes the report (P3-053).
@@ -117,6 +122,8 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
   // The third event, `health` (P6-099): the same object as GET /api/health, after each record or round of the repairs.
   // For the PC only, like the route: a phone gets nothing.
   const health = (phone = false): string => (phone || options.health === undefined ? "" : `id: ${++seq}\nevent: health\ndata: ${JSON.stringify(options.health())}\n\n`);
+  // The `gateway` event (P6-132): the state of the active local model gateway. For the PC only, like `health`.
+  const gateway = (phone = false): string => (phone || options.gateway === undefined ? "" : `id: ${++seq}\nevent: gateway\ndata: ${JSON.stringify(options.gateway())}\n\n`);
   const broadcast = (make: (phone: boolean) => string) => () => {
     const made = new Map<boolean, string>(); // one text for the PC, one for the phones, each made once and only if needed
     for (const [res, phone] of clients) {
@@ -179,13 +186,16 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
       clients.delete(old);
       old.end("event: replaced\ndata: {}\n\n");
     }
-    res.write(`retry: 2000\n${state(phone !== undefined)}${message(phone !== undefined)}${decisions()}${health(phone !== undefined)}${PING}`);
+    res.write(`retry: 2000\n${state(phone !== undefined)}${message(phone !== undefined)}${decisions()}${health(phone !== undefined)}${gateway(phone !== undefined)}${PING}`);
     clients.set(res, phone);
+    if (phone === undefined) options.onPage?.();
     req.on("close", () => clients.delete(res));
     return true;
   };
   return {
     route,
+    pages: () => [...clients.values()].filter((id) => id === undefined).length,
+    gatewayChanged: broadcast(gateway),
     healthChanged: () => { if (options.health !== undefined) healthy.poke(); },
     bye: broadcast(() => BYE),
     close() {
