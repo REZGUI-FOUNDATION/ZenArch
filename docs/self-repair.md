@@ -48,6 +48,14 @@ The answer is only text for you, unless it holds a repair made of steps ZenArch 
 - The Health page shows each part, what waits for you, the last repairs and what ZenArch learned. It also shows the faults ZenArch cannot repair, and a fault that keeps coming back. It is on the PC only.
 - Every repair that changes something is in the audit log, before it runs.
 
+## From the terminal
+- `zenarch repair` runs the same checks as the Health page and prints, for each part that is not sound, what is wrong and what ZenArch would do (and whether it does it alone or asks you). It changes nothing. If all is sound it prints "All is well."
+- `zenarch repair --yes` runs the repair engine: the same levels, the same limits (three tries in ten minutes), the same audit lines and incident records as a round of the server. A repair that asks for your yes, one that is never allowed, and a part that was set aside are listed as "needs you"; the command never answers for you. Answer on the Health page.
+- If the server runs, the command goes through it, because the plugins and adapters live only in its memory (the Health page routes, with the token of the data home). If it is down, only the parts that live in files are checked, the output says so, and `zenarch restart` starts it. A second engine never runs beside a running server.
+- `--json` prints the same as JSON. The exit code is 0 when all is well or all was repaired, and 1 when something is left.
+- `zenarch restart` stops the background server and starts it again on the same port, with the guardian if it had one. The open page stays signed in. The Restart and Repair buttons of the Health page use `POST /api/restart` and `POST /api/policy/repair/run`.
+
+
 ## How to turn it off
 | To stop | Do this |
 |---|---|

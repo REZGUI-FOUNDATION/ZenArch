@@ -6,6 +6,8 @@ import { runAutostart } from "./autostart.ts";
 import { runBackup, runRestore } from "./backup.ts";
 import { runChannel } from "./channel.ts";
 import { runStart, runStop } from "./background.ts";
+import { runRepair } from "./repair.ts";
+import { runRestart } from "./restart.ts";
 import { runMcp } from "./mcp.ts";
 import { runPlugins } from "./plugins.ts";
 import { runRun } from "./run.ts";
@@ -36,6 +38,8 @@ const COMMANDS: Record<string, Command> = {
   status: { summary: "Print the situation report (read only)", run: runStatus },
   serve: { summary: "Run the server in this terminal (foreground)", run: runServe },
   stop: { summary: "Stop the background server", run: runStop },
+  restart: { summary: "Stop the background server and start it again (same port, no new tab)", run: (args, io) => runRestart(args, io) },
+  repair: { summary: "Show what is wrong and what ZenArch would do; --yes repairs, --json prints JSON", run: (args, io) => runRepair(args, io) },
   channel: { summary: "Set up the Claude Code channel plugin for quiet chats (--yes writes)", run: (args, io) => runChannel(args, io) },
   setup: { summary: "Connect Claude Code (shows the change; --yes writes it)", run: runSetup },
   doctor: { summary: "Check Node, data home, sensors, port and UI", run: runDoctor },
