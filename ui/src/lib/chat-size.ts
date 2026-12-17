@@ -34,7 +34,8 @@ export function unreadSince(messages: readonly { dir: "in" | "out"; at: string }
 }
 
 /** The state of the dot on the button, in words for a screen reader: a chat is open, one can be started, or nothing is connected. */
-export type DockState = "ready" | "start" | "off";
-export function dockState(a: { capable: boolean; quick: boolean }): DockState {
-  return a.capable ? "ready" : a.quick ? "start" : "off";
+export type DockState = "ready" | "start" | "off" | "down";
+/** `down`: the gateway of the local model does not answer (P6-132, the live watch). */
+export function dockState(a: { capable: boolean; quick: boolean; down?: boolean }): DockState {
+  return a.down === true ? "down" : a.capable ? "ready" : a.quick ? "start" : "off";
 }

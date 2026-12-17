@@ -10,6 +10,7 @@ import type { Health as View, Part, UnknownView, Waiting } from "../lib/health.t
 import { causeText, evidenceText, faultText, kindOfState, originText, partName, resultWord, stateText, tipText, willText } from "../lib/health-words.ts";
 import type { Lang, T } from "../lib/i18n.ts";
 import { hasNews, offerOf, wantShare } from "../lib/share.ts";
+import { HealthActions } from "./HealthActions.tsx";
 import { HealthLessons } from "./HealthLessons.tsx";
 import { HealthOutside } from "./HealthOutside.tsx";
 import { Facts, Failed, main, quiet, Section } from "./HealthParts.tsx";
@@ -53,6 +54,7 @@ export function Health({ h, onHealth, t, lang }: { h: View | undefined; onHealth
     <section aria-labelledby="health-title" className="max-w-4xl py-6">
       <h1 id="health-title" ref={title} tabIndex={-1} className="w-fit text-2xl font-semibold">{t("tab.health")}</h1>
       <p className="mt-1 max-w-prose text-sm text-stone">{t("health.intro")}</p>
+      <HealthActions t={t} onHealth={onHealth} />
       {h === undefined ? <p className="mt-4 text-sm text-stone">{t("health.none")}</p> : (
         <>
           <p className="mt-4 flex items-center gap-2 font-semibold"><Shape kind={h.state === "ok" ? "working" : h.state === "unknown" ? "idle" : "stuck"} />{t(`health.all.${h.state}`)}</p>

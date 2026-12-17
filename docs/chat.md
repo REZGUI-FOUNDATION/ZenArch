@@ -6,6 +6,9 @@ No Claude Code? You can also chat with a model behind your own local OpenAI-comp
 
 ZenArch never runs `claude -p` or the Agent SDK. The session is your own interactive Claude Code.
 
+## Stop, errors and buttons (P6-136)
+While a local reply streams, **Stop** replaces Send and keeps the text so far. An error is one plain sentence with one button that fixes it, and the raw text is behind **Details**. A model may suggest one button under its reply (open a page, check, repair, restart, connect Claude Code); restart and repair ask for one confirmation. When the gateway stops and another saved one answers, one card in the chat asks "Go on with Y?". Under the box only the model choice is visible; **More** opens the project, mode, branch and usage. All the codes and what each button does are in [local-model.md](local-model.md).
+
 ## After a connect (P6-134)
 The first local chat of a gateway starts with two messages: the model's greeting, then the ZenArch check. The check is a card drawn from the message ZenArch wrote itself (`from: "zenarch"`, `data.rows`): it carries the mark and the words "ZenArch check", and its rows are in the language of the screen. A model cannot sign one. While Claude Code is off, the sensors row says "optional". Three starter questions show under the last message while the thread has no message of yours; pressing one sends it as your message.
 

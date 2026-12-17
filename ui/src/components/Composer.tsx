@@ -1,6 +1,6 @@
 // The message box (#142): auto-growing textarea, round send button, counter and shortcut hint.
 // `leading` and `above` are slots for the attachment and voice buttons and the attachment chips.
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, Square } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import { CHAT_MAX, CHAT_WARN } from "../lib/chat.ts";
@@ -32,9 +32,11 @@ interface Props {
   blocked?: boolean;
   /** Files pasted into the box. */
   onFiles?: (files: File[]) => void;
+  /** A local reply is streaming: Stop takes the place of Send (P6-136). */
+  onStop?: (() => void) | undefined;
 }
 
-export function Composer({ t, value, onChange, onSend, capable, busy, label, describedBy, leading, trailing, footer, above, files, blocked, onFiles }: Props) {
+export function Composer({ t, value, onChange, onSend, capable, busy, label, describedBy, leading, trailing, footer, above, files, blocked, onFiles, onStop }: Props) {
   const box = useRef<HTMLTextAreaElement>(null);
   useLayoutEffect(() => {
     const el = box.current;
@@ -69,10 +71,15 @@ export function Composer({ t, value, onChange, onSend, capable, busy, label, des
           <span className="flex-1" />
           {value.length >= CHAT_WARN && <span className={`shrink-0 text-xs tabular-nums ${over ? "text-torii" : "text-stone"}`}>{t("cmdbar.count", { n: value.length, max: CHAT_MAX })}</span>}
           {trailing}
-          <button type="submit" disabled={!ok} aria-label={t(busy ? "chat.sending" : "cmdbar.send")} aria-busy={busy}
-            className="grid size-9 shrink-0 place-items-center rounded-full bg-ink text-paper outline-offset-2 transition-opacity hover:opacity-85 focus-visible:outline-2 disabled:cursor-not-allowed disabled:bg-ink/15 disabled:text-stone">
-            {busy ? <WaitingMark silent size={20} ground="paper" label={t("chat.sending")} fallback={<ArrowUp size={16} aria-hidden />} /> : <ArrowUp size={16} aria-hidden />}
-          </button>
+          {onStop !== undefined ? (
+            <button type="button" onClick={onStop} aria-label={t("ch.stop")} title={t("ch.stop")}
+              className="grid size-9 shrink-0 place-items-center rounded-full bg-ink text-paper outline-offset-2 transition-transform duration-150 hover:opacity-85 focus-visible:outline-2 active:scale-[0.97] motion-reduce:active:scale-100"><Square size={13} fill="currentColor" aria-hidden /></button>
+          ) : (
+            <button type="submit" disabled={!ok} aria-label={t(busy ? "chat.sending" : "cmdbar.send")} aria-busy={busy}
+              className="grid size-9 shrink-0 place-items-center rounded-full bg-ink text-paper outline-offset-2 transition-opacity hover:opacity-85 focus-visible:outline-2 disabled:cursor-not-allowed disabled:bg-ink/15 disabled:text-stone">
+              {busy ? <WaitingMark silent size={20} ground="paper" label={t("chat.sending")} fallback={<ArrowUp size={16} aria-hidden />} /> : <ArrowUp size={16} aria-hidden />}
+            </button>
+          )}
         </div>
       </div>
       {footer}

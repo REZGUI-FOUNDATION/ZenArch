@@ -3,7 +3,7 @@
 // list of effort levels. A gateway's models are read when its list opens, never stored; one click on a model of
 // another gateway makes that gateway active with it. Claude's choice applies to new chats.
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Layers, Plus } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { ASSISTANT_SAVED, getAssistant, testConnection, useGateway } from "../lib/assistant.ts";
 import type { SavedGateway } from "../lib/assistant.ts";
@@ -11,9 +11,15 @@ import { CLAUDE_MODELS, EFFORTS, modelName, readChoice, saveChoice } from "../li
 import type { ClaudeChoice } from "../lib/claude-choice.ts";
 import type { T } from "../lib/i18n.ts";
 import type { Assistant } from "../lib/prefs.ts";
+import { modelLabel } from "../lib/model-menu.ts";
+import type { Route } from "../lib/model-menu.ts";
 import { Dialog } from "./Dialog.tsx";
+import { LocalModels } from "./LocalModels.tsx";
 import { LocalModelCard } from "./LocalModelCard.tsx";
 import { Reading } from "./WaitingMark.tsx";
+
+/** Window event that opens the menu on the active gateway (the "choose another" button of an error). */
+export const MODEL_MENU = "zenarch:model-menu";
 
 interface Props { t: T; target: "claude" | "local"; localEnabled: boolean; model: string; onAssistant: (a: Assistant) => void }
 
@@ -29,13 +35,15 @@ const Arrow = () => <><ChevronRight size={14} aria-hidden className="text-stone 
 
 export function ModelPicker({ t, target, localEnabled, model, onAssistant }: Props) {
   const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
   /** "claude", a saved gateway id, or "local" when no gateway is saved yet. */
   const [sub, setSub] = useState<string>();
   const [gateways, setGateways] = useState<{ list: SavedGateway[]; active?: string }>({ list: [] });
   const [effortOpen, setEffortOpen] = useState(false);
   const [choice, setChoice] = useState<ClaudeChoice>(readChoice);
   const [setup, setSetup] = useState<"new" | "edit">();
-  const [models, setModels] = useState<string[] | "loading" | { error: string }>("loading");
+  const [models, setModels] = useState<{ list: string[]; routes: Route[] } | "loading" | { error: string }>("loading");
+  const [known, setKnown] = useState<Route[]>([]);
   useEffect(() => {
     let alive = true;
     const read = () => void getAssistant().then((r) => { if (alive && r.ok) setGateways({ list: r.value.gateways, ...(r.value.active !== undefined ? { active: r.value.active } : {}) }); });
@@ -47,9 +55,14 @@ export function ModelPicker({ t, target, localEnabled, model, onAssistant }: Pro
     if (sub === undefined || sub === "claude" || sub === "local" || !localEnabled) return;
     let alive = true;
     setModels("loading");
-    void testConnection({ id: sub }).then((r) => { if (alive) setModels(r.ok ? r.models : { error: r.error }); });
+    void testConnection({ id: sub }).then((r) => { if (!alive) return; setModels(r.ok ? { list: r.models, routes: r.routes } : { error: r.error }); if (r.ok) setKnown(r.routes); });
     return () => { alive = false; };
   }, [sub, localEnabled]);
+  useEffect(() => {
+    const show = (): void => { setOpen(true); if (gateways.active !== undefined) setSub(gateways.active); };
+    window.addEventListener(MODEL_MENU, show);
+    return () => window.removeEventListener(MODEL_MENU, show);
+  }, [gateways.active]);
   useEffect(() => { if (setup === "new" && localEnabled) { onAssistant("local"); setSetup(undefined); } }, [setup, localEnabled, onAssistant]);
 
   const close = (): void => { setOpen(false); setSub(undefined); setEffortOpen(false); };
@@ -64,9 +77,10 @@ export function ModelPicker({ t, target, localEnabled, model, onAssistant }: Pro
   };
   const claudeName = choice.model === undefined ? t("picker.default") : modelName(choice.model);
   const effortName = choice.effort === undefined ? undefined : t(`effort.${choice.effort}`);
-  const name = target === "local" ? model : effortName === undefined ? claudeName : `${claudeName} · ${effortName}`;
+  const labelOf = (): string => { const l = modelLabel(model, known); return "key" in l ? t(l.key) : l.text; };
+  const name = target === "local" ? labelOf() : effortName === undefined ? claudeName : `${claudeName} · ${effortName}`;
   const isActive = (id: string): boolean => id === gateways.active;
-  const list = localEnabled && Array.isArray(models) && models.length > 0 ? models : localEnabled && model !== "" && sub !== undefined && isActive(sub) ? [model] : [];
+  
   const sourceTick = (id: string): boolean => (id === "claude" ? target === "claude" : target === "local" && (id === "local" || isActive(id)));
   const source = (id: string, label: string, now: string) => (
     <button type="button" role="menuitem" aria-haspopup="menu" aria-expanded={sub === id} onMouseEnter={() => { setSub(id); setEffortOpen(false); }}
@@ -77,8 +91,8 @@ export function ModelPicker({ t, target, localEnabled, model, onAssistant }: Pro
 
   return (
     <div className="relative" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) close(); }}
-      onKeyDown={(e) => { if (e.key !== "Escape" || !open) return; e.stopPropagation(); if (effortOpen) setEffortOpen(false); else if (sub) setSub(undefined); else close(); }}>
-      <button type="button" onClick={() => (open ? close() : setOpen(true))} aria-haspopup="menu" aria-expanded={open}
+      onKeyDown={(e) => { if (e.key !== "Escape" || !open) return; e.stopPropagation(); if (effortOpen) setEffortOpen(false); else if (sub) { setSub(undefined); trigger.current?.focus(); } else close(); }}>
+      <button ref={trigger} type="button" onClick={() => (open ? close() : setOpen(true))} aria-haspopup="menu" aria-expanded={open}
         className="inline-flex min-h-8 max-w-72 items-center gap-1.5 rounded-md px-1.5 text-xs hover:bg-ink/5 focus-visible:outline-2">
         <span className="text-stone">{t("picker.model")}</span><bdi className="truncate text-ink">{name}</bdi><ChevronDown size={12} aria-hidden className="text-stone" />
       </button>
@@ -86,7 +100,7 @@ export function ModelPicker({ t, target, localEnabled, model, onAssistant }: Pro
         <div role="menu" aria-label={t("picker.model")} className={`${PANEL} bottom-full end-0 mb-2 w-60`}>
           {source("claude", t("picker.claude"), claudeName)}
           {gateways.list.length === 0 ? source("local", t("picker.local"), localEnabled ? model : t("picker.notSet"))
-            : gateways.list.map((g) => <div key={g.id}>{source(g.id, g.name, !localEnabled ? t("picker.notSet") : isActive(g.id) ? model : "")}</div>)}
+            : gateways.list.map((g) => <div key={g.id}>{source(g.id, g.name, !localEnabled ? t("picker.notSet") : isActive(g.id) ? (() => { const l = modelLabel(model, known); return "key" in l ? t(l.key) : l.text; })() : "")}</div>)}
           <button type="button" role="menuitem" onClick={() => { close(); setSetup(localEnabled ? "edit" : "new"); }} className={`${ITEM} text-stone hover:text-ink`}>
             <Layers size={14} aria-hidden /><span className="flex-1">{t("picker.more")}</span>
           </button>
@@ -121,15 +135,11 @@ export function ModelPicker({ t, target, localEnabled, model, onAssistant }: Pro
           )}
 
           {sub !== undefined && sub !== "claude" && (
-            <div role="menu" aria-label={gateways.list.find((g) => g.id === sub)?.name ?? t("picker.local")} className={`${SIDE} max-h-80 overflow-y-auto`}>
+            <div role="menu" aria-label={gateways.list.find((g) => g.id === sub)?.name ?? t("picker.local")} className={`${SIDE} max-h-[min(26rem,75dvh)] w-72 overflow-y-auto`}>
               <Head>{t("picker.model")}</Head>
-              {list.map((m) => (
-                <button key={m} type="button" role="menuitemradio" aria-checked={target === "local" && isActive(sub) && m === model} onClick={() => void pickLocal(sub, m)} className={ITEM}>
-                  <Tick on={target === "local" && isActive(sub) && m === model} /><bdi className="flex-1 truncate">{m}</bdi>
-                </button>
-              ))}
+              {localEnabled && typeof models === "object" && "list" in models && <LocalModels t={t} models={models.list} routes={models.routes} model={isActive(sub) ? model : ""} onPick={(m) => void pickLocal(sub, m)} />}
               {localEnabled && models === "loading" && <Reading t={t} label={t("picker.loading")} className="px-2 py-1" />}
-              {localEnabled && typeof models === "object" && !Array.isArray(models) && <p role="alert" className="px-2 py-1 text-xs text-torii">{t("chat.failed", { why: models.error })}</p>}
+              {localEnabled && typeof models === "object" && "error" in models && <p role="alert" className="px-2 py-1 text-xs text-torii">{t("chat.failed", { why: models.error })}</p>}
               <button type="button" role="menuitem" onClick={() => { close(); setSetup(localEnabled ? "edit" : "new"); }} className={`${ITEM} text-stone hover:text-ink`}>
                 <Plus size={14} aria-hidden /><span className="flex-1">{t(localEnabled ? "picker.edit" : "chat.setupLocal")}</span>
               </button>
