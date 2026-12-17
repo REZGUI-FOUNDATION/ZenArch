@@ -54,7 +54,7 @@ export function channelPump(home: string, sessionId: string, cwd: string = proce
     try {
       offset = statSync(inbox).size;
     } catch {
-      // no inbox yet
+      // silent: no inbox yet
     }
     // The link goes up only after the start offset is read, so a message sent right after it is not skipped.
     writeLink(home, { sessionId, pid: process.pid, cwd, startedAt: new Date().toISOString() });

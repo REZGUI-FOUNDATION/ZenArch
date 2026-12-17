@@ -69,7 +69,7 @@ export function endMovedOn(home: string, now: Date = new Date(), isAlive: (pid: 
       try {
         events.push(JSON.parse(line) as Seen);
       } catch {
-        // a torn or cut line
+        // silent: a torn or cut line
       }
     }
   }

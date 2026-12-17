@@ -16,6 +16,7 @@ export const ALERT_LEVEL = {
   question: "decision",
   stuck: "important",
   quota: "important",
+  fault: "important",
   "task-done": "info",
   "backup-done": "background",
 } as const satisfies Record<string, AttentionLevel>;

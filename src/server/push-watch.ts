@@ -4,6 +4,9 @@
 import { alertsFromSitrep } from "../core/attention.ts";
 import { countPushable, urgencyOf } from "../core/push-attention.ts";
 import type { Counted } from "../core/push-attention.ts";
+import { clearProblem, reportProblem } from "../core/problem-log.ts";
+import { faultAlerts } from "../core/health-notices.ts";
+import { ProblemLog } from "../core/problem-log.ts";
 import { readQuiet } from "../core/quiet-hours.ts";
 import { pushTargets } from "../core/phones.ts";
 import { PushPacer, sendNeedsYouPush } from "../core/push.ts";
@@ -24,7 +27,8 @@ export interface PushWatchOptions {
   now?: () => Date;
 }
 
-export const defaultCount = (home: string, now: Date): Counted => countPushable(alertsFromSitrep(currentSitrep(home, now, false)), readQuiet(home), now);
+/** The faults too (P6-142): a broken part may push at "important"; the quiet hours route it like any alert. */
+export const defaultCount = (home: string, now: Date): Counted => countPushable([...alertsFromSitrep(currentSitrep(home, now, false)), ...faultAlerts(new ProblemLog(home).list())], readQuiet(home), now);
 
 export class PushWatch {
   readonly #home: string;
@@ -63,7 +67,7 @@ export function startPushWatch(home: string, options: PushWatchOptions = {}): { 
   const timer = setInterval(() => {
     if (busy) return;
     busy = true;
-    watch.tick().catch(() => undefined).finally(() => { busy = false; });
+    watch.tick().then(() => void clearProblem("ZEN-PUSH-01"), () => void reportProblem("ZEN-PUSH-01")).finally(() => { busy = false; });
   }, options.everyMs ?? TICK_MS);
   timer.unref();
   return { stop: () => clearInterval(timer) };

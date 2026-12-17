@@ -77,7 +77,7 @@ export function createOpenClawPlugin(options: OpenClawPluginOptions): Plugin {
             try {
               journal.append(UNREACHABLE_RECORD, { message }, { source: SOURCE });
             } catch {
-              // the journal itself failed: nothing more can be done here
+              // silent: the journal itself failed: nothing more can be done here
             }
           }
         } finally {

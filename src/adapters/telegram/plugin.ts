@@ -6,6 +6,7 @@
 // file. Off by default: with no token file it does nothing, and a token saved later is picked up without a restart.
 // It is a bundled plugin, so it runs in the core's process (P4-015); its only network host is api.telegram.org.
 // The token never leaves this file's reads of telegram-bot.key: it is not logged, journaled or audited.
+import { clearProblem, reportProblem } from "../../core/problem-log.ts";
 import { CHANNEL_MESSAGE, channelSendEvent } from "../../core/channel.ts";
 import { MAX_CHANNEL_TEXT } from "../../core/actions.ts";
 import type { Plugin, PluginContext } from "../../core/registry.ts";
@@ -53,16 +54,26 @@ export function createTelegramPlugin(options: TelegramPluginOptions): Plugin {
               if (m === undefined || stop.signal.aborted) continue;
               await ctx.emit(CHANNEL_MESSAGE, { channel: CHANNEL, chat: m.chat, from: m.from, text: m.text.slice(0, MAX_CHANNEL_TEXT), at: new Date(m.date * 1000).toISOString() });
             }
+            clearProblem("ZEN-TG-01");
+            clearProblem("ZEN-TG-02");
             if (pollS === 0) await sleep(Math.min(waitMs, 20));
-          } catch {
-            if (!stop.signal.aborted) await sleep(waitMs);
+          } catch (e) {
+            if (stop.signal.aborted) continue;
+            // A refused token (HTTP 401 or 404 from the bot API) is another fault than a network that is down.
+            reportProblem(/HTTP (?:401|404)\b/.test(e instanceof Error ? e.message : "") ? "ZEN-TG-01" : "ZEN-TG-02", { part: "telegram" });
+            await sleep(waitMs);
           }
         }
       };
       ctx.on(channelSendEvent(CHANNEL), async ({ chat, text }) => {
         const token = readTelegramToken(options.home);
         if (token === undefined) return;
-        await sendMessage(base, token, chat, text, stop.signal).catch(() => undefined);
+        try {
+          await sendMessage(base, token, chat, text, stop.signal);
+          clearProblem("ZEN-TG-03");
+        } catch {
+          reportProblem("ZEN-TG-03", { part: "telegram" });
+        }
       });
       ctx.onDispose(() => stop.abort());
       void loop();

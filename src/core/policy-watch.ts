@@ -48,6 +48,7 @@ export function watchSummary(home: string, now: Date = new Date()): WatchSummary
       try {
         e = JSON.parse(line) as typeof e;
       } catch {
+        // silent: a line that is not JSON has nothing to count
         continue;
       }
       const rule = typeof e.detail?.rule === "string" ? e.detail.rule : undefined;

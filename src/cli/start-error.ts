@@ -19,7 +19,7 @@ export function showStartError(home: string, message: string, open: (url: string
     writeFileSync(file, startErrorPage(message, path.join(home, "logs", "server.log")));
     open(file);
   } catch {
-    // Nothing more to try: the log keeps the reason.
+    // silent: nothing more to try: the log keeps the reason.
   }
   return file;
 }

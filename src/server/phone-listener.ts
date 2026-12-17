@@ -6,6 +6,7 @@
 // plus POST on the phone write paths (P6-013 adds them). The 127.0.0.1 listener is not changed.
 // HTTPS (P6-015): with a certificate and key in phone.json (or passed in), it serves https and expects
 // https Origins; the phone cookie then carries Secure (phoneCookie). Unreadable files stop the start.
+import { routeFault } from "./fault.ts";
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -119,8 +120,9 @@ export async function startPhoneListener(options: PhoneListenerOptions): Promise
     send(res, 404, "text/plain; charset=utf-8", "Not found.\n");
   };
   const listener = (req: IncomingMessage, res: ServerResponse) => {
-    handle(req, res).catch(() => {
-      if (!res.headersSent) send(res, 500, "text/plain; charset=utf-8", "Internal error.\n");
+    handle(req, res).catch((e: unknown) => {
+      const { code, ref } = routeFault(e); // the code and a ref in the answer, the stack in the log (P6-140)
+      if (!res.headersSent) send(res, 500, "application/json; charset=utf-8", JSON.stringify({ error: "ZenArch could not answer.", code, ref }));
       else res.destroy();
     });
   };

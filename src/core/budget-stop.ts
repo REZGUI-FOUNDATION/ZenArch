@@ -70,7 +70,7 @@ export class BudgetStopWatcher {
         const st = statSync(file);
         seen.set(day, { ino: st.ino, size: st.size });
       } catch {
-        // no file for that day yet
+        // silent: no file for that day yet
       }
     }
     // A file that was replaced (another inode) or shrank is not the one the cursor knew: start again from the top.
@@ -89,7 +89,7 @@ export class BudgetStopWatcher {
           const r = JSON.parse(line.text) as { type?: unknown; ts?: unknown; data?: unknown };
           if (typeof r.type === "string" && typeof r.ts === "string") this.#fold.add({ type: r.type, ts: r.ts, data: r.data });
         } catch {
-          // a damaged line counts for nothing, as in the journal reader
+          // silent: a damaged line counts for nothing, as in the journal reader
         }
       }
       this.#days.set(day, { cursor: got.cursor, ino: here.ino });
@@ -150,7 +150,7 @@ export function startBudgetStops(home: string, audit: StopAudit, fiveHourPct: ()
       try {
         audit({ action: "budget.check-stopped", target: STOPS_DOC, detail: { reason: e.message } });
       } catch {
-        // the audit log itself cannot be written
+        // silent: the audit log itself cannot be written
       }
     }
   };

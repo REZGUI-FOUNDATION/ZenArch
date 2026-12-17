@@ -43,6 +43,7 @@ On POSIX, folders are `0700` and files `0600`. On Windows, Node can only change 
 | `briefs/`, `reports/`, `reviews/` | Hand-off briefs for tasks, task reports, review files |
 | `push/vapid.json` | Phone notifications: the private key of this PC (see Secrets) |
 | `assistant.json` | Your assistant choice, gateway endpoints and models. No secret |
+| `problems.json` | The problems open now (P6-140): a code like `ZEN-DISK-01`, a count, the first and last time, and at most a short safe word (a part name or a reference). Never a message, a path, a key or text. A restart keeps it; it is rebuilt if you delete it |
 | `update.json`, `update.log` | Update mode and last check; rollback commands |
 | `logs/server.log` (and `.1`) | What the background server prints. Rotated at 1 MB. It holds the start URL with the server token (see Secrets) |
 | `launch.json`, `launch/` | Folders you picked for New chat (at most 8), and on macOS and Linux the start script the terminal runs |

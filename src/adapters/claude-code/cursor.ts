@@ -136,7 +136,7 @@ export class CursorStore {
         for (const [file, c] of Object.entries(parsed.data.cursors)) this.#cursors.set(file, c);
       }
     } catch {
-      // missing, unreadable or invalid: start empty
+      // silent: missing, unreadable or invalid: start empty
     }
     this.savedAt = savedAt;
   }

@@ -4,6 +4,7 @@
 // that missed runs while ZenArch was off gets one catch-up run, however many it missed (P3-017, board answer
 // Q2 of 15/12/2026); later ticks skip missed runs. The log keeps the last run of each template, so a
 // restart never creates a task twice.
+import { clearProblem, reportProblem } from "./problem-log.ts";
 import { randomBytes } from "node:crypto";
 import { appendRecord, readRecords } from "./control.ts";
 import type { Source } from "./control.ts";
@@ -108,8 +109,10 @@ export function startRecurring(home: string, audit: AuditFn, everyMs: number = T
     try {
       tick(home, new Date(), audit, { catchUp: first });
       first = false;
+      clearProblem("ZEN-TASK-02");
     } catch {
       // a scheduler failure never stops the server; the next tick tries again (still as the first pass)
+      reportProblem("ZEN-TASK-02");
     }
   };
   run();

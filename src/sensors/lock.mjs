@@ -65,7 +65,7 @@ function main() {
       const out = home === undefined || size > MAX_INPUT_BYTES ? "" : handle(Buffer.concat(chunks).toString("utf8"), home);
       if (out !== "") process.stdout.write(`${out}\n`);
     } catch {
-      // fail open: no output
+      // silent: fail open: no output
     }
     process.exit(0);
   });

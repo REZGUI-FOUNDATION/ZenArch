@@ -66,7 +66,7 @@ function firstRunSetup(on: boolean): void {
   try {
     writeAutostart();
   } catch {
-    // No autostart folder: the icon still works.
+    // silent: no autostart folder: the icon still works.
   }
   applyShortcut(on);
 }
@@ -151,7 +151,7 @@ const kill = (pid: number | undefined): void => {
   try {
     if (pid !== undefined) process.kill(pid, "SIGKILL");
   } catch {
-    // Already gone.
+    // silent: already gone.
   }
 };
 

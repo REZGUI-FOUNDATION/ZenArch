@@ -113,7 +113,7 @@ export async function answerDecision(id: string, behavior: "allow" | "deny", mes
       const e = (JSON.parse(body) as { error?: unknown }).error;
       if (typeof e === "string") why = e;
     } catch {
-      // keep the status
+      // silent: keep the status
     }
     return { ok: false, why };
   } catch {

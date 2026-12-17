@@ -4,6 +4,7 @@
 // PC and the paired phones. POST /api/phone: change the settings (phone.ts). POST /api/phone/code: show a
 // pairing code. POST /api/phone/revoke: revoke a phone. All writes are the human's, through the shared checks.
 // None of these paths is on the phone allow-list: a phone never changes phone access or pairing.
+import { clearProblem, reportProblem } from "../core/problem-log.ts";
 import { addressProblem, isPrivateAddress, localAddresses, phoneReason, readPhoneSettings, setPhoneSettings } from "../core/phone.ts";
 import { listPhones, type PairingCodes, revokePhone } from "../core/phones.ts";
 import type { Route } from "./http.ts";
@@ -42,15 +43,19 @@ export class PhoneControl {
     try {
       settings = readPhoneSettings(this.#home);
     } catch (e) {
+      reportProblem("ZEN-PHONE-01");
       return this.#audit({ action: "phone.listen-failed", detail: { reason: (e as Error).message } }); // damaged: the phone stays off
     }
-    if (!settings.on || settings.address === undefined) return;
+    if (!settings.on || settings.address === undefined) return void clearProblem("ZEN-PHONE-01");
     const problem = addressProblem(settings.address, localAddresses());
+    if (problem !== undefined) reportProblem("ZEN-PHONE-01");
     if (problem !== undefined) return this.#audit({ action: "phone.listen-failed", detail: { reason: problem } });
     try {
       this.#listener = await startPhoneListener({ home: this.#home, address: settings.address, port: settings.port, pair: pairRoute(this.#home, this.#codes), routes: [phoneSitrepRoute(this.#home), ...this.#routes()] });
+      clearProblem("ZEN-PHONE-01");
       this.#audit({ action: "phone.listen", detail: { address: settings.address, port: this.#listener.port, secure: this.#listener.secure } });
     } catch (e) {
+      reportProblem("ZEN-PHONE-01");
       this.#audit({ action: "phone.listen-failed", detail: { reason: (e as Error).message } });
     }
   }

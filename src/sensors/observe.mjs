@@ -98,7 +98,7 @@ function logError(home, error) {
     const message = redact(String(error?.message ?? error).slice(0, 300)).text.replace(/\s+/g, " ");
     appendFileSync(path.join(dir, "errors.log"), `${new Date().toISOString()} observe: ${message}\n`, { mode: 0o600 });
   } catch {
-    // Nothing left to do: the hook must stay silent.
+    // silent: nothing left to do: the hook must stay silent.
   }
 }
 

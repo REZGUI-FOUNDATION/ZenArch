@@ -82,6 +82,7 @@ export function readLink(home: string, sessionId: string): ChatLink | undefined 
     const link = JSON.parse(readFileSync(file(home, sessionId, "link.json"), "utf8")) as ChatLink;
     return link.sessionId === sessionId && Number.isInteger(link.pid) ? link : undefined;
   } catch {
+    // silent: a link file that is not valid means no live link to that session
     return undefined;
   }
 }
@@ -142,7 +143,7 @@ function parseLines(text: string): ChatMessage[] {
       const m = JSON.parse(line) as ChatMessage;
       if (typeof m.id === "string" && typeof m.text === "string" && typeof m.at === "string" && (m.dir === "in" || m.dir === "out")) out.push(m);
     } catch {
-      // skip a bad line
+      // silent: skip a bad line
     }
   }
   return out;

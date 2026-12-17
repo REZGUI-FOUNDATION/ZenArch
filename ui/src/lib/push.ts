@@ -34,6 +34,7 @@ export async function tellCockpit(body: { endpoint: string } | { off: true }, do
   try {
     const res = await doFetch("/api/push", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     if (res.ok) return { ok: true };
+    // silent: a body that cannot be read is judged by the HTTP status just after
     const e: unknown = await res.json().catch(() => undefined);
     return { ok: false, why: whyOf(res.status, e).slice(0, 200) };
   } catch {

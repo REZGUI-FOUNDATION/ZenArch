@@ -124,6 +124,7 @@ function readGateway(v: unknown): SavedGateway | undefined {
     checkName(name);
     return { id, name, endpoint: normalizeEndpoint(endpoint), images: g["images"] === true, ...(g["greeted"] === true ? { greeted: true as const } : {}) };
   } catch {
+    // silent: a hand-edited endpoint that is not loopback is never used
     return undefined; // a hand-edited non-loopback endpoint is never used
   }
 }
@@ -170,7 +171,7 @@ export function readSettings(home: string): AssistantSettings {
       checkModel(local["model"]);
       out.local.model = local["model"];
     } catch {
-      // keep ""
+      // silent: keep ""
     }
   }
   return withActive(out);
@@ -293,6 +294,7 @@ export function readKey(home: string, id = readSettings(home).active ?? DEFAULT_
     const key = readFileSync(keyPath(home, id), "utf8").trim();
     return key === "" ? undefined : key;
   } catch {
+    // silent: no readable key file means no key; the gateway then answers key-refused if it needs one
     return undefined;
   }
 }

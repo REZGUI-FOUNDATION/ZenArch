@@ -79,7 +79,7 @@ export function applyUndo(home: string, file: string, wanted: string, audit: (mo
   try {
     saveConnectState(home, { v: 1, active: false });
   } catch {
-    // The file no longer matches the written text, so a second undo is refused anyway.
+    // silent: the file no longer matches the written text, so a second undo is refused anyway.
   }
   return { undone: true, mode: l.view.mode };
 }

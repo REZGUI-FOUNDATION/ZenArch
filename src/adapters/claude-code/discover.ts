@@ -107,6 +107,7 @@ export function inspectClaudeCode(e: Env = defaultEnv()): ClaudeCodeInfo {
       settingsKeys = { hooks: "hooks" in parsed, statusLine: "statusLine" in parsed };
     }
   } catch {
+    // silent: an unreadable settings file leaves the keys unknown (undefined), which the report shows as unknown
     settingsKeys = undefined;
   }
   return {

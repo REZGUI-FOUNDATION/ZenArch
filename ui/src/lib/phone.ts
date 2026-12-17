@@ -36,6 +36,7 @@ export function parsePhoneView(v: unknown): PhoneView | undefined {
 async function call<T>(path: string, init: RequestInit | undefined, pick: (body: unknown) => T | undefined, doFetch: typeof fetch = fetch): Promise<PhoneResult<T>> {
   try {
     const res = await doFetch(path, { cache: "no-store", credentials: "same-origin", ...init });
+    // silent: a body that cannot be read is judged by the HTTP status just after
     const body = (await res.json().catch(() => undefined)) as unknown;
     const value = res.ok ? pick(body) : undefined;
     if (value !== undefined) return { ok: true, value };

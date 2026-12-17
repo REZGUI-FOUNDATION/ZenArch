@@ -235,6 +235,7 @@ async function readReply(res: Response, o: ChatCompletionOptions, signal: AbortS
           }
         }
       }
+      // silent: closing the stream after the reply is best effort: the reply is already whole
       await reader.cancel().catch(() => undefined);
     } else {
       const message = (parseJson(await readCapped(res, MAX_JSON_BYTES, alive)) as { choices?: { message?: { content?: unknown; tool_calls?: unknown } }[] }).choices?.[0]?.message;

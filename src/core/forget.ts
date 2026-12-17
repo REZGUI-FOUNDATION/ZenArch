@@ -56,6 +56,7 @@ function removeIfSession(home: string, sub: string, id: string): number {
     try {
       json = JSON.parse(readFileSync(file, "utf8"));
     } catch {
+      // silent: a file that is not JSON is not a session file of this id
       continue;
     }
     if (sessionOf(json) !== id) continue;

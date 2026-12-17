@@ -68,7 +68,7 @@ export function createClaudeCodePlugin(options: ClaudeCodePluginOptions): Plugin
           try {
             record("claude-code.error", { message: error instanceof Error ? error.message : String(error) });
           } catch {
-            // the journal itself failed: nothing more can be done here
+            // silent: the journal itself failed: nothing more can be done here
           }
         },
       });

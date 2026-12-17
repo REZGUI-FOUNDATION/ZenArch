@@ -56,7 +56,7 @@ export function parsePrefs(text: string | null): Prefs {
     const value: unknown = JSON.parse(text ?? "{}");
     if (typeof value === "object" && value !== null && !Array.isArray(value)) raw = value as Record<string, unknown>;
   } catch {
-    // keep the defaults
+    // silent: keep the defaults
   }
   const off = Array.isArray(raw["tabsOff"]) ? raw["tabsOff"] : [];
   const prefs: Prefs = {

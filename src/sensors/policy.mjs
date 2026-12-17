@@ -63,7 +63,7 @@ function main() {
       try {
         appendInbox(result.data, result.entry);
       } catch {
-        // the decision still holds; only its audit line is lost
+        // silent: the decision still holds; only its audit line is lost
       }
     }
     if (result.output !== undefined) process.stdout.write(`${JSON.stringify(result.output)}\n`);

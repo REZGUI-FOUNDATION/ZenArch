@@ -26,7 +26,7 @@ export function drainPolicyInbox(home: string, now: Date = new Date()): number {
   try {
     renameSync(file, path.join(dir, `inbox.${now.getTime()}.moving`));
   } catch {
-    // no new lines
+    // silent: no new lines
   }
   let names: string[];
   try {
@@ -43,6 +43,7 @@ export function drainPolicyInbox(home: string, now: Date = new Date()): number {
       try {
         entry = JSON.parse(line) as Record<string, unknown>;
       } catch {
+        // silent: an empty or torn line has nothing to audit
         continue; // an empty or torn line
       }
       const action = entry && typeof entry === "object" ? actionOf(entry) : undefined;
@@ -64,7 +65,7 @@ export function startPolicyInbox(home: string, everyMs: number = DRAIN_EVERY_MS)
     try {
       drainPolicyInbox(home);
     } catch {
-      // the next run tries again; the lines stay in the moved file
+      // silent: the next run tries again; the lines stay in the moved file
     }
   };
   run();

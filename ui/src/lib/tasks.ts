@@ -79,6 +79,7 @@ export async function addTask(title: string, goal: string, doFetch: typeof fetch
   try {
     const res = await doFetch("/api/tasks", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ title: title.trim(), ...(goal.trim() === "" ? {} : { goal }) }) });
     if (res.ok) return { ok: true };
+    // silent: a body that cannot be read is judged by the HTTP status just after
     const e = ((await res.json().catch(() => undefined)) as { error?: unknown } | undefined)?.error;
     return { ok: false, why: typeof e === "string" ? e.slice(0, 200) : `HTTP ${res.status}` };
   } catch (e) {

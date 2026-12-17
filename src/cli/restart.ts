@@ -4,6 +4,7 @@
 // the command does not use it, because a frozen server or the safe page cannot answer it, and an older version has
 // no such route. The open browser tab stays signed in: the new server gets the token of the old one.
 // Never two servers: a start only follows a stop that was seen, on the port that was just freed. No browser tab opens.
+import { codeLine } from "../core/problems.ts";
 import { guardianAlive } from "../core/guardian-lock.ts";
 import { ensureHome, zenarchHome } from "../core/paths.ts";
 import { TOKEN_ENV } from "../server/serve.ts";
@@ -50,10 +51,12 @@ export async function runRestart(args: string[], io: Io, deps: RestartDeps = rea
     if (stopped.code !== 0) {
       for (const line of stopped.err) io.err(line);
       io.err("ZenArch was not restarted: the running server could not be stopped.");
+      io.err(codeLine("ZEN-SERVE-05", "zenarch stop"));
       return 1;
     }
     if ((await deps.find(home)) !== undefined) {
       io.err("ZenArch was not restarted: a server still answers after the stop, so a second one would clash with it.");
+      io.err(codeLine("ZEN-SERVE-05", "zenarch stop"));
       return 1;
     }
     io.out("Stopped. Starting ZenArch again.");
@@ -66,6 +69,7 @@ export async function runRestart(args: string[], io: Io, deps: RestartDeps = rea
   try {
     const code = await deps.start(startArgs, io);
     if (code !== 0) io.err(running || guarded ? "The old server is stopped and the new one did not start. Fix the cause in the log, then run: zenarch" : "Fix the cause in the log, then run: zenarch");
+    if (code !== 0) io.err(codeLine("ZEN-SERVE-03", "zenarch"));
     return code === 0 ? 0 : 1;
   } finally {
     if (kept === undefined) delete process.env[TOKEN_ENV];

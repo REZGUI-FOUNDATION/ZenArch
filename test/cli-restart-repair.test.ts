@@ -114,6 +114,7 @@ describe("zenarch restart", () => {
     const code = await runRestart([], r.io, fake({ find: async () => info, stop: async () => ({ code: 1, err: ["Cannot stop"] }), start: async () => assert.fail("started") }, []));
     assert.equal(code, 1);
     assert.match(r.err.join("\n"), /could not be stopped/);
+    assert.match(r.err.at(-1)!, /^ZEN-SERVE-05: .* Type: zenarch stop$/);
   });
 
   it("a server that still answers after the stop is not started over", async () => {
@@ -127,6 +128,7 @@ describe("zenarch restart", () => {
     const sd: StartDeps = { find: async () => undefined, spawnServer: () => ({ exited: () => true }), open: () => assert.fail("opened"), firstRun: () => false, waitMs: 2000 };
     assert.equal(await runRestart([], r.io, fake({ start: (a, i) => runStart(a, i, sd) }, [])), 1);
     assert.match(r.err.join("\n"), /did not start[\s\S]*server\.log/);
+    assert.match(r.err.at(-1)!, /^ZEN-SERVE-03: .* Type: zenarch$/);
   });
 
   it("a stray argument prints the usage", async () => {
@@ -269,6 +271,7 @@ describe("zenarch repair", () => {
     const find = async (): Promise<ServerInfo> => info;
     assert.equal(await runRepair(["--yes"], r.io, deps({ find, fetch: async () => new Response("no", { status: 404 }) })), 1);
     assert.match(r.err.join("\n"), /Nothing was repaired/);
+    assert.match(r.err.at(-1)!, /^ZEN-REPAIR-05: .* Type: zenarch restart$/);
   });
 
   it("a bad flag prints the usage", async () => {

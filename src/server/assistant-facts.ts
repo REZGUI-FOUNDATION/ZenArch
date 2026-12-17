@@ -29,7 +29,7 @@ export function assistantFacts(home: string, model: string): Facts | undefined {
       stuck: live.filter((s) => s.state === "stuck").length,
       openTasks: readTasks(home).tasks.filter((t) => !t.archived && t.status !== "done" && t.status !== "cancelled").length,
     };
-  } catch {
+  } catch { // silent: facts are optional; the prompt goes without them rather than failing the chat
     return undefined;
   }
 }

@@ -47,6 +47,7 @@ export function readManaged(file: string): string | undefined {
   try {
     return readFileSync(file, "utf8");
   } catch {
+    // silent: a file that cannot be read reads as absent
     return undefined;
   }
 }

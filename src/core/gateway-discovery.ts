@@ -95,6 +95,7 @@ function modelIds(body: string): string[] | undefined {
     if (!Array.isArray(data)) return undefined;
     return [...new Set(data.map((m: unknown) => (m as { id?: unknown } | null)?.id).filter((id): id is string => typeof id === "string" && id !== ""))];
   } catch {
+    // silent: an answer with no readable model list is reported by the caller as the state bad-answer
     return undefined;
   }
 }

@@ -2,6 +2,7 @@
 // a 16 KiB body limit and a JSON parse. The token check already ran in http.ts.
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { fetchSiteAllowed, originAllowed } from "./guard.ts";
+import { routeFault } from "./fault.ts";
 import { send } from "./request-gate.ts";
 import { phoneOf } from "./phone-request.ts";
 
@@ -9,6 +10,11 @@ export const MAX_BODY = 16 * 1024;
 export const JSON_TYPE = "application/json; charset=utf-8";
 
 export function reply(res: ServerResponse, status: number, body: unknown): true {
+  // A 500 from a route always carries a code and a ref (P6-140). Not a body that already has a code.
+  if (status === 500 && typeof body === "object" && body !== null && !Array.isArray(body) && !("code" in body)) {
+    const why = (body as { error?: unknown }).error;
+    body = { ...body, ...routeFault(undefined, typeof why === "string" ? why : undefined) };
+  }
   send(res, status, JSON_TYPE, JSON.stringify(body), status === 413 ? { connection: "close" } : {});
   return true;
 }

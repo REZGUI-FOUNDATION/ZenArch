@@ -48,6 +48,7 @@ export function pendingRequest(text, id, now = new Date(), wait = DEFAULT_WAIT_M
   try {
     parsed = JSON.parse(text);
   } catch {
+    // silent: a hook fails open: input it cannot read is left to Claude Code, which asks you itself
     return undefined;
   }
   if (parsed === null || typeof parsed !== "object" || parsed.hook_event_name !== "PermissionRequest") return undefined;
@@ -72,6 +73,7 @@ export function hookOutput(text) {
   try {
     answer = JSON.parse(text);
   } catch {
+    // silent: an answer file that is not JSON is no answer
     return undefined;
   }
   if (answer === null || typeof answer !== "object") return undefined;
@@ -133,6 +135,7 @@ export function engineAnswer(text, data, userHome = homedir(), now = new Date())
     const entry = logged ? inboxEntry(r, { session: p.session_id, tool: p.tool_name, mode, source: "agent", hook: "PermissionRequest" }, now) : undefined;
     return { output: { hookSpecificOutput: { hookEventName: "PermissionRequest", decision } }, entry };
   } catch {
+    // silent: a hook fails open: when the engine cannot decide, Claude Code asks you itself
     return undefined;
   }
 }
@@ -163,7 +166,7 @@ function main() {
       try {
         if (engine.entry !== undefined) appendInbox(home, engine.entry);
       } catch {
-        // the answer still holds; only its audit line is lost
+        // silent: the answer still holds; only its audit line is lost
       }
       process.stdout.write(`${JSON.stringify(engine.output)}\n`);
       process.exit(0);
@@ -183,6 +186,7 @@ function main() {
     try {
       writePending(home, record);
     } catch {
+      // silent: a request that cannot be written down goes back to Claude Code, which asks you itself (fails open)
       done(undefined);
     }
     const deadline = Date.now() + wait;

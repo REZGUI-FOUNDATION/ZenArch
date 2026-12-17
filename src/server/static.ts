@@ -26,6 +26,7 @@ export function staticFile(root: string, pathname: string): string | undefined {
   try {
     rel = decodeURIComponent(pathname);
   } catch {
+    // silent: a path that cannot be decoded is answered as not found
     return undefined;
   }
   if (rel.includes("\\") || rel.includes("\0")) return undefined;
@@ -36,6 +37,7 @@ export function staticFile(root: string, pathname: string): string | undefined {
   try {
     file = resolveInside(root, parts.join("/"));
   } catch {
+    // silent: a path outside the folder is answered as not found
     return undefined;
   }
   if (!existsSync(file) || !statSync(file).isFile()) return undefined;

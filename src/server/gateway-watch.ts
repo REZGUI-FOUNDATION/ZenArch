@@ -105,7 +105,7 @@ export class GatewayWatch {
     try {
       do {
         this.#again = false;
-        await this.#round().catch(() => undefined);
+        await this.#round().catch(() => undefined); // silent: a failed round leaves the last state on the page, and the next round tries again
       } while (this.#again && !this.#stopped);
     } finally {
       this.#running = false;

@@ -31,6 +31,7 @@ export function checkEndpoint(value: unknown): string | undefined {
   try {
     url = new URL(value);
   } catch {
+    // silent: a value that is not a URL is refused by the caller, which counts the phone as failed
     return undefined;
   }
   const host = url.hostname.toLowerCase();
@@ -79,7 +80,7 @@ export async function sendNeedsYouPush(home: string, now: Date = new Date(), pos
       try {
         setPush(home, t.id, undefined, now, "gone");
       } catch {
-        // the phone was revoked meanwhile
+        // silent: the phone was revoked meanwhile
       }
     } else result.failed += 1;
   }

@@ -97,6 +97,7 @@ function heartbeat(home: string): number | undefined {
     const at = Date.parse((JSON.parse(readFileSync(resolveInside(home, "sensors/heartbeat.json"), "utf8")) as { ts: string }).ts);
     return Number.isNaN(at) ? undefined : at;
   } catch {
+    // silent: no readable heartbeat means none: the check then reads the sensors as never seen
     return undefined;
   }
 }

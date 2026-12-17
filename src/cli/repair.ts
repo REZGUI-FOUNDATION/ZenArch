@@ -5,6 +5,7 @@
 // A running server holds the live parts in its memory, so the command asks it over its own door (the Health page
 // routes, with the token of the data home). A server that is down is checked from the files only; a second engine
 // never runs beside a running server.
+import { codeLine } from "../core/problems.ts";
 import { checkEnvelope } from "../core/actions.ts";
 import { ensureHome, zenarchHome } from "../core/paths.ts";
 import { Health } from "../core/repair/check.ts";
@@ -99,6 +100,7 @@ async function ask(deps: RepairDeps, info: ServerInfo, path: string, post: boole
     const view = post ? body.health : (body as View);
     return Array.isArray(view?.parts) ? view : undefined;
   } catch {
+    // silent: a server that does not answer is not asked again: the command checks the files and says the server is down
     return undefined;
   }
 }
@@ -126,6 +128,7 @@ export async function runRepair(args: string[], io: Io, deps: RepairDeps = realD
   const live = info === undefined ? undefined : await ask(deps, info, "/api/health", false);
   if (info !== undefined && yes && (live === undefined || live.parts.length === 0)) {
     io.err("The server runs, but did not give the Health page (still on its first check, safe mode or an older version). Nothing was repaired, because a second engine beside it would repair twice. Try again in a moment, or run: zenarch restart");
+    io.err(codeLine("ZEN-REPAIR-05", "zenarch restart"));
     return 1;
   }
   if (live !== undefined && live.parts.length > 0) {
@@ -146,6 +149,7 @@ export async function runRepair(args: string[], io: Io, deps: RepairDeps = realD
       const done = await ask(deps, info!, "/api/policy/repair/run", true);
       if (done === undefined) {
         io.err("The server did not run the repair. Nothing is known about the result; look at the Health page.");
+        io.err(codeLine("ZEN-REPAIR-05", "zenarch restart"));
         return 1;
       }
       after = done.parts;

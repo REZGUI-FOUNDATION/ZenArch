@@ -56,6 +56,25 @@ The answer is only text for you, unless it holds a repair made of steps ZenArch 
 - `zenarch restart` stops the background server and starts it again on the same port, with the guardian if it had one. The open page stays signed in. The Restart and Repair buttons of the Health page use `POST /api/restart` and `POST /api/policy/repair/run`.
 
 
+## A fault always speaks: problem codes
+Every fault has a **code** like `ZEN-CHAT-03`, one plain sentence in English and Arabic, what ZenArch does about it, and one button (retry, open the Health page, repair, restart, open Settings, connect). The table is `src/core/problems-table.ts`. A code is never reused.
+- ZenArch keeps the problems that are open now in `problems.json` in its data folder: the code, how many times, the first and last time, and at most a safe word such as the part name. Never a message, a path or a key. A repeat adds to the count. A restart does not lose an open problem.
+- `GET /api/problems` lists them, newest first. `POST /api/problems/seen` says you saw one. The live stream sends a `problem` event at each change. The assistant reads them with the tool `zenarch_open_problems`.
+- A page of the server that fails answers with `{ error, code, ref }`. The `ref` is a short random id. The server log (readable by you only) holds the same `ref` with the stack. Give the ref to whoever helps you.
+- An error that nobody caught is `ZEN-CORE-01`. A promise that fails with nobody listening is recorded and the server goes on. An exception that nobody caught is recorded, then the server ends with code 1 as before, so the guardian starts it again.
+
+### A part that goes quiet
+Each change of a part from sound to not sound opens one problem with the code of its symptom (a sensor, a plugin, an adapter, the index, the audit log, a settings file, the disk). The return to sound closes it. One round after another does not repeat it. A repair that ZenArch made by itself leaves one line of level "info" (`ZEN-REPAIR-01`, "fixed by itself"), not an alarm. A part that ZenArch set aside has its own line (`ZEN-REPAIR-03`).
+
+A part that flaps stays listed, but a fall within 10 minutes of its last return to sound is already marked as seen, so it does not interrupt you again.
+
+What may interrupt you is decided by the attention level and the quiet hours ([P2 decisions](design/P2-decisions.md)): a broken part counts as "important" for the phone push, a weak part and an info line never push, and the quiet hours hold the push as for any alert. They never decide whether the page lists a problem.
+
+### In the terminal and in the docs
+An error printed by `zenarch start`, `restart`, `repair`, `doctor`, `update`, `setup`, `backup` or `restore` ends with its code and what to type next, for example `ZEN-BACKUP-01: <what ZenArch does> Type: zenarch doctor`. The exit codes and the `--json` output are the same as before. Every code, with its sentence, is in [problems.md](problems.md), which a script makes from the table.
+
+A `catch` that drops its error is refused by `npm test` (`scripts/silent-catch.mjs`), unless the line `// silent: <reason>` is in it or just above it. Where a person started the action or sees the part, the catch reports a code instead.
+
 ## How to turn it off
 | To stop | Do this |
 |---|---|

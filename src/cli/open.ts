@@ -11,6 +11,6 @@ export function openBrowser(url: string): void {
     child.on("error", () => undefined);
     child.unref();
   } catch {
-    // No browser opener on this system: the URL is printed anyway.
+    // silent: no browser opener on this system: the URL is printed anyway.
   }
 }

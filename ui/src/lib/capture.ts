@@ -20,6 +20,7 @@ export const folderName = (p: string): string => p.split(/[\\/]/).filter(Boolean
 async function call(path: string, init: RequestInit, doFetch: typeof fetch): Promise<{ ok: true; body: Record<string, unknown> } | { ok: false; why: string }> {
   try {
     const res = await doFetch(path, { cache: "no-store", credentials: "same-origin", ...init });
+    // silent: a body that cannot be read is judged by the HTTP status just after
     const body = record(await res.json().catch(() => undefined));
     return res.ok ? { ok: true, body } : { ok: false, why: whyOf(res.status, body) };
   } catch {

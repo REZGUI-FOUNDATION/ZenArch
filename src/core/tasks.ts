@@ -176,7 +176,7 @@ export function moveTask(home: string, source: Source, id: string, status: unkno
     try {
       new AuditLog(home).append({ actor: source.id === undefined ? source.kind : `${source.kind}:${source.id}`, action: "task.done.refused", target: id, detail: { reason } }, now === undefined ? {} : { at: now });
     } catch {
-      // The refusal stands even when the audit log cannot take the entry.
+      // silent: the refusal stands even when the audit log cannot take the entry.
     }
   };
   if (status === "done" && t.status !== "done" && !taskHasProof(home, id)) {

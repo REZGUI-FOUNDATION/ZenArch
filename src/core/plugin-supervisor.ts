@@ -88,7 +88,7 @@ export class PluginSupervisor {
     try {
       await proc.start(this.#options);
     } catch {
-      // The exit handler sees the same failure and decides on a restart.
+      // silent: the exit handler sees the same failure and decides on a restart.
     }
   }
 
@@ -114,7 +114,7 @@ export class PluginSupervisor {
     try {
       this.#o.audit?.append({ actor: "zenarch", action, target: this.#o.name, detail });
     } catch {
-      // A broken audit tail must not turn a plugin crash into a core crash.
+      // silent: A broken audit tail must not turn a plugin crash into a core crash.
     }
   }
 }

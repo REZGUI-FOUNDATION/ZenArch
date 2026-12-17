@@ -19,6 +19,7 @@ export function cleanDecisions(home: string, now: Date = new Date()): number {
     try {
       names = readdirSync(resolveInside(home, sub));
     } catch {
+      // silent: no folder yet: nothing to clean
       continue; // no folder yet
     }
     for (const name of names) {
@@ -29,7 +30,7 @@ export function cleanDecisions(home: string, now: Date = new Date()): number {
         rmSync(file, { force: true });
         removed++;
       } catch {
-        // gone already, or refused by resolveInside: leave it
+        // silent: gone already, or refused by resolveInside: leave it
       }
     }
   }
@@ -42,7 +43,7 @@ export function startDecisionCleaner(home: string, everyMs: number = CLEAN_EVERY
     try {
       cleanDecisions(home);
     } catch {
-      // a cleaning failure never stops the server
+      // silent: a cleaning failure never stops the server
     }
   };
   run();

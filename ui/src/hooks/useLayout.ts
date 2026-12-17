@@ -15,7 +15,7 @@ export function useLayout(): [PanelId[], (next: PanelId[]) => void, () => void] 
     try {
       localStorage.setItem(LAYOUT_KEY, JSON.stringify(order));
     } catch {
-      // storage blocked: the layout holds until the page closes
+      // silent: storage blocked: the layout holds until the page closes
     }
   }, [order]);
   return [order, setOrder, () => setOrder([...PANELS])];

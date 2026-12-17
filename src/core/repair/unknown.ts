@@ -200,7 +200,7 @@ export class UnknownFaults {
       const open = loadLearned(this.#home).asks.filter((a) => a.state === "sent");
       for (const a of open) this.#look(a);
     } catch {
-      // a damaged document or a busy file
+      // silent: a damaged document or a busy file
     }
   }
 
@@ -234,7 +234,7 @@ export class UnknownFaults {
       const asks = d.asks.map((a): Ask => (a.repair === id && a.state === "proposed" ? { ...a, state: yes ? "kept" : "declined" } : a));
       saveLearned(this.#home, yes ? { ...d, asks, repairs: d.repairs.map((r) => (repairId(r) === id ? { ...r, kept: true } : r)) } : { ...drop(d, id), asks });
     } catch {
-      // the yes itself is in the audit log; the repair asks again next time
+      // silent: the yes itself is in the audit log; the repair asks again next time
     }
   }
 
@@ -255,7 +255,7 @@ export class UnknownFaults {
     try {
       ids = Object.keys(readLeads(this.#home)).filter((id) => id.startsWith("session:"));
     } catch {
-      // a damaged list: no session may lead
+      // silent: a damaged list: no session may lead
     }
     const live = ids.filter((id) => isLive(this.#home, id.slice("session:".length)));
     return { marked: ids.length, live: live.map((id) => ({ id, project: path.win32.basename(readLink(this.#home, id.slice("session:".length))?.cwd ?? ""), canReport: this.#canReport(id.slice("session:".length)) })) };

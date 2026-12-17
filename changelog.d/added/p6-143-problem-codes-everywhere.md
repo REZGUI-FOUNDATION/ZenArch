@@ -1,0 +1,1 @@
+The same problem codes in the terminal (a failing command ends with its code and what to type next) and in docs/problems.md, which a script makes from the table; a catch that drops its error is now refused by the tests unless it says why, and the catches of src/ were gone through once (thanks @reztahardz)

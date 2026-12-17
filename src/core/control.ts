@@ -49,6 +49,7 @@ export function parseRecord(line: string): ControlRecord | undefined {
   try {
     v = JSON.parse(line);
   } catch {
+    // silent: a line that is not a record gives undefined; the reader counts it as damaged
     return undefined;
   }
   if (typeof v !== "object" || v === null) return undefined;
@@ -104,8 +105,10 @@ export function appendRecord(home: string, name: string, input: { source: Source
 /** A document that is there but is not one JSON object (P4-064). Never read as empty, never written over. */
 export class DamagedDocument extends Error {
   override name = "DamagedDocument";
+  readonly doc: string;
   constructor(doc: string) {
     super(`${CONTROL_DIR}/${doc}.json is damaged: it is not valid JSON. ZenArch leaves it as it is and changes nothing in it. Restore it from a backup.`);
+    this.doc = doc;
   }
 }
 
@@ -127,6 +130,7 @@ export function parseDoc(text: string): object | undefined {
     const value: unknown = JSON.parse(text);
     return typeof value === "object" && value !== null && !Array.isArray(value) ? value : undefined;
   } catch {
+    // silent: text that is not one JSON object gives undefined; every caller treats it as damaged (DamagedDocument)
     return undefined;
   }
 }

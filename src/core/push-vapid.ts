@@ -32,7 +32,7 @@ export function ensureVapid(home: string): Vapid {
       return { publicKey: publicOf(privateKey), privateKey };
     }
   } catch {
-    // missing or damaged: make a new one below
+    // silent: missing or damaged: make a new one below
   }
   const { privateKey } = generateKeyPairSync("ec", { namedCurve: "prime256v1" });
   mkdirSync(resolveInside(home, "push"), { recursive: true, mode: 0o700 });

@@ -48,9 +48,9 @@ describe("mcp protocol", () => {
     assert.equal(handleMessage({ jsonrpc: "2.0", method: "whatever" }, tools), undefined);
   });
   test("ping returns an empty result", () => assert.deepEqual(ask("ping").result, {}));
-  test("tools/list has four read-only tools", () => {
+  test("tools/list has only read-only tools", () => {
     const list = ask("tools/list").result.tools as { name: string; annotations: { readOnlyHint: boolean }; inputSchema: { type: string; additionalProperties: boolean } }[];
-    assert.deepEqual(list.map((t) => t.name), ["zenarch_situation_report", "zenarch_needs_you", "zenarch_pending_decisions", "zenarch_recent_activity", "zenarch_agents"]);
+    assert.deepEqual(list.map((t) => t.name), ["zenarch_situation_report", "zenarch_needs_you", "zenarch_pending_decisions", "zenarch_recent_activity", "zenarch_agents", "zenarch_open_problems"]);
     for (const t of list) {
       assert.equal(t.annotations.readOnlyHint, true);
       assert.equal(t.inputSchema.type, "object");
@@ -119,7 +119,7 @@ describe("zenarch mcp over stdio", () => {
     for (const r of replies) assert.equal(r.jsonrpc, "2.0");
     assert.deepEqual(replies.map((r) => r.id), [1, 2, 3, null]);
     assert.equal(replies[3]!.error?.code, -32700);
-    assert.equal(replies[1]!.result.tools.length, 5);
+    assert.equal(replies[1]!.result.tools.length, 6);
   });
 });
 
