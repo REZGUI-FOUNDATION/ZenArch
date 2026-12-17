@@ -3,6 +3,7 @@
 ZenArch looks for the agent tools and sessions that are already on your PC, so you do not type their addresses. Design: [P6-139](design/P6-139-nothing-silent.md) part 2. It only looks. **Nothing connects by itself.**
 
 ## Where
+- The cockpit: the **+** button on the network map and in Connections, then **Search this computer**.
 - The terminal: `zenarch tools` prints a table, `zenarch tools --json` prints JSON. It is read only; it knows the connection of Claude Code only (its settings file), the other tools show their connection in the cockpit.
 
 ## What it looks at
@@ -28,11 +29,11 @@ Existence, names and counts. For an agent company tool that answers without a ke
 A tool that asks for a sign-in is `needs` with `refused`: ZenArch uses no key. A failure of the whole search is `ZEN-CONN-04`; a tool that does not accept the connection is `ZEN-CONN-03` ([problems](problems.md)).
 
 ## By hand
-Add by hand asks one thing, an address or a folder, and checks it at once. An address must be `http://` (or `ws://` for a gateway) on this computer. A folder must exist and be the data folder of a known tool. If nothing is found it says so, with `ZEN-CONN-04`.
+**Add by hand** asks one thing, an address or a folder, and checks it at once. An address must be `http://` (or `ws://` for a gateway) on this computer. A folder must exist and be the data folder of a known tool. If nothing is found it says so, with `ZEN-CONN-04`.
 
 ## Connect, hide
-- Connect turns the adapter of one ready tool on at the address that answered, and keeps that address in `control/tools.json` for the next start. Claude Code connects through its own card, which shows the plan first and makes a backup.
-- Hide keeps a result out of the list. The hidden ids are in `control/tools.json`; adding the tool by hand shows it again.
+- **Connect** turns the adapter of one ready tool on at the address that answered, and keeps that address in `control/tools.json` for the next start. Claude Code connects through its own card, which shows the plan first and makes a backup. **Connect all that are ready** presses each of those buttons, one after the other.
+- **Hide** keeps a result out of the list. The hidden ids are in `control/tools.json`; adding the tool by hand shows it again.
 - Routes (PC only, same origin, audited by counts and ids): `POST /api/tools/search`, `/api/tools/add`, `/api/tools/connect`, `/api/tools/hide`.
 
 ## The table of signs

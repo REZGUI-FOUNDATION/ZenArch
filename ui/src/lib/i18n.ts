@@ -28,6 +28,7 @@ import { shareEn } from "./i18n-share.ts";
 import { unknownEn } from "./i18n-unknown.ts";
 import { reviewEn } from "./i18n-review.ts";
 import { tasksEn } from "./i18n-tasks.ts";
+import { toolsEn } from "./i18n-tools.ts";
 import { trustedEn } from "./i18n-trusted.ts";
 import { whyEn } from "./i18n-why.ts";
 import { wizardEn } from "./i18n-wizard.ts";
@@ -38,7 +39,7 @@ const en = {
   ...linkEn, ...guardianEn, ...waitEn, ...dockEn, ...inboxEn, ...haltEn, ...modeEn, ...policyEn, ...reviewEn, ...wizardEn,
   ...tasksEn, ...attentionEn, ...botsEn, ...connectEn, ...csEn, ...helpEn, ...phoneEn, ...arrivedEn,
   ...placesEn, ...captureEn, ...pushEn, ...budgetsEn, ...whyEn, ...trustedEn,
-  ...healthEn, ...repairEn, ...shareEn, ...unknownEn, ...leadEn,
+  ...toolsEn, ...healthEn, ...repairEn, ...shareEn, ...unknownEn, ...leadEn,
   "tab.command": "Command",
   "tab.sessions": "Sessions",
   "tab.agents": "Agents",
@@ -316,7 +317,7 @@ const en = {
   "map.ghostPlanned": "install wizard, after 0.1 · phase {n}",
   "map.addTool": "Add a tool",
   "map.addLegend": "Add a tool (+)",
-  "map.addNote": "No install from here yet: the install wizard comes after 0.1.",
+  "map.addNote": "Use the + button at the top of the map to search this computer, add a tool by hand or install one.",
   "map.ghostRole": "Role",
   "map.ghostLink": "Official page (opens in a new tab)",
   "map.glow": "Overall: {state}",
