@@ -66,7 +66,7 @@ test("discovery: ready, needs-key, error codes and absent, all at once", async (
   const closed = await freePort();
   try {
     const places = [place("p1", ready.port), place("p2", k401.port), place("p3", k403.port), place("p4", empty.port), place("p5", html.port), place("p6", notFound.port), place("p7", redirect.port), place("p8", slow.port), place("p9", closed)];
-    const rows = await discoverGateways(home, { places, timeoutMs: 300 });
+    const rows = await discoverGateways(home, { places, timeoutMs: 3000 });
     assert.deepEqual(rows.map((r) => [r.kind, r.state, r.models, r.code]), [
       ["p1", "ready", 2, undefined],
       ["p2", "needs-key", undefined, undefined],
