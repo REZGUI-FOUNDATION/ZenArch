@@ -1,11 +1,13 @@
 // A small client for a local OpenAI-compatible gateway (#132). Own code, no dependency.
 // Every URL is checked to be loopback again right before the request, redirects are refused, and the key
 // goes only into the authorization header: no error text below ever contains the key or a response body.
+import { routesOf } from "./model-choice.ts";
 import { isLoopbackUrl } from "./local-model.ts";
 
 export const MAX_REPLY = 32000;
-export const MAX_MODELS = 500;
-const MAX_JSON_BYTES = 1024 * 1024;
+export const MAX_MODELS = 5000;
+// 5000 ids with the extra fields a gateway adds to each fit in 4 MiB; 1 MiB could cut a long list.
+const MAX_JSON_BYTES = 4 * 1024 * 1024;
 const CHAT_TIMEOUT_MS = 120_000;
 
 /** One part of a user turn that carries an image (#142): OpenAI content parts. */
@@ -85,7 +87,7 @@ function parseJson(text: string): unknown {
   }
 }
 
-/** The model ids of GET <endpoint>/models: strings only, sorted, at most 500. */
+/** The model ids of GET <endpoint>/models: strings only, the automatic routes first, then the rest sorted, at most 5000 (routes are never cut). */
 export async function listModels(endpoint: string, key?: string, timeoutMs = 10_000): Promise<string[]> {
   const url = gatewayUrl(endpoint, "/models");
   const res = await call(url, { method: "GET", headers: headers(key, true) }, AbortSignal.timeout(timeoutMs));
@@ -96,7 +98,9 @@ export async function listModels(endpoint: string, key?: string, timeoutMs = 10_
   const data = (parseJson(await readCapped(res, MAX_JSON_BYTES)) as { data?: unknown } | null)?.data;
   if (!Array.isArray(data)) throw new Error("the gateway sent no model list");
   const ids = data.map((m: unknown) => (m as { id?: unknown } | null)?.id).filter((id): id is string => typeof id === "string" && id !== "");
-  return [...new Set(ids)].sort().slice(0, MAX_MODELS);
+  const sorted = [...new Set(ids)].sort();
+  const routes = new Set(routesOf(sorted).map((r) => r.id));
+  return [...sorted.filter((id) => routes.has(id)), ...sorted.filter((id) => !routes.has(id))].slice(0, MAX_MODELS);
 }
 
 function deltaOf(data: string): string {

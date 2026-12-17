@@ -4,6 +4,8 @@
 // The kind is a guess from the port; `confirmed` is true only when a second sign in the answer agrees.
 import { gatewayUrl, readCapped } from "./local-model-client.ts";
 import { readKey, readSettings } from "./local-model.ts";
+import { chooseModel, routesOf } from "./model-choice.ts";
+import type { ModelRoute } from "./model-choice.ts";
 
 export type GatewayKind = string;
 export type GatewayState = "ready" | "needs-key" | "error" | "absent";
@@ -18,6 +20,10 @@ export interface DiscoveredGateway {
   state: GatewayState;
   /** How many models it listed (state ready). */
   models?: number;
+  /** The gateway's own automatic routes that it lists (state ready). */
+  routes?: ModelRoute[];
+  /** The model ZenArch would use: the last one used, else an automatic route, else a chat model. */
+  suggested?: string;
   /** Why it is an error, a short stable word. */
   code?: string;
   /** A second sign agrees with the kind. False is not a refusal: it only means "a gateway on this port". */
@@ -81,11 +87,11 @@ async function get(url: URL, limit: number, ms: number, key?: string): Promise<A
   }
 }
 
-function modelCount(body: string): number | undefined {
+function modelIds(body: string): string[] | undefined {
   try {
     const data = (JSON.parse(body) as { data?: unknown } | null)?.data;
     if (!Array.isArray(data)) return undefined;
-    return new Set(data.map((m: unknown) => (m as { id?: unknown } | null)?.id).filter((id): id is string => typeof id === "string" && id !== "")).size;
+    return [...new Set(data.map((m: unknown) => (m as { id?: unknown } | null)?.id).filter((id): id is string => typeof id === "string" && id !== ""))];
   } catch {
     return undefined;
   }
@@ -99,6 +105,8 @@ interface Target {
   gatewayId?: string;
   key?: string | undefined;
   sign?: Place["sign"];
+  /** The model used last, for the active saved gateway only. */
+  last?: string | undefined;
 }
 
 async function probe(t: Target, ms: number): Promise<DiscoveredGateway> {
@@ -111,11 +119,14 @@ async function probe(t: Target, ms: number): Promise<DiscoveredGateway> {
   if (a.status === 401 || a.status === 403) row.state = "needs-key";
   else if (a.status !== 200) return { ...row, state: "error", code: `http-${a.status}` };
   else {
-    const n = modelCount(a.body);
-    if (n === undefined) return { ...row, state: "error", code: "bad-answer" };
-    if (n === 0) return { ...row, state: "error", code: "no-model" };
+    const ids = modelIds(a.body);
+    if (ids === undefined) return { ...row, state: "error", code: "bad-answer" };
+    if (ids.length === 0) return { ...row, state: "error", code: "no-model" };
     row.state = "ready";
-    row.models = n;
+    row.models = ids.length;
+    row.routes = routesOf(ids);
+    const suggested = chooseModel(ids, t.last);
+    if (suggested !== undefined) row.suggested = suggested;
   }
   // The second sign is read from the root of the same place, never with a key.
   if (t.sign !== undefined) {
@@ -129,14 +140,15 @@ async function probe(t: Target, ms: number): Promise<DiscoveredGateway> {
 export async function discoverGateways(home: string, o: DiscoverOptions = {}): Promise<DiscoveredGateway[]> {
   const places = o.places ?? KNOWN_PLACES;
   const ms = o.timeoutMs ?? PROBE_MS;
-  const saved = readSettings(home).gateways;
+  const settings = readSettings(home);
+  const saved = settings.gateways;
   const targets: Target[] = places.map((p) => ({ kind: p.kind, name: p.name, port: p.port, endpoint: `http://127.0.0.1:${p.port}/v1`, ...(p.sign === undefined ? {} : { sign: p.sign }) }));
   for (const g of saved) {
     const port = Number(new URL(g.endpoint).port) || 80;
     const at = targets.find((t) => t.gatewayId === undefined && t.endpoint === g.endpoint);
     const known = places.find((p) => p.port === port);
     // The key is read for a saved gateway only and goes to its own saved endpoint (a place that merges with it has the same address).
-    const own = { gatewayId: g.id, name: g.name, key: readKey(home, g.id) };
+    const own = { gatewayId: g.id, name: g.name, key: readKey(home, g.id), last: g.id === settings.active ? settings.local.model : undefined };
     if (at !== undefined) Object.assign(at, own);
     else targets.push({ kind: known?.kind ?? "other", port, endpoint: g.endpoint, ...own, ...(known?.sign === undefined ? {} : { sign: known.sign }) });
   }

@@ -157,7 +157,7 @@ test("routes: settings, test, chat stream, history roles, and the key stays out 
       assert.deepEqual(pub, { choice: "local", local: { enabled: true, endpoint: g.url, model: "a", images: false, keySet: true }, gateways: [{ id: "default", name: new URL(g.url).host, endpoint: g.url, images: false, keySet: true }], active: "default" });
 
       const t = JSON.parse((await post("/api/assistant/test", {})).body);
-      assert.deepEqual(t, { ok: true, models: ["a", "b"] });
+      assert.deepEqual(t, { ok: true, models: ["a", "b"], routes: [], suggested: "a" });
       assert.equal(g.seen.at(-1)!.auth, `Bearer ${KEY}`);
       // a different endpoint never gets the saved key
       const other = await gateway(models);

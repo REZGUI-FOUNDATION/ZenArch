@@ -188,7 +188,7 @@ test("route: POST /api/assistant/detect answers the rows; same-origin only; no k
     const rows = (JSON.parse(r.body) as { gateways: Record<string, unknown>[] }).gateways;
     assert.equal(rows.length, 2);
     const id = rows[0]!["gatewayId"] as string;
-    assert.deepEqual(rows[0], { kind: "lmstudio", port: g.port, endpoint: `http://127.0.0.1:${g.port}/v1`, gatewayId: id, name: "Saved", state: "ready", models: 1, confirmed: false });
+    assert.deepEqual(rows[0], { kind: "lmstudio", port: g.port, endpoint: `http://127.0.0.1:${g.port}/v1`, gatewayId: id, name: "Saved", state: "ready", models: 1, routes: [], suggested: "a", confirmed: false });
     assert.deepEqual(rows[1], { kind: "ollama", port: closed, endpoint: `http://127.0.0.1:${closed}/v1`, name: "ollama", state: "absent", confirmed: false });
   } finally {
     await s.close();
