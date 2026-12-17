@@ -102,7 +102,8 @@ export function useLive(): Live {
           if (health) dispatch({ type: "health", health });
         });
         on("gateway", (e) => {
-          try { const view = parseWatchView(JSON.parse(e.data)); if (view) setGateway(view); } catch { /* a broken event is skipped */ }
+          // silent: a broken gateway event is skipped; the next one replaces it
+          try { const view = parseWatchView(JSON.parse(e.data)); if (view) setGateway(view); } catch { /* skipped */ }
         });
         return source;
       },

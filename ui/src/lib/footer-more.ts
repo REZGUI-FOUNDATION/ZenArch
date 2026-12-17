@@ -2,5 +2,7 @@
 // one "more" control, and once opened it stays open. Kept in this browser, like the other small choices. Pure parse.
 export const MORE_KEY = "zenarch.footer.more.v1";
 export const parseMore = (text: string | null): boolean => text === "1";
+// silent: no storage (private window) means closed
 export const readMore = (): boolean => { try { return parseMore(localStorage.getItem(MORE_KEY)); } catch { return false; } };
-export const saveMore = (open: boolean): void => { try { localStorage.setItem(MORE_KEY, open ? "1" : "0"); } catch { /* a private window: it stays open for this visit only */ } };
+// silent: a private window keeps the choice for this visit only
+export const saveMore = (open: boolean): void => { try { localStorage.setItem(MORE_KEY, open ? "1" : "0"); } catch { /* not kept */ } };

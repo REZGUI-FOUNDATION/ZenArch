@@ -26,7 +26,7 @@ const obj = (v: unknown): Record<string, unknown> | undefined => (typeof v === "
 
 /** One ndjson line to a line object; undefined for an empty or broken one. */
 export function parseLine(text: string): Record<string, unknown> | undefined {
-  try { return obj(JSON.parse(text)); } catch { return undefined; }
+  try { return obj(JSON.parse(text)); } catch { return undefined; } // silent: a broken line is skipped; the run ends with its own error line
 }
 
 /** The run after one line. The `key` step belongs to the first row: reaching the gateway and asking for a key are one moment. */
