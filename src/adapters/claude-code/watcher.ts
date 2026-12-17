@@ -60,7 +60,7 @@ interface Transcript {
 }
 
 /** Lists transcripts, or undefined when the projects folder cannot be read. */
-function listTranscripts(projectsDir: string): { items: Transcript[]; mtimes: Map<string, number> } | undefined {
+export function listTranscripts(projectsDir: string): { items: Transcript[]; mtimes: Map<string, number> } | undefined {
   const items: Transcript[] = [];
   const mtimes = new Map<string, number>();
   let projects;

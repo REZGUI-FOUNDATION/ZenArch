@@ -67,10 +67,10 @@ const PROBE_MS = 5000;
 const MAX_MODELS_BODY = 4 * 1024 * 1024;
 const MAX_SIGN_BODY = 16 * 1024;
 
-type Answer = { status: number; body: string } | "absent" | "slow" | "redirect" | "too-large";
+export type Answer = { status: number; body: string } | "absent" | "slow" | "redirect" | "too-large";
 
 /** One GET. A network failure is "absent", no answer in time is "slow" (something is there); a body over the cap is refused. */
-async function get(url: URL, limit: number, ms: number, key?: string): Promise<Answer> {
+export async function get(url: URL, limit: number, ms: number, key?: string): Promise<Answer> {
   const headers: Record<string, string> = { accept: "application/json" };
   if (key !== undefined && key !== "") headers["authorization"] = `Bearer ${key}`;
   const signal = AbortSignal.timeout(ms);
