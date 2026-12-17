@@ -5,6 +5,7 @@
 import { listModels } from "../core/local-model-client.ts";
 import { checkKey, normalizeEndpoint, publicSettings, readKey, readSettings, removeGateway, saveGateway, useGateway } from "../core/local-model.ts";
 import type { GatewayInput } from "../core/local-model.ts";
+import { chooseModel, routesOf } from "../core/model-choice.ts";
 import type { Route } from "./http.ts";
 import { readJsonWrite, reply } from "./write.ts";
 
@@ -88,7 +89,10 @@ async function testGateway(home: string, b: Record<string, unknown>, res: Parame
     if (endpoint === "") return reply(res, 200, { ok: false, error: "set the endpoint first" });
     if (key !== undefined) checkKey(key);
     else if (target !== undefined && endpoint === target.endpoint) key = readKey(home, target.id);
-    return reply(res, 200, { ok: true, models: await listModels(endpoint, key) });
+    const models = await listModels(endpoint, key);
+    const last = target !== undefined && target.id === saved.active && endpoint === target.endpoint ? saved.local.model : undefined;
+    const suggested = chooseModel(models, last);
+    return reply(res, 200, { ok: true, models, routes: routesOf(models), ...(suggested === undefined ? {} : { suggested }) });
   } catch (e) {
     return reply(res, 200, { ok: false, error: hideKey(e, key) });
   }
