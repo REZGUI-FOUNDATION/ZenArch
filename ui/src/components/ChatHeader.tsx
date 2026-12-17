@@ -6,7 +6,7 @@ import type { ChatSize } from "../lib/chat-size.ts";
 import type { DockState } from "../lib/chat-size.ts";
 import type { T } from "../lib/i18n.ts";
 
-const DOT: Record<DockState, string> = { ready: "bg-moss", start: "bg-ochre", off: "bg-stone" };
+const DOT: Record<DockState, string> = { ready: "bg-moss", start: "bg-ochre", off: "bg-stone", down: "bg-torii" };
 const BTN = "grid size-10 shrink-0 place-items-center rounded-md text-stone outline-offset-0 transition-transform duration-150 hover:bg-ink/5 hover:text-ink focus-visible:outline-2 active:scale-[0.97] motion-reduce:transition-none";
 
 export function ChatHeader({ t, title, size, state, onSize }: { t: T; title: string; size: ChatSize; state: DockState; onSize: (s: ChatSize) => void }) {

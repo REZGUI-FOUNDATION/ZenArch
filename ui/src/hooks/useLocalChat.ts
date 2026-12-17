@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { applyEvent, ASSISTANT_SAVED, getAssistant, getLocalChat, sendLocal } from "../lib/assistant.ts";
 import type { LocalEvent } from "../lib/assistant.ts";
 import type { ChatMessage } from "../lib/chat.ts";
+import { codeOfText } from "../lib/error-words.ts";
 import { DEFAULT_THREAD } from "../lib/newchat.ts";
 
 export interface LocalChat {
@@ -16,7 +17,13 @@ export interface LocalChat {
   streaming: string | undefined;
   /** Short reason of the last failure, or undefined. */
   error: string | undefined;
+  /** The stable code of that failure (docs/local-model.md, "Errors you may see"). */
+  errorCode: string | undefined;
+  /** The button a reply suggested, by the id of the reply (P6-131). Unknown ids are not drawn. */
+  actions: Readonly<Record<string, string>>;
   send: (text: string, files?: string[]) => Promise<boolean>;
+  /** Stop the reply that is running; the text so far stays (P6-136). */
+  stop: () => void;
 }
 
 export function useLocalChat(thread = DEFAULT_THREAD): LocalChat {
@@ -26,7 +33,12 @@ export function useLocalChat(thread = DEFAULT_THREAD): LocalChat {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [streaming, setStreaming] = useState<string>();
   const [error, setError] = useState<string>();
+  const [errorCode, setErrorCode] = useState<string>();
+  const [actions, setActions] = useState<Record<string, string>>({});
+  // Text that came and was stopped or cut off: the server did not keep it, so the page does (until the thread changes).
+  const [kept, setKept] = useState<ChatMessage[]>([]);
   const running = useRef(false);
+  const abort = useRef<AbortController>(undefined);
 
   useEffect(() => {
     let alive = true;
@@ -41,6 +53,8 @@ export function useLocalChat(thread = DEFAULT_THREAD): LocalChat {
       });
     };
     setMessages([]);
+    setKept([]);
+    setActions({});
     read();
     document.addEventListener("visibilitychange", read);
     window.addEventListener(ASSISTANT_SAVED, read); // the Settings or welcome card saved: the target may be on now
@@ -50,19 +64,36 @@ export function useLocalChat(thread = DEFAULT_THREAD): LocalChat {
   const send = useCallback(async (text: string, files: string[] = []): Promise<boolean> => {
     if (running.current) return false;
     running.current = true;
+    const mine = new AbortController();
+    abort.current = mine;
     setError(undefined);
+    setErrorCode(undefined);
     setStreaming("");
     let ok = true;
+    let sofar = "";
+    let suggested: string | undefined;
     await sendLocal(text, (e) => {
-      if (e.kind === "delta") setStreaming((s) => (s ?? "") + e.text);
-      else if (e.kind === "reply") setStreaming(undefined);
-      else if (e.kind === "error") { ok = false; setError(e.error); }
+      if (e.kind === "delta") { sofar += e.text; setStreaming((s) => (s ?? "") + e.text); }
+      else if (e.kind === "action") suggested = e.id;
+      else if (e.kind === "reply") {
+        setStreaming(undefined);
+        if (suggested !== undefined) { const id = e.message.id; const action = suggested; setActions((a) => ({ ...a, [id]: action })); }
+      } else if (e.kind === "error") {
+        const stopped = e.code === "stopped";
+        if (sofar.trim() !== "") setKept((k) => [...k, { id: `kept-${Date.now()}`, dir: "out", text: sofar, at: new Date().toISOString() }]);
+        if (stopped) return;
+        ok = false;
+        setError(e.error);
+        setErrorCode(e.code ?? codeOfText(e.error));
+      }
       setMessages((all) => applyEvent(all, e));
-    }, fetch, undefined, files, thread);
+    }, fetch, mine.signal, files, thread);
     setStreaming(undefined);
     running.current = false;
     return ok;
   }, [thread]);
 
-  return { enabled, model, images, messages, streaming, error, send };
+  const stop = useCallback(() => { abort.current?.abort(); }, []);
+  const shown = kept.length === 0 ? messages : [...messages, ...kept.filter((k) => !messages.some((m) => m.id === k.id))].sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
+  return { enabled, model, images, messages: shown, streaming, error, errorCode, actions, send, stop };
 }

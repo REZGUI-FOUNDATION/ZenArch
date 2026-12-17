@@ -7,6 +7,8 @@ import { checkOf } from "../lib/check-card.ts";
 import { clock } from "../lib/format.ts";
 import type { Key, Lang, T } from "../lib/i18n.ts";
 import { SentFiles } from "./AttachChips.tsx";
+import type { ReactNode } from "react";
+import { ActionButton } from "./ActionButton.tsx";
 import { CheckCard } from "./CheckCard.tsx";
 import { Markdown } from "./Markdown.tsx";
 import { WaitingMark } from "./WaitingMark.tsx";
@@ -30,6 +32,10 @@ interface Props {
   fill?: boolean | "wide";
   /** The starter questions, shown under the last message while the person has said nothing (P6-134). */
   starters?: { keys: Key[]; onPick: (text: string) => void } | undefined;
+  /** The button a reply suggested, by the id of the reply (P6-136). */
+  actions?: Readonly<Record<string, string>> | undefined;
+  /** One card at the end of the conversation (the gateway offer). */
+  tail?: ReactNode;
 }
 
 const ICON = "grid size-10 place-items-center rounded-md text-stone outline-offset-0 hover:bg-ink/5 hover:text-ink focus-visible:outline-2";
@@ -60,7 +66,7 @@ function Dots({ t }: { t: T }) {
 /** A message written a moment ago slides in; an old one is simply there. */
 const isFresh = (m: ChatMessage): boolean => Date.now() - Date.parse(m.at) < 15_000;
 
-function Bubble({ t, lang, m, sender }: { t: T; lang: Lang; m: ChatMessage; sender: string }) {
+function Bubble({ t, lang, m, sender, action }: { t: T; lang: Lang; m: ChatMessage; sender: string; action?: string | undefined }) {
   const mine = m.dir === "in";
   const check = checkOf(m);
   if (check !== undefined) return <li className="flex flex-col items-start"><CheckCard t={t} rows={check} fresh={isFresh(m)} /></li>;
@@ -77,30 +83,35 @@ function Bubble({ t, lang, m, sender }: { t: T; lang: Lang; m: ChatMessage; send
           : <div data-md dir="auto" className="break-words text-sm"><Markdown text={m.text} t={t} /></div>}
       </div>
       {m.files !== undefined && m.files.length > 0 && <SentFiles t={t} files={m.files} />}
+      {action !== undefined && <ActionButton t={t} id={action} />}
     </li>
   );
 }
 
-export function ChatLog({ t, lang, scope, messages, senderOut, waiting, streaming, failed, onRetry, onEdit, fill = false, starters }: Props) {
+export function ChatLog({ t, lang, scope, messages, senderOut, waiting, streaming, failed, onRetry, onEdit, fill = false, starters, actions, tail }: Props) {
   const list = useRef<HTMLOListElement>(null);
   const [away, setAway] = useState(false);
   const toEnd = (): void => { const el = list.current; if (el) el.scrollTop = el.scrollHeight; setAway(false); };
   const onScroll = (): void => { const el = list.current; if (el) setAway(el.scrollHeight - el.scrollTop - el.clientHeight > 80); };
   useEffect(toEnd, [scope]);
   useEffect(() => { if (!away) toEnd(); }, [messages.length, streaming, waiting, failed]);
+  // A card that asks something (the gateway offer) is brought into view even when the reader had scrolled up.
+  const asking = tail !== undefined && tail !== null;
+  useEffect(() => { if (asking) toEnd(); }, [asking]);
 
   return (
     <div className={`relative ${fill ? "flex min-h-0 flex-1 flex-col" : ""}`}>
       <ol ref={list} onScroll={onScroll} role="log" aria-live="polite" aria-relevant="additions" tabIndex={0} aria-label={t("chat.title", { name: senderOut })}
         className={`flex flex-col gap-3 overflow-y-auto py-3 text-sm outline-offset-[-2px] focus-visible:outline-2 ${fill ? `min-h-0 flex-1 ${fill === "wide" ? "px-[max(1rem,calc((100%-44rem)/2))]" : "px-4"}` : "max-h-[45vh] px-4 sm:max-h-[50vh]"}`}>
         {messages.length === 0 && streaming === undefined && !failed && <li className="text-stone">{t("chat.empty")}</li>}
-        {messages.map((m) => <Bubble key={m.id} t={t} lang={lang} m={m} sender={senderOut} />)}
+        {messages.map((m) => <Bubble key={m.id} t={t} lang={lang} m={m} sender={senderOut} action={actions?.[m.id]} />)}
         {streaming !== undefined && (
           <li className="flex flex-col items-start">
             <span className="text-xs text-stone">{senderOut}</span>
             {streaming === "" ? <Dots t={t} /> : <div data-md dir="auto" className="w-full break-words text-sm"><Markdown text={streaming} t={t} /></div>}
           </li>
         )}
+        {tail !== undefined && tail !== null && <li className="flex flex-col items-start">{tail}</li>}
         {starters !== undefined && starters.keys.length > 0 && streaming === undefined && (
           <li className="arrive flex flex-col gap-2" style={{ transitionDelay: "500ms" }}>
             <span>{t("cs.starter.lead")}</span>
