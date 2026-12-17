@@ -1,0 +1,117 @@
+// The chat above every tab, in three sizes (P6-135, docs/design/P6-125-connect-first.md section 7): a round button with the mark
+// (min), a panel beside the page (side, the page makes room from 900 px) and the full page (full). It is mounted once for the
+// whole cockpit, so a change of tab or of size keeps the conversation, the draft, the attachments and the running reply. The
+// size is remembered in the prefs. Escape leaves the full page; Ctrl or Cmd with "." opens and folds, with no animation.
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { useChatSide } from "../hooks/useChatSide.ts";
+import type { Sitrep } from "../lib/api.ts";
+import { dockState, escapeSize, isChatKey, sizeNow, toggleSize, unreadSince } from "../lib/chat-size.ts";
+import type { ChatSize } from "../lib/chat-size.ts";
+import { isWaiting } from "../lib/composer.ts";
+import type { Lang, T } from "../lib/i18n.ts";
+import { sessionName } from "../lib/newchat.ts";
+import { badge } from "../lib/places.ts";
+import type { Assistant } from "../lib/prefs.ts";
+import { toRows } from "../lib/rows.ts";
+import { ChatTools } from "./ChatTools.tsx";
+import { CommandBar } from "./CommandBar.tsx";
+import { UsageLine } from "./UsageLine.tsx";
+import { MarkDrawing } from "./WaitingMark.tsx";
+
+interface Props {
+  s: Sitrep;
+  now: number;
+  t: T;
+  lang: Lang;
+  side: ReturnType<typeof useChatSide>;
+  assistant: Assistant | undefined;
+  onAssistant: (a: Assistant) => void;
+  /** The size the human saved, or undefined the first time. */
+  saved: ChatSize | undefined;
+  onSaved: (s: ChatSize) => void;
+  voice: boolean;
+  voiceOn: boolean;
+  onVoiceOn: () => void;
+  noticeSeen: boolean;
+  onNoticeSeen: () => void;
+}
+
+const DOT = { ready: "bg-moss", start: "bg-ochre", off: "bg-stone" } as const;
+
+export function ChatDock({ s, now, t, lang, side, assistant, onAssistant, saved, onSaved, voice, voiceOn, onVoiceOn, noticeSeen, onNoticeSeen }: Props) {
+  const { picked, setPicked, chat, threads, local } = side;
+  const target = assistant === "local" ? "local" : "claude";
+  const isLocal = local.enabled && target === "local";
+  const capable = isLocal || (picked !== undefined && chat.live.has(picked));
+  const quick = !isLocal && target === "claude" && !capable;
+  const size = sizeNow(saved, local.enabled || chat.live.size > 0);
+  // A change from the keyboard has no animation: it is done a hundred times a day.
+  const [instant, setInstant] = useState(false);
+  const change = (next: ChatSize, fromKey = false): void => { setInstant(fromKey); onSaved(next); };
+  const latest = useRef({ size, change });
+  latest.current = { size, change };
+
+  const rows = useMemo(() => toRows(s), [s]);
+  const names = useMemo(() => new Map(rows.flatMap((r) => (r.session !== undefined ? [[r.session, r.name] as const] : []))), [rows]);
+  const name = picked !== undefined ? (rows.find((r) => r.session === picked)?.name ?? sessionName(picked, names, chat.cwd) ?? t("chat.newSession")) : undefined;
+  const [newChat, setNewChat] = useState(0);
+  const tools = <ChatTools newChat={newChat} t={t} target={target} localEnabled={local.enabled} onAssistant={onAssistant} session={picked} live={chat.live} names={names}
+    onSession={setPicked} threads={threads} noticeSeen={noticeSeen} onNoticeSeen={onNoticeSeen} cwd={target === "local" ? null : chat.cwd} />;
+
+  // The page makes room for the side panel (styles.css, from 900 px wide).
+  useLayoutEffect(() => {
+    document.documentElement.dataset["chat"] = size;
+    return () => { delete document.documentElement.dataset["chat"]; };
+  }, [size]);
+
+  const panel = useRef<HTMLElement>(null);
+  const fab = useRef<HTMLButtonElement>(null);
+  // Focus goes to the box on open and back to the button on close.
+  const before = useRef(size);
+  useEffect(() => {
+    const was = before.current;
+    before.current = size;
+    if (was === size) return;
+    if (was === "min") window.setTimeout(() => panel.current?.querySelector("textarea")?.focus({ preventScroll: true }), 0);
+    else if (size === "min" && (panel.current?.contains(document.activeElement) === true || document.activeElement === document.body)) fab.current?.focus({ preventScroll: true });
+  }, [size]);
+
+  useEffect(() => {
+    const key = (e: KeyboardEvent): void => {
+      const cur = latest.current;
+      if (isChatKey(e)) { e.preventDefault(); cur.change(toggleSize(cur.size), true); }
+      else if (e.key === "Escape" && cur.size === "full" && !document.querySelector("[aria-modal=true]")) { e.preventDefault(); cur.change(escapeSize(cur.size), true); }
+    };
+    const pointer = (): void => setInstant(false);
+    addEventListener("keydown", key);
+    addEventListener("pointerdown", pointer);
+    return () => { removeEventListener("keydown", key); removeEventListener("pointerdown", pointer); };
+  }, []);
+
+  // Replies that came while the chat was folded.
+  const messages = isLocal ? local.messages : chat.messages;
+  const scope = isLocal ? threads.thread : picked ?? "";
+  const since = useRef(Date.now());
+  useEffect(() => { since.current = Date.now(); }, [scope]);
+  useEffect(() => { if (size !== "min") since.current = Date.now(); }, [size, messages]);
+  const unread = size === "min" ? unreadSince(messages, since.current) : 0;
+  const waiting = isLocal ? local.streaming === "" : isWaiting(messages, now);
+  const state = dockState({ capable, quick });
+
+  return (
+    <>
+      <section ref={panel} id="chat-dock" aria-label={t("dock.title")} data-size={size} data-instant={instant ? "true" : undefined} inert={size === "min"} className="chat-panel">
+        <CommandBar t={t} lang={lang} chat={chat} local={local} voice={voice} voiceOn={voiceOn} onVoiceOn={onVoiceOn} onNewChat={() => setNewChat((n) => n + 1)} onSession={setPicked}
+          target={target} tools={tools} usage={<UsageLine t={t} lang={lang} quota={s.quota} line={chat.line} now={now} />} thread={threads.thread} onAssistant={onAssistant}
+          size={size} onSize={(next) => change(next)} {...(picked !== undefined ? { session: picked } : {})} {...(name !== undefined ? { name } : {})} />
+      </section>
+      <button ref={fab} type="button" className="chat-fab" data-on={size === "min" ? "true" : "false"} data-instant={instant ? "true" : undefined} inert={size !== "min"} aria-controls="chat-dock" aria-expanded={size !== "min"}
+        aria-label={unread > 0 ? t("dock.openN", { n: unread }) : t("dock.open")} title={t("dock.open")} onClick={() => change("side")}>
+        <MarkDrawing size={32} ground="paper" still={!waiting} />
+        <span aria-hidden className={`absolute end-[3px] top-[3px] size-3.5 rounded-full border-2 border-paper ${DOT[state]}`} />
+        {unread > 0 && <span aria-hidden className="absolute start-0 top-0 grid h-5 min-w-5 place-items-center rounded-full bg-torii px-1 text-[11px] leading-none font-semibold tabular-nums text-on-accent ring-2 ring-paper">{badge(unread)}</span>}
+        <span className="sr-only">{t(`dock.${state}`)}</span>
+      </button>
+    </>
+  );
+}

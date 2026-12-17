@@ -12,7 +12,7 @@ export function ComposerFooter({ t, project, picker, usage, mode, branch }: { t:
       {project}
       <span className={ITEM} title={t("footer.localHint")}><Laptop size={14} aria-hidden />{t("footer.local")}</span>
       {branch !== null && <span className={ITEM} title={t("footer.branchHint")}><GitBranch size={14} aria-hidden /><span className="sr-only">{t("footer.branch")}: </span><bdi className="max-w-40 truncate">{branch}</bdi></span>}
-      <span className="flex min-w-0 flex-1 justify-center max-xl:order-last max-xl:basis-full">{usage}</span>
+      <span className="flex min-w-0 flex-1 justify-center order-last basis-full">{usage}</span>
       {picker}
       {mode}
     </div>

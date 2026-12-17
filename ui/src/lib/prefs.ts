@@ -1,6 +1,8 @@
 // The user's preferences, the only thing the UI stores (in the browser, docs/ui.md). Pure parse
 // and defaults; a bad or old value falls back field by field, never breaking the screen.
 import type { Lang } from "./i18n.ts";
+import { parseChatSize } from "./chat-size.ts";
+import type { ChatSize } from "./chat-size.ts";
 import { parseIds } from "./pins.ts";
 
 export type Theme = "system" | "light" | "dark";
@@ -38,6 +40,8 @@ export interface Prefs {
   assistant?: Assistant;
   /** The one-time "development channels warning" notice of New chat was shown (#162). */
   launchNoticeSeen?: boolean;
+  /** The size of the chat (P6-135). Unset: the first time, which depends on whether a model or a live chat is there. */
+  chat?: ChatSize;
 }
 
 export const DEFAULT_PREFS: Prefs = { theme: "system", level: "seat", tabsOff: [], notify: false, sound: false, muted: [], pinned: [], voice: false };
@@ -70,6 +74,8 @@ export function parsePrefs(text: string | null): Prefs {
   const assistant = pick(raw["assistant"], ["claude-channels", "local"]);
   if (assistant) prefs.assistant = assistant;
   if (raw["launchNoticeSeen"] === true) prefs.launchNoticeSeen = true;
+  const chat = parseChatSize(raw["chat"]);
+  if (chat) prefs.chat = chat;
   return prefs;
 }
 

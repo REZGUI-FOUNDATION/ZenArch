@@ -145,3 +145,51 @@ body { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
   .wmark[data-still="true"] .wmark-sweep { display: none; }
   .wmark[data-still="true"] .wmark-arc { opacity: 1; }
 }
+
+/* P6-135 the chat in three sizes. The panel and the button are always mounted, so the conversation, the draft and the
+   running reply survive a change of size or of tab; a folded panel is hidden and inert. Open and fold move only opacity and
+   transform; the jump between side and full is not animated, and a change from the keyboard has no animation at all. */
+@layer components {
+  .chat-panel {
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    position: fixed; z-index: 40; display: flex; flex-direction: column; min-height: 0;
+    inset-inline-end: 8px; inset-block-end: calc(var(--bar) + 8px);
+    width: min(25rem, calc(100vw - 16px)); height: min(36rem, calc(100dvh - var(--bar) - 5rem));
+    background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: 14px;
+    box-shadow: 0 18px 50px -18px rgb(0 0 0 / 0.45);
+    transform-origin: bottom right;
+    transition: opacity 220ms var(--ease-drawer), transform 320ms var(--ease-drawer), visibility 0s;
+  }
+  [dir="rtl"] .chat-panel { transform-origin: bottom left; }
+  @media (width >= 900px) {
+    .chat-panel { inset-inline-end: 12px; inset-block: 12px; height: auto; width: 25rem; }
+  }
+  .chat-panel[data-size="full"] { inset-inline: 12px; inset-block: 12px; width: auto; height: auto; }
+  @media (width < 40rem) {
+    .chat-panel[data-size="full"] { inset: 0; border-radius: 0; border-width: 0; padding-top: env(safe-area-inset-top); }
+  }
+  .chat-panel[data-size="min"] {
+    opacity: 0; transform: translateY(14px) scale(0.96); visibility: hidden; pointer-events: none;
+    transition: opacity 150ms cubic-bezier(0.23, 1, 0.32, 1), transform 180ms cubic-bezier(0.23, 1, 0.32, 1), visibility 0s 180ms;
+  }
+  .chat-fab {
+    position: fixed; z-index: 39; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%;
+    inset-inline-end: 20px; inset-block-end: calc(var(--bar) + 20px);
+    background: var(--ink); box-shadow: 0 10px 26px -8px rgb(0 0 0 / 0.5);
+    transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1), transform 200ms cubic-bezier(0.23, 1, 0.32, 1), visibility 0s;
+  }
+  .chat-fab:active { transform: scale(0.97); }
+  .chat-fab[data-on="false"] { opacity: 0; transform: scale(0.9); visibility: hidden; pointer-events: none; transition: opacity 150ms ease-out, transform 150ms ease-out, visibility 0s 150ms; }
+  .chat-panel[data-instant="true"], .chat-fab[data-instant="true"] { transition: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .chat-panel, .chat-fab { transition: opacity 150ms ease-out, visibility 0s; }
+    .chat-panel[data-size="min"], .chat-fab[data-on="false"] { transform: none; transition: opacity 150ms ease-out, visibility 0s 150ms; }
+    .chat-fab:active { transform: none; }
+  }
+  .wmark[data-still="true"] .wmark-dot { animation: none; }
+}
+
+/* The page makes room for the side panel: never covered at 900 px and wider. Outside the layers, to win over the body rule above. */
+@media (width >= 900px) {
+  html[data-chat="side"] body { padding-inline-end: 26.5rem; }
+}

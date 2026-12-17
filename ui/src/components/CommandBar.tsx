@@ -12,6 +12,8 @@ import { CHAT_MAX, sendChat } from "../lib/chat.ts";
 import { draftKey, getDraft, isWaiting, setDraft } from "../lib/composer.ts";
 import type { Lang, T } from "../lib/i18n.ts";
 import { joinText } from "../lib/voice.ts";
+import { dockState } from "../lib/chat-size.ts";
+import type { ChatSize } from "../lib/chat-size.ts";
 import { ChipList } from "./AttachChips.tsx";
 import { ChatHeader } from "./ChatHeader.tsx";
 import { ChatLog } from "./ChatLog.tsx";
@@ -28,9 +30,9 @@ import { WaitingMark } from "./WaitingMark.tsx";
 import type { Assistant } from "../lib/prefs.ts";
 import { AudioLines } from "lucide-react";
 
-interface Props { t: T; lang: Lang; session?: string; name?: string; chat: Chat; local: LocalChat; /** Who answers, from the assistant choice. */ target: "claude" | "local"; /** The project menu under the box (ChatTools). */ tools: ReactNode; /** The usage line (UsageLine). */ usage: ReactNode; /** The open local thread. */ thread: string; /** The browser has speech recognition. */ voice: boolean; /** Dictation is on in Settings. */ voiceOn: boolean; onVoiceOn: () => void; onAssistant: (a: Assistant) => void; onNewChat: () => void; /** Select a Claude session (the one the first message started). */ onSession: (id: string) => void }
+interface Props { t: T; lang: Lang; session?: string; name?: string; chat: Chat; local: LocalChat; /** Who answers, from the assistant choice. */ target: "claude" | "local"; /** The project menu under the box (ChatTools). */ tools: ReactNode; /** The usage line (UsageLine). */ usage: ReactNode; /** The open local thread. */ thread: string; /** The browser has speech recognition. */ voice: boolean; /** Dictation is on in Settings. */ voiceOn: boolean; onVoiceOn: () => void; onAssistant: (a: Assistant) => void; onNewChat: () => void; /** Select a Claude session (the one the first message started). */ onSession: (id: string) => void; /** The size of the chat panel (P6-135) and how to change it. */ size: ChatSize; onSize: (s: ChatSize) => void }
 
-export function CommandBar({ t, lang, session, name, chat, local, target, tools, usage, thread, voice, voiceOn, onVoiceOn, onAssistant, onNewChat, onSession }: Props) {
+export function CommandBar({ t, lang, session, name, chat, local, target, tools, usage, thread, voice, voiceOn, onVoiceOn, onAssistant, onNewChat, onSession, size, onSize }: Props) {
   const isLocal = local.enabled && target === "local";
   const capable = isLocal || (session !== undefined && chat.live.has(session));
   // P1-048: with Claude as the target the box is always on; without an open chat, Enter starts one.
@@ -93,19 +95,20 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
   const title = isLocal ? sender : name ?? "";
   const waiting = !isLocal && isWaiting(messages, Date.now());
 
+  const wide = size === "full";
+  const room = wide ? "mx-auto w-full max-w-[44rem]" : "";
   return (
-    <div className={`sticky bottom-(--bar) z-20 bg-gradient-to-t from-paper from-60% to-transparent pt-4 pb-3 max-sm:bg-paper max-sm:bg-none max-sm:pt-2 ${drag ? "rounded-xl outline-2 outline-dashed outline-torii" : ""}`}
+    <div className={`flex h-full min-h-0 flex-col ${drag ? "rounded-xl outline-2 outline-dashed outline-torii" : ""}`}
       onDragOver={(e) => { if (capable && e.dataTransfer.types.includes("Files")) { e.preventDefault(); setDrag(true); } }}
       onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDrag(false); }}
       onDrop={(e) => { setDrag(false); if (capable && e.dataTransfer.files.length > 0) { e.preventDefault(); att.add([...e.dataTransfer.files]); } }}>
-      {drag && <p role="status" className="mb-1 px-1 text-xs text-torii">{t("attach.drop")}</p>}
-      {capable && (
-        <section aria-label={t("chat.title", { name: title })} className="mb-2 rounded-xl border border-hairline bg-raised">
-          <ChatHeader t={t} title={title} />
-          <ChatLog t={t} lang={lang} scope={key} messages={messages} senderOut={sender} waiting={waiting} streaming={isLocal ? local.streaming : undefined}
-            failed={here} onRetry={() => void submit(here?.text ?? "")} onEdit={() => { if (here) { edit(here.text); setFailed(undefined); } }} />
-        </section>
-      )}
+      <ChatHeader t={t} title={title} size={size} state={dockState({ capable, quick })} onSize={onSize} />
+      {drag && <p role="status" className="px-4 pt-1 text-xs text-torii">{t("attach.drop")}</p>}
+      {capable ? (
+        <ChatLog t={t} lang={lang} scope={key} messages={messages} senderOut={sender} waiting={waiting} streaming={isLocal ? local.streaming : undefined} fill={wide ? "wide" : true}
+          failed={here} onRetry={() => void submit(here?.text ?? "")} onEdit={() => { if (here) { edit(here.text); setFailed(undefined); } }} />
+      ) : <p className="min-h-0 flex-1 overflow-y-auto px-4 py-3 text-sm text-stone">{t("dock.blank")}</p>}
+      <div className={`shrink-0 px-3 pt-2 pb-3 ${room}`}>
       <Composer t={t} value={text} onChange={edit} onSend={() => submit(text.trim())} capable={capable || quick} busy={busy}
         files={ids.length} blocked={holding} onFiles={att.add}
         leading={<AttachButton t={t} onFiles={att.add} disabled={busy || !capable} onNewChat={onNewChat} mode={mode} onMode={setMode} />}
@@ -128,6 +131,7 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
       ) : !capable && <p id="cmdbar-note" className="mt-1 px-1 text-xs text-stone">{reason}</p>}
       {error !== undefined && <p role="alert" className="mt-1 px-1 text-xs text-torii">{error}</p>}
       {isLocal && local.error !== undefined && <p role="alert" className="mt-1 px-1 text-xs text-torii">{local.error === "offline" ? t("chat.offline") : t("chat.failed", { why: local.error })}</p>}
+      </div>
     </div>
   );
 }
