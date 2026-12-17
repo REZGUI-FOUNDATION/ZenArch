@@ -25,6 +25,7 @@ import { shareAr } from "./i18n-share.ts";
 import { unknownAr } from "./i18n-unknown.ts";
 import { reviewAr } from "./i18n-review.ts";
 import { tasksAr } from "./i18n-tasks.ts";
+import { toolsAr } from "./i18n-tools.ts";
 import { trustedAr } from "./i18n-trusted.ts";
 import { whyAr } from "./i18n-why.ts";
 import { wizardAr } from "./i18n-wizard.ts";
@@ -33,7 +34,7 @@ export const ar: Record<Key, string> = {
   ...linkAr, ...guardianAr, ...waitAr, ...dockAr, ...inboxAr, ...haltAr, ...modeAr, ...policyAr, ...reviewAr, ...wizardAr,
   ...tasksAr, ...attentionAr, ...botsAr, ...connectAr, ...csAr, ...phoneAr, ...arrivedAr,
   ...placesAr, ...captureAr, ...pushAr, ...budgetsAr, ...whyAr, ...trustedAr,
-  ...healthAr, ...repairAr, ...shareAr, ...unknownAr, ...leadAr,
+  ...toolsAr, ...healthAr, ...repairAr, ...shareAr, ...unknownAr, ...leadAr,
   "tab.command": "القيادة",
   "tab.sessions": "الجلسات",
   "tab.agents": "الوكلاء",
@@ -311,7 +312,7 @@ export const ar: Record<Key, string> = {
   "map.ghostPlanned": "معالج التثبيت، بعد 0.1 · المرحلة {n}",
   "map.addTool": "أضف أداة",
   "map.addLegend": "أضف أداة (+)",
-  "map.addNote": "لا تثبيت من هنا بعد: معالج التثبيت يأتي بعد 0.1.",
+  "map.addNote": "استعمل زر + أعلى الخريطة للبحث في هذا الجهاز أو لإضافة أداة بيدك أو لتثبيت أداة.",
   "map.ghostRole": "الدور",
   "map.ghostLink": "الصفحة الرسمية (تفتح في تبويب جديد)",
   "map.glow": "الحالة العامة: {state}",

@@ -1,0 +1,1 @@
+The + button on the network map and in Connections: Search this computer (each tool found with one Connect button, and Connect all that are ready), Add by hand with an address or a folder, and Install a tool, in English and Arabic (thanks @reztahardz)
