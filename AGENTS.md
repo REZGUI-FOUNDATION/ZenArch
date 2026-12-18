@@ -23,7 +23,7 @@ A Muse review corrected stale status claims in this file, [docs/threat-model.md]
 - **Build steps exist.** Development runs TypeScript directly, but the published package is built by `npm run build` and the UI by `npm run ui:build`. Never write "no build step yet".
 - **#331 stays open.** The decision hook is installed by `zenarch setup` and obeys only HMAC-signed answers, so a plain forged answer file is refused and logged. What remains is that an agent running as the same OS user may read `decisions/answer.key`, the control documents and the unsigned lock entries. Do not close #331 or claim it fixed on the strength of the signing alone; its original text predates the signed answers.
 - **#332 and #333 are closed as completed.** Their remainders are stated, not hidden: a `[TO VERIFY]` on Windows profile folders (#332) and the accepted copied-browser-profile risk (#333).
-- **Two memory numbers, two measurements.** About 60 MB was an early idle-core reading; about 102 MB is the full server RSS from `npm run measure:memory`, the regenerable figure (rule 11). The goal stays under 200 MB idle. Do not merge the two numbers into one claim.
+- **Two memory numbers, two measurements.** About 60 MB was an early idle-core reading; about 102 MB is the full server RSS from `npm run measure:memory`, the regenerable figure (rule 11). The goal is under 500 MB idle (board decision 18/12/2026, was 200 MB). Do not merge the two numbers into one claim.
 - **Phases 7 to 10 have not started.** Early pure modules for them exist in `src/core/` (sync, humans and multi-approval, devices and places, life, node forward), mostly not wired into the server or CLI. Their presence is not a started phase and their exit conditions have not begun.
 
 ## Working with other agents

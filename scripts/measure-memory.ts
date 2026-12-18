@@ -1,5 +1,5 @@
 // Idle memory of the core, as a number anyone can regenerate (issue #67).
-// Why: the phase-1 goal was "idle core under 80 MB"; on 13/12/2026 the board raised it to 200 MB and asked for
+// Why: the phase-1 goal was "idle core under 80 MB"; on 13/12/2026 the board raised it to 200 MB (500 MB on 18/12/2026) and asked for
 // a measurement a script can repeat, so the figure in the roadmap is not a guess (AGENTS.md rule 11).
 // It starts the same server as `zenarch demo` (demo data in a temp folder, writer on), waits, and prints the
 // resident set size (RSS) of this one process, which holds the server, the stream and the adapters.
@@ -12,7 +12,7 @@ import { zenarchHome } from "../src/core/paths.ts";
 import { seedDemoHome, startDemoWriter } from "../src/demo/writer.ts";
 import { serve } from "../src/server/serve.ts";
 
-const GOAL_MB = 200;
+const GOAL_MB = 500;
 const USAGE = "Usage: node scripts/measure-memory.ts [--seconds <n>] [--real]";
 
 let seconds = 10;
