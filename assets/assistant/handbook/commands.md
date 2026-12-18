@@ -88,4 +88,4 @@ Check for a newer version (--yes installs). Type `zenarch update`.
 Undo autostart, the icon and our Claude Code hooks (--yes writes). Type `zenarch uninstall`.
 
 ## zenarch help
-Show this help. Type `zenarch help`.
+Show this help, or answer a question from the handbook: help [question]. Type `zenarch help`.

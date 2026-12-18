@@ -1,11 +1,13 @@
 // The read-only tools of the MCP server (part 2 of #104, P2-071). Each reads the data home on every call.
 import { listPending } from "../core/decisions.ts";
+import { helpAnswer } from "../core/handbook.ts";
 import { ProblemLog } from "../core/problem-log.ts";
 import { sitrepMarkdown } from "../core/sitrep.ts";
 import { activityView } from "../server/activity-route.ts";
 import { registerView } from "../server/agents-route.ts";
 import { currentSitrep } from "../server/source.ts";
 import { actionTools } from "./actions.ts";
+import { healthFromFiles } from "./health.ts";
 import { replyTool } from "./channel.ts";
 import { ArgError, type Tool, type ToolSet } from "./protocol.ts";
 import { auditHeld, gateText } from "../core/send-gate.ts";
@@ -105,6 +107,31 @@ export function makeTools(home: string, version: string, chatSession?: string): 
         only(args, []);
         const open = new ProblemLog(home).list().map((p) => ({ code: p.code, ...(p.part === undefined ? {} : { part: p.part }), level: p.level, sentence: p.sentence.en, doing: p.doing.en, count: p.count, first: p.first, last: p.last }));
         return JSON.stringify({ open }, null, 2);
+      },
+    },
+    {
+      name: "zenarch_help",
+      title: "ZenArch handbook",
+      description: "Look in the ZenArch handbook. Give a topic (connect, repair, phone) or a question in your own words; returns the best 1 to 3 passages with their page. Call it first whenever you are not sure how something in ZenArch works. Read only: it reads the handbook files of the package and nothing else.",
+      inputSchema: schema({ topic: { type: "string", minLength: 1, maxLength: 300, description: "A topic or a free question" } }),
+      annotations: READ_ONLY,
+      run(args) {
+        only(args, ["topic"]);
+        const q = args["topic"];
+        if (typeof q !== "string" || q.trim() === "" || q.length > 300) throw new ArgError("topic must be a short text: a topic or a question");
+        const a = helpAnswer(q);
+        return a.found ? a.text : `Nothing in the handbook matches. Say you do not know. Pages: ${a.pages.join(", ")}`;
+      },
+    },
+    {
+      name: "zenarch_health",
+      title: "Health of ZenArch",
+      description: "The health of ZenArch as far as the data home shows it: the problems open now (code, part, level, sentence), the stop switch and whether a server was recorded. It does not run the checks: the live state of each part is in the running server, so for that point the person to the Health page or `zenarch repair`. Read only.",
+      inputSchema: schema({}),
+      annotations: READ_ONLY,
+      run(args) {
+        only(args, []);
+        return healthFromFiles(home);
       },
     },
   ];

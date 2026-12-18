@@ -16,6 +16,7 @@ import { runBridge } from "./bridge.ts";
 import { runDoctor } from "./doctor.ts";
 import { runHalt, runResume } from "./halt.ts";
 import { runForget } from "./forget.ts";
+import { runHelp } from "./help.ts";
 import { runServe } from "./serve.ts";
 import { runSetup } from "./setup.ts";
 import { runShortcut } from "./shortcut.ts";
@@ -64,7 +65,7 @@ const COMMANDS: Record<string, Command> = {
   tools: { summary: "Look for the tools already on this PC: address, command, folder; --json prints JSON (read only)", run: (args, io) => runTools(args, io) },
   update: { summary: "Check for a newer version (--yes installs)", run: runUpdate },
   uninstall: { summary: "Undo autostart, the icon and our Claude Code hooks (--yes writes)", run: (args, io) => runUninstall(args, io) },
-  help: { summary: "Show this help", run: (_args, io) => (io.out(usage()), 0) },
+  help: { summary: "Show this help, or answer a question from the handbook: help [question]", run: (args, io) => runHelp(args, io) },
 };
 
 export function usage(): string {

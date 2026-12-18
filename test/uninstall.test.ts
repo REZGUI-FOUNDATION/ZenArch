@@ -87,5 +87,6 @@ test("--yes names the chat plugin's own removal commands, only when zenarch chan
   mkdirSync(path.join(used.deps.home, "claude-marketplace"), { recursive: true });
   assert.equal(runUninstall(["--yes"], used.io, used.deps), 0);
   assert.match(used.out.join("\n"), /claude plugin uninstall zenarch@zenarch-local/);
+  assert.match(used.out.join("\n"), /and its skill/);
   assert.match(used.out.join("\n"), /marketplace remove zenarch-local/);
 });

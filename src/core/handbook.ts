@@ -5,7 +5,7 @@
 // a missing folder gives an empty handbook, never an error: the chat then falls back to the topic files.
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { pickTopics, plain, skillDir } from "./assistant-skill.ts";
+import { pickTopics, plain, skillDir, theSkill } from "./assistant-skill.ts";
 
 export interface Passage {
   /** The file name without `.md`, for example `phone`. */
@@ -152,3 +152,15 @@ export function passagesText(found: Passage[]): string {
 
 /** The page names, for the answer when nothing matches. */
 export const pageNames = (all: Passage[] = theHandbook()): string[] => [...new Set(all.map((p) => p.page))];
+
+export type HelpAnswer = { found: true; text: string } | { found: false; pages: string[] };
+
+/** The answer to `zenarch_help`, the same for the local assistant, the MCP server and `zenarch help <question>`:
+ *  the best handbook passages, else the older topic files, else the page names so the asker can say where to look. */
+export function helpAnswer(question: string): HelpAnswer {
+  const found = searchHandbook(question);
+  if (found.length > 0) return { found: true, text: passagesText(found) };
+  const old = pickTopics(question).map((id) => theSkill()?.topics[id] ?? "").filter((t) => t !== "");
+  if (old.length > 0) return { found: true, text: old.join("\n\n") };
+  return { found: false, pages: pageNames() };
+}

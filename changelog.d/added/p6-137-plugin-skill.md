@@ -1,0 +1,1 @@
+The ZenArch plugin for Claude Code carries a skill, the MCP server gains the read-only tools `zenarch_help` and `zenarch_health`, and `zenarch help <question>` prints handbook passages for any agent that can run a command (thanks @reztahardz)
