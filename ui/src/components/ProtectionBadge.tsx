@@ -40,7 +40,7 @@ export function ProtectionBadge({ p, name, t, className = "" }: { p: Protection 
     <>
       <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={t("protect.badge", { level: word })} title={p.notSeen === undefined ? undefined : `${t("protect.notSeen")} ${t(`protect.notSeen.${p.notSeen}`)}`}
         className={`inline-flex min-h-8 items-center gap-1 whitespace-nowrap rounded-md px-1.5 text-xs transition-transform duration-150 hover:bg-ink/5 active:scale-[0.97] focus-visible:outline-2 motion-reduce:transition-none ${TONE[p.level]} ${className}`}>
-        <Icon size={13} aria-hidden /><span>{word}</span>{p.notSeen !== undefined && <span aria-hidden className="text-stone">?</span>}{p.godmode && <span aria-hidden className="text-torii">!</span>}
+        <Icon size={13} aria-hidden /><span>{word}</span>{p.godmode && <span className="text-torii">· {t("protect.god")}</span>}
       </button>
       {open && <Dialog title={t("protect.title", { name })} closeLabel={t("protect.close")} onClose={() => setOpen(false)}><ProtectionDetail p={p} t={t} /></Dialog>}
     </>
