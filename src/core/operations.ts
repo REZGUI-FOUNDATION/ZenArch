@@ -20,12 +20,12 @@ export type Compensation = { kind: "git" } | { kind: "action"; action: ActionRef
 export type StepState = "waiting" | "running" | "checking" | "done" | "failed";
 export type CompState = "proposed" | "done" | "declined";
 /** What a plan step adds (P7-093): the plan's fields, the try it is on, the task it was given as, the agent chosen, the person's verdict. */
-export interface PlanFields { role: PlanStep["role"]; who: PlanStep["who"]; after: string[]; check: PlanStep["check"]; limits: PlanStep["limits"]; attempt?: number; task?: string; agent?: string; sentBack?: string; verdict?: "pass" | "fail" }
+export interface PlanFields { role: PlanStep["role"]; who: PlanStep["who"]; after: string[]; check: PlanStep["check"]; limits: PlanStep["limits"]; attempt?: number; started?: string; task?: string; agent?: string; sentBack?: string; verdict?: "pass" | "fail" }
 export interface Step extends Partial<PlanFields> { id: string; title: string; action: ActionRef; compensation: Compensation; state: StepState; head?: string; receipt?: string; reason?: string; comp?: CompState; compReceipt?: string }
 export type OpState = "proposed" | "accepted" | "running" | "paused" | "compensating" | "done" | "compensated" | "stopped";
 /** Why a plan waits for the person: a step failed twice (ZEN-PLAN-02) or the budget was reached (ZEN-PLAN-03). */
 export interface Pause { code: "ZEN-PLAN-02" | "ZEN-PLAN-03"; step?: string; reason: string }
-export interface Operation { id: string; title: string; goal?: string; planned?: boolean; state: OpState; steps: Step[]; pause?: Pause; createdBy: Source; created: string; updated: string }
+export interface Operation { id: string; title: string; goal?: string; planned?: boolean; project?: string; state: OpState; steps: Step[]; pause?: Pause; createdBy: Source; created: string; updated: string }
 const HUMAN_OPS = ["op.stop", "op.resume", "op.step.retry", "op.step.verdict", "op.change"];
 const ENDED: readonly OpState[] = ["done", "compensated", "stopped"];
 
@@ -42,7 +42,7 @@ function compensation(v: unknown): Compensation | undefined {
 }
 
 /** The checked title and steps of a new operation, or a sentence saying what is wrong. Pure. A step with `after` is a plan step (P7-091). */
-export function checkPlan(v: unknown): { title: string; goal?: string; planned: boolean; steps: Step[] } | { error: string } {
+export function checkPlan(v: unknown): { title: string; goal?: string; project?: string; planned: boolean; steps: Step[] } | { error: string } {
   const p = obj(v);
   if (!isText(p["title"])) return { error: `the title is 1 to ${MAX_TEXT} characters on one line` };
   const raw = p["steps"];
@@ -62,7 +62,7 @@ export function checkPlan(v: unknown): { title: string; goal?: string; planned: 
     const extra = parsed?.steps[i];
     steps.push({ id: extra?.id ?? `s${i + 1}`, title: obj(s)["title"] as string, action, compensation: comp, state: "waiting", ...(extra === undefined ? {} : { role: extra.role, who: extra.who, after: extra.after, check: extra.check, limits: extra.limits }) });
   }
-  return { title: p["title"], ...(parsed === undefined ? {} : { goal: parsed.goal }), planned, steps };
+  return { title: p["title"], ...(parsed === undefined ? {} : { goal: parsed.goal }), ...(planned && isText(p["project"]) ? { project: p["project"] } : {}), planned, steps };
 }
 
 /** The columns of a planned operation for the board: step ids by stage (P7-091). */
@@ -71,7 +71,7 @@ export function stagesOfOperation(op: Pick<Operation, "steps">): string[][] {
 }
 
 /** The step a ZenArch record may touch next, and whether the record fits it. */
-function applyStep(op: Operation, op_: string, d: Record<string, unknown>): string | undefined {
+function applyStep(op: Operation, op_: string, d: Record<string, unknown>, ts: string): string | undefined {
   if (op_ === "op.pause") {
     if (!op.planned || (op.state !== "accepted" && op.state !== "running")) return "the operation is not running";
     op.state = "paused";
@@ -87,6 +87,7 @@ function applyStep(op: Operation, op_: string, d: Record<string, unknown>): stri
       if (op.planned) {
         if ((op.state !== "accepted" && op.state !== "running") || step.state !== "waiting" || !(step.after ?? []).every((a) => op.steps.find((x) => x.id === a)?.state === "done")) return "out of order";
         step.attempt = 1;
+        step.started = ts;
         if (isText(d["task"])) step.task = d["task"];
         if (isText(d["agent"])) step.agent = d["agent"];
       } else if ((op.state !== "accepted" && op.state !== "running") || step !== firstWaiting || op.steps.some((s) => s.state === "running")) return "out of order";
@@ -104,7 +105,8 @@ function applyStep(op: Operation, op_: string, d: Record<string, unknown>): stri
       step.state = "running";
       step.attempt = (step.attempt ?? 1) + 1;
       step.sentBack = isText(d["reason"]) ? d["reason"] : "the check failed";
-      delete step.receipt;
+      step.started = ts;
+      delete step.verdict;
       return undefined;
     case "op.step.done":
     case "op.step.failed":
@@ -213,7 +215,7 @@ export function foldOperations(records: readonly ControlRecord[]): { operations:
     } else if (op === undefined) error = "no such operation";
     else if (r.op === "op.accept") error = r.source.kind !== "human" ? "only the human accepts" : op.state !== "proposed" ? "not a proposal" : ((op.state = "accepted"), undefined);
     else if (HUMAN_OPS.includes(r.op)) error = r.source.kind !== "human" ? `only the human records ${r.op}` : ENDED.includes(op.state) ? "already ended" : applyHuman(op, r.op, d);
-    else error = !byZenArch ? "only ZenArch records steps" : ENDED.includes(op.state) ? "already ended" : applyStep(op, r.op, d);
+    else error = !byZenArch ? "only ZenArch records steps" : ENDED.includes(op.state) ? "already ended" : applyStep(op, r.op, d, r.ts);
     if (error !== undefined) problems.push(`seq ${r.seq}: ${error}`);
     else if (op !== undefined) op.updated = r.ts;
   }
@@ -233,7 +235,7 @@ export function createOperation(home: string, source: Source, plan: unknown, now
   if (source.kind !== "human" && source.kind !== "agent" && !(source.kind === "automation" && source.id === WRITER.id && checked.planned)) throw new Error("only the human or a lead creates an operation");
   const id = `op-${randomBytes(4).toString("hex")}`;
   const steps = checked.steps.map(({ id: sid, title, action, compensation, role, who, after, check, limits }) => ({ ...(checked.planned ? { id: sid, role, who, after, check, limits } : {}), title, action, compensation }));
-  appendRecord(home, OPERATION_LOG, { source, op: "op.create", id, data: { title: checked.title, ...(checked.goal === undefined ? {} : { goal: checked.goal }), steps } }, now);
+  appendRecord(home, OPERATION_LOG, { source, op: "op.create", id, data: { title: checked.title, ...(checked.goal === undefined ? {} : { goal: checked.goal }), ...(checked.project === undefined ? {} : { project: checked.project }), steps } }, now);
   return id;
 }
 

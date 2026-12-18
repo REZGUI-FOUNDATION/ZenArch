@@ -1,0 +1,1 @@
+ZenArch can run an accepted plan: steps start when the steps they need are done, side by side within the lead cap, each is checked, sent back once, and asked about the person when it fails twice (thanks @reztahardz)
