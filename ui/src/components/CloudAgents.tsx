@@ -7,6 +7,7 @@ import { day, fileUrl, hasRepos } from "../lib/agents-repo.ts";
 import type { Agent, RepoView } from "../lib/agents-repo.ts";
 import { clock } from "../lib/format.ts";
 import type { Lang, T } from "../lib/i18n.ts";
+import { NewReadyTask } from "./RepoAct.tsx";
 import { Shape, Status } from "./Status.tsx";
 
 const link = "inline-flex items-center gap-1.5 underline underline-offset-2 hover:text-torii max-sm:min-h-11 max-sm:items-center";
@@ -79,6 +80,7 @@ export function CloudAgents({ t, lang }: { t: T; lang: Lang }) {
         </button>
       </div>
       <p className="mt-1 text-sm text-stone">{t("cloud.hint")}</p>
+      <NewReadyTask repos={repos.map((r) => r.repo)} t={t} />
       {repos.map((r) => <Repo key={r.repo} r={r} t={t} lang={lang} />)}
     </section>
   );
