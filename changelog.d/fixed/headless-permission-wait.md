@@ -1,0 +1,1 @@
+While the hidden Claude Code run waits for a permission, the chat now says "Claude is waiting for your permission" with a button to the request, instead of "The model is slow to start". (thanks @reztahardz)

@@ -115,7 +115,7 @@ export function ChatLog({ t, lang, scope, messages, senderOut, waiting, streamin
         {streaming !== undefined && (
           <li className="flex flex-col items-start">
             <span className="text-xs text-stone">{senderOut}</span>
-            {streaming === "" ? <Dots t={t} /> : <div data-md dir="auto" className="w-full break-words text-sm"><Markdown text={streaming} t={t} /></div>}
+            {streaming === "" ? <Dots t={t} why={why} /> : <div data-md dir="auto" className="w-full break-words text-sm"><Markdown text={streaming} t={t} /></div>}
           </li>
         )}
         {tail !== undefined && tail !== null && <li className="flex flex-col items-start">{tail}</li>}
