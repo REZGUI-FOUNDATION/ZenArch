@@ -138,7 +138,7 @@ function Cockpit({ live }: { live: Live }) {
   };
   const dark = prefs.theme === "dark" || (prefs.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
   if (showConnect) {
-    return <ConnectScreen t={t} lang={lang} onArrived={arrive} onClaude={() => { setPrefs({ assistant: "claude-channels" }); setConnectOpen(false); }}
+    return <ConnectScreen t={t} lang={lang} onArrived={arrive} onClaude={(thread) => { if (thread !== undefined) side.threads.select(thread); setPrefs({ assistant: "claude-channels", ...(thread !== undefined ? { chat: "side" as const } : {}) }); window.dispatchEvent(new Event(ASSISTANT_SAVED)); setConnectOpen(false); }}
       onLang={(l) => setPrefs({ lang: l })} onSkip={() => { setPrefs({ connectSkipped: true }); setConnectOpen(false); }} {...(prefs.assistant !== undefined || prefs.connectSkipped === true ? { onClose: () => setConnectOpen(false) } : {})} />;
   }
   return (

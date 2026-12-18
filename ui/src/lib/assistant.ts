@@ -134,15 +134,20 @@ export function parseLocalConversation(v: unknown): LocalConversation | undefine
   return { enabled: o["enabled"], model: o["model"], messages: o["messages"] as ChatMessage[] };
 }
 
+/** The local model's chat, and headless Claude's (board amendment of rule 4, 18/12/2026): the same stream and threads. */
+export const LOCAL_CHAT = "/api/chat/local";
+export const CLAUDE_CHAT = "/api/chat/claude";
+export type ChatBase = typeof LOCAL_CHAT | typeof CLAUDE_CHAT;
+
 /** `thread` is a local conversation id (newchat.ts); the default one keeps the plain address. */
-export const getLocalChat = (doFetch: typeof fetch = fetch, thread = "default") =>
-  call(thread === "default" ? "/api/chat/local" : `/api/chat/local?thread=${encodeURIComponent(thread)}`, {}, parseLocalConversation, doFetch);
+export const getLocalChat = (doFetch: typeof fetch = fetch, thread = "default", base: ChatBase = LOCAL_CHAT) =>
+  call(thread === "default" ? base : `${base}?thread=${encodeURIComponent(thread)}`, {}, parseLocalConversation, doFetch);
 
 /** POST one message and read the NDJSON answer line by line; every event goes to `onEvent`. Never throws. */
-export async function sendLocal(text: string, onEvent: (e: LocalEvent) => void, doFetch: typeof fetch = fetch, signal?: AbortSignal, files: string[] = [], thread = "default"): Promise<void> {
+export async function sendLocal(text: string, onEvent: (e: LocalEvent) => void, doFetch: typeof fetch = fetch, signal?: AbortSignal, files: string[] = [], thread = "default", base: ChatBase = LOCAL_CHAT, mode?: string): Promise<void> {
   let res: Response;
   try {
-    res = await doFetch("/api/chat/local", { ...post({ text, ...(files.length > 0 ? { files } : {}), ...(thread !== "default" ? { thread } : {}) }), credentials: "same-origin", ...(signal ? { signal } : {}) });
+    res = await doFetch(base, { ...post({ text, ...(files.length > 0 ? { files } : {}), ...(thread !== "default" ? { thread } : {}), ...(mode !== undefined ? { mode } : {}) }), credentials: "same-origin", ...(signal ? { signal } : {}) });
   } catch {
     return onEvent(signal?.aborted === true ? { kind: "error", error: "stopped", code: "stopped" } : { kind: "error", error: "offline", code: "offline" });
   }

@@ -7,7 +7,8 @@ export type Fix = "key" | "search" | "choose" | "retry" | "none";
 
 export interface Words { sentence: Key; button: Key | undefined; fix: Fix }
 
-export const CODES = ["needs-key", "key-refused", "unreachable", "no-model", "quota", "slow", "cut-off", "empty", "stopped", "gateway-error", "bad-answer", "save-failed", "store-failed", "error", "offline"] as const;
+export const CODES = ["needs-key", "key-refused", "unreachable", "no-model", "quota", "slow", "cut-off", "empty", "stopped", "gateway-error", "bad-answer", "save-failed", "store-failed", "error", "offline",
+  "claude-missing", "claude-signin", "claude-limit", "claude-failed", "claude-slow"] as const;
 export type Code = (typeof CODES)[number];
 
 const TABLE: Record<Code, Words> = {
@@ -26,6 +27,12 @@ const TABLE: Record<Code, Words> = {
   "store-failed": { sentence: "cs.err.save-failed", button: "cs.fix.retry", fix: "retry" },
   error: { sentence: "cs.err.error", button: "cs.fix.retry", fix: "retry" },
   stopped: { sentence: "cs.err.stopped", button: undefined, fix: "none" },
+  // Headless Claude (board amendment of rule 4, 18/12/2026): the connect screen says how to install or sign in.
+  "claude-missing": { sentence: "cs.err.claude-missing", button: "cs.fix.claude", fix: "search" },
+  "claude-signin": { sentence: "cs.err.claude-signin", button: "cs.fix.claude", fix: "search" },
+  "claude-limit": { sentence: "cs.err.claude-limit", button: undefined, fix: "none" },
+  "claude-failed": { sentence: "cs.err.claude-failed", button: "cs.fix.retry", fix: "retry" },
+  "claude-slow": { sentence: "cs.err.claude-slow", button: "cs.fix.retry", fix: "retry" },
 };
 
 /**
@@ -35,6 +42,8 @@ const TABLE: Record<Code, Words> = {
 export const CHAT_PROBLEM: Partial<Record<Code, string>> = {
   unreachable: "ZEN-CHAT-01", "key-refused": "ZEN-CHAT-02", "no-model": "ZEN-CHAT-03", quota: "ZEN-CHAT-04", slow: "ZEN-CHAT-05",
   "cut-off": "ZEN-CHAT-06", empty: "ZEN-CHAT-07", stopped: "ZEN-CHAT-08", "gateway-error": "ZEN-CHAT-09", "bad-answer": "ZEN-CHAT-10",
+  // The same codes as FAIL_PROBLEM in src/core/claude-headless.ts.
+  "claude-missing": "ZEN-CLAUDE-01", "claude-signin": "ZEN-CLAUDE-02", "claude-limit": "ZEN-CLAUDE-03", "claude-failed": "ZEN-CLAUDE-04", "claude-slow": "ZEN-CLAUDE-05",
 };
 
 /** The code to show small beside the sentence of a chat error, or undefined. An unknown kind is the general gateway error. */

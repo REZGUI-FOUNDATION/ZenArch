@@ -25,7 +25,7 @@ export function ClaudeTile({ t, seeking, chosen, onChoose, state, chat }: PickPr
       className={`${PRESS} flex min-h-[76px] w-full items-center gap-3 rounded-xl border bg-raised p-3.5 text-start max-sm:flex-col max-sm:items-start ${chosen === "claude" ? "border-ink shadow-[inset_0_0_0_1px_var(--ink)]" : "border-hairline"}`}>
       <ToolIcon id="claude" letter="C" />
       <span><b className="block leading-snug font-semibold">Claude</b>
-        <span className="flex"><DotWord dot={seeking ? "seek" : dot} word={t(seeking ? "cs.dot.seek" : known ? CLAUDE_CHAT_WORD[chat] : state === "connected" ? "cs.claude.connected" : state === "plan" ? "cs.claude.plan" : DOT_WORD[dot])} /></span></span>
+        <span className="flex"><DotWord dot={seeking ? "seek" : dot} word={t(seeking ? "cs.dot.seek" : state === "headless" ? "cs.claude.ready" : state === "check" ? "cs.claude.check" : state === "signin" ? "cs.claude.signin" : known ? CLAUDE_CHAT_WORD[chat] : state === "connected" ? "cs.claude.connected" : state === "plan" ? "cs.claude.plan" : DOT_WORD[dot])} /></span></span>
     </button>
   );
 }

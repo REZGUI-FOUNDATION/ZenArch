@@ -38,7 +38,6 @@ import type { Activity, Route, RunningServer } from "./http.ts";
 import { activityRoute } from "./activity-route.ts";
 import { assistantRoute } from "./assistant-route.ts";
 import { claudeChatRoute } from "./claude-chat-route.ts";
-import { claudeChatRoute } from "./claude-chat-route.ts";
 import { gatewayAskRoute } from "./gateway-ask-route.ts";
 import { gatewayStartRoute } from "./gateway-start-route.ts";
 import { GatewayWatch } from "./gateway-watch.ts";

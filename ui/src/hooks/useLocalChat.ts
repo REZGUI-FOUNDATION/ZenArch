@@ -1,8 +1,8 @@
 // The conversation with the local model (#132). Read once when the command tab opens and when the page
 // becomes visible again; a reply arrives as a stream and is shown while it grows. Plain text only.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { applyEvent, ASSISTANT_SAVED, getAssistant, getLocalChat, sendLocal } from "../lib/assistant.ts";
-import type { LocalEvent } from "../lib/assistant.ts";
+import { applyEvent, ASSISTANT_SAVED, getAssistant, getLocalChat, LOCAL_CHAT, sendLocal } from "../lib/assistant.ts";
+import type { ChatBase, LocalEvent } from "../lib/assistant.ts";
 import type { ChatMessage } from "../lib/chat.ts";
 import { codeOfText } from "../lib/error-words.ts";
 import { DEFAULT_THREAD } from "../lib/newchat.ts";
@@ -21,12 +21,14 @@ export interface LocalChat {
   errorCode: string | undefined;
   /** The button a reply suggested, by the id of the reply (P6-131). Unknown ids are not drawn. */
   actions: Readonly<Record<string, string>>;
-  send: (text: string, files?: string[]) => Promise<boolean>;
+  /** `mode` is the permission mode of a headless Claude run (claude-choice.ts); the local model ignores it. */
+  send: (text: string, files?: string[], mode?: string) => Promise<boolean>;
   /** Stop the reply that is running; the text so far stays (P6-136). */
   stop: () => void;
 }
 
-export function useLocalChat(thread = DEFAULT_THREAD): LocalChat {
+/** `base` picks the local model (default) or headless Claude: the same stream, the same threads. */
+export function useLocalChat(thread = DEFAULT_THREAD, base: ChatBase = LOCAL_CHAT): LocalChat {
   const [enabled, setEnabled] = useState(false);
   const [model, setModel] = useState("");
   const [images, setImages] = useState(false);
@@ -44,8 +46,8 @@ export function useLocalChat(thread = DEFAULT_THREAD): LocalChat {
     let alive = true;
     const read = () => {
       if (document.visibilityState !== "visible" || running.current) return;
-      void getAssistant().then((r) => { if (alive && r.ok) setImages(r.value.local.images); });
-      void getLocalChat(fetch, thread).then((r) => {
+      if (base === LOCAL_CHAT) void getAssistant().then((r) => { if (alive && r.ok) setImages(r.value.local.images); });
+      void getLocalChat(fetch, thread, base).then((r) => {
         if (!alive || !r.ok || running.current) return;
         setEnabled(r.value.enabled);
         setModel(r.value.model);
@@ -59,9 +61,9 @@ export function useLocalChat(thread = DEFAULT_THREAD): LocalChat {
     document.addEventListener("visibilitychange", read);
     window.addEventListener(ASSISTANT_SAVED, read); // the Settings or welcome card saved: the target may be on now
     return () => { alive = false; document.removeEventListener("visibilitychange", read); window.removeEventListener(ASSISTANT_SAVED, read); };
-  }, [thread]);
+  }, [thread, base]);
 
-  const send = useCallback(async (text: string, files: string[] = []): Promise<boolean> => {
+  const send = useCallback(async (text: string, files: string[] = [], mode?: string): Promise<boolean> => {
     if (running.current) return false;
     running.current = true;
     const mine = new AbortController();
@@ -87,11 +89,11 @@ export function useLocalChat(thread = DEFAULT_THREAD): LocalChat {
         setErrorCode(e.code ?? codeOfText(e.error));
       }
       setMessages((all) => applyEvent(all, e));
-    }, fetch, mine.signal, files, thread);
+    }, fetch, mine.signal, files, thread, base, mode);
     setStreaming(undefined);
     running.current = false;
     return ok;
-  }, [thread]);
+  }, [thread, base]);
 
   const stop = useCallback(() => { abort.current?.abort(); }, []);
   const shown = kept.length === 0 ? messages : [...messages, ...kept.filter((k) => !messages.some((m) => m.id === k.id))].sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
