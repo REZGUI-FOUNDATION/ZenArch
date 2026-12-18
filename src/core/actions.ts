@@ -165,7 +165,9 @@ const PARAMS: Record<ActionKind, (p: Record<string, unknown>) => Check> = {
     const need: Record<string, string[]> = { comment: ["number", "body"], create: ["title", "body"], assign: ["number", "login"], label: ["number", "label", "remove"] };
     const given = Object.keys(p).filter((k) => k !== "verb" && p[k] !== undefined);
     const allowed = need[verb]!;
-    if (given.some((k) => !allowed.includes(k)) || allowed.some((k) => k !== "remove" && p[k] === undefined)) return { error: `the verb ${verb} takes ${allowed.join(", ")}` };
+    // `remove` of a label and the body of a new Issue may be left out (a new ready task may have only a title).
+    const optional = verb === "create" ? "body" : "remove";
+    if (given.some((k) => !allowed.includes(k)) || allowed.some((k) => k !== optional && p[k] === undefined)) return { error: `the verb ${verb} takes ${allowed.join(", ")}` };
     if (p["number"] !== undefined && !(Number.isSafeInteger(p["number"]) && (p["number"] as number) >= 1 && (p["number"] as number) <= 999_999_999)) return { error: "the number is the number of an Issue" };
     const wrong = p["body"] === undefined ? undefined : text(p["body"], MAX_REPO_BODY, "the body");
     const title = p["title"] === undefined ? undefined : text(p["title"], 200, "the title", true);

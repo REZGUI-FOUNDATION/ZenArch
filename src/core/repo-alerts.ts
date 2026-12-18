@@ -2,6 +2,7 @@
 // A new `needs-board` Issue or `fetch-local` request becomes one message per paired Telegram chat: the title (one line,
 // 80 characters) and the link, nothing else of the repo. "Seen" is memory only. The first time a repo is read, only the
 // Issues created after the server start count, so a restart sends nothing old and nothing is written to disk.
+import { ISSUES_UNREAD } from "../adapters/agents-repo/read.ts";
 import type { BoardIssue, RepoView } from "../adapters/agents-repo/read.ts";
 import type { EventBus } from "./events.ts";
 import { sendToChannel } from "./channel.ts";
@@ -20,6 +21,8 @@ export const NO_ALERTS: AlertState = { seen: new Set(), repos: new Set() };
 export function newAlerts(state: AlertState, views: readonly RepoView[], startedAt: Date): { alerts: RepoAlert[]; state: AlertState } {
   const seen = new Set(state.seen), repos = new Set(state.repos), alerts: RepoAlert[] = [];
   for (const v of views) {
+    // Only a read whose needs-board list came in counts as the first look; a failed read sends and marks nothing.
+    if (v.state !== "ok" || v.notes.includes(ISSUES_UNREAD)) continue;
     const first = !repos.has(v.repo);
     repos.add(v.repo);
     const lists: [string, BoardIssue[]][] = [["needs-board", v.needsBoard], ["fetch-local request", v.fetchLocal]];

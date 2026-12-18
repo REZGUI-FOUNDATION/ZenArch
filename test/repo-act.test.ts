@@ -115,3 +115,17 @@ test("the audit has the kind, repo, verb, number, label and login, never the tex
     assert.equal(lines[2]!.detail["login"], "bob");
   });
 });
+
+test("a new ready task with only a title is made with an empty body; the link keeps GitHub's letter case", async () => {
+  const calls: { args: string[]; input: string | undefined }[] = [];
+  const gh: Gh = async (args, input) => {
+    calls.push({ args, input });
+    return { code: 0, out: JSON.stringify({ number: 3, html_url: "https://github.com/O/R/issues/3" }) };
+  };
+  await withServer(gh, async (post) => {
+    const r = await post({ repo: "o/r", verb: "create", title: "Only a title" });
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.json["result"], { done: true, number: 3, url: "https://github.com/O/R/issues/3" });
+  });
+  assert.deepEqual(JSON.parse(calls[0]!.input!), { title: "Only a title", body: "", labels: ["ready"] });
+});

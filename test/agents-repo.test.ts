@@ -228,3 +228,40 @@ test("POST /api/agents-repo/repos saves the names, refreshes, and refuses a bad 
     rmSync(home, { recursive: true, force: true });
   }
 });
+
+test("Issues are kept when GitHub writes the repo in another letter case", async () => {
+  const f = fake();
+  assert.equal((await new AgentsRepoReader(f.gh).read("O/R")).needsBoard.length, 1);
+});
+
+test("an unchanged truncated tree keeps one note, not one more on each read", async () => {
+  const f = fake();
+  const gh: Gh = async (args) => {
+    const r = await f.gh(args);
+    return args[args.length - 1]!.includes("/git/trees/") ? { ...r, out: JSON.stringify({ ...(JSON.parse(r.out) as object), truncated: true }) } : r;
+  };
+  const reader = new AgentsRepoReader(gh);
+  for (let i = 0; i < 3; i++) await reader.read("o/r");
+  assert.equal((await reader.read("o/r")).notes.filter((n) => n.includes("too big")).length, 1);
+});
+
+test("a refresh asked while a read runs gets one more read, which sees a repo saved meanwhile", async () => {
+  const home = mkdtempSync(path.join(tmpdir(), "zen-agrepo-"));
+  try {
+    saveAgentsRepos(home, { kind: "human", id: "board" }, ["o/r"]);
+    const f = fake();
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((r) => (release = r));
+    const gh: Gh = async (args) => { await gate; return f.gh(args); };
+    const p = createAgentsRepoPlugin({ home, gh });
+    const first = p.refresh();
+    saveAgentsRepos(home, { kind: "human", id: "board" }, ["o/r", "o/two"]);
+    const second = p.refresh(), third = p.refresh();
+    release();
+    assert.deepEqual((await first).map((v) => v.repo), ["o/r"]);
+    assert.deepEqual((await second).map((v) => v.repo), ["o/r", "o/two"]);
+    assert.equal(await third, await second, "asks during one read share the next read");
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});

@@ -36,6 +36,13 @@ describe("newAlerts (P5-061)", () => {
     const r = newAlerts(s, [view([], [issue(4, NEW)]), view([issue(5, OLD)], [], "o/two")], START);
     assert.deepEqual(r.alerts.map((a) => a.text), ["ZenArch: fetch-local request in o/r: Issue 4 https://github.com/o/r/issues/4"]);
   });
+  it("a failed first read marks nothing, so the next good read still keeps the start rule", () => {
+    const lost: RepoView = { ...view([]), state: "lost" };
+    const unread: RepoView = { ...view([]), notes: ["Issues could not be read"] };
+    const s = newAlerts(newAlerts(NO_ALERTS, [lost], START).state, [unread], START).state;
+    assert.equal(s.repos.size, 0);
+    assert.deepEqual(newAlerts(s, [view([issue(1, OLD), issue(2, NEW)])], START).alerts.map((a) => a.key), ["o/r#2"]);
+  });
   it("the title is one line cut at 80 characters", () => {
     const [a] = newAlerts(NO_ALERTS, [view([issue(6, NEW, `line one\nline two ${"x".repeat(200)}`)])], START).alerts;
     assert.ok(a !== undefined && !a.text.includes("\n"));

@@ -1,0 +1,1 @@
+One cockpit: a new ready task with only a title is created, Issues and created links show when GitHub writes the repo in another letter case, a failed first read no longer lets old Issues reach Telegram, a repo saved during a read shows at once, the truncated-tree note no longer repeats, and a failing audit is not taken for a gateway error (thanks @reztahardz)

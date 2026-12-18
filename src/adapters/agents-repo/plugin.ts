@@ -22,8 +22,12 @@ export function createAgentsRepoPlugin(options: AgentsRepoPluginOptions): Agents
   const reader = new AgentsRepoReader(options.gh ?? ghProgram(["gh"], 30_000), options.now);
   let views: RepoView[] = [];
   let running: Promise<RepoView[]> | undefined;
+  let queued: Promise<RepoView[]> | undefined;
+  // A refresh asked while a read runs gets one more read after it, so a repo saved meanwhile or an act just done is
+  // seen: the running read took the list of repos and the Issues before the ask. All such asks share that one read.
   const refresh = (): Promise<RepoView[]> => {
-    running ??= (async () => {
+    if (running !== undefined) return (queued ??= running.then(() => { queued = undefined; return refresh(); }));
+    running = (async () => {
       const { repos } = readAgentsRepos(options.home);
       reader.keepOnly(repos);
       const next: RepoView[] = [];
