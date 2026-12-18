@@ -143,3 +143,22 @@ test("the live stream sends a plan event when plans change", async () => {
     rmSync(home, { recursive: true, force: true });
   }
 });
+
+test("recipes: list, a recipe fills a plan without the model, a plan is saved as a recipe", async () => {
+  const t = await setup(null); // no model: a recipe must not need one
+  try {
+    const list = json(await t.call("GET", "/api/plan/recipes"));
+    assert.deepEqual(list["recipes"].map((r: { id: string }) => r.id), ["build-app", "fix-bug", "research"]);
+    const r = await t.call("POST", "/api/plan", { goal: "a tiny tracker", recipe: "fix-bug" });
+    const last = r.lines.at(-1)!;
+    assert.equal(last["accepted"], false);
+    assert.equal((last["plan"] as { steps: unknown[] }).steps.length, 5);
+    assert.equal((await t.call("POST", "/api/plan", { goal: "x", recipe: "nope" })).lines.at(-1)!["code"], "recipe");
+    const saved = json(await t.call("POST", "/api/plan/recipes", { name: "Mine", plan: last["plan"], goal: "a tiny tracker" }));
+    assert.match(saved["recipe"].id, /^r-/);
+    assert.equal(json(await t.call("GET", "/api/plan/recipes"))["recipes"].length, 4);
+    assert.equal((await t.call("POST", "/api/plan/recipes", { name: "", plan: {} })).status, 400);
+  } finally {
+    await t.close();
+  }
+});
