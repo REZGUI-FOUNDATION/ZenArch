@@ -19,7 +19,7 @@ import { whyNow } from "../lib/why-now.ts";
 import { isTypingTarget } from "../lib/welcome.ts";
 import type { LiveState } from "../lib/stream.ts";
 import { DecisionCard } from "./Decisions.tsx";
-import { AskCard, reasonText } from "./NeedsYou.tsx";
+import { AskCard, reasonText, RepairsWaiting } from "./NeedsYou.tsx";
 import { RiskMark } from "./RiskMark.tsx";
 import { Shape } from "./Status.tsx";
 import { useAgentsRepo } from "../hooks/useAgentsRepo.ts";
@@ -41,6 +41,7 @@ export function NeedsTab({ s, live, t, lang, pins }: { s: Sitrep; live: LiveStat
     if (sel !== undefined && cur !== sel) setSel(cur);
   });
   const picked = list.find((e) => e.key === cur);
+  const repairs = live.health?.waiting.length ?? 0;
   // A key press is tied to the item it was pressed on, so it never acts on the next one after an answer.
   const [order, setOrder] = useState<{ what: "allow" | "deny"; n: number; key: string }>();
   const keyed = useRef({ list, cur });
@@ -61,7 +62,8 @@ export function NeedsTab({ s, live, t, lang, pins }: { s: Sitrep; live: LiveStat
     return (
       <section aria-labelledby="inbox-title" className="py-6">
         <h2 id="inbox-title" className="sr-only">{t("needs.title")}</h2>
-        <div className="rounded-xl border border-dashed border-hairline bg-raised p-6 text-sm"><p>{t("needs.empty")}</p><p className="mt-1 text-stone">{t("needs.emptyHint")}</p></div>
+        {repairs > 0 ? <div className="rounded-xl bg-raised"><RepairsWaiting n={repairs} t={t} /></div>
+          : <div className="rounded-xl border border-dashed border-hairline bg-raised p-6 text-sm"><p>{t("needs.empty")}</p><p className="mt-1 text-stone">{t("needs.emptyHint")}</p></div>}
       </section>
     );
   }

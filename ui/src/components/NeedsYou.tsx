@@ -52,6 +52,18 @@ export function AskCard({ ask, t, lang, live, now, pins }: { ask: Ask; t: T; lan
   );
 }
 
+/** Repairs that wait for the human's yes (Health, "Waits for you") are asks too: Needs you names them and links there
+ *  (audit 18/12/2026, section 3), so it never says "Nothing needs you" while one waits. */
+export function RepairsWaiting({ n, t }: { n: number; t: T }) {
+  if (n === 0) return null;
+  return (
+    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-hairline p-3 text-sm">
+      <Shape kind="needs" /><span>{t("needs.repairs", { n })}</span>
+      <a href="#health" className="inline-flex min-h-9 items-center underline underline-offset-2 hover:text-torii max-sm:min-h-11">{t("needs.repairs.go")}</a>
+    </p>
+  );
+}
+
 export function NeedsYou({ asks, t, lang, live, now, pins }: { asks: Ask[]; t: T; lang: Lang; live: LiveState; now: number; pins: Pins }) {
   const [showMuted, setShowMuted] = useState(false);
   const decisions = live.decisions ?? [];
@@ -59,13 +71,15 @@ export function NeedsYou({ asks, t, lang, live, now, pins }: { asks: Ask[]; t: T
   const open = withoutCarded(asks, decisions);
   const { shown, muted } = splitMuted(open, pins.muted);
   const list = showMuted ? open : shown;
+  const repairs = live.health?.waiting.length ?? 0;
   return (
     <section aria-labelledby="needs-title" className="flex flex-col gap-3 rounded-xl border border-hairline bg-raised p-4">
       <h2 id="needs-title" className="flex items-center gap-2 text-lg font-semibold">
         <Shape kind="needs" />{t("needs.title")}
         <span aria-live="polite" className="ms-auto text-xs font-normal text-stone">{t("needs.waitingN", { n: askCount(shown) + decisions.length })}</span>
       </h2>
-      {list.length + decisions.length === 0 ? (
+      <RepairsWaiting n={repairs} t={t} />
+      {list.length + decisions.length === 0 ? repairs > 0 ? null : (
         <div className="rounded-lg border border-dashed border-hairline p-4 text-sm">
           <p>{t("needs.empty")}</p>
           <p className="mt-1 text-stone">{t("needs.emptyHint")}</p>
