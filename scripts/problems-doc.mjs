@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { ROWS } from "../src/core/problems-table.ts";
 
 const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../docs/problems.md");
-const BUTTON = {
+export const BUTTON = {
   none: "none",
   retry: "Try again",
   "open-health": "Open the Health page",

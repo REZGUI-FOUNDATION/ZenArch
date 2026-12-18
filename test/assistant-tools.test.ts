@@ -47,7 +47,7 @@ test("a streamed tool call split over chunks runs, and its result comes back to 
     assert.equal(lines.filter((l) => typeof l["delta"] === "string").map((l) => l["delta"]).join(""), "Let me look.\n\nNothing waits.");
     assert.equal((lines.at(-1)!["reply"] as { text: string }).text, "Let me look.\n\nNothing waits.");
     const [first, second] = g.posts.filter((p) => p.path === "/v1/chat/completions");
-    assert.deepEqual(toolNames(first!).sort(), ["zenarch_agents", "zenarch_help", "zenarch_needs_you", "zenarch_open_problems", "zenarch_pending_decisions", "zenarch_recent_activity", "zenarch_situation_report", "zenarch_suggest"]);
+    assert.deepEqual(toolNames(first!).sort(), ["zenarch_agents", "zenarch_health", "zenarch_help", "zenarch_needs_you", "zenarch_open_problems", "zenarch_pending_decisions", "zenarch_recent_activity", "zenarch_settings", "zenarch_situation_report", "zenarch_suggest"]);
     const sent = messagesOf(second!);
     const assistant = sent.find((m) => m.tool_calls !== undefined)!;
     assert.equal(assistant.tool_calls![0]!.function.name, "zenarch_needs_you");
