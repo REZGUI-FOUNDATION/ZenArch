@@ -175,6 +175,6 @@ Seven additions from an outside review, and the release checks. Goes out in 0.2.
 | P6-155 | ZenArch numbers on the Health page and `zenarch metrics`, made by a script | feat | 🟢 ready | any | P6-150 | [design](../docs/design/P6-150-honest-status.md) |
 | P6-156 | The replay timeline of a session, a task and a plan card, view only | feat | 🟢 ready | any | P6-150 | [design](../docs/design/P6-150-honest-status.md) |
 | P6-157 | Docs: phase 9 in five parts with their own permission models | docs | ✅ done | any | P6-150 | [design](../docs/design/P6-150-honest-status.md) |
-| P6-158 | What was really tried: `docs/verified.json`, `docs/VERIFIED.md` and the release table, made by a script | feat | 🟢 ready | any | P6-150 | [design](../docs/design/P6-150-honest-status.md) |
+| P6-158 | What was really tried: `docs/verified.json`, `docs/VERIFIED.md` and the release table, made by a script | feat | ✅ done | any | P6-150 | [design](../docs/design/P6-150-honest-status.md) |
 | P6-159 | Make the P5-042 acceptance test steady (ECONNRESET on Linux) | bug | 🟢 ready | any | - | [design](../docs/design/P6-150-honest-status.md) |
 | P6-160 | Measure the memory on the reference laptop for the release notes | test | 🟢 ready | any | P6-151, P6-155 | [design](../docs/design/P6-150-honest-status.md) |
