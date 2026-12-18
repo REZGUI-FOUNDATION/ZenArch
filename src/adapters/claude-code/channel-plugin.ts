@@ -1,6 +1,8 @@
 // Is the ZenArch channel plugin ready (P1-071)? When it is, a new chat starts with
-// `--channels plugin:zenarch@zenarch-local`, which Claude Code starts with no confirmation once managed settings
-// allow the plugin (tried live 14/12/2026). Otherwise the launch keeps the development flag, which asks at every start.
+// `--dangerously-load-development-channels plugin:zenarch@zenarch-local`. The plain `--channels` flag takes only plugins on
+// Anthropic's allowlist during the research preview; for any other plugin Claude Code starts but the channel does not
+// register (https://code.claude.com/docs/en/channels, "Research preview", read 18/12/2026). The development flag shows a
+// warning the user accepts in the terminal, so the terminal is never minimized. Otherwise the launch uses `server:zenarch`.
 // Read only: this file never writes Claude Code's config.
 import { readFileSync } from "node:fs";
 import os from "node:os";
@@ -24,6 +26,8 @@ export interface ReadyInput {
   userHome?: string;
   /** The folder the session starts in: a project-level `zenarch` server there also shadows the plugin. */
   folder?: string;
+  /** Also require the managed settings allow-list (only for `--channels`, which a launch no longer uses). */
+  managed?: boolean;
   /** File reader, injectable for tests; returns undefined when the file is missing or unreadable. */
   read?: (file: string) => string | undefined;
 }
@@ -66,10 +70,12 @@ export function pluginChannelProblems(input: ReadyInput = {}): string[] {
   const enabled = parse(read(path.join(home, ".claude", "settings.json")))?.["enabledPlugins"];
   if (isObject(enabled) && enabled[PLUGIN_ID] === false) problems.push("plugin disabled");
 
-  const managed = parse(read(managedSettingsPath(platform)));
-  const allowed = managed?.["allowedChannelPlugins"];
-  const listed = Array.isArray(allowed) && allowed.some((e) => isObject(e) && e["marketplace"] === MARKETPLACE && e["plugin"] === PLUGIN);
-  if (managed?.["channelsEnabled"] !== true || !listed) problems.push("channel not allowed by managed settings");
+  if (input.managed === true) {
+    const managed = parse(read(managedSettingsPath(platform)));
+    const allowed = managed?.["allowedChannelPlugins"];
+    const listed = Array.isArray(allowed) && allowed.some((e) => isObject(e) && e["marketplace"] === MARKETPLACE && e["plugin"] === PLUGIN);
+    if (managed?.["channelsEnabled"] !== true || !listed) problems.push("channel not allowed by managed settings");
+  }
 
   // Claude Code suppresses a plugin server that duplicates a hand-registered one (debug log 14/12/2026).
   const user = parse(read(path.join(home, ".claude.json")));

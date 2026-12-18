@@ -6,9 +6,8 @@ import { detectTerminal, launchPlan, readFolders, writeScript } from "../core/la
 import { buildSitrep, sitrepWindow } from "../core/sitrep.ts";
 import { listPending } from "../core/decisions.ts";
 import { lastWake, liveLeads, wakeLead } from "../core/wake.ts";
-import { pluginChannelReady } from "../adapters/claude-code/channel-plugin.ts";
 import type { Route } from "./http.ts";
-import { startTerminal } from "./launch-route.ts";
+import { realChannel, startTerminal } from "./launch-route.ts";
 import type { LaunchDeps } from "./launch-route.ts";
 import { readRateLimits, recordsSince } from "./source.ts";
 import { readJsonWrite, reply } from "./write.ts";
@@ -20,7 +19,7 @@ export function leadRoute(home: string, overrides: Partial<Pick<LaunchDeps, "pla
   const platform = overrides.platform ?? process.platform;
   const detect = overrides.detect ?? (() => detectTerminal(platform));
   const start = overrides.start ?? startTerminal;
-  const pluginReady = overrides.pluginReady ?? ((folder: string) => pluginChannelReady({ platform, folder }));
+  const pluginReady = overrides.pluginReady ?? realChannel(home, platform);
   const clock = overrides.now ?? (() => new Date());
   return async (req, res, url) => {
     if (url.pathname !== WAKE_PATH) return false;

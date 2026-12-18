@@ -270,7 +270,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   // Plans (P7-094): the runner ticks accepted plans; each step is made and handed off through requestAction.
   // A step for "any" agent goes to the best live agent for its role by track record (P6-153); none leaves it to a new session.
   const pickAgent = (step: { role?: string }): string | undefined => step.role === undefined ? undefined : bestFor(step.role, registerView(options.home, new Date(), settingsFile).agents)?.id;
-  const planner: PlanRunner = startPlanRunner(options.home, realPorts(options.home, { ctx: { handlers: { ...HANDLERS, "task.handoff": handoffHandlerWithLaunch(defaultHandoffDeps()) } }, pickAgent, records: () => recordsSince(options.home, new Date(Date.now() - 24 * 3600_000), new Date()) }), { changed: () => stream.plansChanged() });
+  const planner: PlanRunner = startPlanRunner(options.home, realPorts(options.home, { ctx: { handlers: { ...HANDLERS, "task.handoff": handoffHandlerWithLaunch(defaultHandoffDeps(options.home)) } }, pickAgent, records: () => recordsSince(options.home, new Date(Date.now() - 24 * 3600_000), new Date()) }), { changed: () => stream.plansChanged() });
   routes.push(planRoute(options.home, { register: () => registerView(options.home, new Date(), settingsFile).agents.map((a) => ({ id: a.id, name: a.name, mayLead: a.mayLead, ended: a.ended })), kick: planner.kick, changed: () => stream.plansChanged() }));
   let restart = (): void => undefined;
   const current = options.currentVersion;

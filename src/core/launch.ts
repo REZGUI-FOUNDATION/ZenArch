@@ -8,12 +8,20 @@ import { resolveInside } from "./paths.ts";
 export const MAX_FOLDERS = 8;
 /** The interactive command, the same as docs/chat.md. Never `-p`; permissions only through the allow-listed --permission-mode. */
 export const CLAUDE_ARGS = "--dangerously-load-development-channels server:zenarch";
-/** The same channel from the installed plugin (P1-071): no confirmation once managed settings allow it. */
+/** The channel from the installed plugin (P1-071) with `--channels`. During the research preview it takes only plugins on
+ * Anthropic's allowlist, or the ones the managed settings allow [TO VERIFY for a personal Max account]; for any other
+ * the channel does not register (https://code.claude.com/docs/en/channels, "Research preview", read 18/12/2026).
+ * So it is used only when the managed allow-list names the plugin. */
 export const PLUGIN_ARGS = "--channels plugin:zenarch@zenarch-local";
+/** The same plugin with the development flag: the person accepts a warning in the terminal. */
+export const PLUGIN_DEV_ARGS = "--dangerously-load-development-channels plugin:zenarch@zenarch-local";
 
-/** The channel flags: the plugin's when it is ready, else the development flag. */
-export function channelArgs(plugin = false): string {
-  return plugin ? PLUGIN_ARGS : CLAUDE_ARGS;
+/** How a launch loads the channel: `plugin` (`--channels`), `dev-plugin` (the development flag on the plugin) or `server`.
+ * A boolean is the old form: true is `plugin`. */
+export type ChannelKind = "server" | "plugin" | "dev-plugin";
+export function channelArgs(plugin: boolean | ChannelKind = false): string {
+  const k: ChannelKind = plugin === true ? "plugin" : plugin === false ? "server" : plugin;
+  return k === "plugin" ? PLUGIN_ARGS : k === "dev-plugin" ? PLUGIN_DEV_ARGS : CLAUDE_ARGS;
 }
 
 /** Model aliases and effort levels a new session may start with (`claude --help`, Claude Code 2.1.346). Allow-lists:
@@ -75,11 +83,8 @@ export interface PlanInput {
   terminal?: string;
   /** Model, effort and permission mode for the new session. */
   choice?: ClaudeChoice;
-  /** Start quietly (P1-047): the terminal opens minimized on Windows (`start /min`, so not wt, which has no
-   * minimized flag) and in the background on macOS (`open -g`). Linux terminals have no common flag: unchanged. */
-  quiet?: boolean;
-  /** The channel plugin is ready (P1-071): launch with PLUGIN_ARGS. */
-  plugin?: boolean;
+  /** How the channel is loaded (P1-071); true means `plugin`. */
+  plugin?: boolean | ChannelKind;
   /** The first message of the new session (P2-062), as `claude "query"` (https://code.claude.com/docs/en/cli-reference, read 15/12/2026). */
   prompt?: string;
 }
@@ -109,7 +114,7 @@ export function psQuote(value: string): string {
 }
 
 /** The PowerShell line for a launch: the home (when given) as ZENARCH_HOME, then the command. */
-export function windowsLine(home?: string, choice?: ClaudeChoice, plugin = false, prompt?: string): string {
+export function windowsLine(home?: string, choice?: ClaudeChoice, plugin: boolean | ChannelKind = false, prompt?: string): string {
   const cmd = `$env:ZENARCH_CHAT='1'; claude ${firstMessage(prompt, psQuote)}${channelArgs(plugin)}${choiceFlags(choice)}`;
   return home === undefined ? cmd : `$env:ZENARCH_HOME=${psQuote(home)}; ${cmd}`;
 }
@@ -121,7 +126,7 @@ export function firstMessage(prompt: string | undefined, quote: (v: string) => s
 }
 
 /** The sh script macOS and Linux terminals run. */
-export function scriptText(folder: string, home?: string, choice?: ClaudeChoice, plugin = false, prompt?: string): string {
+export function scriptText(folder: string, home?: string, choice?: ClaudeChoice, plugin: boolean | ChannelKind = false, prompt?: string): string {
   const env = home === undefined ? "" : `ZENARCH_HOME=${shQuote(home)} `;
   return `#!/bin/sh\ncd ${shQuote(folder)} || exit 1\n${env}ZENARCH_CHAT=1 exec claude ${firstMessage(prompt, shQuote)}${channelArgs(plugin)}${choiceFlags(choice)}\n`;
 }
@@ -130,12 +135,12 @@ export function scriptText(folder: string, home?: string, choice?: ClaudeChoice,
 export function launchPlan(platform: NodeJS.Platform, input: PlanInput): LaunchPlan {
   const { folder } = input;
   if (platform === "win32") {
-    const enc = encodeCommand(windowsLine(input.home, input.choice, input.plugin === true, input.prompt));
-    if (input.wt && input.quiet !== true) return { cmd: "wt.exe", args: ["-w", "new", "-d", folder, "powershell.exe", "-NoExit", "-EncodedCommand", enc], cwd: folder, ...(input.home === undefined ? {} : { home: input.home }) };
-    return { cmd: "cmd.exe", args: ["/d", "/c", "start", "", ...(input.quiet === true ? ["/min"] : []), "powershell.exe", "-NoExit", "-EncodedCommand", enc], cwd: folder, ...(input.home === undefined ? {} : { home: input.home }) };
+    const enc = encodeCommand(windowsLine(input.home, input.choice, input.plugin ?? false, input.prompt));
+    if (input.wt) return { cmd: "wt.exe", args: ["-w", "new", "-d", folder, "powershell.exe", "-NoExit", "-EncodedCommand", enc], cwd: folder, ...(input.home === undefined ? {} : { home: input.home }) };
+    return { cmd: "cmd.exe", args: ["/d", "/c", "start", "", "powershell.exe", "-NoExit", "-EncodedCommand", enc], cwd: folder, ...(input.home === undefined ? {} : { home: input.home }) };
   }
   const script = input.script ?? "";
-  if (platform === "darwin") return { cmd: "open", args: [...(input.quiet === true ? ["-g"] : []), "-a", "Terminal", script], cwd: folder, ...(input.home === undefined ? {} : { home: input.home }) };
+  if (platform === "darwin") return { cmd: "open", args: ["-a", "Terminal", script], cwd: folder, ...(input.home === undefined ? {} : { home: input.home }) };
   return { cmd: input.terminal ?? "x-terminal-emulator", args: ["-e", "sh", script], cwd: folder, ...(input.home === undefined ? {} : { home: input.home }) };
 }
 
@@ -203,7 +208,7 @@ export function saveFolder(home: string, folder: string): string[] {
 }
 
 /** Write the launch script (macOS and Linux) to <home>/launch/zenarch-chat.command, mode 0700. */
-export function writeScript(home: string, folder: string, passHome = false, choice?: ClaudeChoice, plugin = false, prompt?: string): string {
+export function writeScript(home: string, folder: string, passHome = false, choice?: ClaudeChoice, plugin: boolean | ChannelKind = false, prompt?: string): string {
   const file = resolveInside(home, "launch/zenarch-chat.command");
   mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
   writeFileSync(file, scriptText(folder, passHome ? home : undefined, choice, plugin, prompt), { mode: 0o700 });

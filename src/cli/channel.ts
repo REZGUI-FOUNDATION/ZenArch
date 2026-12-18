@@ -15,24 +15,14 @@ import { managedSettingsPath, MARKETPLACE, PLUGIN, PLUGIN_ID } from "../adapters
 import { zenarchHome } from "../core/paths.ts";
 import { cliBin } from "./autostart.ts";
 import { version, type Io } from "./main.ts";
-import { pluginSkill, SKILL_PATH } from "./plugin-skill.ts";
+import { marketplaceFiles } from "./plugin-sync.ts";
 import { planManaged, readManaged, runElevated, writeManaged, type ManagedPlan } from "./managed.ts";
 
 const USAGE = "Usage: zenarch channel [--yes]";
 type Json = Record<string, unknown>;
 const isObject = (v: unknown): v is Json => typeof v === "object" && v !== null && !Array.isArray(v);
 
-/** The marketplace folder's files, relative path to content. Pure. */
-export function marketplaceFiles(node: string, bin: string, home: string, ver: string): Record<string, string> {
-  const json = (v: unknown): string => `${JSON.stringify(v, null, 2)}\n`;
-  return {
-    ".claude-plugin/marketplace.json": json({ name: MARKETPLACE, description: "ZenArch, local only", owner: { name: "ZenArch" }, plugins: [{ name: PLUGIN, source: `./plugins/${PLUGIN}`, description: "ZenArch cockpit chat channel" }] }),
-    [`plugins/${PLUGIN}/.claude-plugin/plugin.json`]: json({ name: PLUGIN, version: ver, description: "ZenArch cockpit chat channel" }),
-    [`plugins/${PLUGIN}/.mcp.json`]: json({ mcpServers: { [PLUGIN]: { command: node, args: [bin, "mcp", "--home", home] } } }),
-    // P6-137: the skill of an interactive session (layout: https://code.claude.com/docs/en/plugins/components.md, "Skills").
-    [`plugins/${PLUGIN}/${SKILL_PATH}`]: pluginSkill(),
-  };
-}
+export { marketplaceFiles };
 
 export interface ChannelDeps {
   home: string;
@@ -160,6 +150,6 @@ export function runChannel(args: string[], io: Io, d: ChannelDeps = realDeps()):
     }
     io.out(`  done: channel allowed in ${d.managed}`);
   }
-  io.out(s.managed && "refused" in s.managed ? "Plugin ready; the channel is not allowed by managed settings (see above)." : "New chats from the cockpit now start quietly through the plugin.");
+  io.out(s.managed && "refused" in s.managed ? "Plugin ready; the channel is not allowed by managed settings (see above)." : "New chats from the cockpit now load the plugin. Claude Code asks you to accept a warning in the terminal.");
   return 0;
 }
