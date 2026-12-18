@@ -9,14 +9,16 @@ import type { Gh } from "../../core/repair/share-gh.ts";
 
 export type RepoState = "ok" | "lost" | "no-gh" | "not-signed-in";
 export interface BoardIssue { number: number; title: string; url: string; createdAt: string; author: string }
-export interface RepoView { repo: string; state: RepoState; readAt?: string; agents: AgentEntry[]; domains: DomainRow[]; missions: Kanban[]; needsBoard: BoardIssue[]; fetchLocal: BoardIssue[]; notes: string[] }
+/** An Issue of the `ready` and `proposal` lists: the labels and the assignee logins too; never the body (P5-066). */
+export interface RepoIssue extends BoardIssue { labels: string[]; assignees: string[] }
+export interface RepoView { repo: string; state: RepoState; readAt?: string; agents: AgentEntry[]; domains: DomainRow[]; missions: Kanban[]; needsBoard: BoardIssue[]; fetchLocal: BoardIssue[]; ready: RepoIssue[]; proposals: RepoIssue[]; notes: string[] }
 
 export const MAX_FILES = 40;
 // The only files ever asked for. A name starts with a letter, digit, _ or -, so no `..`.
 const FILE = /^(REGISTRY\.md|DOMAINS\.md|agents\/[A-Za-z0-9_-][A-Za-z0-9._-]*\.md|missions\/[A-Za-z0-9_-][A-Za-z0-9._-]*\/kanban\.md)$/;
 // The same filter runs on the gh side so a big tree or Issue bodies never reach us (gh output is capped at 256 KB).
 const TREE_JQ = '{sha: .sha, truncated: .truncated, tree: [.tree[] | select(.type == "blob" and (.path | test("^(REGISTRY\\\\.md|DOMAINS\\\\.md|agents/[^/]+\\\\.md|missions/[^/]+/kanban\\\\.md)$"))) | {path: .path, size: .size}]}';
-const ISSUES_JQ = "[.[] | {number: .number, title: .title, html_url: .html_url, created_at: .created_at, user: {login: .user.login}, pull_request: (.pull_request != null)}]";
+const ISSUES_JQ = "[.[] | {number: .number, title: .title, html_url: .html_url, created_at: .created_at, user: {login: .user.login}, labels: [(.labels // [])[] | .name], assignees: [(.assignees // [])[] | .login], pull_request: (.pull_request != null)}]";
 
 const get = (endpoint: string, ...more: string[]): string[] => ["api", "--method", "GET", ...more, endpoint];
 const json = (text: string): unknown => {
@@ -48,7 +50,7 @@ export class AgentsRepoReader {
   async read(repo: string): Promise<RepoView> {
     const before = this.#last.get(repo);
     const failed = (state: RepoState): RepoView => {
-      const view = { ...(before?.view ?? { repo, agents: [], domains: [], missions: [], needsBoard: [], fetchLocal: [], notes: [] }), state };
+      const view = { ...(before?.view ?? { repo, agents: [], domains: [], missions: [], needsBoard: [], fetchLocal: [], ready: [], proposals: [], notes: [] }), state };
       this.#last.set(repo, { ...(before?.sha === undefined ? {} : { sha: before.sha }), view });
       return view;
     };
@@ -90,7 +92,13 @@ export class AgentsRepoReader {
       if (issues === undefined) notes.push("Issues could not be read");
       // A repo without the `fetch-local` label answers with an empty list or a 404: that is no failure and no note.
       const fetches = await this.#issues(repo, "fetch-local");
-      const view: RepoView = { repo, state: "ok", readAt: this.#now().toISOString(), agents, domains, missions, needsBoard: issues ?? before?.view.needsBoard ?? [], fetchLocal: fetches ?? before?.view.fetchLocal ?? [], notes };
+      // One call per label. A failed one keeps the last good list and adds one note.
+      const ready = await this.#issues(repo, "ready", true), proposals = await this.#issues(repo, "proposal", true);
+      if (ready === undefined || proposals === undefined) notes.push("Issues of the labels ready and proposal could not be read");
+      const view: RepoView = {
+        repo, state: "ok", readAt: this.#now().toISOString(), agents, domains, missions, needsBoard: issues ?? before?.view.needsBoard ?? [], fetchLocal: fetches ?? before?.view.fetchLocal ?? [],
+        ready: ready ?? before?.view.ready ?? [], proposals: proposals ?? before?.view.proposals ?? [], notes,
+      };
       this.#last.set(repo, { ...(complete ? { sha } : {}), view });
       return view;
     } catch {
@@ -99,16 +107,20 @@ export class AgentsRepoReader {
     }
   }
 
-  async #issues(repo: string, label: "needs-board" | "fetch-local"): Promise<BoardIssue[] | undefined> {
+  async #issues(repo: string, label: "needs-board" | "fetch-local", rich?: false): Promise<BoardIssue[] | undefined>;
+  async #issues(repo: string, label: "ready" | "proposal", rich: true): Promise<RepoIssue[] | undefined>;
+  async #issues(repo: string, label: string, rich?: boolean): Promise<RepoIssue[] | BoardIssue[] | undefined> {
     const r = await this.#gh(get(`repos/${repo}/issues?labels=${label}&state=open&per_page=50`, "--jq", ISSUES_JQ));
     const list = r.code === 0 ? json(r.out) : undefined;
     if (!Array.isArray(list)) return undefined;
-    const out: BoardIssue[] = [];
+    const out: RepoIssue[] = [];
+    const names = (v: unknown, key: string): string[] => (Array.isArray(v) ? v.map((x) => str(typeof x === "string" ? x : (x as Record<string, unknown> | null)?.[key], 80)).filter((x): x is string => x !== undefined).slice(0, 20) : []);
     for (const i of list as Record<string, unknown>[]) {
       const url = str(i["html_url"], 300), title = str(i["title"], 200), createdAt = str(i["created_at"], 40), author = str((i["user"] as { login?: unknown } | null)?.login, 80);
       if (i["pull_request"] || typeof i["number"] !== "number" || !Number.isInteger(i["number"]) || title === undefined || createdAt === undefined || author === undefined) continue;
       if (url?.startsWith(`https://github.com/${repo}/issues/`) !== true) continue;
-      out.push({ number: i["number"], title, url, createdAt, author });
+      const base: BoardIssue = { number: i["number"], title, url, createdAt, author };
+      out.push(rich ? { ...base, labels: names(i["labels"], "name"), assignees: names(i["assignees"], "login") } : (base as RepoIssue));
     }
     return out;
   }
