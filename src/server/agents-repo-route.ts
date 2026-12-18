@@ -3,6 +3,8 @@
 // POST /api/agents-repo/act (P5-068) is one act of the human on a repo: the action `repo.act` through the policy engine
 // and the audit. Local UI only: not on the phone routes, not an MCP tool. The content is private (S2).
 import type { AgentsRepoPlugin } from "../adapters/agents-repo/plugin.ts";
+import type { RepoView } from "../adapters/agents-repo/read.ts";
+import { health } from "../core/agents-health.ts";
 import { readAgentsRepos, saveAgentsRepos } from "../core/agents-repos.ts";
 import { repoActHandler } from "../core/repo-act.ts";
 import type { Gh } from "../core/repair/share-gh.ts";
@@ -13,13 +15,17 @@ import { readJsonWrite, reply } from "./write.ts";
 /** The names the human set, and what was ignored in them: names only, never content. */
 const names = (home: string) => { const r = readAgentsRepos(home); return { names: r.repos, notes: r.notes }; };
 
-/** `home` for the names; `gh` turns on the act route. */
-export function agentsRepoRoute(plugin: AgentsRepoPlugin, act: { home: string; gh?: Gh }): Route {
+/** Each agent gets its `health` (P5-065); an agent without a card is `unknown`. */
+const withHealth = (views: RepoView[], now: Date) => views.map((v) => ({ ...v, agents: v.agents.map((a) => ({ ...a, health: a.fromCard ? health(a.fromCard, now) : "unknown" })) }));
+
+/** `home` for the names; `gh` turns on the act route; `now` is the clock for the health. */
+export function agentsRepoRoute(plugin: AgentsRepoPlugin, act: { home: string; gh?: Gh; now?: () => Date }): Route {
   const home = act.home;
+  const now = act.now ?? (() => new Date());
   return async (req, res, url) => {
     if (url.pathname === "/api/agents-repo") {
       if (req.method !== "GET") return reply(res, 405, { error: "GET only" });
-      return reply(res, 200, { repos: plugin.view(), ...names(home) });
+      return reply(res, 200, { repos: withHealth(plugin.view(), now()), ...names(home) });
     }
     if (url.pathname === "/api/agents-repo/repos") {
       if (req.method !== "POST") return reply(res, 405, { error: "POST only" });
@@ -30,7 +36,7 @@ export function agentsRepoRoute(plugin: AgentsRepoPlugin, act: { home: string; g
       } catch (e) {
         return reply(res, 400, { error: (e as Error).message });
       }
-      return reply(res, 200, { repos: await plugin.refresh(), ...names(home) });
+      return reply(res, 200, { repos: withHealth(await plugin.refresh(), now()), ...names(home) });
     }
     if (url.pathname === "/api/agents-repo/act" && act.gh !== undefined) {
       if (req.method !== "POST") return reply(res, 405, { error: "POST only" });
@@ -45,6 +51,6 @@ export function agentsRepoRoute(plugin: AgentsRepoPlugin, act: { home: string; g
     if (url.pathname !== "/api/agents-repo/refresh") return false;
     if (req.method !== "POST") return reply(res, 405, { error: "POST only" });
     if ((await readJsonWrite(req, res)) === undefined) return true;
-    return reply(res, 200, { repos: await plugin.refresh() });
+    return reply(res, 200, { repos: withHealth(await plugin.refresh(), now()) });
   };
 }
