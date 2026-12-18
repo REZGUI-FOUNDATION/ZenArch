@@ -30,7 +30,7 @@ import { readTeams } from "./teams.ts";
 export interface RealPortOptions {
   /** The handlers and bus of the server (the new-session launch lives there). */
   ctx?: Omit<ActionContext, "home">;
-  /** `bestFor(role, rows)` of P6-153, wired by the caller; without it `who: any` leaves the pick to the new session. */
+  /** The pick for `who: any`: the server passes `bestFor(role, rows)` of P6-153; without it `who: any` leaves the pick to the new session. */
   pickAgent?: RunnerPorts["pickAgent"];
   /**
    * The source of the actions of a step. Default: the human, because the person accepted the plan, and an ask of
@@ -50,7 +50,6 @@ export function realPorts(home: string, o: RealPortOptions = {}): RunnerPorts {
   const source: Source = o.actionSource ?? { kind: "human" };
   return {
     freeSlots: () => leadSlots(home).free,
-    // TODO P6-153: wire `bestFor(role, rows)` here once the reliability score is on this branch; it is passed in by the caller until then.
     pickAgent: (step) => o.pickAgent?.(step),
     teamLead: (team) => readTeams(home)[team]?.lead,
     async createTask(r: StepRequest) {

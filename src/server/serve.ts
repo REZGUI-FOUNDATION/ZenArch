@@ -96,6 +96,7 @@ import { recipesRoute } from "./recipes-route.ts";
 import { planRoute } from "./plan-route.ts";
 import { startPlanRunner } from "./plan-runner.ts";
 import type { PlanRunner } from "./plan-runner.ts";
+import { bestFor } from "../core/reliability.ts";
 import { realPorts } from "../core/operation-ports.ts";
 import { plansView } from "../core/plan-service.ts";
 import { HANDLERS } from "../core/request-action.ts";
@@ -253,6 +254,11 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   const phones = new PhoneControl(options.home, phoneCodes, () => phoneRoutes(options.home, uiDir, stream.route), (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
   const lookAgain = (): void => void repairs.round(["sensors"]); // the Health page is right at once, not at the next round
   const routes = [stream.route, problemsRoute(problems), metricsRoute(options.home), timelineRoute(options.home), chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home, {}, { parts: (areas) => health.run(areas), claudeConnected: () => buildConnectPlan({ file: settingsFile }).state === "connected" }, watcher, () => repairs.state()), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), reviewRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), trustedRoute(options.home), denyRoute(options.home), approvalsRoute(options.home), policyRoute(options.home), guardianRoute(options.home, options.guardian), repairRoute(options.home), repairRoute(options.home, undefined, () => stream.healthChanged()), healthRoute(options.home, repairs, history, shared, undefined, () => stream.healthChanged(), sharing, help), unknownRoute(help, () => stream.healthChanged()), shareRoute(options.home, repairs, sharing, undefined, () => stream.healthChanged()), budgetsRoute(options.home), haltRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), handoffRoute(options.home), agentsRoute(options.home, settingsFile), locksRoute(options.home), attentionRoute(options.home), catalogRoute(), adaptersRoute(), recipesRoute(options.home), phoneRoute(options.home, phoneCodes, phones), inboxRoute(options.home), capturesRoute(options.home), captureSortRoute(options.home), botsRoute(options.home), connectClaudeRoute(options.home, {}, lookAgain), connectUndoRoute(options.home, () => connectFile(), lookAgain), toolsRoute(options.home, { connect: connectTool, options: { connected: (id, address) => (id === "claude-code" ? buildConnectPlan({ file: settingsFile }).state === "connected" : address !== undefined && registry.state(id) === "enabled" && toolAt.get(id) === address) } })];
+  // Plans (P7-094): the runner ticks accepted plans; each step is made and handed off through requestAction.
+  // A step for "any" agent goes to the best live agent for its role by track record (P6-153); none leaves it to a new session.
+  const pickAgent = (step: { role?: string }): string | undefined => step.role === undefined ? undefined : bestFor(step.role, registerView(options.home, new Date(), settingsFile).agents)?.id;
+  const planner: PlanRunner = startPlanRunner(options.home, realPorts(options.home, { ctx: { handlers: { ...HANDLERS, "task.handoff": handoffHandlerWithLaunch(defaultHandoffDeps()) } }, pickAgent, records: () => recordsSince(options.home, new Date(Date.now() - 24 * 3600_000), new Date()) }), { changed: () => stream.plansChanged() });
+  routes.push(planRoute(options.home, { register: () => registerView(options.home, new Date(), settingsFile).agents.map((a) => ({ id: a.id, name: a.name, mayLead: a.mayLead, ended: a.ended })), kick: planner.kick, changed: () => stream.plansChanged() }));
   let restart = (): void => undefined;
   const current = options.currentVersion;
   const checker = current === undefined ? undefined : createUpdateChecker({ home: options.home, current, activity, restart: () => restart() });
@@ -314,6 +320,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
       secrets.stop();
       pushes.stop();
       budgets.stop();
+      planner.stop();
       planner.stop();
       stream.close();
       await server.close();
