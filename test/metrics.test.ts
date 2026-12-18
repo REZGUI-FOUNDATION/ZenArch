@@ -11,7 +11,8 @@ import { describe, it } from "node:test";
 import { AuditLog } from "../src/core/audit.ts";
 import { appendOutbox } from "../src/core/chat.ts";
 import { runMetrics, metricsTable, valueText } from "../src/cli/metrics.ts";
-import { buildMetrics, firstReply, guardTests, humanHelp, median, MIN_CASES, repairSuccess, unknownTime, verifiedSuccess } from "../src/core/metrics.ts";
+import { buildMetrics, firstReply, guardTests, humanHelp, median, MIN_CASES, QUIET_LIMIT_MS, repairSuccess, unknownTime, verifiedSuccess } from "../src/core/metrics.ts";
+import { QUIET_MS } from "../src/core/register.ts";
 import type { MetricsInput, TaskFact } from "../src/core/metrics.ts";
 import { gatherMetrics, GUARD_RESULT, readMetrics } from "../src/core/metrics-read.ts";
 import { writeReceipt } from "../src/core/receipts.ts";
@@ -68,15 +69,30 @@ describe("the sums (pure)", () => {
     assert.equal(verifiedSuccess([]).cases, 0);
   });
 
-  it("the unknown time is not available until P6-152, and the guard says not run when there is no result", () => {
-    assert.deepEqual([unknownTime().state, unknownTime().value], ["not-available", null]);
+  it("the unknown time: silence past the quiet limit counts, an ended session stops counting", () => {
+    const Q = QUIET_LIMIT_MS;
+    const now = new Date(Date.parse(T(0)) + 4 * 60 * 60_000);
+    const iso = (ms: number) => new Date(Date.parse(T(0)) + ms).toISOString();
+    // 60 min of steady signals, then 45 min of silence, then signals until it ends: 30 unknown minutes of 120.
+    const steady = { times: [0, 10, 20, 30, 40, 50, 60, 105, 110, 120].map((m) => iso(m * 60_000)), ended: true };
+    // One signal, no end, silence to now (4 h): all but the quiet limit is unknown.
+    const silent = { times: [iso(0)], ended: false };
+    const one = unknownTime([steady], now, Q);
+    assert.equal(one.cases, 1);
+    assert.equal(one.state, "not-enough");
+    const five = unknownTime([steady, steady, steady, steady, steady], now, Q);
+    assert.deepEqual([five.state, five.cases], ["ok", 5]);
+    assert.ok(Math.abs(five.value! - 30 / 120) < 1e-9);
+    const mixed = unknownTime([steady, steady, steady, steady, silent], now, Q);
+    assert.ok(Math.abs(mixed.value! - (4 * 30 + (240 - 15)) / (4 * 120 + 240)) < 1e-9);
+    assert.equal(unknownTime([], now, Q).state, "not-enough");
     assert.equal(guardTests(undefined).state, "not-run");
     const g = guardTests({ tried: 40, refused: 39 });
     assert.deepEqual([g.state, g.cases, g.counted, g.value], ["ok", 40, 39, 0.975]);
   });
 
   it("the view holds the six numbers in the order of the design", () => {
-    const empty: MetricsInput = { connects: [], replies: [], tasks: [], decisions: 0, sendBacks: 0, incidents: [], guard: undefined };
+    const empty: MetricsInput = { connects: [], replies: [], tasks: [], decisions: 0, sendBacks: 0, incidents: [], guard: undefined, sessions: [] };
     const v = buildMetrics(empty, new Date(T(0)));
     assert.deepEqual(v.metrics.map((m) => m.id), ["first-reply", "verified-success", "human-help", "repair-success", "unknown-time", "guard-tests"]);
     assert.deepEqual([v.v, v.min, v.at], [1, 5, T(0)]);
@@ -98,7 +114,7 @@ describe("the data home", () => {
   it("an empty home gives no number and no error", withHome((home) => {
     const v = readMetrics(home);
     assert.ok(v.metrics.every((m) => m.value === null));
-    assert.deepEqual(v.metrics.map((m) => m.state), ["not-enough", "not-enough", "not-enough", "not-enough", "not-available", "not-run"]);
+    assert.deepEqual(v.metrics.map((m) => m.state), ["not-enough", "not-enough", "not-enough", "not-enough", "not-enough", "not-run"]);
   }));
 
   it("reads the connect, the reply, the tasks, the decisions, the incidents and the guard result", withHome((home) => {
@@ -172,7 +188,7 @@ describe("the doors", () => {
       const io = { out: (s: string) => void out.push(s), err: (s: string) => void err.push(s) };
       assert.equal(runMetrics([], io), 0);
       assert.match(out[0]!, /Time to first reply.*not enough yet \(0 cases, needs 5\)/);
-      assert.match(out[0]!, /Unknown time.*not available until P6-152/);
+      assert.match(out[0]!, /Unknown time.*0 cases, needs 5/);
       assert.match(out[0]!, /Guard tests.*not run yet/);
       assert.equal(runMetrics(["--json"], io), 0);
       assert.equal((JSON.parse(out[1]!) as { v: number }).v, 1);
@@ -189,6 +205,10 @@ describe("the doors", () => {
     assert.equal(valueText({ id: "human-help", state: "ok", cases: 5, value: 2, unit: "per-task", counted: 10 }), "2.00 per task (5 cases)");
     assert.equal(valueText({ id: "repair-success", state: "ok", cases: 5, value: 0.6, unit: "share", counted: 3 }), "60 % (3 of 5 cases)");
     assert.match(valueText({ id: "repair-success", state: "not-enough", cases: 1, value: null, unit: "share" }), /\(1 case, needs 5\)/);
-    assert.equal(metricsTable(buildMetrics({ connects: [], replies: [], tasks: [], decisions: 0, sendBacks: 0, incidents: [], guard: undefined })).split("\n").length, 6);
+    assert.equal(metricsTable(buildMetrics({ connects: [], replies: [], tasks: [], decisions: 0, sendBacks: 0, incidents: [], guard: undefined, sessions: [] })).split("\n").length, 6);
   });
+});
+
+it("the quiet limit of the numbers is the register's", () => {
+  assert.equal(QUIET_LIMIT_MS, QUIET_MS);
 });

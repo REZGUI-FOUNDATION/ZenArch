@@ -7,7 +7,7 @@ import { auditBetween } from "./audit-read.ts";
 import { readMessages } from "./chat.ts";
 import { Journal, splitLines } from "./journal.ts";
 import { buildMetrics } from "./metrics.ts";
-import type { MetricsInput, MetricsView, TaskFact } from "./metrics.ts";
+import type { MetricsInput, MetricsView, SessionSignals, TaskFact } from "./metrics.ts";
 import { resolveInside } from "./paths.ts";
 import { INCIDENT } from "./repair/incident.ts";
 import { hasProof, readReceipts } from "./receipts.ts";
@@ -62,6 +62,30 @@ export function guardFacts(home: string): MetricsInput["guard"] {
   }, undefined);
 }
 
+/** How many recent days of the journal the unknown-time number reads, to stay light on a weak PC. */
+export const SIGNAL_DAYS = 7;
+
+/** The signal times of each interactive session in the last SIGNAL_DAYS days of the journal, and whether it ended (P6-152). */
+export function sessionSignals(home: string): SessionSignals[] {
+  const bySession = new Map<string, { times: string[]; ended: boolean }>();
+  const journal = new Journal(home);
+  for (const day of safe(() => journal.days(), []).slice(-SIGNAL_DAYS)) {
+    const text = safe(() => readFileSync(resolveInside(home, `events/${day}.jsonl`), "utf8"), "");
+    for (const line of splitLines(text).lines) {
+      if (!line.includes('"claude-code"')) continue;
+      const d = safe(() => JSON.parse(line) as { ts?: unknown; type?: unknown; source?: unknown; data?: { session_id?: unknown; hook_event_name?: unknown } }, {});
+      if (d.source !== "claude-code" || typeof d.type !== "string" || !d.type.startsWith("hook.")) continue;
+      const id = d.data?.session_id;
+      if (typeof id !== "string" || id === "" || typeof d.ts !== "string") continue;
+      const row = bySession.get(id) ?? { times: [], ended: false };
+      row.times.push(d.ts);
+      if (d.data?.hook_event_name === "SessionEnd") row.ended = true;
+      bySession.set(id, row);
+    }
+  }
+  return [...bySession.values()];
+}
+
 export function gatherMetrics(home: string): MetricsInput {
   const audit = safe(() => auditBetween(home, new Date(0), new Date(Date.now() + 86_400_000)), []);
   return {
@@ -72,6 +96,7 @@ export function gatherMetrics(home: string): MetricsInput {
     sendBacks: audit.filter((e) => e.action === "review.sent-back").length,
     incidents: incidentFacts(home),
     guard: guardFacts(home),
+    sessions: sessionSignals(home),
   };
 }
 

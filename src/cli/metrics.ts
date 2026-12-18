@@ -19,7 +19,7 @@ const NAME: Record<MetricId, string> = {
 
 /** The value of one number in words. Pure. */
 export function valueText(m: Metric): string {
-  if (m.state === "not-available") return "not available until P6-152";
+  if (m.state === "not-available") return "not recorded yet";
   if (m.state === "not-run") return "not run yet";
   const cases = `${m.cases} case${m.cases === 1 ? "" : "s"}`;
   if (m.state === "not-enough" || m.value === null) return `not enough yet (${cases}, needs 5)`;
