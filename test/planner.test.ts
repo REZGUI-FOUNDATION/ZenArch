@@ -27,6 +27,7 @@ test("the request carries the goal, the handbook page and the facts only as coun
     assert.match(system, /Lead cap: 1/);
     assert.match(plansPage(), /Plan it/);
     assert.match(system, /A plan is a list of steps/);
+    assert.match(system, /in the language of the goal/, "an Arabic goal gets Arabic steps (board trial 18/12)");
   } finally {
     rmSync(h, { recursive: true, force: true });
   }
