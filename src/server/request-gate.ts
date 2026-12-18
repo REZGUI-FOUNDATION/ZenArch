@@ -6,8 +6,11 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { langCookie, signInLang, signInPage } from "./sign-in-page.ts";
 import { BIND_HOST, COOKIE_NAME, cookieName, readCookie, refusal, SECURITY_HEADERS, TOKEN_HEADER, tokenCookie, tokenMatches } from "./guard.ts";
 
+/** What ZenArch answers a request with no token; `zenarch doctor` knows ZenArch on a busy port by it. */
+export const NO_TOKEN_TEXT = "Open the start URL that the ZenArch server printed.";
+
 const MESSAGES: Record<number, string> = {
-  401: "Open the start URL that the ZenArch server printed.",
+  401: NO_TOKEN_TEXT,
   403: "Cross-site request refused.",
   404: "Not found.",
   405: "This path accepts GET and HEAD only; a change is a POST on one of the cockpit's write routes, with the token and a same-origin request.",
