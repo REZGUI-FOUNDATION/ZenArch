@@ -26,7 +26,7 @@ test("the register merges sessions and company agents into one list, with only t
   ], "a session and a company agent with the same name stay two rows");
 });
 
-test("an agent appears live, goes quiet, then gone, and comes back with a new signal (milestone M3-B)", () => {
+test("an agent appears live, goes quiet, then unknown, and comes back with a new signal (milestone M3-B)", () => {
   const start = Date.parse("2026-12-15T10:00:00Z");
   const at = (min: number): Date => new Date(start + min * 60_000);
   let row = { lastSignal: at(0).toISOString(), ended: false };
@@ -34,12 +34,13 @@ test("an agent appears live, goes quiet, then gone, and comes back with a new si
   assert.equal(heartbeat(row, at(2)), "live");
   assert.equal(heartbeat(row, at(3)), "quiet", "no signal for 3 minutes");
   assert.equal(heartbeat(row, at(15)), "quiet");
-  assert.equal(heartbeat(row, at(16)), "gone");
+  assert.equal(heartbeat(row, at(16)), "unknown", "silence is not an end");
   row = { lastSignal: at(40).toISOString(), ended: false };
   assert.equal(heartbeat(row, at(40)), "live", "comes back");
-  assert.equal(heartbeat({ ...row, ended: true }, at(40)), "gone", "an ended session is gone");
-  assert.equal(heartbeat({ ended: false }, at(0)), "gone", "no signal yet");
-  assert.equal(heartbeat({ lastSignal: "not a time", ended: false }, at(0)), "gone");
+  assert.equal(heartbeat({ ...row, ended: true }, at(40)), "gone", "only an end signal makes a session gone");
+  assert.equal(heartbeat({ ended: false }, at(0)), "unknown", "no signal yet");
+  assert.equal(heartbeat({ lastSignal: "not a time", ended: false }, at(0)), "unknown");
+  assert.equal(heartbeat({ lastSignal: "not a time", ended: true }, at(0)), "gone");
   assert.equal(heartbeat({ lastSignal: at(1).toISOString(), ended: false }, at(0)), "live", "a little clock skew");
 });
 

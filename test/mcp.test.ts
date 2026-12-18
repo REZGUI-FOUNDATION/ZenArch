@@ -73,7 +73,7 @@ describe("mcp protocol", () => {
   test("agents lists the register with heartbeat and queue, and takes no argument", () => {
     const reg = JSON.parse(call("zenarch_agents").result.content[0].text) as { agents: { id: string; heartbeat: string; queue: number }[] };
     assert.deepEqual(reg.agents.map((a) => [a.id, a.queue]), [["session:t1", 0]]);
-    assert.ok(["live", "quiet", "gone"].includes(reg.agents[0]!.heartbeat));
+    assert.ok(["live", "quiet", "unknown", "gone"].includes(reg.agents[0]!.heartbeat));
     assert.equal(call("zenarch_agents", { x: 1 }).error?.code, -32602);
   });
   test("pending_decisions lists the request with its age and no full path", () => {

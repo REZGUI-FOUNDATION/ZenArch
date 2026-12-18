@@ -9,7 +9,7 @@
 | `zenarch_needs_you` | none | JSON: sessions that need a human, and companies with pending approvals |
 | `zenarch_pending_decisions` | none | JSON: permission requests that wait for an answer in ZenArch, oldest first, with their age in seconds (tool input as redacted by the hook; project name only, no full path) |
 | `zenarch_recent_activity` | `limit`: integer 1 to 100 (default 30) | JSON: the newest activity items |
-| `zenarch_agents` | none | JSON: the agent register: each interactive session and agent-company agent, its heartbeat (`live`, `quiet` or `gone`, from its last signal) and the number of ready tasks in its queue (project name only, no full path) |
+| `zenarch_agents` | none | JSON: the agent register: each interactive session and agent-company agent, its heartbeat (`live`, `quiet`, `unknown` or `gone`: unknown when no end signal came and it went quiet, gone only after an end signal; from its last signal) and the number of ready tasks in its queue (project name only, no full path) |
 | `zenarch_open_problems` | none | JSON: the problems open now, newest first: code, level, one plain sentence, what ZenArch does about it, count and times (no message, path or key) |
 | `zenarch_help` | `topic`: a topic or a question, 1 to 300 characters | The best 1 to 3 passages of the ZenArch handbook with their page (the files of the package; no data home needed) |
 | `zenarch_health` | none | JSON: the health as far as the data home shows it: open problems, the stop switch, whether a server was recorded. It does **not** run the checks: the live state of each part is in the running server's memory, so the answer says so and points to the Health page or `zenarch repair` |

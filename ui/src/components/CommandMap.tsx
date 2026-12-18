@@ -336,11 +336,11 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
           ) : (
             <g key={n.key} transform={`translate(${n.x} ${n.y}) rotate(${-rot})`} className="map-in cursor-grab" onPointerDown={grab(n.key)}
               {...(n.protection === undefined ? {} : { role: "button", tabIndex: 0, "aria-label": `${n.label}: ${t(WORD[n.kind])}, ${t(`protect.${n.protection.level}`)}`, onClick: tap(() => setProt(n.key)), onKeyDown: (ev: KeyboardEvent) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); setProt(n.key); } } })}>
-              <title>{`${n.label} · ${t(WORD[n.kind])}${n.protection === undefined ? "" : ` · ${t(`protect.${n.protection.level}`)}`}`}</title>
+              <title>{`${n.label} · ${n.unknown === true ? t("beat.unknown") : t(WORD[n.kind])}${n.protection === undefined ? "" : ` · ${t(`protect.${n.protection.level}`)}`}`}</title>
               <g transform={sc}>
               {glows(n)}
               {n.kind === "needs" && <circle r="16" fill="none" className="map-pulse stroke-torii" strokeWidth="1.5" />}
-              <circle r="17" className={`fill-raised stroke-${TINT[n.kind]}`} strokeOpacity=".5" />
+              <circle r="17" className={`fill-raised stroke-${TINT[n.kind]}`} strokeOpacity={n.unknown === true ? ".8" : ".5"} {...(n.unknown === true ? { strokeDasharray: "4 3", strokeWidth: 1.6 } : {})} />
               <g transform="translate(-11 -12)" className={n.kind === "working" ? "map-breathe" : undefined}><Mark size={22} tint={TINT[n.kind]} /></g>
               <g transform="translate(13 -12)"><circle r="6.5" className="fill-raised stroke-hairline" /><Badge kind={n.kind} /></g>
               {n.protection !== undefined && <g transform="translate(13 12)"><circle r="6.5" className="fill-raised stroke-hairline" /><ProtGlyph level={n.protection.level} /></g>}
@@ -413,6 +413,7 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
           <span key={k} className="flex items-center gap-1.5"><svg viewBox="-7 -7 14 14" width="12" height="12" aria-hidden><Badge kind={k} /></svg>{t(WORD[k])}</span>
         ))}
         {faint.length > 0 && <span className="flex items-center gap-1.5"><svg viewBox="-9 -9 18 18" width="14" height="14" aria-hidden><rect x="-7" y="-7" width="14" height="14" rx="3" fill="none" className="stroke-stone" strokeWidth="1.2" strokeDasharray="3 2" /><path d="M-3.5 0H3.5M0-3.5V3.5" className="stroke-stone" strokeWidth="1.2" /></svg>{t("map.addLegend")}</span>}
+        {rows.some((r) => r.unknown === true) && <span className="flex items-center gap-1.5"><svg viewBox="-9 -9 18 18" width="14" height="14" aria-hidden><circle r="6.5" fill="none" className="stroke-stone" strokeWidth="1.4" strokeDasharray="3.5 2.5" /></svg>{t("map.unknown")}</span>}
         <span className="flex items-center gap-1.5"><svg viewBox="0 0 22 6" width="22" height="6" aria-hidden><line x1="1" y1="3" x2="21" y2="3" className="stroke-stone" strokeWidth="1.4" strokeDasharray="5 4" /></svg>{t("map.live")}</span>
         <span className="flex items-center gap-1.5"><svg viewBox="-7 -7 14 14" width="14" height="14" aria-hidden><circle r="6.5" fill={`url(#map-glow-${glow})`} /><circle r="2.5" fill={`var(--${GLOW_TINT[glow]})`} /></svg>{t("map.glowLegend", { state: t(GLOW_WORD[glow]) })}</span>
         <span>{t("map.legendNote")}</span>

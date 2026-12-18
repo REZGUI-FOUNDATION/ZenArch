@@ -15,7 +15,8 @@ The heartbeat comes from the time of the agent's last signal only: a hook record
 |---|---|
 | `live` | A signal in the last 2 minutes |
 | `quiet` | The last signal is 2 to 15 minutes old |
-| `gone` | Older than 15 minutes, no signal at all, or the session ended |
+| `unknown` | No end signal came, and the last signal is older than 15 minutes or has no time. Silence is not an end (P6-152) |
+| `gone` | An end signal came: the session ended, or the company marked the agent ended |
 
 The heartbeat is for display. It never changes a task or ends a delegation by itself.
 

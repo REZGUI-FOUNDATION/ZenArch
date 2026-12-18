@@ -25,7 +25,7 @@ export function AssistantDrawer({ s, rows, t, lang, onClose }: Props) {
   }, [onClose]);
   const r = summarize(s);
   const asks = toAsks(s);
-  const n = (k: Kind) => rows.filter((x) => x.kind === k).length;
+  const n = (k: Kind) => rows.filter((x) => x.kind === k && !(k === "working" && x.unknown === true)).length; // unknown is never working (P6-152)
   const lines: { kind: Kind; head: string; body: string }[] = [];
   if (asks.length > 0) lines.push({ kind: "needs", head: t("brief.needs", { n: asks.length }), body: asks.slice(0, 3).map((a) => a.who).join(", ") });
   if (n("stuck") > 0) lines.push({ kind: "stuck", head: t("brief.stuck", { n: n("stuck") }), body: names(rows, "stuck") });

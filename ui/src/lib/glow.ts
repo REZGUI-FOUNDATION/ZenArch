@@ -31,6 +31,6 @@ export function overall(rows: readonly Row[], quota: QuotaCell, now: number, aut
   if (rows.some((r) => r.kind === "needs" || (r.kind === "stuck" && r.note !== undefined))) return "needs";
   if (rows.some((r) => r.kind === "stuck") || quotaNear(quota, now)) return "stuck";
   if (autorun) return "autorun";
-  if (rows.some((r) => r.kind === "working")) return "working";
+  if (rows.some((r) => r.kind === "working" && r.unknown !== true)) return "working"; // unknown is not working (P6-152)
   return "idle";
 }

@@ -15,7 +15,7 @@ export interface MapHub { key: string; label: string; x: number; y: number; kind
 /** `holds` (board 15/12/2026): a container node between a tool and its rows (an agent company, or a project folder of
  * sessions with `folder`), and how many rows it holds; its label is the container's name. */
 /** `path` (P1-092): a folder node's full path, for its title only. */
-export interface MapNode { key: string; label: string; kind: Kind; hub: string; x: number; y: number; parent?: string; depth: number; holds?: number; folder?: true; path?: string; /** A session's protection level (P6-151). */ protection?: Protection }
+export interface MapNode { key: string; label: string; kind: Kind; hub: string; x: number; y: number; parent?: string; depth: number; holds?: number; folder?: true; path?: string; /** A session's protection level (P6-151). */ protection?: Protection; /** Unknown (P6-152): drawn dashed. */ unknown?: true }
 /** The "+" add slot (P1-074): where a new tool would go. Its dashed line to the centre is not a route (rule 14). */
 export interface MapAdd { x: number; y: number }
 export interface MapLayout {
@@ -45,7 +45,9 @@ const byKey = (a: { key: string }, b: { key: string }) => (a.key < b.key ? -1 : 
  * `open(key, count)`: whether a tool or container shows what is under it (`count`: its direct children, or the rows
  * of a container); a closed one keeps no room for them, so its hidden nodes wait on its own spot.
  */
-export function layout(rows: readonly Row[], max = 30, open: (key: string, count: number) => boolean = () => true): MapLayout {
+export function layout(input: readonly Row[], max = 30, open: (key: string, count: number) => boolean = () => true): MapLayout {
+  // An unknown row that last said "working" is not drawn as working: a neutral dashed node (P6-152).
+  const rows = input.map((r): Row => (r.unknown === true && r.kind === "working" ? { ...r, kind: "idle" } : r));
   // Keep the loudest rows: needs you, stuck, working, then idle; the cut only ever drops the quietest.
   const rank: Record<Kind, number> = { needs: 0, stuck: 1, working: 2, idle: 3 };
   const kept = [...rows].sort((a, b) => rank[a.kind] - rank[b.kind] || byKey(a, b)).slice(0, Math.max(0, max));
@@ -101,7 +103,7 @@ export function layout(rows: readonly Row[], max = 30, open: (key: string, count
       const y = hub.y + Math.round(s?.y ?? 0);
       const b = boxes.get(kid.key);
       const r = loose.find((m) => m.key === kid.key);
-      if (r !== undefined) { put({ key: r.key, label: hub.tree ? r.name : r.key.startsWith("s:") && r.group !== undefined ? (r.id ?? r.name) : r.name, kind: r.kind, hub: key, x, y, depth: 0, ...(r.protection === undefined ? {} : { protection: r.protection }) }); return; }
+      if (r !== undefined) { put({ key: r.key, label: hub.tree ? r.name : r.key.startsWith("s:") && r.group !== undefined ? (r.id ?? r.name) : r.name, kind: r.kind, hub: key, x, y, depth: 0, ...(r.protection === undefined ? {} : { protection: r.protection }), ...(r.unknown === true ? { unknown: true as const } : {}) }); return; }
       if (b === undefined) return;
       put({ key: kid.key, label: b.label, kind: b.kind, hub: key, x, y, depth: 0, holds: b.rows.length, ...(hub.tree ? {} : { folder: true as const }), ...(b.path === undefined ? {} : { path: b.path }) });
       // Its rows around it, the top of each reportsTo tree nearest (never across containers).
@@ -112,7 +114,7 @@ export function layout(rows: readonly Row[], max = 30, open: (key: string, count
       const inner = flower(order.length, LEAF, OWN_BOX, Math.atan2(y, x)).spots;
       order.forEach((m, n) => {
         const s2 = shown ? inner[n] : undefined;
-        const node: MapNode = { key: m.key, label: hub.tree ? m.name : (m.id ?? m.name), kind: m.kind, hub: key, x: x + Math.round(s2?.x ?? 0), y: y + Math.round(s2?.y ?? 0), depth: depth(m.key) + 1, parent: up.get(m.key) ?? kid.key, ...(m.protection === undefined ? {} : { protection: m.protection }) };
+        const node: MapNode = { key: m.key, label: hub.tree ? m.name : (m.id ?? m.name), kind: m.kind, hub: key, x: x + Math.round(s2?.x ?? 0), y: y + Math.round(s2?.y ?? 0), depth: depth(m.key) + 1, parent: up.get(m.key) ?? kid.key, ...(m.protection === undefined ? {} : { protection: m.protection }), ...(m.unknown === true ? { unknown: true as const } : {}) };
         put(node);
       });
     });

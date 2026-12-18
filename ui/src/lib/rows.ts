@@ -1,6 +1,7 @@
 // One row per live session and per live agent (layout A, the rows above the report). Pure.
 // The order is stable: needs you, stuck, working, idle; then by name, then by id.
 import type { Sitrep } from "./api.ts";
+import { companyAgentId } from "./register.ts";
 import { sessionId } from "./lead-mark.ts";
 import type { Protection } from "./protection.ts";
 import type { RegisterRow } from "./register.ts";
@@ -32,8 +33,20 @@ export interface Row {
   reportsTo?: string;
   /** Sessions only: the protection level the server read from the hooks seen in its journal (P6-151). */
   protection?: Protection;
+  /** No end signal and silence past the quiet limit (P6-152): drawn dashed, and never counted as working. */
+  unknown?: true;
+  /** The time of its last signal, for "unknown, last signal ...". */
+  lastSignal?: string;
   /** Agents only: the id of the container the agent lives in (an agent company for an orchestrator), so two containers of one tool never mix. */
   container?: string;
+}
+
+/** An unknown row keeps its state word; only the map and the counts treat it apart. A row that waits for you is not
+ *  silent by chance: its pending request is the signal, so it is never marked unknown. */
+function markUnknown(row: Row, reg: RegisterRow | undefined): void {
+  if (reg === undefined) return;
+  if (reg.lastSignal !== undefined) row.lastSignal = reg.lastSignal;
+  if (reg.heartbeat === "unknown" && reg.lastSignal !== undefined && row.kind !== "needs") row.unknown = true;
 }
 
 /** Tool key of live interactive agent sessions (the role; the screen names it through i18n). */
@@ -55,6 +68,7 @@ export function toRows(s: Sitrep, reg?: ReadonlyMap<string, RegisterRow>): Row[]
     if (x.path !== undefined) row.folder = x.path;
     const level = reg?.get(sessionId(x.session))?.protection;
     if (level !== undefined) row.protection = level;
+    markUnknown(row, reg?.get(sessionId(x.session)));
     rows.push(row);
   }
   for (const c of s.agents) {
@@ -63,6 +77,7 @@ export function toRows(s: Sitrep, reg?: ReadonlyMap<string, RegisterRow>): Row[]
       const row: Row = { key: `a:${c.source}:${c.company}:${a.agent}`, name: a.name, where: c.companyName ?? c.company, group: c.companyName ?? c.company, tool: COMPANY_TOOL + c.source, container: c.company, kind: a.needsYou ? "needs" : a.state, paused: a.paused };
       if (a.reportsTo) row.reportsTo = `a:${c.source}:${c.company}:${a.reportsTo}`;
       if (a.state === "stuck" && a.error !== undefined) row.note = a.error;
+      markUnknown(row, reg?.get(companyAgentId(c.company, a.agent)));
       rows.push(row);
     }
   }
