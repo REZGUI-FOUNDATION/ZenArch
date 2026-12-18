@@ -125,7 +125,7 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
       <ChatHeader t={t} title={title} size={size} state={dockState({ capable, quick, down: isLocal && !headless && watch?.watch?.state === "down" })} onSize={onSize} {...(badge !== undefined ? { badge } : {})} />
       {drag && <p role="status" className="px-4 pt-1 text-xs text-torii">{t("attach.drop")}</p>}
       {capable ? (
-        <ChatLog t={t} lang={lang} scope={key} messages={messages} senderOut={sender} waiting={waiting} streaming={isLocal ? local.streaming : undefined} why={why} fill={wide ? "wide" : true} starters={{ keys: starterKeys, onPick: (text) => void submit(text) }} actions={isLocal ? local.actions : undefined}
+        <ChatLog t={t} lang={lang} scope={key} messages={messages} senderOut={sender} waiting={waiting} streaming={isLocal ? local.streaming : undefined} why={why} work={headless ? { activity: local.activity, heardAt: local.heardAt } : undefined} fill={wide ? "wide" : true} starters={{ keys: starterKeys, onPick: (text) => void submit(text) }} actions={isLocal ? local.actions : undefined}
           tail={isLocal && !headless && watch !== undefined && (offerNow(watch) !== undefined || watch.watch?.switched !== undefined) ? <GatewayOffer t={t} view={watch} from={saved.gateways.find((g) => g.id === watch.watch?.gatewayId)?.name ?? ""} /> : undefined}
           failed={here} onRetry={() => void submit(here?.text ?? "")} onEdit={() => { if (here) { edit(here.text); setFailed(undefined); } }} />
       ) : (

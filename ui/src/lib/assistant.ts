@@ -4,6 +4,8 @@ import { isMessage } from "./chat.ts";
 import type { ChatMessage } from "./chat.ts";
 import { parseWatchView } from "./gateway-view.ts";
 import type { WatchView } from "./gateway-view.ts";
+import { parseActivity } from "./work-status.ts";
+import type { Activity } from "./work-status.ts";
 
 /** Window event fired after the local model settings are saved, so the chat target picker reads them again. */
 export const ASSISTANT_SAVED = "zenarch:assistant-saved";
@@ -33,6 +35,8 @@ export type LocalEvent =
   | { kind: "delta"; text: string }
   | { kind: "reply"; message: ChatMessage }
   | { kind: "action"; id: string }
+  /** What headless Claude is doing now (P6-163); the local model never sends it. */
+  | { kind: "activity"; activity: Activity }
   | { kind: "error"; error: string; code?: string };
 
 export type Result<V> = { ok: true; value: V } | { ok: false; error: string };
@@ -82,6 +86,8 @@ export function parseLocalLine(line: string): LocalEvent | undefined {
   if (typeof o["delta"] === "string") return { kind: "delta", text: o["delta"] };
   if (isMessage(o["reply"])) return { kind: "reply", message: o["reply"] };
   if (typeof o["action"] === "string") return { kind: "action", id: o["action"] };
+  const activity = parseActivity(o["activity"]);
+  if (activity !== undefined) return { kind: "activity", activity };
   if (typeof o["error"] === "string") return { kind: "error", error: o["error"], ...(typeof o["code"] === "string" ? { code: o["code"] } : {}) };
   return undefined;
 }
