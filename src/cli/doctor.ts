@@ -9,6 +9,7 @@ import { defaultSensorPaths } from "../adapters/claude-code/setup.ts";
 import { readHomeAcl, sidLabel } from "../core/home-acl.ts";
 import { zenarchHome } from "../core/paths.ts";
 import { DEFAULT_PORT } from "../server/http.ts";
+import { NO_TOKEN_TEXT } from "../server/request-gate.ts";
 import { UI_DIR } from "../server/serve.ts";
 import type { Io } from "./main.ts";
 import { claudeSettingsFile } from "./setup.ts";
@@ -26,6 +27,27 @@ function portFree(port: number): Promise<boolean> {
     s.once("error", () => resolve(false));
     s.listen(port, "127.0.0.1", () => s.close(() => resolve(true)));
   });
+}
+
+/**
+ * True when the program on the port answers as ZenArch: a request with no token gets ZenArch's own 401 text (request-gate.ts),
+ * which the server and the guardian's safe page both give. No token is read or sent. Any other answer, or none in 1.5 s, is false.
+ */
+export async function answersAsZenarch(port: number, doFetch: typeof fetch = fetch): Promise<boolean> {
+  try {
+    const res = await doFetch(`http://127.0.0.1:${port}/api/health`, { redirect: "error", signal: AbortSignal.timeout(1500) });
+    return res.status === 401 && (await res.text()).trim() === NO_TOKEN_TEXT;
+  } catch {
+    // silent: no answer, or not HTTP: another program holds the port
+    return false;
+  }
+}
+
+/** The port check: free, held by ZenArch itself (ok), or held by another program (a warning). */
+export async function portCheck(port: number, free = portFree, isZen = answersAsZenarch): Promise<Check> {
+  if (await free(port)) return { ok: true, name: "Port", detail: `127.0.0.1:${port} is free` };
+  if (await isZen(port)) return { ok: true, name: "Port", detail: `ZenArch is running on ${port}` };
+  return { ok: false, name: "Port", detail: `127.0.0.1:${port} is in use by another program` };
 }
 
 /** Windows only (P2-120): who else may read the data home. Read only: the ACL is never changed. */
@@ -60,13 +82,13 @@ export async function runDoctor(args: string[], io: Io): Promise<number> {
   const settings = claudeSettingsFile();
   // The same reading as the health check of the server (P6-095).
   const hooks = sensorEntries(settings, sensors);
-  const free = await portFree(DEFAULT_PORT);
+  const port = await portCheck(DEFAULT_PORT);
   const checks: Check[] = [
     { ok: major >= 24, name: "Node.js", detail: `${process.versions.node} (needs 24 or newer)` },
     { ok: true, name: "Data home", detail: existsSync(home) ? `${home}${hasEvents(home) ? "" : " (no events yet)"}` : `${home} (not created yet)` },
     { ok: existsSync(sensors.observe) && existsSync(sensors.statusline), name: "Sensor files", detail: path.dirname(sensors.observe) },
     { ok: hooks.state === "installed", name: "Claude Code sensors", detail: sensorDetail(hooks, settings) },
-    { ok: free, name: "Port", detail: `127.0.0.1:${DEFAULT_PORT}${free ? " is free" : " is in use (ZenArch may already be running)"}` },
+    port,
     { ok: existsSync(path.join(UI_DIR, "index.html")), name: "UI build", detail: UI_DIR },
   ];
   const access = homeAccess(home);
