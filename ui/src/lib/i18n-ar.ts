@@ -29,6 +29,7 @@ import { shareAr } from "./i18n-share.ts";
 import { unknownAr } from "./i18n-unknown.ts";
 import { reviewAr } from "./i18n-review.ts";
 import { tasksAr } from "./i18n-tasks.ts";
+import { timelineAr } from "./i18n-timeline.ts";
 import { toolsAr } from "./i18n-tools.ts";
 import { trustedAr } from "./i18n-trusted.ts";
 import { noticeAr } from "./i18n-notice.ts";
@@ -39,7 +40,7 @@ export const ar: Record<Key, string> = {
   ...linkAr, ...guardianAr, ...waitAr, ...dockAr, ...inboxAr, ...haltAr, ...modeAr, ...policyAr, ...reviewAr, ...wizardAr,
   ...tasksAr, ...attentionAr, ...botsAr, ...connectAr, ...csAr, ...helpAr, ...phoneAr, ...arrivedAr,
   ...placesAr, ...captureAr, ...pushAr, ...budgetsAr, ...whyAr, ...trustedAr,
-  ...noticeAr, ...toolsAr, ...healthAr, ...repairAr, ...shareAr, ...unknownAr, ...leadAr, ...metricsAr, ...protectAr, ...beatAr,
+  ...noticeAr, ...toolsAr, ...healthAr, ...repairAr, ...shareAr, ...unknownAr, ...leadAr, ...metricsAr, ...protectAr, ...beatAr, ...timelineAr,
   "tab.command": "القيادة",
   "tab.sessions": "الجلسات",
   "tab.agents": "الوكلاء",

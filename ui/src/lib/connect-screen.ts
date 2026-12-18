@@ -128,3 +128,10 @@ export function leadOf(tiles: readonly Tile[], chosen: string, seeking: boolean)
 
 /** The Claude tile's state from the plan of the existing connect flow (undefined: the server did not answer). */
 export const claudeOf = (plan: { state: string } | undefined): ClaudeState => (plan?.state === "connected" ? "connected" : plan?.state === "plan" ? "plan" : "none");
+
+/**
+ * Whether the cockpit tabs are drawn (not the connect screen). A model is chosen, or the person chose "Look around first,
+ * without a model", or the page is a phone or a paired phone. Skipping once leaves the tabs open with no assistant: the
+ * model pill and Settings connect one later. Pure.
+ */
+export const cockpitOpen = (v: { chosen: boolean; skipped: boolean; phone: boolean; paired: boolean }): boolean => v.chosen || v.skipped || v.phone || v.paired;

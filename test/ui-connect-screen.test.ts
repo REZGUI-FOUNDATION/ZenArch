@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { allWell, checkOf, claudeOn, moreText, shownRows, starters } from "../ui/src/lib/check-card.ts";
 import type { ChatMessage } from "../ui/src/lib/chat.ts";
 import { pillOf } from "../ui/src/lib/connect-pill.ts";
-import { chooseTile, claudeOf, leadOf, localTiles, markDots, parseDetect } from "../ui/src/lib/connect-screen.ts";
+import { chooseTile, claudeOf, cockpitOpen, leadOf, localTiles, markDots, parseDetect } from "../ui/src/lib/connect-screen.ts";
 import type { Found } from "../ui/src/lib/connect-screen.ts";
 import { reduceRun, start, wantsKey } from "../ui/src/lib/connect-steps.ts";
 import type { Run } from "../ui/src/lib/connect-steps.ts";
@@ -175,4 +175,13 @@ test("the pill says who answers or asks to connect", () => {
   assert.equal(pillOf({ assistant: undefined, enabled: true, name: "x" }).key, "cs.pill.none");
   assert.equal(pillOf({ assistant: "claude-channels", enabled: false, name: "" }).name, "Claude");
   assert.equal(en("cs.pill.on", { name: "OmniRoute" }), "OmniRoute, connected");
+});
+
+test("look around first: the tabs are drawn with no assistant chosen (they were empty), and a fresh first run still shows the connect screen", () => {
+  const base = { chosen: false, skipped: false, phone: false, paired: false };
+  assert.equal(cockpitOpen(base), false);
+  assert.equal(cockpitOpen({ ...base, skipped: true }), true);
+  assert.equal(cockpitOpen({ ...base, chosen: true }), true);
+  assert.equal(cockpitOpen({ ...base, phone: true }), true);
+  assert.equal(cockpitOpen({ ...base, paired: true }), true);
 });

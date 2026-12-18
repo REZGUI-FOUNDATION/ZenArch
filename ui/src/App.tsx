@@ -52,6 +52,7 @@ import { splitMuted, toggleId } from "./lib/pins.ts";
 import type { Pins } from "./lib/pins.ts";
 import { offeredTabs, withOpen } from "./lib/places.ts";
 import { visibleTabs } from "./lib/prefs.ts";
+import { cockpitOpen } from "./lib/connect-screen.ts";
 import { toRows } from "./lib/rows.ts";
 import { isHelpKey, isTypingTarget } from "./lib/welcome.ts";
 import { speechSupported } from "./lib/voice.ts";
@@ -74,7 +75,9 @@ function Cockpit({ live }: { live: Live }) {
   const chosen = prefs.assistant !== undefined;
   // A paired phone's listener offers no assistant: no chooser, no chat, and only the tabs it can read.
   const paired = !assistant.offered;
-  const open = chosen || phone || paired;
+  // "Look around first, without a model" (P6-134) opens the cockpit with no assistant: the pill and Settings connect one later.
+  const looking = prefs.connectSkipped === true;
+  const open = cockpitOpen({ chosen, skipped: looking, phone, paired });
   const lang = prefs.lang ?? browserLang(navigator.languages);
   const t: T = (key, vars) => translate(lang, key, vars);
   const own = offeredTabs(visibleTabs(prefs.level, prefs.tabsOff), paired, phone);
@@ -154,7 +157,7 @@ function Cockpit({ live }: { live: Live }) {
           {phone && screen === "more" && <PanelBoundary panel="more" t={t}><PhoneMore tabs={tabs} counts={{ sessions, agents: rows.length - sessions }} prefs={prefs} set={setPrefs} onJump={() => setJump(true)} paired={paired} t={t} /></PanelBoundary>}
           {chosen && (phone ? screen === "command" : screen !== "captures") && <PanelBoundary panel="review" t={t}><DailyReview t={t} lang={lang} /></PanelBoundary>}
           {screen === "settings" && <PanelBoundary panel="settings" t={t}><Settings on={!assistant.ready ? undefined : paired ? "phone" : "pc"} prefs={prefs} set={setPrefs} t={t} lang={lang} health={phone ? undefined : live.health} onHealth={live.onHealth} onKeys={() => setHelp(true)} quiet={quiet} onQuiet={setQuiet} update={update} onUpdate={refreshUpdate} /></PanelBoundary>}
-          {(chosen || paired) && screen === "command" && s && <PanelBoundary panel="command" t={t}><Command canChat={!paired} s={s} live={live} now={now} t={t} lang={lang} level={prefs.level} assistant={prefs.assistant} onAssistant={(assistant) => setPrefs({ assistant })} pins={pins} chatLive={side.chat.live} picked={side.picked} onPick={side.setPicked} /></PanelBoundary>}
+          {(chosen || looking || paired) && screen === "command" && s && <PanelBoundary panel="command" t={t}><Command canChat={!paired} s={s} live={live} now={now} t={t} lang={lang} level={prefs.level} assistant={prefs.assistant} onAssistant={(assistant) => setPrefs({ assistant })} pins={pins} chatLive={side.chat.live} picked={side.picked} onPick={side.setPicked} /></PanelBoundary>}
           {open && screen === "needs" && s && <PanelBoundary panel="needs" t={t}><NeedsTab s={s} live={live} t={t} lang={lang} pins={pins} /></PanelBoundary>}
           {open && screen === (phone ? "inbox" : "needs") && <PanelBoundary panel="inbox" t={t}><InboxView t={t} lang={lang} arrived={arrived} /></PanelBoundary>}
           {open && screen === "captures" && <PanelBoundary panel="captures" t={t}><Captures projects={s?.sessions.map((x) => x.project) ?? []} onChanged={() => void arrived.load()} now={now} phone={phone} t={t} lang={lang} /></PanelBoundary>}
@@ -167,7 +170,7 @@ function Cockpit({ live }: { live: Live }) {
           {open && screen === "security" && <PanelBoundary panel="security" t={t}><Security t={t} lang={lang} version={s?.to ?? ""} /></PanelBoundary>}
         </main>
       </div>
-      {(chosen || prefs.connectSkipped === true) && !paired && s && <PanelBoundary panel="chat" t={t}><ChatDock watch={live.gateway} s={s} now={now} t={t} lang={lang} side={side} assistant={prefs.assistant} onAssistant={(assistant) => setPrefs({ assistant })} saved={prefs.chat} onSaved={(chat) => setPrefs({ chat })}
+      {(chosen || looking) && !paired && s && <PanelBoundary panel="chat" t={t}><ChatDock watch={live.gateway} s={s} now={now} t={t} lang={lang} side={side} assistant={prefs.assistant} onAssistant={(assistant) => setPrefs({ assistant })} saved={prefs.chat} onSaved={(chat) => setPrefs({ chat })}
         voice={speechSupported(window as unknown as SpeechHost)} voiceOn={prefs.voice} onVoiceOn={() => setPrefs({ voice: true })} noticeSeen={prefs.launchNoticeSeen === true} onNoticeSeen={() => setPrefs({ launchNoticeSeen: true })} /></PanelBoundary>}
       {phone && <PhoneBar screen={screen} needs={needs} unread={unread} t={t} />}
     </div>
