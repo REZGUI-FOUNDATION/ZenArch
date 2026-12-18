@@ -12,14 +12,15 @@ const ar = (k: Key) => translate("ar", k);
 const reply = (status: number, body: unknown) => (async () => new Response(JSON.stringify(body), { status })) as typeof fetch;
 
 test("parseTrusted keeps well formed entries and refuses another shape", () => {
-  assert.deepEqual(parseTrusted({ trusted: [{ entry: "/w/site", works: true }, { entry: 5, works: true }, { entry: "x" }, null], known: ["/w/a", 5] }), { trusted: [{ entry: "/w/site", works: true }], known: ["/w/a"] });
+  assert.deepEqual(parseTrusted({ trusted: [{ entry: "/w/site", works: true }, { entry: 5, works: true }, { entry: "x" }, null], known: ["/w/a", 5] }), { trusted: [{ entry: "/w/site", works: true }], known: ["/w/a"], hook: null });
+  assert.equal(parseTrusted({ trusted: [], known: [], hook: true })?.hook, true, "the hook state is kept");
   for (const bad of [null, "x", {}, { trusted: [] }, { known: [] }]) assert.equal(parseTrusted(bad), undefined);
 });
 
 test("add and remove send the folder with confirm: true", async () => {
   const seen: string[] = [];
   const f = (async (url: string | URL | Request, init?: RequestInit) => { seen.push(`${String(url)} ${init?.method} ${String(init?.body)}`); return new Response(JSON.stringify({ trusted: [], known: [] })); }) as typeof fetch;
-  assert.deepEqual(await addTrusted("/w/site", f), { ok: true, view: { trusted: [], known: [] } });
+  assert.deepEqual(await addTrusted("/w/site", f), { ok: true, view: { trusted: [], known: [], hook: null } });
   await removeTrusted("/w/site", f);
   assert.deepEqual(seen, ['/api/autonomy/trusted POST {"op":"add","folder":"/w/site","confirm":true}', '/api/autonomy/trusted POST {"op":"remove","folder":"/w/site","confirm":true}']);
 });
