@@ -77,3 +77,12 @@ While a policy document is damaged, every action is refused. One fixed repair pe
 
 ## What this cannot do
 It reads the tool call, not what a program does inside. A script that reads a protected file by itself, a path built at run time, a wildcard, a link or another OS user are outside a pattern check. The real walls are outside ZenArch: a separate OS user, a container or a VM for the agent. See [threat-model.md](threat-model.md).
+
+## The level of each session
+The Sessions tab, the chat header and the map show one level for each session, made from signals only ([design](design/P6-150-honest-status.md)). A level shows what was **seen in that session**, not what is only installed.
+- **Watched**: the observation hook is seen. Nothing is asked or refused.
+- **Asks you**: the `PermissionRequest` hook is installed in Claude Code's settings and was seen in this session (a permission request, or one of its own answers in the audit log). The native allow rules still apply.
+- **Guarded**: the `PreToolUse` policy hook answered in this session (a refusal or a question in the audit log). A line that only counted what would have asked, in the three-day watch, is not an answer.
+- **Installed, not seen yet**: a hook is written in the settings file but this session has not shown it. The level stays lower and says so.
+- **Godmode** (the session runs in `bypassPermissions` and godmode is on) gets its own mark, "checked with test payloads only", until the live check P2-117 is done.
+"Turn on the guard" shows `zenarch setup --policy`, which prints the plan and writes nothing without `--yes`; the screen never writes the settings file. Code: `src/core/protection.ts`, `src/server/protection-view.ts`, `GET /api/agents`.

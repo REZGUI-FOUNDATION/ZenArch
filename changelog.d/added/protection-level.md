@@ -1,0 +1,1 @@
+Each session shows its protection level (Watched, Asks you or Guarded) from the hooks seen in its own journal, on the Sessions row, the chat header and the map, with a tap that says what is and is not covered and the command to turn on the guard (thanks @reztahardz)

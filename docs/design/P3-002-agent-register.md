@@ -14,7 +14,7 @@ To hand out work (P3-003), ZenArch must know which agents exist, whether each on
 
 ## Recommendation
 1. **Register** = a pure merge of what the adapters already report: each interactive session and each agent-company agent becomes one row `{ id, kind: "session" | "company-agent", tool, project?, name, lastSignal?, mayLead }`. Nothing is stored for this part; it is rebuilt from signals each time.
-2. **Heartbeat** = time since the last signal, never the screen (rule 13): the last hook event of a session (journal), or the company's `lastHeartbeatAt`. Three states: `live` (a signal in the last 2 minutes), `quiet` (2 to 15 minutes), `gone` (over 15 minutes, or the session ended). These are display thresholds in one constant; they do not change what an agent may do.
+2. **Heartbeat** = time since the last signal, never the screen (rule 13): the last hook event of a session (journal), or the company's `lastHeartbeatAt`. Four states (three before P6-152): `live` (a signal in the last 2 minutes), `quiet` (2 to 15 minutes), `unknown` (over 15 minutes with no end signal, or no signal time; P6-152), `gone` (an end signal: the session ended). These are display thresholds in one constant; they do not change what an agent may do.
 3. **May lead** = a mark the human sets per agent, kept in the control document `leads.json` (P3-007). Only a human-source write sets or clears it; any other source is refused and audited. Which agents may take work before any mark is board question Q4.
 4. **Queue** = derived, not stored: the `ready` tasks whose assignee is that agent, oldest first (from the task fold of P3-013). Handing the next task to a `live` agent is the dispatcher of P3-003, limited by the lead cap of P3-009.
 

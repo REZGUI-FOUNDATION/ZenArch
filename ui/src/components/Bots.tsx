@@ -12,12 +12,13 @@ import { BotForm } from "./BotForm.tsx";
 import { Shape } from "./Status.tsx";
 import { whyWords } from "../lib/why.ts";
 
-/** The heartbeat as a shape and a word (the colour never comes alone): live filled, quiet hollow, gone none. */
+/** The heartbeat as a shape and a word (the colour never comes alone): live filled, quiet hollow, unknown dashed, gone none. */
 export function Beat({ beat, word }: { beat: Heartbeat; word: string }) {
   return (
     <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
       {beat === "live" && <Shape kind="working" />}
       {beat === "quiet" && <Shape kind="idle" />}
+      {beat === "unknown" && <Shape kind="unknown" />}
       <span>{word}</span>
     </span>
   );

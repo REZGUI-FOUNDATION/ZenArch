@@ -10,6 +10,8 @@ import { leadSlots, MAX_LEADS_SETTING, setLeadCap } from "../core/limits.ts";
 import { buildRegister, heartbeat, queueFor } from "../core/register.ts";
 import type { Heartbeat, RegisterRow } from "../core/register.ts";
 import { sitrepWindow } from "../core/sitrep.ts";
+import type { Protection } from "../core/protection.ts";
+import { protectionView } from "./protection-view.ts";
 import { foldStatus } from "../core/status.ts";
 import { readTasks } from "../core/tasks.ts";
 import type { BotProfile } from "../core/bot-profile.ts";
@@ -24,6 +26,8 @@ export interface RegisterViewRow extends RegisterRow {
   queue: number;
   /** True once the human marked it "may lead"; no agent may lead before (board answer Q4). */
   mayLead: boolean;
+  /** A session's protection level (P6-151), from the hooks seen in its journal; absent for other rows. */
+  protection?: Protection;
 }
 
 /** The bot profiles; a damaged file shows no bots rather than breaking the register. */
@@ -37,17 +41,18 @@ function orNone<V>(read: () => V, none: V, doc: string, damaged: string[]): V {
 }
 
 /** The register. `damaged` names the documents that could not be read, so a missing bot or mark is not taken for none. */
-export function registerView(home: string, now: Date = new Date()): { agents: RegisterViewRow[]; damaged?: string[] } {
+export function registerView(home: string, now: Date = new Date(), settingsFile?: string): { agents: RegisterViewRow[]; damaged?: string[] } {
   const damaged: string[] = [];
   const { from, to } = sitrepWindow(now);
   const records = recordsSince(home, from, to);
+  const levels = protectionView(home, records, from, settingsFile);
   const rows = buildRegister(foldStatus(records, to), foldAgents(records), orNone<BotProfile[]>(() => listBots(home), [], "bots", damaged), channelSignals(records));
   const tasks = readTasks(home).tasks;
   const leads = orNone(() => readLeads(home), {}, "leads", damaged);
-  return { ...(damaged.length === 0 ? {} : { damaged }), agents: rows.map((r) => ({ ...r, heartbeat: heartbeat(r, to), queue: queueFor(tasks, r.id).length, mayLead: Object.hasOwn(leads, r.id) })) };
+  return { ...(damaged.length === 0 ? {} : { damaged }), agents: rows.map((r) => ({ ...r, heartbeat: heartbeat(r, to), queue: queueFor(tasks, r.id).length, mayLead: Object.hasOwn(leads, r.id), ...(r.kind === "session" && levels.has(r.id.slice(8)) ? { protection: levels.get(r.id.slice(8))! } : {}) })) };
 }
 
-export function agentsRoute(home: string): Route {
+export function agentsRoute(home: string, settingsFile?: string): Route {
   let audit: AuditLog | undefined;
   // A POST to /api/agents never arrives: the server answers 405 to every path that is not a write route.
   const limitsView = () => ({ ...leadSlots(home), max: MAX_LEADS_SETTING });
@@ -69,7 +74,7 @@ export function agentsRoute(home: string): Route {
     }
   };
   return async (req, res, url) => {
-    if (url.pathname === "/api/agents") return reply(res, 200, registerView(home));
+    if (url.pathname === "/api/agents") return reply(res, 200, registerView(home, new Date(), settingsFile));
     if (url.pathname === "/api/agents/limits") return limits(req, res);
     if (url.pathname !== "/api/agents/lead") return false;
     if (req.method !== "POST") return reply(res, 405, { error: "POST only" });

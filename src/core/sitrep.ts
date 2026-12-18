@@ -13,6 +13,7 @@ import type { AutoRun } from "./autorun.ts";
 import { directContacts } from "./contact.ts";
 import type { DirectContact } from "./contact.ts";
 import type { CompanyAgents } from "./agents.ts";
+import { heartbeat } from "./register.ts";
 import type { JournalRecord } from "./journal.ts";
 import { needsYouItem, needsYouList } from "./needs-you.ts";
 import type { HumanStepItem } from "./steps.ts";
@@ -261,10 +262,13 @@ function companyAsks(c: CompanyAgents): string[] {
   return out;
 }
 
-function companyLines(c: CompanyAgents): string[] {
+function companyLines(c: CompanyAgents, now: Date): string[] {
   const live = c.agents.filter((a) => !a.ended);
-  const count = (state: string) => live.filter((a) => a.state === state).length;
-  const head = `- ${c.companyName ?? c.company} (${c.source}, seen ${c.seenAt}${c.unreachableSince !== undefined ? `, unreachable since ${c.unreachableSince}` : ""}): ${live.length} agents, ${count("working")} working, ${count("stuck")} stuck, ${count("idle")} idle`;
+  // An agent whose last signal is past the quiet limit is unknown, never counted as working (P6-152). One that gave no
+  // time at all keeps its reported state: the company snapshot itself is the signal.
+  const unknown = live.filter((a) => a.lastHeartbeatAt !== undefined && heartbeat({ lastSignal: a.lastHeartbeatAt, ended: false }, now) === "unknown");
+  const count = (state: string) => live.filter((a) => a.state === state && !unknown.includes(a)).length;
+  const head = `- ${c.companyName ?? c.company} (${c.source}, seen ${c.seenAt}${c.unreachableSince !== undefined ? `, unreachable since ${c.unreachableSince}` : ""}): ${live.length} agents, ${count("working")} working, ${count("stuck")} stuck, ${count("idle")} idle${unknown.length > 0 ? `, ${unknown.length} unknown` : ""}`;
   const lines = [head];
   for (const a of live) {
     if (a.state === "idle" && !a.paused && a.liveRuns === 0) continue;
@@ -301,7 +305,7 @@ export function sitrepMarkdown(s: Sitrep): string {
   for (const x of shown) lines.push(sessionLine(x));
   if (quiet.length > 0) lines.push(`- ${quiet.length} idle ${quiet.length === 1 ? "session" : "sessions"}`);
   if (live.length === 0) lines.push("No sessions.");
-  if (s.agents.length > 0) lines.push("", "## Agent companies", "", ...s.agents.flatMap(companyLines));
+  if (s.agents.length > 0) lines.push("", "## Agent companies", "", ...s.agents.flatMap((c) => companyLines(c, new Date(s.to))));
   if (s.autoRuns.length > 0) lines.push("", "## Auto runs", "", ...s.autoRuns.map((r) => `- ${r.by}${r.task !== undefined ? ` on ${r.task}` : ""}: since ${r.startedAt}, counts until ${r.until} without an end`));
   lines.push("", quotaLine(s.quota), "");
   return lines.join("\n");

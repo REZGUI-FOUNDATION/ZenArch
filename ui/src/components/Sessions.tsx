@@ -2,7 +2,7 @@
 import { blockerText } from "../lib/server-text.ts";
 import { useCallback, useState } from "react";
 import type { Sitrep, SitrepSession } from "../lib/api.ts";
-import { count } from "../lib/format.ts";
+import { count, duration } from "../lib/format.ts";
 import type { Key, Lang, T } from "../lib/i18n.ts";
 import { pinFirst } from "../lib/pins.ts";
 import type { Pins } from "../lib/pins.ts";
@@ -13,13 +13,22 @@ import { LeadButton, LeadWord } from "./LeadMark.tsx";
 import type { Said } from "./LeadMark.tsx";
 import { SessionLocks } from "./SessionLocks.tsx";
 import { SessionTools } from "./SessionTools.tsx";
+import { ProtectionBadge } from "./ProtectionBadge.tsx";
 import { Status } from "./Status.tsx";
 
 const RANK = { needs: 0, stuck: 1, working: 2, idle: 3, done: 4 } as const;
 const kindOf = (x: SitrepSession) => (x.ended ? "done" : x.ask ? "needs" : x.state);
+/** Live, quiet, unknown, gone (P6-152). A row the register does not list yet counts as live, so the order holds while it loads. */
+const BEAT = { live: 0, quiet: 1, unknown: 2, gone: 3 } as const;
 export const th = "px-3 py-2 text-xs font-normal text-stone";
 export const NUM = new Set<Key>(["col.prompts", "col.tools", "col.failed", "col.issues", "col.runs"]);
 export const td = "px-3 py-2 align-top";
+
+/** "Unknown, last signal 20 min ago", or "no signal yet". */
+function unknownWord(last: string | undefined, now: number, lang: Lang, t: T): string {
+  const at = last === undefined ? Number.NaN : Date.parse(last);
+  return Number.isNaN(at) ? t("beat.unknownNone") : t("beat.unknownSince", { d: duration(now - at, lang) });
+}
 
 export function Sessions({ s, t, lang, pins, pc }: { s: Sitrep; t: T; lang: Lang; pins: Pins; /** The wide page on the PC: only there a session is marked as lead (P6-124). */ pc: boolean }) {
   const version = usePace(s.to);
@@ -34,7 +43,9 @@ export function Sessions({ s, t, lang, pins, pc }: { s: Sitrep; t: T; lang: Lang
   const register = useRegister(`${version}:${marks}`);
   const isLead = (x: SitrepSession) => pc && register.get(sessionId(x.session))?.mayLead === true;
   const [ended, setEnded] = useState(false);
-  const all = pinFirst([...s.sessions].sort((a, b) => RANK[kindOf(a)] - RANK[kindOf(b)] || b.toolCalls - a.toolCalls), pins.pinned, (x) => x.session);
+  const beatOf = (x: SitrepSession) => (x.ended ? "gone" : (register.get(sessionId(x.session))?.heartbeat ?? "live"));
+  // A session that waits for you stays first; then live, quiet, unknown and gone rows, each by state.
+  const all = pinFirst([...s.sessions].sort((a, b) => Number(kindOf(a) !== "needs") - Number(kindOf(b) !== "needs") || BEAT[beatOf(a)] - BEAT[beatOf(b)] || RANK[kindOf(a)] - RANK[kindOf(b)] || b.toolCalls - a.toolCalls), pins.pinned, (x) => x.session);
   const list = ended ? all : all.filter((x) => !x.ended);
   const n = (x: number) => count(x, lang);
   return (
@@ -58,7 +69,7 @@ export function Sessions({ s, t, lang, pins, pc }: { s: Sitrep; t: T; lang: Lang
               const kind = kindOf(x);
               return (
                 <tr key={x.session}>
-                  <td className={`${td} text-stone`}><Status kind={kind} word={t(`state.${kind}`)} /></td>
+                  <td className={`${td} text-stone`}><Status kind={kind} word={t(`state.${kind}`)} />{!x.ended && kind !== "needs" && register.get(sessionId(x.session))?.heartbeat === "unknown" && <div className="text-xs" title={t("beat.unknownWhy")}>{unknownWord(register.get(sessionId(x.session))?.lastSignal, Date.parse(s.to), lang, t)}</div>}{!x.ended && <div><ProtectionBadge p={register.get(sessionId(x.session))?.protection} name={x.project ?? x.session.slice(0, 8)} t={t} className="-ms-1.5" /></div>}</td>
                   <td className={`${td} font-semibold`}><bdi>{x.project ?? t("notRecorded")}</bdi>{isLead(x) && <> <LeadWord t={t} /></>}</td>
                   <td className={`${td} font-mono text-xs text-stone`}><bdi>{x.session.slice(0, 8)}</bdi>
                     {/* At the start of the row: the end of it lies outside a 1024 px window. */}

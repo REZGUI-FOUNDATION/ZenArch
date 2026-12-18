@@ -25,8 +25,10 @@ export interface RegisterRow {
 /** The journal source of the session rows (the status reducer reads this source only). */
 const SESSION_SOURCE = "claude-code";
 
-export type Heartbeat = "live" | "quiet" | "gone";
-/** A signal in the last 2 minutes is live; up to 15 minutes, quiet; older, gone. Display only. */
+/** `unknown` (P6-152): no end signal came and the silence passed the quiet limit. Silence is not an end: only an end
+ *  signal (a session end, an ended row) makes a row `gone`. */
+export type Heartbeat = "live" | "quiet" | "unknown" | "gone";
+/** A signal in the last 2 minutes is live; up to 15 minutes, quiet; older, or no signal time at all, unknown. Display only. */
 export const LIVE_MS = 2 * 60_000;
 export const QUIET_MS = 15 * 60_000;
 
@@ -62,14 +64,16 @@ export function buildRegister(sessions: readonly SessionRow[], companies: readon
   return rows;
 }
 
-/** The heartbeat of a row at `now`. An ended row, or one with no valid signal time, is gone. Pure. */
+/** The heartbeat of a row at `now`. An ended row is gone; one with no valid signal time, or silent past the quiet limit
+ *  with no end signal, is unknown (P6-152). Pure. */
 export function heartbeat(row: Pick<RegisterRow, "lastSignal" | "ended">, now: Date): Heartbeat {
-  if (row.ended || row.lastSignal === undefined) return "gone";
+  if (row.ended) return "gone";
+  if (row.lastSignal === undefined) return "unknown";
   const at = Date.parse(row.lastSignal);
-  if (Number.isNaN(at)) return "gone";
+  if (Number.isNaN(at)) return "unknown";
   const age = now.getTime() - at;
   if (age <= LIVE_MS) return "live"; // a time a little in the future (clock skew) is live too
-  return age <= QUIET_MS ? "quiet" : "gone";
+  return age <= QUIET_MS ? "quiet" : "unknown";
 }
 
 /** The queue of one register row: its ready, not archived tasks, oldest first. Derived, never stored. Pure. */

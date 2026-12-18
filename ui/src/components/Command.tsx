@@ -13,6 +13,7 @@ import { pinFirst } from "../lib/pins.ts";
 import type { Pins } from "../lib/pins.ts";
 import type { Assistant, Level } from "../lib/prefs.ts";
 import { toRows } from "../lib/rows.ts";
+import { useRegister } from "../hooks/useRegister.ts";
 import type { Live } from "../hooks/useLive.ts";
 import { AssistantDrawer } from "./AssistantDrawer.tsx";
 import { CommandMap } from "./CommandMap.tsx";
@@ -33,7 +34,8 @@ import { StatTiles } from "./StatTiles.tsx";
 interface Props { s: Sitrep; live: Live; now: number; t: T; lang: Lang; level: Level; assistant: Assistant | undefined; onAssistant: (a: Assistant) => void; pins: Pins; /** The sessions with a live chat, for the lists (the chat itself lives above the tabs, P6-135). */ chatLive: ReadonlySet<string>; /** The selected session and how to select one. */ picked: string | undefined; onPick: (id: string | undefined) => void; /** False on a paired phone: its listener has no chat routes (P6-005). */ canChat?: boolean }
 
 export function Command({ s, live, now, t, lang, level, pins, chatLive, picked, onPick, canChat = true }: Props) {
-  const rows = pinFirst(toRows(s), pins.pinned, (r) => r.session);
+  const register = useRegister(s.to);
+  const rows = pinFirst(toRows(s, register), pins.pinned, (r) => r.session);
   // A live session can be selected before the situation report lists it (a session just started).
   const selected = picked;
   const pick = { live: chatLive, ...(selected !== undefined ? { selected } : {}), onSelect: onPick };

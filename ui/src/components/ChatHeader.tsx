@@ -4,12 +4,14 @@
 import { Maximize2, Minimize2, Minus } from "lucide-react";
 import type { ChatSize } from "../lib/chat-size.ts";
 import type { DockState } from "../lib/chat-size.ts";
+import type { ReactNode } from "react";
 import type { T } from "../lib/i18n.ts";
 
 const DOT: Record<DockState, string> = { ready: "bg-moss", start: "bg-ochre", off: "bg-stone", down: "bg-torii" };
 const BTN = "grid size-10 shrink-0 place-items-center rounded-md text-stone outline-offset-0 transition-transform duration-150 hover:bg-ink/5 hover:text-ink focus-visible:outline-2 active:scale-[0.97] motion-reduce:transition-none";
 
-export function ChatHeader({ t, title, size, state, onSize }: { t: T; title: string; size: ChatSize; state: DockState; onSize: (s: ChatSize) => void }) {
+/** `badge`: the protection level of the session in this chat (P6-151). */
+export function ChatHeader({ t, title, size, state, onSize, badge }: { t: T; title: string; size: ChatSize; state: DockState; onSize: (s: ChatSize) => void; badge?: ReactNode }) {
   const full = size === "full";
   return (
     <header className="flex shrink-0 items-center gap-1 border-b border-hairline ps-4 pe-1">
@@ -18,6 +20,7 @@ export function ChatHeader({ t, title, size, state, onSize }: { t: T; title: str
         <span className="truncate">{title === "" ? t("dock.title") : title}</span>
         <span className="sr-only">{t(`dock.${state}`)}</span>
       </h2>
+      {badge}
       <button type="button" onClick={() => onSize(full ? "side" : "full")} aria-pressed={full} aria-label={t(full ? "dock.shrink" : "dock.expand")} title={t(full ? "dock.shrink" : "dock.expand")} className={BTN}>
         {full ? <Minimize2 size={16} aria-hidden /> : <Maximize2 size={16} aria-hidden />}
       </button>

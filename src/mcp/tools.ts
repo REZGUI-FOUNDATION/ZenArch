@@ -89,7 +89,7 @@ export function makeTools(home: string, version: string, chatSession?: string): 
     {
       name: "zenarch_agents",
       title: "Agent register",
-      description: "Every agent ZenArch can see (interactive sessions and agent-company agents), with its heartbeat (live, quiet or gone, from its last signal) and the number of ready tasks in its queue. Read only.",
+      description: "Every agent ZenArch can see (interactive sessions and agent-company agents), with its heartbeat (live, quiet, unknown or gone: unknown when no end signal came and it went quiet, gone only after an end signal; from its last signal) and the number of ready tasks in its queue. Read only.",
       inputSchema: schema({}),
       annotations: READ_ONLY,
       run(args) {

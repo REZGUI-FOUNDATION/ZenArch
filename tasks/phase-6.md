@@ -168,8 +168,8 @@ Seven additions from an outside review, and the release checks. Goes out in 0.2.
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
 | P6-150 | Design: honest status (protection level, unknown, numbers, reliability score, adapter certification, phase 9 split, replay) | design | ✅ done | any | - | [design](../docs/design/P6-150-honest-status.md) |
-| P6-151 | The protection level of each session, from the hooks seen in its journal, on the row, the chat and the map | feat | 🟢 ready | any | P6-150 | [design](../docs/design/P6-150-honest-status.md) |
-| P6-152 | Unknown instead of gone when no end signal came; the map, the counts and the Sessions order follow | feat | 🟢 ready | any | P6-150 | [design](../docs/design/P6-150-honest-status.md) |
+| P6-151 | The protection level of each session, from the hooks seen in its journal, on the row, the chat and the map | feat | ✅ done | any | P6-150 | [design](../docs/design/P6-150-honest-status.md) |
+| P6-152 | Unknown instead of gone when no end signal came; the map, the counts and the Sessions order follow | feat | ✅ done | any | P6-150 | [design](../docs/design/P6-150-honest-status.md) |
 | P6-153 | A reliability score for each agent and role from receipts and proof, in the Agents tab | feat | 🟢 ready | any | P6-150 | [design](../docs/design/P6-150-honest-status.md) |
 | P6-154 | Adapter certification: the level in each manifest, the kit, and the CI check | feat | 🟢 ready | any | P6-150 | [design](../docs/design/P6-150-honest-status.md) |
 | P6-155 | ZenArch numbers on the Health page and `zenarch metrics`, made by a script | feat | ✅ done | any | P6-150 | [design](../docs/design/P6-150-honest-status.md) |
