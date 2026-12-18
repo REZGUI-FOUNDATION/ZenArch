@@ -8,6 +8,7 @@
 // `permissionModePending` means for the human. Both stay out until a recording shows them.
 
 import type { AgentRow, AgentSnapshot } from "../../core/agents.ts";
+import { redact } from "../../sensors/secrets.mjs";
 
 export interface OpenClawSession {
   key: string;
@@ -27,9 +28,10 @@ function obj(value: unknown): Raw | undefined {
   return typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Raw) : undefined;
 }
 
+/** A kept string, with any secret in it masked: display names and labels are free text a person or a tool wrote. */
 function text(raw: Raw, key: string): string | undefined {
   const v = raw[key];
-  return typeof v === "string" && v.trim() !== "" ? v : undefined;
+  return typeof v === "string" && v.trim() !== "" ? redact(v).text : undefined;
 }
 
 /** One session row, or undefined when the key is missing. Unknown fields are dropped. */
@@ -68,6 +70,6 @@ export function sessionRow(session: OpenClawSession): AgentRow {
 /** The snapshot of one gateway from its raw `sessions.list` payload. No approvals are read yet. */
 export function toSnapshot(gateway: { id: string; name?: string }, sessionsPayload: unknown): AgentSnapshot {
   const snapshot: AgentSnapshot = { company: gateway.id, agents: pickSessions(sessionsPayload).map(sessionRow), pendingApprovals: 0 };
-  if (gateway.name !== undefined) snapshot.companyName = gateway.name;
+  if (gateway.name !== undefined) snapshot.companyName = redact(gateway.name).text;
   return snapshot;
 }

@@ -34,3 +34,13 @@ describe("OpenClaw normalizer (P5-021)", () => {
     assert.equal(pickSession({ key: "k", displayName: "x".repeat(500) })?.name.length, 120);
   });
 });
+
+describe("secrets in free text", () => {
+  it("a secret in a session's display name or label never reaches the snapshot", () => {
+    const token = "ghp_" + "B".repeat(36);
+    const snap = toSnapshot({ id: "g", name: `gw ${token}` }, { sessions: [{ key: "s1", displayName: `Chat ${token}`, label: `L ${token}` }, { key: "s2", label: `only label ${token}` }] });
+    const text = JSON.stringify(snap);
+    assert.equal(text.includes(token), false);
+    assert.match(text, /REDACTED:github-token/);
+  });
+});
