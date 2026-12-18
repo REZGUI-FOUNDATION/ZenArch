@@ -193,6 +193,13 @@ body { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
   .chat-fab:active { transform: scale(0.97); }
   .chat-fab[data-on="false"] { opacity: 0; transform: scale(0.9); visibility: hidden; pointer-events: none; transition: opacity 150ms ease-out, transform 150ms ease-out, visibility 0s 150ms; }
   .chat-panel[data-instant="true"], .chat-fab[data-instant="true"] { transition: none; }
+  /* P6-163: below 900 px the side panel is a drawer over a dimmed page; a tap on the page folds it. Opacity only. */
+  .chat-scrim {
+    position: fixed; inset: 0; z-index: 39; background: rgb(0 0 0 / 0.32);
+    transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1);
+    @starting-style { opacity: 0; }
+  }
+  .chat-scrim[data-instant="true"] { transition: none; }
   @media (prefers-reduced-motion: reduce) {
     .chat-panel, .chat-fab { transition: opacity 150ms ease-out, visibility 0s; }
     .chat-panel[data-size="min"], .chat-fab[data-on="false"] { transform: none; transition: opacity 150ms ease-out, visibility 0s 150ms; }

@@ -1,7 +1,7 @@
 // The chat in three sizes (P6-135): the first size, what a key does, the unread count and the saved size.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { SIDE_MIN_WIDTH, dockState, escapeSize, expandSize, isChatKey, parseChatSize, sizeNow, toggleSize, unreadSince } from "../ui/src/lib/chat-size.ts";
+import { SIDE_MIN_WIDTH, dockState, escapeSize, expandSize, isChatKey, parseChatSize, shownSize, sizeNow, toggleSize, unreadSince } from "../ui/src/lib/chat-size.ts";
 import { dockAr, dockEn } from "../ui/src/lib/i18n-dock.ts";
 import { parsePrefs } from "../ui/src/lib/prefs.ts";
 import { SHORTCUTS } from "../ui/src/lib/welcome.ts";
@@ -63,4 +63,12 @@ test("the saved size: only the three sizes are read, anything else is as if unse
 test("every dock text exists in English and Arabic", () => {
   assert.deepEqual(Object.keys(dockAr).sort(), Object.keys(dockEn).sort());
   for (const v of [...Object.values(dockEn), ...Object.values(dockAr)]) assert.ok(v.trim() !== "");
+});
+
+test("narrow window (P6-163): the side panel is a drawer, folded until opened; the saved size and other sizes stay", () => {
+  assert.equal(shownSize("side", true, true), "min", "below 900 px a shut drawer never covers the page");
+  assert.equal(shownSize("side", true, false), "side", "opened by the person");
+  assert.equal(shownSize("side", false, true), "side", "a wide window makes room and shows its panel");
+  assert.equal(shownSize("full", true, true), "full");
+  assert.equal(shownSize("min", true, false), "min");
 });
