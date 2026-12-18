@@ -212,3 +212,11 @@ describe("the doors", () => {
 it("the quiet limit of the numbers is the register's", () => {
   assert.equal(QUIET_LIMIT_MS, QUIET_MS);
 });
+
+describe("the words of unknown time (board 18/12/2026)", () => {
+  it("a share of session time over sessions, never \"0 of N cases\"", () => {
+    const text = valueText({ id: "unknown-time", state: "ok", cases: 142, value: 0.98, unit: "share" });
+    assert.equal(text, "98 % of session time is unknown, over 142 sessions");
+    assert.equal(valueText({ id: "repair-success", state: "ok", cases: 6, value: 0.5, unit: "share", counted: 3 }), "50 % (3 of 6 cases)");
+  });
+});

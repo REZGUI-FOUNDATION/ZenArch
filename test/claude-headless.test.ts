@@ -23,6 +23,18 @@ test("the argument list: stream-json, resume, mode, the permission tool, and a p
   assert.deepEqual(cfg.mcpServers["zenarch_permission"]?.args, ["cli.ts", "mcp", "--permission", "--home", "/h"]);
 });
 
+test("a chat run also gets ZenArch's own read tools: the read server in the same config, allowed with no card, strict config kept", () => {
+  const cfg = JSON.parse(permissionConfig("node", "cli.ts", "/h", { A: "1" })) as { mcpServers: Record<string, { command: string; args: string[]; env: Record<string, string> }> };
+  assert.deepEqual(Object.keys(cfg.mcpServers).sort(), ["zenarch", "zenarch_permission"]);
+  assert.equal(cfg.mcpServers["zenarch"]?.command, "node");
+  assert.deepEqual(cfg.mcpServers["zenarch"]?.args, ["cli.ts", "mcp", "--home", "/h"]);
+  assert.deepEqual(cfg.mcpServers["zenarch"]?.env, { ZENARCH_HOME: "/h", ZENARCH_CHAT: "0" }, "never a channel, so no write tool");
+  const a = runArgs({ prompt: "hi", mcpConfig: "{}" });
+  assert.equal(a[a.indexOf("--allowedTools") + 1], "mcp__zenarch");
+  assert.ok(a[a.indexOf("--allowedTools") + 2]?.startsWith("--") && a[a.indexOf("--mcp-config") + 2] === "--strict-mcp-config", "a list flag is never followed by the prompt");
+  assert.ok(!runArgs({ prompt: "hi" }).includes("--allowedTools"), "no read server, no allow");
+});
+
 test("the environment: no Claude Code or Anthropic variable, the Git Bash path kept, the hook told to stand aside", () => {
   const env = runEnv({ PATH: "/bin", CLAUDECODE: "1", CLAUDE_CODE_ENTRYPOINT: "cli", ANTHROPIC_API_KEY: "k", ANTHROPIC_BASE_URL: "http://x", CLAUDE_CODE_GIT_BASH_PATH: "C:/git/bash.exe" }, "/home/z");
   assert.deepEqual(Object.keys(env).sort(), ["CLAUDE_CODE_GIT_BASH_PATH", "PATH", "ZENARCH_DECIDE_WAIT_MS", "ZENARCH_HOME"]);

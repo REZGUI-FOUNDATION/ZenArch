@@ -119,6 +119,18 @@ describe("quotaCell", () => {
     assert.deepEqual(q, { recorded: true, ts: "t", fiveHourPct: 10 });
     assert.equal(quotaCell({ ts: "t", rate_limits: {} }).recorded, false);
   });
+  test("a window whose reset time has passed shows no old percent, only its reset time (board 18/12/2026)", () => {
+    // Read at 16:04, the 5-hour window reset at 16:10; three hours later there is no newer reading.
+    const raw = { ts: "2026-12-18T16:04:00.000Z", rate_limits: { five_hour: { used_percentage: 62, resets_at: Date.parse("2026-12-18T16:10:00.000Z") / 1000 }, seven_day: { used_percentage: 47, resets_at: Date.parse("2026-12-22T09:00:00.000Z") / 1000 } } };
+    const q = quotaCell(raw, new Date("2026-12-18T19:10:00.000Z"));
+    assert.deepEqual(q, { recorded: true, ts: raw.ts, sevenDayPct: 47, fiveHourResetsAt: "2026-12-18T16:10:00.000Z", sevenDayResetsAt: "2026-12-22T09:00:00.000Z" });
+    assert.equal((quotaCell(raw, new Date("2026-12-18T16:05:00.000Z")) as { fiveHourPct?: number }).fiveHourPct, 62, "before the reset the figure holds");
+    const both = quotaCell(raw, new Date("2026-12-23T00:00:00.000Z"));
+    assert.equal(both.recorded, true, "both windows past: still recorded, with their reset times");
+    const md = sitrepMarkdown(buildSitrep([], { from: at(0), to: new Date("2026-12-18T19:10:00.000Z"), rateLimits: raw }));
+    assert.match(md, /5-hour reset at 2026-12-18T16:10:00.000Z; no newer reading yet/);
+    assert.doesNotMatch(md, /5-hour 62%/);
+  });
   test("buildSitrep passes it through", () => {
     assert.equal(buildSitrep([], { from: at(0), to: at(1), rateLimits: { ts: "t", rate_limits: { seven_day: { used_percentage: 3 } } } }).quota.recorded, true);
   });

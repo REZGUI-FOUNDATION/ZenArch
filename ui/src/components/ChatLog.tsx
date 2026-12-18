@@ -14,6 +14,8 @@ import { Markdown } from "./Markdown.tsx";
 import { WaitingMark } from "./WaitingMark.tsx";
 import { Decisions } from "./Decisions.tsx";
 import type { Decision } from "../lib/decisions.ts";
+import { WorkStatus } from "./WorkStatus.tsx";
+import type { Activity } from "../lib/work-status.ts";
 
 export interface Failed { text: string }
 
@@ -42,6 +44,8 @@ interface Props {
   why?: { text: string; action?: { label: string; run: () => void } } | undefined;
   /** The permission requests of the reply that runs (P6-163): their cards, answered here, and the way to Needs you. */
   asks?: { list: Decision[]; onNeeds: () => void } | undefined;
+  /** Headless Claude: what it is doing now and when it last gave a sign (P6-163). The line replaces the timed "slow" words. */
+  work?: { activity: Activity | undefined; heardAt: number | undefined } | undefined;
 }
 
 const ICON = "grid size-10 place-items-center rounded-md text-stone outline-offset-0 hover:bg-ink/5 hover:text-ink focus-visible:outline-2";
@@ -99,7 +103,9 @@ function Bubble({ t, lang, m, sender, action }: { t: T; lang: Lang; m: ChatMessa
   );
 }
 
-export function ChatLog({ t, lang, scope, messages, senderOut, waiting, streaming, failed, onRetry, onEdit, fill = false, starters, actions, tail, why, asks }: Props) {
+export function ChatLog({ t, lang, scope, messages, senderOut, waiting, streaming, failed, onRetry, onEdit, fill = false, starters, actions, tail, why, work, asks }: Props) {
+  // A permission wait says so with its button; otherwise headless Claude says what it is doing.
+  const live = work !== undefined && why === undefined ? <WorkStatus t={t} activity={work.activity} heardAt={work.heardAt} /> : undefined;
   const list = useRef<HTMLOListElement>(null);
   const [away, setAway] = useState(false);
   const toEnd = (): void => { const el = list.current; if (el) el.scrollTop = el.scrollHeight; setAway(false); };
@@ -120,7 +126,7 @@ export function ChatLog({ t, lang, scope, messages, senderOut, waiting, streamin
         {streaming !== undefined && (
           <li className="flex flex-col items-start">
             <span className="text-xs text-stone">{senderOut}</span>
-            {streaming === "" ? <Dots t={t} why={why} /> : <div data-md dir="auto" className="w-full break-words text-sm"><Markdown text={streaming} t={t} /></div>}
+            {streaming === "" ? live ?? <Dots t={t} why={why} /> : <><div data-md dir="auto" className="w-full break-words text-sm"><Markdown text={streaming} t={t} /></div>{live}</>}
           </li>
         )}
         {asks !== undefined && asks.list.length > 0 && (

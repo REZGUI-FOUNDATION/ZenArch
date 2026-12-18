@@ -63,7 +63,9 @@ const settingsText = (f, re) =>
 const same = (a, b) => isInside(a, b) && isInside(b, a);
 const isRoot = (p, home) => {
   const t = p.replace(/\/(\*|\.\*)$/, "") || "/";
-  return t === "/" || /^[a-z]:\/$/i.test(t) || same(t, normPath(home, "/", home));
+  // #787: `C:/*` strips to `c:`, so the slash is optional. Bash turns an unquoted `C:\*` into `C:*`, which normPath
+  // reads as relative (`<cwd>/C:*`); a Windows name never holds `:`, so that last part can only be a drive.
+  return t === "/" || /^[a-z]:\/?$/i.test(t) || /\/[a-z]:\*?$/i.test(t) || same(t, normPath(home, "/", home));
 };
 
 /**

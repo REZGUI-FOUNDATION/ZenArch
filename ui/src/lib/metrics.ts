@@ -48,6 +48,7 @@ export function valueWords(m: Metric, t: T): string {
 /** The small line under it: the count of cases, and for a share what counted. Empty when nothing was counted or known. */
 export function casesWords(m: Metric, t: T): string {
   if (m.state === "not-available" || (m.state === "not-run" && m.cases === 0)) return "";
-  const cases = t("metrics.cases", { n: m.cases });
+  // Unknown time is a share of time, not "X of Y cases": each case is one session.
+  const cases = t(m.id === "unknown-time" ? "metrics.sessions" : "metrics.cases", { n: m.cases });
   return m.state === "ok" && m.unit === "share" && m.counted !== undefined ? `${t("metrics.of", { counted: m.counted, cases: m.cases })} · ${cases}` : cases;
 }

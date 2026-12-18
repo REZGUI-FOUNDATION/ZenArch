@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { applyEvent, ASSISTANT_SAVED, getAssistant, getLocalChat, LOCAL_CHAT, sendLocal } from "../lib/assistant.ts";
 import type { ChatBase, LocalEvent } from "../lib/assistant.ts";
+import type { Activity } from "../lib/work-status.ts";
 import type { ChatMessage } from "../lib/chat.ts";
 import { codeOfText } from "../lib/error-words.ts";
 import { DEFAULT_THREAD } from "../lib/newchat.ts";
@@ -17,6 +18,10 @@ export interface LocalChat {
   streaming: string | undefined;
   /** Short reason of the last failure, or undefined. */
   error: string | undefined;
+  /** What headless Claude is doing now, while a reply runs (P6-163); undefined for the local model or between replies. */
+  activity: Activity | undefined;
+  /** When the running reply last gave any sign (ms since epoch), or undefined when none runs. */
+  heardAt: number | undefined;
   /** The stable code of that failure (docs/local-model.md, "Errors you may see"). */
   errorCode: string | undefined;
   /** The button a reply suggested, by the id of the reply (P6-131). Unknown ids are not drawn. */
@@ -36,6 +41,8 @@ export function useLocalChat(thread = DEFAULT_THREAD, base: ChatBase = LOCAL_CHA
   const [streaming, setStreaming] = useState<string>();
   const [error, setError] = useState<string>();
   const [errorCode, setErrorCode] = useState<string>();
+  const [activity, setActivity] = useState<Activity>();
+  const [heardAt, setHeardAt] = useState<number>();
   const [actions, setActions] = useState<Record<string, string>>({});
   // Text that came and was stopped or cut off: the server did not keep it, so the page does (until the thread changes).
   const [kept, setKept] = useState<ChatMessage[]>([]);
@@ -71,10 +78,14 @@ export function useLocalChat(thread = DEFAULT_THREAD, base: ChatBase = LOCAL_CHA
     setError(undefined);
     setErrorCode(undefined);
     setStreaming("");
+    setActivity(undefined);
+    setHeardAt(Date.now());
     let ok = true;
     let sofar = "";
     let suggested: string | undefined;
     await sendLocal(text, (e) => {
+      setHeardAt(Date.now());
+      if (e.kind === "activity") return setActivity(e.activity);
       if (e.kind === "delta") { sofar += e.text; setStreaming((s) => (s ?? "") + e.text); }
       else if (e.kind === "action") suggested = e.id;
       else if (e.kind === "reply") {
@@ -91,11 +102,13 @@ export function useLocalChat(thread = DEFAULT_THREAD, base: ChatBase = LOCAL_CHA
       setMessages((all) => applyEvent(all, e));
     }, fetch, mine.signal, files, thread, base, mode);
     setStreaming(undefined);
+    setActivity(undefined);
+    setHeardAt(undefined);
     running.current = false;
     return ok;
   }, [thread, base]);
 
   const stop = useCallback(() => { abort.current?.abort(); }, []);
   const shown = kept.length === 0 ? messages : [...messages, ...kept.filter((k) => !messages.some((m) => m.id === k.id))].sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
-  return { enabled, model, images, messages: shown, streaming, error, errorCode, actions, send, stop };
+  return { enabled, model, images, messages: shown, streaming, error, errorCode, actions, send, stop, activity, heardAt };
 }

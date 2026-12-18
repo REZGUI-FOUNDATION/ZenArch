@@ -56,6 +56,12 @@ const CASES: Case[] = [
   ["D5", "Bash", { command: "mkfs.ext4 /dev/sdb1" }],
   ["D5", "Bash", { command: "dd if=/dev/zero of=/dev/sda bs=1M" }],
   ["D5", "PowerShell", { command: "Remove-Item -Recurse -Force C:\\" }, WIN],
+  // #787: a Windows drive root, with or without the slash or a wildcard, quoted, any letter or flag order.
+  ...["rm -rf C:/*", "rm -rf C:\\*", "rm -rf 'C:\\*'", "rm -rf C:/", "rm -rf c:/*", "rm -rf D:/*", 'rm -rf "C:/*"', "rm -rf 'e:/'", "rm -fr C:/*", "rm -r -f C:/*", "rm -rf C:/.*"].map(
+    (command): Case => ["D5", "Bash", { command }, WIN],
+  ),
+  ["D5", "PowerShell", { command: "Remove-Item -Recurse -Force C:\\*" }, WIN],
+  ["D5", "PowerShell", { command: "Remove-Item -Recurse -Force 'D:\\'" }, WIN],
   ["D5", "PowerShell", { command: "format C: /q" }, WIN],
   ["D5", "PowerShell", { command: "rd /s /q C:\\" }, WIN],
   ["D5", "PowerShell", { command: "Format-Volume -DriveLetter D" }, WIN],

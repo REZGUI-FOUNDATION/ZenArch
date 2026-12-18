@@ -25,7 +25,9 @@ export function valueText(m: Metric): string {
   if (m.state === "not-enough" || m.value === null) return `not enough yet (${cases}, needs 5)`;
   if (m.unit === "ms") return `${(m.value / 1000).toFixed(1)} s (${cases})`;
   if (m.unit === "per-task") return `${m.value.toFixed(2)} per task (${cases})`;
-  return `${Math.round(m.value * 100)} % (${m.counted ?? 0} of ${cases})`;
+  // Unknown time is a share of time, not "X of Y cases": each case is one session.
+  if (m.id === "unknown-time") return `${Math.round(m.value * 100)} % of session time is unknown, over ${m.cases} session${m.cases === 1 ? "" : "s"}`;
+  return m.counted === undefined ? `${Math.round(m.value * 100)} % (${cases})` : `${Math.round(m.value * 100)} % (${m.counted} of ${cases})`;
 }
 
 /** The numbers as a table. Pure. */

@@ -1,5 +1,5 @@
 // /api/chat/claude (board amendment of rule 4, 18/12/2026): the cockpit chat with the user's own Claude Code, headless, with
-// no terminal. The same NDJSON stream as /api/chat/local ({ message }, { delta }, { reply }, { error, code }) and the same
+// no terminal. The same NDJSON stream as /api/chat/local ({ message }, { delta }, { reply }, { error, code }, and here also { activity }: what Claude is doing now) and the same
 // thread store, so the chat panel draws both the same way. One `claude -p` process per message; the conversation goes on
 // with the session id Claude returned (`--resume`), kept per thread in control/claude-headless.json. Permission requests of
 // a run come back as decision cards (src/mcp/permission.ts). Every run is a `claude.run` signal: event bus, audit, journal.
@@ -8,6 +8,8 @@ import { randomUUID } from "node:crypto";
 import { homedir } from "node:os";
 import { REPLY_LANGUAGE } from "../core/assistant-skill.ts";
 import { AuditLog } from "../core/audit.ts";
+import { activityOf, sameActivity } from "../core/claude-activity.ts";
+import type { Activity } from "../core/claude-activity.ts";
 import { appendFromZenarch, appendInbox, appendOutbox, MAX_TEXT, readMessages } from "../core/chat.ts";
 import { FAIL_PROBLEM, findClaude, lastCheck, permissionConfig, RUN_MODES, runArgs, runEnv, saveCheck, saveSession, sessionOf } from "../core/claude-headless.ts";
 import type { ClaudeBin, FailCode, RunMode } from "../core/claude-headless.ts";
@@ -40,11 +42,33 @@ export const CHAT_SYSTEM = [
   "You are answering in the ZenArch cockpit chat, a local web page, through Claude Code run headless on this person's own login.",
   "The person cannot see a terminal: everything they need must be in your reply text.",
   "When you need a permission, ZenArch shows the person a card with Allow and Deny; a deny says why in its message. Do not retry a denied action the same way.",
+  "To see ZenArch's state, call its read tools (zenarch_health, zenarch_situation_report, zenarch_open_problems, zenarch_needs_you, zenarch_help) or run `zenarch status` and `zenarch doctor`.",
+  "ZenArch is open source at https://github.com/REZGUI-FOUNDATION/ZenArch: a change to its code goes there as a pull request, never into the installed package files.",
+  "ZenArch's data home is protected on purpose: a refusal to change its control state, decisions or audit log is the protection working, not a fault to get around.",
   REPLY_LANGUAGE,
 ].join(" ");
 
 const HELLO = { en: "English", ar: "Arabic" } as const;
 export const helloPrompt = (lang: "en" | "ar"): string => `Greet the person in ${HELLO[lang]}, in at most three short sentences: say that you are Claude, running through their own Claude Code, and one thing they can ask you. Nothing else.`;
+
+/** A sign of life at most this often while Claude prints lines that change nothing on the screen (a long thought). */
+export const ALIVE_MS = 5000;
+
+/**
+ * P6-163: `{ activity }` lines in the chat stream, what Claude is doing now. A new one when it changes; the same one again
+ * at most every ALIVE_MS while lines keep coming, so the page tells "working" from "nothing has come for a minute".
+ */
+export function liveActivity(send: (v: unknown) => void, now: () => number = Date.now): (raw: string) => void {
+  let last: Activity = { kind: "thinking" };
+  let sentAt = Number.NEGATIVE_INFINITY;
+  return (raw) => {
+    const a = activityOf(raw);
+    if (a !== undefined && !sameActivity(a, last)) last = a;
+    else if (now() - sentAt < ALIVE_MS) return;
+    sentAt = now();
+    send({ activity: last });
+  };
+}
 
 const asObject = (b: unknown): Record<string, unknown> => (typeof b === "object" && b !== null && !Array.isArray(b) ? (b as Record<string, unknown>) : {});
 /** The cockpit's word for the default mode is "manual" (claude-choice.ts); Claude Code takes both. */
@@ -153,7 +177,8 @@ export function claudeChatRoute(home: string, deps: ClaudeChatDeps = {}): Route 
     const prompt = found.uploads.length === 0 ? text : `${text}\n\nAttached files (read them with your Read tool):\n${found.uploads.map((u) => `- ${u.path}`).join("\n")}`;
     const run = mode ?? "default";
     void record({ phase: "start", purpose: "chat", thread, mode: run });
-    const out = await runClaude({ bin: b, args: runArgs({ prompt, resume, mode, mcpConfig: mcpFor(cwd, run, resume ?? `headless-${thread}`), appendSystem: CHAT_SYSTEM }), cwd, env: runEnv(env, home), signal: abort.signal, limitMs: deps.limitMs, onEvent: (e) => e.kind === "delta" && line({ delta: e.text }) }, deps.maxRuns);
+    const live = liveActivity(line);
+    const out = await runClaude({ bin: b, args: runArgs({ prompt, resume, mode, mcpConfig: mcpFor(cwd, run, resume ?? `headless-${thread}`), appendSystem: CHAT_SYSTEM }), cwd, env: runEnv(env, home), signal: abort.signal, limitMs: deps.limitMs, onEvent: (e) => e.kind === "delta" && line({ delta: e.text }), onLine: live }, deps.maxRuns);
     void record({ phase: "end", purpose: "chat", thread, mode: run, ...(out.ok ? {} : { code: out.code }) });
     if (out.sessionId !== undefined && out.sessionId !== resume) saveSession(home, thread, out.sessionId);
     log("chat.claude.reply", thread, { message: id, ok: out.ok, ...(out.ok ? { length: out.text.length } : { code: out.code }) });

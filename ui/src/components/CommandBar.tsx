@@ -29,8 +29,7 @@ import { AttachButton, MicButton } from "./ComposerButtons.tsx";
 import { ComposerFooter } from "./ComposerFooter.tsx";
 import { ModelPicker } from "./ModelPicker.tsx";
 import { ModeMenu } from "./ModeMenu.tsx";
-import { readChoice, saveMode } from "../lib/claude-choice.ts";
-import type { Mode } from "../lib/claude-choice.ts";
+import { useChatMode } from "../hooks/useChatMode.ts";
 import { ChatError } from "./ChatError.tsx";
 import { GatewayOffer } from "./GatewayOffer.tsx";
 import { WaitingMark } from "./WaitingMark.tsx";
@@ -55,8 +54,7 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   // The permission mode for new Claude chats (P1-046), shared by the footer and the + menu.
-  const [mode, setModeState] = useState<Mode | undefined>(() => readChoice().mode);
-  const setMode = (m: Mode | undefined): void => { setModeState(m); saveMode(m); };
+  const [mode, setMode] = useChatMode();
   const [failed, setFailed] = useState<(Failed & { key: string }) | undefined>();
   useEffect(() => { setText(getDraft(key)); setError(undefined); }, [key]);
   const textRef = useRef(text);
@@ -126,7 +124,7 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
       <ChatHeader t={t} title={title} size={size} state={dockState({ capable, quick, down: isLocal && !headless && watch?.watch?.state === "down" })} onSize={onSize} {...(badge !== undefined ? { badge } : {})} />
       {drag && <p role="status" className="px-4 pt-1 text-xs text-torii">{t("attach.drop")}</p>}
       {capable ? (
-        <ChatLog t={t} lang={lang} scope={key} messages={messages} senderOut={sender} waiting={waiting} streaming={isLocal ? local.streaming : undefined} why={why} asks={asks.length > 0 ? { list: asks, onNeeds: () => { location.hash = "needs"; } } : undefined} fill={wide ? "wide" : true} starters={{ keys: starterKeys, onPick: (text) => void submit(text) }} actions={isLocal ? local.actions : undefined}
+        <ChatLog t={t} lang={lang} scope={key} messages={messages} senderOut={sender} waiting={waiting} streaming={isLocal ? local.streaming : undefined} why={why} work={headless ? { activity: local.activity, heardAt: local.heardAt } : undefined} asks={asks.length > 0 ? { list: asks, onNeeds: () => { location.hash = "needs"; } } : undefined} fill={wide ? "wide" : true} starters={{ keys: starterKeys, onPick: (text) => void submit(text) }} actions={isLocal ? local.actions : undefined}
           tail={isLocal && !headless && watch !== undefined && (offerNow(watch) !== undefined || watch.watch?.switched !== undefined) ? <GatewayOffer t={t} view={watch} from={saved.gateways.find((g) => g.id === watch.watch?.gatewayId)?.name ?? ""} /> : undefined}
           failed={here} onRetry={() => void submit(here?.text ?? "")} onEdit={() => { if (here) { edit(here.text); setFailed(undefined); } }} />
       ) : (
