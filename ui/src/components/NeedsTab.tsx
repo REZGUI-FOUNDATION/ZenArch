@@ -11,7 +11,7 @@ import { duration } from "../lib/format.ts";
 import type { Lang, T } from "../lib/i18n.ts";
 import { follow, inbox, inboxKey, stepFrom } from "../lib/inbox.ts";
 import type { Entry } from "../lib/inbox.ts";
-import { toAsks, withoutCarded } from "../lib/needs.ts";
+import { boardWait, toAsks, withoutCarded } from "../lib/needs.ts";
 import { splitMuted } from "../lib/pins.ts";
 import type { Pins } from "../lib/pins.ts";
 import { waited } from "../lib/stream.ts";
@@ -22,6 +22,7 @@ import { DecisionCard } from "./Decisions.tsx";
 import { AskCard, reasonText } from "./NeedsYou.tsx";
 import { RiskMark } from "./RiskMark.tsx";
 import { Shape } from "./Status.tsx";
+import { useAgentsRepo } from "../hooks/useAgentsRepo.ts";
 
 const titleOf = (e: Entry, t: T) => (e.type === "decision" ? t("decision.title", { tool: e.d.tool }) : reasonText(e.ask, t));
 const whoOf = (e: Entry, t: T) => (e.type === "decision" ? (project(e.d.cwd) ?? t("decision.fromSession")) : e.ask.who);
@@ -29,8 +30,9 @@ const whoOf = (e: Entry, t: T) => (e.type === "decision" ? (project(e.d.cwd) ?? 
 export function NeedsTab({ s, live, t, lang, pins }: { s: Sitrep; live: LiveState; t: T; lang: Lang; pins: Pins }) {
   const now = useNow(1000);
   const decisions = live.decisions ?? [];
-  const asks = splitMuted(withoutCarded(toAsks(s), decisions), pins.muted).shown;
-  const list = inbox(decisions, asks, now, (a) => (a.item ? waited(a.item, live, now).ms : a.step?.waitingMs));
+  const { repos } = useAgentsRepo();
+  const asks = splitMuted(withoutCarded(toAsks(s, repos), decisions), pins.muted).shown;
+  const list = inbox(decisions, asks, now, (a) => (a.item ? waited(a.item, live, now).ms : a.step?.waitingMs ?? boardWait(a, now)));
   const [sel, setSel] = useState<string>();
   const before = useRef<Entry[]>([]);
   const cur = sel === undefined ? list[0]?.key : follow(before.current, list, sel); // until the human picks, the oldest
@@ -105,7 +107,7 @@ export function NeedsTab({ s, live, t, lang, pins }: { s: Sitrep; live: LiveStat
           ) : (
             <>
               <ul><AskCard ask={picked.ask} t={t} lang={lang} live={live} now={now} pins={pins} /></ul>
-              {picked.ask.step === undefined && <p className="text-xs text-stone">{t("inbox.answerThere")}</p>}
+              {picked.ask.step === undefined && <p className="text-xs text-stone">{t(picked.ask.board === undefined ? "inbox.answerThere" : "needs.board.where")}</p>}
             </>
           )}
         </div>

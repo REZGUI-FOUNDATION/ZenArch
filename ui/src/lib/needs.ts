@@ -1,6 +1,7 @@
 // The "Needs you" column: the human's single inbox (layout A). Sessions that wait, oldest first,
 // then agents and companies whose approvals wait. Pure.
 import type { HumanStep, NeedsYouItem, Sitrep } from "./api.ts";
+import type { RepoView } from "./agents-repo.ts";
 import type { Decision } from "./decisions.ts";
 
 export interface Ask {
@@ -9,7 +10,7 @@ export interface Ask {
   who: string;
   /** Model or short session id; the company for an agent. */
   where?: string;
-  reason: NeedsYouItem["reason"] | "approval" | "approvals" | "step";
+  reason: NeedsYouItem["reason"] | "approval" | "approvals" | "step" | "board-issue";
   /** Number of approvals for a company line. */
   n?: number;
   /** Source and company of an agent or company line. */
@@ -20,6 +21,8 @@ export interface Ask {
   item?: NeedsYouItem;
   /** A human step of a task (P3-053): answered on its card with Done or Can't do. */
   step?: HumanStep;
+  /** An open needs-board Issue of a shared agents repo (P5-055): answered on GitHub only. */
+  board?: { repo: string; number: number; url: string; author: string; createdAt: string };
 }
 
 const isStep = (v: unknown): v is HumanStep => {
@@ -27,7 +30,18 @@ const isStep = (v: unknown): v is HumanStep => {
   return ["task", "title", "step", "text", "since"].every((k) => typeof o[k] === "string") && typeof o["waitingMs"] === "number" && typeof o["asked"] === "object" && o["asked"] !== null;
 };
 
-export function toAsks(s: Sitrep): Ask[] {
+/** The open needs-board Issues of the shared agents repos as asks. Local PC page only: the phone, the assistant and the alerts never get them. */
+export function boardAsks(repos: readonly RepoView[] | undefined): Ask[] {
+  return (repos ?? []).flatMap((r) => r.needsBoard.map((i): Ask => ({ key: `b:${r.repo}#${i.number}`, who: i.title, where: `${r.repo}#${i.number}`, reason: "board-issue", board: { repo: r.repo, number: i.number, url: i.url, author: i.author, createdAt: i.createdAt } })));
+}
+
+/** How long a board Issue has waited, from its creation; undefined for any other ask. */
+export function boardWait(ask: Ask, now: number): number | undefined {
+  const since = ask.board === undefined ? NaN : Date.parse(ask.board.createdAt);
+  return Number.isFinite(since) ? Math.max(0, now - since) : undefined;
+}
+
+export function toAsks(s: Sitrep, repos?: readonly RepoView[]): Ask[] {
   const asks: Ask[] = s.needsYou.map((item) => {
     const ask: Ask = { key: `s:${item.session}`, who: item.project ?? item.session.slice(0, 8), where: item.session.slice(0, 8), reason: item.reason, item };
     if (item.tool !== undefined) ask.tool = item.tool;
@@ -46,7 +60,7 @@ export function toAsks(s: Sitrep): Ask[] {
     }
     if (c.pendingApprovals > 0) asks.push({ key: `c:${c.source}:${c.company}`, who: company, reason: "approvals", n: c.pendingApprovals, company: `${c.source}:${c.company}` });
   }
-  return asks;
+  return [...asks, ...boardAsks(repos)];
 }
 
 /**
@@ -70,6 +84,6 @@ export function withoutCarded(asks: readonly Ask[], decisions: readonly Decision
 }
 
 /** Everything that waits for the human: session asks, every pending company approval and every decision card. */
-export function waitingCount(s: Sitrep, decisions: readonly Decision[] = []): number {
-  return askCount(withoutCarded(toAsks(s), decisions)) + decisions.length;
+export function waitingCount(s: Sitrep, decisions: readonly Decision[] = [], repos?: readonly RepoView[]): number {
+  return askCount(withoutCarded(toAsks(s, repos), decisions)) + decisions.length;
 }

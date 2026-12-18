@@ -30,18 +30,20 @@ import { oldestWait, tally } from "../lib/tiles.ts";
 import { Welcome } from "./Welcome.tsx";
 import { isFirstRun } from "../lib/welcome.ts";
 import { StatTiles } from "./StatTiles.tsx";
+import { useAgentsRepo } from "../hooks/useAgentsRepo.ts";
 
 interface Props { s: Sitrep; live: Live; now: number; t: T; lang: Lang; level: Level; assistant: Assistant | undefined; onAssistant: (a: Assistant) => void; pins: Pins; /** The sessions with a live chat, for the lists (the chat itself lives above the tabs, P6-135). */ chatLive: ReadonlySet<string>; /** The selected session and how to select one. */ picked: string | undefined; onPick: (id: string | undefined) => void; /** False on a paired phone: its listener has no chat routes (P6-005). */ canChat?: boolean }
 
 export function Command({ s, live, now, t, lang, level, pins, chatLive, picked, onPick, canChat = true }: Props) {
   const register = useRegister(s.to);
+  const { repos } = useAgentsRepo();
   const rows = pinFirst(toRows(s, register), pins.pinned, (r) => r.session);
   // A live session can be selected before the situation report lists it (a session just started).
   const selected = picked;
   const pick = { live: chatLive, ...(selected !== undefined ? { selected } : {}), onSelect: onPick };
   // The chat is above every tab (ChatDock): this page only says when there is none.
   const bar = !canChat ? <p className="border-t border-hairline py-4 text-sm text-stone">{t("places.noChat")}</p> : null;
-  const top = <StatTiles counts={tally(rows)} needs={waitingCount(s, live.decisions)} oldest={oldestWait(s.needsYou.map((x) => x.waitingMs))} quota={s.quota} t={t} lang={lang} />;
+  const top = <StatTiles counts={tally(rows)} needs={waitingCount(s, live.decisions, repos)} oldest={oldestWait(s.needsYou.map((x) => x.waitingMs))} quota={s.quota} t={t} lang={lang} />;
   const welcome = canChat && isFirstRun(s) && <Welcome t={t} />;
   const [brief, setBrief] = useState(false);
   const closeBrief = useCallback(() => setBrief(false), []);
@@ -60,7 +62,7 @@ export function Command({ s, live, now, t, lang, level, pins, chatLive, picked, 
       <div className="px-4 py-2"><Rows rows={rows} t={t} pick={pick} pins={pins} /></div>
     </section>
   );
-  const needs = <NeedsYou asks={pinFirst(toAsks(s), pins.pinned, (a) => a.item?.session)} t={t} lang={lang} live={live} now={now} pins={pins} />;
+  const needs = <NeedsYou asks={pinFirst(toAsks(s, repos), pins.pinned, (a) => a.item?.session)} t={t} lang={lang} live={live} now={now} pins={pins} />;
   if (level === "hq") {
     return (
       <>

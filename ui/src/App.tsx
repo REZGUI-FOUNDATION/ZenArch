@@ -40,6 +40,7 @@ import { usePhone } from "./hooks/usePhone.ts";
 import { usePrefs } from "./hooks/usePrefs.ts";
 import { useTab } from "./hooks/useTab.ts";
 import { useUpdate } from "./hooks/useUpdate.ts";
+import { useAgentsRepo } from "./hooks/useAgentsRepo.ts";
 import { groupsOf } from "./lib/arrived.ts";
 import { ASSISTANT_SAVED } from "./lib/assistant.ts";
 import { CONNECT_OPEN } from "./lib/connect-call.ts";
@@ -115,7 +116,8 @@ function Cockpit({ live }: { live: Live }) {
   const side = useChatSide(s, !paired);
   const rows = s ? toRows(s) : [];
   const sessions = rows.filter((r) => r.key.startsWith("s:")).length;
-  const needs = s ? waitingCount(s, live.decisions) : 0;
+  const { repos } = useAgentsRepo();
+  const needs = s ? waitingCount(s, live.decisions, repos) : 0;
   const page = t(`tab.${screen}` as Key);
   const arrived = useArrived(s?.to ?? "", phone || (open && tab === "needs"));
   const unread = arrived.data ? groupsOf(arrived.data.items).unread.length : 0;
