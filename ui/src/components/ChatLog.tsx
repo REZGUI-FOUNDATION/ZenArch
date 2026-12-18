@@ -1,6 +1,6 @@
 // The conversation view (#142): bubbles with sender and time, copy, waiting dots, failed sends with
 // Retry and Edit, and auto-scroll that never fights a reader who scrolled up. Text is shown as text.
-import { ArrowDown, Check, Copy, RotateCcw, Pencil } from "lucide-react";
+import { ArrowDown, Check, Copy, Play, RotateCcw, Pencil } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { ChatMessage } from "../lib/chat.ts";
 import { checkOf } from "../lib/check-card.ts";
@@ -30,6 +30,8 @@ interface Props {
   /** The reply as it streams in (local model), or undefined. */
   streaming?: string | undefined;
   failed?: Failed | undefined;
+  /** Headless Claude: the last reply was cut off; Continue resumes the same Claude session (P6-163). */
+  onContinue?: (() => void) | undefined;
   onRetry: () => void;
   onEdit: () => void;
   /** In the panel: the log takes the room that is left and scrolls inside it. The full page keeps a reading width. */
@@ -81,7 +83,7 @@ function Dots({ t, why }: { t: T; why?: Props["why"] }) {
 /** A message written a moment ago slides in; an old one is simply there. */
 const isFresh = (m: ChatMessage): boolean => Date.now() - Date.parse(m.at) < 15_000;
 
-function Bubble({ t, lang, m, sender, action }: { t: T; lang: Lang; m: ChatMessage; sender: string; action?: string | undefined }) {
+function Bubble({ t, lang, m, sender, action, onContinue }: { t: T; lang: Lang; m: ChatMessage; sender: string; action?: string | undefined; onContinue?: (() => void) | undefined }) {
   const mine = m.dir === "in";
   const check = checkOf(m);
   if (check !== undefined) return <li className="flex flex-col items-start"><CheckCard t={t} rows={check} fresh={isFresh(m)} /></li>;
@@ -99,11 +101,22 @@ function Bubble({ t, lang, m, sender, action }: { t: T; lang: Lang; m: ChatMessa
       </div>
       {m.files !== undefined && m.files.length > 0 && <SentFiles t={t} files={m.files} />}
       {action !== undefined && <ActionButton t={t} id={action} />}
+      {m.cut === true && <CutMark t={t} onContinue={onContinue} />}
     </li>
   );
 }
 
-export function ChatLog({ t, lang, scope, messages, senderOut, waiting, streaming, failed, onRetry, onEdit, fill = false, starters, actions, tail, why, work, asks }: Props) {
+/** Under a reply that stopped before its end: say so plainly, and offer the one way on (P6-163, audit item 2.1). */
+function CutMark({ t, onContinue }: { t: T; onContinue?: (() => void) | undefined }) {
+  return (
+    <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-dashed border-hairline pt-1.5 text-xs text-stone">
+      <span>{t("chat.cut")}</span>
+      {onContinue !== undefined && <button type="button" onClick={onContinue} className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-ink px-3.5 text-sm font-semibold text-ink transition-transform duration-150 ease-out active:scale-[0.97] motion-reduce:active:scale-100"><Play size={14} aria-hidden />{t("chat.continue")}</button>}
+    </div>
+  );
+}
+
+export function ChatLog({ t, lang, scope, messages, senderOut, waiting, streaming, failed, onContinue, onRetry, onEdit, fill = false, starters, actions, tail, why, work, asks }: Props) {
   // A permission wait says so with its button; otherwise headless Claude says what it is doing.
   const live = work !== undefined && why === undefined ? <WorkStatus t={t} activity={work.activity} heardAt={work.heardAt} /> : undefined;
   const list = useRef<HTMLOListElement>(null);
@@ -122,7 +135,7 @@ export function ChatLog({ t, lang, scope, messages, senderOut, waiting, streamin
       <ol ref={list} onScroll={onScroll} role="log" aria-live="polite" aria-relevant="additions" tabIndex={0} aria-label={t("chat.title", { name: senderOut })}
         className={`flex flex-col gap-3 overflow-y-auto py-3 text-sm outline-offset-[-2px] focus-visible:outline-2 ${fill ? `min-h-0 flex-1 ${fill === "wide" ? "px-[max(1rem,calc((100%-44rem)/2))]" : "px-4"}` : "max-h-[45vh] px-4 sm:max-h-[50vh]"}`}>
         {messages.length === 0 && streaming === undefined && !failed && <li className="text-stone">{t("chat.empty")}</li>}
-        {messages.map((m) => <Bubble key={m.id} t={t} lang={lang} m={m} sender={senderOut} action={actions?.[m.id]} />)}
+        {messages.map((m, i) => <Bubble key={m.id} t={t} lang={lang} m={m} sender={senderOut} action={actions?.[m.id]} onContinue={i === messages.length - 1 ? onContinue : undefined} />)}
         {streaming !== undefined && (
           <li className="flex flex-col items-start">
             <span className="text-xs text-stone">{senderOut}</span>

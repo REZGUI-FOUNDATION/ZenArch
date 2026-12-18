@@ -8,6 +8,8 @@ import type { ChatMessage } from "../lib/chat.ts";
 import { codeOfText } from "../lib/error-words.ts";
 import { DEFAULT_THREAD } from "../lib/newchat.ts";
 
+export type SendOutcome = "replied" | "failed" | "not-sent";
+
 export interface LocalChat {
   enabled: boolean;
   model: string;
@@ -26,8 +28,12 @@ export interface LocalChat {
   errorCode: string | undefined;
   /** The button a reply suggested, by the id of the reply (P6-131). Unknown ids are not drawn. */
   actions: Readonly<Record<string, string>>;
-  /** `mode` is the permission mode of a headless Claude run (claude-choice.ts); the local model ignores it. */
-  send: (text: string, files?: string[], mode?: string) => Promise<boolean>;
+  /**
+   * `mode` is the permission mode of a headless Claude run (claude-choice.ts); the local model ignores it. `again` runs the
+   * thread's last message again instead of adding a copy. The answer: "replied", "failed" (the server has the message, the
+   * reply failed: never "Not sent") or "not-sent" (it never reached the server).
+   */
+  send: (text: string, files?: string[], mode?: string, again?: boolean) => Promise<SendOutcome>;
   /** Stop the reply that is running; the text so far stays (P6-136). */
   stop: () => void;
 }
@@ -47,6 +53,8 @@ export function useLocalChat(thread = DEFAULT_THREAD, base: ChatBase = LOCAL_CHA
   // Text that came and was stopped or cut off: the server did not keep it, so the page does (until the thread changes).
   const [kept, setKept] = useState<ChatMessage[]>([]);
   const running = useRef(false);
+  /** Read the thread again a moment after a Stop: the server's copy of the cut reply replaces the page's. */
+  const reread = useRef<() => void>(undefined);
   const abort = useRef<AbortController>(undefined);
 
   useEffect(() => {
@@ -61,6 +69,7 @@ export function useLocalChat(thread = DEFAULT_THREAD, base: ChatBase = LOCAL_CHA
         setMessages(r.value.messages);
       });
     };
+    reread.current = () => window.setTimeout(read, 1500);
     setMessages([]);
     setKept([]);
     setActions({});
@@ -70,8 +79,8 @@ export function useLocalChat(thread = DEFAULT_THREAD, base: ChatBase = LOCAL_CHA
     return () => { alive = false; document.removeEventListener("visibilitychange", read); window.removeEventListener(ASSISTANT_SAVED, read); };
   }, [thread, base]);
 
-  const send = useCallback(async (text: string, files: string[] = [], mode?: string): Promise<boolean> => {
-    if (running.current) return false;
+  const send = useCallback(async (text: string, files: string[] = [], mode?: string, again = false): Promise<SendOutcome> => {
+    if (running.current) return "not-sent";
     running.current = true;
     const mine = new AbortController();
     abort.current = mine;
@@ -82,33 +91,39 @@ export function useLocalChat(thread = DEFAULT_THREAD, base: ChatBase = LOCAL_CHA
     setHeardAt(Date.now());
     let ok = true;
     let sofar = "";
+    let delivered = false;
+    let replied = false;
+    let asked: string | undefined;
     let suggested: string | undefined;
     await sendLocal(text, (e) => {
       setHeardAt(Date.now());
       if (e.kind === "activity") return setActivity(e.activity);
+      if (e.kind === "message") { delivered = true; asked = e.message.id; }
       if (e.kind === "delta") { sofar += e.text; setStreaming((s) => (s ?? "") + e.text); }
       else if (e.kind === "action") suggested = e.id;
       else if (e.kind === "reply") {
+        replied = true;
         setStreaming(undefined);
         if (suggested !== undefined) { const id = e.message.id; const action = suggested; setActions((a) => ({ ...a, [id]: action })); }
       } else if (e.kind === "error") {
         const stopped = e.code === "stopped";
-        if (sofar.trim() !== "") setKept((k) => [...k, { id: `kept-${Date.now()}`, dir: "out", text: sofar, at: new Date().toISOString() }]);
-        if (stopped) return;
+        // The server keeps what arrived (marked cut); the page shows its own copy until the thread is read again.
+        if (!replied && sofar.trim() !== "") setKept((k) => [...k, { id: `kept-${Date.now()}`, dir: "out", text: sofar, at: new Date().toISOString(), cut: true, ...(asked !== undefined ? { replyTo: asked } : {}) }]);
+        if (stopped) { reread.current?.(); return; }
         ok = false;
         setError(e.error);
         setErrorCode(e.code ?? codeOfText(e.error));
       }
       setMessages((all) => applyEvent(all, e));
-    }, fetch, mine.signal, files, thread, base, mode);
+    }, fetch, mine.signal, files, thread, base, mode, again);
     setStreaming(undefined);
     setActivity(undefined);
     setHeardAt(undefined);
     running.current = false;
-    return ok;
+    return ok ? "replied" : delivered ? "failed" : "not-sent";
   }, [thread, base]);
 
   const stop = useCallback(() => { abort.current?.abort(); }, []);
-  const shown = kept.length === 0 ? messages : [...messages, ...kept.filter((k) => !messages.some((m) => m.id === k.id))].sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
+  const shown = kept.length === 0 ? messages : [...messages, ...kept.filter((k) => !messages.some((m) => m.id === k.id || (m.dir === "out" && k.replyTo !== undefined && m.replyTo === k.replyTo)))].sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
   return { enabled, model, images, messages: shown, streaming, error, errorCode, actions, send, stop, activity, heardAt };
 }

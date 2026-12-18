@@ -176,19 +176,21 @@ export function claudeChatRoute(home: string, deps: ClaudeChatDeps = {}): Route 
       free();
     };
     try {
-      return await send(res, { thread, text, mode, uploads: found.uploads }, free);
+      return await send(res, { thread, text, mode, uploads: found.uploads, again: body["again"] === true }, free);
     } finally {
       done();
     }
   };
 
-  async function send(res: Parameters<Route>[1], m: { thread: string; text: string; mode: RunMode | undefined; uploads: Upload[] }, free: () => void): Promise<true> {
+  async function send(res: Parameters<Route>[1], m: { thread: string; text: string; mode: RunMode | undefined; uploads: Upload[]; again: boolean }, free: () => void): Promise<true> {
     const { thread, text, mode } = m;
     const found = { uploads: m.uploads };
     const b = bin();
     const session = threadSession(thread);
-    const id = randomUUID();
-    const sent = appendInbox(home, session, text, id, found.uploads.map((u) => ({ id: u.id, name: u.name, size: u.size, kind: u.kind })));
+    // "Try again" of a message the thread already holds with no reply after it: the same message runs again, never a copy.
+    const last = m.again ? readMessages(home, session, 1).at(-1) : undefined;
+    const sent = last?.dir === "in" && last.text === text ? last : appendInbox(home, session, text, randomUUID(), found.uploads.map((u) => ({ id: u.id, name: u.name, size: u.size, kind: u.kind })));
+    const id = sent.id;
     log("chat.claude.send", thread, { message: id, length: text.length, mode: mode ?? "default", files: found.uploads.length });
     res.writeHead(200, { ...SECURITY_HEADERS, "content-type": "application/x-ndjson; charset=utf-8" });
     const line = (v: unknown): void => {
@@ -226,6 +228,9 @@ export function claudeChatRoute(home: string, deps: ClaudeChatDeps = {}): Route 
     } else if (out.ok) line({ error: "Claude answered with no words", code: "claude-failed" });
     else {
       failed(out.code);
+      // What arrived before a stop, the silence limit or a crash is kept in the thread, marked as cut off; the page offers
+      // Continue, which resumes the same Claude session (P6-163, audit item 2.1).
+      if (out.text.trim() !== "" && out.code !== "claude-busy") line({ reply: appendOutbox(home, session, id, out.text.trim().slice(0, MAX_TEXT), { cut: true }) });
       // A resume that Claude could not find starts a new conversation next time instead of failing for ever.
       if (out.code === "claude-failed" && resume !== undefined && /no conversation found|session.*not found/i.test(out.error)) saveSession(home, thread, undefined);
       line({ error: out.error, code: out.code });

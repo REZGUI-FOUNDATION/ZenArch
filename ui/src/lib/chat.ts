@@ -22,6 +22,8 @@ export interface ChatMessage {
   /** Written by ZenArch itself (P6-128), not by a model: its `data` is drawn as a card. */
   from?: "zenarch";
   data?: unknown;
+  /** Headless Claude: the reply stopped before its end; what arrived is kept and the page offers Continue (P6-163). */
+  cut?: true;
 }
 
 export function isMessage(v: unknown): v is ChatMessage {

@@ -21,6 +21,8 @@ export interface ChatMessage {
   files?: ChatFile[];
   /** Written by ZenArch itself, not by a model or the human (P6-128). Old readers ignore it. */
   from?: "zenarch";
+  /** The reply stopped before its end (Stop, the silence limit or a crash): what arrived, kept; the page offers Continue. */
+  cut?: true;
   /** What a screen draws for a message from ZenArch. `text` is always a plain-words copy of it. */
   data?: ChatData;
 }
@@ -121,10 +123,11 @@ export function appendInbox(home: string, sessionId: string, text: string, id: s
 }
 
 /** Claude to board. Called only by the MCP process. */
-export function appendOutbox(home: string, sessionId: string, replyTo: string | undefined, text: string): ChatMessage {
+export function appendOutbox(home: string, sessionId: string, replyTo: string | undefined, text: string, mark: { cut?: true } = {}): ChatMessage {
   checkText(text);
   const message: ChatMessage = { id: randomUUID(), dir: "out", text, at: new Date().toISOString() };
   if (replyTo !== undefined && replyTo !== "") message.replyTo = replyTo;
+  if (mark.cut === true) message.cut = true;
   return append(home, sessionId, "outbox.jsonl", message);
 }
 
