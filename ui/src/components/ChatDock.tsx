@@ -14,6 +14,9 @@ import { sessionName } from "../lib/newchat.ts";
 import { badge } from "../lib/places.ts";
 import type { Assistant } from "../lib/prefs.ts";
 import { toRows } from "../lib/rows.ts";
+import { useRegister } from "../hooks/useRegister.ts";
+import { sessionId } from "../lib/lead-mark.ts";
+import { ProtectionBadge } from "./ProtectionBadge.tsx";
 import { ChatTools } from "./ChatTools.tsx";
 import { CommandBar } from "./CommandBar.tsx";
 import { UsageLine } from "./UsageLine.tsx";
@@ -54,7 +57,8 @@ export function ChatDock({ s, now, t, lang, side, assistant, onAssistant, saved,
   const latest = useRef({ size, change });
   latest.current = { size, change };
 
-  const rows = useMemo(() => toRows(s), [s]);
+  const register = useRegister(s.to);
+  const rows = useMemo(() => toRows(s, register), [s, register]);
   const names = useMemo(() => new Map(rows.flatMap((r) => (r.session !== undefined ? [[r.session, r.name] as const] : []))), [rows]);
   const name = picked !== undefined ? (rows.find((r) => r.session === picked)?.name ?? sessionName(picked, names, chat.cwd) ?? t("chat.newSession")) : undefined;
   const [newChat, setNewChat] = useState(0);
@@ -106,7 +110,7 @@ export function ChatDock({ s, now, t, lang, side, assistant, onAssistant, saved,
       <section ref={panel} id="chat-dock" aria-label={t("dock.title")} data-size={size} data-instant={instant ? "true" : undefined} inert={size === "min"} className="chat-panel">
         <CommandBar t={t} lang={lang} chat={chat} local={local} voice={voice} voiceOn={voiceOn} onVoiceOn={onVoiceOn} onNewChat={() => setNewChat((n) => n + 1)} onSession={setPicked}
           target={target} tools={tools} usage={<UsageLine t={t} lang={lang} quota={s.quota} line={chat.line} now={now} />} thread={threads.thread} onAssistant={onAssistant}
-          size={size} onSize={(next) => change(next)} watch={watch} {...(picked !== undefined ? { session: picked } : {})} {...(name !== undefined ? { name } : {})} />
+          size={size} onSize={(next) => change(next)} watch={watch} {...(picked !== undefined ? { badge: <ProtectionBadge p={register.get(sessionId(picked))?.protection} name={name ?? picked.slice(0, 8)} t={t} /> } : {})} {...(picked !== undefined ? { session: picked } : {})} {...(name !== undefined ? { name } : {})} />
       </section>
       <button ref={fab} type="button" className="chat-fab" data-on={size === "min" ? "true" : "false"} data-instant={instant ? "true" : undefined} inert={size !== "min"} aria-controls="chat-dock" aria-expanded={size !== "min"}
         aria-label={unread > 0 ? t("dock.openN", { n: unread }) : t("dock.open")} title={t("dock.open")} onClick={() => change("side")}>

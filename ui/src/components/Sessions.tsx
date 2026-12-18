@@ -13,6 +13,7 @@ import { LeadButton, LeadWord } from "./LeadMark.tsx";
 import type { Said } from "./LeadMark.tsx";
 import { SessionLocks } from "./SessionLocks.tsx";
 import { SessionTools } from "./SessionTools.tsx";
+import { ProtectionBadge } from "./ProtectionBadge.tsx";
 import { Status } from "./Status.tsx";
 
 const RANK = { needs: 0, stuck: 1, working: 2, idle: 3, done: 4 } as const;
@@ -58,7 +59,7 @@ export function Sessions({ s, t, lang, pins, pc }: { s: Sitrep; t: T; lang: Lang
               const kind = kindOf(x);
               return (
                 <tr key={x.session}>
-                  <td className={`${td} text-stone`}><Status kind={kind} word={t(`state.${kind}`)} /></td>
+                  <td className={`${td} text-stone`}><Status kind={kind} word={t(`state.${kind}`)} />{!x.ended && <div><ProtectionBadge p={register.get(sessionId(x.session))?.protection} name={x.project ?? x.session.slice(0, 8)} t={t} className="-ms-1.5" /></div>}</td>
                   <td className={`${td} font-semibold`}><bdi>{x.project ?? t("notRecorded")}</bdi>{isLead(x) && <> <LeadWord t={t} /></>}</td>
                   <td className={`${td} font-mono text-xs text-stone`}><bdi>{x.session.slice(0, 8)}</bdi>
                     {/* At the start of the row: the end of it lies outside a 1024 px window. */}

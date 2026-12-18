@@ -1,6 +1,9 @@
 // One row per live session and per live agent (layout A, the rows above the report). Pure.
 // The order is stable: needs you, stuck, working, idle; then by name, then by id.
 import type { Sitrep } from "./api.ts";
+import { sessionId } from "./lead-mark.ts";
+import type { Protection } from "./protection.ts";
+import type { RegisterRow } from "./register.ts";
 
 export type Kind = "needs" | "stuck" | "working" | "idle";
 
@@ -27,6 +30,8 @@ export interface Row {
   tool: string;
   /** Agents only: the row key of the agent it reports to, as the orchestrator gave it (never guessed). Absent for a top agent. */
   reportsTo?: string;
+  /** Sessions only: the protection level the server read from the hooks seen in its journal (P6-151). */
+  protection?: Protection;
   /** Agents only: the id of the container the agent lives in (an agent company for an orchestrator), so two containers of one tool never mix. */
   container?: string;
 }
@@ -38,7 +43,8 @@ export const COMPANY_TOOL = "agents:";
 
 const RANK: Record<Kind, number> = { needs: 0, stuck: 1, working: 2, idle: 3 };
 
-export function toRows(s: Sitrep): Row[] {
+/** `reg`: the register by id (GET /api/agents), which carries the protection level of each session. */
+export function toRows(s: Sitrep, reg?: ReadonlyMap<string, RegisterRow>): Row[] {
   const rows: Row[] = [];
   for (const x of s.sessions) {
     if (x.ended) continue;
@@ -47,6 +53,8 @@ export function toRows(s: Sitrep): Row[] {
     if (x.blocker !== undefined) row.blocker = x.blocker;
     if (x.project !== undefined) row.group = x.project;
     if (x.path !== undefined) row.folder = x.path;
+    const level = reg?.get(sessionId(x.session))?.protection;
+    if (level !== undefined) row.protection = level;
     rows.push(row);
   }
   for (const c of s.agents) {
