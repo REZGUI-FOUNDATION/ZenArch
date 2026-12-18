@@ -13,6 +13,7 @@ import { waitAr } from "./i18n-wait.ts";
 import { guardianAr } from "./i18n-guardian.ts";
 import { haltAr } from "./i18n-halt.ts";
 import { healthAr } from "./i18n-health.ts";
+import { metricsAr } from "./i18n-metrics.ts";
 import { inboxAr } from "./i18n-inbox.ts";
 import { linkAr } from "./i18n-link.ts";
 import { phoneAr } from "./i18n-phone.ts";
@@ -36,7 +37,7 @@ export const ar: Record<Key, string> = {
   ...linkAr, ...guardianAr, ...waitAr, ...dockAr, ...inboxAr, ...haltAr, ...modeAr, ...policyAr, ...reviewAr, ...wizardAr,
   ...tasksAr, ...attentionAr, ...botsAr, ...connectAr, ...csAr, ...helpAr, ...phoneAr, ...arrivedAr,
   ...placesAr, ...captureAr, ...pushAr, ...budgetsAr, ...whyAr, ...trustedAr,
-  ...noticeAr, ...toolsAr, ...healthAr, ...repairAr, ...shareAr, ...unknownAr, ...leadAr,
+  ...noticeAr, ...toolsAr, ...healthAr, ...repairAr, ...shareAr, ...unknownAr, ...leadAr, ...metricsAr,
   "tab.command": "القيادة",
   "tab.sessions": "الجلسات",
   "tab.agents": "الوكلاء",

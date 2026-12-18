@@ -15,6 +15,7 @@ import { waitEn } from "./i18n-wait.ts";
 import { guardianEn } from "./i18n-guardian.ts";
 import { haltEn } from "./i18n-halt.ts";
 import { healthEn } from "./i18n-health.ts";
+import { metricsEn } from "./i18n-metrics.ts";
 import { inboxEn } from "./i18n-inbox.ts";
 import { linkEn } from "./i18n-link.ts";
 import { phoneEn } from "./i18n-phone.ts";
@@ -40,7 +41,7 @@ const en = {
   ...linkEn, ...guardianEn, ...waitEn, ...dockEn, ...inboxEn, ...haltEn, ...modeEn, ...policyEn, ...reviewEn, ...wizardEn,
   ...tasksEn, ...attentionEn, ...botsEn, ...connectEn, ...csEn, ...helpEn, ...phoneEn, ...arrivedEn,
   ...placesEn, ...captureEn, ...pushEn, ...budgetsEn, ...whyEn, ...trustedEn,
-  ...noticeEn, ...toolsEn, ...healthEn, ...repairEn, ...shareEn, ...unknownEn, ...leadEn,
+  ...noticeEn, ...toolsEn, ...healthEn, ...repairEn, ...shareEn, ...unknownEn, ...leadEn, ...metricsEn,
   "tab.command": "Command",
   "tab.sessions": "Sessions",
   "tab.agents": "Agents",
