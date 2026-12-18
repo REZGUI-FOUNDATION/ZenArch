@@ -18,6 +18,7 @@ A task can go several levels down and come back with a report the human can trus
 | M7-B | Review gate | Independent review and evidence receipts before "done" | A weak result is sent back | 🔨 doing | P7-020 to P7-029 |
 | M7-C | Models tab | An orchestra lead over model gateways, model-free evals | Work routed and checked by rules | 🔨 doing | P7-040 to P7-050 |
 | M7-D | Linked operations | Checkpoints and compensation; a context bridge between sessions | A failed step is undone in a test | 🔨 doing | P7-060 to P7-070 |
+| M7-F | ZenArch plans and leads | A goal becomes a plan on a board; ZenArch gives each step to an agent, checks it and reports | A goal reaches a report in a test with a fake model and fake agents | 🔨 doing | P7-090 to P7-098 |
 | M7-E | Phase exit | One real task three levels down, then the release | The exit condition passes | 🙋 board | P7-080 to P7-081 |
 
 ## Exit condition

@@ -161,3 +161,20 @@ From the first outside user's trial. Goes out in 0.2.3.
 | P6-145 | UI: the + button on the network map: search this computer, add by hand, install a tool | feat | ✅ done | any | P6-144 | [design](../docs/design/P6-139-nothing-silent.md) |
 | P6-146 | The moving mark for every wait, on the page and in the terminal | feat | ✅ done | any | P6-139 | [design](../docs/design/P6-139-nothing-silent.md) |
 | P6-147 | The assistant's handbook, its search, its tools for health and problems, and the exam of 40 questions | feat | ✅ done | any | P6-131, P6-140 | [design](../docs/design/P6-139-nothing-silent.md) |
+
+## I. Honest status (M6-H, the board, 18/12/2026)
+Seven additions from an outside review, and the release checks. Goes out in 0.2.2.
+
+| ID | Task | Type | Status | Lane | Needs | Link |
+|---|---|---|---|---|---|---|
+| P6-150 | Design: honest status (protection level, unknown, numbers, reliability score, adapter certification, phase 9 split, replay) | design | ✅ done | any | - | [design](../docs/design/P6-150-honest-status.md) |
+| P6-151 | The protection level of each session, from the hooks seen in its journal, on the row, the chat and the map | feat | 🟢 ready | any | P6-150 | [design](../docs/design/P6-150-honest-status.md) |
+| P6-152 | Unknown instead of gone when no end signal came; the map, the counts and the Sessions order follow | feat | 🟢 ready | any | P6-150 | [design](../docs/design/P6-150-honest-status.md) |
+| P6-153 | A reliability score for each agent and role from receipts and proof, in the Agents tab | feat | 🟢 ready | any | P6-150 | [design](../docs/design/P6-150-honest-status.md) |
+| P6-154 | Adapter certification: the level in each manifest, the kit, and the CI check | feat | 🟢 ready | any | P6-150 | [design](../docs/design/P6-150-honest-status.md) |
+| P6-155 | ZenArch numbers on the Health page and `zenarch metrics`, made by a script | feat | 🟢 ready | any | P6-150 | [design](../docs/design/P6-150-honest-status.md) |
+| P6-156 | The replay timeline of a session, a task and a plan card, view only | feat | 🟢 ready | any | P6-150 | [design](../docs/design/P6-150-honest-status.md) |
+| P6-157 | Docs: phase 9 in five parts with their own permission models | docs | 🟢 ready | any | P6-150 | [design](../docs/design/P6-150-honest-status.md) |
+| P6-158 | What was really tried: `docs/verified.json`, `docs/VERIFIED.md` and the release table, made by a script | feat | 🟢 ready | any | P6-150 | [design](../docs/design/P6-150-honest-status.md) |
+| P6-159 | Make the P5-042 acceptance test steady (ECONNRESET on Linux) | bug | 🟢 ready | any | - | [design](../docs/design/P6-150-honest-status.md) |
+| P6-160 | Measure the memory on the reference laptop for the release notes | test | 🟢 ready | any | P6-151, P6-155 | [design](../docs/design/P6-150-honest-status.md) |
