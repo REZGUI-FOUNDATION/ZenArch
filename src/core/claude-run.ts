@@ -1,6 +1,6 @@
 // The process part of headless Claude (claude-headless.ts has the pure part and the doc citations). One process per message:
 // spawned with an argument list, no shell, windowsHide, in the chat's folder; stdout read line by line as stream-json; the
-// Stop button and the time limit end the whole process tree. A cap on runs at once (1 by default: a weak PC).
+// Stop button and the silence limit end the whole process tree. A cap on runs at once (1 by default: a weak PC).
 import { spawn, spawnSync } from "node:child_process";
 import { createInterface } from "node:readline";
 import { z } from "zod";
@@ -13,8 +13,16 @@ export const CLAUDE_RUN = defineEvent("claude.run", z.object({
   phase: z.enum(["start", "end"]), purpose: z.enum(["chat", "check", "plan"]), thread: z.string().max(64), mode: z.string().max(40), code: z.string().max(40).optional(),
 }));
 
-/** A whole reply may take this long, tools included; then the run is ended. */
-export const RUN_LIMIT_MS = 10 * 60_000;
+/**
+ * A run is ended when it prints no stdout line for this long (P6-163, audit 18/12/2026 item 1.2). Any stream-json line counts,
+ * a subagent's too, so a long piece of work that keeps printing goes on. The clock stands still while the run waits on a
+ * permission card (`paused`).
+ */
+export const SILENCE_MS = 5 * 60_000;
+/** And in any case after this long from the start (the ceiling), cards included. */
+export const RUN_LIMIT_MS = 60 * 60_000;
+/** The silence clock is looked at this often (a small part of the silence limit in tests). */
+const tickOf = (silence: number): number => Math.min(5000, Math.max(20, Math.floor(silence / 4)));
 /** Runs at once, for the whole server. */
 export const MAX_RUNS = 1;
 const MAX_STDERR = 4000;
@@ -25,7 +33,12 @@ export interface RunInput {
   cwd: string;
   env: Record<string, string>;
   signal?: AbortSignal | undefined;
+  /** The ceiling from the start (RUN_LIMIT_MS by default). */
   limitMs?: number | undefined;
+  /** The longest time with no stdout line (SILENCE_MS by default). */
+  silenceMs?: number | undefined;
+  /** True while the run waits on the person (a permission card is open): the silence clock does not run. */
+  paused?: (() => boolean) | undefined;
   onEvent?: ((e: RunEvent) => void) | undefined;
   /** Every stdout line as it came, for what Claude is doing now (claude-activity.ts). */
   onLine?: ((line: string) => void) | undefined;
@@ -81,6 +94,12 @@ function once(input: RunInput): Promise<RunOutcome> {
     const onAbort = (): void => stop("stopped");
     input.signal?.addEventListener("abort", onAbort, { once: true });
     const timer = setTimeout(() => stop("slow"), input.limitMs ?? RUN_LIMIT_MS);
+    const silence = input.silenceMs ?? SILENCE_MS;
+    let heard = Date.now();
+    const quiet = setInterval(() => {
+      if (input.paused?.() === true) heard = Date.now();
+      else if (Date.now() - heard >= silence) stop("slow");
+    }, tickOf(silence));
     child.on("error", (e: NodeJS.ErrnoException) => {
       spawnError = e.code ?? "error";
     });
@@ -90,6 +109,7 @@ function once(input: RunInput): Promise<RunOutcome> {
     });
     const lines = createInterface({ input: child.stdout, crlfDelay: Infinity });
     lines.on("line", (line) => {
+      heard = Date.now();
       input.onLine?.(line);
       const e = parseLine(line);
       if (e === undefined) return;
@@ -117,10 +137,11 @@ function once(input: RunInput): Promise<RunOutcome> {
     });
     child.on("close", (exitCode) => {
       clearTimeout(timer);
+      clearInterval(quiet);
       input.signal?.removeEventListener("abort", onAbort);
       const sid = sessionId === undefined ? {} : { sessionId };
       if (ended === "stopped") return resolve({ ok: false, code: "stopped", error: "stopped", text, ...sid });
-      if (ended === "slow") return resolve({ ok: false, code: "claude-slow", error: "Claude took longer than the time limit", text, ...sid });
+      if (ended === "slow") return resolve({ ok: false, code: "claude-slow", error: "Claude printed nothing for too long, or worked past the longest time", text, ...sid });
       const code = failureOf({ result, retries, exitCode, stderr, spawnError });
       if (code === undefined) {
         const final = result?.text !== undefined && result.text.trim() !== "" && text.trim() === "" ? result.text : text;
