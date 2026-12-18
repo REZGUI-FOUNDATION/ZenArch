@@ -1,0 +1,1 @@
+- `zenarch backup <folder>` now makes the folder when it does not exist yet, instead of failing with ZEN-BACKUP-01 (thanks @reztahardz)
