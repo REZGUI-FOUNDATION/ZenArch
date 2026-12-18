@@ -7,7 +7,7 @@
 import { execFile, spawn } from "node:child_process";
 import path from "node:path";
 import { AuditLog } from "../core/audit.ts";
-import { commandFor, detectTerminal, encodeCommand, folderExists, launchPlan, parseChoice, readFolders, saveFolder, writeScript } from "../core/launch.ts";
+import { cleanClaudeEnv, commandFor, detectTerminal, encodeCommand, folderExists, launchPlan, parseChoice, readFolders, saveFolder, writeScript } from "../core/launch.ts";
 import type { ChannelKind, LaunchPlan } from "../core/launch.ts";
 import { prepareChannel, realSyncInput } from "../cli/plugin-sync.ts";
 import type { Route } from "./http.ts";
@@ -31,14 +31,14 @@ export interface LaunchDeps {
   now(): number;
   /** The channel plugin is ready for this folder (P1-071): the launch loads it with the development flag. Either way
    * Claude Code asks to accept a warning at every start (https://code.claude.com/docs/en/channels, read 18/12/2026),
-   * so the terminal always opens in front, never minimized. */
+   * so only the `--channels` path may run minimized; the others open in front and only from "Advanced". */
   pluginReady(folder: string): boolean | ChannelKind;
 }
 
 /** Spawn without a shell, detached, no stdio, ZENARCH_CHAT=1; resolves once the process started. */
 export function startTerminal(plan: LaunchPlan): Promise<void> {
   return new Promise((resolve, reject) => {
-    const child = spawn(plan.cmd, plan.args, { shell: false, detached: true, stdio: "ignore", cwd: plan.cwd, env: { ...process.env, ZENARCH_CHAT: "1", ...(plan.home === undefined ? {} : { ZENARCH_HOME: plan.home }) } });
+    const child = spawn(plan.cmd, plan.args, { shell: false, detached: true, stdio: "ignore", cwd: plan.cwd, env: { ...cleanClaudeEnv(), ZENARCH_CHAT: "1", ...(plan.home === undefined ? {} : { ZENARCH_HOME: plan.home }) } });
     child.once("error", reject);
     child.once("spawn", () => {
       child.unref();
@@ -146,15 +146,24 @@ export function launchRoute(home: string, overrides: Partial<LaunchDeps> = {}): 
       return reply(res, 200, { ok: false, copy: commandFor(deps.platform) });
     }
     const plugin = deps.pluginReady(folder);
+    // Only the allowed `--channels` path asks nothing. Any other path shows a warning in a visible terminal, so it starts only
+    // from "Advanced: Claude in a terminal" (advanced: true), never by default.
+    const channel = plugin === true ? "plugin" : plugin === false ? "server" : plugin;
+    if (channel !== "plugin" && b["advanced"] !== true) {
+      lastLaunch = Number.NEGATIVE_INFINITY;
+      log("chat.launch", { terminal, channel, result: "needs-advanced" });
+      return reply(res, 200, { ok: false, advanced: true, channel });
+    }
+    const minimized = channel === "plugin" && deps.platform === "win32";
     try {
       const script = deps.platform === "win32" ? undefined : writeScript(home, folder, true, choice, plugin);
-      const plan = launchPlan(deps.platform, { wt: terminal === "wt", plugin, folder, home, choice, ...(script === undefined ? {} : { script }), terminal });
+      const plan = launchPlan(deps.platform, { wt: terminal === "wt", plugin, minimized, folder, home, choice, ...(script === undefined ? {} : { script }), terminal });
       await deps.start(plan);
     } catch {
       return reply(res, 500, { error: "the terminal could not be started" });
     }
     saveFolder(home, folder);
-    log("chat.launch", { terminal, model: choice.model ?? null, effort: choice.effort ?? null, mode: choice.mode ?? null, channel: plugin === true ? "plugin" : plugin === false ? "server" : plugin });
-    return reply(res, 200, { ok: true, terminal, startedAt: new Date(deps.now()).toISOString() });
+    log("chat.launch", { terminal, model: choice.model ?? null, effort: choice.effort ?? null, mode: choice.mode ?? null, channel, minimized });
+    return reply(res, 200, { ok: true, terminal, channel, minimized, startedAt: new Date(deps.now()).toISOString() });
   };
 }

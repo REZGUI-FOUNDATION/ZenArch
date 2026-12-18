@@ -41,7 +41,9 @@ test("launch answers are checked for shape", () => {
   assert.equal(parseLaunchInfo({ ...info, terminal: null })?.terminal, null);
   assert.equal(parseLaunchInfo({ ...info, terminal: "bash" }), undefined);
   assert.equal(parseLaunchInfo({ folders: [1], terminal: null, command: "" }), undefined);
-  assert.deepEqual(parseLaunchResult({ ok: true, terminal: "wt", startedAt: "x" }), { ok: true, terminal: "wt" });
+  assert.deepEqual(parseLaunchResult({ ok: true, terminal: "wt", startedAt: "x" }), { ok: true, terminal: "wt", minimized: false });
+  assert.deepEqual(parseLaunchResult({ ok: true, terminal: "wt", minimized: true }), { ok: true, terminal: "wt", minimized: true });
+  assert.deepEqual(parseLaunchResult({ ok: false, advanced: true, channel: "server" }), { ok: false, advanced: true });
   assert.deepEqual(parseLaunchResult({ ok: false, copy: "claude" }), { ok: false, copy: "claude" });
   assert.equal(parseLaunchResult({ ok: false }), undefined);
   assert.deepEqual(parsePick({ cancelled: true }), { cancelled: true });

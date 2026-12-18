@@ -79,7 +79,7 @@ function patchFrom(b: Record<string, unknown>): SettingsPatch | undefined {
 /** What the connect handshake reads from the server; the defaults run the real checks and read Claude Code's real settings. */
 export type ConnectDeps = Partial<Omit<HandshakeDeps, "home">>;
 
-export function assistantRoute(home: string, discovery: DiscoverOptions = {}, connectDeps: ConnectDeps = {}, watch?: GatewayWatch, parts?: PartsNow): Route {
+export function assistantRoute(home: string, discovery: DiscoverOptions = {}, connectDeps: ConnectDeps = {}, watch?: GatewayWatch, parts?: PartsNow, onModel?: () => void): Route {
   let audit: AuditLog | undefined;
   let busy = false;
   const log = (input: { action: string; target: string; detail: unknown }): void => {
@@ -90,8 +90,8 @@ export function assistantRoute(home: string, discovery: DiscoverOptions = {}, co
   const detect = detectRoute(home, discovery);
   // Without the server's watcher (tests) one is made that never looks: no page is open to it.
   const watcher = watch ?? new GatewayWatch({ home, pages: () => 0 });
-  const switching = switchRoute(home, watcher, log);
-  const connect = assistantConnectRoute({ home, parts: (areas) => new Health(checkContext(home)).run(areas), claudeConnected: () => buildConnectPlan().state === "connected", ...connectDeps }, log, discovery.places);
+  const switching = switchRoute(home, watcher, log, onModel);
+  const connect = assistantConnectRoute({ home, parts: (areas) => new Health(checkContext(home)).run(areas), claudeConnected: () => buildConnectPlan().state === "connected", ...(onModel === undefined ? {} : { onModel }), ...connectDeps }, log, discovery.places);
 
   const settingsRoute: Route = async (req, res, url) => {
     if (url.pathname === "/api/assistant") {
@@ -106,6 +106,7 @@ export function assistantRoute(home: string, discovery: DiscoverOptions = {}, co
       } catch (e) {
         return reply(res, 400, { error: hideKey(e, patch.key) });
       }
+      onModel?.();
       const keyChanged = patch.key === undefined ? "kept" : patch.key.trim() === "" ? "removed" : "set";
       log({ action: "assistant.settings", target: "local-model", detail: { choice: saved.choice ?? null, enabled: saved.local.enabled, endpointSet: saved.local.endpoint !== "", modelSet: saved.local.model !== "", keyChanged } });
       return reply(res, 200, saved);

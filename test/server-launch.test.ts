@@ -106,7 +106,7 @@ interface Ctx {
   post(p: string, b: unknown, h?: Record<string, string>): Promise<Res>;
 }
 
-async function withLaunch(fn: (c: Ctx) => Promise<void>, over: { platform?: NodeJS.Platform; terminal?: string | null; plugin?: boolean | "plugin" | "dev-plugin" } = {}): Promise<void> {
+async function withLaunch(fn: (c: Ctx) => Promise<void>, over: { platform?: NodeJS.Platform; terminal?: string | null; plugin?: boolean | "plugin" | "dev-plugin"; strict?: boolean } = {}): Promise<void> {
   const home = mkdtempSync(path.join(tmpdir(), "zen-launch-"));
   const work = mkdtempSync(path.join(tmpdir(), "zen-lwork-"));
   const started: LaunchPlan[] = [];
@@ -124,7 +124,8 @@ async function withLaunch(fn: (c: Ctx) => Promise<void>, over: { platform?: Node
     await fn({
       home, work, port: s.port, started, dialog, clock,
       get: (p) => call(s.port, "GET", p, { "x-zenarch-token": "tok" }),
-      post: (p, b, h = base) => call(s.port, "POST", p, h, JSON.stringify(b)),
+      // The development-flag paths start only with `advanced: true` (18/12/2026); the helper adds it unless a test is strict.
+      post: (p, b, h = base) => call(s.port, "POST", p, h, JSON.stringify(p === "/api/chat/launch" && over.strict !== true && typeof b === "object" && b !== null && !("advanced" in b) ? { ...b, advanced: true } : b)),
     });
   } finally {
     await s.close();
@@ -241,21 +242,41 @@ test("permission mode: allow-listed, godmode allowed, never dontAsk (P1-046, boa
   assert.equal(choiceFlags({ model: "opus", mode: "acceptEdits" }), " --model opus --permission-mode acceptEdits");
 });
 
-test("a launch is never minimized: the channel warning must be seen (18/12/2026)", () => {
+test("a launch is minimized only when asked (the --channels path); otherwise in front (18/12/2026)", () => {
   const w = launchPlan("win32", { wt: false, folder: "C:\\w" });
   assert.ok(!w.args.includes("/min"));
+  const m = launchPlan("win32", { wt: true, folder: "C:\\w", minimized: true });
+  assert.equal(m.cmd, "cmd.exe");
+  assert.deepEqual(m.args.slice(0, 5), ["/d", "/c", "start", "", "/min"]);
   assert.equal(launchPlan("win32", { wt: true, folder: "C:\\w" }).cmd, "wt.exe");
   assert.deepEqual(launchPlan("darwin", { wt: false, folder: "/w", script: "/s" }).args, ["-a", "Terminal", "/s"]);
 });
 
-test("launch route: a plugin the managed list allows launches with --channels, in front (A)", async () => {
+test("launch route: without advanced, a development-flag path starts nothing and says so", async () => {
+  for (const plugin of [false, "dev-plugin"] as const) {
+    await withLaunch(async (c) => {
+      saveFolder(c.home, c.work);
+      const r = JSON.parse((await c.post("/api/chat/launch", {})).body);
+      assert.equal(r.ok, false);
+      assert.equal(r.advanced, true);
+      assert.equal(c.started.length, 0);
+      // no wait before the advanced try
+      assert.equal((await c.post("/api/chat/launch", { advanced: true })).status, 200);
+      assert.equal(c.started.length, 1);
+    }, { plugin, strict: true });
+  }
+});
+
+test("launch route: a plugin the managed list allows launches with --channels, minimized, no advanced needed (A)", async () => {
   await withLaunch(async (c) => {
     saveFolder(c.home, c.work);
-    assert.equal((await c.post("/api/chat/launch", {})).status, 200);
+    const r = JSON.parse((await c.post("/api/chat/launch", {})).body);
+    assert.equal(r.ok, true);
+    assert.equal(r.minimized, true);
     const p = c.started[0] as LaunchPlan;
-    assert.ok(!p.args.includes("/min"));
+    assert.ok(p.args.includes("/min"));
     assert.ok(Buffer.from(p.args[p.args.length - 1] as string, "base64").toString("utf16le").includes("claude --channels plugin:zenarch@zenarch-local"));
-  }, { plugin: "plugin" });
+  }, { plugin: "plugin", strict: true });
 });
 
 test("launch route: the plugin with the development flag when it is not allowed, in front (A)", async () => {

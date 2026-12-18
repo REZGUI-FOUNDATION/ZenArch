@@ -139,7 +139,7 @@ function Cockpit({ live }: { live: Live }) {
   const dark = prefs.theme === "dark" || (prefs.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
   if (showConnect) {
     return <ConnectScreen t={t} lang={lang} onArrived={arrive} onClaude={() => { setPrefs({ assistant: "claude-channels" }); setConnectOpen(false); }}
-      onSkip={() => { setPrefs({ connectSkipped: true }); setConnectOpen(false); }} {...(prefs.assistant !== undefined || prefs.connectSkipped === true ? { onClose: () => setConnectOpen(false) } : {})} />;
+      onLang={(l) => setPrefs({ lang: l })} onSkip={() => { setPrefs({ connectSkipped: true }); setConnectOpen(false); }} {...(prefs.assistant !== undefined || prefs.connectSkipped === true ? { onClose: () => setConnectOpen(false) } : {})} />;
   }
   return (
     <div className={`grid lg:grid-cols-[15rem_minmax(0,1fr)] ${phone ? "grid-cols-1 pb-(--bar)" : "min-h-dvh"}`}>
@@ -151,14 +151,14 @@ function Cockpit({ live }: { live: Live }) {
           needs={needs} onJump={() => setJump(true)} dark={dark} onTheme={() => setPrefs({ theme: dark ? "light" : "dark" })} t={t} assistant={prefs.assistant} pill={!paired} watch={live.gateway} />}
         <LinkSay link={live.link} t={t} />
         <LinkCard link={live.link} seenAt={live.receivedAt} onRetry={live.retry} t={t} lang={lang} />
-        <ProblemNotice problems={live.problems} t={t} lang={lang} onList={live.onProblems} />
+        {screen !== "settings" && <ProblemNotice problems={live.problems} t={t} lang={lang} onList={live.onProblems} />}
         {jump && <JumpBox tabs={tabs} rows={rows} t={t} onClose={() => setJump(false)} />}
         {help && <ShortcutsHelp t={t} onClose={() => setHelp(false)} />}
         <main className="mx-auto max-w-[1600px] px-4 sm:px-6">
           {/* P6-146: the first picture has not come yet; the tabs that read it would be blank. */}
           {!s && live.status !== "denied" && NEEDS_PICTURE.includes(screen) && <WaitingMark block size={72} label={t("wait.app")} what={t("wait.app.slow")} late={t("wait.late")} className="min-h-[50vh]" />}
           {phone && screen === "more" && <PanelBoundary panel="more" t={t}><PhoneMore tabs={tabs} counts={{ sessions, agents: rows.length - sessions }} prefs={prefs} set={setPrefs} onJump={() => setJump(true)} paired={paired} t={t} /></PanelBoundary>}
-          {chosen && (phone ? screen === "command" : screen !== "captures") && <PanelBoundary panel="review" t={t}><DailyReview t={t} lang={lang} /></PanelBoundary>}
+          {chosen && (phone ? screen === "command" : screen !== "captures" && screen !== "settings") && <PanelBoundary panel="review" t={t}><DailyReview t={t} lang={lang} /></PanelBoundary>}
           {screen === "settings" && <PanelBoundary panel="settings" t={t}><Settings on={!assistant.ready ? undefined : paired ? "phone" : "pc"} prefs={prefs} set={setPrefs} t={t} lang={lang} health={phone ? undefined : live.health} onHealth={live.onHealth} onKeys={() => setHelp(true)} quiet={quiet} onQuiet={setQuiet} update={update} onUpdate={refreshUpdate} /></PanelBoundary>}
           {(chosen || looking || paired) && screen === "command" && s && <PanelBoundary panel="command" t={t}><Command canChat={!paired} s={s} live={live} now={now} t={t} lang={lang} level={prefs.level} assistant={prefs.assistant} onAssistant={(assistant) => setPrefs({ assistant })} pins={pins} chatLive={side.chat.live} picked={side.picked} onPick={side.setPicked} /></PanelBoundary>}
           {open && screen === "needs" && s && <PanelBoundary panel="needs" t={t}><NeedsTab s={s} live={live} t={t} lang={lang} pins={pins} /></PanelBoundary>}

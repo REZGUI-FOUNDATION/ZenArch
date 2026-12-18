@@ -129,7 +129,9 @@ export const claudeDot = (c: ClaudeState): Dot => (c === "connected" || c === "p
 
 /** The tile that is chosen already: a saved gateway that answers, then one that is ready, Claude connected, one that needs a key,
  *  one with an error. Nothing found (a Claude Code that could be connected is not "found"): Ollama, which needs no key and no account. */
-export function chooseTile(tiles: readonly Tile[], claude: ClaudeState): string {
+export function chooseTile(tiles: readonly Tile[], claude: ClaudeState, keep?: string): string {
+  // After "Start it" the tile just started stays chosen once it answers, so the screen goes on to its key step by itself.
+  if (keep !== undefined && tiles.some((x) => x.id === keep && x.dot !== "off")) return keep;
   const first = (f: (t: Tile) => boolean): Tile | undefined => tiles.find(f);
   const hit = first((t) => t.saved && t.dot === "ready") ?? first((t) => t.dot === "ready");
   if (hit !== undefined) return hit.id;
@@ -146,9 +148,10 @@ export const DOT_WORD: Record<Dot, "cs.dot.ready" | "cs.dot.key" | "cs.dot.bad" 
 export const markDots = (tiles: readonly Tile[]): Dot[] => MAIN_KINDS.map((k) => tiles.find((t) => t.id === k)?.dot ?? "off");
 
 /** What the lead line under the title says, as a key and the name to put in it. */
-export function leadOf(tiles: readonly Tile[], chosen: string, seeking: boolean): { key: "cs.lead.off" | "cs.lead.seek" | "cs.lead.ready" | "cs.lead.key" | "cs.lead.bad" | "cs.lead.none" | "cs.lead.claude"; name: string } {
+export function leadOf(tiles: readonly Tile[], chosen: string, seeking: boolean, claudeChat?: string): { key: "cs.lead.off" | "cs.lead.seek" | "cs.lead.ready" | "cs.lead.key" | "cs.lead.bad" | "cs.lead.none" | "cs.lead.claude" | "cs.lead.claude.no"; name: string } {
   if (seeking) return { key: "cs.lead.seek", name: "" };
   const t = tiles.find((x) => x.id === chosen);
+  if (chosen === "claude" && claudeChat === "no-answer") return { key: "cs.lead.claude.no", name: "Claude" };
   if (chosen === "claude") return { key: "cs.lead.claude", name: "Claude" };
   if (t?.dot === "off" && t.install !== undefined) return { key: "cs.lead.off", name: t.name };
   if (t === undefined || t.dot === "off") return { key: "cs.lead.none", name: "Ollama" };

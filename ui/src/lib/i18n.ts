@@ -12,6 +12,7 @@ import { cloudEn } from "./i18n-cloud.ts";
 import { gwEn } from "./i18n-gateway.ts";
 import { csEn } from "./i18n-cs.ts";
 import { cs2En } from "./i18n-cs2.ts";
+import { cs3En } from "./i18n-cs3.ts";
 import { settingsTabsEn } from "./i18n-settings-tabs.ts";
 import { helpEn } from "./i18n-help.ts";
 import { dockEn } from "./i18n-dock.ts";
@@ -52,7 +53,7 @@ const en = {
   ...linkEn, ...guardianEn, ...waitEn, ...dockEn, ...inboxEn, ...haltEn, ...modeEn, ...policyEn, ...reviewEn, ...wizardEn,
   ...tasksEn, ...attentionEn, ...botsEn, ...connectEn, ...csEn, ...helpEn, ...phoneEn, ...arrivedEn,
   ...placesEn, ...captureEn, ...pushEn, ...budgetsEn, ...whyEn, ...trustedEn, ...agentsReposEn,
-  ...noticeEn, ...toolsEn, ...healthEn, ...repairEn, ...shareEn, ...unknownEn, ...leadEn, ...metricsEn, ...protectEn, ...beatEn, ...timelineEn, ...planEn, ...recordEn, ...levelEn, ...cloudEn, ...gwEn, ...cs2En, ...settingsTabsEn,
+  ...noticeEn, ...toolsEn, ...healthEn, ...repairEn, ...shareEn, ...unknownEn, ...leadEn, ...metricsEn, ...protectEn, ...beatEn, ...timelineEn, ...planEn, ...recordEn, ...levelEn, ...cloudEn, ...gwEn, ...cs2En, ...cs3En, ...settingsTabsEn,
   "tab.command": "Command",
   "tab.sessions": "Sessions",
   "tab.agents": "Agents",
@@ -604,7 +605,7 @@ const en = {
   "mode.godNo": "Cancel",
   "mode.note": "Applies to new chats.",
   "quick.hint": "Type and press Enter: a new Claude chat starts in your last folder.",
-  "quick.starting": "Starting a new chat in {folder}. In the terminal that opened, choose \"I am using this for local development\"; your message goes as soon as the chat is ready.",
+  "quick.starting": "Starting a new chat in {folder}. Your message goes as soon as the chat is ready.",
   "quick.failed": "Could not start a chat: {why}",
   "effort.low": "Low",
   "effort.medium": "Medium",
@@ -618,11 +619,11 @@ const en = {
   "launch.choose": "Choose folder...",
   "launch.choosing": "A folder window is open on this computer...",
   "launch.notice": "A terminal window opens in front. Claude Code shows a development-channels warning there: accept it by choosing \"I am using this for local development\". The chat is ready only after Claude answers a check.",
-  "launch.open": "Open terminal",
-  "launch.opening": "Opening the terminal...",
-  "launch.waiting": "Waiting for Claude in the terminal window. Accept its warning there; the chat is ready when Claude answers a check.",
-  "launch.timeout": "Claude did not answer. Likely causes: the warning in the terminal is not accepted, the channel did not register, or the plugin is out of date. Accept the warning, or open the terminal again.",
-  "launch.retry": "Open the terminal again",
+  "launch.open": "Start the chat",
+  "launch.opening": "Starting the chat...",
+  "launch.waiting": "Claude is starting in the background. The chat is ready when Claude answers a check.",
+  "launch.timeout": "Claude chat is not available on this computer right now. Use a model on your computer.",
+  "launch.retry": "Try again",
   "launch.noTerminal": "No terminal was found. Run this line in a terminal in your project folder:",
   "launch.failed": "Could not start: {why}",
 } as const;

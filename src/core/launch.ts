@@ -63,6 +63,13 @@ export function choiceFlags(c: ClaudeChoice = {}): string {
   return `${c.model === undefined ? "" : ` --model ${c.model}`}${c.effort === undefined ? "" : ` --effort ${c.effort}`}${c.mode === undefined ? "" : ` --permission-mode ${c.mode}`}${session}`;
 }
 
+/** The environment for a `claude` that ZenArch starts: the caller's, without the variables of the Claude Code (or the
+ * desktop app) that started ZenArch, so the new session does not believe it is a child of that one. Keeps PATH, HOME,
+ * APPDATA and ZENARCH_CHAT. Pure. */
+export function cleanClaudeEnv(env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  return Object.fromEntries(Object.entries(env).filter(([k]) => { const u = k.toUpperCase(); return u !== "CLAUDECODE" && !u.startsWith("CLAUDE_CODE_"); }));
+}
+
 export interface LaunchPlan {
   cmd: string;
   args: string[];
@@ -87,6 +94,8 @@ export interface PlanInput {
   plugin?: boolean | ChannelKind;
   /** The first message of the new session (P2-062), as `claude "query"` (https://code.claude.com/docs/en/cli-reference, read 15/12/2026). */
   prompt?: string;
+  /** Windows: start the window minimized (the `--channels` path asks nothing, so nobody needs to see it). */
+  minimized?: boolean;
 }
 
 /** The PowerShell line a Windows terminal runs. */
@@ -136,6 +145,7 @@ export function launchPlan(platform: NodeJS.Platform, input: PlanInput): LaunchP
   const { folder } = input;
   if (platform === "win32") {
     const enc = encodeCommand(windowsLine(input.home, input.choice, input.plugin ?? false, input.prompt));
+    if (input.minimized === true) return { cmd: "cmd.exe", args: ["/d", "/c", "start", "", "/min", "powershell.exe", "-NoExit", "-EncodedCommand", enc], cwd: folder, ...(input.home === undefined ? {} : { home: input.home }) };
     if (input.wt) return { cmd: "wt.exe", args: ["-w", "new", "-d", folder, "powershell.exe", "-NoExit", "-EncodedCommand", enc], cwd: folder, ...(input.home === undefined ? {} : { home: input.home }) };
     return { cmd: "cmd.exe", args: ["/d", "/c", "start", "", "powershell.exe", "-NoExit", "-EncodedCommand", enc], cwd: folder, ...(input.home === undefined ? {} : { home: input.home }) };
   }

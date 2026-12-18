@@ -7,7 +7,8 @@ import { parseReady } from "../lib/chat.ts";
 import { getLaunchInfo, launchChat, newSessionId, pickFolder, WAIT_MAX_MS, WAIT_POLL_MS } from "../lib/newchat.ts";
 import type { LaunchInfo } from "../lib/newchat.ts";
 
-export type Phase = "form" | "opening" | "waiting" | "timeout" | "copy";
+/** `advanced`: Claude chat needs a visible terminal here; the person is asked before one opens. */
+export type Phase = "form" | "opening" | "waiting" | "timeout" | "copy" | "advanced";
 
 export interface Launch {
   info: LaunchInfo | undefined;
@@ -18,7 +19,10 @@ export interface Launch {
   setFolder: (i: number) => void;
   choose: () => void;
   picking: boolean;
-  open: () => void;
+  /** `advanced`: start through the development path, in a visible terminal (only from "Advanced: Claude in a terminal"). */
+  open: (advanced?: boolean) => void;
+  /** The window runs in the background, or a terminal was opened in front. */
+  minimized: boolean;
   /** The line to copy when no terminal can be opened. */
   copy: string | undefined;
   /** Go back to the form (after a timeout). */
@@ -42,6 +46,7 @@ export function useLaunch(onReady: (id: string) => void): Launch {
   const [folder, setFolder] = useState(0);
   const [picking, setPicking] = useState(false);
   const [copy, setCopy] = useState<string>();
+  const [minimized, setMinimized] = useState(false);
   const before = useRef<ReadonlySet<string>>(new Set());
   const ready = useRef(onReady);
   ready.current = onReady;
@@ -66,15 +71,15 @@ export function useLaunch(onReady: (id: string) => void): Launch {
     });
   }, []);
 
-  const open = useCallback(() => {
+  const open = useCallback((advanced = false) => {
     setError(undefined);
     setPhase("opening");
     void (async () => {
       before.current = new Set((await readLive()) ?? []);
-      const r = await launchChat(folder, fetch, readChoice());
+      const r = await launchChat(folder, fetch, { ...readChoice(), ...(advanced ? { advanced: true } : {}) });
       if (!r.ok) { setError(r.error); setPhase("form"); }
-      else if (!r.value.ok) { setCopy(r.value.copy); setPhase("copy"); }
-      else setPhase("waiting");
+      else if (!r.value.ok) { if ("advanced" in r.value) setPhase("advanced"); else { setCopy(r.value.copy); setPhase("copy"); } }
+      else { setMinimized(r.value.minimized); setPhase("waiting"); }
     })();
   }, [folder]);
 
@@ -94,5 +99,5 @@ export function useLaunch(onReady: (id: string) => void): Launch {
     return () => { alive = false; window.clearInterval(timer); window.clearTimeout(stop); };
   }, [phase]);
 
-  return { info, error, phase, folder, setFolder, choose, picking, open, copy, retry: () => setPhase("form") };
+  return { info, error, phase, folder, setFolder, choose, picking, open, minimized, copy, retry: () => setPhase("form") };
 }

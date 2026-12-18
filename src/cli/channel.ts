@@ -13,6 +13,7 @@ import os from "node:os";
 import path from "node:path";
 import { managedSettingsPath, MARKETPLACE, PLUGIN, PLUGIN_ID } from "../adapters/claude-code/channel-plugin.ts";
 import { zenarchHome } from "../core/paths.ts";
+import { cleanClaudeEnv } from "../core/launch.ts";
 import { cliBin } from "./autostart.ts";
 import { version, type Io } from "./main.ts";
 import { marketplaceFiles } from "./plugin-sync.ts";
@@ -96,7 +97,7 @@ function realDeps(): ChannelDeps {
     claude: (args) => {
       // On Windows claude may be claude.exe or an npm claude.cmd: run it through the shell, every argument quoted.
       const win = process.platform === "win32";
-      const opts = { encoding: "utf8", windowsHide: true, timeout: 120_000 } as const;
+      const opts = { encoding: "utf8", windowsHide: true, timeout: 120_000, env: cleanClaudeEnv() } as const;
       const r = win ? spawnSync(["claude", ...args.map((a) => `"${a}"`)].join(" "), { ...opts, shell: true }) : spawnSync("claude", args, opts);
       return { status: r.error ? null : r.status, output: `${r.stdout ?? ""}${r.stderr ?? ""}`.trim() };
     },

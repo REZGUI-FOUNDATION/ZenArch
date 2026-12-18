@@ -76,13 +76,16 @@ export function parseLaunchInfo(v: unknown): LaunchInfo | undefined {
   return terminal === undefined ? undefined : { folders: o["folders"] as string[], terminal, command: o["command"] };
 }
 
-export type LaunchResult = { ok: true; terminal: string } | { ok: false; copy: string };
+/** `minimized`: the window runs in the background (the allowed channel path asks nothing). `advanced`: this computer can start a
+ * Claude chat only through the development path, which opens a visible terminal and starts only from "Advanced". */
+export type LaunchResult = { ok: true; terminal: string; minimized: boolean } | { ok: false; copy: string } | { ok: false; advanced: true };
 
 /** Body of POST /api/chat/launch: opened, or "no terminal here, copy this line". */
 export function parseLaunchResult(v: unknown): LaunchResult | undefined {
   const o = obj(v);
   if (!o) return undefined;
-  if (o["ok"] === true) return { ok: true, terminal: typeof o["terminal"] === "string" ? o["terminal"] : "" };
+  if (o["ok"] === true) return { ok: true, terminal: typeof o["terminal"] === "string" ? o["terminal"] : "", minimized: o["minimized"] === true };
+  if (o["ok"] === false && o["advanced"] === true) return { ok: false, advanced: true };
   return o["ok"] === false && typeof o["copy"] === "string" ? { ok: false, copy: o["copy"] } : undefined;
 }
 
@@ -103,7 +106,7 @@ export const getLaunchInfo = (doFetch: typeof fetch = fetch): Promise<Result<Lau
 export const pickFolder = (doFetch: typeof fetch = fetch): Promise<Result<PickResult>> => call("/api/chat/pick-folder", post({}), parsePick, doFetch);
 /** `folder` is an index into the folders the server listed, never a path. */
 /** Start a Claude Code session in a saved folder, with an optional model alias and effort level. */
-export const launchChat = (folder: number, doFetch: typeof fetch = fetch, choice: { model?: string; effort?: string; mode?: string } = {}): Promise<Result<LaunchResult>> => call("/api/chat/launch", post({ folder, ...choice }), parseLaunchResult, doFetch);
+export const launchChat = (folder: number, doFetch: typeof fetch = fetch, choice: { model?: string; effort?: string; mode?: string; advanced?: boolean } = {}): Promise<Result<LaunchResult>> => call("/api/chat/launch", post({ folder, ...choice }), parseLaunchResult, doFetch);
 
 /** The first live session that was not there before the launch, or undefined. */
 export function newSessionId(before: ReadonlySet<string>, live: readonly string[]): string | undefined {

@@ -10,6 +10,9 @@ import type { LocalChat } from "../hooks/useLocalChat.ts";
 import { localNote, readyIds } from "../lib/attachments.ts";
 import { checkOf, claudeOn, starters as startersOf } from "../lib/check-card.ts";
 import { openConnect } from "../lib/connect-call.ts";
+import { claudeChatOf } from "../lib/claude-chat.ts";
+import { fallbackOffered } from "../lib/claude-fallback.ts";
+import { LocalOffer } from "./LocalOffer.tsx";
 import { canAnswer, CHAT_MAX, sendChat } from "../lib/chat.ts";
 import { draftKey, getDraft, isWaiting, setDraft } from "../lib/composer.ts";
 import type { Lang, T } from "../lib/i18n.ts";
@@ -102,9 +105,10 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
   const title = isLocal ? sender : name ?? "";
   const waiting = !isLocal && isWaiting(messages, Date.now());
   // F: a Claude chat that proved it answers hides "Connect a model" at once. G: a late reply says why, from the session's proven state.
+  const offer = saved.name !== "" && fallbackOffered({ target, chat: claudeChatOf(chat.states), localEnabled: saved.enabled, localDown: watch?.watch?.state === "down" });
   const claudeReady = target === "claude" && Object.values(chat.states).some(canAnswer);
   const w = !isLocal && waiting ? whyOf(session === undefined ? undefined : chat.states[session]) : undefined;
-  const why = w === undefined ? undefined : { text: t(w.key), ...(w.newChat ? { action: { label: t("wait.why.new"), run: onNewChat } } : {}) };
+  const why = w === undefined ? undefined : { text: t(w.key), ...(w.newChat ? { action: { label: t("wait.why.new"), run: onNewChat } } : w.connect === true ? { action: { label: t("cs.claude.unavail.go"), run: openConnect } } : {}) };
 
   const checkRows = isLocal ? [...messages].reverse().map(checkOf).find((r) => r !== undefined) : undefined;
   const starterKeys = isLocal ? startersOf(messages, claudeOn(checkRows)) : [];
@@ -123,7 +127,8 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
           failed={here} onRetry={() => void submit(here?.text ?? "")} onEdit={() => { if (here) { edit(here.text); setFailed(undefined); } }} />
       ) : (
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 text-sm text-stone">
-          <p>{local.enabled ? t("dock.blank") : claudeReady ? t("cmdbar.pick") : t("cs.blank")}</p>
+          {offer && <LocalOffer t={t} name={saved.name} onYes={() => onAssistant("local")} />}
+          <p className={offer ? "mt-3" : ""}>{local.enabled ? t("dock.blank") : claudeReady ? t("cmdbar.pick") : t("cs.blank")}</p>
           {!local.enabled && !claudeReady && <button type="button" onClick={openConnect} className="mt-3 min-h-10 rounded-full border border-strong px-3.5 text-ink transition-transform active:scale-[0.97]">{t("cs.blank.go")}</button>}
         </div>
       )}
@@ -144,7 +149,7 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
         <p id="cmdbar-note" role="status" className={`mt-1 flex items-start gap-2 px-1 text-xs ${qs.state.step === "failed" ? "text-torii" : "text-stone"}`}>
           {qs.state.step === "starting" && <WaitingMark size={18} label={t("wait.start")} what={t("wait.start.slow")} late={t("wait.late")} className="shrink-0" />}
           {qs.state.step === "starting" ? t("quick.starting", { folder: qs.state.folder })
-            : qs.state.step === "failed" ? t("quick.failed", { why: qs.state.why === "noTerminal" ? t("launch.noTerminal") : qs.state.why === "timeout" ? t("launch.timeout") : qs.state.why })
+            : qs.state.step === "failed" ? t("quick.failed", { why: qs.state.why === "noTerminal" ? t("launch.noTerminal") : qs.state.why === "noChannel" ? t("cs.claude.unavail") : qs.state.why === "timeout" ? t("launch.timeout") : qs.state.why })
             : t("quick.hint")}
         </p>
       ) : !capable && <p id="cmdbar-note" className="mt-1 px-1 text-xs text-stone">{reason}</p>}

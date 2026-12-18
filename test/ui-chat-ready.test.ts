@@ -22,7 +22,7 @@ test("the Claude pill is green only when a chat answers (C)", () => {
 });
 
 test("a late reply says the real reason, with a new-chat button only where a new chat helps (G)", () => {
-  assert.deepEqual(whyOf("no-answer"), { key: "wait.why.noAnswer", newChat: true });
+  assert.deepEqual(whyOf("no-answer"), { key: "wait.why.noAnswer", newChat: false, connect: true });
   assert.deepEqual(whyOf("checking"), { key: "wait.why.checking", newChat: false });
   assert.deepEqual(whyOf("busy"), { key: "wait.why.busy", newChat: false });
   assert.deepEqual(whyOf(undefined), { key: "wait.why.off", newChat: true });
