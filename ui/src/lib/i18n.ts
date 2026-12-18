@@ -35,6 +35,7 @@ import { levelEn } from "./i18n-level.ts";
 import { recordEn } from "./i18n-record.ts";
 import { reviewEn } from "./i18n-review.ts";
 import { tasksEn } from "./i18n-tasks.ts";
+import { planEn } from "./i18n-plan.ts";
 import { timelineEn } from "./i18n-timeline.ts";
 import { toolsEn } from "./i18n-tools.ts";
 import { trustedEn } from "./i18n-trusted.ts";
@@ -47,7 +48,7 @@ const en = {
   ...linkEn, ...guardianEn, ...waitEn, ...dockEn, ...inboxEn, ...haltEn, ...modeEn, ...policyEn, ...reviewEn, ...wizardEn,
   ...tasksEn, ...attentionEn, ...botsEn, ...connectEn, ...csEn, ...helpEn, ...phoneEn, ...arrivedEn,
   ...placesEn, ...captureEn, ...pushEn, ...budgetsEn, ...whyEn, ...trustedEn,
-  ...noticeEn, ...toolsEn, ...healthEn, ...repairEn, ...shareEn, ...unknownEn, ...leadEn, ...metricsEn, ...protectEn, ...beatEn, ...timelineEn, ...recordEn, ...levelEn, ...cloudEn,
+  ...noticeEn, ...toolsEn, ...healthEn, ...repairEn, ...shareEn, ...unknownEn, ...leadEn, ...metricsEn, ...protectEn, ...beatEn, ...timelineEn, ...planEn, ...recordEn, ...levelEn, ...cloudEn,
   "tab.command": "Command",
   "tab.sessions": "Sessions",
   "tab.agents": "Agents",

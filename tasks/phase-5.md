@@ -62,3 +62,4 @@ The tasks of phase 5, one pull request each. What the phase delivers and its mil
 | P5-058 | Test: acceptance of the agents-core plugin: what the cockpit shows matches the repo, and no repo content is written to disk | test | ✅ done | any | P5-055, P5-056, P5-057 | - |
 | P5-059 | Docs: connect your agents repo (what is read, the token, what is never stored) | docs | ✅ done | any | P5-054 | - |
 | P5-060 | Settings: name the agents repos to read (add, remove), human only, audited; the names only, never repo content | feat | 🟢 ready | any | P5-054 | [design](../docs/design/P5-051-agents-repo.md) |
+| P5-061 | Telegram: notify the board of new `needs-board` Issues and `fetch-local` requests from the agents repos through ZenArch's existing Telegram channel (one message per new item, no repo content beyond title and link). Board request 18/12/2026 | feat | 🟢 ready | any | P5-055 | - |

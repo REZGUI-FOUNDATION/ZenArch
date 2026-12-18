@@ -121,6 +121,10 @@ body { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
   @keyframes map-flow { to { stroke-dashoffset: -18; } }
   @keyframes map-breathe { 50% { opacity: 0.6; } }
   @keyframes map-pulse { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(1.7); } }
+  /* P7-095: a plan card rises in a little; the arrow layer only fades. Opacity and transform only, still under reduced motion. */
+  .plan-card { animation: plan-card-in 180ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+  @keyframes plan-card-in { from { opacity: 0; transform: translateY(6px); } }
+  @media (prefers-reduced-motion: reduce) { .plan-card { animation: none; } }
   @keyframes drawer-in { from { opacity: 0; transform: translateX(12px); } }
   /* P6-145 the + menu opens from its button: a small scale and a fade, 140 ms, ease-out; never from nothing. */
   @keyframes pop-in { from { opacity: 0; transform: scale(0.95); } }

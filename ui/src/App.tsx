@@ -15,6 +15,7 @@ import { PanelBoundary } from "./components/PanelBoundary.tsx";
 import { ProblemNotice } from "./components/ProblemNotice.tsx";
 import { PhoneMore } from "./components/PhoneMore.tsx";
 import { PhoneBar, PhoneHeader } from "./components/PhoneShell.tsx";
+import { Plans } from "./components/Plans.tsx";
 import { Quota } from "./components/Quota.tsx";
 import { Security } from "./components/Security.tsx";
 import { Sessions } from "./components/Sessions.tsx";
@@ -167,6 +168,7 @@ function Cockpit({ live }: { live: Live }) {
           {open && screen === "agents" && s && <PanelBoundary panel="agents" t={t}><Agents s={s} t={t} lang={lang} live={live} pc={!paired && !phone} /></PanelBoundary>}
           {open && !paired && screen === "agents" && <PanelBoundary panel="tools" t={t}><Connections t={t} lang={lang} version={s?.to ?? ""} /></PanelBoundary>}
           {open && screen === "tasks" && <PanelBoundary panel="tasks" t={t}><Tasks t={t} lang={lang} version={s?.to ?? ""} /></PanelBoundary>}
+          {open && !paired && !phone && screen === "plans" && <PanelBoundary panel="plans" t={t}><Plans t={t} lang={lang} godmode={live.control?.godmode === true} /></PanelBoundary>}
           {open && screen === "quota" && s && <PanelBoundary panel="quota" t={t}><Quota quota={s.quota} t={t} lang={lang} now={now} /></PanelBoundary>}
           {screen === "health" && <PanelBoundary panel="health" t={t}><Health h={live.health} onHealth={live.onHealth} t={t} lang={lang} /></PanelBoundary>}
           {open && screen === "security" && <PanelBoundary panel="security" t={t}><Security t={t} lang={lang} version={s?.to ?? ""} /></PanelBoundary>}

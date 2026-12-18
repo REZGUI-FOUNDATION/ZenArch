@@ -1,5 +1,6 @@
 // Connects the screen to the server: one fetch for the first picture, then the SSE stream, opened again by
 // lib/reconnect.ts whenever it is lost (P6-092).
+import { PLANS_EVENT } from "../lib/plan-board.ts";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { parseSitrep } from "../lib/api.ts";
 import { parseControl, parseControlText } from "../lib/control.ts";
@@ -120,6 +121,8 @@ export function useLive(): Live {
           // silent: a broken gateway event is skipped; the next one replaces it
           try { const view = parseWatchView(JSON.parse(e.data)); if (view) setGateway(view); } catch { /* skipped */ }
         });
+        // P7-095: the plans of the PC page go to the plan board (it listens to this window event); a phone never gets one
+        on("plan", (e) => { window.dispatchEvent(new CustomEvent(PLANS_EVENT, { detail: e.data })); });
         on("problem", (e) => {
           const list = parseProblemsText(e.data);
           if (list) setProblems(list);

@@ -13,7 +13,7 @@ export const MAX_PROFILE_BYTES = 64 * 1024;
 /** The three view levels of docs/ui.md, by the ids the page stores (ui/src/lib/prefs.ts). */
 export const VIEW_LEVELS = ["seat", "ops", "hq"] as const;
 /** The tabs a profile may turn off: every tab but Settings, where the profile's undo lives. */
-export const PROFILE_TABS = ["command", "needs", "sessions", "agents", "tasks", "quota", "health", "security"] as const;
+export const PROFILE_TABS = ["command", "needs", "sessions", "agents", "tasks", "quota", "health", "security", "plans"] as const;
 /** Advanced modes a profile may turn on. None exists yet; godmode is never one of them. */
 export const ADVANCED_MODES: readonly string[] = Object.freeze([]);
 /** Kinds a profile may never allow: spending money and changing security settings (level L3). */
