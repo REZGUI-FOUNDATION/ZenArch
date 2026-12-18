@@ -58,6 +58,7 @@ A file with `.key` holds a secret. It is never shown on a page, in a log or to t
 - openclaw-device.key (src/adapters/openclaw/device.ts)
 - openclaw-gateway.key (src/adapters/openclaw/secret.ts)
 - problems.json (src/core/problem-log.ts)
+- repo-alerts-chat.key (src/core/repo-alert-chats.ts)
 - server.json (src/server/server-file.ts)
 - telegram-bot.key (src/adapters/telegram/token.ts)
 

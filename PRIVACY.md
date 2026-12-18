@@ -81,6 +81,7 @@ Without `--yes`, `zenarch setup`, `zenarch channel`, `zenarch autostart` and `ze
 | Answer key | `decisions/answer.key` | New at each start. Signs the answers to permission requests |
 | Local model keys | `local-model.key`, `local-model.<id>.key` | Only if you saved one. Never sent to the browser |
 | Telegram bot token | `telegram-bot.key` | Only if you set it with `zenarch telegram token` |
+| Telegram chat id for repo alerts | `repo-alerts-chat.key` | Only while you keep the switch "Telegram alerts for these repos" on. Needed to send an alert to a paired chat; chats elsewhere keep only a hash. Owner-only, never logged or sent to the browser. Deleted when you turn the switch off or revoke the chat |
 | OpenClaw gateway token and device key | `openclaw-gateway.key`, `openclaw-device.key` | The token only if you set it. The device key is made when you use `--openclaw` |
 | Web push key (VAPID) | `push/vapid.json` | Made when the first phone turns notifications on |
 | Phone sign-ins, connection tokens, webhook tokens | `control/phones.json`, `control/connections.json` | Only a SHA-256 hash of each token. The phone's push address is also in `phones.json` |
