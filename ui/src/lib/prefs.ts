@@ -4,6 +4,8 @@ import type { Lang } from "./i18n.ts";
 import { parseChatSize } from "./chat-size.ts";
 import type { ChatSize } from "./chat-size.ts";
 import { parseIds } from "./pins.ts";
+import { SETTINGS_TABS } from "./settings-tabs.ts";
+import type { SettingsTab } from "./settings-tabs.ts";
 
 export type Theme = "system" | "light" | "dark";
 export type Level = "seat" | "ops" | "hq";
@@ -44,6 +46,8 @@ export interface Prefs {
   chat?: ChatSize;
   /** "Look around first, without a model" was chosen on the connect screen (P6-134): it does not come back by itself. */
   connectSkipped?: boolean;
+  /** The sub-tab of Settings that was open last. */
+  settingsTab?: SettingsTab;
 }
 
 export const DEFAULT_PREFS: Prefs = { theme: "system", level: "seat", tabsOff: [], notify: false, sound: false, muted: [], pinned: [], voice: false };
@@ -77,6 +81,8 @@ export function parsePrefs(text: string | null): Prefs {
   if (assistant) prefs.assistant = assistant;
   if (raw["launchNoticeSeen"] === true) prefs.launchNoticeSeen = true;
   if (raw["connectSkipped"] === true) prefs.connectSkipped = true;
+  const settingsTab = pick(raw["settingsTab"], SETTINGS_TABS);
+  if (settingsTab) prefs.settingsTab = settingsTab;
   const chat = parseChatSize(raw["chat"]);
   if (chat) prefs.chat = chat;
   return prefs;

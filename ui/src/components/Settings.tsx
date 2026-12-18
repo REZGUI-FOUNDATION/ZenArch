@@ -4,6 +4,10 @@ import type { Health } from "../lib/health.ts";
 import type { SetPrefs } from "../hooks/usePrefs.ts";
 import { useState } from "react";
 import { openConnect } from "../lib/connect-call.ts";
+import { openTab, settingsTabs } from "../lib/settings-tabs.ts";
+import type { SettingsTab } from "../lib/settings-tabs.ts";
+import { peekWanted } from "../lib/share.ts";
+import { panelId, SettingsTabs, tabId } from "./SettingsTabs.tsx";
 import { ASSISTANTS, TABS } from "../lib/prefs.ts";
 import { offeredTabs } from "../lib/places.ts";
 import { postMode } from "../lib/update.ts";
@@ -51,39 +55,20 @@ export function Settings({ prefs, set, t, lang, health, onHealth, onKeys, update
   const pickUpdate = (mode: UpdateMode) => void postMode(mode).then((r) => { setSaveFailed(!r.ok); if (r.ok) onUpdate?.(); });
   const pickLang = (v: Lang | "auto") => set(v === "auto" ? { lang: undefined } : { lang: v });
   const pc = on === "pc";
+  const tabs = settingsTabs(pc);
+  const [picked, setPicked] = useState<SettingsTab | undefined>(() => (peekWanted() ? "system" : prefs.settingsTab));
+  const tab = openTab(picked, pc, false);
+  const pick = (id: SettingsTab): void => { setPicked(id); set({ settingsTab: id }); };
   return (
     <section aria-labelledby="settings-title" className="max-w-3xl py-6">
       <h1 id="settings-title" className="text-2xl font-semibold">{t("tab.settings")}</h1>
       <p className="mt-1 text-sm text-stone">{t("settings.local")}</p>
       {on === "phone" && <p className="mt-1 text-sm">{t("settings.onPc")}</p>}
+      <SettingsTabs tabs={tabs} current={tab} onPick={pick} t={t} />
+      <div role="tabpanel" id={panelId(tab)} aria-labelledby={tabId(tab)} tabIndex={0} className="outline-offset-4">
+      {tab === "general" && <>
       <Choice legend={t("settings.language")} value={prefs.lang ?? "auto"} onPick={pickLang}
         options={[["auto", t("settings.browser")], ["en", "English"], ["ar", "العربية"]]} />
-      {pc && <>
-      <Choice<Assistant | ""> legend={t("settings.assistant")} value={prefs.assistant ?? ""} onPick={(a) => { if (a) set({ assistant: a }); }}
-        options={ASSISTANTS.map((a): [Assistant, string] => [a, t(a === "local" ? "welcome.local" : "welcome.channels")])} />
-      <section className="border-b border-hairline py-5">
-        <p className="text-sm text-stone">{t("cs.settings.note")}</p>
-        <button type="button" onClick={openConnect} className="mt-2 min-h-10 rounded-lg border border-ink px-4 text-sm font-semibold transition-transform active:scale-[0.97]">{t("cs.settings.go")}</button>
-      </section>
-      <LocalModelCard t={t} />
-      <ConnectClaude t={t} />
-      <PolicyCard t={t} />
-      <BudgetsCard t={t} />
-      </>}
-      <PushSetting t={t} />
-      {pc && <>
-      <TrustedCard t={t} />
-      <PhoneCard t={t} />
-      <ClearUploads t={t} />
-      <LeadCapSetting t={t} />
-      <AgentsReposCard t={t} />
-      <GuardianSetting t={t} />
-      <AdapterLevels t={t} />
-      <p className="border-b border-hairline py-5 text-sm max-sm:hidden"><a href="#health" className="underline underline-offset-2 hover:text-torii">{t("health.settings")}</a></p>
-      <ShareSetting health={health} onHealth={onHealth} t={t} lang={lang} />
-      <PolicyLists t={t} />
-      <VoiceSetting t={t} on={prefs.voice} onChange={(voice) => set({ voice })} />
-      </>}
       <Choice<Theme> legend={t("settings.theme")} value={prefs.theme} onPick={(theme) => set({ theme })}
         options={[["system", t("settings.system")], ["light", t("settings.light")], ["dark", t("settings.dark")]]} />
       <fieldset className="border-b border-hairline py-5">
@@ -99,6 +84,36 @@ export function Settings({ prefs, set, t, lang, health, onHealth, onKeys, update
         </div>
         <p className="mt-2 text-xs text-stone">{t("settings.tabsHint")}</p>
       </fieldset>
+      <div className="border-b border-hairline py-5">
+        <button type="button" disabled={prefs.muted.length + prefs.pinned.length === 0} onClick={() => set({ muted: [], pinned: [] })}
+          className="rounded-md border border-strong px-3 py-1.5 text-sm hover:border-ink disabled:opacity-50">{t("pins.reset")}</button>
+        <p className="mt-2 text-xs text-stone">{t("pins.resetHint", { m: prefs.muted.length, p: prefs.pinned.length })}</p>
+      </div>
+      {pc && <VoiceSetting t={t} on={prefs.voice} onChange={(voice) => set({ voice })} />}
+      </>}
+      {tab === "assistant" && <>
+      <Choice<Assistant | ""> legend={t("settings.assistant")} value={prefs.assistant ?? ""} onPick={(a) => { if (a) set({ assistant: a }); }}
+        options={ASSISTANTS.map((a): [Assistant, string] => [a, t(a === "local" ? "welcome.local" : "welcome.channels")])} />
+      <section className="border-b border-hairline py-5">
+        <p className="text-sm text-stone">{t("cs.settings.note")}</p>
+        <button type="button" onClick={openConnect} className="mt-2 min-h-10 rounded-lg border border-ink px-4 text-sm font-semibold transition-transform active:scale-[0.97]">{t("cs.settings.go")}</button>
+      </section>
+      <LocalModelCard t={t} />
+      </>}
+      {tab === "agents" && <>
+      <ConnectClaude t={t} />
+      <LeadCapSetting t={t} />
+      <AgentsReposCard t={t} />
+      <AdapterLevels t={t} />
+      </>}
+      {tab === "policy" && <>
+      <PolicyCard t={t} />
+      <BudgetsCard t={t} />
+      <TrustedCard t={t} />
+      <PolicyLists t={t} />
+      </>}
+      {tab === "notify" && <>
+      <PushSetting t={t} />
       <fieldset className="border-b border-hairline py-5">
         <legend className="float-start w-48 pe-4 font-semibold">{t("settings.notify")}</legend>
         {on !== "phone" && <><label className="flex cursor-pointer items-center gap-2 text-sm">
@@ -118,11 +133,15 @@ export function Settings({ prefs, set, t, lang, health, onHealth, onKeys, update
         <p className="mt-2 text-xs text-stone">{t("settings.soundHint")}</p>
       </fieldset>
       {pc && <QuietSetting t={t} quiet={quiet} onSaved={onQuiet} />}
-      <div className="border-b border-hairline py-5">
-        <button type="button" disabled={prefs.muted.length + prefs.pinned.length === 0} onClick={() => set({ muted: [], pinned: [] })}
-          className="rounded-md border border-strong px-3 py-1.5 text-sm hover:border-ink disabled:opacity-50">{t("pins.reset")}</button>
-        <p className="mt-2 text-xs text-stone">{t("pins.resetHint", { m: prefs.muted.length, p: prefs.pinned.length })}</p>
-      </div>
+      {pc && <PhoneCard t={t} />}
+      </>}
+      {tab === "system" && <>
+      {pc && <>
+      <ClearUploads t={t} />
+      <GuardianSetting t={t} />
+      <p className="border-b border-hairline py-5 text-sm max-sm:hidden"><a href="#health" className="underline underline-offset-2 hover:text-torii">{t("health.settings")}</a></p>
+      <ShareSetting health={health} onHealth={onHealth} t={t} lang={lang} />
+      </>}
       {pc && <InstallWizard t={t} />}
       {on !== "phone" && <p className="pt-5"><button type="button" onClick={onKeys} className="text-sm underline underline-offset-2 hover:text-torii">{t("keys.link")}</button></p>}
       <div className="py-5">
@@ -138,6 +157,9 @@ export function Settings({ prefs, set, t, lang, health, onHealth, onKeys, update
           {saveFailed && <p role="alert" className="mt-1 text-xs text-torii">{t("settings.updatesFailed")}</p>}
         </div>
       )}
+
+      </>}
+      </div>
     </section>
   );
 }

@@ -33,6 +33,7 @@ export const isForm = (url: unknown): url is string => typeof url === "string" &
 let wanted = false;
 /** The link on the Health page: Settings opens with "Help develop ZenArch" in view. */
 export const wantShare = (): void => void (wanted = true);
+export const peekWanted = (): boolean => wanted;
 export const takeWanted = (): boolean => [wanted, (wanted = false)][0]!;
 
 export interface Opened { url: string; prefilled: boolean; text: string }
