@@ -20,6 +20,7 @@ import path from "node:path";
 import { findOnPath } from "../adapters/claude-code/discover.ts";
 import type { Env } from "../adapters/claude-code/discover.ts";
 import { readDoc, writeDoc } from "./control.ts";
+import { cleanClaudeEnv } from "./launch.ts";
 
 /** The permission modes a run may start in: the allow-list of the cockpit (manual is Claude Code's alias of default). */
 export const RUN_MODES = ["default", "acceptEdits", "plan", "auto", "bypassPermissions"] as const;
@@ -70,19 +71,20 @@ export function findClaude(e: Env): ClaudeBin | undefined {
   return undefined;
 }
 
-/** Claude Code's own variables that a parent session would leak, and any Anthropic variable: none reaches the run. */
-const DROP = /^(CLAUDECODE$|CLAUDE_CODE_|ANTHROPIC_)/;
-/** Kept although it matches: the user's own Git Bash path, which Claude Code on Windows needs (docs: setup). */
-const KEEP: ReadonlySet<string> = new Set(["CLAUDE_CODE_GIT_BASH_PATH"]);
+/** Kept although cleanClaudeEnv drops it: the user's own Git Bash path, which Claude Code on Windows needs (docs: setup). */
+const KEEP = "CLAUDE_CODE_GIT_BASH_PATH";
 
 /**
- * The environment of a run: the server's own, without CLAUDECODE, CLAUDE_CODE_* and ANTHROPIC_* (so the run uses the
- * user's own sign-in and never a key, a token or a base URL), with ZENARCH_HOME set and the decision hook told to stand
- * aside (ZENARCH_DECIDE_WAIT_MS=0): in a run the permission tool asks the cockpit, so one request makes one card.
+ * The environment of a run: the server's own, cleaned by cleanClaudeEnv (launch.ts: no CLAUDECODE, no CLAUDE_CODE_*), and with
+ * no ANTHROPIC_* either, so the run uses the user's own sign-in and never a key, a token or a base URL. ZENARCH_HOME is set and
+ * the decision hook is told to stand aside (ZENARCH_DECIDE_WAIT_MS=0): in a run the permission tool asks the cockpit, so one
+ * request makes one card.
  */
 export function runEnv(env: Readonly<Record<string, string | undefined>>, home: string, extra: Record<string, string> = {}): Record<string, string> {
   const out: Record<string, string> = {};
-  for (const [k, v] of Object.entries(env)) if (v !== undefined && (!DROP.test(k.toUpperCase()) || KEEP.has(k.toUpperCase()))) out[k] = v;
+  for (const [k, v] of Object.entries(cleanClaudeEnv(env as NodeJS.ProcessEnv))) if (v !== undefined && !k.toUpperCase().startsWith("ANTHROPIC_")) out[k] = v;
+  const bash = Object.entries(env).find(([k]) => k.toUpperCase() === KEEP);
+  if (bash?.[1] !== undefined) out[bash[0]] = bash[1];
   return { ...out, ZENARCH_HOME: home, ZENARCH_DECIDE_WAIT_MS: "0", ...extra };
 }
 
