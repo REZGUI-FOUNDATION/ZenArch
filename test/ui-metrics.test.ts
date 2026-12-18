@@ -24,7 +24,7 @@ test("a number with enough cases shows its value and its count; the others say w
   assert.equal(valueWords(by("repair-success") as never, en), "Not enough yet");
   assert.equal(casesWords(by("repair-success") as never, en), "0 cases");
   assert.equal(valueWords(by("unknown-time") as never, en), "Not enough yet");
-  assert.equal(casesWords(by("unknown-time") as never, en), "0 cases");
+  assert.equal(casesWords(by("unknown-time") as never, en), "over 0 sessions");
   assert.equal(valueWords(by("guard-tests") as never, en), "100 %");
 });
 
@@ -40,4 +40,11 @@ test("a read that fails or is refused gives undefined", async () => {
   assert.equal(await readMetrics((async () => { throw new Error("down"); }) as unknown as typeof fetch), undefined);
   assert.equal(await readMetrics((async () => new Response("no", { status: 401 })) as unknown as typeof fetch), undefined);
   assert.equal((await readMetrics((async () => Response.json(view)) as unknown as typeof fetch))?.min, 5);
+});
+
+test("unknown time is a share of time over sessions, never \"0 of N cases\"", () => {
+  const m = { id: "unknown-time", state: "ok", cases: 142, value: 0.98, unit: "share" } as const;
+  assert.equal(valueWords(m, en), "98 %");
+  assert.equal(casesWords(m, en), "over 142 sessions");
+  assert.ok(!casesWords(m, en).includes(" of "));
 });
