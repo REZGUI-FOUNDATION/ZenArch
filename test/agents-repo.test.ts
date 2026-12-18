@@ -1,0 +1,160 @@
+import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { request } from "node:http";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { test } from "node:test";
+import { createAgentsRepoPlugin } from "../src/adapters/agents-repo/plugin.ts";
+import { AgentsRepoReader } from "../src/adapters/agents-repo/read.ts";
+import { readAgentsRepos } from "../src/core/agents-repos.ts";
+import type { Gh, GhResult } from "../src/core/repair/share-gh.ts";
+import { agentsRepoRoute } from "../src/server/agents-repo-route.ts";
+import { startServer } from "../src/server/http.ts";
+
+const REG = "| Agent | Role | Status | Reaches | Card |\n|---|---|---|---|---|\n| Claude Code | lead | registered 2026-12-18 | GitHub | [card](agents/claude-code.md) |\n";
+const CARD = "---\nname: claude-code\ndisplay_name: Claude Code\nplatform: cli\nlast_seen: 2026-12-18\n---\n## Access\n| Resource | Read | Write | Status | Tested on |\n|---|---|---|---|---|\n| GitHub | yes | yes | verified | 2026-12-18 |\n";
+const KANBAN = "# Kanban — alpha\n\n## To claim\n\n### T-01 First thing\n- From: a  To: b\n- Updated: 2026-12-18\n";
+const FILES: Record<string, string> = { "REGISTRY.md": REG, "agents/claude-code.md": CARD, "agents/_TEMPLATE.md": "---\n---\n", "missions/alpha/kanban.md": KANBAN };
+const ISSUES = [
+  { number: 7, title: "Decide X", html_url: "https://github.com/o/r/issues/7", created_at: "2026-12-18T10:00:00Z", user: { login: "bob" }, body: "SECRET-BODY" },
+  { number: 8, title: "A pull", html_url: "https://github.com/o/r/pull/8", created_at: "2026-12-18T10:00:00Z", user: { login: "bob" }, pull_request: {} },
+  { number: 9, title: "Off site", html_url: "https://evil.example/o/r/issues/9", created_at: "2026-12-18T10:00:00Z", user: { login: "bob" } },
+];
+
+/** A fake `gh`: records every argument list. `state.sha` is the tree sha it reports; `state.fail` makes every call fail. */
+function fake(opts: { fail?: GhResult["code"]; failFiles?: boolean } = {}) {
+  const calls: string[][] = [];
+  const state: { sha: string; fail: GhResult["code"] | undefined } = { sha: "s1", fail: opts.fail };
+  const gh: Gh = async (args) => {
+    calls.push(args);
+    if (state.fail !== undefined) return { code: state.fail, out: "" };
+    const endpoint = args[args.length - 1]!;
+    if (endpoint.includes("/git/trees/")) return { code: 0, out: JSON.stringify({ sha: state.sha, tree: Object.keys(FILES).map((p) => ({ path: p, size: 10 })).concat([{ path: "agents/../x.md", size: 1 }, { path: "other/secret.md", size: 1 }]) }) };
+    if (endpoint.includes("/contents/")) return opts.failFiles ? { code: 1, out: "" } : { code: 0, out: FILES[endpoint.split("/contents/")[1]!] ?? "" };
+    if (endpoint.includes("/issues?")) return { code: 0, out: JSON.stringify(ISSUES) };
+    return { code: 1, out: "" };
+  };
+  return { gh, calls, state };
+}
+const fetched = (calls: string[][]) => calls.filter((c) => c[c.length - 1]!.includes("/contents/")).map((c) => c[c.length - 1]!.split("/contents/")[1]);
+
+test("tree, files and Issues become one view; templates, odd paths, pull requests and off-site links are dropped", async () => {
+  const f = fake();
+  const v = await new AgentsRepoReader(f.gh, () => new Date("2026-12-18T12:00:00Z")).read("o/r");
+  assert.equal(v.state, "ok");
+  assert.equal(v.readAt, "2026-12-18T12:00:00.000Z");
+  assert.deepEqual(v.agents.map((a) => a.key), ["Claude Code"]);
+  assert.equal(v.agents[0]?.fromCard?.access[0]?.status, "verified");
+  assert.deepEqual(v.missions.map((m) => [m.path, m.tasks.map((t) => t.id)]), [["missions/alpha/kanban.md", ["T-01"]]]);
+  assert.deepEqual(v.needsBoard, [{ number: 7, title: "Decide X", url: "https://github.com/o/r/issues/7", createdAt: "2026-12-18T10:00:00Z", author: "bob" }]);
+  assert.ok(!JSON.stringify(v).includes("SECRET-BODY"));
+  assert.deepEqual(fetched(f.calls).sort(), ["REGISTRY.md", "agents/claude-code.md", "missions/alpha/kanban.md"]);
+});
+
+test("the argument lists have only the allowed shapes", async () => {
+  const f = fake();
+  await new AgentsRepoReader(f.gh).read("o/r");
+  const shapes = [
+    /^api --method GET --jq .+ repos\/o\/r\/git\/trees\/HEAD\?recursive=1$/,
+    /^api --method GET -H Accept: application\/vnd\.github\.raw repos\/o\/r\/contents\/(REGISTRY\.md|agents\/[\w.-]+\.md|missions\/[\w-]+\/kanban\.md)$/,
+    /^api --method GET --jq .+ repos\/o\/r\/issues\?labels=needs-board&state=open&per_page=50$/,
+  ];
+  assert.equal(f.calls.length, 5);
+  for (const c of f.calls) assert.ok(shapes.some((s) => s.test(c.join(" "))), c.join(" "));
+});
+
+test("the same tree sha: no file is fetched again; a new sha reads them again", async () => {
+  const f = fake();
+  const r = new AgentsRepoReader(f.gh);
+  await r.read("o/r");
+  const first = fetched(f.calls).length;
+  const again = await r.read("o/r");
+  assert.equal(fetched(f.calls).length, first);
+  assert.equal(again.agents.length, 1);
+  assert.equal(again.needsBoard.length, 1);
+  f.state.sha = "s2";
+  await r.read("o/r");
+  assert.equal(fetched(f.calls).length, first * 2);
+});
+
+test("no gh, not signed in, and a failure that keeps the last good data", async () => {
+  const f = fake();
+  const r = new AgentsRepoReader(f.gh);
+  assert.equal((await r.read("o/r")).state, "ok");
+  f.state.fail = 1;
+  const lost = await r.read("o/r");
+  assert.equal(lost.state, "lost");
+  assert.equal(lost.agents.length, 1);
+  assert.equal(lost.needsBoard.length, 1);
+  f.state.fail = 4;
+  assert.equal((await r.read("o/r")).state, "not-signed-in");
+  f.state.fail = "missing";
+  assert.equal((await r.read("o/r")).state, "no-gh");
+  f.state.fail = undefined;
+  assert.equal((await r.read("o/r")).state, "ok");
+  assert.equal((await new AgentsRepoReader(fake({ fail: "missing" }).gh).read("o/r")).state, "no-gh");
+  assert.equal((await new AgentsRepoReader(fake({ fail: "lost" }).gh).read("o/r")).state, "lost");
+});
+
+test("a file that cannot be read is noted and tried again next time", async () => {
+  const f = fake({ failFiles: true });
+  const r = new AgentsRepoReader(f.gh);
+  const v = await r.read("o/r");
+  assert.equal(v.state, "ok");
+  assert.ok(v.notes.some((n) => /could not be read/.test(n)));
+  const before = fetched(f.calls).length;
+  await r.read("o/r");
+  assert.ok(fetched(f.calls).length > before);
+});
+
+test("the config: a bad name is ignored, none by default, at most ten, and nothing is written", async () => {
+  const home = mkdtempSync(path.join(tmpdir(), "zen-agrepo-"));
+  try {
+    assert.deepEqual(readAgentsRepos(home).repos, []);
+    mkdirSync(path.join(home, "control"));
+    const names = ["o/r", "bad name/x", "../etc/passwd", "o/r", 5, ...Array.from({ length: 12 }, (_, i) => `o/r${i}`)];
+    writeFileSync(path.join(home, "control", "agents-repos.json"), JSON.stringify({ repos: names }));
+    const c = readAgentsRepos(home);
+    assert.equal(c.repos.length, 10);
+    assert.ok(!c.repos.some((x) => x.includes("..") || x.includes(" ")));
+    writeFileSync(path.join(home, "control", "agents-repos.json"), JSON.stringify({ repos: ["o/r", "bad name/x"] }));
+    const f = fake();
+    const views = await createAgentsRepoPlugin({ home, gh: f.gh }).refresh();
+    assert.deepEqual(views.map((v) => v.repo), ["o/r"]);
+    assert.ok(f.calls.every((c) => c.join(" ").includes("repos/o/r/")));
+    assert.deepEqual(readdirSync(home), ["control"], "no file but the config");
+    assert.deepEqual(readdirSync(path.join(home, "control")), ["agents-repos.json"]);
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test("GET /api/agents-repo and POST /api/agents-repo/refresh", async () => {
+  const home = mkdtempSync(path.join(tmpdir(), "zen-agrepo-"));
+  mkdirSync(path.join(home, "control"));
+  writeFileSync(path.join(home, "control", "agents-repos.json"), JSON.stringify({ repos: ["o/r"] }));
+  const p = createAgentsRepoPlugin({ home, gh: fake().gh });
+  const s = await startServer({ home, port: 0, token: "tok", routes: [agentsRepoRoute(p)] });
+  const call = (method: string, url: string, body?: unknown): Promise<{ status: number; json: { repos?: { repo: string; state: string }[] } }> => new Promise((resolve, reject) => {
+    const headers = { host: `127.0.0.1:${s.port}`, "x-zenarch-token": "tok", "content-type": "application/json", origin: `http://127.0.0.1:${s.port}`, "sec-fetch-site": "same-origin" };
+    const req = request({ host: "127.0.0.1", port: s.port, path: url, method, headers }, (res) => {
+      let out = "";
+      res.on("data", (c) => (out += c));
+      res.on("end", () => resolve({ status: res.statusCode ?? 0, json: out.startsWith("{") ? JSON.parse(out) : {} })); // the gate answers a wrong method in plain text
+    });
+    req.on("error", reject);
+    req.end(body === undefined ? undefined : JSON.stringify(body));
+  });
+  try {
+    assert.deepEqual((await call("GET", "/api/agents-repo")).json, { repos: [] });
+    const r = await call("POST", "/api/agents-repo/refresh", {});
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.json.repos?.map((v) => [v.repo, v.state]), [["o/r", "ok"]]);
+    assert.equal((await call("GET", "/api/agents-repo")).json.repos?.length, 1);
+    assert.equal((await call("POST", "/api/agents-repo")).status, 405);
+    assert.equal((await call("GET", "/api/agents-repo/refresh")).status, 405);
+  } finally {
+    await s.close();
+    rmSync(home, { recursive: true, force: true });
+  }
+});
