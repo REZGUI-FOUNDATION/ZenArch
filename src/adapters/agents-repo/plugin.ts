@@ -15,7 +15,7 @@ export const MANIFEST = {
   permissions: { fs: [], net: [], exec: ["gh api --method GET (configured repos only)"], actions: [] },
 } as const;
 
-export interface AgentsRepoPluginOptions { home: string; gh?: Gh; now?: () => Date; everyMs?: number }
+export interface AgentsRepoPluginOptions { home: string; gh?: Gh; now?: () => Date; everyMs?: number; /** Called with every finished read; the server reacts here, so the plugin never talks to a channel (rule 14). */ onRead?: (views: RepoView[]) => void }
 export interface AgentsRepoPlugin extends Plugin { view(): RepoView[]; refresh(): Promise<RepoView[]> }
 
 export function createAgentsRepoPlugin(options: AgentsRepoPluginOptions): AgentsRepoPlugin {
@@ -28,7 +28,13 @@ export function createAgentsRepoPlugin(options: AgentsRepoPluginOptions): Agents
       reader.keepOnly(repos);
       const next: RepoView[] = [];
       for (const r of repos) next.push(await reader.read(r));
-      return (views = next);
+      views = next;
+      try {
+        options.onRead?.(next);
+      } catch {
+        // silent: a fault in the callback never fails the read
+      }
+      return next;
     })().finally(() => (running = undefined));
     return running;
   };

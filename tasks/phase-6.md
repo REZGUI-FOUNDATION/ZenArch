@@ -161,6 +161,8 @@ From the first outside user's trial. Goes out in 0.2.3.
 | P6-145 | UI: the + button on the network map: search this computer, add by hand, install a tool | feat | ✅ done | any | P6-144 | [design](../docs/design/P6-139-nothing-silent.md) |
 | P6-146 | The moving mark for every wait, on the page and in the terminal | feat | ✅ done | any | P6-139 | [design](../docs/design/P6-139-nothing-silent.md) |
 | P6-147 | The assistant's handbook, its search, its tools for health and problems, and the exam of 40 questions | feat | ✅ done | any | P6-131, P6-140 | [design](../docs/design/P6-139-nothing-silent.md) |
+| P6-161 | Installers: upgrade an old Node.js with one question on Windows, and restart a running ZenArch after an upgrade (board trial 18/12/2026) | feat | ✅ done | any | - | [trial notes](../docs/design/P6-125-connect-first.md) |
+| P6-162 | A big terminal banner with motion when `zenarch` starts, kept light and off with NO_COLOR (board 18/12/2026: a later update, not 0.2.2) | design | 🟢 ready | any | - | [trial notes](../docs/design/P6-125-connect-first.md) |
 
 ## I. Honest status (M6-H, the board, 18/12/2026)
 Seven additions from an outside review, and the release checks. Goes out in 0.2.2.
