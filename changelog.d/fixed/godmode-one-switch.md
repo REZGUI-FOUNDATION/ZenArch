@@ -1,0 +1,1 @@
+Godmode is one switch: Bypass permissions under the chat box and godmode in the top bar now turn on and off together, so a godmode chat no longer stops at permission cards except for money, permission changes and the fixed deny list. (thanks @reztahardz)

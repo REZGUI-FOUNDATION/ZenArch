@@ -156,7 +156,7 @@ export interface Serving {
 
 /** The shared 5-hour limit in percent, when the status line reports it (for the stop budgets, P4-041). */
 function fiveHour(home: string): number | undefined {
-  const cell = quotaCell(readRateLimits(home));
+  const cell = quotaCell(readRateLimits(home), new Date());
   return cell.recorded ? cell.fiveHourPct : undefined;
 }
 

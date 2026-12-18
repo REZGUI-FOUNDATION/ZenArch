@@ -100,8 +100,12 @@ function resets(window: unknown): string | undefined {
   return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
 }
 
-/** The quota cell from the parsed rate-limits.json ({ ts, rate_limits: { five_hour, seven_day } }). */
-export function quotaCell(input: unknown): QuotaCell {
+/**
+ * The quota cell from the parsed rate-limits.json ({ ts, rate_limits: { five_hour, seven_day } }). With `now`, a window whose
+ * reset time has passed loses its percent and keeps its reset time: the figure is from before the reset and no newer reading
+ * came, so it is never shown as current.
+ */
+export function quotaCell(input: unknown, now?: Date): QuotaCell {
   const file = obj(input);
   const limits = obj(file?.["rate_limits"]);
   const ts = file?.["ts"];
@@ -111,11 +115,12 @@ export function quotaCell(input: unknown): QuotaCell {
   const seven = pct(limits["seven_day"]);
   const fiveReset = resets(limits["five_hour"]);
   const sevenReset = resets(limits["seven_day"]);
-  if (five !== undefined) cell.fiveHourPct = five;
-  if (seven !== undefined) cell.sevenDayPct = seven;
+  if (five === undefined && seven === undefined) return { recorded: false, why: "no usage window in the status line data" };
+  const live = (reset: string | undefined): boolean => now === undefined || reset === undefined || Date.parse(reset) > now.getTime();
+  if (five !== undefined && live(fiveReset)) cell.fiveHourPct = five;
+  if (seven !== undefined && live(sevenReset)) cell.sevenDayPct = seven;
   if (fiveReset !== undefined) cell.fiveHourResetsAt = fiveReset;
   if (sevenReset !== undefined) cell.sevenDayResetsAt = sevenReset;
-  if (five === undefined && seven === undefined) return { recorded: false, why: "no usage window in the status line data" };
   return cell;
 }
 
@@ -212,7 +217,7 @@ export function buildSitrep(records: Iterable<JournalRecord>, input: { from: Dat
     if (input.costOf !== undefined) s.cost = input.costOf(row.session);
     return s;
   });
-  const report: Sitrep = { from: from.toISOString(), to: to.toISOString(), sessions, needsYou: needsYouList(rows, to), agents: foldAgents(upToEnd), autoRuns: activeAutoRuns(upToEnd, to), contacts: directContacts(upToEnd, from, to), quota: quotaCell(input.rateLimits) };
+  const report: Sitrep = { from: from.toISOString(), to: to.toISOString(), sessions, needsYou: needsYouList(rows, to), agents: foldAgents(upToEnd), autoRuns: activeAutoRuns(upToEnd, to), contacts: directContacts(upToEnd, from, to), quota: quotaCell(input.rateLimits, to) };
   const decisions = (input.decisions ?? []).map((d) => sitrepDecision(d, toMs, input.home));
   if (decisions.length > 0) report.decisions = decisions;
   const secrets = secretsWritten(upToEnd, from, to, input.paths === true);
@@ -284,8 +289,12 @@ function companyLines(c: CompanyAgents, now: Date): string[] {
 function quotaLine(q: QuotaCell): string {
   if (!q.recorded) return `Quota: not recorded (${q.why})`;
   const parts: string[] = [];
-  if (q.fiveHourPct !== undefined) parts.push(`5-hour ${q.fiveHourPct}%${q.fiveHourResetsAt !== undefined ? ` (resets ${q.fiveHourResetsAt})` : ""}`);
-  if (q.sevenDayPct !== undefined) parts.push(`7-day ${q.sevenDayPct}%${q.sevenDayResetsAt !== undefined ? ` (resets ${q.sevenDayResetsAt})` : ""}`);
+  const window = (name: string, pct: number | undefined, reset: string | undefined): void => {
+    if (pct !== undefined) parts.push(`${name} ${pct}%${reset !== undefined ? ` (resets ${reset})` : ""}`);
+    else if (reset !== undefined) parts.push(`${name} reset at ${reset}; no newer reading yet`);
+  };
+  window("5-hour", q.fiveHourPct, q.fiveHourResetsAt);
+  window("7-day", q.sevenDayPct, q.sevenDayResetsAt);
   return `Quota: ${parts.join(", ")}, recorded ${q.ts}`;
 }
 

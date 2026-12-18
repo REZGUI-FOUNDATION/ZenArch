@@ -4,6 +4,7 @@ import { Flame, Snowflake } from "lucide-react";
 import type { ReactNode } from "react";
 import type { QuotaCell } from "../lib/api.ts";
 import { percent } from "../lib/format.ts";
+import { liveQuota } from "../lib/quota-live.ts";
 import type { Key, Lang, T } from "../lib/i18n.ts";
 import { cacheState, tokens } from "../lib/usage-line.ts";
 import type { SessionLine } from "../lib/usage-line.ts";
@@ -23,7 +24,8 @@ function Meter({ label, pct, lang }: { label: string; pct: number; lang: Lang })
   );
 }
 
-export function UsageLine({ t, lang, quota, line, now }: { t: T; lang: Lang; quota: QuotaCell; line: SessionLine | undefined; now: number }) {
+export function UsageLine({ t, lang, quota: sent, line, now }: { t: T; lang: Lang; quota: QuotaCell; line: SessionLine | undefined; now: number }) {
+  const quota = liveQuota(sent, now); // an expired window shows no percent
   const parts: ReactNode[] = [];
   if (quota.recorded && quota.fiveHourPct !== undefined) parts.push(<Meter key="5h" label="5h" pct={quota.fiveHourPct} lang={lang} />);
   if (quota.recorded && quota.sevenDayPct !== undefined) parts.push(<Meter key="7d" label="7d" pct={quota.sevenDayPct} lang={lang} />);
