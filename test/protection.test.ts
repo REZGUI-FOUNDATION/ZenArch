@@ -10,7 +10,8 @@ import type { JournalRecord } from "../src/core/journal.ts";
 import { GODMODE_LIVE_CHECKED, protectionLevels } from "../src/core/protection.ts";
 import type { PolicyLine } from "../src/core/protection.ts";
 import { registerView } from "../src/server/agents-route.ts";
-import { offersGuard } from "../ui/src/lib/protection.ts";
+import { coverKeys, notSeenOf, offersGuard, shownMode } from "../ui/src/lib/protection.ts";
+import { protectAr, protectEn } from "../ui/src/lib/i18n-protect.ts";
 
 let n = 0;
 /** A fixture journal line of the observation hook: what `observe.mjs` writes for a hook event. */
@@ -135,5 +136,19 @@ test("the register view carries the level of a session, from the journal, the au
     assert.equal(registerView(home).agents.find((r) => r.id === "session:s1")!.protection?.level, "guarded", "no settings file given: the audit answer alone still shows what was seen");
   } finally {
     rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test("one mode per session: godmode replaces the level, never sits next to it (audit item 2.6)", () => {
+  const asks = { level: "asks" as const, godmode: true, godmodeTestOnly: true as const };
+  assert.equal(shownMode(asks), "godmode", "Asks you and Godmode never show together");
+  assert.equal(shownMode({ level: "watched", godmode: false }), "watched");
+  assert.deepEqual(coverKeys({ level: "guarded", godmode: true }), { does: "protect.godmode.guarded.does", not: "protect.guarded.not" });
+  assert.deepEqual(coverKeys({ level: "watched", godmode: true }), { does: "protect.watched.does", not: "protect.godmode.not" });
+  assert.deepEqual(coverKeys({ level: "asks", godmode: false }), { does: "protect.asks.does", not: "protect.asks.not" });
+  assert.equal(notSeenOf({ level: "watched", godmode: true, notSeen: "asks" }), undefined, "the question hook never comes in godmode");
+  assert.equal(notSeenOf({ level: "watched", godmode: true, notSeen: "guarded" }), "guarded");
+  for (const p of [asks, { level: "guarded" as const, godmode: true }, { level: "watched" as const, godmode: true }]) {
+    for (const k of Object.values(coverKeys(p))) { assert.ok(k in protectEn, k); assert.ok(protectAr[k as keyof typeof protectEn] !== "", k); }
   }
 });
