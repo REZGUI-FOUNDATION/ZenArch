@@ -292,7 +292,7 @@ export const ar: Record<Key, string> = {
   "nav.road": "على الطريق",
   "road.tasks": "المهام",
   "road.models": "النماذج",
-  "road.brain": "الدماغ الثاني",
+  "road.brain": "العقل الثاني",
   "road.phase": "المرحلة {n}",
   "needs.count": "{n} يحتاجونك",
   "top.waitSome": "{n} ينتظرك.",
