@@ -86,7 +86,7 @@ The person gives a goal; ZenArch has the connected model write a plan, shows it 
 | P7-095 | UI: the plan board, the goal box and the recipe chips | feat | ✅ done | any | P7-094 | [design](../docs/design/P7-090-zenarch-leads.md) |
 | P7-096 | Core: recipes in `control/recipes.json`, three that come with ZenArch | feat | ✅ done | any | P7-091 | [design](../docs/design/P7-090-zenarch-leads.md) |
 | P7-097 | The handbook page on plans and the ZEN-PLAN codes | docs | ✅ done | any | P7-091 | [design](../docs/design/P7-090-zenarch-leads.md) |
-| P7-098 | Test: a goal to a report with a fake model and fake agents (milestone M7-F) | test | 🟢 ready | any | P7-095 | [design](../docs/design/P7-090-zenarch-leads.md) |
+| P7-098 | Test: a goal to a report with a fake model and fake agents (milestone M7-F) | test | ✅ done | any | P7-095 | [design](../docs/design/P7-090-zenarch-leads.md) |
 
 ## E. Phase exit (M7-E)
 
