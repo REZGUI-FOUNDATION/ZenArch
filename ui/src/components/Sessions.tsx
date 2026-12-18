@@ -15,6 +15,7 @@ import { SessionLocks } from "./SessionLocks.tsx";
 import { SessionTools } from "./SessionTools.tsx";
 import { ProtectionBadge } from "./ProtectionBadge.tsx";
 import { Status } from "./Status.tsx";
+import { ReplayButton } from "./Timeline.tsx";
 
 const RANK = { needs: 0, stuck: 1, working: 2, idle: 3, done: 4 } as const;
 const kindOf = (x: SitrepSession) => (x.ended ? "done" : x.ask ? "needs" : x.state);
@@ -81,7 +82,7 @@ export function Sessions({ s, t, lang, pins, pc }: { s: Sitrep; t: T; lang: Lang
                   <td className={`${td} max-w-64 font-mono text-xs`}><bdi className="line-clamp-2">{x.filesChanged.join(", ")}</bdi></td>
                   <td className={`${td} max-w-64 text-stone`}><bdi>{x.blocker === undefined ? "" : blockerText(x.blocker, t)}</bdi></td>
                   <td className={`${td} tabular-nums text-stone`} title={x.cost === undefined ? undefined : x.cost.recorded ? t("cost.estimateNote") : x.cost.reason}>{x.cost?.recorded === true ? t("cost.estimate", { value: x.cost.value.toFixed(2) }) : t("notRecorded")}</td>
-                  <td className={td}><SessionTools session={x.session} pins={pins} t={t} /></td>
+                  <td className={td}><span className="inline-flex items-center gap-1"><SessionTools session={x.session} pins={pins} t={t} /><ReplayButton subject={{ session: x.session }} t={t} lang={lang} /></span></td>
                 </tr>
               );
             })}

@@ -32,6 +32,7 @@ import { shareEn } from "./i18n-share.ts";
 import { unknownEn } from "./i18n-unknown.ts";
 import { reviewEn } from "./i18n-review.ts";
 import { tasksEn } from "./i18n-tasks.ts";
+import { timelineEn } from "./i18n-timeline.ts";
 import { toolsEn } from "./i18n-tools.ts";
 import { trustedEn } from "./i18n-trusted.ts";
 import { whyEn } from "./i18n-why.ts";
@@ -43,7 +44,7 @@ const en = {
   ...linkEn, ...guardianEn, ...waitEn, ...dockEn, ...inboxEn, ...haltEn, ...modeEn, ...policyEn, ...reviewEn, ...wizardEn,
   ...tasksEn, ...attentionEn, ...botsEn, ...connectEn, ...csEn, ...helpEn, ...phoneEn, ...arrivedEn,
   ...placesEn, ...captureEn, ...pushEn, ...budgetsEn, ...whyEn, ...trustedEn,
-  ...noticeEn, ...toolsEn, ...healthEn, ...repairEn, ...shareEn, ...unknownEn, ...leadEn, ...metricsEn, ...protectEn, ...beatEn,
+  ...noticeEn, ...toolsEn, ...healthEn, ...repairEn, ...shareEn, ...unknownEn, ...leadEn, ...metricsEn, ...protectEn, ...beatEn, ...timelineEn,
   "tab.command": "Command",
   "tab.sessions": "Sessions",
   "tab.agents": "Agents",

@@ -8,6 +8,7 @@ import type { TaskCard, TaskStatus } from "../lib/tasks.ts";
 import { AddTask } from "./AddTask.tsx";
 import { ReceiptPanel } from "./ReceiptPanel.tsx";
 import { TaskCalendar } from "./TaskCalendar.tsx";
+import { ReplayButton } from "./Timeline.tsx";
 import { Reading } from "./WaitingMark.tsx";
 import { whyWords } from "../lib/why.ts";
 
@@ -25,6 +26,7 @@ function Card({ task, t, lang, onMove }: { task: TaskCard; t: T; lang: Lang; onM
         {task.recurring !== undefined && <span>{t("tasks.recurring")}</span>}
       </p>
       {task.noEvidence === true && <p className="mt-1 text-xs">{t("tasks.noEvidence")}</p>}
+      <div className="mt-1 -ms-2"><ReplayButton subject={{ task: task.id }} t={t} lang={lang} text /></div>
       {(task.status === "review" || task.status === "done") && (
         <details className="mt-2 text-xs" onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
           <summary className="cursor-pointer text-stone">{t("receipt.title")}</summary>
