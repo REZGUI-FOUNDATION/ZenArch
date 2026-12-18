@@ -54,6 +54,9 @@
     { "id": "telegram", "name": "Telegram channel: decisions and messages", "state": "tested", "tests": ["telegram-plugin.test.ts", "channel-decision.test.ts", "channel-inbox.test.ts"], "note": "Only a fake Bot API; no real bot tried." },
     { "id": "desktop-icon-autostart", "name": "Desktop icon, autostart at login, one-click open", "state": "tested", "tests": ["shortcut.test.ts", "autostart.test.ts", "background.test.ts"], "note": "The changelog and README say it was tried by hand on Windows, but no date or link is recorded, so it is not marked live. macOS and Linux not tried." },
     { "id": "plugin-isolation", "name": "Plugins in their own process under the permission model", "state": "tested", "tests": ["plugin-isolated.test.ts", "plugin-isolation.test.ts", "plugin-lock.test.ts", "plugin-supervisor.test.ts"] },
-    { "id": "update", "name": "Update check and auto update", "state": "tested", "tests": ["update.test.ts", "update-route.test.ts", "ui-update.test.ts"] }
+    { "id": "update", "name": "Update check and auto update", "state": "tested", "tests": ["update.test.ts", "update-route.test.ts", "ui-update.test.ts"] },
+    { "id": "plans", "name": "ZenArch leads a goal through a plan board", "state": "tested", "tests": ["plan-e2e.test.ts", "plan-route.test.ts", "operation-runner.test.ts", "ui-plan-board.test.ts"] },
+    { "id": "honest-status", "name": "Protection level, unknown state, reliability and adapter levels", "state": "tested", "tests": ["protection.test.ts", "reliability.test.ts", "metrics.test.ts"] },
+    { "id": "timeline", "name": "Replay timeline of a session or task", "state": "tested", "tests": ["timeline.test.ts"] }
   ]
 }

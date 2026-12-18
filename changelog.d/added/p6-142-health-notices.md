@@ -1,1 +1,0 @@
-A part of ZenArch that goes quiet (a sensor, plugin, adapter, the index, the audit log, a settings file, the disk) now opens one problem with its code and closes it when the part is sound again; a repair made alone leaves an info line, and a broken part may push to the phone under the quiet hours (thanks @reztahardz)

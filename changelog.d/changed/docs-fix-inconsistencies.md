@@ -1,1 +1,0 @@
-Docs: fix stale status claims (published package and build steps in AGENTS.md and llms.txt, signed decision answers and closed #332/#333 in the threat model, the two memory figures and early later-phase modules in the roadmap) and record the corrected facts plus multi-agent collaboration rules in AGENTS.md so Claude Code and other agents preserve them (thanks @reztahardz)

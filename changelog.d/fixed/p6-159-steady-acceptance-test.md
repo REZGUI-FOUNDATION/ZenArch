@@ -1,1 +1,0 @@
-The multi-step acceptance test (P5-042) no longer reuses a pooled keep-alive connection, which is the one thing that can end a request with `read ECONNRESET` when the server closes sockets; the cause on Linux CI could not be reproduced here, so it is not proven (thanks @reztahardz)

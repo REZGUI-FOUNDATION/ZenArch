@@ -1,1 +1,0 @@
-The assistant has a handbook of the product (pages, settings, commands, tools, problem codes), a plain word search over it with the tool zenarch_help, two new read-only tools (zenarch_health, zenarch_settings) and an exam of 40 beginner questions (thanks @reztahardz)

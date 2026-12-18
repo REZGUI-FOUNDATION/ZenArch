@@ -1,1 +1,0 @@
-The assistant's handbook has a page on plans, and ZEN-PLAN-01 to ZEN-PLAN-03 (no usable plan, a step failed twice, a plan reached its budget) are in the problem table with English and Arabic sentences (thanks @reztahardz)

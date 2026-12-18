@@ -1,1 +1,0 @@
-ZenArch now looks for the tools already on this PC (a known loopback address, a command on the PATH, the tool's data folder), with `zenarch tools` and routes under `/api/tools`: it reads names and counts only, tells "found, not supported yet" where no adapter exists, and connects nothing by itself (thanks @reztahardz)

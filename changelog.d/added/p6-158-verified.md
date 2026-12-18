@@ -1,1 +1,0 @@
-What was really tried: `docs/verified.json` names, for each feature, whether it is built, tested or tried live (a live try always has a date and a link or a file), a script makes `docs/VERIFIED.md` and the release notes table from it, and the tests fail when the page is out of date (thanks @reztahardz)

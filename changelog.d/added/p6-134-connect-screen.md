@@ -1,1 +1,0 @@
-Add the connect screen: the first full page until a model is connected, with tiles for Claude Code and the gateways ZenArch finds by itself, one big button, a key field only when one is needed, the steps as they happen, and a greeting, the ZenArch check and three starter questions in the chat after success (thanks @reztahardz)
