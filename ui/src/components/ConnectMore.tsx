@@ -1,5 +1,6 @@
 // What shows under the card for the tile that is chosen (P6-134): the key field, a plain sentence for a gateway with a problem,
 // the way to get one that is not there, or the plan of Claude Code. One thing at a time.
+import type { ClaudeChat } from "../lib/claude-chat.ts";
 import type { Plan } from "../lib/connect-claude.ts";
 import { OLLAMA_SITE } from "../lib/connect-screen.ts";
 import type { ClaudeState, Tile } from "../lib/connect-screen.ts";
@@ -10,15 +11,23 @@ import { ConnectStart } from "./ConnectStart.tsx";
 
 const CHIP = "mt-2.5 inline-flex min-h-10 items-center rounded-full border border-strong px-3.5 text-sm transition-transform active:scale-[0.97]";
 
-interface Props { t: T; tile: Tile | undefined; chosen: string; claude: ClaudeState; plan: Plan | undefined; onSearch: () => void; onKey: (key: string) => void; onClaude: () => void;
+interface Props { t: T; tile: Tile | undefined; chosen: string; claude: ClaudeState; chat?: ClaudeChat | undefined; onLocal?: () => void; plan: Plan | undefined; onSearch: () => void; onKey: (key: string) => void; onClaude: () => void;
   starting?: { id: string; state: "working" | "slow" | "failed" } | undefined; onStart?: (id: string) => void; onAppKey?: () => void }
 
 /** The word for a gateway that answers but cannot be used, from the code the server gave. */
 export const badKey = (code: string | undefined): Key => (code === "no-model" ? "cs.bad.no-model" : code === "slow" ? "cs.bad.slow" : "cs.bad.other");
 
-export function ConnectMore({ t, tile, chosen, claude, plan, onSearch, onKey, onClaude, starting, onStart, onAppKey }: Props) {
+export function ConnectMore({ t, tile, chosen, claude, chat, onLocal, plan, onSearch, onKey, onClaude, starting, onStart, onAppKey }: Props) {
   const wrap = "border-t border-hairline p-3.5";
   if (chosen === "claude") {
+    if (claude === "connected" && chat === "no-answer" && onLocal !== undefined) {
+      return (
+        <div className={wrap}>
+          <p role="status">{t("cs.claude.unavail")}</p>
+          <button type="button" onClick={onLocal} className={`${CHIP} border-ink font-semibold`}>{t("cs.claude.unavail.go")}</button>
+        </div>
+      );
+    }
     if (claude === "connected") return null;
     return (
       <div className={wrap}>

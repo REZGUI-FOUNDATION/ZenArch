@@ -10,6 +10,7 @@ import { cloudAr } from "./i18n-cloud.ts";
 import { gwAr } from "./i18n-gateway.ts";
 import { csAr } from "./i18n-cs.ts";
 import { cs2Ar } from "./i18n-cs2.ts";
+import { cs3Ar } from "./i18n-cs3.ts";
 import { settingsTabsAr } from "./i18n-settings-tabs.ts";
 import { helpAr } from "./i18n-help.ts";
 import { dockAr } from "./i18n-dock.ts";
@@ -48,7 +49,7 @@ export const ar: Record<Key, string> = {
   ...linkAr, ...guardianAr, ...waitAr, ...dockAr, ...inboxAr, ...haltAr, ...modeAr, ...policyAr, ...reviewAr, ...wizardAr,
   ...tasksAr, ...attentionAr, ...botsAr, ...connectAr, ...csAr, ...helpAr, ...phoneAr, ...arrivedAr,
   ...placesAr, ...captureAr, ...pushAr, ...budgetsAr, ...whyAr, ...trustedAr, ...agentsReposAr,
-  ...noticeAr, ...toolsAr, ...healthAr, ...repairAr, ...shareAr, ...unknownAr, ...leadAr, ...metricsAr, ...protectAr, ...beatAr, ...timelineAr, ...planAr, ...recordAr, ...levelAr, ...cloudAr, ...gwAr, ...cs2Ar, ...settingsTabsAr,
+  ...noticeAr, ...toolsAr, ...healthAr, ...repairAr, ...shareAr, ...unknownAr, ...leadAr, ...metricsAr, ...protectAr, ...beatAr, ...timelineAr, ...planAr, ...recordAr, ...levelAr, ...cloudAr, ...gwAr, ...cs2Ar, ...cs3Ar, ...settingsTabsAr,
   "tab.command": "القيادة",
   "tab.sessions": "الجلسات",
   "tab.agents": "الوكلاء",
@@ -600,7 +601,7 @@ export const ar: Record<Key, string> = {
   "mode.godNo": "إلغاء",
   "mode.note": "يُطبَّق على المحادثات الجديدة.",
   "quick.hint": "اكتب واضغط Enter: تبدأ محادثة Claude جديدة في آخر مجلد.",
-  "quick.starting": "تبدأ محادثة جديدة في {folder}. في الطرفية التي فُتحت اختر \"I am using this for local development\"، وتُرسل رسالتك فور جاهزية المحادثة.",
+  "quick.starting": "تبدأ محادثة جديدة في {folder}. تُرسل رسالتك فور جاهزية المحادثة.",
   "quick.failed": "تعذّر بدء محادثة: {why}",
   "effort.low": "منخفضة",
   "effort.medium": "متوسطة",
@@ -614,11 +615,11 @@ export const ar: Record<Key, string> = {
   "launch.choose": "اختر مجلدًا...",
   "launch.choosing": "نافذة اختيار المجلد مفتوحة على هذا الحاسوب...",
   "launch.notice": "تُفتح نافذة طرفية أمامك ويعرض فيها Claude Code تحذير قنوات التطوير: اقبله باختيار \"I am using this for local development\". تصبح المحادثة جاهزة فقط بعد أن يجيب Claude عن فحص.",
-  "launch.open": "افتح الطرفية",
-  "launch.opening": "جارٍ فتح الطرفية...",
-  "launch.waiting": "بانتظار Claude في نافذة الطرفية. اقبل التحذير هناك؛ تصبح المحادثة جاهزة عندما يجيب Claude عن فحص.",
-  "launch.timeout": "لم يردّ Claude. الأسباب المحتملة: لم يُقبل التحذير في الطرفية، أو لم تُسجَّل القناة، أو الإضافة قديمة. اقبل التحذير أو افتح الطرفية من جديد.",
-  "launch.retry": "افتح الطرفية من جديد",
+  "launch.open": "ابدأ المحادثة",
+  "launch.opening": "نبدأ المحادثة...",
+  "launch.waiting": "يبدأ Claude في الخلفية. تصبح المحادثة جاهزة عندما يجيب Claude عن فحص.",
+  "launch.timeout": "محادثة Claude غير متاحة على هذا الحاسوب الآن. استخدم نموذجًا على حاسوبك.",
+  "launch.retry": "حاول من جديد",
   "launch.noTerminal": "لم يُعثر على طرفية. شغّل هذا السطر في طرفية داخل مجلد مشروعك:",
   "launch.failed": "تعذر البدء: {why}",
 };

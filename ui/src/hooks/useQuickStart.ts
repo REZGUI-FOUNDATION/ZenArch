@@ -43,7 +43,7 @@ export function useQuickStart(onReady: (id: string) => void) {
     const before = new Set((await readLive()) ?? []);
     const launched = await launchChat(0, fetch, readChoice());
     if (!launched.ok) return fail(launched.error);
-    if (!launched.value.ok) return fail("noTerminal");
+    if (!launched.value.ok) return fail("advanced" in launched.value ? "noChannel" : "noTerminal");
     const until = Date.now() + WAIT_MAX_MS;
     while (Date.now() < until) {
       await pause(WAIT_POLL_MS);

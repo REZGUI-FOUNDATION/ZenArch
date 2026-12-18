@@ -139,7 +139,7 @@ function Cockpit({ live }: { live: Live }) {
   const dark = prefs.theme === "dark" || (prefs.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
   if (showConnect) {
     return <ConnectScreen t={t} lang={lang} onArrived={arrive} onClaude={() => { setPrefs({ assistant: "claude-channels" }); setConnectOpen(false); }}
-      onSkip={() => { setPrefs({ connectSkipped: true }); setConnectOpen(false); }} {...(prefs.assistant !== undefined || prefs.connectSkipped === true ? { onClose: () => setConnectOpen(false) } : {})} />;
+      onLang={(l) => setPrefs({ lang: l })} onSkip={() => { setPrefs({ connectSkipped: true }); setConnectOpen(false); }} {...(prefs.assistant !== undefined || prefs.connectSkipped === true ? { onClose: () => setConnectOpen(false) } : {})} />;
   }
   return (
     <div className={`grid lg:grid-cols-[15rem_minmax(0,1fr)] ${phone ? "grid-cols-1 pb-(--bar)" : "min-h-dvh"}`}>

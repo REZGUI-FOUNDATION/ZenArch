@@ -2,8 +2,9 @@
 // until an assistant is connected, and one click away afterwards. It looks for gateways by itself, chooses the best one, and
 // connects it with one big button. A person who is young, not technical and easily bored sees one thing at a time.
 import { useEffect, useRef, useState } from "react";
+import { useClaudeChat } from "../hooks/useClaudeChat.ts";
 import { useConnect } from "../hooks/useConnect.ts";
-import { leadOf, markDots } from "../lib/connect-screen.ts";
+import { chooseTile, leadOf, markDots } from "../lib/connect-screen.ts";
 import type { Arrived } from "../lib/connect-steps.ts";
 import type { Lang, T } from "../lib/i18n.ts";
 import { BigMark } from "./BigMark.tsx";
@@ -20,15 +21,18 @@ interface Props {
   onClaude: () => void;
   /** "Look around first, without a model". */
   onSkip: () => void;
+  /** The language switch at the top: a language, or undefined for the browser's. */
+  onLang: (l: Lang | undefined) => void;
   /** Opened later from the top bar or Settings: a way back to the page that was open. */
   onClose?: () => void;
 }
 
-export function ConnectScreen({ t, lang, onArrived, onClaude, onSkip, onClose }: Props) {
+export function ConnectScreen({ t, lang, onArrived, onClaude, onSkip, onClose, onLang }: Props) {
   const c = useConnect(lang, onArrived);
   const { tiles, chosen, seeking, run, aimed } = c;
   const tile = tiles.find((x) => x.id === chosen);
-  const lead = leadOf(tiles, chosen, seeking);
+  const chat = useClaudeChat(true);
+  const lead = leadOf(tiles, chosen, seeking, chosen === "claude" && c.claude === "connected" ? chat : undefined);
   const go = useRef<HTMLButtonElement>(null);
   const [address, setAddress] = useState(false);
   const addr = useRef<HTMLInputElement>(null);
@@ -38,7 +42,9 @@ export function ConnectScreen({ t, lang, onArrived, onClaude, onSkip, onClose }:
     if (!seeking && run === undefined && (document.activeElement === document.body || document.activeElement === null)) go.current?.focus({ preventScroll: true });
   }, [seeking, run]);
 
-  const ready = tile?.dot === "ready" || (chosen === "claude" && c.claude === "connected");
+  const ready = tile?.dot === "ready" || (chosen === "claude" && c.claude === "connected" && chat !== "no-answer");
+  // "Use a model on this computer": the best local tile, as the screen would choose it with no Claude.
+  const local = (): void => { c.choose(chooseTile(tiles, "none")); document.getElementById("connect-local")?.scrollIntoView({ block: "nearest" }); };
   const start = (): void => {
     if (chosen === "claude") onClaude();
     else if (tile !== undefined) c.go({ name: tile.name, aim: tile.aim });
@@ -52,6 +58,12 @@ export function ConnectScreen({ t, lang, onArrived, onClaude, onSkip, onClose }:
   return (
     <main className="mx-auto max-w-[640px] px-5 pt-[clamp(20px,5vh,56px)] pb-8" aria-labelledby="connect-title"
       onKeyDown={(e) => { if (e.key === "Enter" && !(e.target instanceof HTMLElement && e.target.closest("input,button,a,summary,textarea")) && !go.current?.disabled) go.current?.click(); }}>
+      <div role="group" aria-label={t("cs.lang")} className="mb-2 flex justify-end gap-1.5 text-sm">
+        {([["en", "English"], ["ar", "العربية"]] as const).map(([l, label]) => (
+          <button key={l} type="button" lang={l} aria-pressed={lang === l} onClick={() => onLang(l)}
+            className={`min-h-10 rounded-full border px-3 transition-transform active:scale-[0.97] ${lang === l ? "border-ink font-semibold" : "border-hairline text-stone"}`}>{label}</button>
+        ))}
+      </div>
       {onClose !== undefined && <button type="button" onClick={onClose} className="mb-2 min-h-10 text-sm text-stone underline underline-offset-4">{t("cs.back")}</button>}
       <BigMark dots={dots} seeking={seeking || (run !== undefined && !c.landing && run.fail === undefined)} on={c.landing} rtl={rtl} />
       <h1 id="connect-title" className="text-center text-[clamp(26px,5vw,34px)] leading-[1.3] font-semibold text-balance">{run !== undefined ? t("cs.title.run", { name }) : t("cs.title")}</h1>
@@ -59,18 +71,18 @@ export function ConnectScreen({ t, lang, onArrived, onClaude, onSkip, onClose }:
       {run === undefined ? (
         <div>
           <div className="grid grid-cols-2 gap-3 max-sm:gap-2">
-            <ClaudeTile t={t} seeking={seeking} chosen={chosen} onChoose={c.choose} state={c.claude} />
+            <ClaudeTile t={t} seeking={seeking} chosen={chosen} onChoose={c.choose} state={c.claude} chat={chat} />
             <SoonTile t={t} />
           </div>
           <section aria-labelledby="connect-local" className="mt-3 overflow-hidden rounded-xl border border-hairline bg-raised">
             <header className="flex items-center justify-between gap-3 px-3.5 pt-3 pb-1">
               <h2 id="connect-local" className="text-base font-semibold">{t("cs.local")}</h2>
-              <button type="button" onClick={c.search} disabled={seeking} className="min-h-10 text-sm text-stone underline underline-offset-4 transition-transform active:scale-[0.97] disabled:opacity-50">{t("cs.again")}</button>
+              <button type="button" onClick={() => c.search()} disabled={seeking} className="min-h-10 text-sm text-stone underline underline-offset-4 transition-transform active:scale-[0.97] disabled:opacity-50">{t("cs.again")}</button>
             </header>
             <div className="grid grid-cols-3 gap-2 px-3.5 pt-2 pb-3.5 max-sm:gap-1.5">
               {tiles.map((x) => <GatewayTile key={x.id} t={t} tile={x} seeking={seeking} chosen={chosen} onChoose={c.choose} />)}
             </div>
-            {!seeking && <ConnectMore t={t} tile={tile} chosen={chosen} claude={c.claude} plan={c.plan} onSearch={c.search} onKey={(key) => tile !== undefined && c.go({ name: tile.name, aim: tile.aim }, key)} onClaude={onClaude}
+            {!seeking && <ConnectMore t={t} tile={tile} chosen={chosen} claude={c.claude} chat={chat} onLocal={local} plan={c.plan} onSearch={() => c.search()} onKey={(key) => tile !== undefined && c.go({ name: tile.name, aim: tile.aim }, key)} onClaude={onClaude}
               starting={c.starting} onStart={c.startIt} onAppKey={() => tile !== undefined && c.go({ name: tile.name, aim: tile.aim }, undefined, tile.id)} />}
           </section>
           {(seeking || ready || chosen === "") && (
@@ -93,7 +105,7 @@ export function ConnectScreen({ t, lang, onArrived, onClaude, onSkip, onClose }:
           <button type="button" onClick={onSkip} className="mx-auto mt-3 flex min-h-10 items-center text-sm text-stone underline underline-offset-4">{t("cs.skip")}</button>
         </div>
       ) : (
-        <ConnectRun t={t} run={run} name={name} page={tile?.page ?? "http://127.0.0.1/"} kind={tile?.id} onApp={tile?.install?.keyFile === true ? () => c.go(aimed ?? { name }, undefined, tile.id) : undefined} onKey={(key) => c.go(aimed ?? { name }, key)} onSearch={c.search} onChoose={c.back} onRetry={() => c.go(aimed ?? { name })} onSkip={onSkip} />
+        <ConnectRun t={t} run={run} name={name} page={tile?.page ?? "http://127.0.0.1/"} kind={tile?.id} onApp={tile?.install?.keyFile === true ? () => c.go(aimed ?? { name }, undefined, tile.id) : undefined} onKey={(key) => c.go(aimed ?? { name }, key)} onSearch={() => c.search()} onChoose={c.back} onRetry={() => c.go(aimed ?? { name })} onSkip={onSkip} />
       )}
     </main>
   );

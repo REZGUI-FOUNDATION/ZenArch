@@ -2,6 +2,8 @@
 // Each tile shows its product's icon, with the letter as the fallback (ToolIcon.tsx). A dot never stands alone: a word is always next to it.
 import { claudeDot, DOT_WORD } from "../lib/connect-screen.ts";
 import type { ClaudeState, Dot, Tile } from "../lib/connect-screen.ts";
+import { CLAUDE_CHAT_WORD, claudeChatDot } from "../lib/claude-chat.ts";
+import type { ClaudeChat } from "../lib/claude-chat.ts";
 import type { T } from "../lib/i18n.ts";
 import { ToolIcon } from "./ToolIcon.tsx";
 
@@ -14,14 +16,16 @@ export function DotWord({ dot, word }: { dot: Dot | "seek"; word: string }) {
 
 interface PickProps { t: T; seeking: boolean; chosen: string; onChoose: (id: string) => void }
 
-export function ClaudeTile({ t, seeking, chosen, onChoose, state }: PickProps & { state: ClaudeState }) {
-  const dot = claudeDot(state);
+/** The Claude tile says what the chat can do, not only that Claude Code is set up: ready, no chat yet, starting or not answering. */
+export function ClaudeTile({ t, seeking, chosen, onChoose, state, chat }: PickProps & { state: ClaudeState; chat?: ClaudeChat | undefined }) {
+  const known = state === "connected" && chat !== undefined;
+  const dot = known ? claudeChatDot(chat) : claudeDot(state);
   return (
     <button type="button" aria-pressed={chosen === "claude"} disabled={seeking} onClick={() => onChoose("claude")}
       className={`${PRESS} flex min-h-[76px] w-full items-center gap-3 rounded-xl border bg-raised p-3.5 text-start max-sm:flex-col max-sm:items-start ${chosen === "claude" ? "border-ink shadow-[inset_0_0_0_1px_var(--ink)]" : "border-hairline"}`}>
       <ToolIcon id="claude" letter="C" />
       <span><b className="block leading-snug font-semibold">Claude</b>
-        <span className="flex"><DotWord dot={seeking ? "seek" : dot} word={t(seeking ? "cs.dot.seek" : state === "connected" ? "cs.claude.connected" : state === "plan" ? "cs.claude.plan" : DOT_WORD[dot])} /></span></span>
+        <span className="flex"><DotWord dot={seeking ? "seek" : dot} word={t(seeking ? "cs.dot.seek" : known ? CLAUDE_CHAT_WORD[chat] : state === "connected" ? "cs.claude.connected" : state === "plan" ? "cs.claude.plan" : DOT_WORD[dot])} /></span></span>
     </button>
   );
 }

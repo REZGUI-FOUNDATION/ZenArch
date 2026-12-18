@@ -27,7 +27,8 @@ export interface Connect {
   seeking: boolean;
   chosen: string;
   choose: (id: string) => void;
-  search: () => void;
+  /** Look again. `keep`: the tile that stays chosen when it answers (after "Start it", so the screen goes on to its key step). */
+  search: (keep?: string) => void;
   run: Run | undefined;
   aimed: Aimed | undefined;
   go: (to: Aimed, key?: string, keyFrom?: string) => void;
@@ -55,7 +56,7 @@ export function useConnect(lang: Lang, onArrived: (a: Arrived, name: string) => 
   latest.current = { lang, onArrived };
   const tiles = useMemo(() => localTiles(rows, installs), [rows, installs]);
 
-  const search = useCallback(() => {
+  const search = useCallback((keep?: string) => {
     const mine = ++turn.current;
     abort.current?.abort();
     setRun(undefined);
@@ -68,7 +69,8 @@ export function useConnect(lang: Lang, onArrived: (a: Arrived, name: string) => 
       setInstalls(found?.installs ?? {});
       setClaude(c);
       setPlan(plan);
-      setChosen(chooseTile(localTiles(found?.rows ?? [], found?.installs ?? {}), c));
+      const next = localTiles(found?.rows ?? [], found?.installs ?? {});
+      setChosen(chooseTile(next, c, keep));
       setSeeking(false);
     });
   }, []);
@@ -103,7 +105,7 @@ export function useConnect(lang: Lang, onArrived: (a: Arrived, name: string) => 
   const startIt = useCallback((id: string) => {
     setStarting({ id, state: "working" });
     void startApp(id).then((r) => {
-      if (r === "up") { setStarting(undefined); search(); } else setStarting({ id, state: r });
+      if (r === "up") { setStarting(undefined); search(id); } else setStarting({ id, state: r });
     });
   }, [search]);
 
