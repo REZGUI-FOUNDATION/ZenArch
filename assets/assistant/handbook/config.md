@@ -35,6 +35,7 @@ Each is a JSON file in `control/` inside the data home. The name, then the sourc
 - control/plugin-lock.json (src/core/plugin-lock.ts)
 - control/policy.json (src/core/policy-store.ts)
 - control/quiet-hours.json (src/core/quiet-hours.ts)
+- control/recipes.json (src/core/recipes.ts)
 - control/repair.json (src/core/repair/setting.ts)
 - control/repair-lessons.json (src/core/repair/lessons.ts)
 - control/repair-warnings.json (src/core/repair/warnings.ts)

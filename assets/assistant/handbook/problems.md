@@ -458,3 +458,21 @@ Level: broken. Arabic: فشل إصلاح ولم يستطع إعادة كل شي�
 What ZenArch does: ZenArch stopped. Look at the incident on the Health page.
 بالعربية: توقف ZenArch. انظر إلى الحادثة في صفحة الصحة.
 Button: Open the Health page.
+
+## ZEN-PLAN-01: The model gave no usable plan.
+Level: weak. Arabic: لم يعطِ النموذج خطة صالحة.
+What ZenArch does: ZenArch asked twice and checked each answer. Nothing was started. Try again, or choose a recipe.
+بالعربية: سأل ZenArch مرتين وفحص كل جواب. لم يبدأ شيء. حاول مرة أخرى أو اختر وصفة.
+Button: Try again.
+
+## ZEN-PLAN-02: A step of a plan failed its check twice.
+Level: weak. Arabic: فشلت خطوة من خطة في فحصها مرتين.
+What ZenArch does: The plan stopped at that step and waits for you: try another agent, change the step, or stop the plan.
+بالعربية: توقفت الخطة عند هذه الخطوة وتنتظرك: جرّب وكيلاً آخر أو غيّر الخطوة أو أوقف الخطة.
+Button: none.
+
+## ZEN-PLAN-03: A plan reached its budget and paused.
+Level: weak. Arabic: بلغت خطة ميزانيتها وتوقفت مؤقتاً.
+What ZenArch does: Nothing more starts until you raise the budget in Settings and resume the plan, or stop it.
+بالعربية: لن يبدأ شيء آخر حتى ترفع الميزانية في الإعدادات وتستأنف الخطة أو توقفها.
+Button: Open Settings.

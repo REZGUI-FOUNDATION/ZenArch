@@ -88,6 +88,8 @@ export interface Stream {
   healthChanged(): void;
   /** An open problem changed: send the list to every open page. */
   problemsChanged(): void;
+  /** A plan changed state (P7-094): send the plans to every open page of the PC. */
+  plansChanged(): void;
   /** Tell every open page that the stop that follows is on purpose. */
   bye(): void;
   close(): void;
@@ -109,7 +111,7 @@ function controlState(home: string, phone: boolean): { halted: boolean | null; g
   return phone ? { halted, resumeOnPc: true } : { halted, godmode: read(() => readPolicy(home).godmode) };
 }
 
-export function createStream(home: string, options: { pollMs?: number; pingMs?: number; health?: () => unknown; gateway?: () => unknown; onPage?: () => void; problems?: () => unknown } = {}): Stream {
+export function createStream(home: string, options: { pollMs?: number; pingMs?: number; health?: () => unknown; gateway?: () => unknown; onPage?: () => void; problems?: () => unknown; plans?: () => unknown } = {}): Stream {
   const dir = resolveInside(home, "events");
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   // The control state too: a human step opened or answered in the task log changes the report (P3-053).
@@ -128,6 +130,8 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
   // The `gateway` event (P6-132): the state of the active local model gateway. For the PC only, like `health`.
   const gateway = (phone = false): string => (phone || options.gateway === undefined ? "" : `id: ${++seq}\nevent: gateway\ndata: ${JSON.stringify(options.gateway())}\n\n`);
   const problem = (phone = false): string => (phone || options.problems === undefined ? "" : `id: ${++seq}\nevent: problem\ndata: ${JSON.stringify(options.problems())}\n\n`);
+  // The `plan` event (P7-094): the plans and the state of each step. For the PC only: a phone gets nothing.
+  const planEvent = (phone = false): string => (phone || options.plans === undefined ? "" : `id: ${++seq}\nevent: plan\ndata: ${JSON.stringify(options.plans())}\n\n`);
   const broadcast = (make: (phone: boolean) => string) => () => {
     const made = new Map<boolean, string>(); // one text for the PC, one for the phones, each made once and only if needed
     for (const [res, phone] of clients) {
@@ -153,6 +157,7 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
   const decided = new Coalescer(broadcast(decisions));
   const healthy = new Coalescer(broadcast(health));
   const problems = new Coalescer(broadcast(problem));
+  const plans = new Coalescer(broadcast(planEvent));
   const decisionDirs = ["decisions/pending", "decisions/answers"].map((sub) => resolveInside(home, sub));
   for (const d of decisionDirs) mkdirSync(d, { recursive: true, mode: 0o700 });
   const watchers: FSWatcher[] = [];
@@ -204,10 +209,12 @@ export function createStream(home: string, options: { pollMs?: number; pingMs?: 
     gatewayChanged: broadcast(gateway),
     healthChanged: () => { if (options.health !== undefined) healthy.poke(); },
     problemsChanged: () => { if (options.problems !== undefined) problems.poke(); },
+    plansChanged: () => { if (options.plans !== undefined) plans.poke(); },
     bye: broadcast(() => BYE),
     close() {
       healthy.stop();
       problems.stop();
+      plans.stop();
       coalescer.stop();
       decided.stop();
       clearInterval(poll);
