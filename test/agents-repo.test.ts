@@ -168,7 +168,7 @@ test("GET /api/agents-repo and POST /api/agents-repo/refresh", async () => {
     req.end(body === undefined ? undefined : JSON.stringify(body));
   });
   try {
-    assert.deepEqual((await call("GET", "/api/agents-repo")).json, { repos: [], names: ["o/r"], notes: [] });
+    assert.deepEqual((await call("GET", "/api/agents-repo")).json, { repos: [], names: ["o/r"], notes: [], alerts: { on: false, state: "off", paired: 0, ready: 0 } });
     const r = await call("POST", "/api/agents-repo/refresh", {});
     assert.equal(r.status, 200);
     assert.deepEqual(r.json.repos?.map((v) => [v.repo, v.state]), [["o/r", "ok"]]);

@@ -8,6 +8,8 @@ import type { EventBus } from "./events.ts";
 import { sendToChannel } from "./channel.ts";
 import { oneLine } from "./channel-notice.ts";
 import { listChats } from "./chats.ts";
+import { readAlertChats, rememberAlertChat } from "./repo-alert-chats.ts";
+import { alertsOn } from "./repo-alerts-switch.ts";
 import type { Source } from "./control.ts";
 
 export const ALERT_SOURCE: Source = Object.freeze({ kind: "automation", id: "agents-repo" });
@@ -37,13 +39,13 @@ export function newAlerts(state: AlertState, views: readonly RepoView[], started
   return { alerts, state: { seen, repos } };
 }
 
-/** Sends the alerts after each read. A chat id is the service's own and is not stored (chats.ts keeps a hash), so a chat
- *  is reachable once it has written to the bot since the start; until then nothing is consumed and the items wait. */
+/** Sends the alerts after each read, only while the switch is on. chats.ts keeps a hash of a chat id, so the id needed to
+ *  send is learned from the paired chat's next message and kept in an owner-only file while the switch is on
+ *  (repo-alert-chats.ts); it survives a restart. Until a chat is known nothing is consumed and the items wait. */
 export class RepoAlerts {
   readonly #home: string;
   readonly #bus: EventBus;
   readonly #startedAt: Date;
-  readonly #ids = new Map<string, string>();
   #state: AlertState = NO_ALERTS;
 
   constructor(home: string, bus: EventBus, startedAt: Date = new Date()) {
@@ -52,9 +54,13 @@ export class RepoAlerts {
     this.#startedAt = startedAt;
   }
 
-  /** Remember the service chat id of a paired chat that just wrote (memory only). */
+  /** Keep the service chat id of a paired chat that just wrote, only while the switch is on. Never throws. */
   remember(chat: { id: string; channel: string }, chatId: string): void {
-    if (chat.channel === "telegram") this.#ids.set(chat.id, chatId);
+    try {
+      if (chat.channel === "telegram" && alertsOn(this.#home)) rememberAlertChat(this.#home, chat.id, chatId);
+    } catch {
+      // silent: the id is learned again from the next message
+    }
   }
 
   /** The callback of the plugin. Never throws. */
@@ -65,12 +71,14 @@ export class RepoAlerts {
   }
 
   async #send(views: readonly RepoView[]): Promise<void> {
-    const targets = listChats(this.#home).filter((c) => c.channel === "telegram" && c.revoked === undefined && this.#ids.has(c.id));
+    if (!alertsOn(this.#home)) return;
+    const ids = readAlertChats(this.#home);
+    const targets = listChats(this.#home).filter((c) => c.channel === "telegram" && c.revoked === undefined && c.id in ids);
     if (targets.length === 0) return;
     const next = newAlerts(this.#state, views, this.#startedAt);
     this.#state = next.state;
     for (const a of next.alerts) {
-      for (const c of targets) await sendToChannel(this.#home, this.#bus, { channel: "telegram", chat: this.#ids.get(c.id)!, text: a.text }, ALERT_SOURCE);
+      for (const c of targets) await sendToChannel(this.#home, this.#bus, { channel: "telegram", chat: ids[c.id]!, text: a.text }, ALERT_SOURCE);
     }
   }
 }

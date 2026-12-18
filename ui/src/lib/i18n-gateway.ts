@@ -4,8 +4,6 @@ export const gwEn = {
   "gw.hint": "Helpers only. They write drafts for you to check; they never lead. ZenArch keeps no answer.",
   "gw.check": "Check again",
   "gw.checking": "Looking",
-  "gw.primary": "primary",
-  "gw.backup": "backup",
   "gw.models": "{n} models",
   "gw.connectFirst": "Connect it first",
   "gw.connect": "Open the connect screen",
@@ -20,6 +18,7 @@ export const gwEn = {
   "gw.noModels": "This gateway lists no model.",
   "gw.draft": "Untrusted draft",
   "gw.from": "{model}, through {gateway}",
+  "gw.absent": "No local gateway found",
 } as const;
 
 export const gwAr: Record<keyof typeof gwEn, string> = {
@@ -27,8 +26,6 @@ export const gwAr: Record<keyof typeof gwEn, string> = {
   "gw.hint": "مساعدة فقط. تكتب مسوّدات لتراجعها أنت، ولا تقود أبدًا. لا يحتفظ ZenArch بأي إجابة.",
   "gw.check": "افحص من جديد",
   "gw.checking": "نبحث",
-  "gw.primary": "الأساسية",
-  "gw.backup": "الاحتياطية",
   "gw.models": "{n} نموذجًا",
   "gw.connectFirst": "اربطها أولًا",
   "gw.connect": "افتح شاشة الربط",
@@ -43,4 +40,5 @@ export const gwAr: Record<keyof typeof gwEn, string> = {
   "gw.noModels": "هذه البوابة لا تعرض أي نموذج.",
   "gw.draft": "مسوّدة غير موثوقة",
   "gw.from": "{model}، عبر {gateway}",
+  "gw.absent": "لم يُعثر على بوابة محلية",
 };
