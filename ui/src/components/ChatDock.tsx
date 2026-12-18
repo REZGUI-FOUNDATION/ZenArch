@@ -1,11 +1,12 @@
 // The chat above every tab, in three sizes (P6-135, docs/design/P6-125-connect-first.md section 7): a round button with the mark
-// (min), a panel beside the page (side, the page makes room from 900 px) and the full page (full). It is mounted once for the
+// (min), a panel beside the page (side, the page makes room from 900 px; below that a drawer over a dimmed page, folded until opened, P6-163) and the full page (full). It is mounted once for the
 // whole cockpit, so a change of tab or of size keeps the conversation, the draft, the attachments and the running reply. The
 // size is remembered in the prefs. Escape leaves the full page; Ctrl or Cmd with "." opens and folds, with no animation.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { useChatSide } from "../hooks/useChatSide.ts";
 import type { Sitrep } from "../lib/api.ts";
-import { dockState, escapeSize, isChatKey, sizeNow, toggleSize, unreadSince } from "../lib/chat-size.ts";
+import { dockState, escapeSize, isChatKey, shownSize, sizeNow, toggleSize, unreadSince } from "../lib/chat-size.ts";
+import { useNarrow } from "../hooks/useNarrow.ts";
 import type { ChatSize } from "../lib/chat-size.ts";
 import { isWaiting } from "../lib/composer.ts";
 import type { Lang, T } from "../lib/i18n.ts";
@@ -53,10 +54,27 @@ export function ChatDock({ s, now, t, lang, side, assistant, onAssistant, saved,
   const isLocal = local.enabled && (target === "local" || headless);
   const capable = isLocal || (picked !== undefined && chat.live.has(picked));
   const quick = !isLocal && target === "claude" && !capable;
-  const size = sizeNow(saved, local.enabled || chat.live.size > 0);
+  const chosen = sizeNow(saved, local.enabled || chat.live.size > 0);
+  // P6-163: on a narrow window the side panel is a drawer, folded until opened, so it never covers a button of the page.
+  const narrow = useNarrow();
+  const [shut, setShut] = useState(true);
+  const size = shownSize(chosen, narrow, shut);
   // A change from the keyboard has no animation: it is done a hundred times a day.
   const [instant, setInstant] = useState(false);
-  const change = (next: ChatSize, fromKey = false): void => { setInstant(fromKey); onSaved(next); };
+  const change = (next: ChatSize, fromKey = false): void => {
+    setInstant(fromKey);
+    setShut(next === "min");
+    // Folding the drawer of a narrow window keeps the saved size: a wide window still shows its panel.
+    if (!(narrow && next === "min" && chosen === "side")) onSaved(next);
+  };
+  const narrowNow = useRef(narrow);
+  narrowNow.current = narrow;
+  // Another page was opened (a link in the chat, the sidebar): on a narrow window the drawer folds so the page shows.
+  useEffect(() => {
+    const fold = (): void => { if (narrowNow.current) setShut(true); };
+    addEventListener("hashchange", fold);
+    return () => removeEventListener("hashchange", fold);
+  }, []);
   const latest = useRef({ size, change });
   latest.current = { size, change };
 
@@ -91,6 +109,7 @@ export function ChatDock({ s, now, t, lang, side, assistant, onAssistant, saved,
       const cur = latest.current;
       if (isChatKey(e)) { e.preventDefault(); cur.change(toggleSize(cur.size), true); }
       else if (e.key === "Escape" && cur.size === "full" && !document.querySelector("[aria-modal=true]")) { e.preventDefault(); cur.change(escapeSize(cur.size), true); }
+      else if (e.key === "Escape" && cur.size === "side" && narrowNow.current && !document.querySelector("[aria-modal=true]")) { e.preventDefault(); cur.change("min", true); }
     };
     const pointer = (): void => setInstant(false);
     addEventListener("keydown", key);
@@ -110,6 +129,7 @@ export function ChatDock({ s, now, t, lang, side, assistant, onAssistant, saved,
 
   return (
     <>
+      {narrow && size === "side" && <div aria-hidden className="chat-scrim" data-instant={instant ? "true" : undefined} onClick={() => change("min")} />}
       <section ref={panel} id="chat-dock" aria-label={t("dock.title")} data-size={size} data-instant={instant ? "true" : undefined} inert={size === "min"} className="chat-panel">
         <CommandBar t={t} lang={lang} chat={chat} local={local} headless={headless} voice={voice} voiceOn={voiceOn} onVoiceOn={onVoiceOn} onNewChat={() => setNewChat((n) => n + 1)} onSession={setPicked}
           target={target} tools={tools} usage={<UsageLine t={t} lang={lang} quota={s.quota} line={chat.line} now={now} />} thread={threads.thread} onAssistant={onAssistant}

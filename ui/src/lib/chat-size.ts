@@ -12,6 +12,13 @@ export const parseChatSize = (v: unknown): ChatSize | undefined => CHAT_SIZES.fi
 /** The size to show: the saved one, or the first time `side` when a model or a live chat is there, else `min`. */
 export const sizeNow = (saved: ChatSize | undefined, available: boolean): ChatSize => saved ?? (available ? "side" : "min");
 
+/**
+ * The size drawn (P6-163). Below SIDE_MIN_WIDTH the side panel would cover the page and its buttons, so there it is a drawer
+ * over a dimmed page, and it stays folded (`shut`) until the person opens it: at the first load, after a change of page, and
+ * after a tap on the dimmed page. The saved size does not change, so a wide window keeps its panel.
+ */
+export const shownSize = (size: ChatSize, narrow: boolean, shut: boolean): ChatSize => (narrow && size === "side" && shut ? "min" : size);
+
 /** Escape: out of the full page, back to the side panel; any other size stays. */
 export const escapeSize = (size: ChatSize): ChatSize => (size === "full" ? "side" : size);
 
