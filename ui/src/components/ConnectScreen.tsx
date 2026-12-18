@@ -70,7 +70,8 @@ export function ConnectScreen({ t, lang, onArrived, onClaude, onSkip, onClose }:
             <div className="grid grid-cols-3 gap-2 px-3.5 pt-2 pb-3.5 max-sm:gap-1.5">
               {tiles.map((x) => <GatewayTile key={x.id} t={t} tile={x} seeking={seeking} chosen={chosen} onChoose={c.choose} />)}
             </div>
-            {!seeking && <ConnectMore t={t} tile={tile} chosen={chosen} claude={c.claude} plan={c.plan} onSearch={c.search} onKey={(key) => tile !== undefined && c.go({ name: tile.name, aim: tile.aim }, key)} onClaude={onClaude} />}
+            {!seeking && <ConnectMore t={t} tile={tile} chosen={chosen} claude={c.claude} plan={c.plan} onSearch={c.search} onKey={(key) => tile !== undefined && c.go({ name: tile.name, aim: tile.aim }, key)} onClaude={onClaude}
+              starting={c.starting} onStart={c.startIt} onAppKey={() => tile !== undefined && c.go({ name: tile.name, aim: tile.aim }, undefined, tile.id)} />}
           </section>
           {(seeking || ready || chosen === "") && (
             <button ref={go} type="button" disabled={seeking || !ready} onClick={start}
@@ -92,7 +93,7 @@ export function ConnectScreen({ t, lang, onArrived, onClaude, onSkip, onClose }:
           <button type="button" onClick={onSkip} className="mx-auto mt-3 flex min-h-10 items-center text-sm text-stone underline underline-offset-4">{t("cs.skip")}</button>
         </div>
       ) : (
-        <ConnectRun t={t} run={run} name={name} page={tile?.page ?? "http://127.0.0.1/"} onKey={(key) => c.go(aimed ?? { name }, key)} onSearch={c.search} onChoose={c.back} onRetry={() => c.go(aimed ?? { name })} onSkip={onSkip} />
+        <ConnectRun t={t} run={run} name={name} page={tile?.page ?? "http://127.0.0.1/"} kind={tile?.id} onApp={tile?.install?.keyFile === true ? () => c.go(aimed ?? { name }, undefined, tile.id) : undefined} onKey={(key) => c.go(aimed ?? { name }, key)} onSearch={c.search} onChoose={c.back} onRetry={() => c.go(aimed ?? { name })} onSkip={onSkip} />
       )}
     </main>
   );

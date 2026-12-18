@@ -35,7 +35,12 @@ export interface Tile {
   code?: string;
   /** How many models it listed. */
   models?: number;
+  /** What ZenArch saw of the app on this PC (existence only): installed, so a tile that is off says "installed, off". */
+  install?: Install;
 }
+
+/** One row of `installs` in the answer of the server: the app file is there, the data folder label, a key file that may be read. */
+export interface Install { app: boolean; folder?: string; keyFile: boolean }
 
 export const DOT_OF: Record<ServerState, Dot> = { ready: "ready", "needs-key": "key", error: "bad", absent: "off" };
 /** Best first: the order in which a tile with two ports takes its state. */
@@ -65,14 +70,32 @@ export function parseDetect(v: unknown): Found[] | undefined {
   return out;
 }
 
+/** The installs of the server's answer by kind; a row that does not look right is left out. */
+export function parseInstalls(v: unknown): Record<string, Install> {
+  const list = obj(v)?.["installs"];
+  const out: Record<string, Install> = {};
+  if (!Array.isArray(list)) return out;
+  for (const raw of list) {
+    const r = obj(raw);
+    if (r === undefined || typeof r["kind"] !== "string" || typeof r["app"] !== "boolean") continue;
+    out[r["kind"]] = { app: r["app"], keyFile: r["keyFile"] === true, ...(typeof r["folder"] === "string" ? { folder: r["folder"] } : {}) };
+  }
+  return out;
+}
+
 const better = (a: Found, b: Found): boolean => RANK[DOT_OF[a.state]] < RANK[DOT_OF[b.state]] || (RANK[DOT_OF[a.state]] === RANK[DOT_OF[b.state]] && a.gatewayId !== undefined && b.gatewayId === undefined);
 
 /** The page of a gateway on this computer: its own address, which only the person who needs a key opens. */
 export const pageOf = (port: number): string => `http://127.0.0.1:${port}/`;
 
+/** The page of a gateway where its key is made, when it is not the front page. OmniRoute: "API Manager", from the guide
+ *  docs/guides/MANAGEMENT-AUTH.md of its install (read 18/12/2026) [TO VERIFY for other versions]. */
+const KEY_PAGE: Readonly<Record<string, string>> = { omniroute: "dashboard/api-manager" };
+const keyPageOf = (kind: string, port: number): string => `${pageOf(port)}${KEY_PAGE[kind] ?? ""}`;
+
 /** The tiles of the local card. FreeLLMAPI has two known ports and one tile: the best state wins. LM Studio and other saved
  *  gateways appear only when found or saved. Before the first answer (`rows` undefined) the three main tiles are "off". */
-export function localTiles(rows: readonly Found[] | undefined): Tile[] {
+export function localTiles(rows: readonly Found[] | undefined, installs: Readonly<Record<string, Install>> = {}): Tile[] {
   const list = rows ?? [];
   const tiles: Tile[] = [];
   const byKind = new Map<string, Found>();
@@ -83,12 +106,13 @@ export function localTiles(rows: readonly Found[] | undefined): Tile[] {
   }
   const make = (r: Found, id: string, name: string): Tile => ({
     id, name, letter: LETTER[id] ?? name.slice(0, 1).toUpperCase(), dot: DOT_OF[r.state], saved: r.gatewayId !== undefined,
-    aim: r.gatewayId !== undefined ? { gatewayId: r.gatewayId } : { kind: r.kind, port: r.port }, page: pageOf(r.port), ...(r.code === undefined ? {} : { code: r.code }), ...(r.models === undefined ? {} : { models: r.models }),
+    aim: r.gatewayId !== undefined ? { gatewayId: r.gatewayId } : { kind: r.kind, port: r.port }, page: keyPageOf(r.kind, r.port), ...(r.code === undefined ? {} : { code: r.code }), ...(r.models === undefined ? {} : { models: r.models }),
+    ...(installs[r.kind] === undefined ? {} : { install: installs[r.kind]! }),
   });
   const nameOf = (kind: string, r: Found | undefined): string => (kind === "omniroute" ? "OmniRoute" : kind === "freellmapi" ? "FreeLLMAPI" : kind === "ollama" ? "Ollama" : r?.name ?? kind);
   for (const kind of MAIN_KINDS) {
     const r = byKind.get(kind);
-    tiles.push(r === undefined ? { id: kind, name: nameOf(kind, undefined), letter: LETTER[kind] ?? nameOf(kind, undefined).slice(0, 1), dot: "off", saved: false, aim: { kind, port: kind === "ollama" ? 11434 : kind === "omniroute" ? 20128 : 31415 }, page: pageOf(kind === "ollama" ? 11434 : kind === "omniroute" ? 20128 : 31415) } : make(r, kind, nameOf(kind, r)));
+    tiles.push(r === undefined ? { id: kind, name: nameOf(kind, undefined), letter: LETTER[kind] ?? nameOf(kind, undefined).slice(0, 1), dot: "off", saved: false, aim: { kind, port: kind === "ollama" ? 11434 : kind === "omniroute" ? 20128 : 31415 }, page: keyPageOf(kind, kind === "ollama" ? 11434 : kind === "omniroute" ? 20128 : 31415), ...(installs[kind] === undefined ? {} : { install: installs[kind]! }) } : make(r, kind, nameOf(kind, r)));
   }
   for (const [kind, r] of byKind) {
     if ((MAIN_KINDS as readonly string[]).includes(kind)) continue;
@@ -110,7 +134,7 @@ export function chooseTile(tiles: readonly Tile[], claude: ClaudeState): string 
   const hit = first((t) => t.saved && t.dot === "ready") ?? first((t) => t.dot === "ready");
   if (hit !== undefined) return hit.id;
   if (claude === "connected") return "claude";
-  return (first((t) => t.dot === "key") ?? first((t) => t.dot === "bad"))?.id ?? "ollama";
+  return (first((t) => t.dot === "key") ?? first((t) => t.dot === "bad") ?? first((t) => t.dot === "off" && t.install !== undefined))?.id ?? "ollama";
 }
 
 /** Which of the words under a tile: its key into the i18n files. */
@@ -122,10 +146,11 @@ export const DOT_WORD: Record<Dot, "cs.dot.ready" | "cs.dot.key" | "cs.dot.bad" 
 export const markDots = (tiles: readonly Tile[]): Dot[] => MAIN_KINDS.map((k) => tiles.find((t) => t.id === k)?.dot ?? "off");
 
 /** What the lead line under the title says, as a key and the name to put in it. */
-export function leadOf(tiles: readonly Tile[], chosen: string, seeking: boolean): { key: "cs.lead.seek" | "cs.lead.ready" | "cs.lead.key" | "cs.lead.bad" | "cs.lead.none" | "cs.lead.claude"; name: string } {
+export function leadOf(tiles: readonly Tile[], chosen: string, seeking: boolean): { key: "cs.lead.off" | "cs.lead.seek" | "cs.lead.ready" | "cs.lead.key" | "cs.lead.bad" | "cs.lead.none" | "cs.lead.claude"; name: string } {
   if (seeking) return { key: "cs.lead.seek", name: "" };
   const t = tiles.find((x) => x.id === chosen);
   if (chosen === "claude") return { key: "cs.lead.claude", name: "Claude" };
+  if (t?.dot === "off" && t.install !== undefined) return { key: "cs.lead.off", name: t.name };
   if (t === undefined || t.dot === "off") return { key: "cs.lead.none", name: "Ollama" };
   return { key: t.dot === "ready" ? "cs.lead.ready" : t.dot === "key" ? "cs.lead.key" : "cs.lead.bad", name: t.name };
 }

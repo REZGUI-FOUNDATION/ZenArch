@@ -24,6 +24,8 @@ export function usePrefs(): [Prefs, SetPrefs] {
     } catch {
       // silent: storage is full or blocked: the choice holds until the page closes
     }
+    // The sign-in page (server-rendered, no script) reads the language from this cookie.
+    if (prefs.lang !== undefined) document.cookie = `zenarch_lang=${prefs.lang}; SameSite=Strict; Path=/; Max-Age=31536000`;
   }, [prefs]);
   return [prefs, (change) => setPrefs((p) => ({ ...p, ...change }) as Prefs)];
 }

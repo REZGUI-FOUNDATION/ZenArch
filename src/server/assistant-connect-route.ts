@@ -4,7 +4,9 @@
 // the code, never the key.
 import { KNOWN_PLACES } from "../core/gateway-discovery.ts";
 import type { Place } from "../core/gateway-discovery.ts";
-import { checkKey } from "../core/local-model.ts";
+import { KeyError, takeKey } from "../core/app-key.ts";
+import { checkKey, readSettings } from "../core/local-model.ts";
+import { reportProblem } from "../core/problem-log.ts";
 import { SECURITY_HEADERS } from "./guard.ts";
 import { handshake, resolveTarget } from "./connect-handshake.ts";
 import type { HandshakeDeps, Line } from "./connect-handshake.ts";
@@ -24,8 +26,8 @@ export function assistantConnectRoute(deps: HandshakeDeps, log: Log, places: rea
     const body = await readJsonWrite(req, res);
     if (body === undefined) return true;
     const b = (typeof body === "object" && body !== null ? body : {}) as Record<string, unknown>;
-    const { gatewayId, kind, port, endpoint, name, key, model, lang, again } = b;
-    if ([gatewayId, kind, endpoint, name, key, model].some((v) => v !== undefined && typeof v !== "string") || (port !== undefined && !Number.isInteger(port)) || (again !== undefined && typeof again !== "boolean") || (lang !== undefined && lang !== "en" && lang !== "ar")) {
+    const { gatewayId, kind, port, endpoint, name, key, model, lang, again, keyFrom } = b;
+    if ([gatewayId, kind, endpoint, name, key, model, keyFrom].some((v) => v !== undefined && typeof v !== "string") || (port !== undefined && !Number.isInteger(port)) || (again !== undefined && typeof again !== "boolean") || (lang !== undefined && lang !== "en" && lang !== "ar")) {
       return reply(res, 400, { error: "gatewayId, kind, endpoint, name, key and model are text, port is a number, again is true or false, lang is en or ar" });
     }
     let target;
@@ -38,7 +40,23 @@ export function assistantConnectRoute(deps: HandshakeDeps, log: Log, places: rea
         at = `http://127.0.0.1:${place.port}/v1`;
         called ??= place.name;
       }
-      const typed = str(key)?.trim();
+      // "Use the key from <app>": the server reads it here, so it never reaches the browser. The normal connect below tests it.
+      // Only the kind the person clicked for, and only a known place of that kind; the key is in no line, no log, no audit.
+      let typed = str(key)?.trim();
+      if (keyFrom !== undefined) {
+        if (typed !== undefined && typed !== "") throw new Error("give a key or keyFrom, not both");
+        // The key goes only to a gateway that is on a known place of that app's own kind (its port), never to another address.
+        const saved = str(gatewayId) === undefined ? undefined : readSettings(deps.home).gateways.find((g) => g.id === gatewayId)?.endpoint;
+        const target = saved ?? at;
+        const port = target === undefined ? NaN : Number(new URL(target).port);
+        if (!places.some((p) => p.kind === keyFrom && p.port === port)) throw new Error("keyFrom works only for that app's own gateway");
+        try {
+          typed = takeKey(String(keyFrom));
+        } catch (e) {
+          reportProblem("ZEN-CONN-06", { part: `gateway:${String(keyFrom)}` });
+          return reply(res, 409, { error: "the key could not be taken from the app", code: "ZEN-CONN-06", why: e instanceof KeyError ? e.code : "unreadable" });
+        }
+      }
       if (typed !== undefined && typed !== "") checkKey(typed);
       target = resolveTarget(deps.home, { ...(str(gatewayId) === undefined ? {} : { gatewayId: str(gatewayId) }), ...(at === undefined ? {} : { endpoint: at }), ...(called === undefined ? {} : { name: called }), ...(typed === undefined || typed === "" ? {} : { key: typed }) });
     } catch (e) {
@@ -67,7 +85,7 @@ export function assistantConnectRoute(deps: HandshakeDeps, log: Log, places: rea
         code = "error";
         emit({ step: steps.at(-1) ?? "reach", state: "failed", code, error: "the connect failed" });
       }
-      log({ action: "assistant.connect", target: id, detail: { steps, ok: code === undefined, ...(code === undefined ? {} : { code }) } });
+      log({ action: "assistant.connect", target: id, detail: { steps, ok: code === undefined, ...(code === undefined ? {} : { code }), ...(keyFrom === undefined ? {} : { keyFrom: String(keyFrom) }) } });
       res.end();
     } finally {
       busy = false;

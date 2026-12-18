@@ -1,0 +1,1 @@
+The connect screen shows a gateway that is installed but off, with a Start it button (through the policy and audit path); FreeLLMAPI's key can be used with one click, read read-only on the server and never shown; OmniRoute's key page is named clearly (thanks @reztahardz)

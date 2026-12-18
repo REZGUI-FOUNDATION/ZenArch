@@ -1,0 +1,1 @@
+Settings is split into sub-tabs by topic (General, Assistant and models, Agents and Claude Code, Policy and safety, Notifications and phone, Data and system), keyboard accessible, remembered, English and Arabic (thanks @reztahardz)

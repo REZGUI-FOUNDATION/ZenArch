@@ -40,7 +40,7 @@ export function GatewayPanel({ t }: { t: T }) {
   const look = useCallback(async () => {
     setSeeking(true);
     const found = await detect();
-    if (found !== undefined) setRows(found);
+    if (found !== undefined) setRows(found.rows);
     setSeeking(false);
   }, []);
   useEffect(() => { void look(); }, [look]);

@@ -27,10 +27,10 @@ function Row({ state, text }: { state: StepState; text: string }) {
 
 interface Props {
   t: T; run: Run; name: string; page: string;
-  onKey: (key: string) => void; onSearch: () => void; onChoose: () => void; onRetry: () => void; onSkip: () => void;
+  onKey: (key: string) => void; kind?: string | undefined; onApp?: (() => void) | undefined; onSearch: () => void; onChoose: () => void; onRetry: () => void; onSkip: () => void;
 }
 
-export function ConnectRun({ t, run, name, page, onKey, onSearch, onChoose, onRetry, onSkip }: Props) {
+export function ConnectRun({ t, run, name, page, kind, onApp, onKey, onSearch, onChoose, onRetry, onSkip }: Props) {
   const words = wordsOf(run.fail?.code);
   const key = wantsKey(run);
   const box = useRef<HTMLDivElement>(null);
@@ -48,7 +48,7 @@ export function ConnectRun({ t, run, name, page, onKey, onSearch, onChoose, onRe
       {run.fail !== undefined && (
         <div ref={box} className="mx-auto mt-4 max-w-md rounded-xl border border-hairline bg-raised p-3.5">
           <p role="alert" className="font-semibold">{t(words.sentence)}</p>
-          {key ? <div className="mt-2"><ConnectKey t={t} name={name} page={page} again={run.fail.code === "key-refused"} onKey={onKey} /></div>
+          {key ? <div className="mt-2"><ConnectKey t={t} name={name} page={page} kind={kind} again={run.fail.code === "key-refused"} onKey={onKey} {...(onApp === undefined ? {} : { onApp })} /></div>
             : words.button !== undefined && <button type="button" onClick={fix} className="mt-3 min-h-11 w-full rounded-xl bg-ink px-4 text-base font-semibold text-paper transition-transform duration-150 active:scale-[0.97]">{t(words.button)}</button>}
           <details className="mt-3 text-sm text-stone">
             <summary className="flex min-h-10 cursor-pointer items-center underline underline-offset-4">{t("cs.other")}</summary>

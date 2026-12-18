@@ -1,0 +1,1 @@
+The connect screen shows the real icon of each product (OmniRoute, FreeLLMAPI, Ollama, Claude, ChatGPT), with the letter as the fallback; sources and trademark notes are in THIRD_PARTY_NOTICES.md (thanks @reztahardz)
