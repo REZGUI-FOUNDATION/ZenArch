@@ -7,6 +7,7 @@ import { test } from "node:test";
 import { appendOutbox, writeLink } from "../src/core/chat.ts";
 import { ANSWER_PREFIX, sendProbe } from "../src/core/chat-ready.ts";
 import { saveSettings } from "../src/core/local-model.ts";
+import { saveCheck } from "../src/core/claude-headless.ts";
 import { CHECKS, checkContext } from "../src/core/repair/checks.ts";
 
 const run = async (home: string) => CHECKS.model(checkContext(home));
@@ -43,6 +44,21 @@ test("health part model: a local gateway counts only when it lists its models (D
     assert.deepEqual([down?.state, down?.evidence["gateway"]], ["weak", "down"]);
   } finally {
     gw.closeAllConnections?.();
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test("health part model: headless Claude counts once its check answered, and no more after a sign-in fault (D)", async () => {
+  const home = mkdtempSync(path.join(tmpdir(), "zen-model-"));
+  try {
+    saveSettings(home, { choice: "claude" });
+    assert.equal((await run(home))[0]?.state, "weak");
+    saveCheck(home, { ok: true, at: "2026-12-18T10:00:00.000Z" });
+    const ok = (await run(home))[0];
+    assert.deepEqual([ok?.state, ok?.evidence["headless"]], ["ok", true]);
+    saveCheck(home, { ok: false, at: "2026-12-18T10:05:00.000Z", code: "claude-signin" });
+    assert.equal((await run(home))[0]?.state, "weak");
+  } finally {
     rmSync(home, { recursive: true, force: true });
   }
 });

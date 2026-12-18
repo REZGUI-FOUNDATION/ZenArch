@@ -139,6 +139,7 @@ export function claudeChatRoute(home: string, deps: ClaudeChatDeps = {}): Route 
     line({ message: sent });
     if (b === undefined) {
       failed("claude-missing");
+      saveCheck(home, { ok: false, at: new Date().toISOString(), code: "claude-missing" });
       line({ error: "Claude Code is not installed on this PC", code: "claude-missing" });
       return res.end(), true;
     }
@@ -156,6 +157,9 @@ export function claudeChatRoute(home: string, deps: ClaudeChatDeps = {}): Route 
     void record({ phase: "end", purpose: "chat", thread, mode: run, ...(out.ok ? {} : { code: out.code }) });
     if (out.sessionId !== undefined && out.sessionId !== resume) saveSession(home, thread, out.sessionId);
     log("chat.claude.reply", thread, { message: id, ok: out.ok, ...(out.ok ? { length: out.text.length } : { code: out.code }) });
+    // The health part `model` reads the last check: a reply proves Claude answers, a sign-in, install or limit fault that it does not.
+    if (out.ok && out.text !== "") saveCheck(home, { ok: true, at: new Date().toISOString() });
+    else if (!out.ok && (out.code === "claude-signin" || out.code === "claude-missing" || out.code === "claude-limit")) saveCheck(home, { ok: false, at: new Date().toISOString(), code: out.code });
     if (out.ok && out.text !== "") {
       for (const code of Object.values(FAIL_PROBLEM)) clearProblem(code, "claude");
       line({ reply: appendOutbox(home, session, id, out.text.slice(0, MAX_TEXT)) });
