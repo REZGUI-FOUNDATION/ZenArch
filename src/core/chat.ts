@@ -7,7 +7,7 @@ import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readdirSync
 import { resolveInside } from "./paths.ts";
 import { replaceFile } from "../sensors/replace-file.mjs";
 
-export const MAX_TEXT = 4000;
+export const MAX_TEXT = 16_000; // a plan of 20 steps answered through zenarch_reply fits (P7-092)
 const SESSION_ID = /^[A-Za-z0-9_-]{1,128}$/;
 
 export interface ChatMessage {
