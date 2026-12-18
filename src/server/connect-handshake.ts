@@ -28,6 +28,8 @@ export interface HandshakeDeps {
   parts(areas: readonly Area[]): Promise<PartState[]>;
   /** The ZenArch sensors are in Claude Code's settings. */
   claudeConnected(): boolean;
+  /** A model was connected: check the `model` part now, not at the next round (so "No model can answer yet" goes away at once). */
+  onModel?: () => void;
   /** First-byte limit of the hello; 45 s unless a test says otherwise. */
   helloFirstMs?: number;
 }

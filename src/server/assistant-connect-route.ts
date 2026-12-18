@@ -79,6 +79,7 @@ export function assistantConnectRoute(deps: HandshakeDeps, log: Log, places: rea
       try {
         const out = await handshake(deps, { target, lang: lang === "ar" ? "ar" : "en", ...(str(model) === undefined ? {} : { model: str(model) }), again: again === true }, emit, abort.signal);
         if (!out.ok) code = out.code;
+        else deps.onModel?.();
         steps = out.steps;
         id = out.gatewayId;
       } catch {

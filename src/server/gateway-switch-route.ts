@@ -10,7 +10,7 @@ import { readJsonWrite, reply } from "./write.ts";
 
 export const SWITCH_PATH = "/api/assistant/switch";
 
-export function switchRoute(home: string, watch: GatewayWatch, log: Log): Route {
+export function switchRoute(home: string, watch: GatewayWatch, log: Log, onModel?: () => void): Route {
   return async (req, res, url) => {
     if (url.pathname !== SWITCH_PATH) return false;
     if (req.method !== "POST") return reply(res, 405, { error: "POST only" });
@@ -24,6 +24,7 @@ export function switchRoute(home: string, watch: GatewayWatch, log: Log): Route 
       if (readSettings(home).active === gatewayId) return reply(res, 409, { error: "this gateway is already the active one" });
       const done = await switchTo(home, gatewayId);
       if (!done.ok) return reply(res, done.code === "unknown" ? 404 : 409, { error: done.code === "unknown" ? "no saved gateway has this id" : "that gateway does not answer now", code: done.code });
+      onModel?.();
       log({ action: "assistant.gateway.switch", target: gatewayId, detail: { auto: false, modelSet: done.model !== "" } });
     }
     if (typeof always === "boolean" && always !== readAlways(home)) {
