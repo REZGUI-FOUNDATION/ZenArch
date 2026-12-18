@@ -4,6 +4,7 @@
 // ISSUE_STATUSES, HEARTBEAT_RUN_STATUSES, APPROVAL_STATUSES), read 13/12/2026. See issue #56.
 
 import type { AgentRow, AgentSnapshot } from "../../core/agents.ts";
+import { redact } from "../../sensors/secrets.mjs";
 
 export interface PaperclipAgent { id: string; name: string; role?: string; title?: string; status: string; lifecycleState?: string; reportsTo?: string; lastHeartbeatAt?: string; errorReason?: string }
 export interface PaperclipIssue { id: string; status: string; assigneeAgentId?: string }
@@ -20,9 +21,10 @@ function obj(value: unknown): Raw | undefined {
   return typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Raw) : undefined;
 }
 
+/** A kept string, with any secret in it masked: names, roles, titles and error text are free text a person or a tool wrote. */
 function str(raw: Raw, key: string): string | undefined {
   const v = raw[key];
-  return typeof v === "string" && v !== "" ? v : undefined;
+  return typeof v === "string" && v !== "" ? redact(v).text : undefined;
 }
 
 /** Copy only the named string fields; drop the object when a required one is missing. */
@@ -103,6 +105,6 @@ export function toSnapshot(company: { id: string; name?: string }, agents: unkno
     agents: pickAgents(agents).map((a) => agentRow(a, openIssues.get(a.id) ?? 0, liveRuns.get(a.id) ?? 0)),
     pendingApprovals: pickApprovals(approvals).filter((a) => a.status === "pending").length,
   };
-  if (company.name !== undefined) snapshot.companyName = company.name;
+  if (company.name !== undefined) snapshot.companyName = redact(company.name).text;
   return snapshot;
 }
