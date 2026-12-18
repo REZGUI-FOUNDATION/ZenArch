@@ -13,7 +13,7 @@ import type { Activity } from "../core/claude-activity.ts";
 import { appendFromZenarch, appendInbox, appendOutbox, MAX_TEXT, readMessages } from "../core/chat.ts";
 import { FAIL_PROBLEM, findClaude, lastCheck, permissionConfig, RUN_MODES, runArgs, runEnv, saveCheck, saveSession, sessionOf } from "../core/claude-headless.ts";
 import type { ClaudeBin, FailCode, RunMode } from "../core/claude-headless.ts";
-import { CLAUDE_RUN, runClaude } from "../core/claude-run.ts";
+import { CLAUDE_RUN, runClaude, takeSlot } from "../core/claude-run.ts";
 import { listPending } from "../core/decisions.ts";
 import { readFolders } from "../core/launch.ts";
 import { saveSettings } from "../core/local-model.ts";
@@ -22,6 +22,7 @@ import { recordSignal } from "../core/signals.ts";
 import { SECURITY_HEADERS } from "./guard.ts";
 import type { Route } from "./http.ts";
 import { resolveFiles } from "./local-attach.ts";
+import type { Upload } from "../core/uploads.ts";
 import { DEFAULT_THREAD, isThreadId, LOCAL, threadSession } from "./local-threads.ts";
 import { readJsonWrite, reply } from "./write.ts";
 
@@ -87,6 +88,8 @@ const asObject = (b: unknown): Record<string, unknown> => (typeof b === "object"
 const modeOf = (v: unknown): RunMode | undefined | null => (v === undefined ? undefined : v === "manual" ? "default" : (RUN_MODES as readonly unknown[]).includes(v) ? (v as RunMode) : null);
 
 export function claudeChatRoute(home: string, deps: ClaudeChatDeps = {}): Route {
+  /** The threads with a reply running now. */
+  const busyThreads = new Set<string>();
   let audit: AuditLog | undefined;
   const log = (action: string, target: string, detail: unknown): void => {
     audit ??= new AuditLog(home);
@@ -101,7 +104,7 @@ export function claudeChatRoute(home: string, deps: ClaudeChatDeps = {}): Route 
   const mcpFor = (cwd: string, mode: string, session: string): string | undefined =>
     deps.cli === undefined ? undefined : permissionConfig(deps.node ?? process.execPath, deps.cli, home, { ZENARCH_HOME: home, ZENARCH_RUN_CWD: cwd, ZENARCH_RUN_MODE: mode, ZENARCH_RUN_SESSION: session });
   const failed = (code: FailCode): void => {
-    if (code !== "stopped") reportProblem(FAIL_PROBLEM[code], { part: "claude" });
+    if (code !== "stopped" && code !== "claude-busy") reportProblem(FAIL_PROBLEM[code], { part: "claude" });
   };
 
   const check = async (req: Parameters<Route>[0], res: Parameters<Route>[1]): Promise<true> => {
@@ -116,7 +119,7 @@ export function claudeChatRoute(home: string, deps: ClaudeChatDeps = {}): Route 
       return reply(res, 200, { ok: false, code: "claude-missing", error: "Claude Code is not installed on this PC" });
     }
     void record({ phase: "start", purpose: "check", thread: "check", mode: "default" });
-    const out = await runClaude({ bin: b, args: runArgs({ prompt: helloPrompt(lang), appendSystem: CHAT_SYSTEM, tools: "", maxTurns: 1, noPersist: true }), cwd: folder(), env: runEnv(env, home), limitMs: Math.min(deps.limitMs ?? 120_000, 120_000) }, deps.maxRuns);
+    const out = await runClaude({ bin: b, args: runArgs({ prompt: helloPrompt(lang), appendSystem: CHAT_SYSTEM, tools: "", maxTurns: 1, noPersist: true }), cwd: folder(), env: runEnv(env, home), limitMs: Math.min(deps.limitMs ?? 120_000, 120_000) }, "check");
     void record({ phase: "end", purpose: "check", thread: "check", mode: "default", ...(out.ok ? {} : { code: out.code }) });
     log("chat.claude.check", "claude", { ok: out.ok, ...(out.ok ? {} : { code: out.code }) });
     if (!out.ok || out.text === "") {
@@ -163,6 +166,25 @@ export function claudeChatRoute(home: string, deps: ClaudeChatDeps = {}): Route 
     if (mode === null) return reply(res, 400, { error: `mode is one of manual, ${RUN_MODES.join(", ")}` });
     const found = resolveFiles(home, LOCAL, body["files"]);
     if ("error" in found) return reply(res, 400, { error: found.error });
+    // One chat run per thread, and a few at once (SLOTS.chat). A message that comes meanwhile is not stored and raises no
+    // problem: 409 claude-busy, and the page keeps it in its queue until the reply ends (P6-163, audit item 2.2).
+    const free = busyThreads.has(thread) ? undefined : takeSlot("chat", deps.maxRuns);
+    if (free === undefined) return reply(res, 409, { error: "Claude is still answering; send this when the reply ends", code: "claude-busy" });
+    busyThreads.add(thread);
+    const done = (): void => {
+      busyThreads.delete(thread);
+      free();
+    };
+    try {
+      return await send(res, { thread, text, mode, uploads: found.uploads }, free);
+    } finally {
+      done();
+    }
+  };
+
+  async function send(res: Parameters<Route>[1], m: { thread: string; text: string; mode: RunMode | undefined; uploads: Upload[] }, free: () => void): Promise<true> {
+    const { thread, text, mode } = m;
+    const found = { uploads: m.uploads };
     const b = bin();
     const session = threadSession(thread);
     const id = randomUUID();
@@ -191,7 +213,7 @@ export function claudeChatRoute(home: string, deps: ClaudeChatDeps = {}): Route 
     void record({ phase: "start", purpose: "chat", thread, mode: run });
     const live = liveActivity(line);
     const runSession = resume ?? `headless-${thread}`;
-    const out = await runClaude({ bin: b, args: runArgs({ prompt, resume, mode, mcpConfig: mcpFor(cwd, run, runSession), appendSystem: CHAT_SYSTEM }), cwd, env: runEnv(env, home), signal: abort.signal, limitMs: deps.limitMs, silenceMs: deps.silenceMs, paused: () => cardOpen(home, runSession), onEvent: (e) => e.kind === "delta" && line({ delta: e.text }), onLine: live }, deps.maxRuns);
+    const out = await runClaude({ bin: b, args: runArgs({ prompt, resume, mode, mcpConfig: mcpFor(cwd, run, runSession), appendSystem: CHAT_SYSTEM }), cwd, env: runEnv(env, home), signal: abort.signal, limitMs: deps.limitMs, silenceMs: deps.silenceMs, paused: () => cardOpen(home, runSession), onEvent: (e) => e.kind === "delta" && line({ delta: e.text }), onLine: live }, free);
     void record({ phase: "end", purpose: "chat", thread, mode: run, ...(out.ok ? {} : { code: out.code }) });
     if (out.sessionId !== undefined && out.sessionId !== resume) saveSession(home, thread, out.sessionId);
     log("chat.claude.reply", thread, { message: id, ok: out.ok, ...(out.ok ? { length: out.text.length } : { code: out.code }) });
@@ -210,5 +232,5 @@ export function claudeChatRoute(home: string, deps: ClaudeChatDeps = {}): Route 
     }
     res.end();
     return true;
-  };
+  }
 }

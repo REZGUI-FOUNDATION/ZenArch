@@ -1,0 +1,1 @@
+Plans and the connect check no longer wait on, or block, a running Claude chat reply: each has its own slot. A message sent while a reply runs is answered "busy" instead of being stored with no reply and raising a problem. (thanks @reztahardz)

@@ -5,7 +5,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { failureOf, findClaude, lastCheck, parseLine, PERMISSION_TOOL, permissionConfig, runArgs, runEnv, saveCheck, saveSession, sessionOf } from "../src/core/claude-headless.ts";
-import { runClaude } from "../src/core/claude-run.ts";
+import { runClaude, runsNow } from "../src/core/claude-run.ts";
 
 const FAKE = fileURLToPath(new URL("./fixtures/fake-claude.mjs", import.meta.url));
 const bin = { program: process.execPath, prefix: [FAKE] };
@@ -93,15 +93,20 @@ test("a run that is not signed in, at its limit, broken, stopped or too slow giv
   }
 });
 
-test("one run at a time: a second run is refused while the first goes on", async () => {
+test("slots: a full chat slot answers claude-busy, while a plan and the check have their own slot", async () => {
   const dir = mkdtempSync(path.join(tmpdir(), "zen-headless-"));
   try {
     const stop = new AbortController();
-    const first = runClaude({ bin, args: runArgs({ prompt: "x" }), cwd: dir, env: runEnv({ ...process.env, FAKE_CLAUDE: "slow" }, dir), signal: stop.signal });
-    const second = await runClaude({ bin, args: runArgs({ prompt: "y" }), cwd: dir, env: runEnv(process.env, dir) });
-    assert.equal(second.ok, false);
+    const first = runClaude({ bin, args: runArgs({ prompt: "x" }), cwd: dir, env: runEnv({ ...process.env, FAKE_CLAUDE: "slow" }, dir), signal: stop.signal }, "chat", 1);
+    const second = await runClaude({ bin, args: runArgs({ prompt: "y" }), cwd: dir, env: runEnv(process.env, dir) }, "chat", 1);
+    assert.equal(second.ok ? "ok" : second.code, "claude-busy");
+    const plan = await runClaude({ bin, args: runArgs({ prompt: "p" }), cwd: dir, env: runEnv(process.env, dir) }, "plan");
+    const check = await runClaude({ bin, args: runArgs({ prompt: "c" }), cwd: dir, env: runEnv(process.env, dir) }, "check");
+    assert.deepEqual([plan.ok, check.ok], [true, true], "the chat never blocks a plan or the check");
+    assert.equal(runsNow("chat"), 1);
     stop.abort();
     await first;
+    assert.equal(runsNow(), 0, "every slot is free again");
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
