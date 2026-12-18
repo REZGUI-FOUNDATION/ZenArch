@@ -79,7 +79,7 @@ The person gives a goal; ZenArch has the connected model write a plan, shows it 
 | ID | Task | Type | Status | Lane | Needs | Link |
 |---|---|---|---|---|---|---|
 | P7-090 | Design: ZenArch plans and leads, on a plan board | design | ✅ done | any | - | [design](../docs/design/P7-090-zenarch-leads.md) |
-| P7-091 | Core: the plan schema, its checks (limits, no loops) and its stages (pure) | feat | 🟢 ready | any | P7-090 | [design](../docs/design/P7-090-zenarch-leads.md) |
+| P7-091 | Core: the plan schema, its checks (limits, no loops) and its stages (pure) | feat | ✅ done | any | P7-090 | [design](../docs/design/P7-090-zenarch-leads.md) |
 | P7-092 | Core: the planning request to the connected model, one retry, ZEN-PLAN-01 | feat | 🟢 ready | any | P7-091 | [design](../docs/design/P7-090-zenarch-leads.md) |
 | P7-093 | Core: the runner with after, who, side-by-side steps within the lead cap, the check and one send-back | feat | 🟢 ready | any | P7-091, P7-070 | [design](../docs/design/P7-090-zenarch-leads.md) |
 | P7-094 | Server: plan, accept, change and recipes routes | feat | 🟢 ready | any | P7-092, P7-093 | [design](../docs/design/P7-090-zenarch-leads.md) |
