@@ -10,6 +10,15 @@ const LOOPBACK = new Set(["127.0.0.1", "localhost", "[::1]"]);
 
 export interface Company { id: string; name?: string; status?: string }
 
+/**
+ * Only the open issues, in the lean list form, as many as one page allows (P6-163). Paperclip's GET /companies/:id/issues
+ * takes `status` as a comma list, `view=index` (no description, no run lookups) and `limit` up to 1000 (default 500);
+ * read in its server (paperclipai 2026.1207.0, routes/issues.js and services/issues.js) on 19/12/2026. On the board's PC
+ * the plain list was 1.6 MB in about 2 s, this one 15 KB in about 65 ms, with the same open issues.
+ * The statuses are Paperclip's ISSUE_STATUSES without the closed ones (done, cancelled), as normalize.ts counts them.
+ */
+export const OPEN_ISSUES_QUERY = "?status=backlog,todo,in_progress,in_review,blocked&view=index&limit=1000";
+
 export class PaperclipClient {
   readonly base: URL;
   readonly timeoutMs: number;
@@ -24,8 +33,18 @@ export class PaperclipClient {
 
   async get(path: string): Promise<unknown> {
     const res = await fetch(new URL(`/api${path}`, this.base), { method: "GET", redirect: "error", signal: AbortSignal.timeout(this.timeoutMs) });
-    if (!res.ok) throw new Error(`GET /api${path}: HTTP ${res.status}`);
+    if (!res.ok) throw Object.assign(new Error(`GET /api${path}: HTTP ${res.status}`), { status: res.status });
     return res.json();
+  }
+
+  /** The open issues of a company. A Paperclip that refuses the query (HTTP 400, an older version) gets the plain list. */
+  async openIssues(companyPath: string): Promise<unknown> {
+    try {
+      return await this.get(`${companyPath}/issues${OPEN_ISSUES_QUERY}`);
+    } catch (e) {
+      if ((e as { status?: unknown }).status !== 400) throw e;
+      return this.get(`${companyPath}/issues`);
+    }
   }
 
   /** Companies by id and name only; archived or deleted ones are left out. */
@@ -45,7 +64,7 @@ export class PaperclipClient {
   /** One snapshot of a company: agents, open issues, live runs and pending approvals. */
   async snapshot(company: Company): Promise<AgentSnapshot> {
     const c = `/companies/${encodeURIComponent(company.id)}`;
-    const [agents, issues, runs, approvals] = await Promise.all([this.get(`${c}/agents`), this.get(`${c}/issues`), this.get(`${c}/live-runs`), this.get(`${c}/approvals`)]);
+    const [agents, issues, runs, approvals] = await Promise.all([this.get(`${c}/agents`), this.openIssues(c), this.get(`${c}/live-runs`), this.get(`${c}/approvals`)]);
     return toSnapshot(company, agents, issues, runs, approvals);
   }
 }

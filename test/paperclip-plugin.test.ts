@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
 
-import { PaperclipClient } from "../src/adapters/paperclip/client.ts";
+import { OPEN_ISSUES_QUERY, PaperclipClient } from "../src/adapters/paperclip/client.ts";
 import { createPaperclipPlugin } from "../src/adapters/paperclip/plugin.ts";
 import { foldAgents } from "../src/core/agents.ts";
 import { EventBus } from "../src/core/events.ts";
@@ -15,10 +15,14 @@ import { Registry } from "../src/core/registry.ts";
 
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/paperclip/zen-2026-12-13.json", import.meta.url), "utf8"));
 const methods: string[] = [];
-const state = { agents: structuredClone(fixture.agents), fail: false };
+const issueQueries: string[] = [];
+const state = { agents: structuredClone(fixture.agents), fail: false, oldPaperclip: false };
 const server = createServer((req, res) => {
   methods.push(req.method ?? "");
-  const url = req.url ?? "";
+  const full = new URL(req.url ?? "", "http://x");
+  const url = full.pathname;
+  if (url.endsWith("/issues")) issueQueries.push(full.search);
+  if (state.oldPaperclip && full.search !== "") return void res.writeHead(400, { "content-type": "application/json" }).end("{}");
   const body = state.fail ? undefined
     : url === "/api/companies" ? [{ id: "company-1", name: "ZenarCh", status: "active", budgetMonthlyCents: 0 }, { id: "old", name: "Old", status: "archived" }]
     : url === "/api/companies/company-1/agents" ? state.agents
@@ -41,6 +45,21 @@ async function until(check: () => boolean, ms = 4_000): Promise<boolean> {
   while (Date.now() < end && !check()) await sleep(25);
   return check();
 }
+
+test("issues: only the open ones, lean, one page; the plain list when Paperclip refuses the query", async () => {
+  const client = new PaperclipClient(base);
+  issueQueries.length = 0;
+  assert.deepEqual(await client.openIssues("/companies/company-1"), fixture.issues);
+  assert.deepEqual(issueQueries, [OPEN_ISSUES_QUERY]);
+  state.oldPaperclip = true;
+  try {
+    assert.deepEqual(await client.openIssues("/companies/company-1"), fixture.issues);
+    assert.deepEqual(issueQueries, [OPEN_ISSUES_QUERY, OPEN_ISSUES_QUERY, ""]);
+  } finally {
+    state.oldPaperclip = false;
+  }
+  await assert.rejects(client.openIssues("/companies/none"), /HTTP 500/, "another error is not hidden");
+});
 
 test("the client refuses any address that is not loopback http", () => {
   assert.throws(() => new PaperclipClient("http://192.168.1.5:3100"), /loopback/);
