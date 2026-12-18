@@ -54,6 +54,7 @@ export function planningTurns(goal: string, facts: PlanFacts, page: string = pla
   ];
   const system = [
     "You write a plan for the goal the user gives. Answer with ONE JSON object only: { \"goal\": string, \"steps\": [ { \"id\", \"title\", \"role\", \"who\": { \"kind\", \"id\"? }, \"after\": [ids], \"check\": { \"kind\", \"detail\" }, \"limits\": { \"minutes\", \"attempts\" } } ] }. No other text.",
+    "Write every title and check detail in the language of the goal (an Arabic goal gets Arabic steps); keep ids, roles, kinds, paths and commands as they are.",
     "Use who.kind \"any\" when you do not know a fitting agent. Never invent an agent id: use only the ids below.",
     page, "What ZenArch knows:", ...lines,
   ].join("\n");
