@@ -33,7 +33,7 @@ test("Health opens from its sign at every level on the PC, and is listed only wh
 });
 
 test("every other tab is under More, so nothing is lost on a phone", () => {
-  assert.deepEqual(moreTabs([...TABS]), ["sessions", "agents", "tasks", "quota", "health", "security", "settings"]);
+  assert.deepEqual(moreTabs([...TABS]), ["sessions", "agents", "tasks", "plans", "quota", "health", "security", "settings"]);
   assert.equal(placeOf("sessions"), "more");
   assert.equal(placeOf("captures"), "more", "so the phone's header shows the way back");
   assert.equal(placeOf("inbox"), "inbox");

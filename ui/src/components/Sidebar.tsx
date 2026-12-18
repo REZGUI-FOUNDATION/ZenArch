@@ -1,16 +1,16 @@
 // The sidebar of the app shell (#88): the mark, the tabs in groups with their counts, and the road
 // ahead (greyed items with the roadmap phase that brings them, nothing hidden: ROADMAP rule 12).
-import { Activity, Bot, Brain, Compass, Inbox, Gauge, KanbanSquare, Network, Settings2, ShieldCheck, SquareTerminal } from "lucide-react";
+import { Activity, Bot, Brain, Compass, Inbox, Gauge, KanbanSquare, Network, Settings2, ShieldCheck, SquareTerminal, Waypoints } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { Key, T } from "../lib/i18n.ts";
 import type { TabId } from "../lib/prefs.ts";
 import { Mark } from "./Mark.tsx";
 import { ReportProblem } from "./ReportProblem.tsx";
 
-export const TAB_ICON: Record<TabId, LucideIcon> = { command: Compass, needs: Inbox, sessions: SquareTerminal, agents: Network, tasks: KanbanSquare, quota: Gauge, health: Activity, security: ShieldCheck, settings: Settings2 };
+export const TAB_ICON: Record<TabId, LucideIcon> = { command: Compass, needs: Inbox, sessions: SquareTerminal, agents: Network, tasks: KanbanSquare, plans: Waypoints, quota: Gauge, health: Activity, security: ShieldCheck, settings: Settings2 };
 const GROUPS: { title?: Key; tabs: TabId[] }[] = [
   { tabs: ["command", "needs"] },
-  { title: "nav.watch", tabs: ["sessions", "agents", "tasks", "quota"] },
+  { title: "nav.watch", tabs: ["sessions", "agents", "tasks", "plans", "quota"] },
   { title: "nav.trust", tabs: ["health", "security", "settings"] },
 ];
 // What is not built yet, with its phase in ROADMAP.md.

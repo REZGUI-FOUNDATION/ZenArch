@@ -29,7 +29,7 @@ export function screenOf(hash: string, tabs: readonly TabId[], phone: boolean): 
 export const placeOf = (screen: Screen): PlaceId => PLACES.find((p) => p === screen) ?? "more";
 
 /** Tabs a paired phone cannot read: their routes are not on the phone listener's list (docs/design/P6-001-phone-access.md). */
-const PC_ONLY: readonly TabId[] = ["tasks", "health", "security"];
+const PC_ONLY: readonly TabId[] = ["tasks", "plans", "health", "security"];
 
 /** The tabs to offer: all of them on the PC, the readable ones on a paired phone. The phone layout never has Health (P6-109). */
 export const offeredTabs = (tabs: TabId[], paired: boolean, phone = false): TabId[] => (paired ? tabs.filter((t) => !PC_ONLY.includes(t)) : phone ? tabs.filter((t) => t !== "health") : tabs);
