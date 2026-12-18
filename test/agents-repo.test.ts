@@ -12,7 +12,7 @@ import { agentsRepoRoute } from "../src/server/agents-repo-route.ts";
 import { startServer } from "../src/server/http.ts";
 
 const REG = "| Agent | Role | Status | Reaches | Card |\n|---|---|---|---|---|\n| Claude Code | lead | registered 2026-12-18 | GitHub | [card](agents/claude-code.md) |\n";
-const CARD = "---\nname: claude-code\ndisplay_name: Claude Code\nplatform: cli\nlast_seen: 2026-12-18\n---\n## Access\n| Resource | Read | Write | Status | Tested on |\n|---|---|---|---|---|\n| GitHub | yes | yes | verified | 2026-12-18 |\n";
+const CARD = "---\nname: claude-code\ndisplay_name: Claude Code\nplatform: cli\nlast_seen: 2026-12-18\ninterval: every 60 min\nlistens: yes\n---\n## Access\n| Resource | Read | Write | Status | Tested on |\n|---|---|---|---|---|\n| GitHub | yes | yes | verified | 2026-12-18 |\n";
 const KANBAN = "# Kanban — alpha\n\n## To claim\n\n### T-01 First thing\n- From: a  To: b\n- Updated: 2026-12-18\n";
 const DOMAINS = "| Domain | Scope | Owner | Executors | Reports to | Notes |\n|---|---|---|---|---|---|\n| Testing | lab | Atlas | Nova, Orion | Atlas | |\n| Website | shared | Nova | all | Atlas | |\n";
 const FILES: Record<string, string> = { "REGISTRY.md": REG, "DOMAINS.md": DOMAINS, "agents/claude-code.md": CARD, "agents/_TEMPLATE.md": "---\n---\n", "missions/alpha/kanban.md": KANBAN };
@@ -139,8 +139,8 @@ test("GET /api/agents-repo and POST /api/agents-repo/refresh", async () => {
   mkdirSync(path.join(home, "control"));
   writeFileSync(path.join(home, "control", "agents-repos.json"), JSON.stringify({ repos: ["o/r"] }));
   const p = createAgentsRepoPlugin({ home, gh: fake().gh });
-  const s = await startServer({ home, port: 0, token: "tok", routes: [agentsRepoRoute(p, { home })] });
-  const call = (method: string, url: string, body?: unknown): Promise<{ status: number; json: { repos?: { repo: string; state: string }[] } }> => new Promise((resolve, reject) => {
+  const s = await startServer({ home, port: 0, token: "tok", routes: [agentsRepoRoute(p, { home, now: () => new Date("2026-12-19T09:00:00Z") })] });
+  const call = (method: string, url: string, body?: unknown): Promise<{ status: number; json: { repos?: { repo: string; state: string; agents: { key: string; health: string }[] }[] } }> => new Promise((resolve, reject) => {
     const headers = { host: `127.0.0.1:${s.port}`, "x-zenarch-token": "tok", "content-type": "application/json", origin: `http://127.0.0.1:${s.port}`, "sec-fetch-site": "same-origin" };
     const req = request({ host: "127.0.0.1", port: s.port, path: url, method, headers }, (res) => {
       let out = "";
@@ -156,6 +156,7 @@ test("GET /api/agents-repo and POST /api/agents-repo/refresh", async () => {
     assert.equal(r.status, 200);
     assert.deepEqual(r.json.repos?.map((v) => [v.repo, v.state]), [["o/r", "ok"]]);
     assert.equal((await call("GET", "/api/agents-repo")).json.repos?.length, 1);
+    assert.deepEqual((await call("GET", "/api/agents-repo")).json.repos?.[0]?.agents.map((a) => [a.key, a.health]), [["Claude Code", "ok"]]);
     assert.equal((await call("POST", "/api/agents-repo")).status, 405);
     assert.equal((await call("GET", "/api/agents-repo/refresh")).status, 405);
   } finally {
