@@ -1,5 +1,6 @@
 // Cost & quota: the subscription windows as Claude Code's status line last recorded them.
 // Cost stays "not recorded": the plan has no per-token bill and ZenArch never estimates one.
+import { liveQuota } from "../lib/quota-live.ts";
 import { quotaWhy } from "../lib/server-text.ts";
 import type { QuotaCell } from "../lib/api.ts";
 import { clock, duration, percent } from "../lib/format.ts";
@@ -9,9 +10,9 @@ function Big({ label, pct, resets, t, lang, now }: { label: Key; pct: number | u
   return (
     <div className="rounded-lg border border-hairline bg-raised p-6">
       <h2 className="text-sm text-stone">{t(label)}</h2>
-      {pct === undefined ? <p className="mt-2">{t("notRecorded")}</p> : (
+      {pct === undefined ? (resets !== undefined && Date.parse(resets) <= now ? null : <p className="mt-2">{t("notRecorded")}</p>) : (
         <>
-          <p className={`mt-1 text-5xl font-semibold tabular-nums ${resets !== undefined && Date.parse(resets) <= now ? "text-stone" : ""}`}>{percent(pct, lang)}</p>
+          <p className="mt-1 text-5xl font-semibold tabular-nums">{percent(pct, lang)}</p>
           <progress className="meter mt-4" max={100} value={Math.min(100, Math.max(0, pct))} aria-label={t(label)} />
         </>
       )}
@@ -23,7 +24,8 @@ function Big({ label, pct, resets, t, lang, now }: { label: Key; pct: number | u
   );
 }
 
-export function Quota({ quota, t, lang, now }: { quota: QuotaCell; t: T; lang: Lang; now: number }) {
+export function Quota({ quota: sent, t, lang, now }: { quota: QuotaCell; t: T; lang: Lang; now: number }) {
+  const quota = liveQuota(sent, now);
   return (
     <section aria-labelledby="quota-title" className="max-w-4xl py-6">
       <h1 id="quota-title" className="text-2xl font-semibold">{t("tab.quota")}</h1>

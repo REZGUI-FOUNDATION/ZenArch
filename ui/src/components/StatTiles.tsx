@@ -1,5 +1,6 @@
 // The stat tiles row on top of the command screen (#88): needs you, working, stuck, idle and the
 // Claude quota. Each number has its shape and word; torii is kept for the Needs you tile alone.
+import { liveQuota, resetPast } from "../lib/quota-live.ts";
 import { quotaWhy } from "../lib/server-text.ts";
 import type { QuotaCell } from "../lib/api.ts";
 import { clock, duration, percent } from "../lib/format.ts";
@@ -22,19 +23,25 @@ function Tile({ kind, n, help, t }: { kind: Kind; n: number; help?: string; t: T
 }
 
 function Window({ label, pct, resets, t, lang }: { label: Key; pct: number | undefined; resets: string | undefined; t: T; lang: Lang }) {
-  if (pct === undefined) return null;
+  if (pct === undefined) return resetPast(resets, Date.now()) ? (
+    <div className="min-w-0 flex-1">
+      <p className="text-sm">{t(label)}</p>
+      <p className="mt-1 text-xs text-stone">{t("top.resetPast", { time: clock(resets!, lang) })}</p>
+    </div>
+  ) : null;
   return (
     <div className="min-w-0 flex-1">
       <p className="flex justify-between gap-2 text-sm"><span>{t(label)}</span><span className="font-semibold tabular-nums">{percent(pct, lang)}</span></p>
       <progress className="meter mt-1.5" max={100} value={Math.min(100, Math.max(0, pct))} aria-label={t(label)} />
-      {resets !== undefined && <p className="mt-1 text-xs text-stone">{t(Date.parse(resets) <= Date.now() ? "top.resetPast" : "top.resets", { time: clock(resets, lang) })}</p>}
+      {resets !== undefined && <p className="mt-1 text-xs text-stone">{t("top.resets", { time: clock(resets, lang) })}</p>}
     </div>
   );
 }
 
 interface Props { counts: Record<Kind, Tally>; /** Everything that waits, as in the header (waitingCount). */ needs: number; oldest?: number | undefined; quota: QuotaCell; t: T; lang: Lang }
 
-export function StatTiles({ counts, needs, oldest, quota, t, lang }: Props) {
+export function StatTiles({ counts, needs, oldest, quota: sent, t, lang }: Props) {
+  const quota = liveQuota(sent, Date.now());
   const split = (k: Kind) => t("top.counts", { s: counts[k].sessions, a: counts[k].agents });
   const total = (k: Kind) => counts[k].sessions + counts[k].agents;
   return (
