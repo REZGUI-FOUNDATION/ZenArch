@@ -30,6 +30,8 @@ export const connectEn = {
   "connect.unreadable": "The settings file cannot be used, so it was left alone: {why}",
   "connect.failed": "Nothing was changed: {why}",
   "connect.channel": "The channel plugin needs the administrator. Run this in a terminal:",
+  "connect.advanced": "Advanced: the channel plugin",
+  "connect.advanced.why": "Not needed for the chat: ZenArch starts Claude Code on this computer itself, with no terminal.",
 } as const;
 
 export const connectAr: Record<keyof typeof connectEn, string> = {
@@ -62,4 +64,6 @@ export const connectAr: Record<keyof typeof connectEn, string> = {
   "connect.unreadable": "لا يمكن استخدام ملف الإعدادات، فتُرك كما هو: {why}",
   "connect.failed": "لم يتغيّر شيء: {why}",
   "connect.channel": "يحتاج ملحق القناة إلى المسؤول. شغّل هذا في الطرفية:",
+  "connect.advanced": "متقدم: ملحق القناة",
+  "connect.advanced.why": "لا تحتاجه للمحادثة: يشغّل ZenArch برنامج Claude Code على هذا الحاسوب بنفسه، بلا طرفية.",
 };

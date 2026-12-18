@@ -442,7 +442,7 @@ const en = {
   "welcome.title": "Welcome to ZenArch",
   "welcome.lead": "Nothing is connected yet. Choose your assistant. This card goes away as soon as a session or an agent company appears.",
   "welcome.pick": "Choose your assistant",
-  "welcome.channels": "Claude Code session (via channels)",
+  "welcome.channels": "Claude Code on this computer (no terminal)",
   "welcome.local": "Local model gateway (FreeLLMAPI, OmniRoute, Ollama, LM Studio...)",
   "welcome.localNote": "Type your gateway address, test it, pick a model, tick Use a local model and save. Then chat in the command bar below. You can change all this later in Settings.",
   "welcome.demo": "Try the demo",

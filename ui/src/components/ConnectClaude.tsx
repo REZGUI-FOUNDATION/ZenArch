@@ -1,6 +1,6 @@
 // Settings card "Connect Claude Code" (P1-104, design docs/design/P1-064-connect-claude-code.md): the plan in plain
 // words, then Connect; Undo while the server says it is possible. "Connected" is shown only when the server said so.
-// The administrator step stays a command to copy.
+// The administrator step of the old channel plugin stays a command to copy, behind "Advanced".
 import { useCallback, useEffect, useState } from "react";
 import { fetchPlan, groupChanges, postConnect } from "../lib/connect-claude.ts";
 import type { Done, Plan } from "../lib/connect-claude.ts";
@@ -73,8 +73,14 @@ export function ConnectClaude({ t }: { t: T }) {
           </div>
         </div>
       )}
-      <p className="mt-3 text-xs text-stone">{t("connect.channel")}</p>
-      <CopyLine cmd="zenarch channel --yes" t={t} />
+      {/* The channel plugin is an old path (audit 18/12/2026 item 2.7): the chat runs Claude Code headless, so the command
+          stays behind "Advanced" instead of asking a user to open a terminal. */}
+      <details className="mt-3 text-xs text-stone">
+        <summary className="min-h-10 cursor-pointer py-2">{t("connect.advanced")}</summary>
+        <p className="mt-1">{t("connect.advanced.why")}</p>
+        <p className="mt-2">{t("connect.channel")}</p>
+        <CopyLine cmd="zenarch channel --yes" t={t} />
+      </details>
     </section>
   );
 }
