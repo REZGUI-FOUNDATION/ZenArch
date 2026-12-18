@@ -68,3 +68,53 @@ describe("agentCards (P5-052)", () => {
     assert.equal(list[2]!.fromCard?.name, "codex");
   });
 });
+describe("new registry columns and card fields (P5-063)", () => {
+  const REG2 = `| Agent | Scope | Role | Status | Reaches | Reports to | Card |
+|---|---|---|---|---|---|---|
+| Nova | personal | helper | active | GitHub | Atlas | [card](agents/nova-personal.md) |
+| Atlas | lab | lead | active | | | agents/atlas-lab.md |
+`;
+  it("keeps scope and reports to", () => {
+    const rows = parseRegistry(REG2);
+    assert.equal(rows[0]!.scope, "personal");
+    assert.equal(rows[0]!.reportsTo, "Atlas");
+    assert.equal(rows[1]!.reportsTo, undefined);
+    assert.equal(rows[1]!.card, "agents/atlas-lab.md");
+  });
+  it("reads account, model, scope, reports_to, cost, listens, interval and a block list", () => {
+    const c = parseAgentCard(`---
+name: nova
+account: nova@example.test
+model: model-x
+scope: personal
+reports_to: Atlas
+cost: Subscription
+listens: Yes
+interval: every 90 min
+standing_permissions:
+  - read repo
+  - "comment on issues"
+---
+`, "agents/nova-personal.md");
+    assert.deepEqual([c.account, c.model, c.scope, c.reportsTo, c.cost, c.listens], ["nova@example.test", "model-x", "personal", "Atlas", "subscription", true]);
+    assert.equal(c.interval, "every 90 min");
+    assert.equal(c.intervalMinutes, 90);
+    assert.deepEqual(c.standingPermissions, ["read repo", "comment on issues"]);
+    assert.deepEqual(c.notes, []);
+  });
+  it("accepts an inline list, hours, and keeps odd values as unknown", () => {
+    const c = parseAgentCard("---\ncost: pay as you go\nlistens: sometimes\ninterval: every 2 hours\nstanding_permissions: [a, b]\n---\n", "agents/x.md");
+    assert.equal(c.cost, "unknown");
+    assert.equal(c.costRaw, "pay as you go");
+    assert.equal(c.listens, undefined);
+    assert.equal(c.intervalMinutes, 120);
+    assert.deepEqual(c.standingPermissions, ["a", "b"]);
+  });
+  it("keeps a free-text interval raw without minutes, and old cards stay unchanged", () => {
+    const c = parseAgentCard("---\ninterval: when asked\nlistens: no\n---\n", "agents/y.md");
+    assert.equal(c.interval, "when asked");
+    assert.equal(c.intervalMinutes, undefined);
+    assert.equal(c.listens, false);
+    assert.equal(parseAgentCard(CARD, "agents/c.md").cost, undefined);
+  });
+});
