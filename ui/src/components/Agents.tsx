@@ -3,7 +3,7 @@ import type { AgentRow, Sitrep } from "../lib/api.ts";
 import { clock, count } from "../lib/format.ts";
 import type { Key, Lang, T } from "../lib/i18n.ts";
 import { usePace } from "../hooks/usePace.ts";
-import { useRegister } from "../hooks/useRegister.ts";
+import { useRegisterView } from "../hooks/useRegister.ts";
 import { useRetry } from "../hooks/useRetry.ts";
 import { postHealth, RETRY } from "../lib/health.ts";
 import type { Live } from "../hooks/useLive.ts";
@@ -12,6 +12,7 @@ import { NUM, th, td } from "./Sessions.tsx";
 import { Beat, Bots } from "./Bots.tsx";
 import { LeadWord } from "./LeadMark.tsx";
 import { ConnState, RetryButton } from "./LinkState.tsx";
+import { RecordFacts, RoleRecords } from "./RecordFacts.tsx";
 import { Status } from "./Status.tsx";
 
 const kindOf = (a: AgentRow) => (a.needsYou ? "needs" : a.state);
@@ -31,7 +32,7 @@ function Lost({ part, name, since, live, t }: { part: string; name: string; sinc
 export function Agents({ s, t, lang, live: link, pc }: { s: Sitrep; t: T; lang: Lang; live: Pick<Live, "health" | "onHealth">; /** The wide page on the PC: only there a lead is named (P6-124). */ pc: boolean }) {
   const n = (x: number) => count(x, lang);
   const version = usePace(s.to);
-  const register = useRegister(version);
+  const { rows: register, roles } = useRegisterView(version);
   const leads = pc ? [...register.values()].filter((r) => r.kind === "session" && r.mayLead && !r.ended) : [];
   return (
     <section aria-labelledby="agents-title" className="py-6">
@@ -56,7 +57,7 @@ export function Agents({ s, t, lang, live: link, pc }: { s: Sitrep; t: T; lang: 
             <div className="relative mt-2 overflow-x-auto rounded-lg border border-hairline">
               <table className="w-full text-sm">
                 <thead className="border-b border-hairline bg-raised">
-                  <tr>{(["col.status", "col.agent", "col.role", "col.native", "col.issues", "col.runs", "col.queue", "col.heartbeat", "col.error"] as Key[]).map((k) => <th key={k} scope="col" className={`${th} ${NUM.has(k) || k === "col.queue" ? "text-end" : "text-start"}`}>{t(k)}</th>)}</tr>
+                  <tr>{(["col.status", "col.agent", "col.role", "col.native", "col.issues", "col.runs", "col.queue", "col.heartbeat", "record.col", "col.error"] as Key[]).map((k) => <th key={k} scope="col" className={`${th} ${NUM.has(k) || k === "col.queue" ? "text-end" : "text-start"}`}>{t(k)}</th>)}</tr>
                 </thead>
                 <tbody className="divide-y divide-hairline">
                   {live.map((a) => {
@@ -72,6 +73,7 @@ export function Agents({ s, t, lang, live: link, pc }: { s: Sitrep; t: T; lang: 
                       <td className={`${td} text-end tabular-nums`}>{n(a.liveRuns)}</td>
                       <td className={`${td} text-end tabular-nums`}>{reg === undefined ? "" : n(reg.queue)}</td>
                       <td className={`${td} text-stone`}>{reg === undefined || a.lastHeartbeatAt === undefined ? seen : <Beat beat={reg.heartbeat} word={`${t(`beat.${reg.heartbeat}`)}${lang === "ar" ? "، " : ", "}${seen}`} />}</td>
+                      <td className={td}><RecordFacts r={reg?.reliability} t={t} lang={lang} /></td>
                       <td className={`${td} max-w-80 text-stone`}><bdi className="line-clamp-2">{a.error ?? ""}</bdi></td>
                     </tr>
                     );
@@ -82,6 +84,7 @@ export function Agents({ s, t, lang, live: link, pc }: { s: Sitrep; t: T; lang: 
           </div>
         );
       })}
+      <RoleRecords roles={roles} t={t} lang={lang} />
       <Bots t={t} lang={lang} register={register} version={version} />
     </section>
   );

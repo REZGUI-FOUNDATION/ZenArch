@@ -1,0 +1,1 @@
+A track record of each agent and role in the Agents tab, counted from receipts, proof and send-backs (verified, claimed only, sent back, stopped with no report, average time; new under five finished tasks), for the plan to pick an agent (thanks @reztahardz)
