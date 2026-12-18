@@ -38,6 +38,14 @@ describe("backup of the data home (P4-046)", () => {
     assert.deepEqual(JSON.parse(readFileSync(path.join(folder, "backup.json"), "utf8")), manifest);
   });
 
+  it("makes a destination folder that does not exist yet", () => {
+    const home = mkdtempSync(path.join(tmpdir(), "zen-bk-home-"));
+    const dest = path.join(mkdtempSync(path.join(tmpdir(), "zen-bk-dest-")), "new", "deeper");
+    writeFileSync(path.join(home, "server.json"), "{}");
+    const { folder } = backupHome(home, dest, new Date("2026-12-18T10:00:00Z"));
+    assert.equal(existsSync(folder), true);
+  });
+
   it("refuses a destination inside the home and an existing backup folder", () => {
     const h = home();
     assert.throws(() => backupHome(h, h), /outside the data home/);
