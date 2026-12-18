@@ -70,6 +70,17 @@ export function modeAfterGodmode(mode: Mode | undefined, before: boolean | undef
   return mode;
 }
 
+/** What the top bar's godmode chip says (board 18/12/2026): "on" only when the chat is in Bypass permissions and godmode is
+ *  allowed; "allowed" alone is not on, so it reads "off" with a "Turn on" that does what picking Bypass does. Pure. */
+export function godmodeShown(mode: Mode | undefined, god: boolean | undefined, stopped: boolean): "on" | "off" | "stopped" | "unknown" {
+  if (stopped) return "stopped";
+  if (god === undefined) return "unknown";
+  return god && mode === "bypassPermissions" ? "on" : "off";
+}
+
+/** The chat mode the chip's button picks: "Turn on" is Bypass, "Turn off" is back to Claude Code's default. Pure. */
+export const chipPick = (on: boolean): Mode | undefined => (on ? "bypassPermissions" : undefined);
+
 /** What the top bar's godmode must become when the chat's mode goes from `prev` to `next`: true, false, or undefined (as it is). Pure. */
 export function godmodeAfterPick(prev: Mode | undefined, next: Mode | undefined, god: boolean | undefined): boolean | undefined {
   if (next === "bypassPermissions") return god === true ? undefined : true;

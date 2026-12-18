@@ -1,0 +1,1 @@
+The top bar now says "Godmode: on" only when the chat is really in Bypass permissions; "Turn on" and "Turn off" move the chat with it, and a red Godmode mark stays next to the chat box while it is on (thanks @reztahardz)
