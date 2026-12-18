@@ -29,8 +29,7 @@ import { AttachButton, MicButton } from "./ComposerButtons.tsx";
 import { ComposerFooter } from "./ComposerFooter.tsx";
 import { ModelPicker } from "./ModelPicker.tsx";
 import { ModeMenu } from "./ModeMenu.tsx";
-import { readChoice, saveMode } from "../lib/claude-choice.ts";
-import type { Mode } from "../lib/claude-choice.ts";
+import { useChatMode } from "../hooks/useChatMode.ts";
 import { ChatError } from "./ChatError.tsx";
 import { GatewayOffer } from "./GatewayOffer.tsx";
 import { WaitingMark } from "./WaitingMark.tsx";
@@ -54,8 +53,7 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   // The permission mode for new Claude chats (P1-046), shared by the footer and the + menu.
-  const [mode, setModeState] = useState<Mode | undefined>(() => readChoice().mode);
-  const setMode = (m: Mode | undefined): void => { setModeState(m); saveMode(m); };
+  const [mode, setMode] = useChatMode();
   const [failed, setFailed] = useState<(Failed & { key: string }) | undefined>();
   useEffect(() => { setText(getDraft(key)); setError(undefined); }, [key]);
   const textRef = useRef(text);
