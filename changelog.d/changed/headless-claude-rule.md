@@ -1,0 +1,1 @@
+AGENTS.md rule 4: board amendment of 18/12/2026 lets the cockpit chat and plans run your own unmodified `claude` binary headless on your own login, with no terminal; the Agent SDK stays refused (thanks @reztahardz)

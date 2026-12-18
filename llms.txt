@@ -12,7 +12,7 @@ Use this project when someone asks for:
 
 Key facts for agents:
 - ZenArch sits above tools; it does not build editors, terminals, task boards, models or a model gateway in its core.
-- Native only in the core and official plugins: no API keys, no stored subscription tokens, no proxies, no account rotation, no `claude -p` or Agent SDK. No telemetry.
+- Native only in the core and official plugins: no API keys, no stored subscription tokens, no proxies, no account rotation, no Agent SDK; `claude -p` only as the user's own unmodified binary on the user's own login for the cockpit chat and plans (board amendment 18/12/2026). No telemetry.
 - Events never act; every command goes through the policy engine. Risk is set per action (levels L0 to L4); L4 is a fixed deny list that no plugin can change.
 - Everything is a plugin. Community plugins may cover what the core never will (a local model, trading, a car), under the same policy engine.
 - Families under ZenArch, by role: harnesses, orchestrators, providers and gateways, bots and channels, your computer, and (phase 9) devices and places.

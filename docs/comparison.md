@@ -15,7 +15,7 @@ ZenArch is a **public preview (0.2)**. It reads agent status, and it also acts: 
 ## Summary
 | Project | Stars | Platforms | How it runs Claude Code | Scope | License |
 |---|---|---|---|---|---|
-| **ZenArch** (this project) | n/a | Windows, macOS, Linux (local web app; CI runs all three, desktop integration on macOS and Linux not tried live); phone through the same page (preview, not tried on a real phone) | Reads the unmodified interactive Claude Code (hooks, session files) and starts it interactively in a terminal; no keys, never `claude -p` | One board above many agents and agent companies; reads, and can approve, with a policy and an audit log | MIT |
+| **ZenArch** (this project) | n/a | Windows, macOS, Linux (local web app; CI runs all three, desktop integration on macOS and Linux not tried live); phone through the same page (preview, not tried on a real phone) | Reads the unmodified interactive Claude Code (hooks, session files) and starts it interactively in a terminal, or runs the user's own binary headless for the cockpit chat (board amendment 18/12/2026); no keys, no Agent SDK | One board above many agents and agent companies; reads, and can approve, with a policy and an audit log | MIT |
 | supabitapp/supacode | 2404 | macOS 26 only | Interactive, in a terminal, with hooks | Sessions of coding agents on one Mac | FSL `[TO VERIFY]` exact variant |
 | colinhacks/frizz | 37 | Windows and others | Agent SDK | Agent sessions with a "needs you" queue | `[TO VERIFY]` |
 | aws-samples/sample-aidlc-command-center | 39 | Windows and others (Bun) | Does not run it; read-only view | Read-only dashboard for one methodology | MIT-0 |
@@ -37,7 +37,7 @@ ZenArch is a **public preview (0.2)**. It reads agent status, and it also acts: 
 
 ## Where ZenArch aims to be different
 - **Above many tools at once**, including agent companies, in one report format. The projects above each manage one tool or one kind of session.
-- **Native, no keys.** Several projects run Claude Code through `claude -p`, the Agent SDK or API keys. ZenArch uses only the interactive tool, as its provider intends: it reads it and can start an interactive session, and it never runs `claude -p`.
+- **Native, no keys.** Several projects run Claude Code through `claude -p`, the Agent SDK or API keys. ZenArch uses the user's own unmodified tool, as its provider allows: it reads it, can start an interactive session, and runs the same binary headless (`claude -p`) on the user's own login only for the cockpit chat and plans (board amendment 18/12/2026). It never uses the Agent SDK packages, keys or tokens.
 - **Weak PC first, three OS.** One local web app on `127.0.0.1`; no Docker, Postgres or Redis in the core. Windows is the most tried; macOS and Linux desktop integration is not tried live.
 - **No telemetry**, and Arabic (RTL) plus English in the interface.
 
