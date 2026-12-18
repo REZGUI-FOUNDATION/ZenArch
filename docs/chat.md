@@ -32,7 +32,7 @@ Claude Code channels are switched off server-side for some accounts ("Channels a
 | ZEN-CLAUDE-02 | not signed in (read from Claude's own result, "Not logged in", never from a credential file) | how to set up Claude |
 | ZEN-CLAUDE-03 | your plan is used up for now ("You've hit your ... limit") | none: Claude says when it resets |
 | ZEN-CLAUDE-04 | the run failed for another reason; Details show Claude's own words | Try again |
-| ZEN-CLAUDE-05 | no full reply in 10 minutes: the process tree was ended | Try again |
+| ZEN-CLAUDE-05 | Claude printed nothing for 5 minutes (any line counts, a subagent's too; the clock stands still while a permission card of the run is open), or worked past the ceiling of 60 minutes: the process tree was ended | Try again |
 
 **Stop** ends the run's whole process tree (`taskkill /T` on Windows). The text so far stays on the page.
 

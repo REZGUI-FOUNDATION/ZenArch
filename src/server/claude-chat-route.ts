@@ -14,6 +14,7 @@ import { appendFromZenarch, appendInbox, appendOutbox, MAX_TEXT, readMessages } 
 import { FAIL_PROBLEM, findClaude, lastCheck, permissionConfig, RUN_MODES, runArgs, runEnv, saveCheck, saveSession, sessionOf } from "../core/claude-headless.ts";
 import type { ClaudeBin, FailCode, RunMode } from "../core/claude-headless.ts";
 import { CLAUDE_RUN, runClaude } from "../core/claude-run.ts";
+import { listPending } from "../core/decisions.ts";
 import { readFolders } from "../core/launch.ts";
 import { saveSettings } from "../core/local-model.ts";
 import { clearProblem, reportProblem } from "../core/problem-log.ts";
@@ -33,6 +34,7 @@ export interface ClaudeChatDeps {
   node?: string;
   cli?: string;
   limitMs?: number;
+  silenceMs?: number;
   maxRuns?: number;
   env?: NodeJS.ProcessEnv;
 }
@@ -68,6 +70,16 @@ export function liveActivity(send: (v: unknown) => void, now: () => number = Dat
     sentAt = now();
     send({ activity: last });
   };
+}
+
+/** True while a permission card of this run waits for the person: the silence clock of the run stands still (P6-163). */
+export function cardOpen(home: string, session: string): boolean {
+  try {
+    return listPending(home).some((p) => p.session_id === session);
+  } catch {
+    // silent: an unreadable decisions folder holds no card; the clock runs as usual
+    return false;
+  }
 }
 
 const asObject = (b: unknown): Record<string, unknown> => (typeof b === "object" && b !== null && !Array.isArray(b) ? (b as Record<string, unknown>) : {});
@@ -178,7 +190,8 @@ export function claudeChatRoute(home: string, deps: ClaudeChatDeps = {}): Route 
     const run = mode ?? "default";
     void record({ phase: "start", purpose: "chat", thread, mode: run });
     const live = liveActivity(line);
-    const out = await runClaude({ bin: b, args: runArgs({ prompt, resume, mode, mcpConfig: mcpFor(cwd, run, resume ?? `headless-${thread}`), appendSystem: CHAT_SYSTEM }), cwd, env: runEnv(env, home), signal: abort.signal, limitMs: deps.limitMs, onEvent: (e) => e.kind === "delta" && line({ delta: e.text }), onLine: live }, deps.maxRuns);
+    const runSession = resume ?? `headless-${thread}`;
+    const out = await runClaude({ bin: b, args: runArgs({ prompt, resume, mode, mcpConfig: mcpFor(cwd, run, runSession), appendSystem: CHAT_SYSTEM }), cwd, env: runEnv(env, home), signal: abort.signal, limitMs: deps.limitMs, silenceMs: deps.silenceMs, paused: () => cardOpen(home, runSession), onEvent: (e) => e.kind === "delta" && line({ delta: e.text }), onLine: live }, deps.maxRuns);
     void record({ phase: "end", purpose: "chat", thread, mode: run, ...(out.ok ? {} : { code: out.code }) });
     if (out.sessionId !== undefined && out.sessionId !== resume) saveSession(home, thread, out.sessionId);
     log("chat.claude.reply", thread, { message: id, ok: out.ok, ...(out.ok ? { length: out.text.length } : { code: out.code }) });

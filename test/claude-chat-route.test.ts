@@ -91,3 +91,20 @@ test("the connect check: a hello and ZenArch's own check open the thread, Claude
     assert.equal(readSettings(home).choice, undefined, "a failed check changes no choice");
   });
 });
+
+test("a pending card of the run's session holds the silence clock; another session's card does not", async () => {
+  const { cardOpen } = await import("../src/server/claude-chat-route.ts");
+  const { pendingRequest, writePending } = await import("../src/sensors/decide.mjs");
+  const home = mkdtempSync(path.join(tmpdir(), "zen-claude-card-"));
+  try {
+    assert.equal(cardOpen(home, "headless-default"), false);
+    const payload = JSON.stringify({ hook_event_name: "PermissionRequest", session_id: "headless-default", cwd: home, tool_name: "Bash", tool_input: { command: "ls" } });
+    const record = pendingRequest(payload, "11111111-2222-4333-8444-555555555555", new Date(), 60_000);
+    assert.ok(record !== undefined);
+    writePending(home, record);
+    assert.equal(cardOpen(home, "headless-default"), true);
+    assert.equal(cardOpen(home, "headless-other"), false);
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
