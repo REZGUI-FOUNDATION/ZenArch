@@ -10,6 +10,17 @@ ZenArch reaches the human's day and the physical world, safely: observe first, a
 - Browser and computer control through the connected model's native tools, under the policy engine.
 - Devices and places, a plugin family outside the core: observe first, then limited actions at L3 with approval; vehicles and machines read only first; a digital twin before any high-effect control; desired against actual state.
 
+## Five parts (board, 18/12/2026, P6-157)
+The things in this phase share little. Each part below has its own permission model, its own isolated plugins and its own exit test, so a fault in one never touches another (a camera fault never touches coding agents). The milestones and rows stay where they are; this table says which part each one belongs to.
+
+| Part | What | Permission model | Rows | Its own exit test |
+|---|---|---|---|---|
+| 9A Personal services | Mail, calendar, reminders; voice | S2 labels, local only; voice is push-to-talk, a spoken order becomes a draft card | P9-001 to P9-009, P9-020, P9-022 to P9-024, P9-026 to P9-028 | A day planned from ZenArch; a spoken order reaches a card and nothing runs before the human confirms |
+| 9B Browser and computer | Control through the connected model's native tools | Every action at its level from `computer-levels.mjs`; payment and account hosts the human marked are L3 or higher | P9-040 to P9-047 | Every action passes a card at its risk level |
+| 9C Home | Home hub, lamps, thermostats, doors, cameras, energy meters | Observe seven days first, then L3 actions per device kind, all off by default; the camera on request only | P9-021, P9-025, P9-060 to P9-069, P9-071 to P9-075 | A home observed for a week, then one approved action end to end |
+| 9D Infrastructure and network | Routers, servers, network devices | Observe only in this phase; any action is L3 or higher; network access is never changed alone | [TO COMPLETE] rows when phase 8 ends | [TO COMPLETE] |
+| 9E Physical devices | Vehicles and machines | Read only in this phase; safety-critical control stays with the device's own safety system (deny list) | P9-070 | A vehicle or machine read for a week with no action row |
+
 ## Milestones
 
 | ID | Milestone | What you get | Done when | Status | Tasks |
