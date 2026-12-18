@@ -22,12 +22,25 @@ export const HANDBOOK_DIR = (): string => path.join(skillDir(), "handbook");
 export const MAX_PASSAGE = 1600;
 export const MAX_RESULTS = 3;
 
-/** Page text without comments: repeated until nothing changes, then any opener left alone is removed too. */
+/** Page text without comments: everything from an opener to its closer, or to the end when no closer follows. */
+function stripOnce(text: string): string {
+  let out = "";
+  let at = 0;
+  for (;;) {
+    const open = text.indexOf("<!--", at);
+    if (open < 0) return out + text.slice(at);
+    out += text.slice(at, open);
+    const close = text.indexOf("-->", open + 4);
+    if (close < 0) return out;
+    at = close + 3;
+  }
+}
+
+/** Comments removed again until none is left, so nested pieces cannot build a new opener. */
 function withoutComments(text: string): string {
-  let before: string;
   let now = text;
-  do { before = now; now = now.replace(/<!--[\s\S]*?-->/g, ""); } while (now !== before);
-  return now.replace(/<!--/g, "");
+  while (now.includes("<!--")) now = stripOnce(now);
+  return now;
 }
 
 const clean = (raw: string): string => withoutComments(raw.replace(/^﻿/, "").replace(/\r\n/g, "\n")).trim();

@@ -62,3 +62,9 @@ test("zenarch_settings: never the key; zenarch_health: states of the parts", () 
     rmSync(home, { recursive: true, force: true });
   }
 });
+
+test("passagesOf: every comment goes, even nested pieces or one left open", () => {
+  const text = passagesOf("x", "# T\n<!-- a -->ok<!-<!-- b -->-->z<!-- open").map((p) => p.text).join("\n");
+  assert.equal(text.includes("<!--"), false);
+  assert.equal(text, "ok");
+});
