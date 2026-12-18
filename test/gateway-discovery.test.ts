@@ -120,7 +120,8 @@ test("discovery: a saved gateway on a known place is one row; its key goes only 
     assert.equal(rows.length, 2, "the saved gateway and the place are one row");
     assert.deepEqual([rows[0]!.gatewayId, rows[0]!.name, rows[0]!.state, rows[0]!.confirmed], [id, "Mine", "ready", true]);
     assert.equal(rows[1]!.gatewayId, undefined);
-    assert.deepEqual(a.seen.map((s) => [s.path, s.auth]), [["/v1/models", `Bearer ${KEY}`], ["/", undefined]], "the sign probe has no key");
+    // The two GETs run at the same time (P6-163), so their order is free; the sign probe still has no key.
+    assert.deepEqual(a.seen.map((s) => [s.path, s.auth]).sort((x, y) => String(x[0]).localeCompare(String(y[0]))), [["/", undefined], ["/v1/models", `Bearer ${KEY}`]], "the sign probe has no key");
     assert.deepEqual(b.seen.map((s) => s.auth), [undefined], "a discovered place never gets a key");
   } finally {
     await a.close();

@@ -72,7 +72,7 @@ export function ConnectScreen({ t, lang, onArrived, onClaude, onSkip, onClose, o
       {run === undefined ? (
         <div>
           <div className="grid grid-cols-2 gap-3 max-sm:gap-2">
-            <ClaudeTile t={t} seeking={seeking} chosen={chosen} onChoose={c.choose} state={c.claude} chat={chat} />
+            <ClaudeTile t={t} seeking={c.claude === "seek"} chosen={chosen} onChoose={c.choose} state={c.claude} chat={chat} />
             <SoonTile t={t} />
           </div>
           <section aria-labelledby="connect-local" className="mt-3 overflow-hidden rounded-xl border border-hairline bg-raised">
@@ -81,7 +81,7 @@ export function ConnectScreen({ t, lang, onArrived, onClaude, onSkip, onClose, o
               <button type="button" onClick={() => c.search()} disabled={seeking} className="min-h-10 text-sm text-stone underline underline-offset-4 transition-transform active:scale-[0.97] disabled:opacity-50">{t("cs.again")}</button>
             </header>
             <div className="grid grid-cols-3 gap-2 px-3.5 pt-2 pb-3.5 max-sm:gap-1.5">
-              {tiles.map((x) => <GatewayTile key={x.id} t={t} tile={x} seeking={seeking} chosen={chosen} onChoose={c.choose} />)}
+              {tiles.map((x) => <GatewayTile key={x.id} t={t} tile={x} seeking={c.looking(x.id)} chosen={chosen} onChoose={c.choose} />)}
             </div>
             {!seeking && <ConnectMore t={t} tile={tile} chosen={chosen} claude={c.claude} chat={chat} claudeRun={c.claudeRun} onLocal={local} plan={c.plan} onSearch={() => c.search()} onKey={(key) => tile !== undefined && c.go({ name: tile.name, aim: tile.aim }, key)} onClaude={() => onClaude()}
               starting={c.starting} onStart={c.startIt} onAppKey={() => tile !== undefined && c.go({ name: tile.name, aim: tile.aim }, undefined, tile.id)} />}

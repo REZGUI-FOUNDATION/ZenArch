@@ -10,13 +10,19 @@ import { reduceRun, start } from "../lib/connect-steps.ts";
 import type { Plan } from "../lib/connect-claude.ts";
 import type { Arrived, Run } from "../lib/connect-steps.ts";
 import type { Lang } from "../lib/i18n.ts";
+import { detectStream, stillLooking } from "../lib/detect-stream.ts";
+import type { Place } from "../lib/detect-stream.ts";
 
 /** How long the three dots stay lit before the cockpit opens. */
 const LANDING_MS = 450;
+/** The tile is chosen with what is known by then, even if a slow gateway has not answered (P6-163: tiles in under 3 s). */
+const DECIDE_MS = 2500;
 
 export interface Aimed { name: string; aim?: Aim; endpoint?: string }
 
 export interface Connect {
+  /** This gateway tile still waits for its own answer (P6-163). */
+  looking: (id: string) => boolean;
   rows: Found[] | undefined;
   /** An installed app that is being started, and how it went (the server waits for its port). */
   starting: { id: string; state: "working" | "slow" | "failed" } | undefined;
@@ -55,33 +61,75 @@ export function useConnect(lang: Lang, onArrived: (a: Arrived, name: string) => 
   const [aimed, setAimed] = useState<Aimed>();
   const [landing, setLanding] = useState(false);
   const abort = useRef<AbortController>(undefined);
+  const looking = useRef<AbortController>(undefined);
+  const touched = useRef(false);
+  const [places, setPlaces] = useState<Place[]>();
+  const [detected, setDetected] = useState(false);
   const turn = useRef(0);
   const latest = useRef({ lang, onArrived });
   latest.current = { lang, onArrived };
   const tiles = useMemo(() => localTiles(rows, installs), [rows, installs]);
 
+  // P6-163: each part fills as soon as its own answer comes (the Claude tile, then each gateway tile), instead of all of them
+  // waiting for the slowest gateway. The choice is made once: when every place answered, or after DECIDE_MS with what is known.
   const search = useCallback((keep?: string) => {
     const mine = ++turn.current;
     abort.current?.abort();
+    looking.current?.abort();
+    const ac = new AbortController();
+    looking.current = ac;
     setRun(undefined);
     setLanding(false);
     setSeeking(true);
-    void Promise.all([detect(), fetchPlan(), fetchHeadless()]).then(([found, plan, headless]) => {
-      if (mine !== turn.current) return;
-      const c = claudeOf(plan, headless);
-      setRows(found?.rows ?? []);
-      setInstalls(found?.installs ?? {});
-      setClaude(c);
-      setPlan(plan);
-      const next = localTiles(found?.rows ?? [], found?.installs ?? {});
-      setChosen(chooseTile(next, c, keep));
+    setRows([]);
+    setPlaces(undefined);
+    setDetected(false);
+    setClaude("seek");
+    touched.current = false;
+    let rowsNow: Found[] = [];
+    let installsNow: Record<string, Install> = {};
+    let claudeNow: ClaudeState | undefined;
+    let whole = false;
+    let decided = false;
+    const decide = (late = false): void => {
+      if (mine !== turn.current || decided || claudeNow === undefined || !(whole || late)) return;
+      decided = true;
+      if (!touched.current) setChosen(chooseTile(localTiles(rowsNow, installsNow), claudeNow, keep));
       setSeeking(false);
+    };
+    const timer = window.setTimeout(() => decide(true), DECIDE_MS);
+    ac.signal.addEventListener("abort", () => window.clearTimeout(timer));
+    void Promise.all([fetchPlan(), fetchHeadless()]).then(([plan, headless]) => {
+      if (mine !== turn.current) return;
+      claudeNow = claudeOf(plan, headless);
+      setClaude(claudeNow);
+      setPlan(plan);
+      decide();
+    });
+    const finish = (): void => { whole = true; setDetected(true); decide(); };
+    void detectStream((p) => {
+      if (mine !== turn.current) return;
+      if (p.kind === "installs") { installsNow = p.installs; setInstalls(p.installs); }
+      else if (p.kind === "expect") setPlaces(p.places);
+      else if (p.kind === "row") { rowsNow = [...rowsNow, p.row]; setRows(rowsNow); }
+    }, ac.signal).then((ok) => {
+      if (mine !== turn.current || ac.signal.aborted) return;
+      if (ok) return finish();
+      // An older server or a broken stream: the one-shot look, as before.
+      void detect().then((found) => {
+        if (mine !== turn.current) return;
+        rowsNow = found?.rows ?? [];
+        installsNow = found?.installs ?? {};
+        setRows(rowsNow);
+        setInstalls(installsNow);
+        finish();
+      });
     });
   }, []);
 
   useEffect(() => {
     search();
-    return () => { turn.current++; abort.current?.abort(); };
+    return () => { turn.current++; abort.current?.abort(); looking.current?.abort(); };
   }, [search]);
 
   const go = useCallback((to: Aimed, key?: string, keyFrom?: string) => {
@@ -122,5 +170,8 @@ export function useConnect(lang: Lang, onArrived: (a: Arrived, name: string) => 
       else { setClaudeRun({ state: "failed", code: r.code, error: r.error }); setClaude(r.code === "claude-signin" ? "signin" : r.code === "claude-missing" ? "none" : "check"); }
     });
   }, []);
-  return { rows, starting, startIt, tiles, claude, plan, seeking, chosen, choose: setChosen, search, run, aimed, go, back, landing, setClaude, claudeRun, checkClaude };
+  // A tile the person picked while the others still answered stays picked.
+  const choose = useCallback((id: string) => { touched.current = true; setChosen(id); }, []);
+  const tileLooking = useCallback((id: string) => stillLooking(id, places, rows ?? [], detected), [places, rows, detected]);
+  return { looking: tileLooking, rows, starting, startIt, tiles, claude, plan, seeking, chosen, choose, search, run, aimed, go, back, landing, setClaude, claudeRun, checkClaude };
 }

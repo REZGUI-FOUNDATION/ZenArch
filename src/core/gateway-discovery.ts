@@ -59,6 +59,10 @@ export interface DiscoverOptions {
   places?: readonly Place[];
   /** Test hook: other timeout, default 5 s. */
   timeoutMs?: number;
+  /** The places about to be asked, before any answer (the connect screen draws a "looking" tile for each). */
+  onTargets?: (places: { kind: GatewayKind; port: number; gatewayId?: string }[]) => void;
+  /** Each row as soon as its own place answered, so one slow gateway does not hold back the others. */
+  onRow?: (row: DiscoveredGateway) => void;
 }
 
 // A closed port refuses at once, so only a program that is there but slow uses this time. A running gateway was
@@ -115,6 +119,9 @@ interface Target {
 async function probe(t: Target, ms: number): Promise<DiscoveredGateway> {
   const url = gatewayUrl(t.endpoint, "/models");
   const row: DiscoveredGateway = { kind: t.kind, port: t.port, endpoint: t.endpoint, ...(t.gatewayId === undefined ? {} : { gatewayId: t.gatewayId }), name: t.name, state: "absent", confirmed: false };
+  // The second sign is read from the root of the same place, never with a key, at the same time as the model list: the
+  // two waits overlap instead of adding up (a slow gateway took both limits one after the other before, P6-163).
+  const root = t.sign === undefined ? undefined : get(new URL("/", url), MAX_SIGN_BODY, ms);
   const a = await get(url, MAX_MODELS_BODY, ms, t.key);
   if (a === "absent") return row;
   if (a === "slow") return { ...row, state: "error", code: "slow" };
@@ -132,10 +139,9 @@ async function probe(t: Target, ms: number): Promise<DiscoveredGateway> {
     const suggested = chooseModel(ids, t.last);
     if (suggested !== undefined) row.suggested = suggested;
   }
-  // The second sign is read from the root of the same place, never with a key.
-  if (t.sign !== undefined) {
-    const root = await get(new URL("/", url), MAX_SIGN_BODY, ms);
-    row.confirmed = typeof root === "object" && root.status === 200 && t.sign(root.body);
+  if (t.sign !== undefined && root !== undefined) {
+    const r = await root;
+    row.confirmed = typeof r === "object" && r.status === 200 && t.sign(r.body);
   }
   return row;
 }
@@ -156,5 +162,6 @@ export async function discoverGateways(home: string, o: DiscoverOptions = {}): P
     if (at !== undefined) Object.assign(at, own);
     else targets.push({ kind: known?.kind ?? "other", port, endpoint: g.endpoint, ...own, ...(known?.sign === undefined ? {} : { sign: known.sign }) });
   }
-  return Promise.all(targets.map((t) => probe(t, ms)));
+  o.onTargets?.(targets.map((t) => ({ kind: t.kind, port: t.port, ...(t.gatewayId === undefined ? {} : { gatewayId: t.gatewayId }) })));
+  return Promise.all(targets.map((t) => probe(t, ms).then((row) => (o.onRow?.(row), row))));
 }
