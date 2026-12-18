@@ -140,7 +140,8 @@ export function engineAnswer(text, data, userHome = homedir(), now = new Date())
   }
 }
 
-function writePending(home, record) {
+/** Write the pending record: temp file + rename, owner-only. Also used by the permission tool of headless runs. */
+export function writePending(home, record) {
   const dir = path.join(home, "decisions", "pending");
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   mkdirSync(path.join(home, "decisions", "answers"), { recursive: true, mode: 0o700 });
