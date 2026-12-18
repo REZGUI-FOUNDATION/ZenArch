@@ -14,7 +14,7 @@ import { claudeChatOf } from "../lib/claude-chat.ts";
 import { fallbackOffered } from "../lib/claude-fallback.ts";
 import { LocalOffer } from "./LocalOffer.tsx";
 import { canAnswer, CHAT_MAX, sendChat } from "../lib/chat.ts";
-import { draftKey, getDraft, isWaiting, setDraft } from "../lib/composer.ts";
+import { boxAfterSend, draftKey, getDraft, isWaiting, setDraft } from "../lib/composer.ts";
 import type { Lang, T } from "../lib/i18n.ts";
 import { whyOf } from "../lib/wait-why.ts";
 import { joinText } from "../lib/voice.ts";
@@ -59,6 +59,8 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
   useEffect(() => { setText(getDraft(key)); setError(undefined); }, [key]);
   const textRef = useRef(text);
   textRef.current = text;
+  const keyRef = useRef(key);
+  keyRef.current = key;
   const edit = (v: string): void => { textRef.current = v; setText(v); setDraft(key, v); };
   const att = useAttachments(key, isLocal ? "_local" : session ?? "");
   const mic = useVoice(lang, (spoken) => edit(joinText(textRef.current, spoken)));
@@ -70,6 +72,19 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
   const saved = useSavedGateway();
   const sender = headless ? t("chat.claude") : isLocal ? t("local.name", { model: local.model === "" ? t("cs.auto") : local.model }) : t("chat.claude");
 
+  /** The box empties the moment a typed message is sent (P6-163); a starter or a retry leaves it alone. */
+  const takeBox = (raw: string): { key: string; text: string } | undefined => {
+    const now = textRef.current;
+    if (raw === "" || now.trim() !== raw) return undefined;
+    edit("");
+    return { key, text: now };
+  };
+  /** A failed send puts the text back, in its own chat, unless something new was typed there. */
+  const giveBack = (typed: { key: string; text: string } | undefined, ok: boolean): void => {
+    if (typed === undefined || ok) return;
+    if (keyRef.current === typed.key) edit(boxAfterSend(textRef.current, typed.text, ok));
+    else setDraft(typed.key, boxAfterSend(getDraft(typed.key), typed.text, ok));
+  };
   /** Send `body`; on failure it stays visible in a failed bubble with Retry and Edit. */
   const submit = async (raw: string): Promise<void> => {
     const body = raw === "" && ids.length > 0 ? t("attach.auto") : raw;
@@ -77,9 +92,10 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
       if (busy || body === "" || body.length > CHAT_MAX) return;
       mic.stop();
       setBusy(true);
+      const typed = takeBox(raw);
       const ok = await qs.start(body);
       setBusy(false);
-      if (ok) edit("");
+      giveBack(typed, ok);
       return;
     }
     if (!capable || busy || holding || body === "" || body.length > CHAT_MAX) return;
@@ -87,6 +103,7 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
     setBusy(true);
     setError(undefined);
     setFailed(undefined);
+    const typed = takeBox(raw);
     let sent: boolean;
     if (isLocal) sent = await local.send(body, ids, headless ? mode : undefined);
     else {
@@ -98,7 +115,7 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
     setBusy(false);
     if (sent) att.clear();
     else setFailed({ text: body, key });
-    if (text.trim() === raw) edit("");
+    giveBack(typed, sent);
   };
   const here = failed !== undefined && failed.key === key ? failed : undefined;
   const reason = isLocal ? "" : target === "local" ? t("cmdbar.localSetup") : session === undefined ? t(chat.live.size === 0 ? "cmdbar.noLive" : "cmdbar.pick") : capable ? "" : t("cmdbar.readOnly");
