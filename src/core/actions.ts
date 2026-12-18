@@ -3,9 +3,10 @@
 // unknown fields, oversize text and malformed ids are refused before the policy engine sees the request. The
 // handlers that run an allowed action, and the policy step, come with `requestAction` (P3-040).
 import type { Source } from "./control.ts";
+import { REPO_NAME } from "./agents-repos.ts";
 import { checkFields, STATUSES } from "./tasks.ts";
 
-export const ACTION_KINDS = ["task.create", "task.edit", "task.move", "task.handoff", "task.report", "task.ask", "lock.take", "lock.release", "channel.send", "webhook.send", "task.delegate", "task.review", "claude.connect", "claude.connect-undo", "repair.run", "repair.share"] as const;
+export const ACTION_KINDS = ["task.create", "task.edit", "task.move", "task.handoff", "task.report", "task.ask", "lock.take", "lock.release", "channel.send", "webhook.send", "task.delegate", "task.review", "claude.connect", "claude.connect-undo", "repair.run", "repair.share", "repo.act"] as const;
 export type ActionKind = (typeof ACTION_KINDS)[number];
 
 export interface ActionEnvelope {
@@ -32,6 +33,11 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 export const PART = /^[a-z]{1,20}(:[a-z0-9-]{1,60})?$/;
 export const REMEDY_ID = /^[a-z][a-z0-9-]{0,39}$/;
 const STEP_NAME = /^[a-z]{1,20}\.[a-z-]{1,20}$/;
+/** P5-068: the verbs of `repo.act`, the labels the cockpit may set and the largest comment. */
+export const REPO_VERBS: readonly string[] = ["comment", "create", "assign", "label"];
+export const REPO_LABELS: readonly string[] = ["needs-board", "ready", "proposal", "question", "handoff", "fetch-local"];
+export const MAX_REPO_BODY = 4000;
+const GH_LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
 const CONTROL = /[\u0000-\u001f\u007f]/;
 const SOURCES = ["human", "agent", "automation", "device"];
 const ENVELOPE_FIELDS = ["kind", "target", "params", "source"];
@@ -149,6 +155,26 @@ const PARAMS: Record<ActionKind, (p: Record<string, unknown>) => Check> = {
     if (typeof p["id"] !== "string" || !REMEDY_ID.test(p["id"])) return { error: "the repair is a short id" };
     return typeof p["sha256"] === "string" && /^[0-9a-f]{64}$/.test(p["sha256"]) ? { params: { id: p["id"], sha256: p["sha256"] } } : { error: "the file is named by its SHA-256" };
   },
+  // P5-068: one act on a configured shared repo (comment, new ready Issue, assign, label). The handler lives in the
+  // server route, so nobody else can run this kind, and the MCP server never lists it.
+  "repo.act": (p) => {
+    const bad = onlyFields(p, ["verb", "number", "body", "title", "login", "label", "remove"]);
+    if (bad !== undefined) return { error: bad };
+    const verb = p["verb"];
+    if (typeof verb !== "string" || !REPO_VERBS.includes(verb)) return { error: `the verb is one of ${REPO_VERBS.join(", ")}` };
+    const need: Record<string, string[]> = { comment: ["number", "body"], create: ["title", "body"], assign: ["number", "login"], label: ["number", "label", "remove"] };
+    const given = Object.keys(p).filter((k) => k !== "verb" && p[k] !== undefined);
+    const allowed = need[verb]!;
+    if (given.some((k) => !allowed.includes(k)) || allowed.some((k) => k !== "remove" && p[k] === undefined)) return { error: `the verb ${verb} takes ${allowed.join(", ")}` };
+    if (p["number"] !== undefined && !(Number.isSafeInteger(p["number"]) && (p["number"] as number) >= 1 && (p["number"] as number) <= 999_999_999)) return { error: "the number is the number of an Issue" };
+    const wrong = p["body"] === undefined ? undefined : text(p["body"], MAX_REPO_BODY, "the body");
+    const title = p["title"] === undefined ? undefined : text(p["title"], 200, "the title", true);
+    if (wrong !== undefined || title !== undefined) return { error: (wrong ?? title)! };
+    if (p["login"] !== undefined && (typeof p["login"] !== "string" || !GH_LOGIN.test(p["login"]))) return { error: "the login is a GitHub login" };
+    if (p["label"] !== undefined && !REPO_LABELS.includes(p["label"] as string)) return { error: `the label is one of ${REPO_LABELS.join(", ")}` };
+    if (p["remove"] !== undefined && typeof p["remove"] !== "boolean") return { error: "remove is true or false" };
+    return { params: { ...p } };
+  },
   "webhook.send": (p) => {
     const bad = onlyFields(p, ["text"]) ?? text(p["text"], MAX_CHANNEL_TEXT, "the message");
     return bad === undefined ? { params: { text: p["text"] } } : { error: bad };
@@ -162,6 +188,7 @@ function targetError(kind: ActionKind, target: unknown): string | undefined {
   if (kind === "claude.connect" || kind === "claude.connect-undo") return target === "claude-code" ? undefined : "the target is claude-code";
   if (kind === "repair.run") return typeof target === "string" && PART.test(target) ? undefined : "the target is a part of ZenArch";
   if (kind === "repair.share") return target === "REZGUI-FOUNDATION/ZenArch" ? undefined : "the target is the ZenArch repository";
+  if (kind === "repo.act") return typeof target === "string" && REPO_NAME.test(target) ? undefined : "the target is a repo as owner/name";
   if (kind === "webhook.send") return typeof target === "string" && UUID.test(target) ? undefined : "the target is a webhook destination id";
   const bad = text(target, MAX_PATH, "the file path", true);
   if (bad !== undefined) return bad;

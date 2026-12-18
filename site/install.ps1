@@ -1,7 +1,7 @@
 # ZenArch installer for Windows (#111).
 #   irm https://rezgui-foundation.github.io/ZenArch/install.ps1 | iex
 # It checks for Node.js 24 or newer. With no Node.js at all it asks once (Y/n) and installs the LTS with winget;
-# without winget, or with an older Node.js, it stops with the exact command to get it. $env:ZENARCH_YES = '1' answers yes.
+# With an older Node.js it offers the same upgrade (Y/n). Without winget it stops with the exact command to get it. $env:ZENARCH_YES = '1' answers yes.
 # Then it installs zenarch from npm. $env:ZENARCH_VERSION = '<x.y.z>' picks a version; the default is the latest one.
 # $env:ZENARCH_PACKAGE = <file, URL or npm spec> installs that instead (for testing a local `npm pack` output).
 # At the end it starts ZenArch: the desktop icon, autostart at login, and the cockpit opens in your browser (P1-060).
@@ -55,9 +55,9 @@
 
 
   # P1-061: no Node.js at all, and winget is here: ask once, install the LTS (24 or newer), refresh PATH and go on.
-  function Install-Node {
+  function Install-Node([string]$why = 'Node.js is missing.') {
     if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { return $false }
-    $answer = if ($env:ZENARCH_YES) { 'y' } else { Read-Host 'Node.js is missing. Install Node.js LTS now with winget? [Y/n]' }
+    $answer = if ($env:ZENARCH_YES) { 'y' } else { Read-Host "$why Install Node.js LTS now with winget? [Y/n]" }
     if ($answer -and $answer.Trim() -notmatch '^(y|yes)$') { return $false }
     Write-Host 'Running: winget install --id OpenJS.NodeJS.LTS -e --source winget'
     winget install --id OpenJS.NodeJS.LTS -e --source winget | Out-Host
@@ -69,12 +69,20 @@
   if (-not (Get-Command node -ErrorAction SilentlyContinue) -and -not (Install-Node)) { Show-NodeHelp 'Node.js was not found.'; return }
   if (-not (Get-Command npm -ErrorAction SilentlyContinue)) { Show-NodeHelp 'npm was not found.'; return }
   $major = [int](node -p "process.versions.node.split('.')[0]")
-  if ($major -lt 24) { Show-NodeHelp "You have Node.js $(node -v)."; return }
+  # An older Node.js gets the same one-question upgrade (board 18/12/2026: install must be easy).
+  if ($major -lt 24) {
+    $had = node -v
+    if (-not (Install-Node "You have Node.js $had; ZenArch needs 24 or newer.")) { Show-NodeHelp "You have Node.js $had."; return }
+    $major = [int](node -p "process.versions.node.split('.')[0]")
+    if ($major -lt 24) { Show-NodeHelp "Node.js is still $(node -v): open a new terminal and run this installer again."; return }
+  }
   Show-Mark
   Done 'Node.js' (node -v)
 
   $source = if ($env:ZENARCH_PACKAGE) { $env:ZENARCH_PACKAGE } else { "zenarch@$version" }
 
+  # An upgrade: a server of the old version may be running; it is restarted below so the new one runs.
+  $upgrade = [bool](Get-Command zenarch -ErrorAction SilentlyContinue)
   Step 'ZenArch'
   $out = npm install -g $source --no-fund --no-audit --loglevel=error 2>&1
   if ($LASTEXITCODE -ne 0) { Fail 'ZenArch' 'The install failed. npm said:'; $out | Out-Host; return }
@@ -91,7 +99,7 @@
   if ($env:ZENARCH_NO_START) { Write-Host ''; Put '  Ready. Start it with: zenarch' ink -End; return }
   # First run: adds the desktop icon and autostart at login, then opens the cockpit (nothing to type).
   Step 'Starting'
-  $out = zenarch 2>&1
+  $out = if ($upgrade) { zenarch restart 2>&1 } else { zenarch 2>&1 }
   if ($LASTEXITCODE -ne 0) { Fail 'Starting' 'ZenArch did not start. Run zenarch doctor to see why.'; $out | Out-Host; return }
   Done 'Open in your browser' 'desktop icon and autostart at login'
   Write-Host ''

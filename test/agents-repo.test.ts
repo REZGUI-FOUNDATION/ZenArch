@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { request } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { createAgentsRepoPlugin } from "../src/adapters/agents-repo/plugin.ts";
 import { AgentsRepoReader } from "../src/adapters/agents-repo/read.ts";
-import { readAgentsRepos } from "../src/core/agents-repos.ts";
+import { MAX_REPOS, readAgentsRepos, saveAgentsRepos } from "../src/core/agents-repos.ts";
 import type { Gh, GhResult } from "../src/core/repair/share-gh.ts";
 import { agentsRepoRoute } from "../src/server/agents-repo-route.ts";
 import { startServer } from "../src/server/http.ts";
@@ -47,6 +47,7 @@ test("tree, files and Issues become one view; templates, odd paths, pull request
   assert.equal(v.agents[0]?.fromCard?.access[0]?.status, "verified");
   assert.deepEqual(v.missions.map((m) => [m.path, m.tasks.map((t) => t.id)]), [["missions/alpha/kanban.md", ["T-01"]]]);
   assert.deepEqual(v.needsBoard, [{ number: 7, title: "Decide X", url: "https://github.com/o/r/issues/7", createdAt: "2026-12-18T10:00:00Z", author: "bob" }]);
+  assert.deepEqual(v.fetchLocal.map((i) => i.number), [7]);
   assert.ok(!JSON.stringify(v).includes("SECRET-BODY"));
   assert.deepEqual(fetched(f.calls).sort(), ["REGISTRY.md", "agents/claude-code.md", "missions/alpha/kanban.md"]);
 });
@@ -58,8 +59,9 @@ test("the argument lists have only the allowed shapes", async () => {
     /^api --method GET --jq .+ repos\/o\/r\/git\/trees\/HEAD\?recursive=1$/,
     /^api --method GET -H Accept: application\/vnd\.github\.raw repos\/o\/r\/contents\/(REGISTRY\.md|agents\/[\w.-]+\.md|missions\/[\w-]+\/kanban\.md)$/,
     /^api --method GET --jq .+ repos\/o\/r\/issues\?labels=needs-board&state=open&per_page=50$/,
+    /^api --method GET --jq .+ repos\/o\/r\/issues\?labels=fetch-local&state=open&per_page=50$/,
   ];
-  assert.equal(f.calls.length, 5);
+  assert.equal(f.calls.length, 6);
   for (const c of f.calls) assert.ok(shapes.some((s) => s.test(c.join(" "))), c.join(" "));
 });
 
@@ -134,7 +136,7 @@ test("GET /api/agents-repo and POST /api/agents-repo/refresh", async () => {
   mkdirSync(path.join(home, "control"));
   writeFileSync(path.join(home, "control", "agents-repos.json"), JSON.stringify({ repos: ["o/r"] }));
   const p = createAgentsRepoPlugin({ home, gh: fake().gh });
-  const s = await startServer({ home, port: 0, token: "tok", routes: [agentsRepoRoute(p)] });
+  const s = await startServer({ home, port: 0, token: "tok", routes: [agentsRepoRoute(p, { home })] });
   const call = (method: string, url: string, body?: unknown): Promise<{ status: number; json: { repos?: { repo: string; state: string }[] } }> => new Promise((resolve, reject) => {
     const headers = { host: `127.0.0.1:${s.port}`, "x-zenarch-token": "tok", "content-type": "application/json", origin: `http://127.0.0.1:${s.port}`, "sec-fetch-site": "same-origin" };
     const req = request({ host: "127.0.0.1", port: s.port, path: url, method, headers }, (res) => {
@@ -146,13 +148,60 @@ test("GET /api/agents-repo and POST /api/agents-repo/refresh", async () => {
     req.end(body === undefined ? undefined : JSON.stringify(body));
   });
   try {
-    assert.deepEqual((await call("GET", "/api/agents-repo")).json, { repos: [] });
+    assert.deepEqual((await call("GET", "/api/agents-repo")).json, { repos: [], names: ["o/r"], notes: [] });
     const r = await call("POST", "/api/agents-repo/refresh", {});
     assert.equal(r.status, 200);
     assert.deepEqual(r.json.repos?.map((v) => [v.repo, v.state]), [["o/r", "ok"]]);
     assert.equal((await call("GET", "/api/agents-repo")).json.repos?.length, 1);
     assert.equal((await call("POST", "/api/agents-repo")).status, 405);
     assert.equal((await call("GET", "/api/agents-repo/refresh")).status, 405);
+  } finally {
+    await s.close();
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test("saveAgentsRepos: valid names saved and audited without content; invalid, cap and non-human refused", () => {
+  const home = mkdtempSync(path.join(tmpdir(), "zen-agrepo-"));
+  const human = { kind: "human", id: "board" } as const;
+  try {
+    assert.deepEqual(saveAgentsRepos(home, human, ["o/r", "o/r", "a-b/c.d"]), ["o/r", "a-b/c.d"]);
+    assert.deepEqual(readAgentsRepos(home), { repos: ["o/r", "a-b/c.d"], notes: [] });
+    assert.throws(() => saveAgentsRepos(home, human, ["o/r", "not a repo"]), /owner\/name/);
+    assert.throws(() => saveAgentsRepos(home, human, "o/r"), /owner\/name/);
+    assert.throws(() => saveAgentsRepos(home, human, Array.from({ length: MAX_REPOS + 1 }, (_, i) => `o/r${i}`)), /at most/);
+    assert.throws(() => saveAgentsRepos(home, { kind: "agent", id: "x" }, ["o/z"]), /human/);
+    assert.deepEqual(readAgentsRepos(home).repos, ["o/r", "a-b/c.d"], "a refused change leaves the list");
+    const audit = readFileSync(path.join(home, "audit", readdirSync(path.join(home, "audit"))[0]!), "utf8");
+    assert.match(audit, /agents-repos\.save/);
+    assert.match(audit, /agents-repos\.refused/);
+    assert.ok(!audit.includes("not a repo"));
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test("POST /api/agents-repo/repos saves the names, refreshes, and refuses a bad name", async () => {
+  const home = mkdtempSync(path.join(tmpdir(), "zen-agrepo-"));
+  const p = createAgentsRepoPlugin({ home, gh: fake().gh });
+  const s = await startServer({ home, port: 0, token: "tok", routes: [agentsRepoRoute(p, { home })] });
+  const call = (url: string, body: unknown): Promise<{ status: number; json: { repos?: { repo: string }[]; names?: string[] } }> => new Promise((resolve, reject) => {
+    const headers = { host: `127.0.0.1:${s.port}`, "x-zenarch-token": "tok", "content-type": "application/json", origin: `http://127.0.0.1:${s.port}`, "sec-fetch-site": "same-origin" };
+    const req = request({ host: "127.0.0.1", port: s.port, path: url, method: "POST", headers }, (res) => {
+      let out = "";
+      res.on("data", (c) => (out += c));
+      res.on("end", () => resolve({ status: res.statusCode ?? 0, json: out.startsWith("{") ? JSON.parse(out) : {} }));
+    });
+    req.on("error", reject);
+    req.end(JSON.stringify(body));
+  });
+  try {
+    const ok = await call("/api/agents-repo/repos", { repos: ["o/r"] });
+    assert.equal(ok.status, 200);
+    assert.deepEqual(ok.json.names, ["o/r"]);
+    assert.deepEqual(ok.json.repos?.map((v) => v.repo), ["o/r"], "saving triggers a read");
+    assert.equal((await call("/api/agents-repo/repos", { repos: ["x"] })).status, 400);
+    assert.deepEqual(readAgentsRepos(home).repos, ["o/r"]);
   } finally {
     await s.close();
     rmSync(home, { recursive: true, force: true });
