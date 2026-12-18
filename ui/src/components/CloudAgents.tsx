@@ -3,10 +3,11 @@
 import { ExternalLink, RotateCw } from "lucide-react";
 import { useAgentsRepo } from "../hooks/useAgentsRepo.ts";
 import { useRetry } from "../hooks/useRetry.ts";
-import { day, fileUrl, hasRepos } from "../lib/agents-repo.ts";
+import { byScope, day, fileUrl, hasRepos } from "../lib/agents-repo.ts";
 import type { Agent, RepoView } from "../lib/agents-repo.ts";
 import { clock } from "../lib/format.ts";
 import type { Lang, T } from "../lib/i18n.ts";
+import { Domains, IssueList } from "./Cockpit.tsx";
 import { NewReadyTask } from "./RepoAct.tsx";
 import { Shape, Status } from "./Status.tsx";
 
@@ -31,6 +32,11 @@ function Access({ a, t, lang }: { a: Agent; t: T; lang: Lang }) {
   );
 }
 
+// A stalled agent stands out (warning shape and word); a manual one or one we cannot tell stays quiet.
+function Health({ h, t }: { h: Agent["health"]; t: T }) {
+  return h === "stalled" || h === "ok" ? <Status kind={h === "ok" ? "done" : "stuck"} word={t(`cloud.h.${h}`)} /> : <span className="text-xs text-stone">{t(`cloud.h.${h}`)}</span>;
+}
+
 function Card({ repo, a, t, lang }: { repo: string; a: Agent; t: T; lang: Lang }) {
   return (
     <li className="grid content-start gap-1.5 rounded-lg border border-hairline bg-raised p-3 text-sm">
@@ -38,7 +44,10 @@ function Card({ repo, a, t, lang }: { repo: string; a: Agent; t: T; lang: Lang }
         <bdi className="text-base font-semibold">{a.name}</bdi>
         <Status kind={a.registered ? "done" : "idle"} word={t(a.registered ? "cloud.registered" : "cloud.waiting")} />
       </div>
+      <p className="flex flex-wrap items-center gap-x-3"><Health h={a.health} t={t} />{a.cost !== undefined && <span className="text-xs text-stone">{t("cloud.cost", { v: a.cost })}</span>}</p>
       <p className="line-clamp-3 text-stone"><bdi>{[a.platform, a.role].filter(Boolean).join(" · ")}</bdi></p>
+      {a.reportsTo !== undefined && <p>{t("cloud.reports")}: <bdi>{a.reportsTo}</bdi></p>}
+      {a.listens !== undefined && <p>{a.listens ? t(a.interval === undefined ? "cloud.listens" : "cloud.listensEvery", { v: a.interval ?? "" }) : t("cloud.listensNo")}</p>}
       <p>{t("cloud.seen")}: <span className="tabular-nums">{a.lastSeen === undefined ? t("notRecorded") : day(a.lastSeen, lang)}</span></p>
       <Access a={a} t={t} lang={lang} />
       {a.card !== undefined && <a href={fileUrl(repo, a.card)} target="_blank" rel="noreferrer" className={`${link} justify-self-start`}>{t("cloud.card")}<ExternalLink size={13} aria-hidden className="rtl:-scale-x-100" /></a>}
@@ -62,7 +71,15 @@ function Repo({ r, t, lang }: { r: RepoView; t: T; lang: Lang }) {
         </p>
       )}
       {r.state === "ok" && r.agents.length === 0 && <p className="mt-1 text-sm text-stone">{t("cloud.none")}</p>}
-      {r.agents.length > 0 && <ul className="mt-2 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{r.agents.map((a) => <Card key={a.key} repo={r.repo} a={a} t={t} lang={lang} />)}</ul>}
+      {byScope(r.agents).map((g) => (
+        <section key={g.scope} aria-label={t(`cloud.scope.${g.scope}`)} className="mt-3">
+          <h4 className="text-sm font-semibold text-stone">{t(`cloud.scope.${g.scope}`)}</h4>
+          <ul className="mt-1 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{g.agents.map((a) => <Card key={a.key} repo={r.repo} a={a} t={t} lang={lang} />)}</ul>
+        </section>
+      ))}
+      <Domains rows={r.domains} t={t} />
+      <IssueList repo={r.repo} kind="ready" issues={r.ready} t={t} />
+      <IssueList repo={r.repo} kind="proposals" issues={r.proposals} t={t} />
     </div>
   );
 }

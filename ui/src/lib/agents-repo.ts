@@ -8,7 +8,14 @@ export type RepoState = "ok" | "lost" | "no-gh" | "not-signed-in";
 export interface Access { resource: string; status: "verified" | "unverified" | "unknown"; testedOn?: string }
 export interface Agent {
   key: string; name: string; platform?: string; role?: string; registered: boolean; lastSeen?: string; access: Access[]; card?: string;
+  health: Health; scope?: string; reportsTo?: string; cost?: string; listens?: boolean; interval?: string;
 }
+export type Health = "ok" | "stalled" | "manual" | "unknown";
+const HEALTH: readonly string[] = ["ok", "stalled", "manual", "unknown"];
+/** A row of DOMAINS.md (P5-064): who owns a domain and who may work in it. */
+export interface Domain { domain: string; scope?: string; owner?: string; executors: string[] | "all"; reportsTo?: string }
+/** An open Issue of the Ready and Proposals lists: labels and assignees too, never the body (P5-066). */
+export interface ListedIssue extends BoardIssue { labels: string[]; assignees: string[] }
 export type Column = "claim" | "progress" | "done";
 export interface MissionTask { id: string; title: string; column: Column; owner?: string; review?: { cycle: number; of: number }; updated?: string; line: number }
 /** One mission kanban: `path` is the file in the repo, `name` the mission folder. */
@@ -16,7 +23,9 @@ export interface Mission { path: string; name: string; tasks: MissionTask[] }
 
 /** An open Issue with the label needs-board; `url` is kept only when it is an Issue of the same repo. */
 export interface BoardIssue { number: number; title: string; url: string; createdAt: string; author: string }
-export interface RepoView { repo: string; state: RepoState; readAt?: string; agents: Agent[]; needsBoard: BoardIssue[]; missions: Mission[] }
+export interface RepoView {
+  repo: string; state: RepoState; readAt?: string; agents: Agent[]; needsBoard: BoardIssue[]; missions: Mission[]; domains: Domain[]; ready: ListedIssue[]; proposals: ListedIssue[];
+}
 
 const REPO = /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/;
 const STATES: readonly string[] = ["ok", "lost", "no-gh", "not-signed-in"];
@@ -35,7 +44,9 @@ function toAgent(v: unknown): Agent | undefined {
     const resource = text(a["resource"]);
     return resource === undefined ? [] : [{ resource, status: a["status"] === "verified" || a["status"] === "unverified" ? a["status"] : "unknown", ...some("testedOn", text(a["testedOn"])) }];
   });
-  return { key, name, registered, access, ...some("platform", text(card["platform"])), ...some("role", text(card["role"]) ?? text(row["role"])), ...some("lastSeen", text(card["lastSeen"])), ...some("card", text(card["path"]) ?? text(row["card"])) };
+  const health = text(e["health"]);
+  const listens = card["listens"];
+  return { key, name, registered, access, health: health !== undefined && HEALTH.includes(health) ? (health as Health) : "unknown", ...some("scope", text(card["scope"]) ?? text(row["scope"])), ...some("reportsTo", text(card["reportsTo"]) ?? text(row["reportsTo"])), ...some("cost", text(card["cost"])), ...(typeof listens === "boolean" ? { listens } : {}), ...some("interval", text(card["interval"])), ...some("platform", text(card["platform"])), ...some("role", text(card["role"]) ?? text(row["role"])), ...some("lastSeen", text(card["lastSeen"])), ...some("card", text(card["path"]) ?? text(row["card"])) };
 }
 
 function toIssues(repo: string, v: unknown): BoardIssue[] {
@@ -44,6 +55,20 @@ function toIssues(repo: string, v: unknown): BoardIssue[] {
     const n = i["number"];
     if (title === undefined || url === undefined || createdAt === undefined || author === undefined || typeof n !== "number" || !Number.isInteger(n)) return [];
     return url.startsWith(`https://github.com/${repo}/issues/`) ? [{ number: n, title, url, createdAt, author }] : [];
+  });
+}
+
+const list = (v: unknown): string[] => (Array.isArray(v) ? v : []).filter((x): x is string => typeof x === "string" && x !== "");
+
+function toListed(repo: string, v: unknown): ListedIssue[] {
+  const rows = (Array.isArray(v) ? v : []).map(obj);
+  return toIssues(repo, rows).flatMap((i) => { const r = rows.find((x) => x["number"] === i.number); return [{ ...i, labels: list(r?.["labels"]), assignees: list(r?.["assignees"]) }]; });
+}
+
+function toDomains(v: unknown): Domain[] {
+  return (Array.isArray(v) ? v : []).map(obj).flatMap((d): Domain[] => {
+    const domain = text(d["domain"]), ex = d["executors"];
+    return domain === undefined ? [] : [{ domain, executors: ex === "all" ? "all" : list(ex), ...some("scope", text(d["scope"])), ...some("owner", text(d["owner"])), ...some("reportsTo", text(d["reportsTo"])) }];
   });
 }
 
@@ -77,7 +102,7 @@ export function toRepos(body: unknown): RepoView[] {
     const repo = text(r["repo"]), state = text(r["state"]);
     if (repo === undefined || !REPO.test(repo) || state === undefined || !STATES.includes(state)) return [];
     const agents = (Array.isArray(r["agents"]) ? r["agents"] : []).flatMap((a) => toAgent(a) ?? []);
-    return [{ repo, state: state as RepoState, agents, needsBoard: toIssues(repo, r["needsBoard"]), missions: toMissions(r["missions"]), ...some("readAt", text(r["readAt"])) }];
+    return [{ repo, state: state as RepoState, agents, needsBoard: toIssues(repo, r["needsBoard"]), missions: toMissions(r["missions"]), domains: toDomains(r["domains"]), ready: toListed(repo, r["ready"]), proposals: toListed(repo, r["proposals"]), ...some("readAt", text(r["readAt"])) }];
   });
 }
 
@@ -115,4 +140,12 @@ export async function refreshRepos(doFetch: typeof fetch = fetch): Promise<RepoV
     // silent: a refresh that did not answer keeps the last data; the button comes back
     return undefined;
   }
+}
+
+/** The scopes in the order the board reads them; any other scope, or none, is in `others`. */
+export type Scope = "personal" | "lab" | "shared" | "others";
+const SCOPES: readonly Scope[] = ["personal", "lab", "shared", "others"];
+export function byScope(agents: readonly Agent[]): { scope: Scope; agents: Agent[] }[] {
+  const of = (a: Agent): Scope => SCOPES.find((s) => s === a.scope?.toLowerCase()) ?? "others";
+  return SCOPES.map((scope) => ({ scope, agents: agents.filter((a) => of(a) === scope) })).filter((g) => g.agents.length > 0);
 }
