@@ -5,7 +5,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { answerMac, newKey } from "../src/sensors/answer-mac.mjs";
 import { decide, permissionTools } from "../src/mcp/permission.ts";
-import { handleAction } from "../src/mcp/protocol.ts";
+import { handleAction, handleMessage } from "../src/mcp/protocol.ts";
 
 const until = async (f: () => boolean): Promise<void> => {
   for (let i = 0; i < 200 && !f(); i++) await new Promise((r) => setTimeout(r, 10));
@@ -68,6 +68,13 @@ test("the policy engine answers first: the fixed deny list refuses at once, with
   } finally {
     rmSync(home, { recursive: true, force: true });
   }
+});
+
+test("the permission server does not call itself read only", () => {
+  const set = permissionTools({ home: "/h", cwd: "/h", mode: "default", session: "s" }, "0.0.0");
+  const init = handleMessage({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18" } }, set) as { result: { instructions: string } };
+  assert.doesNotMatch(init.result.instructions, /read only/);
+  assert.match(init.result.instructions, /permission request/);
 });
 
 test("the MCP tool answers with one text block holding the decision JSON and no structured content", async () => {

@@ -66,7 +66,7 @@ A file with `.key` holds a secret. It is never shown on a page, in a log or to t
 ## Environment variables
 These are read by the code. A person rarely needs them.
 - ZENARCH_AUTOSTART_DIR (src/cli/autostart.ts)
-- ZENARCH_CHAT (src/core/launch.ts, src/mcp/channel.ts, src/server/launch-route.ts)
+- ZENARCH_CHAT (src/core/claude-headless.ts, src/core/launch.ts, src/mcp/channel.ts, src/server/launch-route.ts)
 - ZENARCH_CONNECTION (src/cli/bridge.ts, src/cli/main.ts)
 - ZENARCH_DECIDE_WAIT_MS (src/core/claude-headless.ts, src/sensors/decide.mjs)
 - ZENARCH_GUARDED (src/cli/guarded.ts)

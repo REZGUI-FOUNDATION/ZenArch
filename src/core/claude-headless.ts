@@ -114,7 +114,8 @@ export function runArgs(a: RunArgs): string[] {
     out.push("--resume", a.resume);
   }
   if (a.mode !== undefined && a.mode !== "default") out.push("--permission-mode", a.mode);
-  if (a.mcpConfig !== undefined) out.push("--mcp-config", a.mcpConfig, "--strict-mcp-config", "--permission-prompt-tool", PERMISSION_TOOL);
+  // `--allowedTools` and `--mcp-config` take several values, so each is followed by a flag, never by the prompt.
+  if (a.mcpConfig !== undefined) out.push("--allowedTools", `mcp__${READ_SERVER}`, "--mcp-config", a.mcpConfig, "--strict-mcp-config", "--permission-prompt-tool", PERMISSION_TOOL);
   if (a.appendSystem !== undefined && a.appendSystem !== "") out.push("--append-system-prompt", a.appendSystem);
   if (a.tools !== undefined) out.push("--tools", a.tools);
   if (a.maxTurns !== undefined) out.push("--max-turns", String(a.maxTurns));
@@ -123,9 +124,19 @@ export function runArgs(a: RunArgs): string[] {
   return out;
 }
 
-/** The `--mcp-config` JSON that starts `zenarch mcp --permission` for one run. */
+/** ZenArch's own read-only MCP server in a run: zenarch_health, zenarch_situation_report and the other read tools. */
+export const READ_SERVER = "zenarch";
+
+/**
+ * The `--mcp-config` JSON of one run: `zenarch mcp --permission` (the permission tool) and `zenarch mcp` (ZenArch's read
+ * tools, which the bundled skill tells Claude to use), both with the same node, CLI and home. `--strict-mcp-config` stays,
+ * so no other server loads. The read server is never a channel (ZENARCH_CHAT=0), so it has no write tool; `--allowedTools` lets its read tools run with no card.
+ */
 export function permissionConfig(node: string, cli: string, home: string, env: Record<string, string>): string {
-  return JSON.stringify({ mcpServers: { [PERMISSION_SERVER]: { type: "stdio", command: node, args: [cli, "mcp", "--permission", "--home", home], env } } });
+  return JSON.stringify({ mcpServers: {
+    [PERMISSION_SERVER]: { type: "stdio", command: node, args: [cli, "mcp", "--permission", "--home", home], env },
+    [READ_SERVER]: { type: "stdio", command: node, args: [cli, "mcp", "--home", home], env: { ZENARCH_HOME: home, ZENARCH_CHAT: "0" } },
+  } });
 }
 
 /** What one line of stream-json means to the cockpit. Unknown lines are undefined and are skipped. */
