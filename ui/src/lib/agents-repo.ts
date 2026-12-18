@@ -149,3 +149,10 @@ export function byScope(agents: readonly Agent[]): { scope: Scope; agents: Agent
   const of = (a: Agent): Scope => SCOPES.find((s) => s === a.scope?.toLowerCase()) ?? "others";
   return SCOPES.map((scope) => ({ scope, agents: agents.filter((a) => of(a) === scope) })).filter((g) => g.agents.length > 0);
 }
+
+const HOST = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
+/** `https://<host>` from the first word of the card's platform that is a web host ("muse.ai"); never a URL taken whole from the repo. A CLI platform and a version like 1.2 give none. */
+export function platformUrl(platform: string | undefined): string | undefined {
+  const host = (platform ?? "").split(/[\s,;()]+/).map((w) => w.replace(/\.+$/, "")).find((w) => HOST.test(w) && /[a-z]/i.test(w.slice(w.lastIndexOf(".") + 1)));
+  return host === undefined ? undefined : `https://${host.toLowerCase()}`;
+}

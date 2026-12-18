@@ -3,7 +3,7 @@
 import { ExternalLink, RotateCw } from "lucide-react";
 import { useAgentsRepo } from "../hooks/useAgentsRepo.ts";
 import { useRetry } from "../hooks/useRetry.ts";
-import { byScope, day, fileUrl, hasRepos } from "../lib/agents-repo.ts";
+import { byScope, day, fileUrl, hasRepos, platformUrl } from "../lib/agents-repo.ts";
 import type { Agent, RepoView } from "../lib/agents-repo.ts";
 import { clock } from "../lib/format.ts";
 import type { Lang, T } from "../lib/i18n.ts";
@@ -50,6 +50,7 @@ function Card({ repo, a, t, lang }: { repo: string; a: Agent; t: T; lang: Lang }
       {a.listens !== undefined && <p>{a.listens ? t(a.interval === undefined ? "cloud.listens" : "cloud.listensEvery", { v: a.interval ?? "" }) : t("cloud.listensNo")}</p>}
       <p>{t("cloud.seen")}: <span className="tabular-nums">{a.lastSeen === undefined ? t("notRecorded") : day(a.lastSeen, lang)}</span></p>
       <Access a={a} t={t} lang={lang} />
+      {platformUrl(a.platform) !== undefined && <a href={platformUrl(a.platform)} target="_blank" rel="noopener noreferrer" className={`${link} justify-self-start`}>{t("cloud.open")}<ExternalLink size={13} aria-hidden className="rtl:-scale-x-100" /></a>}
       {a.card !== undefined && <a href={fileUrl(repo, a.card)} target="_blank" rel="noreferrer" className={`${link} justify-self-start`}>{t("cloud.card")}<ExternalLink size={13} aria-hidden className="rtl:-scale-x-100" /></a>}
     </li>
   );

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { byColumn, byScope, day, escalates, fileUrl, hasRepos, toRepos } from "../ui/src/lib/agents-repo.ts";
+import { byColumn, byScope, day, escalates, fileUrl, hasRepos, platformUrl, toRepos } from "../ui/src/lib/agents-repo.ts";
 import type { Sitrep } from "../ui/src/lib/api.ts";
 import { boardWait, toAsks, waitingCount } from "../ui/src/lib/needs.ts";
 
@@ -87,4 +87,11 @@ test("cockpit: scope groups, health, domains and the Ready and Proposals lists c
   assert.deepEqual(r!.domains.map((d) => [d.domain, d.executors, d.owner]), [["Docs", "all", "lead"], ["Code", ["a", "b"], undefined]]);
   assert.deepEqual(r!.ready.map((i) => [i.number, i.labels, i.assignees]), [[1, ["ready"], ["me"]]]);
   assert.deepEqual([r!.proposals.length, toRepos({ repos: [{ repo: "own/agents", state: "ok", agents: [] }] })[0]?.ready], [1, []]);
+});
+
+test("platform link: the first word that is a web host, built as https; a CLI, a version or a URL with a path gives none", () => {
+  assert.equal(platformUrl("Muse (muse.ai)"), "https://muse.ai");
+  assert.equal(platformUrl("web app at ChatGPT.com, paid"), "https://chatgpt.com");
+  assert.equal(platformUrl("see foo.bar/x then baz.io."), "https://baz.io");
+  assert.deepEqual(["Claude Code CLI", "v1.2 build", "https://evil.test/x", "a@b.com", "", undefined].map(platformUrl), [undefined, undefined, undefined, undefined, undefined, undefined]);
 });
