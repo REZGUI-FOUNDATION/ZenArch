@@ -15,10 +15,15 @@ export interface LivePart {
   retry?(): Promise<void>;
 }
 
+/** How many sightings are kept: enough for a burst of lines in the grace minute of the sensors check. */
+const SIGHTINGS = 64;
+
 export class LiveParts {
   readonly #parts = new Map<string, LivePart>();
   /** The newest line an agent wrote in its own transcript, when an adapter saw one. */
   agentSeenAt: Date | undefined;
+  /** The last sightings, oldest first, so a check can skip a line written a moment ago (its hook may not have run yet). */
+  readonly #sightings: number[] = [];
   /** The newest entry of the audit log that a check saw, so a repair can say when entries are gone. */
   auditHead: { seq: number } | undefined;
 
@@ -44,6 +49,16 @@ export class LiveParts {
   sawAgent(at: string | undefined): void {
     const ms = at === undefined ? Number.NaN : Date.parse(at);
     if (ms > (this.agentSeenAt?.getTime() ?? 0)) this.agentSeenAt = new Date(ms);
+    if (Number.isNaN(ms) || this.#sightings.includes(ms)) return;
+    this.#sightings.push(ms);
+    this.#sightings.sort((a, b) => a - b);
+    if (this.#sightings.length > SIGHTINGS) this.#sightings.shift();
+  }
+
+  /** The newest line an agent wrote at or before `cutoff` (ms), or undefined. */
+  agentSeenBy(cutoff: number): number | undefined {
+    for (let i = this.#sightings.length - 1; i >= 0; i--) if (this.#sightings[i]! <= cutoff) return this.#sightings[i];
+    return undefined;
   }
 }
 

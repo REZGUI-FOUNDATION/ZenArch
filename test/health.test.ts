@@ -119,9 +119,12 @@ describe("health checks (P6-095)", () => {
     t.install((hooks) => (hooks["Stop"] = [{ hooks: [{ type: "command", command: 'node "/gone/src/sensors/observe.mjs"' }] }]));
     assert.deepEqual(await run(), ["sensors broken sensors-moved"]);
     t.install();
-    t.ctx.live.sawAgent(new Date(Date.now() + 5 * 60_000).toISOString());
+    t.beat(new Date(Date.now() - 60 * 60_000));
+    t.ctx.live.sawAgent(new Date(Date.now() - 55 * 60_000).toISOString());
     assert.deepEqual(await run(), [], "five minutes is nothing");
-    t.ctx.live.sawAgent(new Date(Date.now() + 20 * 60_000).toISOString());
+    t.ctx.live.sawAgent(new Date().toISOString());
+    assert.deepEqual(await run(), [], "a line written this moment may come before its hook: not counted yet");
+    t.ctx.live.sawAgent(new Date(Date.now() - 5 * 60_000).toISOString());
     assert.deepEqual(await run(), ["sensors weak sensors-silent"], "an agent works and no event arrives");
     writeFileSync(t.settingsFile, "{ not json");
     assert.deepEqual(await run(), ["sensors weak settings-unreadable"]);

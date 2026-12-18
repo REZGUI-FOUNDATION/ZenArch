@@ -30,6 +30,8 @@ const MAX_DOC = 4 * MB;
 const MAX_DOCS = 200;
 /** An agent worked this long after the last event of the sensors: they are silent. */
 const SILENT_MS = 10 * 60_000;
+/** A line written this recently is not counted yet: after a long quiet, a session can write before its first hook runs. */
+const GRACE_MS = 60_000;
 /** The clock went back by more than this: waiting for it to pass would stop every action for too long. */
 const CLOCK_FAR_MS = 2 * 60_000;
 /** SQLite result codes SQLITE_CORRUPT and SQLITE_NOTADB (https://www.sqlite.org/rescode.html). */
@@ -143,7 +145,7 @@ const sensors: Check = (ctx) => {
   if (e.other > 0 && e.state !== "installed") return say("weak", "sensors-other-copy");
   if (e.state === "moved") return say("broken", "sensors-moved");
   if (e.state === "partial") return say("weak", "sensors-partial");
-  const seen = ctx.live.agentSeenAt?.getTime();
+  const seen = ctx.live.agentSeenBy(ctx.now().getTime() - GRACE_MS);
   if (seen !== undefined && seen - (beat ?? 0) > SILENT_MS) return say("weak", "sensors-silent");
   return [{ part: "sensors", state: "ok", evidence }];
 };

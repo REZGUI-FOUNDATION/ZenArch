@@ -86,7 +86,7 @@ const FAULTS: Fault[] = [
   } },
   { symptom: "sensors-silent", name: "an agent works and no event arrives", part: "sensors", remedy: "sensors-tell", result: "told", plant: (w) => {
     settings(w, installed(w));
-    w.live.sawAgent(new Date().toISOString());
+    w.live.sawAgent(new Date(Date.now() - 5 * 60_000).toISOString());
   } },
   { symptom: "settings-unreadable", name: "the settings of the agent tool are not JSON", part: "sensors", remedy: "settings-tell", result: "told", plant: (w) => settings(w, "{ not json") },
   { symptom: "plugin-stopped", name: "a plugin crashed too often", part: "plugin:demo", remedy: "plugin-start", result: "repaired", plant: (w) => {
