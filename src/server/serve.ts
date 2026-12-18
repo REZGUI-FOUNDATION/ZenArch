@@ -22,7 +22,7 @@ import { startRecurring } from "../core/recurring.ts";
 import { startBudgetStops } from "../core/budget-stop.ts";
 import { quotaCell } from "../core/sitrep.ts";
 import { startSecretsAudit } from "../core/secrets-audit.ts";
-import { readRateLimits } from "./source.ts";
+import { readRateLimits, recordsSince } from "./source.ts";
 import { keepCopies } from "../core/control-copies.ts";
 import { HealthNotices } from "../core/health-notices.ts";
 import { ProblemLog, problemLog, useProblemLog } from "../core/problem-log.ts";
@@ -40,7 +40,7 @@ import { auditRoute } from "./audit-route.ts";
 import { tasksRoute } from "./tasks-route.ts";
 import { timelineRoute } from "./timeline-route.ts";
 import { handoffRoute } from "./handoff-route.ts";
-import { agentsRoute } from "./agents-route.ts";
+import { agentsRoute, registerView } from "./agents-route.ts";
 import { locksRoute } from "./locks-route.ts";
 import { agentsRepoRoute } from "./agents-repo-route.ts";
 import { attentionRoute } from "./attention-route.ts";
@@ -95,6 +95,14 @@ import { readTools } from "../core/tool-store.ts";
 import { metricsRoute } from "./metrics-route.ts";
 import { toolsRoute } from "./tools-route.ts";
 import { recipesRoute } from "./recipes-route.ts";
+import { planRoute } from "./plan-route.ts";
+import { startPlanRunner } from "./plan-runner.ts";
+import type { PlanRunner } from "./plan-runner.ts";
+import { realPorts } from "../core/operation-ports.ts";
+import { plansView } from "../core/plan-service.ts";
+import { HANDLERS } from "../core/request-action.ts";
+import { defaultHandoffDeps } from "./handoff-route.ts";
+import { handoffHandlerWithLaunch } from "./handoff-launch.ts";
 import { forgetRoute } from "./forget-route.ts";
 
 /** Env var that hands the start token to the restarted server, so the open browser tab keeps working. */
@@ -212,7 +220,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   // The watch of the active local model gateway (P6-132): looks only while a page is open and the local model is on.
   const gatewayAudit = new AuditLog(options.home);
   const watcher: GatewayWatch = new GatewayWatch({ home: options.home, pages: () => stream.pages(), onChange: () => stream.gatewayChanged(), audit: (e) => gatewayAudit.append({ actor: "zenarch", ...e }) });
-  const stream = createStream(options.home, { health: () => healthView(options.home, repairs, history, shared, new Date(), sharing, help), gateway: () => watcher.view(), onPage: () => watcher.poke(), problems: () => problemsView(problems) });
+  const stream = createStream(options.home, { health: () => healthView(options.home, repairs, history, shared, new Date(), sharing, help), gateway: () => watcher.view(), onPage: () => watcher.poke(), problems: () => problemsView(problems), plans: () => ({ plans: plansView(options.home) }) });
   problems.onChange = () => stream.problemsChanged();
   // A part that goes quiet raises its code once, and the return to sound clears it (P6-142).
   const notices = new HealthNotices(problems);
@@ -313,6 +321,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
       secrets.stop();
       pushes.stop();
       budgets.stop();
+      planner.stop();
       stream.close();
       await server.close();
       if (problemLog() === problems) useProblemLog(undefined);
