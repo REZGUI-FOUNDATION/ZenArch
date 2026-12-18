@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { byColumn, day, escalates, fileUrl, hasRepos, toRepos } from "../ui/src/lib/agents-repo.ts";
+import { byColumn, byScope, day, escalates, fileUrl, hasRepos, toRepos } from "../ui/src/lib/agents-repo.ts";
 import type { Sitrep } from "../ui/src/lib/api.ts";
 import { boardWait, toAsks, waitingCount } from "../ui/src/lib/needs.ts";
 
@@ -71,4 +71,20 @@ test("agents repo names (P5-060): read the names, save the whole list, a refusal
   assert.equal((await saveNames(["x"], (async () => new Response("{}", { status: 400 })) as unknown as typeof fetch)).ok, false);
   assert.equal(await readNames((async () => { throw new Error("down"); }) as unknown as typeof fetch), undefined);
   assert.ok(REPO_NAME.test("a-b/c.d") && !REPO_NAME.test("a b/c") && !REPO_NAME.test("abc"));
+});
+
+test("cockpit: scope groups, health, domains and the Ready and Proposals lists come from the repo; bad rows are dropped", () => {
+  const card = (scope: string | undefined, extra: object = {}) => ({ displayName: scope ?? "none", ...(scope === undefined ? {} : { scope }), ...extra });
+  const issue = (n: number, url: string, extra: object = {}) => ({ number: n, title: `T${n}`, url, createdAt: "2026-12-18T08:00:00.000Z", author: "bot", ...extra });
+  const [r] = toRepos({ repos: [{ repo: "own/agents", state: "ok",
+    agents: [{ key: "a", health: "stalled", fromCard: card("Lab", { reportsTo: "lead", cost: "free", listens: true, interval: "every 60 min" }) }, { key: "b", health: "odd", fromCard: card("personal") }, { key: "c", fromCard: card(undefined) }, { key: "d", fromCard: card("moon") }],
+    domains: [{ domain: "Docs", executors: "all", owner: "lead" }, { domain: "Code", executors: ["a", 3, "b"], scope: "lab" }, { executors: [] }],
+    ready: [issue(1, "https://github.com/own/agents/issues/1", { labels: ["ready", 5], assignees: ["me"] }), issue(2, "https://evil.test/x")],
+    proposals: [issue(3, "https://github.com/own/agents/issues/3")] }] });
+  assert.deepEqual(byScope(r!.agents).map((g) => [g.scope, g.agents.map((a) => a.key)]), [["personal", ["b"]], ["lab", ["a"]], ["others", ["c", "d"]]]);
+  const [a, b] = r!.agents;
+  assert.deepEqual([a?.health, a?.reportsTo, a?.cost, a?.listens, a?.interval, b?.health], ["stalled", "lead", "free", true, "every 60 min", "unknown"]);
+  assert.deepEqual(r!.domains.map((d) => [d.domain, d.executors, d.owner]), [["Docs", "all", "lead"], ["Code", ["a", "b"], undefined]]);
+  assert.deepEqual(r!.ready.map((i) => [i.number, i.labels, i.assignees]), [[1, ["ready"], ["me"]]]);
+  assert.deepEqual([r!.proposals.length, toRepos({ repos: [{ repo: "own/agents", state: "ok", agents: [] }] })[0]?.ready], [1, []]);
 });

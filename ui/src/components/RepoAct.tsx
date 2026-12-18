@@ -2,7 +2,7 @@
 // Local UI only, hidden on the phone. What the board types goes only to the server; nothing is kept here.
 import { useState } from "react";
 import { useAgentsRepo } from "../hooks/useAgentsRepo.ts";
-import type { T } from "../lib/i18n.ts";
+import type { Key, T } from "../lib/i18n.ts";
 import { LOGIN, actErrorKey, repoAct } from "../lib/repo-act.ts";
 import type { Act } from "../lib/repo-act.ts";
 
@@ -34,7 +34,7 @@ function Note({ state, t }: { state: ReturnType<typeof useAct>["state"]; t: T })
 }
 
 /** On a needs-board ask: Answer (a comment) and Assign. The link to GitHub stays on the card. */
-export function BoardAct({ repo, number, t }: { repo: string; number: number; t: T }) {
+export function BoardAct({ repo, number, t, words = ["act.answer", "act.assign"] }: { repo: string; number: number; t: T; words?: readonly [Key, Key] }) {
   const [open, setOpen] = useState<"answer" | "assign" | undefined>();
   const [text, setText] = useState(""), { state, run } = useAct(repo);
   const ok = open === "answer" ? text.trim() !== "" : LOGIN.test(text.trim());
@@ -45,8 +45,8 @@ export function BoardAct({ repo, number, t }: { repo: string; number: number; t:
   return (
     <div className="mt-3 flex flex-col gap-2 max-sm:hidden">
       <div className="flex flex-wrap gap-2">
-        <button type="button" aria-expanded={open === "answer"} onClick={() => pick("answer")} className={button}>{t("act.answer")}</button>
-        <button type="button" aria-expanded={open === "assign"} onClick={() => pick("assign")} className={button}>{t("act.assign")}</button>
+        <button type="button" aria-expanded={open === "answer"} onClick={() => pick("answer")} className={button}>{t(words[0])}</button>
+        <button type="button" aria-expanded={open === "assign"} onClick={() => pick("assign")} className={button}>{t(words[1])}</button>
       </div>
       {open !== undefined && (
         <div className="flex flex-col gap-2">
