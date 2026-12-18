@@ -7,6 +7,7 @@ ZenArch writes who did what into an append-only audit log, chained with sha256, 
 - One JSON line per entry: `seq` (1, 2, 3...), `ts`, `actor`, `action`, an optional `target` and `detail`, `prev` (the hash of the entry before, 64 zeros for the first) and `hash` (sha256 of the entry without its hash, keys sorted). The chain runs across day files.
 - Entries name actors, actions and targets. They are not meant to hold content such as file text or chat messages.
 - ZenArch refuses to add to a file whose last line is broken (`src/core/audit.ts`). It goes on in a new file instead; see [After a break](#after-a-break).
+- The server, the guardian and short commands such as `zenarch run` all add to the same chain. Each one reads the last entry and adds the next under one lock across processes, the file `audit/append.lock` (`src/core/append-lock.ts`), so two writers never fork the chain. The control record logs (`control/<name>.jsonl`) use the same lock, one file per log. A lock left by a process that ended, or older than 10 s, is taken over.
 
 ## Check it
 ```bash
