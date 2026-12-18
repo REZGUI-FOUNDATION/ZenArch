@@ -7,13 +7,19 @@ import { foldAgents } from "../core/agents.ts";
 import { AuditLog } from "../core/audit.ts";
 import { readLeads, setLeadMark } from "../core/leads.ts";
 import { leadSlots, MAX_LEADS_SETTING, setLeadCap } from "../core/limits.ts";
+import { readRecords } from "../core/control.ts";
+import { readDelegations } from "../core/delegations.ts";
+import { readReceipts } from "../core/receipts.ts";
+import { doneTimes, reliabilityOf, sentBackTasks } from "../core/reliability.ts";
+import type { Reliability, ReliabilityInput } from "../core/reliability.ts";
+import { REVIEW_LOG } from "../core/review-step.ts";
 import { buildRegister, heartbeat, queueFor } from "../core/register.ts";
 import type { Heartbeat, RegisterRow } from "../core/register.ts";
 import { sitrepWindow } from "../core/sitrep.ts";
 import type { Protection } from "../core/protection.ts";
 import { protectionView } from "./protection-view.ts";
 import { foldStatus } from "../core/status.ts";
-import { readTasks } from "../core/tasks.ts";
+import { readTasks, TASK_LOG } from "../core/tasks.ts";
 import type { BotProfile } from "../core/bot-profile.ts";
 import { channelSignals, listBots } from "../core/bots.ts";
 import type { Route } from "./http.ts";
@@ -28,7 +34,16 @@ export interface RegisterViewRow extends RegisterRow {
   mayLead: boolean;
   /** A session's protection level (P6-151), from the hooks seen in its journal; absent for other rows. */
   protection?: Protection;
+  /** The role the orchestrator gives a company agent. */
+  role?: string;
+  /** True when it holds no running task (a running delegation, or a ready task in its queue). */
+  free: boolean;
+  /** The facts of its finished tasks (P6-153), with counts. */
+  reliability: Reliability;
 }
+
+/** The same facts for every agent that has the role. */
+export interface RoleView { role: string; agents: number; reliability: Reliability }
 
 /** The bot profiles; a damaged file shows no bots rather than breaking the register. */
 function orNone<V>(read: () => V, none: V, doc: string, damaged: string[]): V {
@@ -41,7 +56,7 @@ function orNone<V>(read: () => V, none: V, doc: string, damaged: string[]): V {
 }
 
 /** The register. `damaged` names the documents that could not be read, so a missing bot or mark is not taken for none. */
-export function registerView(home: string, now: Date = new Date(), settingsFile?: string): { agents: RegisterViewRow[]; damaged?: string[] } {
+export function registerView(home: string, now: Date = new Date(), settingsFile?: string): { agents: RegisterViewRow[]; roles: RoleView[]; damaged?: string[] } {
   const damaged: string[] = [];
   const { from, to } = sitrepWindow(now);
   const records = recordsSince(home, from, to);
@@ -49,7 +64,27 @@ export function registerView(home: string, now: Date = new Date(), settingsFile?
   const rows = buildRegister(foldStatus(records, to), foldAgents(records), orNone<BotProfile[]>(() => listBots(home), [], "bots", damaged), channelSignals(records));
   const tasks = readTasks(home).tasks;
   const leads = orNone(() => readLeads(home), {}, "leads", damaged);
-  return { ...(damaged.length === 0 ? {} : { damaged }), agents: rows.map((r) => ({ ...r, heartbeat: heartbeat(r, to), queue: queueFor(tasks, r.id).length, mayLead: Object.hasOwn(leads, r.id), ...(r.kind === "session" && levels.has(r.id.slice(8)) ? { protection: levels.get(r.id.slice(8))! } : {}) })) };
+  const companies = foldAgents(records);
+  const roleOf = new Map<string, string>(companies.flatMap((c) => c.agents.flatMap((a) => (a.role === undefined || a.role === "" ? [] : [[`agent:${c.company}/${a.agent}`, a.role] as [string, string]]))));
+  const delegations = orNone(() => readDelegations(home), [], "delegations", damaged);
+  const input: ReliabilityInput = {
+    tasks,
+    delegations,
+    receipts: orNone(() => readReceipts(home).receipts, [], "receipts", damaged),
+    sentBack: orNone(() => sentBackTasks(readRecords(home, REVIEW_LOG).records), [], "reviews", damaged),
+    doneAt: orNone(() => doneTimes(readRecords(home, TASK_LOG).records), new Map(), "tasks", damaged),
+  };
+  const holding = new Set(delegations.filter((d) => d.ended === undefined).map((d) => d.lead));
+  const agents = rows.map((r): RegisterViewRow => {
+    const queue = queueFor(tasks, r.id).length;
+    const role = roleOf.get(r.id);
+    const beat = heartbeat(r, to);
+    const level = r.kind === "session" ? levels.get(r.id.slice(8)) : undefined;
+    // A row whose state is unknown or gone is never a free lead: ZenArch cannot tell what it is doing.
+    return { ...r, heartbeat: beat, queue, mayLead: Object.hasOwn(leads, r.id), ...(level === undefined ? {} : { protection: level }), ...(role === undefined ? {} : { role }), free: queue === 0 && !holding.has(r.id) && (beat === "live" || beat === "quiet"), reliability: reliabilityOf([r.id], input) };
+  });
+  const roles = [...Map.groupBy(agents.filter((a) => a.role !== undefined), (a) => (a.role as string).toLowerCase())].map(([, g]) => ({ role: g[0]!.role as string, agents: g.length, reliability: reliabilityOf(g.map((a) => a.id), input) }));
+  return { ...(damaged.length === 0 ? {} : { damaged }), agents, roles };
 }
 
 export function agentsRoute(home: string, settingsFile?: string): Route {

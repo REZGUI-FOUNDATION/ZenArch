@@ -19,6 +19,7 @@ export const MANIFEST = {
   name: "telegram",
   version: "0.1.0",
   kind: "adapter-bot",
+  certification: { level: "experimental" }, // set by what `node scripts/adapter-kit.mjs` shows (P6-154)
   sensitivity: "S2",
   permissions: { fs: ["<zenarch home>/telegram-bot.key (read, owner-only)"], net: ["https://api.telegram.org (getUpdates, sendMessage)"], exec: [], actions: [] },
 } as const;

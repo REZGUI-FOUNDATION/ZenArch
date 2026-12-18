@@ -19,6 +19,8 @@ export interface Delegation {
   parent?: string;
   started: string;
   ended?: string;
+  /** Why it ended, when the end record says (P6-153 counts the lead gone with no report). */
+  reason?: EndReason;
 }
 
 /** Levels of delegation, fixed in the core (board Q7, 15/12/2026). Level 1 has no parent. */
@@ -26,6 +28,7 @@ export const MAX_DEPTH = 3;
 export const MAX_CHILDREN = 20;
 export const MAX_TREE = 100;
 export type EndReason = "report" | "cancel" | "gone" | "parent-ended";
+const END_REASONS: readonly string[] = ["report", "cancel", "gone", "parent-ended"];
 export type RefusalReason = "depth" | "cycle" | "not-a-lead" | "children" | "tree" | "not-marked" | "not-in-team" | "cap";
 const TASK_ID = /^t-[0-9a-f]{8}$/;
 
@@ -52,7 +55,10 @@ export function readDelegations(home: string): Delegation[] {
     if (r.op === "delegation.start" && open === undefined && typeof d["lead"] === "string" && (d["via"] === "channel" || d["via"] === "launch")) {
       const parent = typeof d["parent"] === "string" && TASK_ID.test(d["parent"]) ? d["parent"] : undefined;
       all.push({ task: r.id, lead: d["lead"], via: d["via"], ...(parent === undefined ? {} : { parent }), started: r.ts });
-    } else if (r.op === "delegation.end" && open !== undefined) open.ended = r.ts;
+    } else if (r.op === "delegation.end" && open !== undefined) {
+      open.ended = r.ts;
+      if (END_REASONS.includes(d["reason"] as EndReason)) open.reason = d["reason"] as EndReason;
+    }
   }
   return all;
 }

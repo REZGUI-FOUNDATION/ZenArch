@@ -34,7 +34,10 @@ test("/api/catalog needs the token and returns the catalog", async () => {
     assert.equal((await fetch(`${base}/api/catalog`)).status, 401);
     const ok = await fetch(`${base}/api/catalog`, { headers: { "x-zenarch-token": "tok" } });
     assert.equal(ok.status, 200);
-    assert.deepEqual(await ok.json(), loadCatalog());
+    const got = (await ok.json()) as { id: string; level?: string }[];
+    assert.deepEqual(got.map(({ level: _level, ...rest }) => rest), loadCatalog());
+    assert.equal(got.find((e) => e.id === "claude-code")?.level, "compatible", "an adapter that ships carries its level (P6-154)");
+    assert.equal(got.find((e) => e.id === "codex-cli")?.level, undefined, "a planned tool has none");
   } finally {
     await s.close();
   }

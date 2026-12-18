@@ -1,0 +1,9 @@
+{
+  "events": [
+    { "v": 1, "state": "working", "message": "building" },
+    { "v": 1, "state": "idle" },
+    { "v": 1, "state": "stuck", "message": "build failed" },
+    { "v": 1, "state": "needs-you", "message": "approve the deploy" }
+  ],
+  "cut": "{\"v\":1,\"state\":\"wor"
+}

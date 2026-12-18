@@ -14,6 +14,7 @@ export const MANIFEST = {
   name: "claude-code",
   version: "0.1.0",
   kind: "adapter-harness",
+  certification: { level: "compatible" }, // set by what `node scripts/adapter-kit.mjs` shows (P6-154)
   sensitivity: "S2",
   permissions: {
     fs: [

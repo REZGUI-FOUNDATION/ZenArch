@@ -9,6 +9,7 @@ import { offeredTabs } from "../lib/places.ts";
 import { postMode } from "../lib/update.ts";
 import type { UpdateInfo, UpdateMode } from "../lib/update.ts";
 import type { Assistant, Prefs, Theme } from "../lib/prefs.ts";
+import { AdapterLevels } from "./AdapterLevels.tsx";
 import { BudgetsCard } from "./BudgetsCard.tsx";
 import { ConnectClaude } from "./ConnectClaude.tsx";
 import { ClearUploads } from "./ClearUploads.tsx";
@@ -75,6 +76,7 @@ export function Settings({ prefs, set, t, lang, health, onHealth, onKeys, update
       <ClearUploads t={t} />
       <LeadCapSetting t={t} />
       <GuardianSetting t={t} />
+      <AdapterLevels t={t} />
       <p className="border-b border-hairline py-5 text-sm max-sm:hidden"><a href="#health" className="underline underline-offset-2 hover:text-torii">{t("health.settings")}</a></p>
       <ShareSetting health={health} onHealth={onHealth} t={t} lang={lang} />
       <PolicyLists t={t} />

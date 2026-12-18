@@ -1,0 +1,1 @@
+Adapter certification: each adapter manifest states a level (experimental, compatible, verified, deprecated), a kit runs every adapter on its fixtures and CI refuses a level the kit does not show, and Settings and the map show it (thanks @reztahardz)

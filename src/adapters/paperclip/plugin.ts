@@ -15,6 +15,7 @@ export const MANIFEST = {
   name: "paperclip",
   version: "0.1.0",
   kind: "adapter-orchestrator",
+  certification: { level: "compatible" }, // set by what `node scripts/adapter-kit.mjs` shows (P6-154)
   sensitivity: "S1",
   permissions: { fs: ["<zenarch home>/events (append)"], net: [`${DEFAULT_BASE_URL}/api (GET, loopback only)`], exec: [], actions: [] },
 } as const;

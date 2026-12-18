@@ -41,7 +41,15 @@ The lead cap says how many delegated leads may work at the same time. It starts 
 - `GET /api/agents/limits` gives `{ cap, running, free, max }`. `POST /api/agents/limits` with `{ leads }` changes the cap. Only you change it; each change is audited as `limits.change`.
 - The cap lives in `<home>/control/limits.json`.
 
+## Track record (P6-153)
+Each row of `GET /api/agents` carries `reliability`, and the answer has `roles` with the same facts joined by role. They come from the tasks, delegations, receipts and review log ZenArch recorded itself, never from a model's opinion.
+- **Finished:** done tasks plus delegations that ended with the lead gone and no report.
+- **Verified:** a done task whose receipt holds proof ZenArch recorded (a file edit, a command or a diff) and that no review failed. **Claimed done, no proof:** every other done task, including one you closed with no evidence.
+- **Sent back:** reviews that returned a task. **Stopped, no report:** delegations that ended `gone`. **Average time:** from the hand-off to done.
+- Under five finished tasks the row says "new, no score yet" and the plan treats it as unscored. The Agents tab shows the counts as words, never a colour or a grade.
+- `bestFor(role, rows)` in `src/core/reliability.ts` is what the plan (P7-090) calls for `who.kind: any`: a scored agent first, then the higher verified share, fewer send-backs, fewer stops, a free lead slot, then the smaller id. A live session needs your "may lead" mark.
+
 ## Not built yet
 - Handing a task to a lead (rows P3-032 to P3-035) waits for the policy engine (P2-032).
 
-Code: `src/core/register.ts` (pure), `src/server/agents-route.ts`, `ui/src/components/Agents.tsx`.
+Code: `src/core/register.ts` (pure), `src/core/reliability.ts` (pure), `src/server/agents-route.ts`, `ui/src/components/Agents.tsx`.
