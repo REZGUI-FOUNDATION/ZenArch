@@ -1,0 +1,59 @@
+{
+  "note": "What was really tried. state: built (code only), tested (an automated test passes), live (a person tried it on a real setup; needs a date and evidence: a link or a file in this repository that records the try). Never mark live without both. Run: node scripts/verified.mjs",
+  "features": [
+    { "id": "connect-screen", "name": "Connect screen: the first thing a new user sees", "state": "tested", "tests": ["ui-connect-screen.test.ts", "connect-route.test.ts", "connect-claude.test.ts", "connect-claude-undo.test.ts"] },
+    { "id": "first-reply", "name": "From a fresh data home to a first reply", "state": "tested", "tests": ["fresh-first-reply.test.ts", "acceptance-chat.test.ts"] },
+    { "id": "auto-model", "name": "Automatic model choice for the chat", "state": "tested", "tests": ["model-choice.test.ts", "models.test.ts"] },
+    { "id": "gateway-watch", "name": "Gateway discovery and watch (local model gateways)", "state": "tested", "tests": ["gateway-discovery.test.ts", "gateway-watch.test.ts", "gateways-route.test.ts"] },
+    { "id": "local-model-chat", "name": "Chat with a local OpenAI-compatible model", "state": "tested", "tests": ["local-model.test.ts", "local-model-server.test.ts", "acceptance-local-model.test.ts"] },
+    { "id": "assistant-handbook", "name": "Assistant chat with its handbook and tools", "state": "tested", "tests": ["handbook.test.ts", "assistant-tools.test.ts", "assistant-prompt.test.ts", "assistant-exam.test.ts", "assistant-connect.test.ts", "ui-assistant.test.ts"] },
+    { "id": "assistant-skill", "name": "The ZenArch skill for Claude Code and other agents", "state": "tested", "tests": ["assistant-skill.test.ts"] },
+    { "id": "tool-discovery", "name": "Tool discovery and the + button", "state": "tested", "tests": ["tool-discovery.test.ts", "tools-route.test.ts", "ui-tools.test.ts"] },
+    { "id": "fault-codes", "name": "Fault codes and the problem notice", "state": "tested", "tests": ["problems.test.ts", "problem-log.test.ts", "problems-doc.test.ts", "cli-codes.test.ts", "ui-problems.test.ts", "health-notices.test.ts"] },
+    { "id": "restart-repair", "name": "Restart and repair from the page and the terminal", "state": "tested", "tests": ["cli-restart-repair.test.ts", "repair-engine.test.ts", "repair-health-route.test.ts", "repair-levels.test.ts"] },
+    { "id": "self-repair-learning", "name": "Self-repair, learning which repairs work, and sharing one", "state": "tested", "tests": ["repair-learning.test.ts", "share-repairs.test.ts", "shared-repairs.test.ts", "repair-documents.test.ts"] },
+    { "id": "claude-code-hooks", "name": "Claude Code observation hooks and setup", "state": "tested", "tests": ["observe.test.ts", "claude-code-setup.test.ts", "hook-route.test.ts", "setup-decision-hook.test.ts"] },
+    {
+      "id": "decision-card",
+      "name": "A permission request shows as a card, and Allow or Deny answers the agent",
+      "state": "live",
+      "tests": ["decisions-e2e.test.ts", "decisions.test.ts", "decisions-answer.test.ts"],
+      "date": "2026-12-16",
+      "evidence": "docs/decisions.md",
+      "note": "One interactive Claude Code 2.1.346 session on Windows 11, throwaway data home (section: Checked in a live session). macOS and Linux not tried."
+    },
+    {
+      "id": "cockpit-chat-channel",
+      "name": "Chat from the cockpit with a Claude Code session (channel plugin)",
+      "state": "live",
+      "tests": ["channel.test.ts", "chat.test.ts", "claude-code-channel-plugin.test.ts", "channel-reply.test.ts"],
+      "date": "2026-12-14",
+      "evidence": "docs/chat.md",
+      "note": "Windows 11 with Claude Code 2.1.346. macOS and Linux not tried; managed settings on another machine not tried."
+    },
+    {
+      "id": "policy-refusal-normal",
+      "name": "Policy hook refuses a denied action in normal mode",
+      "state": "live",
+      "tests": ["policy-hook.test.ts", "policy-engine.test.ts", "deny-list.test.ts", "setup-policy.test.ts"],
+      "date": "2026-12-16",
+      "evidence": "docs/roadmap/phase-2.md",
+      "note": "Task P2-117, first part only (a refusal in normal mode)."
+    },
+    { "id": "policy-ask-godmode", "name": "Policy: ask in normal mode, godmode, and the time the hook adds", "state": "tested", "tests": ["policy-hook.test.ts", "godmode-switch.test.ts", "policy-autonomy.test.ts"], "note": "Left from P2-117: not yet tried in a live session." },
+    { "id": "audit-log", "name": "Hash-chained audit log", "state": "tested", "tests": ["audit.test.ts", "audit-tamper.test.ts", "audit-segment.test.ts"] },
+    { "id": "guardian", "name": "Guardian rules and its page", "state": "tested", "tests": ["guardian.test.ts", "guardian-rules.test.ts", "ui-guardian.test.ts"] },
+    { "id": "emergency-stop", "name": "Emergency stop, safe mode and the stop command", "state": "tested", "tests": ["halt.test.ts", "halt-cli.test.ts", "halt-speed.test.ts", "safe-mode.test.ts"] },
+    { "id": "network-map", "name": "Network map on the home page", "state": "tested", "tests": ["ui-map.test.ts", "ui-tree.test.ts"] },
+    { "id": "tasks-board", "name": "Tasks board and a multi-step task with a fake agent", "state": "tested", "tests": ["tasks.test.ts", "tasks-route.test.ts", "acceptance-multistep.test.ts", "ui-tasks.test.ts"] },
+    { "id": "delegation-lead", "name": "Delegation to a lead session and its report", "state": "tested", "tests": ["delegate.test.ts", "handoff.test.ts", "lead-route.test.ts", "leads.test.ts"] },
+    { "id": "agent-register", "name": "Agent register and the Agents tab", "state": "tested", "tests": ["register.test.ts", "agents-route.test.ts", "ui-register.test.ts"] },
+    { "id": "backup-restore", "name": "Backup and restore of the data home", "state": "tested", "tests": ["backup.test.ts", "backup-cli.test.ts", "restore.test.ts"] },
+    { "id": "budgets", "name": "Budgets and the stop at the limit", "state": "tested", "tests": ["budgets.test.ts", "budget-stop.test.ts", "budgets-route.test.ts"] },
+    { "id": "phone", "name": "Phone: pairing, the second listener, answers from the phone", "state": "tested", "tests": ["phone.test.ts", "phone-listener.test.ts", "phone-tls.test.ts", "pair-route.test.ts", "phone-decision.test.ts"], "note": "Not tried on a physical phone (PRIVACY.md, Not tried live)." },
+    { "id": "telegram", "name": "Telegram channel: decisions and messages", "state": "tested", "tests": ["telegram-plugin.test.ts", "channel-decision.test.ts", "channel-inbox.test.ts"], "note": "Only a fake Bot API; no real bot tried." },
+    { "id": "desktop-icon-autostart", "name": "Desktop icon, autostart at login, one-click open", "state": "tested", "tests": ["shortcut.test.ts", "autostart.test.ts", "background.test.ts"], "note": "The changelog and README say it was tried by hand on Windows, but no date or link is recorded, so it is not marked live. macOS and Linux not tried." },
+    { "id": "plugin-isolation", "name": "Plugins in their own process under the permission model", "state": "tested", "tests": ["plugin-isolated.test.ts", "plugin-isolation.test.ts", "plugin-lock.test.ts", "plugin-supervisor.test.ts"] },
+    { "id": "update", "name": "Update check and auto update", "state": "tested", "tests": ["update.test.ts", "update-route.test.ts", "ui-update.test.ts"] }
+  ]
+}

@@ -1,0 +1,129 @@
+// ZenArch's numbers (P6-155, design docs/design/P6-150-honest-status.md section 3). Each one is made from the records
+// of the data home and carries the number of cases it is made of; under MIN_CASES cases it is "not enough yet".
+// This file is pure: `metrics-read.ts` gathers the records, this one does the sums. No number here is typed by hand
+// (rule 11), none comes from the screen or from a model.
+
+export const MIN_CASES = 5;
+
+export const METRIC_IDS = ["first-reply", "verified-success", "human-help", "repair-success", "unknown-time", "guard-tests"] as const;
+export type MetricId = (typeof METRIC_IDS)[number];
+
+/**
+ * ok: a number made of enough cases. not-enough: fewer than MIN_CASES cases. not-available: ZenArch does not record
+ * what the number needs yet. not-run: the guard suite has not been run on this PC.
+ */
+export type MetricState = "ok" | "not-enough" | "not-available" | "not-run";
+
+export interface Metric {
+  id: MetricId;
+  state: MetricState;
+  /** How many cases the number is made of (what the page prints next to it). */
+  cases: number;
+  /** ms for first-reply, a share 0..1 for the success numbers, a count per finished task for human-help; null unless state is ok. */
+  value: number | null;
+  unit: "ms" | "share" | "per-task";
+  /** For a share: how many of the cases counted (the numerator). */
+  counted?: number;
+}
+
+export interface MetricsView {
+  v: 1;
+  at: string;
+  min: number;
+  metrics: Metric[];
+}
+
+export interface TaskFact {
+  /** The task is in the done column. */
+  done: boolean;
+  /** The human closed it with no proof (P3-061). */
+  noEvidence: boolean;
+  /** A receipt of the task holds proof ZenArch recorded, and no review of it says fail. */
+  proof: boolean;
+}
+
+export interface MetricsInput {
+  /** The times of the connects that ended well, oldest first. */
+  connects: readonly string[];
+  /** The times of the replies of the model in the cockpit chat, oldest first. */
+  replies: readonly string[];
+  tasks: readonly TaskFact[];
+  /** Permission requests the human answered. */
+  decisions: number;
+  /** Times a finished task's work was sent back to its lead. */
+  sendBacks: number;
+  /** One entry per repair incident; sound when its part came back. */
+  incidents: readonly { incident: string; sound: boolean }[];
+  /** The last run of the guard suite; undefined when it was never run. */
+  guard: { tried: number; refused: number } | undefined;
+}
+
+export function median(values: readonly number[]): number | null {
+  if (values.length === 0) return null;
+  const s = [...values].sort((a, b) => a - b);
+  const mid = s.length >> 1;
+  return s.length % 2 === 1 ? s[mid]! : (s[mid - 1]! + s[mid]!) / 2;
+}
+
+function made(id: MetricId, unit: Metric["unit"], cases: number, value: number | null, counted?: number): Metric {
+  if (cases < MIN_CASES || value === null) return { id, state: "not-enough", cases, value: null, unit, ...(counted === undefined ? {} : { counted }) };
+  return { id, state: "ok", cases, value, unit, ...(counted === undefined ? {} : { counted }) };
+}
+
+/** Time from the end of a connect to the first reply after it, before the next connect; the median of those. */
+export function firstReply(connects: readonly string[], replies: readonly string[]): Metric {
+  const waits: number[] = [];
+  connects.forEach((c, i) => {
+    const from = Date.parse(c);
+    const to = i + 1 < connects.length ? Date.parse(connects[i + 1]!) : Infinity;
+    const reply = replies.map(Date.parse).find((r) => r > from && r < to);
+    if (reply !== undefined) waits.push(reply - from);
+  });
+  return made("first-reply", "ms", waits.length, median(waits));
+}
+
+export function verifiedSuccess(tasks: readonly TaskFact[]): Metric {
+  const claimed = tasks.filter((t) => t.done);
+  const proved = claimed.filter((t) => !t.noEvidence && t.proof).length;
+  return made("verified-success", "share", claimed.length, claimed.length === 0 ? null : proved / claimed.length, proved);
+}
+
+export function humanHelp(tasks: readonly TaskFact[], decisions: number, sendBacks: number): Metric {
+  const finished = tasks.filter((t) => t.done).length;
+  return made("human-help", "per-task", finished, finished === 0 ? null : (decisions + sendBacks) / finished, decisions + sendBacks);
+}
+
+export function repairSuccess(incidents: readonly { sound: boolean }[]): Metric {
+  const sound = incidents.filter((i) => i.sound).length;
+  return made("repair-success", "share", incidents.length, incidents.length === 0 ? null : sound / incidents.length, sound);
+}
+
+/**
+ * The share of session time spent unknown needs the "unknown" state of P6-152, which does not exist yet.
+ * TODO(P6-152): when the register has `unknown`, add its time from the heartbeat rules here and drop this answer.
+ */
+export function unknownTime(): Metric {
+  return { id: "unknown-time", state: "not-available", cases: 0, value: null, unit: "share" };
+}
+
+/** The policy bypass suite: cases refused out of cases tried, from the last run (`scripts/guard-check.mjs`, not written yet). */
+export function guardTests(guard: MetricsInput["guard"]): Metric {
+  if (guard === undefined) return { id: "guard-tests", state: "not-run", cases: 0, value: null, unit: "share" };
+  return made("guard-tests", "share", guard.tried, guard.tried === 0 ? null : guard.refused / guard.tried, guard.refused);
+}
+
+export function buildMetrics(input: MetricsInput, now: Date = new Date()): MetricsView {
+  return {
+    v: 1,
+    at: now.toISOString(),
+    min: MIN_CASES,
+    metrics: [
+      firstReply(input.connects, input.replies),
+      verifiedSuccess(input.tasks),
+      humanHelp(input.tasks, input.decisions, input.sendBacks),
+      repairSuccess(input.incidents),
+      unknownTime(),
+      guardTests(input.guard),
+    ],
+  };
+}
