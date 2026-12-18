@@ -2,7 +2,8 @@
 // A session is quiet when it is idle and did nothing in the window; quiet ones are only counted.
 import type { Sitrep, SitrepSession } from "./api.ts";
 
-export interface CompanyLine { key: string; name: string; total: number; working: number; stuck: number; idle: number; seenAt: string }
+/** `lostSince`: the company stopped answering then; its agents' last states are old, so they are counted as unknown. */
+export interface CompanyLine { key: string; name: string; total: number; working: number; stuck: number; idle: number; seenAt: string; lostSince?: string }
 
 export interface Report {
   active: SitrepSession[];
@@ -29,7 +30,8 @@ export function summarize(s: Sitrep): Report {
     companies: s.agents.map((c) => {
       const agents = c.agents.filter((a) => !a.ended);
       const n = (state: string) => agents.filter((a) => a.state === state).length;
-      return { key: `${c.source}:${c.company}`, name: c.companyName ?? c.company, total: agents.length, working: n("working"), stuck: n("stuck"), idle: n("idle"), seenAt: c.seenAt };
+      const line = { key: `${c.source}:${c.company}`, name: c.companyName ?? c.company, total: agents.length, working: n("working"), stuck: n("stuck"), idle: n("idle"), seenAt: c.seenAt };
+      return c.unreachableSince === undefined ? line : { ...line, lostSince: c.unreachableSince };
     }),
   };
 }
