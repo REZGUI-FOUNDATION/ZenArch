@@ -20,8 +20,10 @@ export interface ToolSet {
   tools: Tool[];
   /** Channel mode (#115): the server declares the claude/channel capability and says how to answer the board. */
   channel?: boolean;
-  /** Write tools, channel mode only (P3-042). */
+  /** Write tools, channel mode only (P3-042), or the permission tool of a headless run. */
   actions?: ActionTool[];
+  /** The server's instructions when neither text below is true of it (the permission server). */
+  instructions?: string;
 }
 
 const READ_ONLY_TEXT = "ZenArch is read only: these tools only report what your agents are doing and never change anything.";
@@ -117,7 +119,7 @@ export function handleMessage(msg: unknown, tools: ToolSet): object | undefined 
         protocolVersion,
         capabilities: tools.channel === true ? { tools: { listChanged: false }, experimental: { "claude/channel": {} } } : { tools: { listChanged: false } },
         serverInfo: { name: "zenarch", version: tools.version },
-        instructions: tools.channel === true ? CHANNEL_TEXT : READ_ONLY_TEXT,
+        instructions: tools.channel === true ? CHANNEL_TEXT : tools.instructions ?? READ_ONLY_TEXT,
       });
     }
     case "ping":

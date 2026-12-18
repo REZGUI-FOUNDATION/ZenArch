@@ -97,5 +97,5 @@ export function permissionTools(ctx: PermissionContext, version: string): ToolSe
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     run: async (args) => JSON.stringify(await decide(ctx, args)),
   };
-  return { version, tools: [], actions: [tool] };
+  return { version, tools: [], actions: [tool], instructions: "Claude Code calls this tool for each permission request of a ZenArch chat run; the person answers in the ZenArch cockpit. Do not call it yourself." };
 }
