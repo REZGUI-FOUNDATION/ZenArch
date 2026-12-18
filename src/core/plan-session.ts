@@ -69,7 +69,7 @@ export function sessionComplete(home: string, session: string, signal?: AbortSig
 
 /** A failed headless run in the words of the planner (planner.ts shows them with its own codes). */
 const PLAN_ERROR: Readonly<Record<FailCode, ErrorCode>> = {
-  "claude-missing": "no-model", "claude-signin": "key-refused", "claude-limit": "quota", "claude-failed": "gateway-error", "claude-slow": "slow", stopped: "stopped",
+  "claude-missing": "no-model", "claude-signin": "key-refused", "claude-limit": "quota", "claude-failed": "gateway-error", "claude-slow": "slow", stopped: "stopped", "claude-busy": "gateway-error",
 };
 
 /** One headless run per call: the system turn is appended to Claude Code's own prompt, the rest is the prompt. */
@@ -79,7 +79,7 @@ export function headlessComplete(home: string, bin: ClaudeBin, signal?: AbortSig
     const system = turns.filter((t) => t.role === "system").map((t) => words(t.content)).join("\n\n");
     const rest = turns.filter((t) => t.role !== "system");
     const prompt = rest.length === 1 ? words(rest[0]!.content) : rest.map((t) => `## ${t.role}\n\n${words(t.content)}`).join("\n\n");
-    const out = await runClaude({ bin, args: runArgs({ prompt, appendSystem: system, tools: "", maxTurns: 1, noPersist: true }), cwd: homedir(), env: runEnv(env, home), signal, limitMs });
+    const out = await runClaude({ bin, args: runArgs({ prompt, appendSystem: system, tools: "", maxTurns: 1, noPersist: true }), cwd: homedir(), env: runEnv(env, home), signal, limitMs }, "plan");
     if (!out.ok) throw new GatewayError(PLAN_ERROR[out.code], out.error);
     if (out.text === "") throw new GatewayError("empty", "Claude answered with no words");
     return out.text;

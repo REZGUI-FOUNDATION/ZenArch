@@ -31,8 +31,9 @@ export const PERMISSION_SERVER = "zenarch_permission";
 export const PERMISSION_TOOL = `mcp__${PERMISSION_SERVER}__zenarch_permission`;
 
 /** Why a run failed, as the cockpit names it (one problem code each, problems-table.ts). */
-export type FailCode = "claude-missing" | "claude-signin" | "claude-limit" | "claude-failed" | "claude-slow" | "stopped";
-export const FAIL_PROBLEM: Readonly<Record<Exclude<FailCode, "stopped">, string>> = {
+export type FailCode = "claude-missing" | "claude-signin" | "claude-limit" | "claude-failed" | "claude-slow" | "stopped" | "claude-busy";
+/** `stopped` (the person asked) and `claude-busy` (a reply runs already; nothing was stored) are no problem. */
+export const FAIL_PROBLEM: Readonly<Record<Exclude<FailCode, "stopped" | "claude-busy">, string>> = {
   "claude-missing": "ZEN-CLAUDE-01", "claude-signin": "ZEN-CLAUDE-02", "claude-limit": "ZEN-CLAUDE-03", "claude-failed": "ZEN-CLAUDE-04", "claude-slow": "ZEN-CLAUDE-05",
 };
 

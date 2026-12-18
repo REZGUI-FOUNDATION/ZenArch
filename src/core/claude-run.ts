@@ -1,6 +1,7 @@
 // The process part of headless Claude (claude-headless.ts has the pure part and the doc citations). One process per message:
 // spawned with an argument list, no shell, windowsHide, in the chat's folder; stdout read line by line as stream-json; the
-// Stop button and the silence limit end the whole process tree. A cap on runs at once (1 by default: a weak PC).
+// Stop button and the silence limit end the whole process tree. Each purpose has its own small cap of runs at once (SLOTS),
+// so a plan or the connect check never waits on the chat, and the chat never waits on them.
 import { spawn, spawnSync } from "node:child_process";
 import { createInterface } from "node:readline";
 import { z } from "zod";
@@ -23,8 +24,13 @@ export const SILENCE_MS = 5 * 60_000;
 export const RUN_LIMIT_MS = 60 * 60_000;
 /** The silence clock is looked at this often (a small part of the silence limit in tests). */
 const tickOf = (silence: number): number => Math.min(5000, Math.max(20, Math.floor(silence / 4)));
-/** Runs at once, for the whole server. */
-export const MAX_RUNS = 1;
+/** What a run is for: each has its own slots. */
+export type Slot = "chat" | "plan" | "check";
+/**
+ * Runs at once for each purpose (P6-163, audit item 2.2): two chats (one per thread, the route holds that), one plan and one
+ * connect check. At most four `claude` processes on a weak PC, and a chat never blocks a plan or the check.
+ */
+export const SLOTS: Readonly<Record<Slot, number>> = { chat: 2, plan: 1, check: 1 };
 const MAX_STDERR = 4000;
 
 export interface RunInput {
@@ -48,9 +54,20 @@ export type RunOutcome =
   | { ok: true; text: string; sessionId?: string | undefined }
   | { ok: false; code: FailCode; error: string; text: string; sessionId?: string | undefined };
 
-let running = 0;
+const running: Record<Slot, number> = { chat: 0, plan: 0, check: 0 };
 /** Runs now, for the health of the server and the tests. */
-export const runsNow = (): number => running;
+export const runsNow = (slot?: Slot): number => (slot === undefined ? running.chat + running.plan + running.check : running[slot]);
+
+/** Take one slot of `slot`; the answer frees it (once). Undefined when all are taken. */
+export function takeSlot(slot: Slot, max = SLOTS[slot]): (() => void) | undefined {
+  if (running[slot] >= max) return undefined;
+  running[slot]++;
+  let held = true;
+  return () => {
+    if (held) running[slot]--;
+    held = false;
+  };
+}
 
 /** End a process and every process it started. Windows has no process groups here: taskkill /T does it. */
 export function killTree(pid: number | undefined): void {
@@ -63,14 +80,17 @@ export function killTree(pid: number | undefined): void {
   }
 }
 
-/** Run once. Never throws: a run that cannot start, fails, is stopped or is too slow is an outcome with its code. */
-export async function runClaude(input: RunInput, max = MAX_RUNS): Promise<RunOutcome> {
-  if (running >= max) return { ok: false, code: "claude-failed", error: "another Claude reply is still running", text: "" };
-  running++;
+/**
+ * Run once. Never throws: a run that cannot start, fails, is stopped or is too slow is an outcome with its code. `slot` is
+ * the purpose (a slot is taken and freed here) or the free function of a slot the caller took already.
+ */
+export async function runClaude(input: RunInput, slot: Slot | (() => void) = "chat", max?: number): Promise<RunOutcome> {
+  const free = typeof slot === "function" ? slot : takeSlot(slot, max);
+  if (free === undefined) return { ok: false, code: "claude-busy", error: "another Claude reply is still running", text: "" };
   try {
     return await once(input);
   } finally {
-    running--;
+    free();
   }
 }
 

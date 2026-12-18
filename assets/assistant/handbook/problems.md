@@ -105,10 +105,10 @@ What ZenArch does: ZenArch kept your message. Try again; the details show Claude
 بالعربية: احتفظ ZenArch برسالتك. حاول مرة أخرى؛ وفي التفاصيل كلمات Claude نفسه.
 Button: Try again.
 
-## ZEN-CLAUDE-05: Claude took too long and was stopped.
-Level: weak. Arabic: تأخّر Claude كثيرًا فأُوقف.
-What ZenArch does: ZenArch kept what arrived. Try again with a smaller request.
-بالعربية: احتفظ ZenArch بما وصل. حاول مرة أخرى بطلب أصغر.
+## ZEN-CLAUDE-05: Claude stopped answering, so ZenArch ended the reply.
+Level: weak. Arabic: توقف Claude عن الكتابة، فأنهى ZenArch الردّ.
+What ZenArch does: ZenArch ended it after 5 minutes with no output, or after an hour. What it wrote so far is in the chat, marked as cut off, with Continue.
+بالعربية: أنهاه ZenArch بعد 5 دقائق دون أي كتابة، أو بعد ساعة. ما كتبه حتى الآن موجود في المحادثة بعلامة «انقطع» مع زر «أكمل».
 Button: Try again.
 
 ## ZEN-UI-01: A part of this page stopped working.

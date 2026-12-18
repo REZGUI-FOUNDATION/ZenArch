@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -107,4 +107,40 @@ test("a pending card of the run's session holds the silence clock; another sessi
   } finally {
     rmSync(home, { recursive: true, force: true });
   }
+});
+
+test("a second message to a thread while its reply runs: 409 claude-busy, not stored, no problem; another thread still runs", async () => {
+  await withZen({ FAKE_CLAUDE: "late", FAKE_CLAUDE_FOR: "800" }, async ({ home, post }) => {
+    const first = post("/api/chat/claude", { text: "long one" });
+    await new Promise((r) => setTimeout(r, 200));
+    const second = await post("/api/chat/claude", { text: "meanwhile" });
+    assert.deepEqual([second.status, second.lines[0]?.["code"]], [409, "claude-busy"]);
+    const other = await post("/api/chat/claude", { text: "other thread", thread: "abc123def456" });
+    assert.equal((other.lines.at(-1)?.["reply"] as { text: string } | undefined)?.text, "PONG other thread", "another thread has its own run");
+    assert.equal((await first).status, 200);
+    assert.ok(!readMessages(home, "_local").some((m) => m.text === "meanwhile"), "the busy message was not stored");
+    assert.ok(!existsSync(path.join(home, "problems.json")) || !readFileSync(path.join(home, "problems.json"), "utf8").includes("ZEN-CLAUDE"), "no problem raised");
+    const again = await post("/api/chat/claude", { text: "after" });
+    assert.equal((again.lines.at(-1)?.["reply"] as { text: string }).text, "PONG after", "the thread is free again");
+  });
+});
+
+test("a reply cut by the silence limit is kept in the thread, marked cut; Try again runs the same message, never a copy", async () => {
+  await withZen({ FAKE_CLAUDE: "partial" }, async ({ home, post }) => {
+    const r = await post("/api/chat/claude", { text: "a long audit" });
+    const kept = r.lines.find((l) => l["reply"] !== undefined)?.["reply"] as { text: string; cut?: boolean; replyTo?: string } | undefined;
+    assert.deepEqual([kept?.text, kept?.cut], ["Half of", true]);
+    assert.equal(r.lines.at(-1)?.["code"], "claude-slow");
+    const msgs = readMessages(home, "_local");
+    assert.deepEqual(msgs.map((m) => [m.dir, m.cut === true]), [["in", false], ["out", true]], "the words that arrived survive a reload");
+    assert.equal(kept?.replyTo, msgs[0]?.id);
+  }, { silenceMs: 300 });
+  await withZen({ FAKE_CLAUDE: "crash" }, async ({ home, post }) => {
+    await post("/api/chat/claude", { text: "hi" });
+    const again = await post("/api/chat/claude", { text: "hi", again: true });
+    assert.equal(again.lines[0]?.["message"] !== undefined, true);
+    assert.equal(readMessages(home, "_local").filter((m) => m.dir === "in").length, 1, "the same message ran again");
+    await post("/api/chat/claude", { text: "other", again: true });
+    assert.equal(readMessages(home, "_local").filter((m) => m.dir === "in").length, 2, "again with other words is a new message");
+  });
 });
