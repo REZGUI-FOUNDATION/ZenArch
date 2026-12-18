@@ -25,6 +25,8 @@ export const waitEn = {
   "wait.why.off": "This session has ended. Start a new chat.",
   "wait.why.new": "Open a new chat",
   "wait.why.working": "Claude is working on your message.",
+  "wait.why.permission": "Claude is waiting for your permission before it goes on.",
+  "wait.why.permission.go": "Open the request",
 } as const;
 
 export const waitAr: Record<keyof typeof waitEn, string> = {
@@ -52,4 +54,6 @@ export const waitAr: Record<keyof typeof waitEn, string> = {
   "wait.why.off": "انتهت هذه الجلسة. ابدأ محادثة جديدة.",
   "wait.why.new": "افتح محادثة جديدة",
   "wait.why.working": "Claude يعمل على رسالتك.",
+  "wait.why.permission": "Claude ينتظر إذنك قبل أن يكمل.",
+  "wait.why.permission.go": "افتح الطلب",
 };

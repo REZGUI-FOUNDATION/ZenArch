@@ -38,6 +38,7 @@ import { useSavedGateway } from "../hooks/useSavedGateway.ts";
 import { offerNow } from "../lib/gateway-view.ts";
 import type { WatchView } from "../lib/gateway-view.ts";
 import type { Assistant } from "../lib/prefs.ts";
+import { usePendingAsk } from "../hooks/usePendingAsk.ts";
 
 interface Props { /** `local` is headless Claude's conversation, not the local model's (board amendment of rule 4, 18/12/2026). */ headless?: boolean; /** The protection badge of the session (P6-151). */ badge?: ReactNode; t: T; lang: Lang; session?: string; name?: string; chat: Chat; local: LocalChat; /** Who answers, from the assistant choice. */ target: "claude" | "local"; /** The project menu under the box (ChatTools). */ tools: ReactNode; /** The usage line (UsageLine). */ usage: ReactNode; /** The open local thread. */ thread: string; /** The browser has speech recognition. */ voice: boolean; /** Dictation is on in Settings. */ voiceOn: boolean; onVoiceOn: () => void; onAssistant: (a: Assistant) => void; onNewChat: () => void; /** Select a Claude session (the one the first message started). */ onSession: (id: string) => void; /** The size of the chat panel (P6-135) and how to change it. */ size: ChatSize; onSize: (s: ChatSize) => void; /** The live watch of the active gateway (P6-132). */ watch?: WatchView | undefined }
 
@@ -108,7 +109,9 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
   const offer = saved.name !== "" && fallbackOffered({ target, chat: claudeChatOf(chat.states), localEnabled: saved.enabled, localDown: watch?.watch?.state === "down" });
   const claudeReady = target === "claude" && Object.values(chat.states).some(canAnswer);
   const w = !isLocal && waiting ? whyOf(session === undefined ? undefined : chat.states[session]) : undefined;
-  const why = w === undefined ? undefined : { text: t(w.key), ...(w.newChat ? { action: { label: t("wait.why.new"), run: onNewChat } } : w.connect === true ? { action: { label: t("cs.claude.unavail.go"), run: openConnect } } : {}) };
+  // Headless Claude stops at a permission request: say so, with the way to the card, instead of "the model is slow".
+  const asking = usePendingAsk(headless && local.streaming === "");
+  const why = asking ? { text: t("wait.why.permission"), action: { label: t("wait.why.permission.go"), run: () => { location.hash = "needs"; } } } : w === undefined ? undefined : { text: t(w.key), ...(w.newChat ? { action: { label: t("wait.why.new"), run: onNewChat } } : w.connect === true ? { action: { label: t("cs.claude.unavail.go"), run: openConnect } } : {}) };
 
   const checkRows = isLocal ? [...messages].reverse().map(checkOf).find((r) => r !== undefined) : undefined;
   const starterKeys = isLocal ? startersOf(messages, claudeOn(checkRows)) : [];
