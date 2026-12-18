@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { allWell, checkOf, claudeOn, moreText, shownRows, starters } from "../ui/src/lib/check-card.ts";
 import type { ChatMessage } from "../ui/src/lib/chat.ts";
 import { pillOf } from "../ui/src/lib/connect-pill.ts";
-import { chooseTile, claudeOf, cockpitOpen, leadOf, localTiles, markDots, parseDetect } from "../ui/src/lib/connect-screen.ts";
+import { chooseTile, claudeOf, cockpitOpen, currentOf, currentTile, leadOf, localTiles, markDots, parseDetect } from "../ui/src/lib/connect-screen.ts";
 import type { Found } from "../ui/src/lib/connect-screen.ts";
 import { reduceRun, start, wantsKey } from "../ui/src/lib/connect-steps.ts";
 import type { Run } from "../ui/src/lib/connect-steps.ts";
@@ -213,4 +213,29 @@ test("the key page of OmniRoute is its API Manager; FreeLLMAPI and Ollama keep t
 
 test("Second Brain in Arabic is العقل الثاني", () => {
   assert.equal(ar("road.brain"), "العقل الثاني");
+});
+
+test("the assistant that answers now stays chosen, so a lazy Enter never switches away from it (board 18/12/2026)", () => {
+  const rows = [row("freellmapi", 31415, "ready"), row("omniroute", 20128, "ready", { gatewayId: "g1" })];
+  const tiles = localTiles(rows);
+  // Claude headless answered its check and is the assistant: Claude, not the ready FreeLLMAPI.
+  assert.equal(chooseTile(tiles, "headless", undefined, currentOf("claude-channels", { enabled: true, active: "g1" })), "claude");
+  assert.equal(chooseTile(tiles, "connected", undefined, "claude"), "claude");
+  // Without a current assistant the old order stands: a saved gateway that answers first.
+  assert.equal(chooseTile(tiles, "headless"), "omniroute");
+  // Claude is the choice but cannot answer yet (check not run, or sign-in): the usual order.
+  assert.equal(currentTile(tiles, "check", "claude"), undefined);
+  assert.equal(currentTile(tiles, "signin", "claude"), undefined);
+  // The active saved gateway is chosen over Claude only when the local model is the choice, and only while it is ready.
+  assert.equal(chooseTile(tiles, "headless", undefined, currentOf("local", { enabled: true, active: "g1" })), "omniroute");
+  assert.equal(currentTile(localTiles([row("omniroute", 20128, "error", { gatewayId: "g1" })]), "none", { gatewayId: "g1" }), undefined);
+  assert.equal(currentOf("local", { enabled: false, active: "g1" }), undefined);
+  assert.equal(currentOf(undefined, { enabled: true, active: "g1" }), undefined);
+  // "Start it" still wins: the tile just started stays chosen.
+  assert.equal(chooseTile(tiles, "headless", "freellmapi", "claude"), "freellmapi");
+  // The lead line and the button say "keep", in English and Arabic.
+  assert.deepEqual(leadOf(tiles, "claude", false, undefined, true), { key: "cs.lead.current", name: "Claude" });
+  assert.deepEqual(leadOf(tiles, "claude", false, "no-answer", true), { key: "cs.lead.claude.no", name: "Claude" });
+  assert.ok(en("cs.go.keep", { name: "Claude" }).includes("Continue with Claude"));
+  assert.ok(ar("cs.go.keep", { name: "Claude" }).includes("Claude") && ar("cs.go.keep") !== en("cs.go.keep"));
 });

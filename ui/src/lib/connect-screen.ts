@@ -131,11 +131,32 @@ export const claudeDot = (c: ClaudeState): Dot => (c === "headless" || c === "co
 /** Headless Claude can be started from the Claude tile. */
 export const isHeadless = (c: ClaudeState): boolean => c === "headless" || c === "check" || c === "signin";
 
-/** The tile that is chosen already: a saved gateway that answers, then one that is ready, Claude connected, one that needs a key,
- *  one with an error. Nothing found (a Claude Code that could be connected is not "found"): Ollama, which needs no key and no account. */
-export function chooseTile(tiles: readonly Tile[], claude: ClaudeState, keep?: string): string {
+/** Who answers the chat now: Claude, or the active saved gateway; undefined before a first choice. */
+export type Current = "claude" | { gatewayId: string } | undefined;
+
+/** Who answers now, from the browser's assistant choice and the saved local settings (on, and which gateway is active). Pure. */
+export function currentOf(assistant: string | undefined, local: { enabled: boolean; active?: string | undefined } | undefined): Current {
+  if (assistant === "claude-channels") return "claude";
+  if (assistant === "local" && local?.enabled === true && local.active !== undefined) return { gatewayId: local.active };
+  return undefined;
+}
+
+/** The tile of the assistant that answers now, while it still can (board 18/12/2026): Claude whose headless check answered or
+ *  that is connected, or the active saved gateway when it is ready. Undefined otherwise, so the usual order chooses. */
+export function currentTile(tiles: readonly Tile[], claude: ClaudeState, current: Current): string | undefined {
+  if (current === undefined) return undefined;
+  if (current === "claude") return claude === "headless" || claude === "connected" ? "claude" : undefined;
+  return tiles.find((t) => t.saved && t.dot === "ready" && "gatewayId" in t.aim && t.aim.gatewayId === current.gatewayId)?.id;
+}
+
+/** The tile that is chosen already: the assistant that answers now (a lazy Enter never switches away from it), then a saved
+ *  gateway that answers, one that is ready, Claude connected, one that needs a key, one with an error. Nothing found (a Claude
+ *  Code that could be connected is not "found"): Ollama, which needs no key and no account. */
+export function chooseTile(tiles: readonly Tile[], claude: ClaudeState, keep?: string, current?: Current): string {
   // After "Start it" the tile just started stays chosen once it answers, so the screen goes on to its key step by itself.
   if (keep !== undefined && tiles.some((x) => x.id === keep && x.dot !== "off")) return keep;
+  const now = currentTile(tiles, claude, current);
+  if (now !== undefined) return now;
   const first = (f: (t: Tile) => boolean): Tile | undefined => tiles.find(f);
   const hit = first((t) => t.saved && t.dot === "ready") ?? first((t) => t.dot === "ready");
   if (hit !== undefined) return hit.id;
@@ -152,10 +173,11 @@ export const DOT_WORD: Record<Dot, "cs.dot.ready" | "cs.dot.key" | "cs.dot.bad" 
 export const markDots = (tiles: readonly Tile[]): Dot[] => MAIN_KINDS.map((k) => tiles.find((t) => t.id === k)?.dot ?? "off");
 
 /** What the lead line under the title says, as a key and the name to put in it. */
-export function leadOf(tiles: readonly Tile[], chosen: string, seeking: boolean, claudeChat?: string): { key: "cs.lead.off" | "cs.lead.seek" | "cs.lead.ready" | "cs.lead.key" | "cs.lead.bad" | "cs.lead.none" | "cs.lead.claude" | "cs.lead.claude.no"; name: string } {
+export function leadOf(tiles: readonly Tile[], chosen: string, seeking: boolean, claudeChat?: string, current?: boolean): { key: "cs.lead.off" | "cs.lead.seek" | "cs.lead.ready" | "cs.lead.key" | "cs.lead.bad" | "cs.lead.none" | "cs.lead.claude" | "cs.lead.claude.no" | "cs.lead.current"; name: string } {
   if (seeking) return { key: "cs.lead.seek", name: "" };
   const t = tiles.find((x) => x.id === chosen);
   if (chosen === "claude" && claudeChat === "no-answer") return { key: "cs.lead.claude.no", name: "Claude" };
+  if (current === true) return { key: "cs.lead.current", name: chosen === "claude" ? "Claude" : t?.name ?? "" };
   if (chosen === "claude") return { key: "cs.lead.claude", name: "Claude" };
   if (t?.dot === "off" && t.install !== undefined) return { key: "cs.lead.off", name: t.name };
   if (t === undefined || t.dot === "off") return { key: "cs.lead.none", name: "Ollama" };
