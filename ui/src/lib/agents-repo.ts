@@ -9,9 +9,14 @@ export interface Access { resource: string; status: "verified" | "unverified" | 
 export interface Agent {
   key: string; name: string; platform?: string; role?: string; registered: boolean; lastSeen?: string; access: Access[]; card?: string;
 }
+export type Column = "claim" | "progress" | "done";
+export interface MissionTask { id: string; title: string; column: Column; owner?: string; review?: { cycle: number; of: number }; updated?: string; line: number }
+/** One mission kanban: `path` is the file in the repo, `name` the mission folder. */
+export interface Mission { path: string; name: string; tasks: MissionTask[] }
+
 /** An open Issue with the label needs-board; `url` is kept only when it is an Issue of the same repo. */
 export interface BoardIssue { number: number; title: string; url: string; createdAt: string; author: string }
-export interface RepoView { repo: string; state: RepoState; readAt?: string; agents: Agent[]; needsBoard: BoardIssue[] }
+export interface RepoView { repo: string; state: RepoState; readAt?: string; agents: Agent[]; needsBoard: BoardIssue[]; missions: Mission[] }
 
 const REPO = /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/;
 const STATES: readonly string[] = ["ok", "lost", "no-gh", "not-signed-in"];
@@ -42,6 +47,29 @@ function toIssues(repo: string, v: unknown): BoardIssue[] {
   });
 }
 
+const KANBAN = /^missions\/([A-Za-z0-9_-][A-Za-z0-9._-]*)\/kanban\.md$/;
+const COLUMNS: readonly string[] = ["claim", "progress", "done"];
+function toMissions(v: unknown): Mission[] {
+  return (Array.isArray(v) ? v : []).map(obj).flatMap((m): Mission[] => {
+    const path = text(m["path"]), name = path === undefined ? undefined : KANBAN.exec(path)?.[1];
+    if (path === undefined || name === undefined) return [];
+    const tasks = (Array.isArray(m["tasks"]) ? m["tasks"] : []).map(obj).flatMap((t): MissionTask[] => {
+      const id = text(t["id"]), title = text(t["title"]), column = text(t["column"]), line = t["line"], r = obj(t["review"]);
+      if (id === undefined || title === undefined || column === undefined || !COLUMNS.includes(column) || typeof line !== "number" || !Number.isInteger(line) || line < 1) return [];
+      const review = typeof r["cycle"] === "number" ? { cycle: r["cycle"], of: typeof r["of"] === "number" ? r["of"] : 3 } : undefined;
+      return [{ id, title, column: column as Column, line, ...some("owner", text(t["owner"])), ...some("review", review), ...some("updated", text(t["updated"])) }];
+    });
+    return [{ path, name: text(m["mission"]) ?? name, tasks }];
+  });
+}
+
+/** The tasks of a mission by column, in the order of the file. */
+export const byColumn = (tasks: readonly MissionTask[]): Record<Column, MissionTask[]> =>
+  ({ claim: tasks.filter((t) => t.column === "claim"), progress: tasks.filter((t) => t.column === "progress"), done: tasks.filter((t) => t.column === "done") });
+
+/** A task whose review reached its last cycle (3/3) and is not done: it goes to the board. */
+export const escalates = (t: MissionTask): boolean => t.column !== "done" && t.review !== undefined && t.review.cycle >= t.review.of;
+
 /** The repos of an answer; anything that is not the shape is dropped, a bad repo name too. */
 export function toRepos(body: unknown): RepoView[] {
   const list = obj(body)["repos"];
@@ -49,7 +77,7 @@ export function toRepos(body: unknown): RepoView[] {
     const repo = text(r["repo"]), state = text(r["state"]);
     if (repo === undefined || !REPO.test(repo) || state === undefined || !STATES.includes(state)) return [];
     const agents = (Array.isArray(r["agents"]) ? r["agents"] : []).flatMap((a) => toAgent(a) ?? []);
-    return [{ repo, state: state as RepoState, agents, needsBoard: toIssues(repo, r["needsBoard"]), ...some("readAt", text(r["readAt"])) }];
+    return [{ repo, state: state as RepoState, agents, needsBoard: toIssues(repo, r["needsBoard"]), missions: toMissions(r["missions"]), ...some("readAt", text(r["readAt"])) }];
   });
 }
 

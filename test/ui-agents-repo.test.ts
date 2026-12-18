@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { day, fileUrl, hasRepos, toRepos } from "../ui/src/lib/agents-repo.ts";
+import { byColumn, day, escalates, fileUrl, hasRepos, toRepos } from "../ui/src/lib/agents-repo.ts";
 import type { Sitrep } from "../ui/src/lib/api.ts";
 import { boardWait, toAsks, waitingCount } from "../ui/src/lib/needs.ts";
 
@@ -44,4 +44,19 @@ test("needs-board Issues become asks with a wait; an Issue link of another repo 
   assert.deepEqual([ask?.key, ask?.reason, ask?.where, ask?.board?.author], ["b:own/agents#7", "board-issue", "own/agents#7", "bot"]);
   assert.equal(boardWait(ask!, Date.parse("2026-12-18T08:30:00.000Z")), 1_800_000);
   assert.deepEqual([waitingCount(s, [], repos), waitingCount(s, []), toAsks(s).length], [1, 0, 0], "without the repos nothing changes: the phone, the assistant and the alerts");
+});
+
+test("missions: tasks by column in file order, 3/3 escalates unless done, bad paths are dropped", () => {
+  const task = (id: string, column: string, line: number, review?: object) => ({ id, title: id, column, line, ...(review === undefined ? {} : { review }) });
+  const repos = toRepos({ repos: [{ repo: "own/agents", state: "ok", agents: [], missions: [
+    { path: "missions/m1/kanban.md", mission: "Launch", tasks: [task("T-01", "claim", 5), task("T-02", "progress", 9, { cycle: 3, of: 3 }), task("T-03", "done", 14, { cycle: 3, of: 3 }), task("T-04", "progress", 20, { cycle: 1 }), task("T-05", "later", 30), task("T-06", "claim", 0)] },
+    { path: "../x/kanban.md", tasks: [] },
+  ] }] });
+  const [m, ...rest] = repos[0]!.missions;
+  assert.equal(rest.length, 0);
+  assert.equal(m?.name, "Launch");
+  const cols = byColumn(m!.tasks);
+  assert.deepEqual([cols.claim, cols.progress, cols.done].map((c) => c.map((t) => t.id)), [["T-01"], ["T-02", "T-04"], ["T-03"]]);
+  assert.deepEqual(m!.tasks.map(escalates), [false, true, false, false], "3/3 escalates; done does not; 1 of the default 3 does not");
+  assert.equal(fileUrl("own/agents", m!.path, 9), "https://github.com/own/agents/blob/HEAD/missions/m1/kanban.md#L9");
 });

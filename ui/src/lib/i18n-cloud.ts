@@ -1,4 +1,4 @@
-// Words for the cloud agents and the needs-board Issues of the shared agents repos (P5-056, P5-055), English and Arabic.
+// Words for the cloud agents, the needs-board Issues and the missions of the shared agents repos (P5-056, P5-055, P5-057), English and Arabic.
 export const cloudEn = {
   "cloud.title": "Cloud agents",
   "cloud.hint": "From your shared agents repo, read only. ZenArch keeps nothing of it on disk.",
@@ -29,6 +29,19 @@ export const cloudEn = {
   "needs.board.where": "Answer it on GitHub. ZenArch cannot answer it for you and keeps nothing of it.",
   "why.issue": "An Issue with the needs-board label has been open for {d}.",
   "why.issueNow": "An Issue with the needs-board label is open.",
+  "mission.title": "Missions",
+  "mission.file": "Open the kanban on GitHub",
+  "mission.col.claim": "To claim",
+  "mission.col.progress": "In progress",
+  "mission.col.done": "Done",
+  "mission.empty": "None",
+  "mission.noTasks": "No task in this mission.",
+  "mission.owner": "Owner: {who}",
+  "mission.noOwner": "No owner yet",
+  "mission.review": "Review {n}/{of}",
+  "mission.escalate": "Review {n}/{of}: send it to the board",
+  "mission.updated": "Updated {date}",
+  "mission.open": "Open {id} on GitHub",
 } as const;
 
 export const cloudAr: Record<keyof typeof cloudEn, string> = {
@@ -61,4 +74,17 @@ export const cloudAr: Record<keyof typeof cloudEn, string> = {
   "needs.board.where": "أجب عنها على GitHub. لا يستطيع ZenArch الإجابة عنك ولا يحتفظ بشيء منها.",
   "why.issue": "مسألة بوسم needs-board مفتوحة منذ {d}.",
   "why.issueNow": "مسألة بوسم needs-board مفتوحة.",
+  "mission.title": "المهام",
+  "mission.file": "افتح لوحة المهام على GitHub",
+  "mission.col.claim": "بانتظار من يتولاها",
+  "mission.col.progress": "قيد التنفيذ",
+  "mission.col.done": "منجزة",
+  "mission.empty": "لا شيء",
+  "mission.noTasks": "لا مهمة في هذه المهمة الكبرى بعد.",
+  "mission.owner": "المسؤول: {who}",
+  "mission.noOwner": "بلا مسؤول بعد",
+  "mission.review": "المراجعة {n}/{of}",
+  "mission.escalate": "المراجعة {n}/{of}: ارفعها إلى المجلس",
+  "mission.updated": "حُدِّثت {date}",
+  "mission.open": "افتح {id} على GitHub",
 };
