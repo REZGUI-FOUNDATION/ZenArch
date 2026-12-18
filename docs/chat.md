@@ -24,13 +24,13 @@ Claude Code channels are switched off server-side for some accounts ("Channels a
 
 **Plans.** With Claude as the assistant, a plan is one headless run with no tool (`--tools ""`), one turn and no session kept ([plans.md](plans.md)).
 
-**Errors, one button each.**
+**Errors, one button each.** They show inside the chat they belong to: ZEN-CLAUDE-03, 04 and 05 are no notice on every page (they stay in the problem list of the Health page). The code and Claude's own words are under **Details**.
 
 | Code | Meaning | Button |
 |---|---|---|
 | ZEN-CLAUDE-01 | Claude Code is not installed | how to set up Claude |
 | ZEN-CLAUDE-02 | not signed in (read from Claude's own result, "Not logged in", never from a credential file) | how to set up Claude |
-| ZEN-CLAUDE-03 | your plan is used up for now ("You've hit your ... limit") | none: Claude says when it resets |
+| ZEN-CLAUDE-03 | your plan is used up for now ("You've hit your ... limit") | "Try again at HH:MM" when Claude's words give the reset time ("resets 3:45pm"; a named time zone other than this PC's gives no time), waiting until then; else Try again |
 | ZEN-CLAUDE-04 | the run failed for another reason; Details show Claude's own words | Try again |
 | ZEN-CLAUDE-05 | Claude printed nothing for 5 minutes (any line counts, a subagent's too; the clock stands still while a permission card of the run is open), or worked past the ceiling of 60 minutes: the process tree was ended | Try again |
 

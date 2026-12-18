@@ -204,7 +204,7 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
         </p>
       ) : !capable && <p id="cmdbar-note" className="mt-1 px-1 text-xs text-stone">{reason}</p>}
       {error !== undefined && <p role="alert" className="mt-1 px-1 text-xs text-torii">{error}</p>}
-      {isLocal && local.error !== undefined && <ChatError t={t} code={local.errorCode} raw={local.error} onRetry={retry} />}
+      {isLocal && local.error !== undefined && <ChatError key={local.error} t={t} lang={lang} code={local.errorCode} raw={local.error} onRetry={retry} />}
       </div>
     </div>
   );
