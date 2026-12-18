@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { day, fileUrl, hasRepos, toRepos } from "../ui/src/lib/agents-repo.ts";
+import type { Sitrep } from "../ui/src/lib/api.ts";
+import { boardWait, toAsks, waitingCount } from "../ui/src/lib/needs.ts";
 
 const body = { repos: [
   { repo: "own/agents", state: "ok", readAt: "2026-12-18T10:00:00.000Z", agents: [
@@ -30,4 +32,16 @@ test("cloud agents: links are built here, a missing list shows nothing, a day is
   assert.match(day("2026-12-18", "en"), /^(18 Dec|Dec 18),? 2026$/);
   assert.equal(day("soon", "en"), "soon");
   assert.deepEqual(toRepos("x"), []);
+});
+
+test("needs-board Issues become asks with a wait; an Issue link of another repo is dropped; the count follows", () => {
+  const issue = (number: number, url: string) => ({ number, title: `T${number}`, url, createdAt: "2026-12-18T08:00:00.000Z", author: "bot" });
+  const repos = toRepos({ repos: [{ repo: "own/agents", state: "ok", agents: [], needsBoard: [issue(7, "https://github.com/own/agents/issues/7"), issue(8, "https://evil.test/own/agents/issues/8")] }] });
+  assert.equal(repos[0]?.needsBoard.length, 1);
+  const s = { from: "a", to: "b", sessions: [], autoRuns: [], contacts: [], quota: { recorded: false, why: "t" }, needsYou: [], agents: [] } as Sitrep;
+  const [ask, ...none] = toAsks(s, repos);
+  assert.equal(none.length, 0);
+  assert.deepEqual([ask?.key, ask?.reason, ask?.where, ask?.board?.author], ["b:own/agents#7", "board-issue", "own/agents#7", "bot"]);
+  assert.equal(boardWait(ask!, Date.parse("2026-12-18T08:30:00.000Z")), 1_800_000);
+  assert.deepEqual([waitingCount(s, [], repos), waitingCount(s, []), toAsks(s).length], [1, 0, 0], "without the repos nothing changes: the phone, the assistant and the alerts");
 });

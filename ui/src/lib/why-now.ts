@@ -18,6 +18,7 @@ export function whyNow(e: Entry, t: T, lang: Lang): string {
     else if (a.reason === "elicitation") cause = since("why.question");
     else if (a.reason === "input" || a.reason === "idle-prompt") cause = since("why.input");
     else if (a.reason === "step") cause = t("why.step");
+    else if (a.reason === "board-issue") cause = d === undefined ? t("why.issueNow") : t("why.issue", { d });
     else cause = t("why.approval", { who: a.where ?? a.who });
   }
   return t("why.line", { level: t("level.decision"), cause });

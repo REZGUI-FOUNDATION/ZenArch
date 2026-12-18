@@ -1,4 +1,4 @@
-// Words for the cloud agents of the shared agents repos (P5-056), English and Arabic.
+// Words for the cloud agents and the needs-board Issues of the shared agents repos (P5-056, P5-055), English and Arabic.
 export const cloudEn = {
   "cloud.title": "Cloud agents",
   "cloud.hint": "From your shared agents repo, read only. ZenArch keeps nothing of it on disk.",
@@ -23,6 +23,12 @@ export const cloudEn = {
   "cloud.s.lostNever": "ZenArch could not read this repo yet.",
   "cloud.s.no-gh": "Install the GitHub CLI (gh), then press Refresh.",
   "cloud.s.not-signed-in": "Run gh auth login in a terminal, then press Refresh.",
+  "reason.board-issue": "Issue for the board",
+  "needs.board.by": "Opened by {author}",
+  "needs.board.open": "Open on GitHub",
+  "needs.board.where": "Answer it on GitHub. ZenArch cannot answer it for you and keeps nothing of it.",
+  "why.issue": "An Issue with the needs-board label has been open for {d}.",
+  "why.issueNow": "An Issue with the needs-board label is open.",
 } as const;
 
 export const cloudAr: Record<keyof typeof cloudEn, string> = {
@@ -49,4 +55,10 @@ export const cloudAr: Record<keyof typeof cloudEn, string> = {
   "cloud.s.lostNever": "تعذّرت قراءة هذا المستودع حتى الآن.",
   "cloud.s.no-gh": "ثبّت أداة GitHub (gh)، ثم اضغط «حدّث».",
   "cloud.s.not-signed-in": "شغّل gh auth login في الطرفية، ثم اضغط «حدّث».",
+  "reason.board-issue": "مسألة للمجلس",
+  "needs.board.by": "فتحها {author}",
+  "needs.board.open": "افتحها على GitHub",
+  "needs.board.where": "أجب عنها على GitHub. لا يستطيع ZenArch الإجابة عنك ولا يحتفظ بشيء منها.",
+  "why.issue": "مسألة بوسم needs-board مفتوحة منذ {d}.",
+  "why.issueNow": "مسألة بوسم needs-board مفتوحة.",
 };

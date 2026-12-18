@@ -9,7 +9,9 @@ export interface Access { resource: string; status: "verified" | "unverified" | 
 export interface Agent {
   key: string; name: string; platform?: string; role?: string; registered: boolean; lastSeen?: string; access: Access[]; card?: string;
 }
-export interface RepoView { repo: string; state: RepoState; readAt?: string; agents: Agent[] }
+/** An open Issue with the label needs-board; `url` is kept only when it is an Issue of the same repo. */
+export interface BoardIssue { number: number; title: string; url: string; createdAt: string; author: string }
+export interface RepoView { repo: string; state: RepoState; readAt?: string; agents: Agent[]; needsBoard: BoardIssue[] }
 
 const REPO = /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/;
 const STATES: readonly string[] = ["ok", "lost", "no-gh", "not-signed-in"];
@@ -31,6 +33,15 @@ function toAgent(v: unknown): Agent | undefined {
   return { key, name, registered, access, ...some("platform", text(card["platform"])), ...some("role", text(card["role"]) ?? text(row["role"])), ...some("lastSeen", text(card["lastSeen"])), ...some("card", text(card["path"]) ?? text(row["card"])) };
 }
 
+function toIssues(repo: string, v: unknown): BoardIssue[] {
+  return (Array.isArray(v) ? v : []).map(obj).flatMap((i): BoardIssue[] => {
+    const title = text(i["title"]), url = text(i["url"]), createdAt = text(i["createdAt"]), author = text(i["author"]);
+    const n = i["number"];
+    if (title === undefined || url === undefined || createdAt === undefined || author === undefined || typeof n !== "number" || !Number.isInteger(n)) return [];
+    return url.startsWith(`https://github.com/${repo}/issues/`) ? [{ number: n, title, url, createdAt, author }] : [];
+  });
+}
+
 /** The repos of an answer; anything that is not the shape is dropped, a bad repo name too. */
 export function toRepos(body: unknown): RepoView[] {
   const list = obj(body)["repos"];
@@ -38,7 +49,7 @@ export function toRepos(body: unknown): RepoView[] {
     const repo = text(r["repo"]), state = text(r["state"]);
     if (repo === undefined || !REPO.test(repo) || state === undefined || !STATES.includes(state)) return [];
     const agents = (Array.isArray(r["agents"]) ? r["agents"] : []).flatMap((a) => toAgent(a) ?? []);
-    return [{ repo, state: state as RepoState, agents, ...some("readAt", text(r["readAt"])) }];
+    return [{ repo, state: state as RepoState, agents, needsBoard: toIssues(repo, r["needsBoard"]), ...some("readAt", text(r["readAt"])) }];
   });
 }
 
