@@ -10,6 +10,8 @@ export interface Metric {
   value: number | null;
   unit: "ms" | "share" | "per-task";
   counted?: number;
+  /** Repair success only: incidents where ZenArch only told the human (no try), shown apart. */
+  told?: number;
 }
 export interface Metrics { v: 1; at: string; min: number; metrics: Metric[] }
 
@@ -49,6 +51,8 @@ export function valueWords(m: Metric, t: T): string {
 export function casesWords(m: Metric, t: T): string {
   if (m.state === "not-available" || (m.state === "not-run" && m.cases === 0)) return "";
   // Unknown time is a share of time, not "X of Y cases": each case is one session.
-  const cases = t(m.id === "unknown-time" ? "metrics.sessions" : "metrics.cases", { n: m.cases });
+  const cases = t(m.id === "unknown-time" ? "metrics.sessions" : m.id === "repair-success" ? "metrics.tried" : "metrics.cases", { n: m.cases });
+  const told = m.told !== undefined && m.told > 0 ? ` · ${t("metrics.told", { n: m.told })}` : "";
+  if (m.id === "repair-success") return (m.state === "ok" && m.counted !== undefined ? t("metrics.ofTried", { counted: m.counted, cases: m.cases }) : cases) + told;
   return m.state === "ok" && m.unit === "share" && m.counted !== undefined ? `${t("metrics.of", { counted: m.counted, cases: m.cases })} · ${cases}` : cases;
 }

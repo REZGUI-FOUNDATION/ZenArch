@@ -9,12 +9,13 @@ import path from "node:path";
 import { describe, it } from "node:test";
 
 import { AuditLog } from "../src/core/audit.ts";
+import { Journal } from "../src/core/journal.ts";
 import { appendOutbox } from "../src/core/chat.ts";
 import { runMetrics, metricsTable, valueText } from "../src/cli/metrics.ts";
 import { buildMetrics, firstReply, guardTests, humanHelp, median, MIN_CASES, QUIET_LIMIT_MS, repairSuccess, unknownTime, verifiedSuccess } from "../src/core/metrics.ts";
 import { QUIET_MS } from "../src/core/register.ts";
 import type { MetricsInput, TaskFact } from "../src/core/metrics.ts";
-import { gatherMetrics, GUARD_RESULT, readMetrics } from "../src/core/metrics-read.ts";
+import { gatherMetrics, GUARD_RESULT, readMetrics, sessionSignals } from "../src/core/metrics-read.ts";
 import { writeReceipt } from "../src/core/receipts.ts";
 import { writeIncident } from "../src/core/repair/incident.ts";
 import { createTask, moveTask } from "../src/core/tasks.ts";
@@ -54,14 +55,24 @@ describe("the sums (pure)", () => {
     assert.equal(humanHelp([], 4, 1).value, null);
   });
 
-  it("repair success is the share of incidents that ended sound", () => {
-    const m = repairSuccess([{ sound: true }, { sound: true }, { sound: false }, { sound: true }, { sound: false }]);
-    assert.deepEqual([m.state, m.cases, m.counted, m.value], ["ok", 5, 3, 0.6]);
+  it("repair success is the share of tried repairs that worked; tell-only incidents are apart, never failures", () => {
+    const m = repairSuccess([{ sound: true, tried: true }, { sound: true, tried: true }, { sound: false, tried: true }, { sound: true, tried: true }, { sound: false, tried: true }]);
+    assert.deepEqual([m.state, m.cases, m.counted, m.value, m.told], ["ok", 5, 3, 0.6, 0]);
+    // The audit's case: 13 incidents, 1 tried and repaired, 6 only told (and 6 more tried and failed, to reach 7 tries).
+    const told = Array.from({ length: 6 }, () => ({ sound: false, tried: false }));
+    const audit = repairSuccess([{ sound: true, tried: true }, ...Array.from({ length: 6 }, () => ({ sound: false, tried: true })), ...told]);
+    assert.deepEqual([audit.cases, audit.counted, audit.told], [7, 1, 6]);
+    assert.ok(Math.abs(audit.value! - 1 / 7) < 1e-9);
+    assert.match(valueText(audit), /^14 % \(1 of 7 tried; 6 only told\)$/);
+    const onlyTold = repairSuccess(told);
+    assert.deepEqual([onlyTold.state, onlyTold.cases, onlyTold.told], ["not-enough", 0, 6]);
+    assert.match(valueText(onlyTold), /6 only told/);
+    assert.equal(repairSuccess([{ sound: true, tried: false }]).counted, 0, "a part that came back by itself is no repair");
   });
 
   it("under five cases every number says not enough yet, with its count and no value", () => {
     assert.equal(MIN_CASES, 5);
-    for (const m of [verifiedSuccess(many(4)), humanHelp(many(4), 9, 9), repairSuccess(Array.from({ length: 4 }, () => ({ sound: true }))), firstReply([T(0)], [T(1)]), guardTests({ tried: 4, refused: 4 })]) {
+    for (const m of [verifiedSuccess(many(4)), humanHelp(many(4), 9, 9), repairSuccess(Array.from({ length: 4 }, () => ({ sound: true, tried: true }))), firstReply([T(0)], [T(1)]), guardTests({ tried: 4, refused: 4 })]) {
       assert.equal(m.state, "not-enough");
       assert.equal(m.value, null);
     }
@@ -69,13 +80,13 @@ describe("the sums (pure)", () => {
     assert.equal(verifiedSuccess([]).cases, 0);
   });
 
-  it("the unknown time: silence past the quiet limit counts, an ended session stops counting", () => {
+  it("the unknown time: silence past the quiet limit counts, an ended session stops counting, an open one stops at its last signal + the quiet limit", () => {
     const Q = QUIET_LIMIT_MS;
     const now = new Date(Date.parse(T(0)) + 4 * 60 * 60_000);
     const iso = (ms: number) => new Date(Date.parse(T(0)) + ms).toISOString();
     // 60 min of steady signals, then 45 min of silence, then signals until it ends: 30 unknown minutes of 120.
     const steady = { times: [0, 10, 20, 30, 40, 50, 60, 105, 110, 120].map((m) => iso(m * 60_000)), ended: true };
-    // One signal, no end, silence to now (4 h): all but the quiet limit is unknown.
+    // One signal, no end, silence to now (4 h): counted only up to the quiet limit, so nothing of it is unknown.
     const silent = { times: [iso(0)], ended: false };
     const one = unknownTime([steady], now, Q);
     assert.equal(one.cases, 1);
@@ -84,7 +95,14 @@ describe("the sums (pure)", () => {
     assert.deepEqual([five.state, five.cases], ["ok", 5]);
     assert.ok(Math.abs(five.value! - 30 / 120) < 1e-9);
     const mixed = unknownTime([steady, steady, steady, steady, silent], now, Q);
-    assert.ok(Math.abs(mixed.value! - (4 * 30 + (240 - 15)) / (4 * 120 + 240)) < 1e-9);
+    assert.ok(Math.abs(mixed.value! - (4 * 30) / (4 * 120 + 15)) < 1e-9);
+    // The same 45 minutes, but after a stop: the session waited for the human, so that time is known.
+    const waited = { ...steady, waits: [iso(60 * 60_000)] };
+    assert.equal(unknownTime([waited, waited, waited, waited, waited], now, Q).value, 0);
+    // An open session whose last signal is 5 minutes old counts only those 5 minutes after it.
+    const recent = { times: [iso(0), iso(235 * 60_000)], ended: false };
+    const r = unknownTime([recent, recent, recent, recent, recent], now, Q);
+    assert.ok(Math.abs(r.value! - (235 - 15) / 240) < 1e-9);
     assert.equal(unknownTime([], now, Q).state, "not-enough");
     assert.equal(guardTests(undefined).state, "not-run");
     const g = guardTests({ tried: 40, refused: 39 });
@@ -140,11 +158,31 @@ describe("the data home", () => {
     assert.deepEqual(g.connects, [T(10)]);
     assert.deepEqual([g.decisions, g.sendBacks], [1, 1]);
     assert.deepEqual(g.tasks.map((t) => [t.done, t.noEvidence, t.proof]).sort(), [[true, false, true], [true, true, false]]);
-    assert.deepEqual(g.incidents, [{ incident: "inc-00000001", sound: true }, { incident: "inc-00000002", sound: false }]);
+    assert.deepEqual(g.incidents, [{ incident: "inc-00000001", sound: true, tried: true }, { incident: "inc-00000002", sound: false, tried: false }]);
     assert.deepEqual(g.guard, { tried: 12, refused: 12 });
     const v = readMetrics(home);
     assert.equal(v.metrics.find((m) => m.id === "guard-tests")!.value, 1);
     assert.equal(v.metrics.find((m) => m.id === "verified-success")!.state, "not-enough");
+  }));
+
+  it("a session waits for the human from a stop until it works again; a late subagent end changes nothing", withHome((home) => {
+    const journal = new Journal(home);
+    const hook = (event: string, min: number) => journal.append(`hook.${event.toLowerCase()}`, { hook_event_name: event, session_id: "s1" }, { source: "claude-code", at: new Date(Date.parse(T(0)) + min * 60_000) });
+    hook("SessionStart", 0);
+    hook("UserPromptSubmit", 1);
+    hook("PreToolUse", 2);
+    hook("Stop", 3);
+    hook("SubagentStop", 4); // a background subagent ends after the main agent stopped: still waiting
+    hook("UserPromptSubmit", 64); // the human came back an hour later
+    hook("PostToolUse", 65);
+    hook("PreToolUse", 100); // 35 minutes of silence while working: unknown
+    hook("SessionEnd", 101);
+    const [s] = sessionSignals(home);
+    const at = (min: number) => new Date(Date.parse(T(0)) + min * 60_000).toISOString();
+    assert.deepEqual(s!.waits, [at(0), at(3), at(4), at(101)]);
+    assert.equal(s!.ended, true);
+    const m = unknownTime([s!, s!, s!, s!, s!], new Date(at(200)), QUIET_LIMIT_MS);
+    assert.ok(Math.abs(m.value! - (35 - 15) / 101) < 1e-9, "only the silence while working is unknown");
   }));
 
   it("a damaged guard result or incident line is ignored, not shown as a number", withHome((home) => {
@@ -203,7 +241,7 @@ describe("the doors", () => {
   it("the words: seconds, per task, percent with its count, and the singular", () => {
     assert.equal(valueText({ id: "first-reply", state: "ok", cases: 6, value: 7500, unit: "ms" }), "7.5 s (6 cases)");
     assert.equal(valueText({ id: "human-help", state: "ok", cases: 5, value: 2, unit: "per-task", counted: 10 }), "2.00 per task (5 cases)");
-    assert.equal(valueText({ id: "repair-success", state: "ok", cases: 5, value: 0.6, unit: "share", counted: 3 }), "60 % (3 of 5 cases)");
+    assert.equal(valueText({ id: "repair-success", state: "ok", cases: 5, value: 0.6, unit: "share", counted: 3 }), "60 % (3 of 5 tried)");
     assert.match(valueText({ id: "repair-success", state: "not-enough", cases: 1, value: null, unit: "share" }), /\(1 case, needs 5\)/);
     assert.equal(metricsTable(buildMetrics({ connects: [], replies: [], tasks: [], decisions: 0, sendBacks: 0, incidents: [], guard: undefined, sessions: [] })).split("\n").length, 6);
   });
@@ -217,6 +255,6 @@ describe("the words of unknown time (board 18/12/2026)", () => {
   it("a share of session time over sessions, never \"0 of N cases\"", () => {
     const text = valueText({ id: "unknown-time", state: "ok", cases: 142, value: 0.98, unit: "share" });
     assert.equal(text, "98 % of session time is unknown, over 142 sessions");
-    assert.equal(valueText({ id: "repair-success", state: "ok", cases: 6, value: 0.5, unit: "share", counted: 3 }), "50 % (3 of 6 cases)");
+    assert.equal(valueText({ id: "repair-success", state: "ok", cases: 6, value: 0.5, unit: "share", counted: 3 }), "50 % (3 of 6 tried)");
   });
 });
