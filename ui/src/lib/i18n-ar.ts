@@ -222,7 +222,7 @@ export const ar: Record<Key, string> = {
   "nav.label": "الأقسام",
   "level.label": "مستوى العرض",
   "settings.onPc": "بقية الإعدادات على الحاسوب. يعرض هذا الهاتف ما يستطيع استعماله.",
-  "settings.local": "تُحفظ في هذا المتصفح فقط. لا يُرسل شيء إلى أي مكان.",
+  "settings.local": "قسم «عام» يُحفظ في هذا المتصفح، وباقي الأقسام يحفظها ZenArch على هذا الحاسوب.",
   "settings.language": "اللغة",
   "settings.browser": "لغة المتصفح",
   "settings.theme": "السمة",
