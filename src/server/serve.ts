@@ -71,6 +71,7 @@ import { healthRoute, healthView } from "./health-route.ts";
 import { SharedRepairs } from "../core/repair/shared-load.ts";
 import { shareRoute } from "./share-route.ts";
 import { AutoShare, closeCutSendings } from "../core/repair/share-gh.ts";
+import type { Gh } from "../core/repair/share-gh.ts";
 import { learnedRemedies } from "../core/repair/learned.ts";
 import { UnknownFaults } from "../core/repair/unknown.ts";
 import { unknownRoute } from "./unknown-route.ts";
@@ -128,6 +129,8 @@ export interface ServeOptions {
   currentVersion?: string;
   /** False: no adapter and no channel, the "start without plugins" of the safe page (P6-094). Default true. */
   plugins?: boolean;
+  /** Another `gh` for the agents-repo plugin; tests only (P5-058). */
+  agentsRepoGh?: Gh;
   /** The guardian that watches this server (P6-093); after an update it makes the new start, not this process. */
   guardian?: Watched & { renew(port: number): Promise<void>; onRecorded?(fn: () => void): void };
 }
@@ -170,7 +173,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   // The address a tool was connected at from the + button (P6-144) is used at the next start too.
   const savedAt = readTools(options.home).addresses;
   const toolAt = new Map<string, string>();
-  const agentsRepo = createAgentsRepoPlugin({ home: options.home });
+  const agentsRepo = createAgentsRepoPlugin({ home: options.home, ...(options.agentsRepoGh === undefined ? {} : { gh: options.agentsRepoGh }) });
   if (plugins) {
     registry.register(agentsRepo);
     await registry.enable("agents-repo");
