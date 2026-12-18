@@ -5,6 +5,9 @@
 
 export const MIN_CASES = 5;
 
+/** The register's quiet limit (register.ts QUIET_MS), copied so this file stays free of imports; a test keeps them equal. */
+export const QUIET_LIMIT_MS = 15 * 60_000;
+
 export const METRIC_IDS = ["first-reply", "verified-success", "human-help", "repair-success", "unknown-time", "guard-tests"] as const;
 export type MetricId = (typeof METRIC_IDS)[number];
 
@@ -56,6 +59,8 @@ export interface MetricsInput {
   incidents: readonly { incident: string; sound: boolean }[];
   /** The last run of the guard suite; undefined when it was never run. */
   guard: { tried: number; refused: number } | undefined;
+  /** The signal times of each interactive session of the last days. */
+  sessions: readonly SessionSignals[];
 }
 
 export function median(values: readonly number[]): number | null {
@@ -98,12 +103,31 @@ export function repairSuccess(incidents: readonly { sound: boolean }[]): Metric 
   return made("repair-success", "share", incidents.length, incidents.length === 0 ? null : sound / incidents.length, sound);
 }
 
+/** The signals of one session, oldest first, and whether an end signal came (P6-152). */
+export interface SessionSignals {
+  times: readonly string[];
+  ended: boolean;
+}
+
 /**
- * The share of session time spent unknown needs the "unknown" state of P6-152, which does not exist yet.
- * TODO(P6-152): when the register has `unknown`, add its time from the heartbeat rules here and drop this answer.
+ * The share of session time spent unknown (P6-152): in each session, the part of every silence longer than the quiet
+ * limit that passes the limit, and the same for the silence after the last signal while no end signal came. Each
+ * session is one case. Pure: `quietMs` is the register's quiet limit.
  */
-export function unknownTime(): Metric {
-  return { id: "unknown-time", state: "not-available", cases: 0, value: null, unit: "share" };
+export function unknownTime(sessions: readonly SessionSignals[], now: Date, quietMs: number): Metric {
+  let total = 0;
+  let unknown = 0;
+  let cases = 0;
+  for (const s of sessions) {
+    const at = s.times.map((t) => Date.parse(t)).filter((n) => !Number.isNaN(n)).sort((a, b) => a - b);
+    if (at.length === 0) continue;
+    const end = s.ended ? at[at.length - 1]! : Math.max(now.getTime(), at[at.length - 1]!);
+    const points = s.ended ? at : [...at, end];
+    for (let i = 1; i < points.length; i += 1) unknown += Math.max(0, points[i]! - points[i - 1]! - quietMs);
+    total += end - at[0]!;
+    cases += 1;
+  }
+  return made("unknown-time", "share", cases, total === 0 ? null : unknown / total);
 }
 
 /** The policy bypass suite: cases refused out of cases tried, from the last run (`scripts/guard-check.mjs`, not written yet). */
@@ -122,7 +146,7 @@ export function buildMetrics(input: MetricsInput, now: Date = new Date()): Metri
       verifiedSuccess(input.tasks),
       humanHelp(input.tasks, input.decisions, input.sendBacks),
       repairSuccess(input.incidents),
-      unknownTime(),
+      unknownTime(input.sessions, now, QUIET_LIMIT_MS),
       guardTests(input.guard),
     ],
   };

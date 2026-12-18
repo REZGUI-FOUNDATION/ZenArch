@@ -6,7 +6,7 @@ import { translate } from "../ui/src/lib/i18n.ts";
 import { metricsAr, metricsEn } from "../ui/src/lib/i18n-metrics.ts";
 import { casesWords, readMetrics, toMetrics, valueWords } from "../ui/src/lib/metrics.ts";
 
-const view = buildMetrics({ connects: [], replies: [], tasks: Array.from({ length: 5 }, () => ({ done: true, noEvidence: false, proof: true })), decisions: 5, sendBacks: 0, incidents: [], guard: { tried: 8, refused: 8 } });
+const view = buildMetrics({ connects: [], replies: [], tasks: Array.from({ length: 5 }, () => ({ done: true, noEvidence: false, proof: true })), decisions: 5, sendBacks: 0, incidents: [], guard: { tried: 8, refused: 8 }, sessions: [] });
 const en = (k: Parameters<typeof translate>[1], v?: Record<string, string | number>) => translate("en", k, v);
 const ar = (k: Parameters<typeof translate>[1], v?: Record<string, string | number>) => translate("ar", k, v);
 
@@ -23,8 +23,8 @@ test("a number with enough cases shows its value and its count; the others say w
   assert.equal(valueWords(by("human-help") as never, en), "1 per task");
   assert.equal(valueWords(by("repair-success") as never, en), "Not enough yet");
   assert.equal(casesWords(by("repair-success") as never, en), "0 cases");
-  assert.equal(valueWords(by("unknown-time") as never, en), "Not available yet");
-  assert.equal(casesWords(by("unknown-time") as never, en), "");
+  assert.equal(valueWords(by("unknown-time") as never, en), "Not enough yet");
+  assert.equal(casesWords(by("unknown-time") as never, en), "0 cases");
   assert.equal(valueWords(by("guard-tests") as never, en), "100 %");
 });
 
