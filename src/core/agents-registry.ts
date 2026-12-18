@@ -25,14 +25,14 @@ function validDate(s: string): boolean {
   const d = new Date(`${s}T00:00:00Z`);
   return /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(+d) && d.toISOString().startsWith(s);
 }
-const cell = (s: string | undefined): string | undefined => (s && s.trim() !== "" ? s.trim() : undefined);
+export const cell = (s: string | undefined): string | undefined => (s && s.trim() !== "" ? s.trim() : undefined);
 function cells(line: string): string[] | undefined {
   const t = line.trim();
   return !t.startsWith("|") ? undefined : t.replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
 }
 const isSeparator = (c: string[]): boolean => c.length > 0 && c.every((x) => /^:?-{2,}:?$/.test(x));
 /** First table whose header has `first`; rows with another cell count are skipped. */
-function table(lines: string[], first: string): { head: string[]; rows: string[][] } | undefined {
+export function table(lines: string[], first: string): { head: string[]; rows: string[][] } | undefined {
   for (let i = 0; i < lines.length; i++) {
     const head = cells(lines[i]!)?.map((h) => h.toLowerCase());
     if (!head || !head.includes(first)) continue;
