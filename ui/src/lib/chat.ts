@@ -48,6 +48,24 @@ export function parseLive(text: string): string[] | undefined {
   return Array.isArray(live) && live.every((x) => typeof x === "string") ? (live as string[]) : undefined;
 }
 
+/** The state of each live session from GET /api/chat (chat-ready.ts): "ready" and "busy" can answer. Empty for an old server. */
+export function parseStates(text: string): Record<string, string> {
+  const s = json(text)?.["states"];
+  if (typeof s !== "object" || s === null) return {};
+  return Object.fromEntries(Object.entries(s).filter(([, v]) => typeof v === "string")) as Record<string, string>;
+}
+
+/** True when a session proved with a round trip that Claude answers in it. */
+export const canAnswer = (state: string | undefined): boolean => state === "ready" || state === "busy";
+
+/** The sessions that can answer. An old server that sends no states: every live session. */
+export function parseReady(text: string): string[] | undefined {
+  const live = parseLive(text);
+  if (live === undefined) return undefined;
+  const states = parseStates(text);
+  return Object.keys(states).length === 0 && live.length > 0 ? live : live.filter((id) => canAnswer(states[id]));
+}
+
 /** The conversation of one session, oldest first, from the body of GET /api/chat?session=. */
 export function parseConversation(text: string): { live: boolean; cwd: string | null; branch: string | null; line: SessionLine | undefined; messages: ChatMessage[] } | undefined {
   const v = json(text);

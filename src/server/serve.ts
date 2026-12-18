@@ -22,6 +22,7 @@ import { PairingBook } from "../core/pairing.ts";
 import { startRecurring } from "../core/recurring.ts";
 import { startBudgetStops } from "../core/budget-stop.ts";
 import { quotaCell } from "../core/sitrep.ts";
+import { startChatProbe } from "./chat-probe.ts";
 import { startSecretsAudit } from "../core/secrets-audit.ts";
 import { readRateLimits, recordsSince } from "./source.ts";
 import { keepCopies } from "../core/control-copies.ts";
@@ -257,6 +258,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   const recurring = startRecurring(options.home, (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
   // Files an agent wrote with a secret in them (P4-060): one audit entry per journal line, once a minute.
   const pushes = startPushWatch(options.home);
+  const chatProbe = startChatProbe(options.home);
   const budgets = startBudgetStops(options.home, (e) => schedulerAudit.append({ actor: "zenarch", ...e }), () => fiveHour(options.home));
   const secrets = startSecretsAudit(options.home, (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
   const port = options.port;
@@ -270,7 +272,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   // Plans (P7-094): the runner ticks accepted plans; each step is made and handed off through requestAction.
   // A step for "any" agent goes to the best live agent for its role by track record (P6-153); none leaves it to a new session.
   const pickAgent = (step: { role?: string }): string | undefined => step.role === undefined ? undefined : bestFor(step.role, registerView(options.home, new Date(), settingsFile).agents)?.id;
-  const planner: PlanRunner = startPlanRunner(options.home, realPorts(options.home, { ctx: { handlers: { ...HANDLERS, "task.handoff": handoffHandlerWithLaunch(defaultHandoffDeps()) } }, pickAgent, records: () => recordsSince(options.home, new Date(Date.now() - 24 * 3600_000), new Date()) }), { changed: () => stream.plansChanged() });
+  const planner: PlanRunner = startPlanRunner(options.home, realPorts(options.home, { ctx: { handlers: { ...HANDLERS, "task.handoff": handoffHandlerWithLaunch(defaultHandoffDeps(options.home)) } }, pickAgent, records: () => recordsSince(options.home, new Date(Date.now() - 24 * 3600_000), new Date()) }), { changed: () => stream.plansChanged() });
   routes.push(planRoute(options.home, { register: () => registerView(options.home, new Date(), settingsFile).agents.map((a) => ({ id: a.id, name: a.name, mayLead: a.mayLead, ended: a.ended })), kick: planner.kick, changed: () => stream.plansChanged() }));
   let restart = (): void => undefined;
   const current = options.currentVersion;
@@ -332,6 +334,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
       recurring.stop();
       secrets.stop();
       pushes.stop();
+      chatProbe.stop();
       budgets.stop();
       planner.stop();
       planner.stop();

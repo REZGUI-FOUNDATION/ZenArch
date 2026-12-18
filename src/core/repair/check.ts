@@ -8,7 +8,7 @@ import { redact } from "../../sensors/secrets.mjs";
 import { CHECKS } from "./checks.ts";
 import { LiveParts } from "./live.ts";
 
-export const AREAS = ["disk", "audit", "control", "index", "sensors", "plugin", "adapter"] as const;
+export const AREAS = ["disk", "audit", "control", "index", "sensors", "plugin", "adapter", "model"] as const;
 export type Area = (typeof AREAS)[number];
 export type CheckState = "ok" | "weak" | "broken";
 
@@ -17,6 +17,7 @@ export const SYMPTOMS = [
   "disk-low", "disk-full", "audit-tail-damaged", "audit-clock-back", "document-damaged", "index-unreadable",
   "sensors-missing", "sensors-partial", "sensors-moved", "sensors-other-copy", "sensors-silent", "settings-unreadable",
   "plugin-stopped", "adapter-silent", "check-failed", "check-slow",
+  "model-none", // no model can answer: no Claude chat proved itself and no gateway answered (18/12/2026)
   "server-stopped", "server-frozen", // named by the guardian (P6-093), not by a check: a dead server checks nothing
 ] as const;
 export type Symptom = (typeof SYMPTOMS)[number];
@@ -62,12 +63,12 @@ export const item = (name: string): string => name.toLowerCase().replace(/[^a-z0
 
 export class Health {
   readonly #ctx: CheckContext;
-  readonly #checks: Record<Area, Check>;
+  readonly #checks: Partial<Record<Area, Check>>;
   readonly #limitMs: number;
   readonly #states = new Map<string, PartState>();
   #running: Promise<unknown> = Promise.resolve();
 
-  constructor(ctx: CheckContext, checks: Record<Area, Check> = CHECKS, limitMs: number = CHECK_LIMIT_MS) {
+  constructor(ctx: CheckContext, checks: Partial<Record<Area, Check>> = CHECKS, limitMs: number = CHECK_LIMIT_MS) {
     this.#ctx = ctx;
     this.#checks = checks;
     this.#limitMs = limitMs;
@@ -97,7 +98,7 @@ export class Health {
       timer = setTimeout(() => resolve([{ part: area, state: "weak", symptom: "check-slow", evidence: { limitMs: this.#limitMs } }]), this.#limitMs);
     });
     try {
-      return await Promise.race([Promise.resolve(this.#checks[area](this.#ctx)), slow]);
+      return await Promise.race([Promise.resolve((this.#checks[area] ?? ((): Finding[] => []))(this.#ctx)), slow]);
     } catch (e) {
       // The code of the error only: its message can hold a path.
       return [{ part: area, state: "weak", symptom: "check-failed", evidence: { code: String((e as NodeJS.ErrnoException)?.code ?? "error") } }];

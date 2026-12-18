@@ -3,7 +3,7 @@
 // channel, selects it and sends the message. Same server routes and checks as New chat (#162).
 import { useCallback, useRef, useState } from "react";
 import { readChoice } from "../lib/claude-choice.ts";
-import { parseLive, sendChat } from "../lib/chat.ts";
+import { parseReady, sendChat } from "../lib/chat.ts";
 import { folderBase, getLaunchInfo, launchChat, newSessionId, pickFolder, WAIT_MAX_MS, WAIT_POLL_MS } from "../lib/newchat.ts";
 
 export type QuickState = { step: "idle" } | { step: "starting"; folder: string } | { step: "failed"; why: string };
@@ -11,7 +11,7 @@ export type QuickState = { step: "idle" } | { step: "starting"; folder: string }
 async function readLive(): Promise<string[] | undefined> {
   try {
     const res = await fetch("/api/chat", { credentials: "same-origin", cache: "no-store" });
-    return res.ok ? parseLive(await res.text()) : undefined;
+    return res.ok ? parseReady(await res.text()) : undefined;
   } catch {
     // silent: a read: no answer means not loaded, the part keeps what it shows, and the link card says when the PC does not answer
     return undefined;

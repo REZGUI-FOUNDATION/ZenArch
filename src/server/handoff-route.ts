@@ -5,21 +5,20 @@
 import { detectTerminal } from "../core/launch.ts";
 import type { Handler } from "../core/request-action.ts";
 import { HANDLERS, requestAction } from "../core/request-action.ts";
-import { pluginChannelReady } from "../adapters/claude-code/channel-plugin.ts";
 import { handoffHandlerWithLaunch } from "./handoff-launch.ts";
 import type { HandoffDeps } from "./handoff-launch.ts";
-import { startTerminal } from "./launch-route.ts";
+import { realChannel, startTerminal } from "./launch-route.ts";
 import type { Route } from "./http.ts";
 import { readJsonWrite, reply } from "./write.ts";
 
 export const HANDOFF_PATH = "/api/tasks/handoff";
 
 /** The launch of a new session on this machine (the same flow as the chat launch). */
-export function defaultHandoffDeps(platform: NodeJS.Platform = process.platform): HandoffDeps {
-  return { platform, detect: () => detectTerminal(platform), start: startTerminal, pluginReady: (folder) => pluginChannelReady({ platform, folder }) };
+export function defaultHandoffDeps(home: string, platform: NodeJS.Platform = process.platform): HandoffDeps {
+  return { platform, detect: () => detectTerminal(platform), start: startTerminal, pluginReady: realChannel(home, platform) };
 }
 
-export function handoffRoute(home: string, handlers: { "task.handoff"?: Handler } = { "task.handoff": handoffHandlerWithLaunch(defaultHandoffDeps()) }): Route {
+export function handoffRoute(home: string, handlers: { "task.handoff"?: Handler } = { "task.handoff": handoffHandlerWithLaunch(defaultHandoffDeps(home)) }): Route {
   return async (req, res, url) => {
     if (url.pathname !== HANDOFF_PATH) return false;
     if (req.method !== "POST") return reply(res, 405, { error: "POST only" });

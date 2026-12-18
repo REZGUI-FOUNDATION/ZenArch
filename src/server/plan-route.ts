@@ -6,8 +6,9 @@
 import { AuditLog } from "../core/audit.ts";
 import { readFolders } from "../core/launch.ts";
 import { readOperations } from "../core/operations.ts";
-import { connectedModel, planFacts, planGoal } from "../core/planner.ts";
+import { planFacts, planGoal } from "../core/planner.ts";
 import type { Complete, RegisterLine } from "../core/planner.ts";
+import { planComplete } from "../core/plan-session.ts";
 import { stagesOf } from "../core/plan.ts";
 import { acceptPlan, answerPlan, changePlan, godmodeOn, planView, plansView, proposePlan, stopPlan } from "../core/plan-service.ts";
 import type { StepAnswer } from "../core/plan-service.ts";
@@ -108,7 +109,7 @@ export function planRoute(home: string, deps: PlanRouteDeps): Route {
           plan = filled.plan;
         } else {
           line({ step: "asking" });
-          const done = await planGoal(home, goal, { facts, complete: deps.complete?.(abort.signal) ?? connectedModel(home, abort.signal) });
+          const done = await planGoal(home, goal, { facts, complete: deps.complete?.(abort.signal) ?? planComplete(home, abort.signal) });
           if ("error" in done) {
             line({ error: done.error, code: done.code, ...(done.connect === true ? { connect: true } : {}) });
             res.end();

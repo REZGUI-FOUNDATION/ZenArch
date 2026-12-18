@@ -56,7 +56,7 @@ describe("health checks (P6-095)", () => {
     const before = tree(t.base);
     const parts = await t.health.run();
     assert.deepEqual(short(parts), []);
-    assert.deepEqual(parts.map((p) => p.part), ["disk", "audit", "control", "index", "sensors"]);
+    assert.deepEqual(parts.map((p) => p.part), ["disk", "audit", "control", "index", "sensors", "model"]);
     assert.deepEqual(tree(t.base), before);
   });
 

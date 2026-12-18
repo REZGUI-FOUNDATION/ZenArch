@@ -8,6 +8,7 @@ import { CONTACT_DIRECT } from "../core/contact.ts";
 import { recordSignal } from "../core/signals.ts";
 import type { ChatFile } from "../core/chat.ts";
 import { MAX_FILES_PER_MESSAGE, readUpload } from "../core/uploads.ts";
+import { chatStates, sendProbe, sessionState } from "../core/chat-ready.ts";
 import { appendInbox, isLive, isValidSessionId, listLiveChats, readLink, MAX_TEXT, readMessages } from "../core/chat.ts";
 import type { Route } from "./http.ts";
 import { readJsonWrite, reply } from "./write.ts";
@@ -17,10 +18,19 @@ import { readBranch } from "../core/git-branch.ts";
 export function chatRoute(home: string): Route {
   let audit: AuditLog | undefined;
   return async (req, res, url) => {
+    if (url.pathname === "/api/chat/recheck" && req.method === "POST") {
+      // One more check message to a live session (the "check again" button); never the text of the board.
+      const body = await readJsonWrite(req, res);
+      if (body === undefined) return true;
+      const id = (body as { session?: unknown }).session;
+      if (!isValidSessionId(id) || !isLive(home, id)) return reply(res, 409, { error: "no live chat for this session" });
+      sendProbe(home, id, Date.now(), true);
+      return reply(res, 200, { state: sessionState(home, id, Date.now()) });
+    }
     if (url.pathname !== "/api/chat") return false;
     if (req.method === "GET" || req.method === "HEAD") {
       const session = url.searchParams.get("session");
-      if (session === null) return reply(res, 200, { live: listLiveChats(home) });
+      if (session === null) return reply(res, 200, { live: listLiveChats(home), states: chatStates(home, Date.now()) });
       if (!isValidSessionId(session)) return reply(res, 400, { error: "invalid session" });
       const live = isLive(home, session);
       // The working folder (#142) only while the session runs: its link.json is the source.
@@ -28,7 +38,7 @@ export function chatRoute(home: string): Route {
       const line = live ? (readSessionLine(home, session) ?? null) : null;
       // P1-036: the folder's git branch for the footer, read from its .git files.
       const branch = typeof cwd === "string" ? (readBranch(cwd) ?? null) : null;
-      return reply(res, 200, { session, live, cwd, branch, line, messages: readMessages(home, session) });
+      return reply(res, 200, { session, live, cwd, branch, line, state: sessionState(home, session, Date.now()), messages: readMessages(home, session) });
     }
     // POST (guard.ts lets nothing else through on this path)
     const body = await readJsonWrite(req, res);

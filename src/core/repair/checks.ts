@@ -13,6 +13,9 @@ import { defaultSensorPaths } from "../../adapters/claude-code/setup.ts";
 import { loadPolicySettings } from "../../sensors/policy-settings.mjs";
 import { AuditLog } from "../audit.ts";
 import { parseDoc } from "../control.ts";
+import { chatStates, canAnswer } from "../chat-ready.ts";
+import { listModels } from "../local-model-client.ts";
+import { readKey, readSettings } from "../local-model.ts";
 import { resolveInside } from "../paths.ts";
 import type { Area, Check, CheckContext, Finding } from "./check.ts";
 import { copyFacts } from "./documents.ts";
@@ -102,6 +105,26 @@ function heartbeat(home: string): number | undefined {
   }
 }
 
+/** A model can answer (18/12/2026): a Claude chat that proved it with a round trip, or the active local gateway that lists its
+ * models with its key. A bounded, read-only look; no gateway turned on means no request. Before the person chose an assistant
+ * the first-run screen asks, so nothing is wrong yet. */
+const model: Check = async (ctx) => {
+  const claude = Object.values(chatStates(ctx.home, ctx.now().getTime())).some(canAnswer);
+  const s = readSettings(ctx.home);
+  let gateway = "off";
+  if (s.local.enabled && s.local.endpoint !== "") {
+    try {
+      await listModels(s.local.endpoint, readKey(ctx.home), 3000);
+      gateway = "up";
+    } catch {
+      // silent: a gateway that does not list its models is "down" in the evidence below
+      gateway = "down";
+    }
+  }
+  const evidence = { claude, gateway, chosen: s.choice !== undefined };
+  return s.choice === undefined || claude || gateway === "up" ? [{ part: "model", state: "ok", evidence }] : [{ part: "model", state: "weak", symptom: "model-none", evidence }];
+};
+
 const sensors: Check = (ctx) => {
   const e = sensorEntries(ctx.settingsFile, ctx.sensors);
   const beat = heartbeat(ctx.home);
@@ -123,7 +146,7 @@ const sensors: Check = (ctx) => {
 };
 
 export const CHECKS: Record<Area, Check> = {
-  disk, audit, control, index, sensors,
+  disk, audit, control, index, sensors, model,
   plugin: (ctx) => ctx.live.findings("plugin"),
   adapter: (ctx) => ctx.live.findings("adapter"),
 };

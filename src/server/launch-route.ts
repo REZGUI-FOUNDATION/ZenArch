@@ -8,16 +8,12 @@ import { execFile, spawn } from "node:child_process";
 import path from "node:path";
 import { AuditLog } from "../core/audit.ts";
 import { commandFor, detectTerminal, encodeCommand, folderExists, launchPlan, parseChoice, readFolders, saveFolder, writeScript } from "../core/launch.ts";
-import type { LaunchPlan } from "../core/launch.ts";
-import { pluginChannelReady } from "../adapters/claude-code/channel-plugin.ts";
+import type { ChannelKind, LaunchPlan } from "../core/launch.ts";
+import { prepareChannel, realSyncInput } from "../cli/plugin-sync.ts";
 import type { Route } from "./http.ts";
 import { readJsonWrite, reply } from "./write.ts";
 
 export const LAUNCH_PATH = "/api/chat/launch";
-/** P1-047 is blocked: Claude Code shows a development channels confirmation at every start with the channel flag
- * (https://code.claude.com/docs/en/channels-reference, read 14/12/2026). A minimized terminal would hide it, so the
- * terminal opens in front until ZenArch's channel no longer needs that flag. */
-const QUIET_START = false;
 export const PICK_FOLDER_PATH = "/api/chat/pick-folder";
 export const LAUNCH_GAP_MS = 5000;
 export const DIALOG_TIMEOUT_MS = 5 * 60 * 1000;
@@ -33,10 +29,10 @@ export interface LaunchDeps {
   /** The OS folder dialog on this machine. */
   pick(): Promise<DialogResult>;
   now(): number;
-  /** The channel plugin is ready for this folder (P1-071). Then the launch has no confirmation, so the terminal starts
-   * quietly (P1-047). With the development flag Claude Code asks at every start
-   * (https://code.claude.com/docs/en/channels-reference, read 14/12/2026): the terminal stays in front. */
-  pluginReady(folder: string): boolean;
+  /** The channel plugin is ready for this folder (P1-071): the launch loads it with the development flag. Either way
+   * Claude Code asks to accept a warning at every start (https://code.claude.com/docs/en/channels, read 18/12/2026),
+   * so the terminal always opens in front, never minimized. */
+  pluginReady(folder: string): boolean | ChannelKind;
 }
 
 /** Spawn without a shell, detached, no stdio, ZENARCH_CHAT=1; resolves once the process started. */
@@ -80,9 +76,18 @@ export async function osPick(platform: NodeJS.Platform = process.platform): Prom
   return text === "" ? { cancelled: true } : { folder: text };
 }
 
+/** The real channel choice: first bring the plugin files in step with the running ZenArch (audited when they change). */
+export function realChannel(home: string, platform: NodeJS.Platform, onWritten: (written: string[]) => void = () => undefined): (folder: string) => ChannelKind {
+  return (folder) => {
+    const r = prepareChannel(platform, folder, realSyncInput(home));
+    if (r.written.length > 0) onWritten(r.written);
+    return r.mode;
+  };
+}
+
 export function launchRoute(home: string, overrides: Partial<LaunchDeps> = {}): Route {
   const platform = overrides.platform ?? process.platform;
-  const deps: LaunchDeps = { platform, detect: () => detectTerminal(platform), start: startTerminal, pick: () => osPick(platform), now: Date.now, pluginReady: (folder) => pluginChannelReady({ platform, folder }), ...overrides };
+  const deps: LaunchDeps = { platform, detect: () => detectTerminal(platform), start: startTerminal, pick: () => osPick(platform), now: Date.now, pluginReady: realChannel(home, platform, (written) => log("chat.plugin-sync", { written })), ...overrides };
   let audit: AuditLog | undefined;
   let picking = false;
   let lastLaunch = Number.NEGATIVE_INFINITY;
@@ -143,13 +148,13 @@ export function launchRoute(home: string, overrides: Partial<LaunchDeps> = {}): 
     const plugin = deps.pluginReady(folder);
     try {
       const script = deps.platform === "win32" ? undefined : writeScript(home, folder, true, choice, plugin);
-      const plan = launchPlan(deps.platform, { wt: terminal === "wt", quiet: plugin, plugin, folder, home, choice, ...(script === undefined ? {} : { script }), terminal });
+      const plan = launchPlan(deps.platform, { wt: terminal === "wt", plugin, folder, home, choice, ...(script === undefined ? {} : { script }), terminal });
       await deps.start(plan);
     } catch {
       return reply(res, 500, { error: "the terminal could not be started" });
     }
     saveFolder(home, folder);
-    log("chat.launch", { terminal, model: choice.model ?? null, effort: choice.effort ?? null, mode: choice.mode ?? null, quiet: plugin, channel: plugin ? "plugin" : "development" });
+    log("chat.launch", { terminal, model: choice.model ?? null, effort: choice.effort ?? null, mode: choice.mode ?? null, channel: plugin === true ? "plugin" : plugin === false ? "server" : plugin });
     return reply(res, 200, { ok: true, terminal, startedAt: new Date(deps.now()).toISOString() });
   };
 }

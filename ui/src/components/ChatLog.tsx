@@ -36,6 +36,8 @@ interface Props {
   actions?: Readonly<Record<string, string>> | undefined;
   /** One card at the end of the conversation (the gateway offer). */
   tail?: ReactNode;
+  /** Claude is the target: the real reason a reply is late (from the session's proven state) and the one button that helps. */
+  why?: { text: string; action?: { label: string; run: () => void } } | undefined;
 }
 
 const ICON = "grid size-10 place-items-center rounded-md text-stone outline-offset-0 hover:bg-ink/5 hover:text-ink focus-visible:outline-2";
@@ -59,8 +61,13 @@ function CopyButton({ t, text }: { t: T; text: string }) {
 }
 
 /** From send to the first word: the moving mark, after 300 ms (P6-146). */
-function Dots({ t }: { t: T }) {
-  return <WaitingMark size={22} label={t("chat.waiting")} what={t("wait.reply.slow")} late={t("wait.late")} className="min-h-6" />;
+function Dots({ t, why }: { t: T; why?: Props["why"] }) {
+  return (
+    <span className="flex flex-col items-start gap-2">
+      <WaitingMark size={22} label={t("chat.waiting")} what={why?.text ?? t("wait.reply.slow")} late={why?.text ?? t("wait.late")} className="min-h-6" />
+      {why?.action !== undefined && <button type="button" onClick={why.action.run} className="min-h-10 rounded-full border border-strong px-3.5 text-sm text-ink transition-transform active:scale-[0.97]">{why.action.label}</button>}
+    </span>
+  );
 }
 
 /** A message written a moment ago slides in; an old one is simply there. */
@@ -88,7 +95,7 @@ function Bubble({ t, lang, m, sender, action }: { t: T; lang: Lang; m: ChatMessa
   );
 }
 
-export function ChatLog({ t, lang, scope, messages, senderOut, waiting, streaming, failed, onRetry, onEdit, fill = false, starters, actions, tail }: Props) {
+export function ChatLog({ t, lang, scope, messages, senderOut, waiting, streaming, failed, onRetry, onEdit, fill = false, starters, actions, tail, why }: Props) {
   const list = useRef<HTMLOListElement>(null);
   const [away, setAway] = useState(false);
   const toEnd = (): void => { const el = list.current; if (el) el.scrollTop = el.scrollHeight; setAway(false); };
@@ -120,7 +127,7 @@ export function ChatLog({ t, lang, scope, messages, senderOut, waiting, streamin
             </span>
           </li>
         )}
-        {streaming === undefined && waiting && <li className="flex flex-col items-start"><Dots t={t} /></li>}
+        {streaming === undefined && waiting && <li className="flex flex-col items-start"><Dots t={t} why={why} /></li>}
         {failed && (
           <li className="group flex flex-col items-end">
             <div className="max-w-[85%] rounded-2xl border border-torii px-3 py-2">

@@ -12,8 +12,8 @@ const files = (over: Record<string, unknown> = {}): Record<string, unknown> => (
   ...over,
 });
 const reader = (map: Record<string, unknown>) => (f: string): string | undefined => (map[f] === undefined ? undefined : JSON.stringify(map[f]));
-const check = (over: Record<string, unknown> = {}, folder?: string) =>
-  pluginChannelProblems({ platform: "linux", userHome: HOME, read: reader(files(over)), ...(folder === undefined ? {} : { folder }) });
+const check = (over: Record<string, unknown> = {}, folder?: string, managed = false) =>
+  pluginChannelProblems({ platform: "linux", userHome: HOME, read: reader(files(over)), managed, ...(folder === undefined ? {} : { folder }) });
 
 test("ready when installed, enabled, allowed and not shadowed", () => {
   assert.deepEqual(check(), []);
@@ -23,8 +23,8 @@ test("ready when installed, enabled, allowed and not shadowed", () => {
 test("each missing piece is a problem", () => {
   assert.deepEqual(check({ [path.join(HOME, ".claude", "plugins", "installed_plugins.json")]: { plugins: {} } }), ["plugin not installed"]);
   assert.deepEqual(check({ [path.join(HOME, ".claude", "settings.json")]: { enabledPlugins: { [PLUGIN_ID]: false } } }), ["plugin disabled"]);
-  assert.deepEqual(check({ [managedSettingsPath("linux")]: { channelsEnabled: true, allowedChannelPlugins: [] } }), ["channel not allowed by managed settings"]);
-  assert.deepEqual(check({ [managedSettingsPath("linux")]: undefined }), ["channel not allowed by managed settings"]);
+  assert.deepEqual(check({ [managedSettingsPath("linux")]: { channelsEnabled: true, allowedChannelPlugins: [] } }, undefined, true), ["channel not allowed by managed settings"]);
+  assert.deepEqual(check({ [managedSettingsPath("linux")]: undefined }, undefined, true), ["channel not allowed by managed settings"]);
   assert.deepEqual(check({ [path.join(HOME, ".claude.json")]: { mcpServers: { zenarch: {} } } }), ["a hand-registered zenarch server shadows the plugin"]);
 });
 
@@ -43,4 +43,8 @@ test("managed settings path per platform", () => {
   assert.equal(managedSettingsPath("win32"), "C:\\Program Files\\ClaudeCode\\managed-settings.json");
   assert.equal(managedSettingsPath("darwin"), "/Library/Application Support/ClaudeCode/managed-settings.json");
   assert.equal(managedSettingsPath("linux"), "/etc/claude-code/managed-settings.json");
+});
+
+test("the managed allow-list is not needed for the development flag (18/12/2026)", () => {
+  assert.deepEqual(check({ [managedSettingsPath("linux")]: undefined }), []);
 });

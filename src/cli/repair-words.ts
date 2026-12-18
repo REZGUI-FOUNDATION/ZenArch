@@ -15,6 +15,7 @@ export const FAULT: Readonly<Record<string, string>> = {
   "settings-unreadable": "The settings file of Claude Code cannot be read.",
   "plugin-stopped": "A plugin stopped and does not stay up.",
   "adapter-silent": "A connected tool answered before and does not now.",
+  "model-none": "No model can answer yet: no Claude chat answered a check and no gateway answers.",
   "check-failed": "The check itself failed, so the state is not known.",
   "check-slow": "The check took too long, so the state is not known.",
 };

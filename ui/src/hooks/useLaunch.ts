@@ -3,7 +3,7 @@
 // 2 s while the page is visible and stops after 3 minutes. The browser never sends a path, only an index.
 import { readChoice } from "../lib/claude-choice.ts";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { parseLive } from "../lib/chat.ts";
+import { parseReady } from "../lib/chat.ts";
 import { getLaunchInfo, launchChat, newSessionId, pickFolder, WAIT_MAX_MS, WAIT_POLL_MS } from "../lib/newchat.ts";
 import type { LaunchInfo } from "../lib/newchat.ts";
 
@@ -28,7 +28,7 @@ export interface Launch {
 async function readLive(): Promise<string[] | undefined> {
   try {
     const res = await fetch("/api/chat", { credentials: "same-origin", cache: "no-store" });
-    return res.ok ? parseLive(await res.text()) : undefined;
+    return res.ok ? parseReady(await res.text()) : undefined;
   } catch {
     // silent: a read: no answer means not loaded, the part keeps what it shows, and the link card says when the PC does not answer
     return undefined;
