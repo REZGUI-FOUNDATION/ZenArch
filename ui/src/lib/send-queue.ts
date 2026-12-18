@@ -21,3 +21,11 @@ export const without = (q: readonly Queued[], id: string): Queued[] => q.filter(
 
 /** True when one more message can wait in this chat. */
 export const roomFor = (q: readonly Queued[], key: string): boolean => q.filter((i) => i.key === key).length < MAX_QUEUED;
+
+/** What the page does when a send ends. Only a message that never reached the server becomes a failed bubble with Retry and
+ *  Edit. A typed message that went clears its attachments; a waiting message that went leaves nothing behind (19/12/2026: it
+ *  came back as a "Not sent" copy after it was sent and answered). */
+export function afterSend(sent: boolean, queued: boolean): "failed" | "clear" | "none" {
+  if (!sent) return "failed";
+  return queued ? "none" : "clear";
+}
