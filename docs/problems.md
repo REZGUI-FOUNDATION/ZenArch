@@ -30,8 +30,8 @@ In a terminal, a command that fails ends with its code and what to type next. Th
 | `ZEN-CONN-02` | weak | The connection could not be undone. | The settings are as they were. Try again, or remove the entries by hand. | Connect |
 | `ZEN-CONN-03` | weak | A tool was found but did not accept the connection. | ZenArch tells you what it needs from the tool. Check it, then connect again. | Connect |
 | `ZEN-CONN-04` | weak | ZenArch could not find the tools on this PC. | The search stopped. Add the address or the folder by hand. | Help to connect |
-| `ZEN-CONN-05` | weak | A gateway app could not be started. | ZenArch changed nothing. Open the app yourself, then search again. | Try again |
-| `ZEN-CONN-06` | weak | The key could not be taken from the gateway app. | ZenArch read nothing it could not check. Open the app, copy the key, and paste it. | Help to connect |
+| `ZEN-CONN-05` | weak | A gateway could not be started. | ZenArch changed nothing. Start the gateway yourself, then search again. | Try again |
+| `ZEN-CONN-06` | weak | The key could not be taken from the gateway. | ZenArch read nothing it could not check. Open the gateway, copy the key, and paste it. | Help to connect |
 | `ZEN-SENS-01` | broken | ZenArch's entries are gone from the settings of Claude Code. | ZenArch can put them back after a copy, and asks you first. | Repair |
 | `ZEN-SENS-02` | weak | Some of ZenArch's entries are missing from the settings of Claude Code. | ZenArch can write the missing ones after a copy, and asks you first. | Repair |
 | `ZEN-SENS-03` | broken | The entries in Claude Code point to a place where ZenArch is not any more. | ZenArch can write the right place after a copy, and asks you first. | Repair |

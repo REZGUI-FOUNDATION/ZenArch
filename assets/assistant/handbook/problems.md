@@ -111,15 +111,15 @@ What ZenArch does: The search stopped. Add the address or the folder by hand.
 بالعربية: توقف البحث. أضف العنوان أو المجلد بيدك.
 Button: Help to connect.
 
-## ZEN-CONN-05: A gateway app could not be started.
+## ZEN-CONN-05: A gateway could not be started.
 Level: weak. Arabic: تعذّر تشغيل تطبيق البوابة.
-What ZenArch does: ZenArch changed nothing. Open the app yourself, then search again.
+What ZenArch does: ZenArch changed nothing. Start the gateway yourself, then search again.
 بالعربية: لم يغيّر ZenArch شيئاً. افتح التطبيق بنفسك ثم ابحث مرة أخرى.
 Button: Try again.
 
-## ZEN-CONN-06: The key could not be taken from the gateway app.
+## ZEN-CONN-06: The key could not be taken from the gateway.
 Level: weak. Arabic: تعذّر أخذ المفتاح من تطبيق البوابة.
-What ZenArch does: ZenArch read nothing it could not check. Open the app, copy the key, and paste it.
+What ZenArch does: ZenArch read nothing it could not check. Open the gateway, copy the key, and paste it.
 بالعربية: لم يقرأ ZenArch ما لا يستطيع التحقق منه. افتح التطبيق وانسخ المفتاح والصقه.
 Button: Help to connect.
 
