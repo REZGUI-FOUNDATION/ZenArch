@@ -105,3 +105,8 @@ export function projectName(cwd: string | null): string | null {
   if (cwd === null) return null;
   return cwd.split(/[\\/]+/).filter(Boolean).at(-1) ?? null;
 }
+
+/** The box after a send ends (P6-163): it was cleared when the send started; a failed send puts `sent` back unless the board typed something new meanwhile. */
+export function boxAfterSend(now: string, sent: string, ok: boolean): string {
+  return ok || now !== "" ? now : sent;
+}

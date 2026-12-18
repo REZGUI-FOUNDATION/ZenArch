@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import { CHAT_MAX, openFolder, parseConversation } from "../ui/src/lib/chat.ts";
-import { MAX_DRAFTS, canSend, draftKey, getDraft, isWaiting, keyAction, projectName, resetDrafts, setDraft, textDir } from "../ui/src/lib/composer.ts";
+import { MAX_DRAFTS, boxAfterSend, canSend, draftKey, getDraft, isWaiting, keyAction, projectName, resetDrafts, setDraft, textDir } from "../ui/src/lib/composer.ts";
 
 const fake = (): Storage & { data: Map<string, string> } => {
   const data = new Map<string, string>();
@@ -90,4 +90,11 @@ test("projectName: the last folder of a Windows or POSIX path", () => {
   assert.equal(projectName("/home/me/work/app/"), "app");
   assert.equal(projectName(null), null);
   assert.equal(projectName("/"), null);
+});
+
+test("boxAfterSend: the box stays empty after a send; a failure puts the text back unless something new was typed", () => {
+  assert.equal(boxAfterSend("", "hello", true), "");
+  assert.equal(boxAfterSend("", "hello", false), "hello");
+  assert.equal(boxAfterSend("new words", "hello", false), "new words");
+  assert.equal(boxAfterSend("new words", "hello", true), "new words");
 });
