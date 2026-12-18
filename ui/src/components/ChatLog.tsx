@@ -12,6 +12,8 @@ import { ActionButton } from "./ActionButton.tsx";
 import { CheckCard } from "./CheckCard.tsx";
 import { Markdown } from "./Markdown.tsx";
 import { WaitingMark } from "./WaitingMark.tsx";
+import { Decisions } from "./Decisions.tsx";
+import type { Decision } from "../lib/decisions.ts";
 import { WorkStatus } from "./WorkStatus.tsx";
 import type { Activity } from "../lib/work-status.ts";
 
@@ -40,6 +42,8 @@ interface Props {
   tail?: ReactNode;
   /** Claude is the target: the real reason a reply is late (from the session's proven state) and the one button that helps. */
   why?: { text: string; action?: { label: string; run: () => void } } | undefined;
+  /** The permission requests of the reply that runs (P6-163): their cards, answered here, and the way to Needs you. */
+  asks?: { list: Decision[]; onNeeds: () => void } | undefined;
   /** Headless Claude: what it is doing now and when it last gave a sign (P6-163). The line replaces the timed "slow" words. */
   work?: { activity: Activity | undefined; heardAt: number | undefined } | undefined;
 }
@@ -99,7 +103,7 @@ function Bubble({ t, lang, m, sender, action }: { t: T; lang: Lang; m: ChatMessa
   );
 }
 
-export function ChatLog({ t, lang, scope, messages, senderOut, waiting, streaming, failed, onRetry, onEdit, fill = false, starters, actions, tail, why, work }: Props) {
+export function ChatLog({ t, lang, scope, messages, senderOut, waiting, streaming, failed, onRetry, onEdit, fill = false, starters, actions, tail, why, work, asks }: Props) {
   // A permission wait says so with its button; otherwise headless Claude says what it is doing.
   const live = work !== undefined && why === undefined ? <WorkStatus t={t} activity={work.activity} heardAt={work.heardAt} /> : undefined;
   const list = useRef<HTMLOListElement>(null);
@@ -110,7 +114,8 @@ export function ChatLog({ t, lang, scope, messages, senderOut, waiting, streamin
   useEffect(() => { if (!away) toEnd(); }, [messages.length, streaming, waiting, failed]);
   // A card that asks something (the gateway offer) is brought into view even when the reader had scrolled up.
   const asking = tail !== undefined && tail !== null;
-  useEffect(() => { if (asking) toEnd(); }, [asking]);
+  const cards = asks?.list.length ?? 0;
+  useEffect(() => { if (asking || cards > 0) toEnd(); }, [asking, cards]);
 
   return (
     <div className={`relative ${fill ? "flex min-h-0 flex-1 flex-col" : ""}`}>
@@ -123,6 +128,12 @@ export function ChatLog({ t, lang, scope, messages, senderOut, waiting, streamin
             <span className="text-xs text-stone">{senderOut}</span>
             {streaming === "" ? live ?? <Dots t={t} why={why} /> : <><div data-md dir="auto" className="w-full break-words text-sm"><Markdown text={streaming} t={t} /></div>{live}</>}
           </li>
+        )}
+        {asks !== undefined && asks.list.length > 0 && (
+          <>
+            <Decisions list={asks.list} t={t} inline />
+            <li><button type="button" onClick={asks.onNeeds} className="min-h-10 text-xs text-stone underline underline-offset-4 hover:text-ink">{t("wait.why.permission.go")}</button></li>
+          </>
         )}
         {tail !== undefined && tail !== null && <li className="flex flex-col items-start">{tail}</li>}
         {starters !== undefined && starters.keys.length > 0 && streaming === undefined && (

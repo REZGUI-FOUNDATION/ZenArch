@@ -38,10 +38,11 @@ import { offerNow } from "../lib/gateway-view.ts";
 import type { WatchView } from "../lib/gateway-view.ts";
 import type { Assistant } from "../lib/prefs.ts";
 import { usePendingAsk } from "../hooks/usePendingAsk.ts";
+import type { Decision } from "../lib/decisions.ts";
 
-interface Props { /** `local` is headless Claude's conversation, not the local model's (board amendment of rule 4, 18/12/2026). */ headless?: boolean; /** The protection badge of the session (P6-151). */ badge?: ReactNode; t: T; lang: Lang; session?: string; name?: string; chat: Chat; local: LocalChat; /** Who answers, from the assistant choice. */ target: "claude" | "local"; /** The project menu under the box (ChatTools). */ tools: ReactNode; /** The usage line (UsageLine). */ usage: ReactNode; /** The open local thread. */ thread: string; /** The browser has speech recognition. */ voice: boolean; /** Dictation is on in Settings. */ voiceOn: boolean; onVoiceOn: () => void; onAssistant: (a: Assistant) => void; onNewChat: () => void; /** Select a Claude session (the one the first message started). */ onSession: (id: string) => void; /** The size of the chat panel (P6-135) and how to change it. */ size: ChatSize; onSize: (s: ChatSize) => void; /** The live watch of the active gateway (P6-132). */ watch?: WatchView | undefined }
+interface Props { /** `local` is headless Claude's conversation, not the local model's (board amendment of rule 4, 18/12/2026). */ headless?: boolean; /** The protection badge of the session (P6-151). */ badge?: ReactNode; t: T; lang: Lang; session?: string; name?: string; chat: Chat; local: LocalChat; /** Who answers, from the assistant choice. */ target: "claude" | "local"; /** The project menu under the box (ChatTools). */ tools: ReactNode; /** The usage line (UsageLine). */ usage: ReactNode; /** The open local thread. */ thread: string; /** The browser has speech recognition. */ voice: boolean; /** Dictation is on in Settings. */ voiceOn: boolean; onVoiceOn: () => void; onAssistant: (a: Assistant) => void; onNewChat: () => void; /** Select a Claude session (the one the first message started). */ onSession: (id: string) => void; /** The size of the chat panel (P6-135) and how to change it. */ size: ChatSize; onSize: (s: ChatSize) => void; /** The live watch of the active gateway (P6-132). */ watch?: WatchView | undefined; /** The pending permission requests, from the live stream. */ decisions?: Decision[] | undefined }
 
-export function CommandBar({ t, lang, session, name, chat, local, target, tools, usage, thread, voice, voiceOn, onVoiceOn, onAssistant, onNewChat, onSession, size, onSize, watch, badge, headless = false }: Props) {
+export function CommandBar({ t, lang, session, name, chat, local, target, tools, usage, thread, voice, voiceOn, onVoiceOn, onAssistant, onNewChat, onSession, size, onSize, watch, badge, headless = false, decisions }: Props) {
   const isLocal = local.enabled && (target === "local" || headless);
   const capable = isLocal || (session !== undefined && chat.live.has(session));
   // P1-048: with Claude as the target the box is always on; without an open chat, Enter starts one.
@@ -107,9 +108,9 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
   const offer = saved.name !== "" && fallbackOffered({ target, chat: claudeChatOf(chat.states), localEnabled: saved.enabled, localDown: watch?.watch?.state === "down" });
   const claudeReady = target === "claude" && Object.values(chat.states).some(canAnswer);
   const w = !isLocal && waiting ? whyOf(session === undefined ? undefined : chat.states[session]) : undefined;
-  // Headless Claude stops at a permission request: say so, with the way to the card, instead of "the model is slow".
-  const asking = usePendingAsk(headless && local.streaming === "");
-  const why = asking ? { text: t("wait.why.permission"), action: { label: t("wait.why.permission.go"), run: () => { location.hash = "needs"; } } } : w === undefined ? undefined : { text: t(w.key), ...(w.newChat ? { action: { label: t("wait.why.new"), run: onNewChat } } : w.connect === true ? { action: { label: t("cs.claude.unavail.go"), run: openConnect } } : {}) };
+  // Headless Claude stops at a permission request: its card comes into the chat at the waiting spot (P6-163).
+  const asks = usePendingAsk(headless && local.streaming !== undefined, decisions);
+  const why = asks.length > 0 ? { text: t("wait.why.permission") } : w === undefined ? undefined : { text: t(w.key), ...(w.newChat ? { action: { label: t("wait.why.new"), run: onNewChat } } : w.connect === true ? { action: { label: t("cs.claude.unavail.go"), run: openConnect } } : {}) };
 
   const checkRows = isLocal ? [...messages].reverse().map(checkOf).find((r) => r !== undefined) : undefined;
   const starterKeys = isLocal ? startersOf(messages, claudeOn(checkRows)) : [];
@@ -123,7 +124,7 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
       <ChatHeader t={t} title={title} size={size} state={dockState({ capable, quick, down: isLocal && !headless && watch?.watch?.state === "down" })} onSize={onSize} {...(badge !== undefined ? { badge } : {})} />
       {drag && <p role="status" className="px-4 pt-1 text-xs text-torii">{t("attach.drop")}</p>}
       {capable ? (
-        <ChatLog t={t} lang={lang} scope={key} messages={messages} senderOut={sender} waiting={waiting} streaming={isLocal ? local.streaming : undefined} why={why} work={headless ? { activity: local.activity, heardAt: local.heardAt } : undefined} fill={wide ? "wide" : true} starters={{ keys: starterKeys, onPick: (text) => void submit(text) }} actions={isLocal ? local.actions : undefined}
+        <ChatLog t={t} lang={lang} scope={key} messages={messages} senderOut={sender} waiting={waiting} streaming={isLocal ? local.streaming : undefined} why={why} work={headless ? { activity: local.activity, heardAt: local.heardAt } : undefined} asks={asks.length > 0 ? { list: asks, onNeeds: () => { location.hash = "needs"; } } : undefined} fill={wide ? "wide" : true} starters={{ keys: starterKeys, onPick: (text) => void submit(text) }} actions={isLocal ? local.actions : undefined}
           tail={isLocal && !headless && watch !== undefined && (offerNow(watch) !== undefined || watch.watch?.switched !== undefined) ? <GatewayOffer t={t} view={watch} from={saved.gateways.find((g) => g.id === watch.watch?.gatewayId)?.name ?? ""} /> : undefined}
           failed={here} onRetry={() => void submit(here?.text ?? "")} onEdit={() => { if (here) { edit(here.text); setFailed(undefined); } }} />
       ) : (

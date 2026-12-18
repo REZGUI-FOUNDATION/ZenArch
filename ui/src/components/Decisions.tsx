@@ -17,8 +17,9 @@ const TAP_GUARD_MS = 400;
 const actions = "mt-3 flex gap-2 max-sm:sticky max-sm:bottom-(--bar) max-sm:-mx-4 max-sm:mt-auto max-sm:border-t max-sm:border-hairline max-sm:bg-paper max-sm:px-4 max-sm:py-3";
 const button = "min-h-11 max-sm:min-h-14 max-sm:flex-1 max-sm:text-base lg:min-h-9 touch-manipulation rounded-md px-3 text-sm font-medium focus-visible:outline-2 transition-transform duration-150 active:scale-[0.97] disabled:opacity-50";
 
-/** `page`: the card is the whole phone screen (the Needs-you tab), edge to edge. `order`: a key press from the Needs-you tab (P2-043); `n` changes on each press, so the same key works twice. */
-export function DecisionCard({ d, t, now, order, page = false }: { d: Decision; t: T; now: number; page?: boolean; order?: { what: "allow" | "deny"; n: number } | undefined }) {
+/** `inline`: the card sits in the chat (P6-163): the same answer and rules, without the phone page's sticky action bar. `page`: the card is the whole phone screen (the Needs-you tab), edge to edge. `order`: a key press from the Needs-you tab (P2-043); `n` changes on each press, so the same key works twice. */
+export function DecisionCard({ d, t, now, order, page = false, inline = false }: { d: Decision; t: T; now: number; page?: boolean; inline?: boolean; order?: { what: "allow" | "deny"; n: number } | undefined }) {
+  const bar = inline ? "mt-3 flex flex-wrap gap-2" : actions;
   const [busy, setBusy] = useState(false);
   const [why, setWhy] = useState<string | undefined>();
   const [note, setNote] = useState<string | undefined>();
@@ -44,7 +45,7 @@ export function DecisionCard({ d, t, now, order, page = false }: { d: Decision; 
     else setNote("");
   }, [order?.n]); // eslint-disable-line react-hooks/exhaustive-deps -- runs once per key press
   return (
-    <li className={`rounded-lg border border-hairline border-s-2 border-s-torii bg-paper p-4 max-sm:flex max-sm:flex-col max-sm:pb-0 ${page ? "max-sm:-mx-4 max-sm:flex-1 max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0" : ""}`}>
+    <li className={`rounded-lg border border-hairline border-s-2 border-s-torii bg-paper p-4 ${inline ? "arrive w-full" : "max-sm:flex max-sm:flex-col max-sm:pb-0"} ${page ? "max-sm:-mx-4 max-sm:flex-1 max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0" : ""}`}>
       <p className="flex items-center gap-2 font-semibold">
         <Shape kind="needs" />
         {t("decision.title", { tool: d.tool })}
@@ -58,7 +59,7 @@ export function DecisionCard({ d, t, now, order, page = false }: { d: Decision; 
         {d.mode !== undefined && d.mode !== "default" && <span className="text-xs">{t("decision.mode", { mode: d.mode })}</span>}
       </p>
       {note === undefined ? (
-        <div className={actions}>
+        <div className={bar}>
           <button type="button" disabled={busy || left === 0} onClick={tap(() => void answer("allow"))} className={`${button} bg-ink text-paper`} aria-keyshortcuts={order ? "A" : undefined}>{t("decision.allow")}</button>
           <button type="button" disabled={busy || left === 0} onClick={tap(() => setNote(""))} className={`${button} border border-strong`} aria-keyshortcuts={order ? "D" : undefined}>{t("decision.deny")}</button>
           {canAlways(d) && <button type="button" disabled={busy || left === 0} onClick={() => void answer("allow", undefined, true)} title={t("decision.alwaysHint")} className={`${button} ms-auto text-stone hover:text-ink max-sm:hidden`}>{t("decision.always")}</button>}
@@ -72,7 +73,7 @@ export function DecisionCard({ d, t, now, order, page = false }: { d: Decision; 
               else if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); }
             }}
             className="resize-none rounded-md border border-strong bg-paper px-2 py-1.5 text-sm focus-visible:outline-2" />
-          <div className={actions}>
+          <div className={bar}>
             {/* On a phone the note is optional and the keyboard waits for a tap on it, so the focus goes to the button. */}
             <button type="submit" autoFocus={phone} disabled={busy || left === 0} className={`${button} bg-ink text-paper`}>{t("decision.sendDeny")}</button>
             <button type="button" disabled={busy} onClick={() => setNote(undefined)} className={`${button} text-stone hover:text-ink`}>{t("decision.back")}</button>
@@ -85,7 +86,7 @@ export function DecisionCard({ d, t, now, order, page = false }: { d: Decision; 
 }
 
 /** The cards, oldest first; the clock ticks every second only while one is shown. */
-export function Decisions({ list, t }: { list: Decision[]; t: T }) {
+export function Decisions({ list, t, inline = false }: { list: Decision[]; t: T; inline?: boolean }) {
   const now = useNow(1000);
-  return <>{list.map((d) => <DecisionCard key={d.id} d={d} t={t} now={now} />)}</>;
+  return <>{list.map((d) => <DecisionCard key={d.id} d={d} t={t} now={now} inline={inline} />)}</>;
 }
