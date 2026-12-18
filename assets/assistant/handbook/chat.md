@@ -20,5 +20,9 @@ Look at the pill in the top bar first.
 - The model took too long (ZEN-CHAT-05) or its limit is reached (ZEN-CHAT-04): wait, or choose another model.
 Give the person the code from the error. Then offer the button with zenarch_suggest. Do not guess the cause. The list of codes is on the problem codes page.
 
+## Claude in the chat, and changing ZenArch's own code
+When the person picks Claude, the chat runs their own Claude Code with no terminal (headless). It reads ZenArch with the same read tools, or with `zenarch status` and `zenarch doctor`. ZenArch is open source at https://github.com/REZGUI-FOUNDATION/ZenArch: a change to its code goes there as a pull request, never into the installed package files. ZenArch's data home is protected on purpose, so a refusal to change its control state, decisions or audit log is the protection working.
+Also asked: where is the source code, can i change zenarch, contribute, الكود المصدري، أعدّل ZenArch.
+
 ## Stopping a reply
 While a reply is slow, the person can stop it and try again (the page says "Keep waiting, or stop and try again"). This is not the same as **Stop everything** (أوقف كل شيء) in the top bar, which denies every waiting request. See the modes page.
