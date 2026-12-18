@@ -5,11 +5,12 @@
 // Every path goes through resolveInside(); folders are owner-only (0o700), files too (0o600).
 // The SQLite index is built from these files later; the files stay the source of truth.
 
-import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 
 import { appendLine } from "../sensors/append-line.mjs";
+import { readLines } from "./journal-tail.ts";
 import { resolveInside } from "./paths.ts";
 
 const TYPE_PATTERN = /^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)+$/;
@@ -131,19 +132,13 @@ export class Journal {
   #scanDay(day: string): { found: LocatedRecord[]; bad: BadLine[] } {
     if (!DAY_PATTERN.test(day)) throw new Error(`day must look like YYYY-MM-DD, got "${day}"`);
     const file = resolveInside(this.#home, `events/${day}.jsonl`);
-    const result: { found: LocatedRecord[]; bad: BadLine[] } = { found: [], bad: [] };
-    if (!existsSync(file)) return result;
-    const { lines, torn } = splitLines(readFileSync(file, "utf8"));
-    lines.forEach((text, index) => {
-      const line = index + 1;
-      if (torn && index === lines.length - 1) {
-        result.bad.push({ day, line, reason: "torn last line" });
-        return;
-      }
-      const record = parseRecord(text);
-      if (typeof record === "string") result.bad.push({ day, line, reason: record });
-      else result.found.push({ record, day, line });
-    });
+    // Parsed once per line and kept for the newest files: a read parses only what was added since (P6-163).
+    const { found, bad, torn } = readLines(file, parseRecord);
+    const result: { found: LocatedRecord[]; bad: BadLine[] } = {
+      found: found.map((f) => ({ record: f.value, day, line: f.line })),
+      bad: bad.map((b) => ({ day, ...b })),
+    };
+    if (torn !== undefined) result.bad.push({ day, line: torn, reason: "torn last line" });
     return result;
   }
 }
