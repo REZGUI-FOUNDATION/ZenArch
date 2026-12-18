@@ -60,3 +60,15 @@ test("missions: tasks by column in file order, 3/3 escalates unless done, bad pa
   assert.deepEqual(m!.tasks.map(escalates), [false, true, false, false], "3/3 escalates; done does not; 1 of the default 3 does not");
   assert.equal(fileUrl("own/agents", m!.path, 9), "https://github.com/own/agents/blob/HEAD/missions/m1/kanban.md#L9");
 });
+
+test("agents repo names (P5-060): read the names, save the whole list, a refusal is not ok", async () => {
+  const { readNames, saveNames, REPO_NAME } = await import("../ui/src/lib/agents-repo-names.ts");
+  const sent: { url: string; body?: string }[] = [];
+  const ok = (async (url: string, init?: RequestInit) => { sent.push({ url, ...(init?.body === undefined ? {} : { body: String(init.body) }) }); return new Response(JSON.stringify({ names: ["o/r"], repos: [] })); }) as unknown as typeof fetch;
+  assert.deepEqual(await readNames(ok), ["o/r"]);
+  assert.deepEqual(await saveNames(["o/r"], ok), { ok: true, names: ["o/r"] });
+  assert.deepEqual(sent[1], { url: "/api/agents-repo/repos", body: '{"repos":["o/r"]}' });
+  assert.equal((await saveNames(["x"], (async () => new Response("{}", { status: 400 })) as unknown as typeof fetch)).ok, false);
+  assert.equal(await readNames((async () => { throw new Error("down"); }) as unknown as typeof fetch), undefined);
+  assert.ok(REPO_NAME.test("a-b/c.d") && !REPO_NAME.test("a b/c") && !REPO_NAME.test("abc"));
+});

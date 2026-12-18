@@ -35,6 +35,7 @@ import { tasksAr } from "./i18n-tasks.ts";
 import { planAr } from "./i18n-plan.ts";
 import { timelineAr } from "./i18n-timeline.ts";
 import { toolsAr } from "./i18n-tools.ts";
+import { agentsReposAr } from "./i18n-agents-repo.ts";
 import { trustedAr } from "./i18n-trusted.ts";
 import { noticeAr } from "./i18n-notice.ts";
 import { whyAr } from "./i18n-why.ts";
@@ -43,7 +44,7 @@ import { wizardAr } from "./i18n-wizard.ts";
 export const ar: Record<Key, string> = {
   ...linkAr, ...guardianAr, ...waitAr, ...dockAr, ...inboxAr, ...haltAr, ...modeAr, ...policyAr, ...reviewAr, ...wizardAr,
   ...tasksAr, ...attentionAr, ...botsAr, ...connectAr, ...csAr, ...helpAr, ...phoneAr, ...arrivedAr,
-  ...placesAr, ...captureAr, ...pushAr, ...budgetsAr, ...whyAr, ...trustedAr,
+  ...placesAr, ...captureAr, ...pushAr, ...budgetsAr, ...whyAr, ...trustedAr, ...agentsReposAr,
   ...noticeAr, ...toolsAr, ...healthAr, ...repairAr, ...shareAr, ...unknownAr, ...leadAr, ...metricsAr, ...protectAr, ...beatAr, ...timelineAr, ...planAr, ...recordAr, ...levelAr, ...cloudAr,
   "tab.command": "القيادة",
   "tab.sessions": "الجلسات",
