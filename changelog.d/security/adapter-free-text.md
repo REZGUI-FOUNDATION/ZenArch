@@ -1,0 +1,1 @@
+A secret written in an agent's name, role, title or error text, or in a company or gateway name, is now masked before the Paperclip and OpenClaw adapters keep it, so it never reaches the event log (thanks @reztahardz)
