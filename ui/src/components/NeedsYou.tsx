@@ -5,6 +5,7 @@ import { useState } from "react";
 import { duration } from "../lib/format.ts";
 import type { Key, Lang, T } from "../lib/i18n.ts";
 import { askCount, boardWait, withoutCarded, type Ask } from "../lib/needs.ts";
+import { BoardAct } from "./RepoAct.tsx";
 import { Decisions } from "./Decisions.tsx";
 import { splitMuted } from "../lib/pins.ts";
 import type { Pins } from "../lib/pins.ts";
@@ -45,6 +46,7 @@ export function AskCard({ ask, t, lang, live, now, pins }: { ask: Ask; t: T; lan
           <a href={ask.board.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 underline underline-offset-2 hover:text-torii max-sm:min-h-11">{t("needs.board.open")}<ExternalLink size={13} aria-hidden className="rtl:-scale-x-100" /></a>
         </p>
       )}
+      {ask.board !== undefined && <BoardAct repo={ask.board.repo} number={ask.board.number} t={t} />}
       {ask.step && <StepAnswer key={ask.key} step={ask.step} t={t} />}
     </li>
   );
