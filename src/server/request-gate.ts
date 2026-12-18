@@ -3,6 +3,7 @@
 // (safe-mode.ts) both pass here, so the two can never drift apart. Nothing heavy is imported: the safe page must work
 // when the rest of ZenArch does not.
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { langCookie, signInLang, signInPage } from "./sign-in-page.ts";
 import { BIND_HOST, COOKIE_NAME, cookieName, readCookie, refusal, SECURITY_HEADERS, TOKEN_HEADER, tokenCookie, tokenMatches } from "./guard.ts";
 
 const MESSAGES: Record<number, string> = {
@@ -18,12 +19,6 @@ export function send(res: ServerResponse, status: number, type: string, body: st
   res.writeHead(status, { ...SECURITY_HEADERS, "content-type": type, ...extra });
   res.end(body);
 }
-
-/** Shown when a browser opens the cockpit without being signed in (#166): one step, in both languages. */
-const SIGN_IN_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>ZenArch</title></head>
-<body>
-<h1>ZenArch</h1><p>Type <code>zenarch</code> in a terminal. It opens this page signed in.</p>
-<p dir="rtl" lang="ar">اكتب <code>zenarch</code> في الطرفية، فتُفتح هذه الصفحة وأنت داخل.</p></body></html>\n`;
 
 export function fail(res: ServerResponse, status: number): void {
   send(res, status, "text/plain; charset=utf-8", `${MESSAGES[status] ?? "Error."}\n`, status === 405 ? { allow: "GET, HEAD" } : {});
@@ -48,7 +43,10 @@ export async function gate(req: IncomingMessage, res: ServerResponse, port: numb
   }
   const cookie = readCookie(req.headers.cookie, cookieName(port)) ?? readCookie(req.headers.cookie, COOKIE_NAME); // the old shared name is still read; the reply sets the new one
   if (!tokenMatches(cookie ?? header(req, TOKEN_HEADER), token)) {
-    if (req.method === "GET" && !url.pathname.startsWith("/api/") && (header(req, "accept") ?? "").includes("text/html")) return void send(res, 401, "text/html; charset=utf-8", SIGN_IN_PAGE);
+    if (req.method === "GET" && !url.pathname.startsWith("/api/") && (header(req, "accept") ?? "").includes("text/html")) {
+      const lang = signInLang(url.searchParams.get("lang"), req.headers.cookie, header(req, "accept-language"));
+      return void send(res, 401, "text/html; charset=utf-8", signInPage(lang), url.searchParams.has("lang") ? { "set-cookie": langCookie(lang) } : {});
+    }
     return void fail(res, 401);
   }
   if (cookie !== undefined) res.setHeader("set-cookie", tokenCookie(token, port)); // the open cockpit keeps its cookie fresh

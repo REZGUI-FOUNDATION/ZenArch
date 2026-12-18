@@ -90,3 +90,31 @@ test("a browser without the cookie gets the one-step sign-in page; API callers g
     await server.close();
   }
 });
+
+test("the sign-in page has an English and Arabic switch that is remembered by a cookie", async () => {
+  const home = tempHome();
+  const server = await startServer({ home, port: 0 });
+  try {
+    const base = `http://127.0.0.1:${server.port}`;
+    const html = { accept: "text/html" };
+    const en = await (await fetch(`${base}/`, { headers: { ...html, "accept-language": "en" } })).text();
+    assert.match(en, /lang="en" dir="ltr"/);
+    assert.match(en, /href="\?lang=ar"/);
+    const ar = await fetch(`${base}/?lang=ar`, { headers: html });
+    assert.equal(ar.status, 401);
+    assert.match(ar.headers.get("set-cookie") ?? "", /^zenarch_lang=ar;/);
+    assert.match(ar.headers.get("content-security-policy") ?? "", /script-src 'self'/);
+    const arText = await ar.text();
+    assert.match(arText, /dir="rtl"/);
+    assert.match(arText, /href="\?lang=en"/);
+    assert.doesNotMatch(arText, /<script|style=/);
+    const saved = await (await fetch(`${base}/`, { headers: { ...html, cookie: "zenarch_lang=ar" } })).text();
+    assert.match(saved, /dir="rtl"/);
+    const browser = await (await fetch(`${base}/`, { headers: { ...html, "accept-language": "ar-DZ,ar;q=0.9" } })).text();
+    assert.match(browser, /dir="rtl"/);
+    const junk = await (await fetch(`${base}/?lang=fr`, { headers: { ...html, "accept-language": "en" } })).text();
+    assert.match(junk, /lang="en"/);
+  } finally {
+    await server.close();
+  }
+});
