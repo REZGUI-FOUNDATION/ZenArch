@@ -1,21 +1,25 @@
-// The mode switch (P2-038), in the top bar next to the stop button: a clear word for the current mode, from the
-// server over the live stream (P6-123); with no stream it says "not known" and offers no change. Turning godmode on asks one confirm
+// The mode switch (P2-038), in the top bar next to the stop button: one switch with the chat's permission mode (board
+// 18/12/2026). It says "on" only when the chat is in Bypass permissions and the server allows godmode (live stream, P6-123);
+// "Turn on" and "Turn off" pick the chat's mode exactly as the menu under the box does. With no stream it says "not known". Turning godmode on asks one confirm
 // that says what still asks and what is always refused; turning it off is one click. While everything is stopped
 // the switch says so and cannot change. A failed request says it failed and the word stays as the server said.
 // The word is told by shape and word, never by colour alone.
 import { ShieldAlert, ShieldCheck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useChatMode } from "../hooks/useChatMode.ts";
 import { useControl } from "../hooks/useControl.ts";
-import { setGodmode } from "../lib/godmode.ts";
+import { chipPick, godmodeShown } from "../lib/claude-choice.ts";
 import type { T } from "../lib/i18n.ts";
 import { Dialog } from "./Dialog.tsx";
 
 const pill = "flex min-h-9 items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-colors active:scale-[0.97]";
 
 export function ModeSwitch({ t }: { t: T }) {
-  const { control, onAnswer } = useControl();
+  const { control } = useControl();
   const god = control?.godmode;
   const stopped = control?.halted === true;
+  const [mode, setMode] = useChatMode();
+  const shown = godmodeShown(mode, god, stopped);
   const fixed = stopped || god === undefined;
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -31,17 +35,17 @@ export function ModeSwitch({ t }: { t: T }) {
   }, [asking]);
   const change = async (on: boolean) => {
     setBusy(true);
-    const r = await setGodmode(on);
+    const r = await setMode(chipPick(on));
     setBusy(false);
-    if (r.ok) { onAnswer({ godmode: r.godmode }); setAsking(false); setWhy(undefined); }
+    if (r === undefined || r.ok) { setAsking(false); setWhy(undefined); }
     else setWhy(r.why);
   };
   if (control === undefined || control.resumeOnPc === true) return null; // the first moment, or a phone: the mode is the PC's
   const label = (
     <span className="flex items-center gap-2" role="status">
-      {god && !stopped ? <ShieldAlert size={16} strokeWidth={1.75} aria-hidden /> : <ShieldCheck size={16} strokeWidth={1.75} aria-hidden />}
+      {shown === "on" ? <ShieldAlert size={16} strokeWidth={1.75} aria-hidden /> : <ShieldCheck size={16} strokeWidth={1.75} aria-hidden />}
       <span className="text-stone">{t("gm.label")}:</span>
-      <span className="font-semibold">{stopped ? t("gm.stopped") : god === undefined ? t("gm.unknown") : god ? t("gm.god") : t("gm.normal")}</span>
+      <span className={`font-semibold ${shown === "on" ? "text-torii" : ""}`}>{t(shown === "stopped" ? "gm.stopped" : shown === "unknown" ? "gm.unknown" : shown === "on" ? "gm.god" : "gm.normal")}</span>
     </span>
   );
   if (stopped) return <div className={`${pill} border-hairline bg-raised`} title={`${t("gm.hint")} ${t("gm.stoppedNote")}`}>{label}</div>;
@@ -49,7 +53,7 @@ export function ModeSwitch({ t }: { t: T }) {
   return (
     <div className={`${pill} border-hairline bg-raised py-0.5 pe-0.5`} title={t("gm.hint")}>
       {label}
-      {god ? (
+      {shown === "on" ? (
         <button type="button" disabled={busy} onClick={() => void change(false)} className="min-h-8 rounded-full border border-strong px-3 text-sm hover:border-ink disabled:opacity-50">{t("gm.turnOff")}</button>
       ) : (
         <button type="button" onClick={() => { setWhy(undefined); setAsking(true); }} className="min-h-8 rounded-full border border-strong px-3 text-sm hover:border-ink">{t("gm.turnOn")}</button>

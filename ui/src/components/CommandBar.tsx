@@ -156,7 +156,7 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
         files={ids.length} blocked={holding} onFiles={att.add} onStop={isLocal && local.streaming !== undefined ? local.stop : undefined}
         leading={<AttachButton t={t} onFiles={att.add} disabled={busy || !capable} onNewChat={onNewChat} mode={mode} onMode={setMode} />}
         trailing={<>{voice && <MicButton t={t} listening={mic.listening} onToggle={mic.listening ? mic.stop : mic.start} disabled={busy || !(capable || quick)} on={voiceOn} onTurnOn={() => { onVoiceOn(); if (capable || quick) mic.start(); }} />}</>}
-        footer={<ComposerFooter t={t} branch={target === "local" ? null : chat.branch} project={tools} usage={usage} mode={<ModeMenu t={t} value={mode} onPick={setMode} />} picker={<ModelPicker t={t} target={target} localEnabled={local.enabled} model={local.model} onAssistant={onAssistant} />} />}
+        footer={<ComposerFooter t={t} god={mode === "bypassPermissions"} branch={target === "local" ? null : chat.branch} project={tools} usage={usage} mode={<ModeMenu t={t} value={mode} onPick={setMode} />} picker={<ModelPicker t={t} target={target} localEnabled={local.enabled} model={local.model} onAssistant={onAssistant} />} />}
         above={<>
           <ChipList t={t} chips={att.chips} onRemove={att.remove} />
           {note !== undefined && <p role="status" className="mb-2 text-xs text-torii">{t(note === "noImages" ? "attach.noImages" : "attach.pdfLocal")}</p>}
