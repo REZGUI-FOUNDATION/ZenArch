@@ -85,8 +85,8 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
     if (keyRef.current === typed.key) edit(boxAfterSend(textRef.current, typed.text, ok));
     else setDraft(typed.key, boxAfterSend(getDraft(typed.key), typed.text, ok));
   };
-  /** Send `body`; on failure it stays visible in a failed bubble with Retry and Edit. */
-  const submit = async (raw: string): Promise<void> => {
+  /** Send `body`; only a message that never reached the server stays in a failed bubble with Retry and Edit (P6-163). */
+  const submit = async (raw: string, again = false): Promise<void> => {
     const body = raw === "" && ids.length > 0 ? t("attach.auto") : raw;
     if (quick) {
       if (busy || body === "" || body.length > CHAT_MAX) return;
@@ -105,7 +105,7 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
     setFailed(undefined);
     const typed = takeBox(raw);
     let sent: boolean;
-    if (isLocal) sent = await local.send(body, ids, headless ? mode : undefined);
+    if (isLocal) sent = (await local.send(body, again ? [] : ids, headless ? mode : undefined, again)) !== "not-sent";
     else {
       const r = await sendChat(session ?? "", body, ids);
       sent = r.ok;
@@ -118,6 +118,11 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
     giveBack(typed, sent);
   };
   const here = failed !== undefined && failed.key === key ? failed : undefined;
+  // One button at most (P6-163): a message that never arrived has Retry in its bubble; a cut reply has Continue in its own; a
+  // message the server holds with no reply runs again, as the same message.
+  const last = isLocal ? messages.at(-1) : undefined;
+  const retry = here === undefined && last?.dir === "in" ? () => void submit(last.text, true) : undefined;
+  const onContinue = isLocal && headless && last?.cut === true && local.streaming === undefined ? () => void submit(t("chat.continue.prompt")) : undefined;
   const reason = isLocal ? "" : target === "local" ? t("cmdbar.localSetup") : session === undefined ? t(chat.live.size === 0 ? "cmdbar.noLive" : "cmdbar.pick") : capable ? "" : t("cmdbar.readOnly");
   const title = isLocal ? sender : name ?? "";
   const waiting = !isLocal && isWaiting(messages, Date.now());
@@ -143,7 +148,7 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
       {capable ? (
         <ChatLog t={t} lang={lang} scope={key} messages={messages} senderOut={sender} waiting={waiting} streaming={isLocal ? local.streaming : undefined} why={why} work={headless ? { activity: local.activity, heardAt: local.heardAt } : undefined} asks={asks.length > 0 ? { list: asks, onNeeds: () => { location.hash = "needs"; } } : undefined} fill={wide ? "wide" : true} starters={{ keys: starterKeys, onPick: (text) => void submit(text) }} actions={isLocal ? local.actions : undefined}
           tail={isLocal && !headless && watch !== undefined && (offerNow(watch) !== undefined || watch.watch?.switched !== undefined) ? <GatewayOffer t={t} view={watch} from={saved.gateways.find((g) => g.id === watch.watch?.gatewayId)?.name ?? ""} /> : undefined}
-          failed={here} onRetry={() => void submit(here?.text ?? "")} onEdit={() => { if (here) { edit(here.text); setFailed(undefined); } }} />
+          onContinue={onContinue} failed={here} onRetry={() => void submit(here?.text ?? "")} onEdit={() => { if (here) { edit(here.text); setFailed(undefined); } }} />
       ) : (
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 text-sm text-stone">
           {offer && <LocalOffer t={t} name={saved.name} onYes={() => onAssistant("local")} />}
@@ -173,7 +178,7 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
         </p>
       ) : !capable && <p id="cmdbar-note" className="mt-1 px-1 text-xs text-stone">{reason}</p>}
       {error !== undefined && <p role="alert" className="mt-1 px-1 text-xs text-torii">{error}</p>}
-      {isLocal && local.error !== undefined && <ChatError t={t} code={local.errorCode} raw={local.error} onRetry={() => void submit(here?.text ?? "")} />}
+      {isLocal && local.error !== undefined && <ChatError t={t} code={local.errorCode} raw={local.error} onRetry={retry} />}
       </div>
     </div>
   );

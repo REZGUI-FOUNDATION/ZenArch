@@ -111,3 +111,12 @@ test("the phone's door is known by its answer, also when it says too many reques
   assert.equal(await door(429, "Too many requests from this phone: wait a minute.\n"), true);
   assert.equal(await door(500, "Internal error.\n"), false);
 });
+
+test("sendLocal sends `again` only when asked, and keeps the server's code of a refusal (claude-busy)", async () => {
+  let body: unknown;
+  const f = (async (_u: string, init?: RequestInit) => { body = JSON.parse(String(init?.body)); return new Response('{"error":"Claude is still answering","code":"claude-busy"}', { status: 409 }); }) as unknown as typeof fetch;
+  const got: LocalEvent[] = [];
+  await sendLocal("x", (e) => got.push(e), f, undefined, [], "default", "/api/chat/claude", undefined, true);
+  assert.deepEqual(body, { text: "x", again: true });
+  assert.deepEqual(got, [{ kind: "error", error: "Claude is still answering", code: "claude-busy" }]);
+});

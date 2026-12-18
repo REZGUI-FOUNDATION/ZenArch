@@ -150,14 +150,18 @@ export const getLocalChat = (doFetch: typeof fetch = fetch, thread = "default", 
   call(thread === "default" ? base : `${base}?thread=${encodeURIComponent(thread)}`, {}, parseLocalConversation, doFetch);
 
 /** POST one message and read the NDJSON answer line by line; every event goes to `onEvent`. Never throws. */
-export async function sendLocal(text: string, onEvent: (e: LocalEvent) => void, doFetch: typeof fetch = fetch, signal?: AbortSignal, files: string[] = [], thread = "default", base: ChatBase = LOCAL_CHAT, mode?: string): Promise<void> {
+export async function sendLocal(text: string, onEvent: (e: LocalEvent) => void, doFetch: typeof fetch = fetch, signal?: AbortSignal, files: string[] = [], thread = "default", base: ChatBase = LOCAL_CHAT, mode?: string, again = false): Promise<void> {
   let res: Response;
   try {
-    res = await doFetch(base, { ...post({ text, ...(files.length > 0 ? { files } : {}), ...(thread !== "default" ? { thread } : {}), ...(mode !== undefined ? { mode } : {}) }), credentials: "same-origin", ...(signal ? { signal } : {}) });
+    res = await doFetch(base, { ...post({ text, ...(files.length > 0 ? { files } : {}), ...(thread !== "default" ? { thread } : {}), ...(mode !== undefined ? { mode } : {}), ...(again ? { again } : {}) }), credentials: "same-origin", ...(signal ? { signal } : {}) });
   } catch {
     return onEvent(signal?.aborted === true ? { kind: "error", error: "stopped", code: "stopped" } : { kind: "error", error: "offline", code: "offline" });
   }
-  if (!res.ok || res.body === null) return onEvent({ kind: "error", error: failure(res, await res.text().catch(() => "")) });
+  if (!res.ok || res.body === null) {
+    const body = await res.text().catch(() => "");
+    const code = obj(parse(body))?.["code"];
+    return onEvent({ kind: "error", error: failure(res, body), ...(typeof code === "string" ? { code } : {}) });
+  }
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";

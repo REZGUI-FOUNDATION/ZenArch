@@ -3,6 +3,9 @@
 // the normal sentences: the technical details stay behind "Details" or "Advanced".
 
 export const cs3En = {
+  "chat.cut": "Claude stopped here, before the end of its reply.",
+  "chat.continue": "Continue",
+  "chat.continue.prompt": "Please continue where you stopped.",
   "cs.claude.chat.ready": "chat ready",
   "cs.claude.chat.checking": "starting",
   "cs.claude.chat.none": "no chat yet",
@@ -22,6 +25,9 @@ export const cs3En = {
 } as const;
 
 export const cs3Ar: Record<keyof typeof cs3En, string> = {
+  "chat.cut": "توقف Claude هنا قبل أن ينهي ردّه.",
+  "chat.continue": "أكمل",
+  "chat.continue.prompt": "تابع من حيث توقفت من فضلك.",
   "cs.claude.chat.ready": "المحادثة جاهزة",
   "cs.claude.chat.checking": "تبدأ",
   "cs.claude.chat.none": "لا محادثة بعد",
