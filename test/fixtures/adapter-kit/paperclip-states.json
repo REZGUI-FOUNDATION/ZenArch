@@ -1,0 +1,22 @@
+{
+  "agents": [
+    { "id": "p-running", "name": "Running", "status": "running" },
+    { "id": "p-idle", "name": "Idle", "status": "idle" },
+    { "id": "p-error", "name": "Failing", "status": "error", "errorReason": "the run stopped" },
+    { "id": "p-paused", "name": "Paused", "status": "paused" },
+    { "id": "p-wait", "name": "Waiting", "status": "pending_approval" },
+    { "id": "p-gone", "name": "Gone", "status": "terminated" },
+    { "id": "p-new", "name": "Unknown word", "status": "some_new_word" }
+  ],
+  "expect": {
+    "p-running": { "state": "working" },
+    "p-idle": { "state": "idle" },
+    "p-error": { "state": "stuck", "stuckReason": "error" },
+    "p-paused": { "state": "idle", "paused": true },
+    "p-wait": { "state": "idle", "needsYou": { "reason": "approval" } },
+    "p-gone": { "state": "idle", "ended": true },
+    "p-new": { "state": "idle" }
+  },
+  "approvals": [{ "id": "a1", "status": "pending" }, { "id": "a2", "status": "approved" }],
+  "pendingApprovals": 1
+}

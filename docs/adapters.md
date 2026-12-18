@@ -27,6 +27,14 @@ A tool you control can report itself with no adapter: it sends `{ "v": 1, "state
 ## Fixtures
 Tests run on a recorded reply of the real tool, with private data removed. The Paperclip and OpenClaw adapters have recorders: `node scripts/paperclip-fixture.ts` and `node scripts/openclaw-fixture.mjs`. For a new tool, record one reply by hand, remove names, ids you do not need, keys and text, and keep the shape. Never invent a field the tool does not send; write [TO VERIFY] where you are not sure.
 
+## Levels and the kit (P6-154)
+Each adapter manifest carries `certification: { level }`: **experimental**, **compatible**, **verified** or **deprecated**.
+- `node scripts/adapter-kit.mjs` runs each shipped adapter on its fixtures and prints seven checks: it finds sessions, reads events, survives a cut, a repeated and a late event, maps states, never leaks a secret, and keeps a decision as a decision. A check with no fixture says "no fixture".
+- **compatible** means every check passed. A check that fails, or has no fixture, keeps the adapter **experimental**. The fixtures built by hand are in `test/fixtures/adapter-kit/` and say where their shape comes from.
+- **verified** also needs `live: { date, evidence }` in the manifest and the same live check in `docs/verified.json` (state `live`, id `adapter-<name>`, see `docs/VERIFIED.md`). No adapter has one yet.
+- `node scripts/adapter-kit.mjs --check` fails when a manifest has no level, claims more than the kit shows, or says experimental while every check passes. It runs in `npm test`.
+- Settings lists the level of each shipped adapter (`GET /api/adapters`), and the map shows it in the panel of a tool.
+
 ## Checklist before a pull request
 - Client: GET only, loopback only, timeout, redirects refused, no credentials.
 - Normalizer: allow-list; unknown status words map to idle, never working.

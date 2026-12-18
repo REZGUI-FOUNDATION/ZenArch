@@ -1,0 +1,12 @@
+{
+  "sessions": [
+    { "key": "k-live", "displayName": "Live", "hasActiveRun": true, "activeRunIds": ["r1", "r2"], "archived": false },
+    { "key": "k-idle", "displayName": "Idle", "hasActiveRun": false, "archived": false },
+    { "key": "k-done", "displayName": "Archived", "hasActiveRun": false, "archived": true }
+  ],
+  "expect": {
+    "k-live": { "state": "working", "ended": false, "liveRuns": 2 },
+    "k-idle": { "state": "idle", "ended": false, "liveRuns": 0 },
+    "k-done": { "state": "idle", "ended": true, "liveRuns": 0 }
+  }
+}

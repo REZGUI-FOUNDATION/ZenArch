@@ -227,6 +227,7 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
   const pickAdd = () => setTool(tool === ADD ? undefined : ADD);
   const ghostState = (e: CatalogEntry) => (e.status === "planned" ? t("map.ghostPlanned", { n: e.phase }) : t("map.ghostNotConnected"));
   const mine = rows.filter((r) => r.tool === tool);
+  const level = catalog.find((e) => e.source === tool)?.level;
   const at = tool === undefined ? undefined : contact.get(tool);
   const hubAt = new Map(m.hubs.map((h) => [h.key, h]));
   const toolName = (key: string) => (key === SESSION_TOOL ? t("map.toolSessions") : (hubAt.get(key)?.label ?? key).slice(COMPANY_TOOL.length));
@@ -382,6 +383,7 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
               <button type="button" className="text-stone hover:text-ink" onClick={() => setTool(undefined)} aria-label={t("map.panelClose")}><X size={14} aria-hidden /></button></dt>
             <dt className="text-stone">{t("map.panelStatus")}</dt><dd className="flex items-center gap-1.5"><svg viewBox="-7 -7 14 14" width="12" height="12" aria-hidden><Badge kind={panel.kind} /></svg>{t(WORD[panel.kind])}</dd>
             <dt className="text-stone">{t("map.panelContact")}</dt><dd>{at === undefined ? t("map.panelNone") : t("map.panelAgo", { d: duration(Math.max(0, now - at), lang) })}</dd>
+            {level !== undefined && <><dt className="text-stone">{t("alevel.title")}</dt><dd>{t(`alevel.${level}`)}</dd></>}
             <dt className="text-stone">{t("map.panelSessions")}</dt><dd>{mine.length}</dd>
             <dt className="text-stone">{t("map.panelNeeds")}</dt><dd className={mine.some((r) => r.kind === "needs") ? "font-semibold text-torii" : ""}>{mine.filter((r) => r.kind === "needs").length}</dd>
           </dl>

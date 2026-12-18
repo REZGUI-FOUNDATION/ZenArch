@@ -21,6 +21,7 @@ export const MANIFEST = {
   name: "openclaw",
   version: "0.1.0",
   kind: "adapter-orchestrator",
+  certification: { level: "experimental" }, // set by what `node scripts/adapter-kit.mjs` shows (P6-154)
   sensitivity: "S1",
   permissions: { fs: ["<zenarch home>/events (append)", "<zenarch home>/openclaw-device.key (owner-only)"], net: [`${DEFAULT_URL} (sessions.list, agents.list; loopback only)`], exec: [], actions: [] },
 } as const;
