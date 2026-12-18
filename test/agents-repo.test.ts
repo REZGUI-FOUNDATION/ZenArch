@@ -14,7 +14,8 @@ import { startServer } from "../src/server/http.ts";
 const REG = "| Agent | Role | Status | Reaches | Card |\n|---|---|---|---|---|\n| Claude Code | lead | registered 2026-12-18 | GitHub | [card](agents/claude-code.md) |\n";
 const CARD = "---\nname: claude-code\ndisplay_name: Claude Code\nplatform: cli\nlast_seen: 2026-12-18\n---\n## Access\n| Resource | Read | Write | Status | Tested on |\n|---|---|---|---|---|\n| GitHub | yes | yes | verified | 2026-12-18 |\n";
 const KANBAN = "# Kanban — alpha\n\n## To claim\n\n### T-01 First thing\n- From: a  To: b\n- Updated: 2026-12-18\n";
-const FILES: Record<string, string> = { "REGISTRY.md": REG, "agents/claude-code.md": CARD, "agents/_TEMPLATE.md": "---\n---\n", "missions/alpha/kanban.md": KANBAN };
+const DOMAINS = "| Domain | Scope | Owner | Executors | Reports to | Notes |\n|---|---|---|---|---|---|\n| Testing | lab | Atlas | Nova, Orion | Atlas | |\n| Website | shared | Nova | all | Atlas | |\n";
+const FILES: Record<string, string> = { "REGISTRY.md": REG, "DOMAINS.md": DOMAINS, "agents/claude-code.md": CARD, "agents/_TEMPLATE.md": "---\n---\n", "missions/alpha/kanban.md": KANBAN };
 const ISSUES = [
   { number: 7, title: "Decide X", html_url: "https://github.com/o/r/issues/7", created_at: "2026-12-18T10:00:00Z", user: { login: "bob" }, body: "SECRET-BODY" },
   { number: 8, title: "A pull", html_url: "https://github.com/o/r/pull/8", created_at: "2026-12-18T10:00:00Z", user: { login: "bob" }, pull_request: {} },
@@ -49,7 +50,8 @@ test("tree, files and Issues become one view; templates, odd paths, pull request
   assert.deepEqual(v.needsBoard, [{ number: 7, title: "Decide X", url: "https://github.com/o/r/issues/7", createdAt: "2026-12-18T10:00:00Z", author: "bob" }]);
   assert.deepEqual(v.fetchLocal.map((i) => i.number), [7]);
   assert.ok(!JSON.stringify(v).includes("SECRET-BODY"));
-  assert.deepEqual(fetched(f.calls).sort(), ["REGISTRY.md", "agents/claude-code.md", "missions/alpha/kanban.md"]);
+  assert.deepEqual(v.domains.map((d) => [d.domain, d.executors]), [["Testing", ["Nova", "Orion"]], ["Website", "all"]]);
+  assert.deepEqual(fetched(f.calls).sort(), ["DOMAINS.md", "REGISTRY.md", "agents/claude-code.md", "missions/alpha/kanban.md"]);
 });
 
 test("the argument lists have only the allowed shapes", async () => {
@@ -57,11 +59,11 @@ test("the argument lists have only the allowed shapes", async () => {
   await new AgentsRepoReader(f.gh).read("o/r");
   const shapes = [
     /^api --method GET --jq .+ repos\/o\/r\/git\/trees\/HEAD\?recursive=1$/,
-    /^api --method GET -H Accept: application\/vnd\.github\.raw repos\/o\/r\/contents\/(REGISTRY\.md|agents\/[\w.-]+\.md|missions\/[\w-]+\/kanban\.md)$/,
+    /^api --method GET -H Accept: application\/vnd\.github\.raw repos\/o\/r\/contents\/(REGISTRY\.md|DOMAINS\.md|agents\/[\w.-]+\.md|missions\/[\w-]+\/kanban\.md)$/,
     /^api --method GET --jq .+ repos\/o\/r\/issues\?labels=needs-board&state=open&per_page=50$/,
     /^api --method GET --jq .+ repos\/o\/r\/issues\?labels=fetch-local&state=open&per_page=50$/,
   ];
-  assert.equal(f.calls.length, 6);
+  assert.equal(f.calls.length, 7);
   for (const c of f.calls) assert.ok(shapes.some((s) => s.test(c.join(" "))), c.join(" "));
 });
 
@@ -73,6 +75,7 @@ test("the same tree sha: no file is fetched again; a new sha reads them again", 
   const again = await r.read("o/r");
   assert.equal(fetched(f.calls).length, first);
   assert.equal(again.agents.length, 1);
+  assert.equal(again.domains.length, 2);
   assert.equal(again.needsBoard.length, 1);
   f.state.sha = "s2";
   await r.read("o/r");
