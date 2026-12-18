@@ -39,6 +39,7 @@ import { tasksEn } from "./i18n-tasks.ts";
 import { planEn } from "./i18n-plan.ts";
 import { timelineEn } from "./i18n-timeline.ts";
 import { toolsEn } from "./i18n-tools.ts";
+import { agentsReposEn } from "./i18n-agents-repo.ts";
 import { trustedEn } from "./i18n-trusted.ts";
 import { whyEn } from "./i18n-why.ts";
 import { wizardEn } from "./i18n-wizard.ts";

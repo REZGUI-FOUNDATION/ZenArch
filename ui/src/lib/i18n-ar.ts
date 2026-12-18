@@ -36,6 +36,7 @@ import { tasksAr } from "./i18n-tasks.ts";
 import { planAr } from "./i18n-plan.ts";
 import { timelineAr } from "./i18n-timeline.ts";
 import { toolsAr } from "./i18n-tools.ts";
+import { agentsReposAr } from "./i18n-agents-repo.ts";
 import { trustedAr } from "./i18n-trusted.ts";
 import { noticeAr } from "./i18n-notice.ts";
 import { whyAr } from "./i18n-why.ts";
