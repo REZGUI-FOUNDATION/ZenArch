@@ -22,7 +22,15 @@ export const HANDBOOK_DIR = (): string => path.join(skillDir(), "handbook");
 export const MAX_PASSAGE = 1600;
 export const MAX_RESULTS = 3;
 
-const clean = (raw: string): string => raw.replace(/^﻿/, "").replace(/\r\n/g, "\n").replace(/<!--[\s\S]*?-->/g, "").trim();
+/** Page text without comments: repeated until nothing changes, then any opener left alone is removed too. */
+function withoutComments(text: string): string {
+  let before: string;
+  let now = text;
+  do { before = now; now = now.replace(/<!--[\s\S]*?-->/g, ""); } while (now !== before);
+  return now.replace(/<!--/g, "");
+}
+
+const clean = (raw: string): string => withoutComments(raw.replace(/^﻿/, "").replace(/\r\n/g, "\n")).trim();
 
 /** The passages of one page text. Pure. */
 export function passagesOf(page: string, raw: string): Passage[] {
