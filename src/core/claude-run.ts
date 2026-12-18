@@ -27,6 +27,8 @@ export interface RunInput {
   signal?: AbortSignal | undefined;
   limitMs?: number | undefined;
   onEvent?: ((e: RunEvent) => void) | undefined;
+  /** Every stdout line as it came, for what Claude is doing now (claude-activity.ts). */
+  onLine?: ((line: string) => void) | undefined;
 }
 
 export type RunOutcome =
@@ -88,6 +90,7 @@ function once(input: RunInput): Promise<RunOutcome> {
     });
     const lines = createInterface({ input: child.stdout, crlfDelay: Infinity });
     lines.on("line", (line) => {
+      input.onLine?.(line);
       const e = parseLine(line);
       if (e === undefined) return;
       const add = (piece: string): void => {
