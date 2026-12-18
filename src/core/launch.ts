@@ -63,6 +63,13 @@ export function choiceFlags(c: ClaudeChoice = {}): string {
   return `${c.model === undefined ? "" : ` --model ${c.model}`}${c.effort === undefined ? "" : ` --effort ${c.effort}`}${c.mode === undefined ? "" : ` --permission-mode ${c.mode}`}${session}`;
 }
 
+/** The environment for a `claude` that ZenArch starts: the caller's, without the variables of the Claude Code (or the
+ * desktop app) that started ZenArch, so the new session does not believe it is a child of that one. Keeps PATH, HOME,
+ * APPDATA and ZENARCH_CHAT. Pure. */
+export function cleanClaudeEnv(env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  return Object.fromEntries(Object.entries(env).filter(([k]) => { const u = k.toUpperCase(); return u !== "CLAUDECODE" && !u.startsWith("CLAUDE_CODE_"); }));
+}
+
 export interface LaunchPlan {
   cmd: string;
   args: string[];

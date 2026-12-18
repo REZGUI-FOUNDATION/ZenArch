@@ -7,7 +7,7 @@
 import { execFile, spawn } from "node:child_process";
 import path from "node:path";
 import { AuditLog } from "../core/audit.ts";
-import { commandFor, detectTerminal, encodeCommand, folderExists, launchPlan, parseChoice, readFolders, saveFolder, writeScript } from "../core/launch.ts";
+import { cleanClaudeEnv, commandFor, detectTerminal, encodeCommand, folderExists, launchPlan, parseChoice, readFolders, saveFolder, writeScript } from "../core/launch.ts";
 import type { ChannelKind, LaunchPlan } from "../core/launch.ts";
 import { prepareChannel, realSyncInput } from "../cli/plugin-sync.ts";
 import type { Route } from "./http.ts";
@@ -38,7 +38,7 @@ export interface LaunchDeps {
 /** Spawn without a shell, detached, no stdio, ZENARCH_CHAT=1; resolves once the process started. */
 export function startTerminal(plan: LaunchPlan): Promise<void> {
   return new Promise((resolve, reject) => {
-    const child = spawn(plan.cmd, plan.args, { shell: false, detached: true, stdio: "ignore", cwd: plan.cwd, env: { ...process.env, ZENARCH_CHAT: "1", ...(plan.home === undefined ? {} : { ZENARCH_HOME: plan.home }) } });
+    const child = spawn(plan.cmd, plan.args, { shell: false, detached: true, stdio: "ignore", cwd: plan.cwd, env: { ...cleanClaudeEnv(), ZENARCH_CHAT: "1", ...(plan.home === undefined ? {} : { ZENARCH_HOME: plan.home }) } });
     child.once("error", reject);
     child.once("spawn", () => {
       child.unref();
