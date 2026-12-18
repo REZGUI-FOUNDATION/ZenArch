@@ -55,3 +55,23 @@ test("the register view gives each agent its heartbeat and queue length, with no
     rmSync(home, { recursive: true, force: true });
   }
 });
+
+test("the register view carries each row's reliability facts and the facts by role (P6-153)", async () => {
+  const { AGENTS_RECORD } = await import("../src/core/agents.ts");
+  const home = mkdtempSync(path.join(tmpdir(), "zen-agents-rel-"));
+  try {
+    const journal = new Journal(home);
+    const row = (agent: string, role: string) => ({ agent, name: agent, role, state: "idle", paused: false, openIssues: 0, liveRuns: 0, nativeStatus: "idle", ended: false, lastHeartbeatAt: new Date().toISOString() });
+    journal.append(AGENTS_RECORD, { source: "paperclip", company: "c1", companyName: "C1", agents: [row("a1", "Engineer"), row("a2", "engineer")], pendingApprovals: 0 }, { source: "paperclip" });
+    const view = registerView(home);
+    const a1 = view.agents.find((a) => a.id === "agent:c1/a1");
+    assert.ok(a1, "the company agent is in the register");
+    assert.equal(a1.role, "Engineer");
+    assert.equal(a1.free, true);
+    assert.deepEqual(a1.reliability, { finished: 0, verified: 0, claimedOnly: 0, sentBacks: 0, stops: 0, scored: false });
+    assert.equal(view.roles.length, 1, "Engineer and engineer are one role");
+    assert.equal(view.roles[0]!.agents, 2);
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});

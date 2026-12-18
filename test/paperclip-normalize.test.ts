@@ -62,3 +62,11 @@ test("reportsTo passes the allow-list and lands in the row; a missing one stays 
   assert.equal(agentRow(a!, 0, 0).reportsTo, "boss");
   assert.equal("reportsTo" in agentRow(b!, 0, 0), false);
 });
+
+test("a secret in an agent's free text never reaches the snapshot", () => {
+  const token = "ghp_" + "A".repeat(36);
+  const snap = toSnapshot({ id: "c", name: `Co ${token}` }, [{ id: "a1", name: `Dev ${token}`, role: `role ${token}`, title: `t ${token}`, status: "error", errorReason: `failed with ${token}` }], [], [], []);
+  const text = JSON.stringify(snap);
+  assert.equal(text.includes(token), false);
+  assert.match(text, /REDACTED:github-token/);
+});

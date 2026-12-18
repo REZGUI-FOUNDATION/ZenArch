@@ -12,6 +12,7 @@ export const MANIFEST = {
   name: "rest-bridge",
   version: "0.1.0",
   kind: "adapter-harness", // a bridge can carry any family; the manifest needs one kind, and most bridged tools are harnesses
+  certification: { level: "compatible" }, // set by what `node scripts/adapter-kit.mjs` shows (P6-154)
   sensitivity: "S1",
   permissions: { fs: ["<zenarch home>/events (append)"], net: ["loopback status URLs (GET only)"], exec: [], actions: [] },
 } as const;

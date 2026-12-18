@@ -30,6 +30,28 @@ export const PLUGIN_KINDS = [
 /** Data sensitivity, from S0 (public) to S3 (protected). A plugin declares the highest level it touches. */
 export const SENSITIVITY = ["S0", "S1", "S2", "S3"] as const;
 
+/** How far an adapter has been proved (P6-154, docs/design/P6-150-honest-status.md section 5). The kit decides the first two; a dated live check is needed for the third. */
+export const CERTIFICATION_LEVELS = ["experimental", "compatible", "verified", "deprecated"] as const;
+export type CertificationLevel = (typeof CERTIFICATION_LEVELS)[number];
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const isDay = (d: string): boolean => DAY.test(d) && !Number.isNaN(Date.parse(d)) && new Date(d).toISOString().startsWith(d);
+
+/** The live check of a tool: when a person tried it on a real setup, and the file or link that records it. */
+const live = z
+  .object({
+    date: z.string().refine(isDay, "the live check date is a real day as YYYY-MM-DD"),
+    evidence: z.string().min(1, "the live check needs evidence").max(300),
+  })
+  .strict();
+
+const certification = z
+  .object({ level: z.enum(CERTIFICATION_LEVELS), live: live.optional() })
+  .strict()
+  .superRefine((c, ctx) => {
+    if (c.level === "verified" && c.live === undefined) ctx.addIssue({ code: "custom", path: ["live"], message: "verified needs a live check with a date and evidence" });
+  });
+
 const service = z.string().regex(SERVICE, "service names are lowercase words joined by hyphens");
 const list = z.array(z.string().min(1)).default([]);
 
@@ -45,6 +67,7 @@ export const ManifestSchema = z
       .strict()
       .default({ fs: [], net: [], exec: [], actions: [] }),
     sensitivity: z.enum(SENSITIVITY).default("S1"),
+    certification: certification.optional(),
     sha256: z.string().regex(/^[a-f0-9]{64}$/, "sha256 is 64 lowercase hex characters").optional(),
   })
   .strict()
