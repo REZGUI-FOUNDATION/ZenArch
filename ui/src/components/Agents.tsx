@@ -11,6 +11,7 @@ import { companyAgentId } from "../lib/register.ts";
 import { NUM, th, td } from "./Sessions.tsx";
 import { Beat, Bots } from "./Bots.tsx";
 import { LeadWord } from "./LeadMark.tsx";
+import { CloudAgents } from "./CloudAgents.tsx";
 import { ConnState, RetryButton } from "./LinkState.tsx";
 import { RecordFacts, RoleRecords } from "./RecordFacts.tsx";
 import { Status } from "./Status.tsx";
@@ -84,6 +85,7 @@ export function Agents({ s, t, lang, live: link, pc }: { s: Sitrep; t: T; lang: 
           </div>
         );
       })}
+      <CloudAgents t={t} lang={lang} />
       <RoleRecords roles={roles} t={t} lang={lang} />
       <Bots t={t} lang={lang} register={register} version={version} />
     </section>
