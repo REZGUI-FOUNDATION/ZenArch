@@ -78,6 +78,9 @@ Set the OpenClaw gateway token from standard input: secret [--remove]. Type `zen
 ## zenarch forget
 Forget one session's data; the audit keeps that it happened (--yes writes). Type `zenarch forget`.
 
+## zenarch metrics
+ZenArch's numbers from its own records: first reply, verified success, human help, repairs; --json prints JSON (read only). Type `zenarch metrics`.
+
 ## zenarch tools
 Look for the tools already on this PC: address, command, folder; --json prints JSON (read only). Type `zenarch tools`.
 

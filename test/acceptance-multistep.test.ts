@@ -3,7 +3,7 @@
 // session reports three tool steps through the real hook sensor and moves its task; the board and the
 // situation report follow, and every change keeps who made it.
 import assert from "node:assert/strict";
-import { request } from "node:http";
+import { Agent, request } from "node:http";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -15,12 +15,15 @@ import { startServer } from "../src/server/http.ts";
 import { tasksRoute } from "../src/server/tasks-route.ts";
 import { buildEvent, record } from "../src/sensors/observe.mjs";
 
+// One connection for each request, closed after its answer: the test never reuses a pooled keep-alive socket, so the
+// server closing at the end of the test (or its idle timeout) cannot reset a socket that a later request picks up (P6-159).
+const own = new Agent({ keepAlive: false });
 type Res = { status: number; body: Record<string, unknown> };
 function call(port: number, method: string, p: string, body?: unknown): Promise<Res> {
-  const headers: Record<string, string> = { host: `127.0.0.1:${port}`, "x-zenarch-token": "tok" };
+  const headers: Record<string, string> = { connection: "close", host: `127.0.0.1:${port}`, "x-zenarch-token": "tok" };
   if (body !== undefined) Object.assign(headers, { origin: `http://127.0.0.1:${port}`, "sec-fetch-site": "same-origin", "content-type": "application/json" });
   return new Promise((resolve, reject) => {
-    const req = request({ host: "127.0.0.1", port, path: p, method, headers }, (res) => {
+    const req = request({ host: "127.0.0.1", port, path: p, method, headers, agent: own }, (res) => {
       let out = "";
       res.on("data", (c) => (out += c));
       res.on("end", () => resolve({ status: res.statusCode ?? 0, body: JSON.parse(out || "{}") as Record<string, unknown> }));
