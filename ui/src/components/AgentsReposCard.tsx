@@ -3,8 +3,9 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { MAX_REPOS, readNames, REPO_NAME, saveNames } from "../lib/agents-repo-names.ts";
 import type { T } from "../lib/i18n.ts";
+import { RepoAlertsSwitch } from "./RepoAlertsSwitch.tsx";
 
-export function AgentsReposCard({ t }: { t: T }) {
+export function AgentsReposCard({ t, onPair }: { t: T; onPair?: () => void }) {
   const [names, setNames] = useState<string[]>();
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
@@ -44,6 +45,7 @@ export function AgentsReposCard({ t }: { t: T }) {
           className="min-h-10 rounded-md border border-strong px-3 py-1.5 text-sm hover:border-ink disabled:opacity-50">{t("agentsRepos.add")}</button>
       </form>
       {(problem ?? note?.text) !== undefined && <p role={problem !== undefined || note?.bad ? "alert" : "status"} className={`mt-2 text-sm ${problem !== undefined || note?.bad ? "text-torii" : ""}`}>{problem ?? note?.text}</p>}
+      <RepoAlertsSwitch t={t} onPair={onPair} />
     </section>
   );
 }
