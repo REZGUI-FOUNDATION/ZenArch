@@ -57,7 +57,7 @@ The tasks of phase 5, one pull request each. What the phase delivers and its mil
 | P5-053 | Core: parse a mission `kanban.md` (To claim / In progress / Done, task blocks with Owner, Review cycle, Updated) into tasks (pure) | feat | ✅ done | any | P5-051 | - |
 | P5-054 | Plugin: fetch the configured repos read-only (GitHub API, token from the local secret store), memory cache only, refresh on a timer and on demand; nothing written to disk | feat | ✅ done | any | P5-052, P5-053 | - |
 | P5-055 | "Needs you" also lists open `needs-board` Issues of the configured repos, so the board has one inbox | feat | 🟢 ready | any | P5-054 | - |
-| P5-056 | UI: the agents view shows cloud agents from the registry next to local sessions, with their verified access and last seen | feat | 🟢 ready | any | P5-054 | - |
+| P5-056 | UI: the agents view shows cloud agents from the registry next to local sessions, with their verified access and last seen | feat | ✅ done | any | P5-054 | - |
 | P5-057 | UI: missions panel, one kanban per mission with owner and review cycle, linking to the file on GitHub | feat | 🟢 ready | any | P5-054 | - |
 | P5-058 | Test: acceptance of the agents-core plugin: what the cockpit shows matches the repo, and no repo content is written to disk | test | 🟢 ready | any | P5-055, P5-056, P5-057 | - |
 | P5-059 | Docs: connect your agents repo (what is read, the token, what is never stored) | docs | ✅ done | any | P5-054 | - |
