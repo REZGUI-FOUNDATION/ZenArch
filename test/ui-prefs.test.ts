@@ -19,7 +19,7 @@ test("each level shows its tabs; turned-off tabs are hidden, Settings never", ()
   assert.deepEqual(visibleTabs("seat", []), ["command", "needs", "sessions", "agents", "quota", "settings"]);
   assert.ok(visibleTabs("ops", []).includes("security"));
   assert.ok(visibleTabs("ops", []).includes("health") && !visibleTabs("seat", []).includes("health"), "its sign opens it at the first level");
-  assert.deepEqual(visibleTabs("hq", ["agents", "quota"]), ["command", "needs", "sessions", "tasks", "health", "security", "settings"]);
+  assert.deepEqual(visibleTabs("hq", ["agents", "quota"]), ["command", "needs", "sessions", "tasks", "plans", "health", "security", "settings"]);
   assert.ok(visibleTabs("ops", []).includes("tasks") && !visibleTabs("seat", []).includes("tasks"), "the seat stays light");
 });
 
