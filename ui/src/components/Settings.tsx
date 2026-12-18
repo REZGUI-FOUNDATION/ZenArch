@@ -14,6 +14,7 @@ import { BudgetsCard } from "./BudgetsCard.tsx";
 import { ConnectClaude } from "./ConnectClaude.tsx";
 import { ClearUploads } from "./ClearUploads.tsx";
 import { GuardianSetting } from "./GuardianSetting.tsx";
+import { AgentsReposCard } from "./AgentsReposCard.tsx";
 import { LeadCapSetting } from "./LeadCapSetting.tsx";
 import { LocalModelCard } from "./LocalModelCard.tsx";
 import { PolicyLists } from "./PolicyLists.tsx";
@@ -75,6 +76,7 @@ export function Settings({ prefs, set, t, lang, health, onHealth, onKeys, update
       <PhoneCard t={t} />
       <ClearUploads t={t} />
       <LeadCapSetting t={t} />
+      <AgentsReposCard t={t} />
       <GuardianSetting t={t} />
       <AdapterLevels t={t} />
       <p className="border-b border-hairline py-5 text-sm max-sm:hidden"><a href="#health" className="underline underline-offset-2 hover:text-torii">{t("health.settings")}</a></p>
