@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parseDetect } from "../ui/src/lib/connect-screen.ts";
 import { wordsOf } from "../ui/src/lib/error-words.ts";
+import { gatewayCollapsed, showRepoLine } from "../ui/src/lib/opt-in.ts";
+import { hasRepos, toRepos } from "../ui/src/lib/agents-repo.ts";
 import { askable, defaultGateway, gatewayIdOf, panelTiles, parseAsk } from "../ui/src/lib/gateway-panel.ts";
 
 const row = (kind: string, port: number, state: string, gatewayId?: string, models?: number) => ({ kind, port, endpoint: `http://127.0.0.1:${port}/v1`, name: kind, state, confirmed: false, ...(gatewayId === undefined ? {} : { gatewayId }), ...(models === undefined ? {} : { models }) });
@@ -30,4 +32,16 @@ test("gateway panel: the answer is a draft or a code; errors get one sentence by
   assert.deepEqual(parseAsk("junk"), { ok: false, code: "error" });
   assert.equal(wordsOf("slow").sentence, "cs.err.slow");
   assert.equal(wordsOf("never-seen").sentence, "cs.err.error");
+});
+
+test("opt-in: no gateway found and none saved collapses the panel; a found, keyless or saved one keeps it", () => {
+  assert.equal(gatewayCollapsed(tiles([])), true);
+  assert.equal(gatewayCollapsed(tiles([row("omniroute", 20128, "absent")])), true);
+  assert.equal(gatewayCollapsed(tiles([row("freellmapi", 31415, "needs-key")])), false);
+  assert.equal(gatewayCollapsed(tiles([row("omniroute", 20128, "ready", "o")])), false);
+});
+
+test("opt-in: the connect-your-repo line shows only after the server said no repo is named", () => {
+  assert.deepEqual([showRepoLine(undefined), showRepoLine([]), showRepoLine(toRepos({ repos: [{ repo: "a/b", state: "ok", agents: [] }] }))], [false, true, false]);
+  assert.deepEqual([hasRepos(undefined), hasRepos([])], [false, false]);
 });
