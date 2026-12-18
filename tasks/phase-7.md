@@ -4,7 +4,7 @@ Multi-level delegation with teams, an independent review gate, a Models tab with
 
 Exit condition: a task goes down three levels and comes back with a correct report.
 
-Rows are coarse: they are split again when phase 6 ends. A build row stays `design` until its design row is done. Rules that bind this phase: ZenArch itself never leads and never judges with a model (intent list: no built-in models); every delegation, routed request and compensation is an action through the policy engine (rule 14); model gateways stay on loopback unless the board amends rule 4; undo is honest: ZenArch shows the native undo of each tool and runs nothing the human did not approve.
+Rows are coarse: they are split again when phase 6 ends. A build row stays `design` until its design row is done. Rules that bind this phase: ZenArch never judges with a model, and it leads only through a plan written by the connected model and seen by the person (board 18/12/2026, P7-090) (intent list: no built-in models); every delegation, routed request and compensation is an action through the policy engine (rule 14); model gateways stay on loopback unless the board amends rule 4; undo is honest: ZenArch shows the native undo of each tool and runs nothing the human did not approve.
 
 ## A. Multi-level delegation (M7-A)
 
@@ -72,6 +72,21 @@ Rows are coarse: they are split again when phase 6 ends. A build row stays `desi
 | P7-068 | UI: an operation, step by step: checkpoint, receipt, effect, and the compensation card | feat | 🟢 ready | any | P7-063 | - |
 | P7-069 | Core: the context pack in the hand-off and in the hand-over brief | feat | 🟢 ready | any | P7-064, P2-064 | - |
 | P7-070 | Core: run the steps of an accepted operation one at a time through `requestAction`, with the checkpoint before each step and its receipt after; a failed step proposes the first compensation | feat | 🟢 ready | any | P7-063 | - |
+
+## F. ZenArch plans and leads (M7-F, the board, 18/12/2026)
+The person gives a goal; ZenArch has the connected model write a plan, shows it on a plan board, gives each step to an agent, checks it and reports. Goes out in 0.2.2.
+
+| ID | Task | Type | Status | Lane | Needs | Link |
+|---|---|---|---|---|---|---|
+| P7-090 | Design: ZenArch plans and leads, on a plan board | design | ✅ done | any | - | [design](../docs/design/P7-090-zenarch-leads.md) |
+| P7-091 | Core: the plan schema, its checks (limits, no loops) and its stages (pure) | feat | 🟢 ready | any | P7-090 | [design](../docs/design/P7-090-zenarch-leads.md) |
+| P7-092 | Core: the planning request to the connected model, one retry, ZEN-PLAN-01 | feat | 🟢 ready | any | P7-091 | [design](../docs/design/P7-090-zenarch-leads.md) |
+| P7-093 | Core: the runner with after, who, side-by-side steps within the lead cap, the check and one send-back | feat | 🟢 ready | any | P7-091, P7-070 | [design](../docs/design/P7-090-zenarch-leads.md) |
+| P7-094 | Server: plan, accept, change and recipes routes | feat | 🟢 ready | any | P7-092, P7-093 | [design](../docs/design/P7-090-zenarch-leads.md) |
+| P7-095 | UI: the plan board, the goal box and the recipe chips | feat | 🟢 ready | any | P7-094 | [design](../docs/design/P7-090-zenarch-leads.md) |
+| P7-096 | Core: recipes in `control/recipes.json`, three that come with ZenArch | feat | 🟢 ready | any | P7-091 | [design](../docs/design/P7-090-zenarch-leads.md) |
+| P7-097 | The handbook page on plans and the ZEN-PLAN codes | docs | 🟢 ready | any | P7-091 | [design](../docs/design/P7-090-zenarch-leads.md) |
+| P7-098 | Test: a goal to a report with a fake model and fake agents (milestone M7-F) | test | 🟢 ready | any | P7-095 | [design](../docs/design/P7-090-zenarch-leads.md) |
 
 ## E. Phase exit (M7-E)
 
