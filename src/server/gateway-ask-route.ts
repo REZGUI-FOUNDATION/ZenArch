@@ -38,15 +38,17 @@ export function gatewayAskRoute(home: string): Route {
     const key = readKey(home, gateway.id);
     const name = model.trim();
     const messages = [...(typeof system === "string" && system.trim() !== "" ? [{ role: "system" as const, content: system }] : []), { role: "user" as const, content: prompt }];
+    let text: string;
     try {
-      const text = (await chatCompletion({ endpoint: gateway.endpoint, key, model: name, messages, onDelta: () => undefined, signal: AbortSignal.timeout(ASK_MS) })).slice(0, MAX_ANSWER);
-      log(gateway.id, name, prompt.length, text.length, "ok");
-      return reply(res, 200, { draft: true, gatewayId: gateway.id, gatewayName: gateway.name, model: name, text, warning: warningOf(name) });
+      text = (await chatCompletion({ endpoint: gateway.endpoint, key, model: name, messages, onDelta: () => undefined, signal: AbortSignal.timeout(ASK_MS) })).slice(0, MAX_ANSWER);
     } catch (e) {
       // The timeout aborts the caller's signal, which the client reports as "stopped"; here it means too slow.
       const code = codeOf(e) === "stopped" ? "slow" : codeOf(e);
       log(gateway.id, name, prompt.length, 0, code);
       return reply(res, 200, { ok: false, code, error: hideKey(e, key) });
     }
+    // Logged once, outside the call: a failing audit is not taken for a gateway error.
+    log(gateway.id, name, prompt.length, text.length, "ok");
+    return reply(res, 200, { draft: true, gatewayId: gateway.id, gatewayName: gateway.name, model: name, text, warning: warningOf(name) });
   };
 }

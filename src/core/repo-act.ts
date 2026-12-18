@@ -15,7 +15,7 @@ export function ghCall(repo: string, p: Record<string, unknown>): { args: string
   const post = (path: string, doc: unknown) => ({ args: ["api", "--method", "POST", path, "--input", "-"], input: JSON.stringify(doc) });
   switch (p["verb"]) {
     case "comment": return post(`${issue}/${p["number"]}/comments`, { body: p["body"] });
-    case "create": return post(issue, { title: p["title"], body: p["body"], labels: ["ready"] });
+    case "create": return post(issue, { title: p["title"], body: p["body"] ?? "", labels: ["ready"] });
     case "assign": return post(`${issue}/${p["number"]}/assignees`, { assignees: [p["login"]] });
     default: return p["remove"] === true ? { args: ["api", "--method", "DELETE", `${issue}/${p["number"]}/labels/${p["label"]}`] } : post(`${issue}/${p["number"]}/labels`, { labels: [p["label"]] });
   }
@@ -51,7 +51,9 @@ export function repoActHandler(gh: Gh): Handler {
     } catch {
       // silent: the Issue was made; only its link is unknown
     }
+    // GitHub answers with the repo's own letter case, which may differ from the name saved in Settings.
     const link = `https://github.com/${a.target}/issues/${String(doc.number)}`;
-    return Number.isSafeInteger(doc.number) && doc.html_url === link ? { done: true, number: doc.number, url: link } : { done: true };
+    const url = typeof doc.html_url === "string" && doc.html_url.toLowerCase() === link.toLowerCase() ? doc.html_url : undefined;
+    return Number.isSafeInteger(doc.number) && url !== undefined ? { done: true, number: doc.number, url } : { done: true };
   };
 }

@@ -14,6 +14,9 @@ export interface RepoIssue extends BoardIssue { labels: string[]; assignees: str
 export interface RepoView { repo: string; state: RepoState; readAt?: string; agents: AgentEntry[]; domains: DomainRow[]; missions: Kanban[]; needsBoard: BoardIssue[]; fetchLocal: BoardIssue[]; ready: RepoIssue[]; proposals: RepoIssue[]; notes: string[] }
 
 export const MAX_FILES = 40;
+/** The note of a read whose needs-board Issues did not come in. */
+export const ISSUES_UNREAD = "Issues could not be read";
+const TRUNCATED = "the tree of the repo is too big: some files may be missing";
 // The only files ever asked for. A name starts with a letter, digit, _ or -, so no `..`.
 const FILE = /^(REGISTRY\.md|DOMAINS\.md|agents\/[A-Za-z0-9_-][A-Za-z0-9._-]*\.md|missions\/[A-Za-z0-9_-][A-Za-z0-9._-]*\/kanban\.md)$/;
 // The same filter runs on the gh side so a big tree or Issue bodies never reach us (gh output is capped at 256 KB).
@@ -63,7 +66,7 @@ export class AgentsRepoReader {
       const t = json(tree.out) as { sha?: unknown; truncated?: unknown; tree?: unknown } | undefined;
       const sha = str(t?.sha, 64);
       if (sha === undefined || !Array.isArray(t?.tree)) return failed("lost");
-      const notes: string[] = t?.truncated === true ? ["the tree of the repo is too big: some files may be missing"] : [];
+      const notes: string[] = t?.truncated === true ? [TRUNCATED] : [];
       let { agents, domains, missions } = before?.sha === sha ? before.view : { agents: [] as AgentEntry[], domains: [] as DomainRow[], missions: [] as Kanban[] };
       let complete = true;
       if (before?.sha !== sha) {
@@ -87,9 +90,9 @@ export class AgentsRepoReader {
         agents = agentCards(texts.find((x) => x.path === "REGISTRY.md")?.text, texts.filter((x) => x.path.startsWith("agents/")));
         domains = parseDomains(texts.find((x) => x.path === "DOMAINS.md")?.text);
         missions = texts.filter((x) => x.path.endsWith("/kanban.md")).map((x) => parseKanban(x.text, x.path));
-      } else notes.push(...before.view.notes.filter((n) => !n.startsWith("Issues")));
+      } else notes.push(...before.view.notes.filter((n) => !n.startsWith("Issues") && n !== TRUNCATED));
       const issues = await this.#issues(repo, "needs-board");
-      if (issues === undefined) notes.push("Issues could not be read");
+      if (issues === undefined) notes.push(ISSUES_UNREAD);
       // A repo without the `fetch-local` label answers with an empty list or a 404: that is no failure and no note.
       const fetches = await this.#issues(repo, "fetch-local");
       // One call per label. A failed one keeps the last good list and adds one note.
@@ -118,7 +121,8 @@ export class AgentsRepoReader {
     for (const i of list as Record<string, unknown>[]) {
       const url = str(i["html_url"], 300), title = str(i["title"], 200), createdAt = str(i["created_at"], 40), author = str((i["user"] as { login?: unknown } | null)?.login, 80);
       if (i["pull_request"] || typeof i["number"] !== "number" || !Number.isInteger(i["number"]) || title === undefined || createdAt === undefined || author === undefined) continue;
-      if (url?.startsWith(`https://github.com/${repo}/issues/`) !== true) continue;
+      // GitHub writes the repo in its own letter case, which may differ from the name saved in Settings.
+      if (url?.toLowerCase().startsWith(`https://github.com/${repo}/issues/`.toLowerCase()) !== true) continue;
       const base: BoardIssue = { number: i["number"], title, url, createdAt, author };
       out.push(rich ? { ...base, labels: names(i["labels"], "name"), assignees: names(i["assignees"], "login") } : (base as RepoIssue));
     }
