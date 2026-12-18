@@ -93,6 +93,7 @@ export function splitShell(text, dialect = "bash", depth = 0) {
       if (next === "\n") i++;
       else add(s[++i] ?? "");
     } else if (c === "$" && next === "(") i = substitution(i);
+    else if (!ps && c === "$" && (next === "'" || next === '"')) out.ok = false;
     else if (!ps && c === "`") {
       out.ok = false;
       const j = s.indexOf("`", i + 1);
@@ -142,7 +143,8 @@ export function splitShell(text, dialect = "bash", depth = 0) {
   endCommand();
   for (const command of out.commands) {
     const script = innerScript(command.words);
-    if (script) inner.push(script);
+    if (script === null) out.ok = false;
+    else if (script) inner.push(script);
   }
   for (const [script, d] of inner) {
     const sub = splitShell(script, d, depth + 1);
@@ -152,14 +154,36 @@ export function splitShell(text, dialect = "bash", depth = 0) {
   return out;
 }
 
-// The script of `bash -c "..."`, `pwsh -Command ...`, `cmd /c ...` or `eval ...`, with its dialect.
+// The script of `bash -c "..."`, `pwsh -Command ...`, `cmd /c ...` or `eval ...`, with its dialect (#781).
+// `null` when a wrapper runs a script this cannot read (missing, encoded, positional): the caller fails closed.
 function innerScript(words) {
   const w = stripWrappers(words);
   const name = commandName(w[0]);
-  const flag = w.findIndex((x, n) => n > 0 && /^(-c|-command|\/c|\/k)$/i.test(x));
-  if (SHELLS.has(name) && flag > 0 && w[flag] === "-c") return w[flag + 1] === undefined ? undefined : [w[flag + 1], "bash"];
-  if (PWSH.has(name) && flag > 0 && /^-c(ommand)?$/i.test(w[flag])) return [w.slice(flag + 1).join(" "), "powershell"];
-  if (name === "cmd" && flag > 0 && /^\/[ck]$/i.test(w[flag])) return [w.slice(flag + 1).join(" "), "powershell"];
+  if (SHELLS.has(name)) {
+    // `-c` alone or in a cluster (`-lc`, `-ec`, `-xc`); options before it and up to the script are skipped.
+    const flag = w.findIndex((x, n) => n > 0 && /^-[A-Za-z]*c[A-Za-z]*$/.test(x));
+    if (flag < 0) return undefined;
+    let n = flag + 1;
+    while (n < w.length && /^[-+]/.test(w[n]) && w[n] !== "--") n += /^[-+][oO]$/.test(w[n]) ? 2 : 1;
+    if (w[n] === "--") n++;
+    return w[n] === undefined ? null : [w[n], "bash"];
+  }
+  if (PWSH.has(name)) {
+    const opt = (x) => (/^(--?|\/)[A-Za-z]+$/.test(x) ? x.replace(/^(--?|\/)/, "").toLowerCase() : "");
+    // PowerShell takes any unambiguous start of a parameter name: `-c`, `-Com`, `-Command`.
+    const flag = w.findIndex((x, n) => n > 0 && opt(x) !== "" && "command".startsWith(opt(x)));
+    if (flag > 0) return w.length > flag + 1 ? [w.slice(flag + 1).join(" "), "powershell"] : null;
+    if (w.some((x, n) => n > 0 && (opt(x) === "ec" || (opt(x) !== "" && "encodedcommand".startsWith(opt(x)))))) return null;
+    if (w.some((x, n) => n > 0 && opt(x) !== "" && "file".startsWith(opt(x)))) return undefined;
+    return w.slice(1).some((x) => !/^[-/]/.test(x)) ? null : undefined;
+  }
+  if (name === "cmd") {
+    const flag = w.findIndex((x, n) => n > 0 && /^\/[ckr]$/i.test(x));
+    if (flag < 0) return undefined;
+    // cmd hands the rest of its line on as it is, so words that held spaces keep their quotes.
+    const rest = w.slice(flag + 1).map((x) => (/\s/.test(x) ? `'${x.replace(/'/g, "''")}'` : x));
+    return rest.length ? [rest.join(" "), "powershell"] : null;
+  }
   if (name === "eval" && w.length > 1) return [w.slice(1).join(" "), "bash"];
   return undefined;
 }
