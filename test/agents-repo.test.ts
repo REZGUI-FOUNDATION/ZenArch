@@ -17,7 +17,7 @@ const KANBAN = "# Kanban — alpha\n\n## To claim\n\n### T-01 First thing\n- Fro
 const DOMAINS = "| Domain | Scope | Owner | Executors | Reports to | Notes |\n|---|---|---|---|---|---|\n| Testing | lab | Atlas | Nova, Orion | Atlas | |\n| Website | shared | Nova | all | Atlas | |\n";
 const FILES: Record<string, string> = { "REGISTRY.md": REG, "DOMAINS.md": DOMAINS, "agents/claude-code.md": CARD, "agents/_TEMPLATE.md": "---\n---\n", "missions/alpha/kanban.md": KANBAN };
 const ISSUES = [
-  { number: 7, title: "Decide X", html_url: "https://github.com/o/r/issues/7", created_at: "2026-12-18T10:00:00Z", user: { login: "bob" }, body: "SECRET-BODY" },
+  { number: 7, title: "Decide X", html_url: "https://github.com/o/r/issues/7", created_at: "2026-12-18T10:00:00Z", user: { login: "bob" }, body: "SECRET-BODY", labels: [{ name: "ready" }, { name: "needs-board" }], assignees: [{ login: "nova" }] },
   { number: 8, title: "A pull", html_url: "https://github.com/o/r/pull/8", created_at: "2026-12-18T10:00:00Z", user: { login: "bob" }, pull_request: {} },
   { number: 9, title: "Off site", html_url: "https://evil.example/o/r/issues/9", created_at: "2026-12-18T10:00:00Z", user: { login: "bob" } },
 ];
@@ -25,13 +25,14 @@ const ISSUES = [
 /** A fake `gh`: records every argument list. `state.sha` is the tree sha it reports; `state.fail` makes every call fail. */
 function fake(opts: { fail?: GhResult["code"]; failFiles?: boolean } = {}) {
   const calls: string[][] = [];
-  const state: { sha: string; fail: GhResult["code"] | undefined } = { sha: "s1", fail: opts.fail };
+  const state: { sha: string; fail: GhResult["code"] | undefined; failLabel?: string | undefined } = { sha: "s1", fail: opts.fail };
   const gh: Gh = async (args) => {
     calls.push(args);
     if (state.fail !== undefined) return { code: state.fail, out: "" };
     const endpoint = args[args.length - 1]!;
     if (endpoint.includes("/git/trees/")) return { code: 0, out: JSON.stringify({ sha: state.sha, tree: Object.keys(FILES).map((p) => ({ path: p, size: 10 })).concat([{ path: "agents/../x.md", size: 1 }, { path: "other/secret.md", size: 1 }]) }) };
     if (endpoint.includes("/contents/")) return opts.failFiles ? { code: 1, out: "" } : { code: 0, out: FILES[endpoint.split("/contents/")[1]!] ?? "" };
+    if (endpoint.includes("/issues?") && state.failLabel !== undefined && endpoint.includes(`labels=${state.failLabel}&`)) return { code: 1, out: "" };
     if (endpoint.includes("/issues?")) return { code: 0, out: JSON.stringify(ISSUES) };
     return { code: 1, out: "" };
   };
@@ -49,6 +50,9 @@ test("tree, files and Issues become one view; templates, odd paths, pull request
   assert.deepEqual(v.missions.map((m) => [m.path, m.tasks.map((t) => t.id)]), [["missions/alpha/kanban.md", ["T-01"]]]);
   assert.deepEqual(v.needsBoard, [{ number: 7, title: "Decide X", url: "https://github.com/o/r/issues/7", createdAt: "2026-12-18T10:00:00Z", author: "bob" }]);
   assert.deepEqual(v.fetchLocal.map((i) => i.number), [7]);
+  const rich = { number: 7, title: "Decide X", url: "https://github.com/o/r/issues/7", createdAt: "2026-12-18T10:00:00Z", author: "bob", labels: ["ready", "needs-board"], assignees: ["nova"] };
+  assert.deepEqual(v.ready, [rich]);
+  assert.deepEqual(v.proposals, [rich]);
   assert.ok(!JSON.stringify(v).includes("SECRET-BODY"));
   assert.deepEqual(v.domains.map((d) => [d.domain, d.executors]), [["Testing", ["Nova", "Orion"]], ["Website", "all"]]);
   assert.deepEqual(fetched(f.calls).sort(), ["DOMAINS.md", "REGISTRY.md", "agents/claude-code.md", "missions/alpha/kanban.md"]);
@@ -61,9 +65,9 @@ test("the argument lists have only the allowed shapes", async () => {
     /^api --method GET --jq .+ repos\/o\/r\/git\/trees\/HEAD\?recursive=1$/,
     /^api --method GET -H Accept: application\/vnd\.github\.raw repos\/o\/r\/contents\/(REGISTRY\.md|DOMAINS\.md|agents\/[\w.-]+\.md|missions\/[\w-]+\/kanban\.md)$/,
     /^api --method GET --jq .+ repos\/o\/r\/issues\?labels=needs-board&state=open&per_page=50$/,
-    /^api --method GET --jq .+ repos\/o\/r\/issues\?labels=fetch-local&state=open&per_page=50$/,
+    /^api --method GET --jq .+ repos\/o\/r\/issues\?labels=(fetch-local|ready|proposal)&state=open&per_page=50$/,
   ];
-  assert.equal(f.calls.length, 7);
+  assert.equal(f.calls.length, 9);
   for (const c of f.calls) assert.ok(shapes.some((s) => s.test(c.join(" "))), c.join(" "));
 });
 
@@ -99,6 +103,19 @@ test("no gh, not signed in, and a failure that keeps the last good data", async 
   assert.equal((await r.read("o/r")).state, "ok");
   assert.equal((await new AgentsRepoReader(fake({ fail: "missing" }).gh).read("o/r")).state, "no-gh");
   assert.equal((await new AgentsRepoReader(fake({ fail: "lost" }).gh).read("o/r")).state, "lost");
+});
+
+test("a failed label read keeps the last good list and adds one note; the others stay fresh", async () => {
+  const f = fake();
+  const r = new AgentsRepoReader(f.gh);
+  assert.equal((await r.read("o/r")).ready.length, 1);
+  f.state.failLabel = "ready";
+  const v = await r.read("o/r");
+  assert.equal(v.ready.length, 1);
+  assert.equal(v.proposals.length, 1);
+  assert.deepEqual(v.notes.filter((n) => n.startsWith("Issues")), ["Issues of the labels ready and proposal could not be read"]);
+  f.state.failLabel = undefined;
+  assert.deepEqual((await r.read("o/r")).notes, []);
 });
 
 test("a file that cannot be read is noted and tried again next time", async () => {

@@ -15,7 +15,7 @@ import { newAlerts, NO_ALERTS, RepoAlerts } from "../src/core/repo-alerts.ts";
 
 const START = new Date("2026-12-18T12:00:00Z");
 const issue = (n: number, createdAt: string, title = `Issue ${n}`): BoardIssue => ({ number: n, title, url: `https://github.com/o/r/issues/${n}`, createdAt, author: "bob" });
-const view = (needsBoard: BoardIssue[], fetchLocal: BoardIssue[] = [], repo = "o/r"): RepoView => ({ repo, state: "ok", agents: [], domains: [], missions: [], needsBoard, fetchLocal, notes: [] });
+const view = (needsBoard: BoardIssue[], fetchLocal: BoardIssue[] = [], repo = "o/r"): RepoView => ({ repo, state: "ok", agents: [], domains: [], missions: [], needsBoard, fetchLocal, ready: [], proposals: [], notes: [] });
 const OLD = "2026-12-18T10:00:00Z", NEW = "2026-12-18T12:30:00Z";
 
 describe("newAlerts (P5-061)", () => {
