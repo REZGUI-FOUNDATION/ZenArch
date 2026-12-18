@@ -66,6 +66,8 @@ done_step "Node.js" "$(node -v)"
 
 SOURCE="${ZENARCH_PACKAGE:-zenarch@$VERSION}"
 
+# An upgrade: a server of the old version may be running; it is restarted below so the new one runs.
+UPGRADE=""; command -v zenarch >/dev/null 2>&1 && UPGRADE=1
 step "ZenArch"
 if ! OUT="$(npm install -g "$SOURCE" --no-fund --no-audit --loglevel=error 2>&1)"; then
   fail_step "ZenArch" "The install failed. npm said:"
@@ -93,7 +95,8 @@ if [ -n "${ZENARCH_NO_START:-}" ]; then
 fi
 # First run: adds the desktop icon and autostart at login, then opens the cockpit (nothing to type).
 step "Starting"
-if ! OUT="$(zenarch 2>&1)"; then
+if [ -n "$UPGRADE" ]; then START="zenarch restart"; else START="zenarch"; fi
+if ! OUT="$($START 2>&1)"; then
   fail_step "Starting" "ZenArch did not start. Run zenarch doctor to see why."
   printf '%s\n' "$OUT"
   exit 1
