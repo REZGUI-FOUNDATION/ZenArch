@@ -11,12 +11,13 @@ import type { Complete, RegisterLine } from "../core/planner.ts";
 import { stagesOf } from "../core/plan.ts";
 import { acceptPlan, answerPlan, changePlan, godmodeOn, planView, plansView, proposePlan, stopPlan } from "../core/plan-service.ts";
 import type { StepAnswer } from "../core/plan-service.ts";
+import { fillRecipe, listRecipes, saveRecipe } from "../core/recipes.ts";
 import { SECURITY_HEADERS } from "./guard.ts";
 import type { Route } from "./http.ts";
 import { phoneOf } from "./phone-request.ts";
 import { readJsonWrite, reply } from "./write.ts";
 
-export const PLAN_PATHS = ["/api/plan", "/api/plan/accept", "/api/plan/change", "/api/plan/stop", "/api/plan/answer", "/api/plans"] as const;
+export const PLAN_PATHS = ["/api/plan", "/api/plan/accept", "/api/plan/change", "/api/plan/stop", "/api/plan/answer", "/api/plan/recipes", "/api/plans"] as const;
 const PLAN_ID = /^op-[0-9a-f]{8}$/;
 const ANSWERS: readonly string[] = ["resume", "retry", "pass", "fail"];
 
@@ -59,17 +60,28 @@ export function planRoute(home: string, deps: PlanRouteDeps): Route {
       const op = PLAN_ID.test(id) ? readOperations(home).operations.find((o) => o.id === id && o.planned === true) : undefined;
       return op === undefined ? reply(res, 404, { error: "no such plan" }) : reply(res, 200, { plan: planView(home, op) });
     }
+    if (p === "/api/plan/recipes" && read) return reply(res, 200, listRecipes(home));
     if (read) return reply(res, 405, { error: "POST only" });
     const body = await readJsonWrite(req, res);
     if (body === undefined) return true;
     const b = asObject(body);
 
+    if (p === "/api/plan/recipes") {
+      try {
+        const saved = saveRecipe(home, b);
+        log("plan.recipe.save", saved.id, { steps: saved.steps.length });
+        return reply(res, 200, { recipe: saved });
+      } catch (e) {
+        return fail(res, e, 400);
+      }
+    }
     if (p === "/api/plan") {
       const goal = b["goal"];
       if (typeof goal !== "string" || goal.trim() === "" || goal.length > 2000) return reply(res, 400, { error: "the goal is 1 to 2000 characters" });
       const folders = readFolders(home);
       const project = b["project"] === undefined ? undefined : typeof b["project"] === "number" ? folders[b["project"]] : undefined;
       if (b["project"] !== undefined && project === undefined) return reply(res, 400, { error: "project is the index of a folder you opened before" });
+      if (b["recipe"] !== undefined && typeof b["recipe"] !== "string") return reply(res, 400, { error: "recipe is a recipe id" });
       if (planning) return reply(res, 409, { error: "a plan is still being made" });
       planning = true;
       const abort = new AbortController();
@@ -84,16 +96,28 @@ export function planRoute(home: string, deps: PlanRouteDeps): Route {
         // Godmode (the bar of the UI, sent as `godmode: true`) starts the plan at once, but only while the policy lets godmode work.
         const godmode = b["godmode"] === true && godmodeOn(home);
         const facts = planFacts(home, deps.register());
-        line({ step: "asking" });
-        const done = await planGoal(home, goal, { facts, complete: deps.complete?.(abort.signal) ?? connectedModel(home, abort.signal) });
-        if ("error" in done) {
-          line({ error: done.error, code: done.code, ...(done.connect === true ? { connect: true } : {}) });
-          res.end();
-          return true;
+        let plan;
+        if (typeof b["recipe"] === "string") {
+          // A recipe is a plan already: no model is asked (P7-096).
+          const filled = fillRecipe(home, b["recipe"], goal);
+          if ("error" in filled) {
+            line({ error: filled.error, code: "recipe" });
+            res.end();
+            return true;
+          }
+          plan = filled.plan;
+        } else {
+          line({ step: "asking" });
+          const done = await planGoal(home, goal, { facts, complete: deps.complete?.(abort.signal) ?? connectedModel(home, abort.signal) });
+          if ("error" in done) {
+            line({ error: done.error, code: done.code, ...(done.connect === true ? { connect: true } : {}) });
+            res.end();
+            return true;
+          }
+          plan = done.plan;
         }
-        const plan = done.plan;
         const id = proposePlan(home, plan, project);
-        log("plan.create", id, { goalLength: goal.length, steps: plan.steps.length, godmode });
+        log("plan.create", id, { goalLength: goal.length, steps: plan.steps.length, godmode, recipe: typeof b["recipe"] === "string" ? b["recipe"] : null });
         let accepted = false;
         if (godmode) {
           acceptPlan(home, id);
