@@ -8,8 +8,8 @@ import { ensureHome, zenarchHome } from "../core/paths.ts";
 import { codeLine } from "../core/problems.ts";
 import { guardProcess } from "../server/crash-guard.ts";
 import { serve, TOKEN_ENV } from "../server/serve.ts";
-import { candidatePorts, findRunning, portFree, removeServerFile, stableToken, startUrlFor, writeServerFile } from "../server/server-file.ts";
-import { hasEvents } from "./doctor.ts";
+import { candidatePorts, findRunning, portFree, readServerFile, removeServerFile, stableToken, startUrlFor, writeServerFile } from "../server/server-file.ts";
+import { hasEvents, portHolder, type PortHolder } from "./doctor.ts";
 import { isGuarded, restartedAfter, tell, whenAskedToStop, whenRecorded } from "./guarded.ts";
 import { version, type Io } from "./main.ts";
 import { openBrowser } from "./open.ts";
@@ -18,6 +18,13 @@ import { hideTokens } from "./server-log.ts";
 import { showStartError } from "./start-error.ts";
 
 const USAGE = "Usage: zenarch [serve] [--port <n>] [--no-paperclip] [--no-plugins] [--openclaw <ws://127.0.0.1:port>] [--open | --no-open] [--guardian | --no-guardian]";
+
+/** Why ZenArch did not get port 3700 (audit, low): an older or slow ZenArch is not "another program". Pure. */
+export function busyLine(holder: PortHolder, port: number): string {
+  if (holder === "zenarch-slow") return `Port 3700 is held by ZenArch, which is slow to answer, so this one uses ${port}.`;
+  if (holder === "zenarch") return `Port 3700 is held by another ZenArch (an older version or another data folder), so this one uses ${port}.`;
+  return `Port 3700 is busy (another program), so ZenArch uses ${port}.`;
+}
 
 /** The start address as printed: whole on a terminal, else without its token, with the way to open it signed in. Pure. */
 export function shownUrl(url: string, terminal: boolean): string {
@@ -59,6 +66,7 @@ export async function runServe(args: string[], io: Io): Promise<number> {
     return 2;
   }
   const home = ensureHome(zenarchHome());
+  const earlier = readServerFile(home); // read before this server writes its own
   const terminal = process.stdout.isTTY === true;
   // One step (#166): if ZenArch already runs, open it signed in instead of failing on the port.
   const live = port === undefined ? await findRunning(home) : undefined;
@@ -99,7 +107,7 @@ export async function runServe(args: string[], io: Io): Promise<number> {
   writeServerFile(home, { pid: process.pid, port: server.port, token: server.token, version: version() });
   await tell({ t: "ready", port: server.port });
   if (port === undefined && server.port !== 3700) {
-    io.out(`Port 3700 is busy (another program), so ZenArch uses ${server.port}.`);
+    io.out(busyLine(await portHolder(home, 3700, { server: () => earlier }), server.port));
     running.problems.report("ZEN-SERVE-01", { detail: server.port });
   }
   io.out(`ZenArch is running. Open this once:\n  ${shownUrl(server.startUrl, terminal)}\nPress Ctrl+C to stop.`);
