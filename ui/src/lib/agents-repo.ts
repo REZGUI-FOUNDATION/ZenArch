@@ -54,7 +54,8 @@ function toIssues(repo: string, v: unknown): BoardIssue[] {
     const title = text(i["title"]), url = text(i["url"]), createdAt = text(i["createdAt"]), author = text(i["author"]);
     const n = i["number"];
     if (title === undefined || url === undefined || createdAt === undefined || author === undefined || typeof n !== "number" || !Number.isInteger(n)) return [];
-    return url.startsWith(`https://github.com/${repo}/issues/`) ? [{ number: n, title, url, createdAt, author }] : [];
+    // GitHub writes the repo in its own letter case, which may differ from the name saved in Settings.
+    return url.toLowerCase().startsWith(`https://github.com/${repo}/issues/`.toLowerCase()) ? [{ number: n, title, url, createdAt, author }] : [];
   });
 }
 
@@ -151,8 +152,10 @@ export function byScope(agents: readonly Agent[]): { scope: Scope; agents: Agent
 }
 
 const HOST = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
+// A file or runtime name ("Node.js", "AGENTS.md") looks like a host but is not a platform's site.
+const FILE_END = /\.(md|js|mjs|ts|json|txt|py|sh|exe|yml|yaml)$/i;
 /** `https://<host>` from the first word of the card's platform that is a web host ("muse.ai"); never a URL taken whole from the repo. A CLI platform and a version like 1.2 give none. */
 export function platformUrl(platform: string | undefined): string | undefined {
-  const host = (platform ?? "").split(/[\s,;()]+/).map((w) => w.replace(/\.+$/, "")).find((w) => HOST.test(w) && /[a-z]/i.test(w.slice(w.lastIndexOf(".") + 1)));
+  const host = (platform ?? "").split(/[\s,;()]+/).map((w) => w.replace(/\.+$/, "")).find((w) => HOST.test(w) && /[a-z]/i.test(w.slice(w.lastIndexOf(".") + 1)) && !FILE_END.test(w));
   return host === undefined ? undefined : `https://${host.toLowerCase()}`;
 }

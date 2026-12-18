@@ -122,7 +122,7 @@ export function GatewayPanel({ t }: { t: T }) {
             <span className="inline-flex items-center gap-2"><strong className="rounded border border-ochre px-1.5 py-0.5 text-xs">{t("gw.draft")}</strong><span className="text-stone"><bdi>{t("gw.from", { model: out.draft.model, gateway: out.draft.gatewayName })}</bdi></span></span>
             <Copier text={out.draft.text} t={t} />
           </div>
-          <p className="mt-2 text-stone"><bdi>{out.draft.warning}</bdi></p>
+          <p className="mt-2 text-stone"><bdi>{t("gw.warning", { model: out.draft.model })}</bdi></p>
           <pre dir="auto" className="mt-2 whitespace-pre-wrap break-words font-sans">{out.draft.text}</pre>
         </div>
       )}

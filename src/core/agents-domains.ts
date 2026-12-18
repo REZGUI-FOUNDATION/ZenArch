@@ -13,7 +13,7 @@ export function parseExecutors(s: string | undefined): string[] | "all" {
   return list.length === 1 && list[0]!.toLowerCase() === "all" ? "all" : list;
 }
 
-/** Table `Domain | Scope | Owner | Executors | Reports to | Notes`. Columns may be added at the end. */
+/** Table `Domain | Scope | Owner | Executors | Reports to | Notes`. Columns are matched by name, in any order; others are ignored. */
 export function parseDomains(md: string | undefined): DomainRow[] {
   const t = table(md === undefined || md.length > MAX_TEXT ? [] : md.split(/\r?\n/), "domain");
   if (!t) return [];

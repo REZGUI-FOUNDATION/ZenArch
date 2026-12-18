@@ -93,6 +93,8 @@ test("platform link: the first word that is a web host, built as https; a CLI, a
   assert.equal(platformUrl("Muse (muse.ai)"), "https://muse.ai");
   assert.equal(platformUrl("web app at ChatGPT.com, paid"), "https://chatgpt.com");
   assert.equal(platformUrl("see foo.bar/x then baz.io."), "https://baz.io");
+  assert.deepEqual(["Codex CLI (Node.js)", "reads AGENTS.md"].map(platformUrl), [undefined, undefined]);
+  assert.equal(toRepos({ repos: [{ repo: "own/agents", state: "ok", agents: [], needsBoard: [{ number: 3, title: "T", url: "https://github.com/Own/Agents/issues/3", createdAt: "2026-12-18T08:00:00.000Z", author: "bot" }] }] })[0]?.needsBoard.length, 1, "GitHub's letter case");
   assert.deepEqual(["Claude Code CLI", "v1.2 build", "https://evil.test/x", "a@b.com", "", undefined].map(platformUrl), [undefined, undefined, undefined, undefined, undefined, undefined]);
 });
 

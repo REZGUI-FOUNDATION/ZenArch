@@ -8,7 +8,7 @@ Agents from several vendors (an interactive session on the PC, cloud assistants,
 The repository stays the source of truth. ZenArch reads it, shows it and acts locally; it never keeps a copy of its content on disk.
 
 ## What is read (the format, as it is used on 18/12/2026)
-- `REGISTRY.md`: one Markdown table, columns `Agent | Role | Status | Reaches | Card`; `Card` links to `agents/<name>.md`.
+- `REGISTRY.md`: one Markdown table, columns `Agent | Role | Status | Reaches | Card`; `Card` links to `agents/<name>.md`. Columns are matched by header name, not position; extra columns are ignored (`Scope` and `Reports to`, P5-063, are read by name).
 - `agents/<name>.md` (not `_TEMPLATE.md`): YAML frontmatter with `name`, `display_name`, `platform`, `role`, `registered`, `last_seen` (dates `YYYY-MM-DD`), and a `## Access` table `Resource | Read | Write | Status | Tested on`, where `Status` is `verified` or `unverified`.
 - `missions/<mission>/kanban.md`: sections `## To claim`, `## In progress`, `## Done`; each task is `### T-01 <title>` followed by `- Field: value` lines (`From`, `To`, `Authority`, `Base`, `Scope`, `Owner`, `Result`, `Review: <agent>, cycle n/3`, `Updated: YYYY-MM-DD`; two fields may share a line).
 - Open Issues with the label `needs-board`.
