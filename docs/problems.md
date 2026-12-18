@@ -88,6 +88,7 @@ In a terminal, a command that fails ends with its code and what to type next. Th
 | `ZEN-REPAIR-03` | weak | ZenArch set a part aside after its repairs did not work. | It stops trying that part. Retry it on the Health page. | Open the Health page |
 | `ZEN-REPAIR-05` | weak | The repair could not be run through the server. | Nothing was repaired, so that no second engine runs beside the server. Restart ZenArch, then try again. | Restart ZenArch |
 | `ZEN-REPAIR-04` | broken | A repair failed and could not put everything back. | ZenArch stopped. Look at the incident on the Health page. | Open the Health page |
+| `ZEN-MODEL-01` | weak | No model can answer yet. | ZenArch needs one to chat and to write plans. Connect a model, or open a Claude chat and accept its warning in the terminal. | Connect |
 | `ZEN-PLAN-01` | weak | The model gave no usable plan. | ZenArch asked twice and checked each answer. Nothing was started. Try again, or choose a recipe. | Try again |
 | `ZEN-PLAN-02` | weak | A step of a plan failed its check twice. | The plan stopped at that step and waits for you: try another agent, change the step, or stop the plan. | none |
 | `ZEN-PLAN-03` | weak | A plan reached its budget and paused. | Nothing more starts until you raise the budget in Settings and resume the plan, or stop it. | Open Settings |

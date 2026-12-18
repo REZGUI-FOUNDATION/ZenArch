@@ -50,6 +50,7 @@ export const REMEDIES: readonly Remedy[] = [
   { id: "plugin-start", symptom: "plugin-stopped", cause: "crashed-too-often", steps: ["plugin.start"] },
   { id: "adapter-retry", symptom: "adapter-silent", cause: "no-answer", when: { silent: true }, steps: ["adapter.retry"] },
   { id: "adapter-tell", symptom: "adapter-silent", cause: "not-running", when: { silent: true }, steps: [] },
+  { id: "model-tell", symptom: "model-none", cause: "no-model", steps: [] },
   { id: "disk-tell", symptom: "disk-full", cause: "no-space", steps: [] },
   { id: "disk-tell", symptom: "disk-low", cause: "little-space", steps: [] },
 ];

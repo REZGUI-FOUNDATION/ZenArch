@@ -35,7 +35,7 @@ export const SYMPTOM_CODE = {
   "document-damaged": "ZEN-DOC-01", "index-unreadable": "ZEN-INDEX-01", "sensors-missing": "ZEN-SENS-01", "sensors-partial": "ZEN-SENS-02",
   "sensors-moved": "ZEN-SENS-03", "sensors-other-copy": "ZEN-SENS-04", "sensors-silent": "ZEN-SENS-05", "settings-unreadable": "ZEN-SENS-06",
   "plugin-stopped": "ZEN-PLUG-01", "adapter-silent": "ZEN-ADAPT-01", "check-failed": "ZEN-CHECK-01", "check-slow": "ZEN-CHECK-02",
-  "server-stopped": "ZEN-GUARD-01", "server-frozen": "ZEN-GUARD-02",
+  "model-none": "ZEN-MODEL-01", "server-stopped": "ZEN-GUARD-01", "server-frozen": "ZEN-GUARD-02",
 } as const satisfies Record<Symptom, string>;
 
 /** The line a terminal ends with: the code and what to type next (P6-143). `type` is a command, or undefined for none. */

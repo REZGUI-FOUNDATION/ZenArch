@@ -459,6 +459,12 @@ What ZenArch does: ZenArch stopped. Look at the incident on the Health page.
 بالعربية: توقف ZenArch. انظر إلى الحادثة في صفحة الصحة.
 Button: Open the Health page.
 
+## ZEN-MODEL-01: No model can answer yet.
+Level: weak. Arabic: لا يوجد نموذج يستطيع الردّ بعد.
+What ZenArch does: ZenArch needs one to chat and to write plans. Connect a model, or open a Claude chat and accept its warning in the terminal.
+بالعربية: يحتاج ZenArch نموذجًا للمحادثة وكتابة الخطط. وصّل نموذجًا، أو افتح محادثة Claude واقبل تحذيرها في الطرفية.
+Button: Connect.
+
 ## ZEN-PLAN-01: The model gave no usable plan.
 Level: weak. Arabic: لم يعطِ النموذج خطة صالحة.
 What ZenArch does: ZenArch asked twice and checked each answer. Nothing was started. Try again, or choose a recipe.

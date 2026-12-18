@@ -14,6 +14,7 @@ import { recordAccepted } from "../src/adapters/claude-code/sensors-accepted.ts"
 import { defaultSensorPaths, planInstall } from "../src/adapters/claude-code/setup.ts";
 import { AuditLog } from "../src/core/audit.ts";
 import { writeDoc } from "../src/core/control.ts";
+import { saveSettings } from "../src/core/local-model.ts";
 import { Journal } from "../src/core/journal.ts";
 import { Health, SYMPTOMS } from "../src/core/repair/check.ts";
 import type { CheckContext, Symptom } from "../src/core/repair/check.ts";
@@ -98,6 +99,7 @@ const FAULTS: Fault[] = [
     for (let i = 0; i < SILENT_AFTER; i++) pulse.fail();
     w.live.add("adapter:demo", pulse);
   } })),
+  { symptom: "model-none", name: "Claude is the assistant and no chat has answered a check", part: "model", remedy: "model-tell", result: "told", plant: (w) => void saveSettings(w.home, { choice: "claude" }) },
   { symptom: "disk-low", name: "little space is left", part: "disk", remedy: "disk-tell", result: "told", plant: (w) => void (w.free = 500 * 1024 * 1024) },
   { symptom: "disk-full", name: "the disk is full", part: "disk", remedy: "disk-tell", result: "told", plant: (w) => void (w.free = 1024) },
 ];
