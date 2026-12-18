@@ -11,6 +11,7 @@ import { createPaperclipPlugin } from "../adapters/paperclip/plugin.ts";
 import { createTelegramPlugin } from "../adapters/telegram/plugin.ts";
 import { handleChannelMessage } from "../core/channel-forward.ts";
 import { listenChannels } from "../core/channel.ts";
+import { RepoAlerts } from "../core/repo-alerts.ts";
 import { AuditLog } from "../core/audit.ts";
 import { startDecisionCleaner } from "../core/decisions-clean.ts";
 import { newKey } from "../sensors/answer-mac.mjs";
@@ -174,7 +175,8 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   // The address a tool was connected at from the + button (P6-144) is used at the next start too.
   const savedAt = readTools(options.home).addresses;
   const toolAt = new Map<string, string>();
-  const agentsRepo = createAgentsRepoPlugin({ home: options.home, ...(options.agentsRepoGh === undefined ? {} : { gh: options.agentsRepoGh }) });
+  const repoAlerts = new RepoAlerts(options.home, bus);
+  const agentsRepo = createAgentsRepoPlugin({ home: options.home, onRead: (v) => repoAlerts.onRead(v), ...(options.agentsRepoGh === undefined ? {} : { gh: options.agentsRepoGh }) });
   if (plugins) {
     registry.register(agentsRepo);
     await registry.enable("agents-repo");
@@ -202,7 +204,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   // The chat channel (P6-023): Telegram long polling when the human saved a bot token; the core pairs, drops or
   // answers each message (P6-022, P6-024, P6-088). No token, no polling.
   const phoneCodes = new PairingCodes(); // the code shown in Settings, Phone also pairs a chat (the first message that is the code)
-  const unlisten = listenChannels(options.home, bus, phoneCodes, (m) => handleChannelMessage(options.home, bus, m));
+  const unlisten = listenChannels(options.home, bus, phoneCodes, (m) => { repoAlerts.remember(m.chat, m.chatId); return handleChannelMessage(options.home, bus, m); });
   if (plugins) {
     registry.register(createTelegramPlugin({ home: options.home }));
     await registry.enable("telegram");

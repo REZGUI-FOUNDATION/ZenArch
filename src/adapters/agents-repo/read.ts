@@ -8,7 +8,7 @@ import type { Gh } from "../../core/repair/share-gh.ts";
 
 export type RepoState = "ok" | "lost" | "no-gh" | "not-signed-in";
 export interface BoardIssue { number: number; title: string; url: string; createdAt: string; author: string }
-export interface RepoView { repo: string; state: RepoState; readAt?: string; agents: AgentEntry[]; missions: Kanban[]; needsBoard: BoardIssue[]; notes: string[] }
+export interface RepoView { repo: string; state: RepoState; readAt?: string; agents: AgentEntry[]; missions: Kanban[]; needsBoard: BoardIssue[]; fetchLocal: BoardIssue[]; notes: string[] }
 
 export const MAX_FILES = 40;
 // The only files ever asked for. A name starts with a letter, digit, _ or -, so no `..`.
@@ -47,7 +47,7 @@ export class AgentsRepoReader {
   async read(repo: string): Promise<RepoView> {
     const before = this.#last.get(repo);
     const failed = (state: RepoState): RepoView => {
-      const view = { ...(before?.view ?? { repo, agents: [], missions: [], needsBoard: [], notes: [] }), state };
+      const view = { ...(before?.view ?? { repo, agents: [], missions: [], needsBoard: [], fetchLocal: [], notes: [] }), state };
       this.#last.set(repo, { ...(before?.sha === undefined ? {} : { sha: before.sha }), view });
       return view;
     };
@@ -84,9 +84,11 @@ export class AgentsRepoReader {
         agents = agentCards(texts.find((x) => x.path === "REGISTRY.md")?.text, texts.filter((x) => x.path.startsWith("agents/")));
         missions = texts.filter((x) => x.path.endsWith("/kanban.md")).map((x) => parseKanban(x.text, x.path));
       } else notes.push(...before.view.notes.filter((n) => !n.startsWith("Issues")));
-      const issues = await this.#issues(repo);
+      const issues = await this.#issues(repo, "needs-board");
       if (issues === undefined) notes.push("Issues could not be read");
-      const view: RepoView = { repo, state: "ok", readAt: this.#now().toISOString(), agents, missions, needsBoard: issues ?? before?.view.needsBoard ?? [], notes };
+      // A repo without the `fetch-local` label answers with an empty list or a 404: that is no failure and no note.
+      const fetches = await this.#issues(repo, "fetch-local");
+      const view: RepoView = { repo, state: "ok", readAt: this.#now().toISOString(), agents, missions, needsBoard: issues ?? before?.view.needsBoard ?? [], fetchLocal: fetches ?? before?.view.fetchLocal ?? [], notes };
       this.#last.set(repo, { ...(complete ? { sha } : {}), view });
       return view;
     } catch {
@@ -95,8 +97,8 @@ export class AgentsRepoReader {
     }
   }
 
-  async #issues(repo: string): Promise<BoardIssue[] | undefined> {
-    const r = await this.#gh(get(`repos/${repo}/issues?labels=needs-board&state=open&per_page=50`, "--jq", ISSUES_JQ));
+  async #issues(repo: string, label: "needs-board" | "fetch-local"): Promise<BoardIssue[] | undefined> {
+    const r = await this.#gh(get(`repos/${repo}/issues?labels=${label}&state=open&per_page=50`, "--jq", ISSUES_JQ));
     const list = r.code === 0 ? json(r.out) : undefined;
     if (!Array.isArray(list)) return undefined;
     const out: BoardIssue[] = [];

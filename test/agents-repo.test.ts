@@ -47,6 +47,7 @@ test("tree, files and Issues become one view; templates, odd paths, pull request
   assert.equal(v.agents[0]?.fromCard?.access[0]?.status, "verified");
   assert.deepEqual(v.missions.map((m) => [m.path, m.tasks.map((t) => t.id)]), [["missions/alpha/kanban.md", ["T-01"]]]);
   assert.deepEqual(v.needsBoard, [{ number: 7, title: "Decide X", url: "https://github.com/o/r/issues/7", createdAt: "2026-12-18T10:00:00Z", author: "bob" }]);
+  assert.deepEqual(v.fetchLocal.map((i) => i.number), [7]);
   assert.ok(!JSON.stringify(v).includes("SECRET-BODY"));
   assert.deepEqual(fetched(f.calls).sort(), ["REGISTRY.md", "agents/claude-code.md", "missions/alpha/kanban.md"]);
 });
@@ -58,8 +59,9 @@ test("the argument lists have only the allowed shapes", async () => {
     /^api --method GET --jq .+ repos\/o\/r\/git\/trees\/HEAD\?recursive=1$/,
     /^api --method GET -H Accept: application\/vnd\.github\.raw repos\/o\/r\/contents\/(REGISTRY\.md|agents\/[\w.-]+\.md|missions\/[\w-]+\/kanban\.md)$/,
     /^api --method GET --jq .+ repos\/o\/r\/issues\?labels=needs-board&state=open&per_page=50$/,
+    /^api --method GET --jq .+ repos\/o\/r\/issues\?labels=fetch-local&state=open&per_page=50$/,
   ];
-  assert.equal(f.calls.length, 5);
+  assert.equal(f.calls.length, 6);
   for (const c of f.calls) assert.ok(shapes.some((s) => s.test(c.join(" "))), c.join(" "));
 });
 
