@@ -59,3 +59,20 @@ export function saveMode(m: Mode | undefined): void {
 
 /** The display name of a model alias: "opus" becomes "Opus". Pure. */
 export const modelName = (m: ClaudeModel): string => m.charAt(0).toUpperCase() + m.slice(1);
+
+// Godmode is one switch for the person (board 18/12/2026): the top bar's godmode and Bypass permissions under the box turn
+// on and off together. A bypass chat while godmode is off would get the normal rules and stop at cards (ModeSwitch.tsx).
+
+/** The chat's mode after the top bar's godmode reads `now` (it read `before`). Pure. */
+export function modeAfterGodmode(mode: Mode | undefined, before: boolean | undefined, now: boolean | undefined): Mode | undefined {
+  if (now === false && mode === "bypassPermissions") return undefined;
+  if (now === true && before === false) return "bypassPermissions";
+  return mode;
+}
+
+/** What the top bar's godmode must become when the chat's mode goes from `prev` to `next`: true, false, or undefined (as it is). Pure. */
+export function godmodeAfterPick(prev: Mode | undefined, next: Mode | undefined, god: boolean | undefined): boolean | undefined {
+  if (next === "bypassPermissions") return god === true ? undefined : true;
+  if (prev === "bypassPermissions" && god === true) return false;
+  return undefined;
+}

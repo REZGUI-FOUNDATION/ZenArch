@@ -82,3 +82,29 @@ test("the MCP tool answers with one text block holding the decision JSON and no 
     rmSync(home, { recursive: true, force: true });
   }
 });
+
+test("godmode on and a bypass run: no card for an ordinary action; money and permission changes still ask; L4 still refuses", async () => {
+  const home = mkdtempSync(path.join(tmpdir(), "zen-perm-"));
+  try {
+    newKey(home);
+    mkdirSync(path.join(home, "control"), { recursive: true });
+    writeFileSync(path.join(home, "control", "policy.json"), JSON.stringify({ v: 1, state: "on", godmode: true }));
+    const god = { home, cwd: home, mode: "bypassPermissions", session: "headless-default", waitMs: 50, pollMs: 10 };
+    assert.deepEqual(await decide(god, { tool_name: "Bash", input: { command: "npm install left-pad" } }), { behavior: "allow" });
+    assert.equal(pendingIds(home).length, 0, "no card");
+    const settings = decide(god, { tool_name: "Edit", input: { file_path: path.join(home, ".claude", "settings.json") } });
+    await until(() => pendingIds(home).length === 1);
+    assert.equal(pendingIds(home).length, 1, "a change of permissions still asks in godmode");
+    assert.equal((await settings).behavior, "deny", "no answer in time is a deny");
+    const l4 = await decide(god, { tool_name: "Read", input: { file_path: path.join(home, "decisions", "answer.key") } });
+    assert.ok(l4.behavior === "deny" && !l4.message.includes("nobody answered"), "the fixed deny list refuses at once");
+    // Godmode off in the policy: the same bypass run gets the normal rules (the fault the one switch removes).
+    writeFileSync(path.join(home, "control", "policy.json"), JSON.stringify({ v: 1, state: "on", godmode: false }));
+    const normal = decide(god, { tool_name: "Bash", input: { command: "npm install left-pad" } });
+    await until(() => pendingIds(home).length === 1);
+    assert.equal(pendingIds(home).length, 1);
+    assert.equal((await normal).behavior, "deny");
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
