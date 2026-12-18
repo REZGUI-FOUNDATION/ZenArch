@@ -74,6 +74,7 @@ ZenArch (say "Zen-Arc") is **a harness, not a model**: a local web cockpit where
 | Give a goal, hand it to a lead session, and get a report with proof | [tasks.md](docs/tasks.md), [delegation.md](docs/delegation.md) |
 | Chat with a Claude Code session or with a local model | [chat.md](docs/chat.md), [local-model.md](docs/local-model.md) |
 | Connect more tools: Paperclip, OpenClaw, ACP, stdio, HTTP and REST bridges | [adapters.md](docs/adapters.md), [openclaw.md](docs/openclaw.md) |
+| Show your shared agents repo (registry, missions, Issues for the board) in the cockpit, read only | [agents-repo.md](docs/agents-repo.md) |
 | Open the cockpit on your phone in your own network, and answer there (off until you pair) | [phone.md](docs/phone.md) |
 | Get and send messages: Telegram, webhooks, one inbox | [channels.md](docs/channels.md), [webhooks.md](docs/webhooks.md) |
 | Set budgets, back up, restore, and forget one session | [budgets.md](docs/budgets.md), [backup.md](docs/backup.md) |
