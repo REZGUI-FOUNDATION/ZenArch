@@ -4,8 +4,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { connectCall, detect, startApp } from "../lib/connect-call.ts";
 import { fetchPlan } from "../lib/connect-claude.ts";
 import { checkHeadless, fetchHeadless } from "../lib/claude-headless.ts";
-import { chooseTile, claudeOf, localTiles } from "../lib/connect-screen.ts";
-import type { Aim, ClaudeState, Found, Install, Tile } from "../lib/connect-screen.ts";
+import { getAssistant } from "../lib/assistant.ts";
+import { chooseTile, claudeOf, currentOf, localTiles } from "../lib/connect-screen.ts";
+import type { Aim, ClaudeState, Current, Found, Install, Tile } from "../lib/connect-screen.ts";
 import { reduceRun, start } from "../lib/connect-steps.ts";
 import type { Plan } from "../lib/connect-claude.ts";
 import type { Arrived, Run } from "../lib/connect-steps.ts";
@@ -47,13 +48,17 @@ export interface Connect {
   /** The one check of headless Claude, run by Start on the Claude tile (never on a timer). */
   claudeRun: { state: "working" } | { state: "failed"; code: string; error: string } | undefined;
   checkClaude: (onReady: (thread: string) => void) => void;
+  /** Who answers the chat now, read with the Claude state; the screen keeps it chosen while it can answer. */
+  current: Current;
 }
 
-export function useConnect(lang: Lang, onArrived: (a: Arrived, name: string) => void): Connect {
+/** `assistant` is the browser's assistant choice (prefs), undefined before the first one. */
+export function useConnect(lang: Lang, onArrived: (a: Arrived, name: string) => void, assistant?: string): Connect {
   const [rows, setRows] = useState<Found[]>();
   const [installs, setInstalls] = useState<Record<string, Install>>({});
   const [starting, setStarting] = useState<Connect["starting"]>();
   const [claude, setClaude] = useState<ClaudeState>("seek");
+  const [current, setCurrent] = useState<Current>();
   const [plan, setPlan] = useState<Plan>();
   const [seeking, setSeeking] = useState(true);
   const [chosen, setChosen] = useState("");
@@ -66,8 +71,8 @@ export function useConnect(lang: Lang, onArrived: (a: Arrived, name: string) => 
   const [places, setPlaces] = useState<Place[]>();
   const [detected, setDetected] = useState(false);
   const turn = useRef(0);
-  const latest = useRef({ lang, onArrived });
-  latest.current = { lang, onArrived };
+  const latest = useRef({ lang, onArrived, assistant });
+  latest.current = { lang, onArrived, assistant };
   const tiles = useMemo(() => localTiles(rows, installs), [rows, installs]);
 
   // P6-163: each part fills as soon as its own answer comes (the Claude tile, then each gateway tile), instead of all of them
@@ -89,18 +94,21 @@ export function useConnect(lang: Lang, onArrived: (a: Arrived, name: string) => 
     let rowsNow: Found[] = [];
     let installsNow: Record<string, Install> = {};
     let claudeNow: ClaudeState | undefined;
+    let currentNow: Current;
     let whole = false;
     let decided = false;
     const decide = (late = false): void => {
       if (mine !== turn.current || decided || claudeNow === undefined || !(whole || late)) return;
       decided = true;
-      if (!touched.current) setChosen(chooseTile(localTiles(rowsNow, installsNow), claudeNow, keep));
+      if (!touched.current) setChosen(chooseTile(localTiles(rowsNow, installsNow), claudeNow, keep, currentNow));
       setSeeking(false);
     };
     const timer = window.setTimeout(() => decide(true), DECIDE_MS);
     ac.signal.addEventListener("abort", () => window.clearTimeout(timer));
-    void Promise.all([fetchPlan(), fetchHeadless()]).then(([plan, headless]) => {
+    void Promise.all([fetchPlan(), fetchHeadless(), getAssistant()]).then(([plan, headless, saved]) => {
       if (mine !== turn.current) return;
+      currentNow = currentOf(latest.current.assistant, saved.ok ? { enabled: saved.value.local.enabled, active: saved.value.active } : undefined);
+      setCurrent(currentNow);
       claudeNow = claudeOf(plan, headless);
       setClaude(claudeNow);
       setPlan(plan);
@@ -173,5 +181,5 @@ export function useConnect(lang: Lang, onArrived: (a: Arrived, name: string) => 
   // A tile the person picked while the others still answered stays picked.
   const choose = useCallback((id: string) => { touched.current = true; setChosen(id); }, []);
   const tileLooking = useCallback((id: string) => stillLooking(id, places, rows ?? [], detected), [places, rows, detected]);
-  return { looking: tileLooking, rows, starting, startIt, tiles, claude, plan, seeking, chosen, choose, search, run, aimed, go, back, landing, setClaude, claudeRun, checkClaude };
+  return { looking: tileLooking, rows, starting, startIt, tiles, claude, plan, seeking, chosen, choose, search, run, aimed, go, back, landing, setClaude, claudeRun, checkClaude, current };
 }

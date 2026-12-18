@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useClaudeChat } from "../hooks/useClaudeChat.ts";
 import { useConnect } from "../hooks/useConnect.ts";
-import { chooseTile, isHeadless, leadOf, markDots } from "../lib/connect-screen.ts";
+import { chooseTile, currentTile, isHeadless, leadOf, markDots } from "../lib/connect-screen.ts";
 import type { Arrived } from "../lib/connect-steps.ts";
 import type { Lang, T } from "../lib/i18n.ts";
 import { BigMark } from "./BigMark.tsx";
@@ -25,14 +25,18 @@ interface Props {
   onLang: (l: Lang | undefined) => void;
   /** Opened later from the top bar or Settings: a way back to the page that was open. */
   onClose?: () => void;
+  /** The browser's assistant choice: the one that answers now stays chosen (board 18/12/2026). */
+  assistant?: string | undefined;
 }
 
-export function ConnectScreen({ t, lang, onArrived, onClaude, onSkip, onClose, onLang }: Props) {
-  const c = useConnect(lang, onArrived);
+export function ConnectScreen({ t, lang, onArrived, onClaude, onSkip, onClose, onLang, assistant }: Props) {
+  const c = useConnect(lang, onArrived, assistant);
   const { tiles, chosen, seeking, run, aimed } = c;
   const tile = tiles.find((x) => x.id === chosen);
   const chat = useClaudeChat(true);
-  const lead = leadOf(tiles, chosen, seeking, chosen === "claude" && c.claude === "connected" ? chat : undefined);
+  // The assistant that answers now is chosen: the big button keeps it, and changes only when another tile is picked.
+  const keeps = onClose !== undefined && chosen !== "" && currentTile(tiles, c.claude, c.current) === chosen && !(chosen === "claude" && c.claude === "connected" && chat === "no-answer");
+  const lead = leadOf(tiles, chosen, seeking, chosen === "claude" && c.claude === "connected" ? chat : undefined, keeps);
   const go = useRef<HTMLButtonElement>(null);
   const [address, setAddress] = useState(false);
   const addr = useRef<HTMLInputElement>(null);
@@ -46,7 +50,8 @@ export function ConnectScreen({ t, lang, onArrived, onClaude, onSkip, onClose, o
   // "Use a model on this computer": the best local tile, as the screen would choose it with no Claude.
   const local = (): void => { c.choose(chooseTile(tiles, "none")); document.getElementById("connect-local")?.scrollIntoView({ block: "nearest" }); };
   const start = (): void => {
-    if (chosen === "claude" && isHeadless(c.claude)) c.checkClaude(onClaude);
+    if (keeps) onClose?.();
+    else if (chosen === "claude" && isHeadless(c.claude)) c.checkClaude(onClaude);
     else if (chosen === "claude") onClaude();
     else if (tile !== undefined) c.go({ name: tile.name, aim: tile.aim });
   };
@@ -89,7 +94,7 @@ export function ConnectScreen({ t, lang, onArrived, onClaude, onSkip, onClose, o
           {(seeking || ready || chosen === "") && (
             <button ref={go} type="button" disabled={seeking || !ready} onClick={start}
               className="mt-[18px] block min-h-12 w-full rounded-xl bg-ink px-4 py-3.5 text-center text-lg font-semibold text-paper transition-transform duration-150 active:scale-[0.97] disabled:bg-sunken disabled:text-stone disabled:active:scale-100">
-              {seeking ? t("cs.go.seek") : ready ? t("cs.go.start", { name: chosen === "claude" ? "Claude" : tile?.name ?? "" }) : t("cs.go.pick")}
+              {seeking ? t("cs.go.seek") : ready ? t(keeps ? "cs.go.keep" : "cs.go.start", { name: chosen === "claude" ? "Claude" : tile?.name ?? "" }) : t("cs.go.pick")}
             </button>
           )}
           <details className="mt-3 text-center text-sm text-stone" open={address} onToggle={(e) => { setAddress(e.currentTarget.open); if (e.currentTarget.open) addr.current?.focus({ preventScroll: true }); }}>
