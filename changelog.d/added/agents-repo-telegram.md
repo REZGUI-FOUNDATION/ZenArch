@@ -1,0 +1,1 @@
+Telegram tells the board of each new needs-board Issue and fetch-local request in the agents repos: one message with the title and the link, sent once the board has allowed the agents-repo sender (thanks @reztahardz)

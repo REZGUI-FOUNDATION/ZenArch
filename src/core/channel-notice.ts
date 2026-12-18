@@ -44,7 +44,7 @@ export interface NoticeItem { ref: string; title: string }
 export interface Notice { text: string; held: Label[] }
 
 /** One line for the title: control characters become spaces, cut at MAX_TITLE characters. */
-function oneLine(title: string): string {
+export function oneLine(title: string): string {
   const flat = title.replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
   const chars = [...flat];
   return chars.length > MAX_TITLE ? `${chars.slice(0, MAX_TITLE - 1).join("")}…` : flat;

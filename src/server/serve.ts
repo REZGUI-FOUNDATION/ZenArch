@@ -11,6 +11,7 @@ import { createPaperclipPlugin } from "../adapters/paperclip/plugin.ts";
 import { createTelegramPlugin } from "../adapters/telegram/plugin.ts";
 import { handleChannelMessage } from "../core/channel-forward.ts";
 import { listenChannels } from "../core/channel.ts";
+import { RepoAlerts } from "../core/repo-alerts.ts";
 import { AuditLog } from "../core/audit.ts";
 import { startDecisionCleaner } from "../core/decisions-clean.ts";
 import { newKey } from "../sensors/answer-mac.mjs";
@@ -71,7 +72,7 @@ import { problemsRoute, problemsView } from "./problems-route.ts";
 import { healthRoute, healthView } from "./health-route.ts";
 import { SharedRepairs } from "../core/repair/shared-load.ts";
 import { shareRoute } from "./share-route.ts";
-import { AutoShare, closeCutSendings } from "../core/repair/share-gh.ts";
+import { AutoShare, closeCutSendings, ghProgram } from "../core/repair/share-gh.ts";
 import type { Gh } from "../core/repair/share-gh.ts";
 import { learnedRemedies } from "../core/repair/learned.ts";
 import { UnknownFaults } from "../core/repair/unknown.ts";
@@ -174,7 +175,8 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   // The address a tool was connected at from the + button (P6-144) is used at the next start too.
   const savedAt = readTools(options.home).addresses;
   const toolAt = new Map<string, string>();
-  const agentsRepo = createAgentsRepoPlugin({ home: options.home, ...(options.agentsRepoGh === undefined ? {} : { gh: options.agentsRepoGh }) });
+  const repoAlerts = new RepoAlerts(options.home, bus);
+  const agentsRepo = createAgentsRepoPlugin({ home: options.home, onRead: (v) => repoAlerts.onRead(v), ...(options.agentsRepoGh === undefined ? {} : { gh: options.agentsRepoGh }) });
   if (plugins) {
     registry.register(agentsRepo);
     await registry.enable("agents-repo");
@@ -202,7 +204,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   // The chat channel (P6-023): Telegram long polling when the human saved a bot token; the core pairs, drops or
   // answers each message (P6-022, P6-024, P6-088). No token, no polling.
   const phoneCodes = new PairingCodes(); // the code shown in Settings, Phone also pairs a chat (the first message that is the code)
-  const unlisten = listenChannels(options.home, bus, phoneCodes, (m) => handleChannelMessage(options.home, bus, m));
+  const unlisten = listenChannels(options.home, bus, phoneCodes, (m) => { repoAlerts.remember(m.chat, m.chatId); return handleChannelMessage(options.home, bus, m); });
   if (plugins) {
     registry.register(createTelegramPlugin({ home: options.home }));
     await registry.enable("telegram");
@@ -264,7 +266,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   const uiDir = options.uiDir ?? UI_DIR;
   const phones = new PhoneControl(options.home, phoneCodes, () => phoneRoutes(options.home, uiDir, stream.route), (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
   const lookAgain = (): void => void repairs.round(["sensors"]); // the Health page is right at once, not at the next round
-  const routes = [stream.route, problemsRoute(problems), metricsRoute(options.home), timelineRoute(options.home), chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home, {}, { parts: (areas) => health.run(areas), claudeConnected: () => buildConnectPlan({ file: settingsFile }).state === "connected" }, watcher, () => repairs.state()), gatewayAskRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), reviewRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), trustedRoute(options.home), denyRoute(options.home), approvalsRoute(options.home), policyRoute(options.home), guardianRoute(options.home, options.guardian), repairRoute(options.home), repairRoute(options.home, undefined, () => stream.healthChanged()), healthRoute(options.home, repairs, history, shared, undefined, () => stream.healthChanged(), sharing, help), unknownRoute(help, () => stream.healthChanged()), shareRoute(options.home, repairs, sharing, undefined, () => stream.healthChanged()), budgetsRoute(options.home), haltRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), handoffRoute(options.home), agentsRoute(options.home, settingsFile), locksRoute(options.home), attentionRoute(options.home), agentsRepoRoute(agentsRepo), catalogRoute(), adaptersRoute(), recipesRoute(options.home), phoneRoute(options.home, phoneCodes, phones), inboxRoute(options.home), capturesRoute(options.home), captureSortRoute(options.home), botsRoute(options.home), connectClaudeRoute(options.home, {}, lookAgain), connectUndoRoute(options.home, () => connectFile(), lookAgain), toolsRoute(options.home, { connect: connectTool, options: { connected: (id, address) => (id === "claude-code" ? buildConnectPlan({ file: settingsFile }).state === "connected" : address !== undefined && registry.state(id) === "enabled" && toolAt.get(id) === address) } })];
+  const routes = [stream.route, problemsRoute(problems), metricsRoute(options.home), timelineRoute(options.home), chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home, {}, { parts: (areas) => health.run(areas), claudeConnected: () => buildConnectPlan({ file: settingsFile }).state === "connected" }, watcher, () => repairs.state()), gatewayAskRoute(options.home), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), reviewRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), trustedRoute(options.home), denyRoute(options.home), approvalsRoute(options.home), policyRoute(options.home), guardianRoute(options.home, options.guardian), repairRoute(options.home), repairRoute(options.home, undefined, () => stream.healthChanged()), healthRoute(options.home, repairs, history, shared, undefined, () => stream.healthChanged(), sharing, help), unknownRoute(help, () => stream.healthChanged()), shareRoute(options.home, repairs, sharing, undefined, () => stream.healthChanged()), budgetsRoute(options.home), haltRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), handoffRoute(options.home), agentsRoute(options.home, settingsFile), locksRoute(options.home), attentionRoute(options.home), agentsRepoRoute(agentsRepo, { home: options.home, gh: options.agentsRepoGh ?? ghProgram(["gh"], 30_000) }), catalogRoute(), adaptersRoute(), recipesRoute(options.home), phoneRoute(options.home, phoneCodes, phones), inboxRoute(options.home), capturesRoute(options.home), captureSortRoute(options.home), botsRoute(options.home), connectClaudeRoute(options.home, {}, lookAgain), connectUndoRoute(options.home, () => connectFile(), lookAgain), toolsRoute(options.home, { connect: connectTool, options: { connected: (id, address) => (id === "claude-code" ? buildConnectPlan({ file: settingsFile }).state === "connected" : address !== undefined && registry.state(id) === "enabled" && toolAt.get(id) === address) } })];
   // Plans (P7-094): the runner ticks accepted plans; each step is made and handed off through requestAction.
   // A step for "any" agent goes to the best live agent for its role by track record (P6-153); none leaves it to a new session.
   const pickAgent = (step: { role?: string }): string | undefined => step.role === undefined ? undefined : bestFor(step.role, registerView(options.home, new Date(), settingsFile).agents)?.id;
