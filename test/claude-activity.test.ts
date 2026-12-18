@@ -72,6 +72,7 @@ test("ui: the line for each step, our own thinking lines in turn, and the quiet 
   assert.equal(workLine({ kind: "writing" }, 0), undefined, "the words of the reply speak for themselves");
   assert.equal(say(workLine({ kind: "tool", tool: "Read", target: "index.ts" }, 0)), "Claude is reading index.ts");
   assert.equal(say(workLine({ kind: "tool", tool: "Bash" }, 0)), "Claude is running a command");
+  assert.equal(say(workLine({ kind: "tool", tool: "ToolSearch" }, 0)), "Claude is picking the right tool", "seen in a live run (18/12/2026)");
   assert.equal(say(workLine({ kind: "tool", tool: "Read", target: "index.ts" }, 0), "ar"), "Claude يقرأ index.ts");
   assert.equal(translate("en", toolLine("mcp__github__list").key, toolLine("mcp__github__list").vars), "Claude is using github");
   assert.equal(quietKey({ kind: "tool", tool: "Bash" }), "work.quiet.tool", "a long command is not a silence");

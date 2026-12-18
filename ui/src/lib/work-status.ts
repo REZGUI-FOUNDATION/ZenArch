@@ -39,6 +39,7 @@ export function toolLine(tool: string, target?: string): Line {
     case "WebFetch": return withTarget("work.fetch", "work.fetch.any", target);
     case "Task": case "Agent": return { key: "work.helper" };
     case "TodoWrite": return { key: "work.plan" };
+    case "ToolSearch": return { key: "work.tools" };
   }
   const mcp = /^mcp__(.+?)__/.exec(tool);
   if (mcp) return { key: "work.mcp", vars: { tool: mcp[1]! } };
