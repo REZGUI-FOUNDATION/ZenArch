@@ -1,10 +1,10 @@
 // The state of the connect screen (P6-134): look for gateways on opening, choose the best one, connect it and follow the steps
 // as the server sends them. The key passes through `go` once and is never put in state.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { connectCall, detect } from "../lib/connect-call.ts";
+import { connectCall, detect, startApp } from "../lib/connect-call.ts";
 import { fetchPlan } from "../lib/connect-claude.ts";
 import { chooseTile, claudeOf, localTiles } from "../lib/connect-screen.ts";
-import type { Aim, ClaudeState, Found, Tile } from "../lib/connect-screen.ts";
+import type { Aim, ClaudeState, Found, Install, Tile } from "../lib/connect-screen.ts";
 import { reduceRun, start } from "../lib/connect-steps.ts";
 import type { Plan } from "../lib/connect-claude.ts";
 import type { Arrived, Run } from "../lib/connect-steps.ts";
@@ -17,6 +17,10 @@ export interface Aimed { name: string; aim?: Aim; endpoint?: string }
 
 export interface Connect {
   rows: Found[] | undefined;
+  /** An installed app that is being started, and how it went (the server waits for its port). */
+  starting: { id: string; state: "working" | "slow" | "failed" } | undefined;
+  /** "Start it": the server starts the installed app, then the page looks again. */
+  startIt: (id: string) => void;
   tiles: Tile[];
   claude: ClaudeState;
   plan: Plan | undefined;
@@ -26,7 +30,7 @@ export interface Connect {
   search: () => void;
   run: Run | undefined;
   aimed: Aimed | undefined;
-  go: (to: Aimed, key?: string) => void;
+  go: (to: Aimed, key?: string, keyFrom?: string) => void;
   /** Back to the choice, stopping what runs. */
   back: () => void;
   /** The steps ended well and the dots are lit: the cockpit opens in a moment. */
@@ -36,6 +40,8 @@ export interface Connect {
 
 export function useConnect(lang: Lang, onArrived: (a: Arrived, name: string) => void): Connect {
   const [rows, setRows] = useState<Found[]>();
+  const [installs, setInstalls] = useState<Record<string, Install>>({});
+  const [starting, setStarting] = useState<Connect["starting"]>();
   const [claude, setClaude] = useState<ClaudeState>("seek");
   const [plan, setPlan] = useState<Plan>();
   const [seeking, setSeeking] = useState(true);
@@ -47,7 +53,7 @@ export function useConnect(lang: Lang, onArrived: (a: Arrived, name: string) => 
   const turn = useRef(0);
   const latest = useRef({ lang, onArrived });
   latest.current = { lang, onArrived };
-  const tiles = useMemo(() => localTiles(rows), [rows]);
+  const tiles = useMemo(() => localTiles(rows, installs), [rows, installs]);
 
   const search = useCallback(() => {
     const mine = ++turn.current;
@@ -58,10 +64,11 @@ export function useConnect(lang: Lang, onArrived: (a: Arrived, name: string) => 
     void Promise.all([detect(), fetchPlan()]).then(([found, plan]) => {
       if (mine !== turn.current) return;
       const c = claudeOf(plan);
-      setRows(found ?? []);
+      setRows(found?.rows ?? []);
+      setInstalls(found?.installs ?? {});
       setClaude(c);
       setPlan(plan);
-      setChosen(chooseTile(localTiles(found ?? []), c));
+      setChosen(chooseTile(localTiles(found?.rows ?? [], found?.installs ?? {}), c));
       setSeeking(false);
     });
   }, []);
@@ -71,14 +78,14 @@ export function useConnect(lang: Lang, onArrived: (a: Arrived, name: string) => 
     return () => { turn.current++; abort.current?.abort(); };
   }, [search]);
 
-  const go = useCallback((to: Aimed, key?: string) => {
+  const go = useCallback((to: Aimed, key?: string, keyFrom?: string) => {
     abort.current?.abort();
     const mine = new AbortController();
     abort.current = mine;
     let now = start(key !== undefined && key !== "");
     setAimed(to);
     setRun(now);
-    void connectCall({ ...(to.aim === undefined ? {} : { aim: to.aim }), ...(to.endpoint === undefined ? {} : { endpoint: to.endpoint }), ...(key === undefined ? {} : { key }), lang: latest.current.lang }, (line) => {
+    void connectCall({ ...(to.aim === undefined ? {} : { aim: to.aim }), ...(to.endpoint === undefined ? {} : { endpoint: to.endpoint }), ...(key === undefined ? {} : { key }), ...(keyFrom === undefined ? {} : { keyFrom }), lang: latest.current.lang }, (line) => {
       now = reduceRun(now, line);
       setRun(now);
     }, mine.signal).then((asked) => {
@@ -93,6 +100,13 @@ export function useConnect(lang: Lang, onArrived: (a: Arrived, name: string) => 
     });
   }, []);
 
+  const startIt = useCallback((id: string) => {
+    setStarting({ id, state: "working" });
+    void startApp(id).then((r) => {
+      if (r === "up") { setStarting(undefined); search(); } else setStarting({ id, state: r });
+    });
+  }, [search]);
+
   const back = useCallback(() => { abort.current?.abort(); setRun(undefined); setLanding(false); }, []);
-  return { rows, tiles, claude, plan, seeking, chosen, choose: setChosen, search, run, aimed, go, back, landing, setClaude };
+  return { rows, starting, startIt, tiles, claude, plan, seeking, chosen, choose: setChosen, search, run, aimed, go, back, landing, setClaude };
 }

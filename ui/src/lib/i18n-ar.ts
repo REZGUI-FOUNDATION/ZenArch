@@ -9,6 +9,7 @@ import { connectAr } from "./i18n-connect.ts";
 import { cloudAr } from "./i18n-cloud.ts";
 import { gwAr } from "./i18n-gateway.ts";
 import { csAr } from "./i18n-cs.ts";
+import { cs2Ar } from "./i18n-cs2.ts";
 import { helpAr } from "./i18n-help.ts";
 import { dockAr } from "./i18n-dock.ts";
 import { waitAr } from "./i18n-wait.ts";
@@ -46,7 +47,7 @@ export const ar: Record<Key, string> = {
   ...linkAr, ...guardianAr, ...waitAr, ...dockAr, ...inboxAr, ...haltAr, ...modeAr, ...policyAr, ...reviewAr, ...wizardAr,
   ...tasksAr, ...attentionAr, ...botsAr, ...connectAr, ...csAr, ...helpAr, ...phoneAr, ...arrivedAr,
   ...placesAr, ...captureAr, ...pushAr, ...budgetsAr, ...whyAr, ...trustedAr, ...agentsReposAr,
-  ...noticeAr, ...toolsAr, ...healthAr, ...repairAr, ...shareAr, ...unknownAr, ...leadAr, ...metricsAr, ...protectAr, ...beatAr, ...timelineAr, ...planAr, ...recordAr, ...levelAr, ...cloudAr, ...gwAr,
+  ...noticeAr, ...toolsAr, ...healthAr, ...repairAr, ...shareAr, ...unknownAr, ...leadAr, ...metricsAr, ...protectAr, ...beatAr, ...timelineAr, ...planAr, ...recordAr, ...levelAr, ...cloudAr, ...gwAr, ...cs2Ar,
   "tab.command": "القيادة",
   "tab.sessions": "الجلسات",
   "tab.agents": "الوكلاء",

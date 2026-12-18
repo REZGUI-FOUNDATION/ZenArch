@@ -185,3 +185,32 @@ test("look around first: the tabs are drawn with no assistant chosen (they were 
   assert.equal(cockpitOpen({ ...base, phone: true }), true);
   assert.equal(cockpitOpen({ ...base, paired: true }), true);
 });
+
+test("an app that is installed but off: its tile says so, offers Start it, and is chosen before Ollama", async () => {
+  const { parseInstalls } = await import("../ui/src/lib/connect-screen.ts");
+  const installs = parseInstalls({ installs: [{ kind: "omniroute", app: true }, { kind: "freellmapi", app: false, folder: "%APPDATA%\\FreeLLMAPI", keyFile: true }, { kind: 5 }, { kind: "x", app: "yes" }] });
+  assert.deepEqual(installs, { omniroute: { app: true, keyFile: false }, freellmapi: { app: false, keyFile: true, folder: "%APPDATA%\\FreeLLMAPI" } });
+  assert.deepEqual(parseInstalls({}), {});
+  const rows = [row("omniroute", 20128, "absent"), row("freellmapi", 31415, "absent"), row("ollama", 11434, "absent")];
+  const tiles = localTiles(rows, installs);
+  assert.equal(tiles.find((t) => t.id === "omniroute")?.install?.app, true);
+  assert.equal(tiles.find((t) => t.id === "ollama")?.install, undefined);
+  assert.equal(tiles.find((t) => t.id === "omniroute")?.dot, "off", "installed but off is still off: the dot does not lie");
+  assert.equal(chooseTile(tiles, "none"), "omniroute");
+  assert.equal(chooseTile(localTiles(rows), "none"), "ollama");
+  assert.deepEqual(leadOf(tiles, "omniroute", false), { key: "cs.lead.off", name: "OmniRoute" });
+  // Before the first answer the three main tiles carry their installs too.
+  assert.equal(localTiles(undefined, installs)[0]?.install?.app, true);
+  assert.ok(en("cs.dot.installed").includes("installed") && ar("cs.dot.installed") !== en("cs.dot.installed"));
+});
+
+test("the key page of OmniRoute is its API Manager; FreeLLMAPI and Ollama keep their front page", () => {
+  const tiles = localTiles([row("omniroute", 20128, "needs-key"), row("freellmapi", 31415, "needs-key")]);
+  assert.equal(tiles.find((t) => t.id === "omniroute")?.page, "http://127.0.0.1:20128/dashboard/api-manager");
+  assert.equal(tiles.find((t) => t.id === "freellmapi")?.page, "http://127.0.0.1:31415/");
+  assert.equal(tiles.find((t) => t.id === "ollama")?.page, "http://127.0.0.1:11434/");
+});
+
+test("Second Brain in Arabic is العقل الثاني", () => {
+  assert.equal(ar("road.brain"), "العقل الثاني");
+});

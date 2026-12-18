@@ -42,7 +42,7 @@ export function GatewayTile({ t, tile, seeking, chosen, onChoose }: PickProps & 
       className={`${PRESS} flex flex-col items-center gap-2 rounded-[10px] border px-1.5 py-3 text-center ${off ? "border-dashed border-hairline" : "border-transparent bg-sunken"} ${chosen === tile.id ? "border-ink! border-solid! shadow-[inset_0_0_0_1px_var(--ink)]" : ""}`}>
       <ToolIcon id={tile.id} letter={tile.letter} quiet={off} />
       <span><b dir="ltr" className="block leading-snug font-semibold">{tile.name}</b>
-        <DotWord dot={seeking ? "seek" : tile.dot} word={t(seeking ? "cs.dot.seek" : DOT_WORD[tile.dot])} /></span>
+        <DotWord dot={seeking ? "seek" : tile.dot} word={t(seeking ? "cs.dot.seek" : off && tile.install !== undefined ? "cs.dot.installed" : DOT_WORD[tile.dot])} /></span>
     </button>
   );
 }

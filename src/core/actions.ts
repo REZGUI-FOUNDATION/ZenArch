@@ -6,7 +6,7 @@ import type { Source } from "./control.ts";
 import { REPO_NAME } from "./agents-repos.ts";
 import { checkFields, STATUSES } from "./tasks.ts";
 
-export const ACTION_KINDS = ["task.create", "task.edit", "task.move", "task.handoff", "task.report", "task.ask", "lock.take", "lock.release", "channel.send", "webhook.send", "task.delegate", "task.review", "claude.connect", "claude.connect-undo", "repair.run", "repair.share", "repo.act"] as const;
+export const ACTION_KINDS = ["task.create", "task.edit", "task.move", "task.handoff", "task.report", "task.ask", "lock.take", "lock.release", "channel.send", "webhook.send", "task.delegate", "task.review", "claude.connect", "claude.connect-undo", "repair.run", "repair.share", "repo.act", "app.start"] as const;
 export type ActionKind = (typeof ACTION_KINDS)[number];
 
 export interface ActionEnvelope {
@@ -175,6 +175,12 @@ const PARAMS: Record<ActionKind, (p: Record<string, unknown>) => Check> = {
     if (p["remove"] !== undefined && typeof p["remove"] !== "boolean") return { error: "remove is true or false" };
     return { params: { ...p } };
   },
+  // The human's "Start it" on a gateway that is installed but off: the target is the kind of gateway (gateway-install.ts
+  // holds the only program path that may start). No parameters. The handler lives in the server route.
+  "app.start": (p) => {
+    const bad = onlyFields(p, []);
+    return bad === undefined ? { params: {} } : { error: bad };
+  },
   "webhook.send": (p) => {
     const bad = onlyFields(p, ["text"]) ?? text(p["text"], MAX_CHANNEL_TEXT, "the message");
     return bad === undefined ? { params: { text: p["text"] } } : { error: bad };
@@ -189,6 +195,7 @@ function targetError(kind: ActionKind, target: unknown): string | undefined {
   if (kind === "repair.run") return typeof target === "string" && PART.test(target) ? undefined : "the target is a part of ZenArch";
   if (kind === "repair.share") return target === "REZGUI-FOUNDATION/ZenArch" ? undefined : "the target is the ZenArch repository";
   if (kind === "repo.act") return typeof target === "string" && REPO_NAME.test(target) ? undefined : "the target is a repo as owner/name";
+  if (kind === "app.start") return typeof target === "string" && /^[a-z]{1,20}$/.test(target) ? undefined : "the target is a kind of gateway";
   if (kind === "webhook.send") return typeof target === "string" && UUID.test(target) ? undefined : "the target is a webhook destination id";
   const bad = text(target, MAX_PATH, "the file path", true);
   if (bad !== undefined) return bad;

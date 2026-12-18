@@ -11,6 +11,7 @@ import { connectEn } from "./i18n-connect.ts";
 import { cloudEn } from "./i18n-cloud.ts";
 import { gwEn } from "./i18n-gateway.ts";
 import { csEn } from "./i18n-cs.ts";
+import { cs2En } from "./i18n-cs2.ts";
 import { helpEn } from "./i18n-help.ts";
 import { dockEn } from "./i18n-dock.ts";
 import { waitEn } from "./i18n-wait.ts";
@@ -50,7 +51,7 @@ const en = {
   ...linkEn, ...guardianEn, ...waitEn, ...dockEn, ...inboxEn, ...haltEn, ...modeEn, ...policyEn, ...reviewEn, ...wizardEn,
   ...tasksEn, ...attentionEn, ...botsEn, ...connectEn, ...csEn, ...helpEn, ...phoneEn, ...arrivedEn,
   ...placesEn, ...captureEn, ...pushEn, ...budgetsEn, ...whyEn, ...trustedEn, ...agentsReposEn,
-  ...noticeEn, ...toolsEn, ...healthEn, ...repairEn, ...shareEn, ...unknownEn, ...leadEn, ...metricsEn, ...protectEn, ...beatEn, ...timelineEn, ...planEn, ...recordEn, ...levelEn, ...cloudEn, ...gwEn,
+  ...noticeEn, ...toolsEn, ...healthEn, ...repairEn, ...shareEn, ...unknownEn, ...leadEn, ...metricsEn, ...protectEn, ...beatEn, ...timelineEn, ...planEn, ...recordEn, ...levelEn, ...cloudEn, ...gwEn, ...cs2En,
   "tab.command": "Command",
   "tab.sessions": "Sessions",
   "tab.agents": "Agents",
