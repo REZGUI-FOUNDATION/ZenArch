@@ -137,3 +137,18 @@ test("the store keeps one Claude session per thread and the last check", () => {
     rmSync(home, { recursive: true, force: true });
   }
 });
+
+test("the silence limit: lines keep a run alive, a subagent's too; silence ends it; an open card stops the clock", async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "zen-headless-"));
+  const go = (mode: string, extra: { silenceMs?: number; paused?: () => boolean } = {}, span = "600") => runClaude({ bin, args: runArgs({ prompt: "x" }), cwd: dir, env: runEnv({ ...process.env, FAKE_CLAUDE: mode, FAKE_CLAUDE_FOR: span, FAKE_CLAUDE_EVERY: "40" }, dir), ...extra });
+  try {
+    const drip = await go("drip", { silenceMs: 300 });
+    assert.equal(drip.ok ? drip.text : drip.code, "PONG x", "subagent lines every 40 ms keep a 600 ms run alive under a 300 ms silence limit");
+    const late = await go("late", { silenceMs: 300 }, "1500");
+    assert.equal(late.ok ? "ok" : late.code, "claude-slow", "1.5 s of silence ends the run");
+    const asked = await go("late", { silenceMs: 300, paused: () => true }, "900");
+    assert.equal(asked.ok ? asked.text : asked.code, "PONG x", "while a card waits for the person, silence is no fault");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

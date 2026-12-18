@@ -1,5 +1,6 @@
 // zenarch serve: start the ZenArch server on 127.0.0.1 (part 1.10, #104).
-// Prints the start URL once: open it in your browser; it swaps the token for a cookie.
+// Prints the start URL once: open it in your browser; it swaps the token for a cookie. Only a terminal gets the token:
+// when the output goes to the log (the background server, the guardian), the address is printed without it (audit 1.3).
 // `zenarch` with no command runs this with --open (#111).
 import { loopbackUrl } from "../adapters/openclaw/client.ts";
 import { LIMITS } from "../core/guardian.ts";
@@ -13,6 +14,7 @@ import { isGuarded, restartedAfter, tell, whenAskedToStop, whenRecorded } from "
 import { version, type Io } from "./main.ts";
 import { openBrowser } from "./open.ts";
 import { say } from "./say.ts";
+import { hideTokens } from "./server-log.ts";
 import { showStartError } from "./start-error.ts";
 
 const USAGE = "Usage: zenarch [serve] [--port <n>] [--no-paperclip] [--no-plugins] [--openclaw <ws://127.0.0.1:port>] [--open | --no-open] [--guardian | --no-guardian]";
@@ -22,6 +24,12 @@ export function busyLine(holder: PortHolder, port: number): string {
   if (holder === "zenarch-slow") return `Port 3700 is held by ZenArch, which is slow to answer, so this one uses ${port}.`;
   if (holder === "zenarch") return `Port 3700 is held by another ZenArch (an older version or another data folder), so this one uses ${port}.`;
   return `Port 3700 is busy (another program), so ZenArch uses ${port}.`;
+}
+
+/** The start address as printed: whole on a terminal, else without its token, with the way to open it signed in. Pure. */
+export function shownUrl(url: string, terminal: boolean): string {
+  if (terminal) return url;
+  return `${hideTokens(url)}  (the sign-in token is not printed here: run "zenarch" to open it signed in)`;
 }
 
 /** Resolves only after Ctrl+C (or SIGTERM) has stopped the server. */
@@ -59,11 +67,12 @@ export async function runServe(args: string[], io: Io): Promise<number> {
   }
   const home = ensureHome(zenarchHome());
   const earlier = readServerFile(home); // read before this server writes its own
+  const terminal = process.stdout.isTTY === true;
   // One step (#166): if ZenArch already runs, open it signed in instead of failing on the port.
   const live = port === undefined ? await findRunning(home) : undefined;
   if (live !== undefined) {
     const url = startUrlFor(live.port, live.token);
-    io.out(`ZenArch is already running on port ${live.port}.${open ? " Opening it in your browser." : ""}\n  ${url}`);
+    io.out(`ZenArch is already running on port ${live.port}.${open ? " Opening it in your browser." : ""}\n  ${shownUrl(url, terminal)}`);
     if (open) openBrowser(url);
     return 0;
   }
@@ -101,7 +110,7 @@ export async function runServe(args: string[], io: Io): Promise<number> {
     io.out(busyLine(await portHolder(home, 3700, { server: () => earlier }), server.port));
     running.problems.report("ZEN-SERVE-01", { detail: server.port });
   }
-  io.out(`ZenArch is running. Open this once:\n  ${server.startUrl}\nPress Ctrl+C to stop.`);
+  io.out(`ZenArch is running. Open this once:\n  ${shownUrl(server.startUrl, terminal)}\nPress Ctrl+C to stop.`);
   if (!hasEvents(home)) {
     io.out(`\nNo agent data yet in ${home}.\n  See it with fake data:      zenarch demo\n  Connect Claude Code:        zenarch setup`);
   }
