@@ -37,7 +37,7 @@ function Card({ repo, a, t, lang }: { repo: string; a: Agent; t: T; lang: Lang }
         <bdi className="text-base font-semibold">{a.name}</bdi>
         <Status kind={a.registered ? "done" : "idle"} word={t(a.registered ? "cloud.registered" : "cloud.waiting")} />
       </div>
-      <p className="text-stone"><bdi>{[a.platform, a.role].filter(Boolean).join(" · ")}</bdi></p>
+      <p className="line-clamp-3 text-stone"><bdi>{[a.platform, a.role].filter(Boolean).join(" · ")}</bdi></p>
       <p>{t("cloud.seen")}: <span className="tabular-nums">{a.lastSeen === undefined ? t("notRecorded") : day(a.lastSeen, lang)}</span></p>
       <Access a={a} t={t} lang={lang} />
       {a.card !== undefined && <a href={fileUrl(repo, a.card)} target="_blank" rel="noreferrer" className={`${link} justify-self-start`}>{t("cloud.card")}<ExternalLink size={13} aria-hidden className="rtl:-scale-x-100" /></a>}
