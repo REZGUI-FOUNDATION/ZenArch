@@ -31,7 +31,7 @@ export async function repoAct(repo: string, act: Act, doFetch: typeof fetch = fe
     const res = await doFetch("/api/agents-repo/act", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify(actBody(repo, act)) });
     if (!res.ok) return { ok: false, status: res.status };
     const r = ((await res.json()) as { result?: { number?: unknown; url?: unknown } }).result ?? {};
-    const link = typeof r.url === "string" && r.url.startsWith(`https://github.com/${repo}/issues/`) ? r.url : undefined;
+    const link = typeof r.url === "string" && r.url.toLowerCase().startsWith(`https://github.com/${repo}/issues/`.toLowerCase()) ? r.url : undefined;
     return { ok: true, ...(typeof r.number === "number" ? { number: r.number } : {}), ...(link === undefined ? {} : { url: link }) };
   } catch {
     // silent: the answer did not come; the form shows "could not reach ZenArch" and keeps the text

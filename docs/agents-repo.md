@@ -9,7 +9,7 @@ What the cockpit shows: the Needs you inbox, the cloud agents, the domains, the 
 ## What the repo should contain
 ZenArch reads only these things. Any other file is never asked for.
 
-**`REGISTRY.md`**: one Markdown table with the columns `Agent`, `Role`, `Status`, `Reaches` and `Card`. The columns `Scope` and `Reports to` may be added at the end. A column is never removed.
+**`REGISTRY.md`**: one Markdown table with the columns `Agent`, `Role`, `Status`, `Reaches` and `Card`, and optionally `Scope` and `Reports to`. Columns are matched by their header name, not by position, so they may come in any order (the shared repo puts `Scope` second); extra columns are ignored. Only `Agent` is required.
 
 ```markdown
 | Agent | Role | Status | Reaches | Card |
@@ -57,9 +57,9 @@ standing_permissions: [read-repo]
 - Updated: 2026-12-18
 ```
 
-The cards may also carry `account` and `model`. `cost` is `free`, `subscription` or `metered`. `listens` is `yes` or `no`.
+The cards may also carry `account` and `model`. `cost` is `free`, `subscription` or `metered`. `listens` is `yes` or `no`. `interval` counts when it starts with a number and a unit (`every 60 min`, `1h`, `every 60 minutes, 08:00-22:00`) or with `daily` or `hourly`; any other text is kept as it is and gives no health alarm.
 
-**`DOMAINS.md`**: one Markdown table with the columns `Domain`, `Scope`, `Owner`, `Executors`, `Reports to` and `Notes`. `Executors` is a comma list or `all`.
+**`DOMAINS.md`**: one Markdown table with the columns `Domain`, `Scope`, `Owner`, `Executors`, `Reports to` and `Notes`. `Executors` is a comma list or `all`. Columns are matched by name, in any order; extra columns are ignored.
 
 **Issues**: an open Issue with the label `needs-board` waits for the human. Open Issues with the labels `ready`, `proposal` and `fetch-local` are read too. Pull requests are left out.
 

@@ -26,6 +26,7 @@ test("repo act: a created Issue gives its link only when it is an Issue of the s
   const link = "https://github.com/own/agents/issues/9";
   assert.deepEqual(await repoAct("own/agents", { verb: "create", title: "T", body: "" }, answer(200, { outcome: "done", result: { done: true, number: 9, url: link } })), { ok: true, number: 9, url: link });
   assert.deepEqual(await repoAct("own/agents", { verb: "create", title: "T", body: "" }, answer(200, { result: { number: 9, url: "https://evil.example/x" } })), { ok: true, number: 9 });
+  assert.deepEqual(await repoAct("own/agents", { verb: "create", title: "T", body: "" }, answer(200, { result: { number: 9, url: "https://github.com/Own/Agents/issues/9" } })), { ok: true, number: 9, url: "https://github.com/Own/Agents/issues/9" });
   assert.deepEqual(await repoAct("own/agents", { verb: "comment", number: 1, body: "x" }, answer(200, { outcome: "done", result: { done: true } })), { ok: true });
   assert.deepEqual(await repoAct("own/agents", { verb: "comment", number: 1, body: "x" }, answer(422, { why: "no" })), { ok: false, status: 422 });
   assert.deepEqual(await repoAct("own/agents", { verb: "comment", number: 1, body: "x" }, answer(502)), { ok: false, status: 502 });

@@ -66,7 +66,9 @@ export function BoardAct({ repo, number, t, words = ["act.answer", "act.assign"]
 
 /** A new Issue with the label `ready` in one of the named repos. */
 export function NewReadyTask({ repos, t }: { repos: readonly string[]; t: T }) {
-  const [repo, setRepo] = useState(repos[0] ?? "");
+  const [picked, setRepo] = useState(repos[0] ?? "");
+  // A repo removed from Settings meanwhile is not kept: the form shows and sends the first one left.
+  const repo = repos.includes(picked) ? picked : repos[0] ?? "";
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const { state, run } = useAct(repo);

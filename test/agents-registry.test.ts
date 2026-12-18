@@ -110,6 +110,14 @@ standing_permissions:
     assert.equal(c.intervalMinutes, 120);
     assert.deepEqual(c.standingPermissions, ["a", "b"]);
   });
+  it("reads the intervals the shared repo cards really use", () => {
+    const minutes = (iv: string) => parseAgentCard(`---\ninterval: ${iv}\n---\n`, "agents/z.md").intervalMinutes;
+    assert.deepEqual(["1h", "every 60 minutes, 08:00-22:00 Africa/Algiers", "every 30 mins", "every 15m", "daily at 09:00 and 18:00 (Algiers)", "hourly", "every 1 month"].map(minutes), [60, 60, 30, 15, 1440, 60, undefined]);
+  });
+  it("matches registry columns by name: Scope second, as in the shared repo, parses every field", () => {
+    const [row] = parseRegistry(REG2);
+    assert.deepEqual([row!.agent, row!.scope, row!.role, row!.status, row!.reaches, row!.reportsTo, row!.card], ["Nova", "personal", "helper", "active", "GitHub", "Atlas", "agents/nova-personal.md"]);
+  });
   it("keeps a free-text interval raw without minutes, and old cards stay unchanged", () => {
     const c = parseAgentCard("---\ninterval: when asked\nlistens: no\n---\n", "agents/y.md");
     assert.equal(c.interval, "when asked");

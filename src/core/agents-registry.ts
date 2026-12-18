@@ -115,8 +115,11 @@ export function parseAgentCard(md: string, path: string): AgentCard {
   const iv = str("interval");
   if (iv !== undefined) {
     card.interval = iv;
-    const m = /^every\s+(\d+)\s*(min|minutes|h|hours)$/i.exec(iv);
+    // The cards write "every 60 min", "1h", "every 60 minutes, 08:00-22:00 ..." or "daily at 09:00 ...": the start counts.
+    const m = /^(?:every\s+)?(\d+)\s*(m|mins?|minutes?|h|hrs?|hours?)\b/i.exec(iv);
     if (m && +m[1]! > 0) card.intervalMinutes = +m[1]! * (m[2]!.toLowerCase().startsWith("h") ? 60 : 1);
+    else if (/^(daily|every day|once a day)\b/i.test(iv)) card.intervalMinutes = 24 * 60;
+    else if (/^hourly\b/i.test(iv)) card.intervalMinutes = 60;
   }
   const sp = fields.get("standing_permissions");
   if (Array.isArray(sp)) card.standingPermissions = sp;

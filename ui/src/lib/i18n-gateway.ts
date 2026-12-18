@@ -19,6 +19,7 @@ export const gwEn = {
   "gw.draft": "Untrusted draft",
   "gw.from": "{model}, through {gateway}",
   "gw.absent": "No local gateway found",
+  "gw.warning": "Untrusted draft from a gateway model ({model}). Check it before you use it; it is not a decision and not the lead.",
 } as const;
 
 export const gwAr: Record<keyof typeof gwEn, string> = {
@@ -41,4 +42,5 @@ export const gwAr: Record<keyof typeof gwEn, string> = {
   "gw.draft": "مسوّدة غير موثوقة",
   "gw.from": "{model}، عبر {gateway}",
   "gw.absent": "لم يُعثر على بوابة محلية",
+  "gw.warning": "مسوّدة غير موثوقة من نموذج بوابة ({model}). راجعها قبل أن تستخدمها؛ ليست قرارًا، والنموذج ليس القائد.",
 };
