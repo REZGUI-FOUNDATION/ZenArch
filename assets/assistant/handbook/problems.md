@@ -81,6 +81,36 @@ What ZenArch does: Nothing was started. Try again.
 بالعربية: لم يبدأ شيء. حاول مرة أخرى.
 Button: Try again.
 
+## ZEN-CLAUDE-01: Claude Code is not installed on this PC.
+Level: broken. Arabic: Claude Code غير مثبّت على هذا الجهاز.
+What ZenArch does: ZenArch runs your own Claude Code to chat with Claude. Install it, then try again.
+بالعربية: يشغّل ZenArch نسختك من Claude Code للمحادثة مع Claude. ثبّته ثم حاول مرة أخرى.
+Button: Help to connect.
+
+## ZEN-CLAUDE-02: Claude Code is not signed in.
+Level: broken. Arabic: Claude Code غير مسجَّل الدخول.
+What ZenArch does: ZenArch never signs in for you. Sign in once in Claude Code with your own account, then try again.
+بالعربية: لا يسجّل ZenArch الدخول نيابةً عنك. سجّل الدخول مرة واحدة في Claude Code بحسابك ثم حاول مرة أخرى.
+Button: Help to connect.
+
+## ZEN-CLAUDE-03: Your Claude plan is used up for now.
+Level: weak. Arabic: نفد رصيد اشتراكك في Claude مؤقتًا.
+What ZenArch does: Claude says when it resets. Wait until then, or use a local model meanwhile.
+بالعربية: يقول Claude متى يُعاد الحدّ. انتظر حتى ذلك الوقت أو استعمل نموذجًا محليًا في الأثناء.
+Button: none.
+
+## ZEN-CLAUDE-04: Claude could not answer this time.
+Level: weak. Arabic: لم يستطع Claude أن يردّ هذه المرة.
+What ZenArch does: ZenArch kept your message. Try again; the details show Claude's own words.
+بالعربية: احتفظ ZenArch برسالتك. حاول مرة أخرى؛ وفي التفاصيل كلمات Claude نفسه.
+Button: Try again.
+
+## ZEN-CLAUDE-05: Claude took too long and was stopped.
+Level: weak. Arabic: تأخّر Claude كثيرًا فأُوقف.
+What ZenArch does: ZenArch kept what arrived. Try again with a smaller request.
+بالعربية: احتفظ ZenArch بما وصل. حاول مرة أخرى بطلب أصغر.
+Button: Try again.
+
 ## ZEN-UI-01: A part of this page stopped working.
 Level: weak. Arabic: توقف جزء من هذه الصفحة عن العمل.
 What ZenArch does: The rest of the page goes on. Reload that part, or reload the page.

@@ -24,6 +24,12 @@ export const ROWS: readonly Row[] = [
   ["ZEN-CHAT-09", "weak", "retry", "The gateway answered with an error.", "ردّت البوابة بخطأ.", "ZenArch kept no part of it. Try again, or look at the gateway.", "لم يحتفظ ZenArch بأي جزء منه. حاول مرة أخرى أو افحص البوابة."],
   ["ZEN-CHAT-10", "weak", "retry", "The answer of the gateway could not be read.", "تعذّرت قراءة ردّ البوابة.", "ZenArch dropped it. Try again, or check that the address is an OpenAI-compatible gateway.", "تجاهله ZenArch. حاول مرة أخرى أو تأكد أن العنوان بوابة متوافقة مع OpenAI."],
   ["ZEN-CHAT-11", "weak", "retry", "The chat session could not be started.", "تعذّر بدء جلسة المحادثة.", "Nothing was started. Try again.", "لم يبدأ شيء. حاول مرة أخرى."],
+  // Headless Claude (board amendment of rule 4, 18/12/2026): the person's own Claude Code with no terminal.
+  ["ZEN-CLAUDE-01", "broken", "open-link-help", "Claude Code is not installed on this PC.", "Claude Code غير مثبّت على هذا الجهاز.", "ZenArch runs your own Claude Code to chat with Claude. Install it, then try again.", "يشغّل ZenArch نسختك من Claude Code للمحادثة مع Claude. ثبّته ثم حاول مرة أخرى."],
+  ["ZEN-CLAUDE-02", "broken", "open-link-help", "Claude Code is not signed in.", "Claude Code غير مسجَّل الدخول.", "ZenArch never signs in for you. Sign in once in Claude Code with your own account, then try again.", "لا يسجّل ZenArch الدخول نيابةً عنك. سجّل الدخول مرة واحدة في Claude Code بحسابك ثم حاول مرة أخرى."],
+  ["ZEN-CLAUDE-03", "weak", "none", "Your Claude plan is used up for now.", "نفد رصيد اشتراكك في Claude مؤقتًا.", "Claude says when it resets. Wait until then, or use a local model meanwhile.", "يقول Claude متى يُعاد الحدّ. انتظر حتى ذلك الوقت أو استعمل نموذجًا محليًا في الأثناء."],
+  ["ZEN-CLAUDE-04", "weak", "retry", "Claude could not answer this time.", "لم يستطع Claude أن يردّ هذه المرة.", "ZenArch kept your message. Try again; the details show Claude's own words.", "احتفظ ZenArch برسالتك. حاول مرة أخرى؛ وفي التفاصيل كلمات Claude نفسه."],
+  ["ZEN-CLAUDE-05", "weak", "retry", "Claude took too long and was stopped.", "تأخّر Claude كثيرًا فأُوقف.", "ZenArch kept what arrived. Try again with a smaller request.", "احتفظ ZenArch بما وصل. حاول مرة أخرى بطلب أصغر."],
   // The page: a panel that threw.
   ["ZEN-UI-01", "weak", "retry", "A part of this page stopped working.", "توقف جزء من هذه الصفحة عن العمل.", "The rest of the page goes on. Reload that part, or reload the page.", "تتابع بقية الصفحة عملها. أعد تحميل هذا الجزء أو الصفحة كلها."],
   // Connecting tools.

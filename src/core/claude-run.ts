@@ -3,8 +3,15 @@
 // Stop button and the time limit end the whole process tree. A cap on runs at once (1 by default: a weak PC).
 import { spawn, spawnSync } from "node:child_process";
 import { createInterface } from "node:readline";
+import { z } from "zod";
 import { failureOf, failureText, parseLine } from "./claude-headless.ts";
 import type { ClaudeBin, FailCode, RunEvent } from "./claude-headless.ts";
+import { defineEvent } from "./events.ts";
+
+/** One headless run starting or ending (rule 14: event bus, audit, journal through recordSignal). No text, no path. */
+export const CLAUDE_RUN = defineEvent("claude.run", z.object({
+  phase: z.enum(["start", "end"]), purpose: z.enum(["chat", "check", "plan"]), thread: z.string().max(64), mode: z.string().max(40), code: z.string().max(40).optional(),
+}));
 
 /** A whole reply may take this long, tools included; then the run is ended. */
 export const RUN_LIMIT_MS = 10 * 60_000;
