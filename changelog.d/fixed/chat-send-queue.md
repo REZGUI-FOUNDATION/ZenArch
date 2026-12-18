@@ -1,0 +1,1 @@
+While Claude replies, the chat box stays usable: a new message waits in the box, marked "waiting, sent when Claude finishes", can be taken back, and is sent by itself when the reply ends. Enter never does nothing while a reply runs. (thanks @reztahardz)

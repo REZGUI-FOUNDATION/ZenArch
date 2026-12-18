@@ -8,7 +8,8 @@ import type { ChatMessage } from "../lib/chat.ts";
 import { codeOfText } from "../lib/error-words.ts";
 import { DEFAULT_THREAD } from "../lib/newchat.ts";
 
-export type SendOutcome = "replied" | "failed" | "not-sent";
+/** "busy": the server ran another reply of this chat and did not take the message (409 claude-busy); the page queues it. */
+export type SendOutcome = "replied" | "failed" | "not-sent" | "busy";
 
 export interface LocalChat {
   enabled: boolean;
@@ -94,6 +95,7 @@ export function useLocalChat(thread = DEFAULT_THREAD, base: ChatBase = LOCAL_CHA
     let delivered = false;
     let replied = false;
     let asked: string | undefined;
+    let busy = false;
     let suggested: string | undefined;
     await sendLocal(text, (e) => {
       setHeardAt(Date.now());
@@ -106,6 +108,7 @@ export function useLocalChat(thread = DEFAULT_THREAD, base: ChatBase = LOCAL_CHA
         setStreaming(undefined);
         if (suggested !== undefined) { const id = e.message.id; const action = suggested; setActions((a) => ({ ...a, [id]: action })); }
       } else if (e.kind === "error") {
+        if (e.code === "claude-busy") { busy = true; return; }
         const stopped = e.code === "stopped";
         // The server keeps what arrived (marked cut); the page shows its own copy until the thread is read again.
         if (!replied && sofar.trim() !== "") setKept((k) => [...k, { id: `kept-${Date.now()}`, dir: "out", text: sofar, at: new Date().toISOString(), cut: true, ...(asked !== undefined ? { replyTo: asked } : {}) }]);
@@ -120,7 +123,7 @@ export function useLocalChat(thread = DEFAULT_THREAD, base: ChatBase = LOCAL_CHA
     setActivity(undefined);
     setHeardAt(undefined);
     running.current = false;
-    return ok ? "replied" : delivered ? "failed" : "not-sent";
+    return busy ? "busy" : ok ? "replied" : delivered ? "failed" : "not-sent";
   }, [thread, base]);
 
   const stop = useCallback(() => { abort.current?.abort(); }, []);

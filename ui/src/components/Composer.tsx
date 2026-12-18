@@ -16,6 +16,8 @@ interface Props {
   onSend: () => Promise<void> | void;
   capable: boolean;
   busy: boolean;
+  /** The chat queues a message typed while a reply runs, so busy never blocks a send (P6-163). */
+  queue?: boolean;
   /** aria-label of the textarea. */
   label: string;
   /** Id of the element that describes the box (hint or reason). */
@@ -36,7 +38,7 @@ interface Props {
   onStop?: (() => void) | undefined;
 }
 
-export function Composer({ t, value, onChange, onSend, capable, busy, label, describedBy, leading, trailing, footer, above, files, blocked, onFiles, onStop }: Props) {
+export function Composer({ t, value, onChange, onSend, capable, busy, queue = false, label, describedBy, leading, trailing, footer, above, files, blocked, onFiles, onStop }: Props) {
   const box = useRef<HTMLTextAreaElement>(null);
   useLayoutEffect(() => {
     const el = box.current;
@@ -45,7 +47,8 @@ export function Composer({ t, value, onChange, onSend, capable, busy, label, des
     el.style.height = `${el.scrollHeight}px`;
   }, [value]);
 
-  const state = { text: value, busy, capable, ...(files !== undefined ? { files } : {}), ...(blocked !== undefined ? { blocked } : {}) };
+  // A chat with a queue takes a message while a reply runs (P6-163): Enter never does nothing there.
+  const state = { text: value, busy: busy && !queue, capable, ...(files !== undefined ? { files } : {}), ...(blocked !== undefined ? { blocked } : {}) };
   const go = async (): Promise<void> => {
     if (!canSend(state)) return;
     await onSend();
@@ -71,6 +74,10 @@ export function Composer({ t, value, onChange, onSend, capable, busy, label, des
           <span className="flex-1" />
           {value.length >= CHAT_WARN && <span className={`shrink-0 text-xs tabular-nums ${over ? "text-torii" : "text-stone"}`}>{t("cmdbar.count", { n: value.length, max: CHAT_MAX })}</span>}
           {trailing}
+          {onStop !== undefined && queue && value.trim() !== "" && (
+            <button type="submit" disabled={!ok} aria-label={t("chat.queued.add")} title={t("chat.queued.add")}
+              className="grid size-9 shrink-0 place-items-center rounded-full border border-ink text-ink outline-offset-2 transition-transform duration-150 ease-out focus-visible:outline-2 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:active:scale-100"><ArrowUp size={16} aria-hidden /></button>
+          )}
           {onStop !== undefined ? (
             <button type="button" onClick={onStop} aria-label={t("ch.stop")} title={t("ch.stop")}
               className="grid size-9 shrink-0 place-items-center rounded-full bg-ink text-paper outline-offset-2 transition-transform duration-150 hover:opacity-85 focus-visible:outline-2 active:scale-[0.97] motion-reduce:active:scale-100"><Square size={13} fill="currentColor" aria-hidden /></button>

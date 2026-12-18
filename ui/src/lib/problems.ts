@@ -67,10 +67,16 @@ export function goOf(action: string): Go {
 export const labelOf = (action: string): "seen" | "settings" | "tools" | "connect" | "health" =>
   action === "retry" || action === "none" ? "seen" : action === "open-settings" ? "settings" : action === "open-link-help" ? "tools" : action === "connect" ? "connect" : "health";
 
+/**
+ * The faults of one chat reply (a used-up plan, a failed or cut reply): shown inside the chat they belong to, with their one
+ * button, never as a notice on every page (P6-163, audit 18/12/2026). They stay in the problem list of the Health page.
+ */
+export const IN_CHAT: ReadonlySet<string> = new Set(["ZEN-CLAUDE-03", "ZEN-CLAUDE-04", "ZEN-CLAUDE-05"]);
+
 /** What the page shows: the problems still unseen, the broken first, at most `max`; the rest is a number. */
 export function toShow(all: readonly Problem[], max = 3): { shown: Problem[]; more: number } {
   const rank = (p: Problem): number => (p.level === "broken" ? 0 : p.level === "weak" ? 1 : 2);
-  const open = all.filter((p) => !p.seen).sort((a, b) => rank(a) - rank(b));
+  const open = all.filter((p) => !p.seen && !IN_CHAT.has(p.code)).sort((a, b) => rank(a) - rank(b));
   return { shown: open.slice(0, max), more: Math.max(0, open.length - max) };
 }
 

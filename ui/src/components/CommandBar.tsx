@@ -38,6 +38,9 @@ import { offerNow } from "../lib/gateway-view.ts";
 import type { WatchView } from "../lib/gateway-view.ts";
 import type { Assistant } from "../lib/prefs.ts";
 import { usePendingAsk } from "../hooks/usePendingAsk.ts";
+import { useSendQueue } from "../hooks/useSendQueue.ts";
+import type { Queued } from "../lib/send-queue.ts";
+import { QueuedMessages } from "./QueuedMessages.tsx";
 import type { Decision } from "../lib/decisions.ts";
 
 interface Props { /** `local` is headless Claude's conversation, not the local model's (board amendment of rule 4, 18/12/2026). */ headless?: boolean; /** The protection badge of the session (P6-151). */ badge?: ReactNode; t: T; lang: Lang; session?: string; name?: string; chat: Chat; local: LocalChat; /** Who answers, from the assistant choice. */ target: "claude" | "local"; /** The project menu under the box (ChatTools). */ tools: ReactNode; /** The usage line (UsageLine). */ usage: ReactNode; /** The open local thread. */ thread: string; /** The browser has speech recognition. */ voice: boolean; /** Dictation is on in Settings. */ voiceOn: boolean; onVoiceOn: () => void; onAssistant: (a: Assistant) => void; onNewChat: () => void; /** Select a Claude session (the one the first message started). */ onSession: (id: string) => void; /** The size of the chat panel (P6-135) and how to change it. */ size: ChatSize; onSize: (s: ChatSize) => void; /** The live watch of the active gateway (P6-132). */ watch?: WatchView | undefined; /** The pending permission requests, from the live stream. */ decisions?: Decision[] | undefined }
@@ -56,6 +59,7 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
   // The permission mode for new Claude chats (P1-046), shared by the footer and the + menu.
   const [mode, setMode] = useChatMode();
   const [failed, setFailed] = useState<(Failed & { key: string }) | undefined>();
+  const queue = useSendQueue();
   useEffect(() => { setText(getDraft(key)); setError(undefined); }, [key]);
   const textRef = useRef(text);
   textRef.current = text;
@@ -86,8 +90,9 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
     else setDraft(typed.key, boxAfterSend(getDraft(typed.key), typed.text, ok));
   };
   /** Send `body`; only a message that never reached the server stays in a failed bubble with Retry and Edit (P6-163). */
-  const submit = async (raw: string, again = false): Promise<void> => {
-    const body = raw === "" && ids.length > 0 ? t("attach.auto") : raw;
+  const submit = async (raw: string, again = false, queued?: Queued): Promise<void> => {
+    const files = queued?.files ?? (again ? [] : ids);
+    const body = raw === "" && files.length > 0 ? t("attach.auto") : raw;
     if (quick) {
       if (busy || body === "" || body.length > CHAT_MAX) return;
       mic.stop();
@@ -98,14 +103,28 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
       giveBack(typed, ok);
       return;
     }
-    if (!capable || busy || holding || body === "" || body.length > CHAT_MAX) return;
+    if (!capable || holding || body === "" || body.length > CHAT_MAX) return;
+    // While a reply runs the box stays usable: the message waits in the page and goes when the reply ends (P6-163).
+    if (isLocal && queued === undefined && (busy || local.streaming !== undefined)) {
+      if (!queue.room(key)) return setError(t("chat.queued.full"));
+      queue.add({ key, text: body, files });
+      takeBox(raw);
+      att.clear();
+      return;
+    }
+    if (busy) return;
     mic.stop();
     setBusy(true);
     setError(undefined);
     setFailed(undefined);
     const typed = takeBox(raw);
     let sent: boolean;
-    if (isLocal) sent = (await local.send(body, again ? [] : ids, headless ? mode : undefined, again)) !== "not-sent";
+    if (isLocal) {
+      const out = await local.send(body, files, headless ? mode : undefined, again);
+      // The server is busy (another page or tab took the slot): the message keeps its place and is tried again soon.
+      if (out === "busy") { queue.add({ key, text: body, files }, true); queue.hold(); }
+      sent = out !== "not-sent";
+    }
     else {
       const r = await sendChat(session ?? "", body, ids);
       sent = r.ok;
@@ -113,10 +132,16 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
       else setError(r.why === undefined ? t("chat.offline") : t("chat.failed", { why: r.why }));
     }
     setBusy(false);
-    if (sent) att.clear();
+    if (sent && queued === undefined) att.clear();
     else setFailed({ text: body, key });
     giveBack(typed, sent);
   };
+  const idle = !busy && local.streaming === undefined;
+  useEffect(() => {
+    if (!isLocal || !idle || queue.held) return;
+    const next = queue.take(key);
+    if (next !== undefined) void submit(next.text, false, next);
+  }, [isLocal, idle, queue.held, queue.items, key]); // eslint-disable-line react-hooks/exhaustive-deps
   const here = failed !== undefined && failed.key === key ? failed : undefined;
   // One button at most (P6-163): a message that never arrived has Retry in its bubble; a cut reply has Continue in its own; a
   // message the server holds with no reply runs again, as the same message.
@@ -158,11 +183,12 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
       )}
       <div className={`shrink-0 px-3 pt-2 pb-3 ${room}`}>
       <Composer t={t} value={text} onChange={edit} onSend={() => submit(text.trim())} capable={capable || quick} busy={busy}
-        files={ids.length} blocked={holding} onFiles={att.add} onStop={isLocal && local.streaming !== undefined ? local.stop : undefined}
+        queue={isLocal} files={ids.length} blocked={holding} onFiles={att.add} onStop={isLocal && local.streaming !== undefined ? local.stop : undefined}
         leading={<AttachButton t={t} onFiles={att.add} disabled={busy || !capable} onNewChat={onNewChat} mode={mode} onMode={setMode} />}
         trailing={<>{voice && <MicButton t={t} listening={mic.listening} onToggle={mic.listening ? mic.stop : mic.start} disabled={busy || !(capable || quick)} on={voiceOn} onTurnOn={() => { onVoiceOn(); if (capable || quick) mic.start(); }} />}</>}
         footer={<ComposerFooter t={t} god={mode === "bypassPermissions"} branch={target === "local" ? null : chat.branch} project={tools} usage={usage} mode={<ModeMenu t={t} value={mode} onPick={setMode} />} picker={<ModelPicker t={t} target={target} localEnabled={local.enabled} model={local.model} onAssistant={onAssistant} />} />}
         above={<>
+          <QueuedMessages t={t} items={queue.items.filter((q) => q.key === key)} name={sender} onRemove={queue.remove} />
           <ChipList t={t} chips={att.chips} onRemove={att.remove} />
           {note !== undefined && <p role="status" className="mb-2 text-xs text-torii">{t(note === "noImages" ? "attach.noImages" : "attach.pdfLocal")}</p>}
           {mic.listening && <p className="mb-2 text-xs text-stone" dir="auto"><span className="sr-only">{t("voice.listening")}: </span>{mic.interim}</p>}
@@ -178,7 +204,7 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
         </p>
       ) : !capable && <p id="cmdbar-note" className="mt-1 px-1 text-xs text-stone">{reason}</p>}
       {error !== undefined && <p role="alert" className="mt-1 px-1 text-xs text-torii">{error}</p>}
-      {isLocal && local.error !== undefined && <ChatError t={t} code={local.errorCode} raw={local.error} onRetry={retry} />}
+      {isLocal && local.error !== undefined && <ChatError key={local.error} t={t} lang={lang} code={local.errorCode} raw={local.error} onRetry={retry} />}
       </div>
     </div>
   );
