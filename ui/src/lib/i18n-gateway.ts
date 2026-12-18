@@ -9,6 +9,17 @@ export const gwEn = {
   "gw.models": "{n} models",
   "gw.connectFirst": "Connect it first",
   "gw.connect": "Open the connect screen",
+  "gw.ask": "Ask a gateway model",
+  "gw.which": "Gateway",
+  "gw.model": "Model",
+  "gw.prompt": "Your task",
+  "gw.send": "Send",
+  "gw.waiting": "Waiting for the answer",
+  "gw.none": "No saved gateway is ready. Connect one first.",
+  "gw.reading": "Reading the models",
+  "gw.noModels": "This gateway lists no model.",
+  "gw.draft": "Untrusted draft",
+  "gw.from": "{model}, through {gateway}",
 } as const;
 
 export const gwAr: Record<keyof typeof gwEn, string> = {
@@ -21,4 +32,15 @@ export const gwAr: Record<keyof typeof gwEn, string> = {
   "gw.models": "{n} نموذجًا",
   "gw.connectFirst": "اربطها أولًا",
   "gw.connect": "افتح شاشة الربط",
+  "gw.ask": "اسأل نموذج بوابة",
+  "gw.which": "البوابة",
+  "gw.model": "النموذج",
+  "gw.prompt": "مهمتك",
+  "gw.send": "أرسل",
+  "gw.waiting": "بانتظار الإجابة",
+  "gw.none": "لا توجد بوابة محفوظة وجاهزة. اربط واحدة أولًا.",
+  "gw.reading": "نقرأ النماذج",
+  "gw.noModels": "هذه البوابة لا تعرض أي نموذج.",
+  "gw.draft": "مسوّدة غير موثوقة",
+  "gw.from": "{model}، عبر {gateway}",
 };
