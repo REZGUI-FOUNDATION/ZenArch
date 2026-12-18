@@ -17,6 +17,7 @@ Today a row with no signal for a while becomes `gone` (`register.ts`). Silence i
 - `gone` only when an end signal came (session end, ended row).
 - No end signal and silence past the quiet limit: **unknown** (لا نعرف), with the time of the last signal.
 - The map draws an unknown node dashed; the Sessions tab sorts it after live and quiet rows. Every count that says "working" leaves unknown rows out.
+- One word for a silent session (board 18/12/2026, audit 2.5). The status reducer (`status.ts`) is the one source: a session that was working and gave no signal for 10 minutes is **unknown** (state "idle" with `silence: "unknown"`), never stuck. After 3 hours with no signal and no end signal, whatever it did last, it is **probably closed** (`silence: "probably-closed"`, heartbeat `probably-closed`): not working, not stuck and not needing you. A session that stopped and waits for a prompt is known (quiet) until then. "Stuck" stays only for an API error or a streak of tool failures. The register, the situation report and the MCP tools read the same field.
 
 ## 3. Numbers that say whether ZenArch works (P6-155)
 Made by a script from the journal, the audit log and the control state (rule 11); shown on the Health page under **ZenArch's numbers** (أرقام ZenArch) and by `zenarch metrics [--json]`. Each number shows how many cases it is made of; under five cases it says "not enough yet".

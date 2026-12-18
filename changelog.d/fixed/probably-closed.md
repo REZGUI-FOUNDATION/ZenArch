@@ -1,0 +1,1 @@
+A session that goes silent is no longer called "stuck" in one place and "unknown" in another: it is "unknown" after 10 minutes of silence while working, and "probably closed" after 3 hours with no signal and no end signal, in the status, the register, the situation report and the MCP tools. "Stuck" now means only an API error or repeated tool failures. (thanks @reztahardz)

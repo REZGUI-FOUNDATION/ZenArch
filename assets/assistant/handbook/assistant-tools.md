@@ -20,7 +20,7 @@ The most recent activity items, newest first. Read only.
 Arguments: limit.
 
 ## zenarch_agents
-Every agent ZenArch can see (interactive sessions and agent-company agents), with its heartbeat (live, quiet, unknown or gone: unknown when no end signal came and it went quiet, gone only after an end signal; from its last signal) and the number of ready tasks in its queue. Read only.
+Every agent ZenArch can see (interactive sessions and agent-company agents), with its heartbeat (live, quiet, unknown, probably-closed or gone: unknown when no end signal came and it went quiet, probably-closed after 3 hours with no signal and no end signal, gone only after an end signal; from its last signal) and the number of ready tasks in its queue. Read only.
 It takes no arguments.
 
 ## zenarch_open_problems

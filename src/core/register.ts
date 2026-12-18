@@ -3,7 +3,7 @@
 // here. Taking delegated work needs a human mark (P3-025); queues come from the task fold (queueFor, P3-026).
 import type { CompanyAgents } from "./agents.ts";
 import type { BotProfile } from "./bot-profile.ts";
-import type { SessionRow } from "./status.ts";
+import type { Silence, SessionRow } from "./status.ts";
 import type { Task } from "./tasks.ts";
 
 export interface RegisterRow {
@@ -20,14 +20,17 @@ export interface RegisterRow {
   /** The time of the last signal (ISO), when there is one. */
   lastSignal?: string;
   ended: boolean;
+  /** A session's silence from the status reducer: the one source of its heartbeat past the live limit (audit 2.5). */
+  silence?: Silence;
 }
 
 /** The journal source of the session rows (the status reducer reads this source only). */
 const SESSION_SOURCE = "claude-code";
 
 /** `unknown` (P6-152): no end signal came and the silence passed the quiet limit. Silence is not an end: only an end
- *  signal (a session end, an ended row) makes a row `gone`. */
-export type Heartbeat = "live" | "quiet" | "unknown" | "gone";
+ *  signal (a session end, an ended row) makes a row `gone`. `probably-closed` (audit 2.5): a session with no signal
+ *  for PROBABLY_CLOSED_MS (status.ts) and no end signal; it is not counted as working, stuck or needing the human. */
+export type Heartbeat = "live" | "quiet" | "unknown" | "probably-closed" | "gone";
 /** A signal in the last 2 minutes is live; up to 15 minutes, quiet; older, or no signal time at all, unknown. Display only. */
 export const LIVE_MS = 2 * 60_000;
 export const QUIET_MS = 15 * 60_000;
@@ -43,6 +46,7 @@ export function buildRegister(sessions: readonly SessionRow[], companies: readon
     ...(s.project === undefined ? {} : { project: s.project }),
     lastSignal: s.lastTs,
     ended: s.ended,
+    ...(s.silence === undefined ? {} : { silence: s.silence }),
   }));
   for (const c of companies) {
     for (const a of c.agents) {
@@ -65,15 +69,17 @@ export function buildRegister(sessions: readonly SessionRow[], companies: readon
 }
 
 /** The heartbeat of a row at `now`. An ended row is gone; one with no valid signal time, or silent past the quiet limit
- *  with no end signal, is unknown (P6-152). Pure. */
-export function heartbeat(row: Pick<RegisterRow, "lastSignal" | "ended">, now: Date): Heartbeat {
+ *  with no end signal, is unknown (P6-152). A session takes its silence from the status reducer, so the register and
+ *  the session state say the same word: a session that stopped and waits for a prompt stays quiet, not unknown. Pure. */
+export function heartbeat(row: Pick<RegisterRow, "lastSignal" | "ended"> & Partial<Pick<RegisterRow, "kind" | "silence">>, now: Date): Heartbeat {
   if (row.ended) return "gone";
+  if (row.silence !== undefined) return row.silence;
   if (row.lastSignal === undefined) return "unknown";
   const at = Date.parse(row.lastSignal);
   if (Number.isNaN(at)) return "unknown";
   const age = now.getTime() - at;
   if (age <= LIVE_MS) return "live"; // a time a little in the future (clock skew) is live too
-  return age <= QUIET_MS ? "quiet" : "unknown";
+  return age <= QUIET_MS || row.kind === "session" ? "quiet" : "unknown";
 }
 
 /** The queue of one register row: its ready, not archived tasks, oldest first. Derived, never stored. Pure. */

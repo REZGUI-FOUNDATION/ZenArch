@@ -20,17 +20,23 @@ const report = (sessions: Sitrep["sessions"]): Sitrep => ({
 });
 const reg = (rows: Partial<RegisterRow>[]): Map<string, RegisterRow> => new Map(rows.map((r) => [r.id!, { kind: "session", heartbeat: "live", queue: 0, mayLead: false, ended: false, ...r } as RegisterRow]));
 
-test("a session that went quiet with no end signal reads unknown in the register, and gone only after SessionEnd", () => {
+test("register and status say one word: working then silent is unknown, waiting for a prompt is quiet, 3 h is probably closed, gone only after SessionEnd", () => {
   const home = mkdtempSync(path.join(tmpdir(), "zen-unknown-"));
   try {
     const journal = new Journal(home);
     journal.append("hook.session-start", { hook_event_name: "SessionStart", session_id: "quiet1", cwd: "/w/a" }, { source: "claude-code" });
     journal.append("hook.session-start", { hook_event_name: "SessionStart", session_id: "ended1", cwd: "/w/b" }, { source: "claude-code" });
     journal.append("hook.session-end", { hook_event_name: "SessionEnd", session_id: "ended1", cwd: "/w/b" }, { source: "claude-code" });
+    journal.append("hook.user-prompt-submit", { hook_event_name: "UserPromptSubmit", session_id: "busy1", cwd: "/w/c" }, { source: "claude-code" });
     const later = new Date(Date.now() + 30 * 60_000);
     const by = new Map(registerView(home, later).agents.map((r) => [r.id, r.heartbeat]));
-    assert.equal(by.get("session:quiet1"), "unknown", "30 minutes of silence, no end signal");
+    assert.equal(by.get("session:quiet1"), "quiet", "30 minutes waiting for the first prompt: known");
+    assert.equal(by.get("session:busy1"), "unknown", "30 minutes of silence while working, no end signal");
     assert.equal(by.get("session:ended1"), "gone", "an end signal");
+    const after = new Map(registerView(home, new Date(Date.now() + 4 * 3_600_000)).agents.map((r) => [r.id, r.heartbeat]));
+    assert.equal(after.get("session:quiet1"), "probably-closed");
+    assert.equal(after.get("session:busy1"), "probably-closed");
+    assert.equal(after.get("session:ended1"), "gone");
   } finally {
     rmSync(home, { recursive: true, force: true });
   }
