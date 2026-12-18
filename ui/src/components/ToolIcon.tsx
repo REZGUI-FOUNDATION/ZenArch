@@ -9,13 +9,14 @@ const FILES: Readonly<Record<string, string>> = {
 };
 const PLATE = "relative grid size-11 flex-none place-items-center overflow-hidden rounded-[10px] font-sans text-[19px] leading-none font-semibold";
 
-interface Props { id: string; letter: string; /** Not found or not yet ready: the plate is quiet. */ quiet?: boolean; className?: string }
+interface Props { id: string; letter: string; /** Only for the letter fallback: a real icon is never dimmed. */ quiet?: boolean; className?: string }
 
 export function ToolIcon({ id, letter, quiet = false, className = "" }: Props) {
   const file = FILES[id];
   const [failed, setFailed] = useState(false);
   const shows = file !== undefined && !failed;
-  const tone = shows ? `bg-[#1c1a17] text-white ${quiet ? "opacity-45" : ""}` : quiet ? "bg-sunken text-stone" : "bg-ink text-paper";
+  // A real icon keeps its full colour on its neutral plate whatever the state: "off" is told by the status line under the tile.
+  const tone = shows ? "bg-[#1c1a17] text-white" : quiet ? "bg-sunken text-stone" : "bg-ink text-paper";
   return (
     <span aria-hidden className={`${PLATE} ${tone} ${className}`}>
       {letter}
