@@ -177,4 +177,4 @@ Seven additions from an outside review, and the release checks. Goes out in 0.2.
 | P6-157 | Docs: phase 9 in five parts with their own permission models | docs | ✅ done | any | P6-150 | [design](../docs/design/P6-150-honest-status.md) |
 | P6-158 | What was really tried: `docs/verified.json`, `docs/VERIFIED.md` and the release table, made by a script | feat | ✅ done | any | P6-150 | [design](../docs/design/P6-150-honest-status.md) |
 | P6-159 | Make the P5-042 acceptance test steady (ECONNRESET on Linux) | bug | ✅ done | any | - | [design](../docs/design/P6-150-honest-status.md) |
-| P6-160 | Measure the memory on the reference laptop for the release notes | test | 🟢 ready | any | P6-151, P6-155 | [design](../docs/design/P6-150-honest-status.md) |
+| P6-160 | Measure the memory on the reference laptop for the release notes | test | ✅ done | any | P6-151, P6-155 | [design](../docs/design/P6-150-honest-status.md) |

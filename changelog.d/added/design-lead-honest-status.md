@@ -1,1 +1,0 @@
-Two designs for the next release: ZenArch plans and leads from a goal on a plan board (P7-090), and honest status: protection level, unknown instead of gone, ZenArch's numbers, reliability scores, adapter certification, a replay timeline and phase 9 in five parts (P6-150) (thanks @reztahardz)

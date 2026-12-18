@@ -1,1 +1,0 @@
-A session or agent that went silent with no end signal now reads "unknown", drawn dashed on the map, sorted after live and quiet rows and left out of every "working" count; only an end signal says "gone" (thanks @reztahardz)

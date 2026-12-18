@@ -8,7 +8,7 @@ Passing tests are not the same as a person using a feature on a real setup. Each
 - **tested**: automated tests pass (the files are named); nobody has recorded a real try.
 - **tried live**: a person tried it on a real setup. It always has a date and a piece of evidence, a link or a file of this repository. Without both it is not marked tried live.
 
-30 features: 3 tried live, 27 tested, 0 built. A part not in this list has not been looked at yet.
+33 features: 3 tried live, 30 tested, 0 built. A part not in this list has not been looked at yet.
 
 | Feature | State | Date | Evidence | Tests | Note |
 | --- | --- | --- | --- | --- | --- |
@@ -42,5 +42,8 @@ Passing tests are not the same as a person using a feature on a real setup. Each
 | Desktop icon, autostart at login, one-click open | tested |  |  | `shortcut.test.ts`, `autostart.test.ts`, `background.test.ts` | The changelog and README say it was tried by hand on Windows, but no date or link is recorded, so it is not marked live. macOS and Linux not tried. |
 | Plugins in their own process under the permission model | tested |  |  | `plugin-isolated.test.ts`, `plugin-isolation.test.ts`, `plugin-lock.test.ts`, `plugin-supervisor.test.ts` |  |
 | Update check and auto update | tested |  |  | `update.test.ts`, `update-route.test.ts`, `ui-update.test.ts` |  |
+| ZenArch leads a goal through a plan board | tested |  |  | `plan-e2e.test.ts`, `plan-route.test.ts`, `operation-runner.test.ts`, `ui-plan-board.test.ts` |  |
+| Protection level, unknown state, reliability and adapter levels | tested |  |  | `protection.test.ts`, `reliability.test.ts`, `metrics.test.ts` |  |
+| Replay timeline of a session or task | tested |  |  | `timeline.test.ts` |  |
 
 See also [PRIVACY.md](../PRIVACY.md) ("Not tried live") and the [changelog](../CHANGELOG.md). The edit is in `docs/verified.json`; `npm test` fails when this page is not what it makes.

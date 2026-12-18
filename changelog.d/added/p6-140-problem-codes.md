@@ -1,1 +1,0 @@
-Every fault has a code like ZEN-CHAT-03, a plain sentence in English and Arabic and one button: ZenArch records open problems (GET /api/problems, a live `problem` event, the tool `zenarch_open_problems`), a failed page answers with a code and a ref, and an error nobody caught is recorded instead of lost (thanks @reztahardz)

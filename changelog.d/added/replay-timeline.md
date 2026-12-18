@@ -1,1 +1,0 @@
-A replay timeline of a session or a task: what was asked, each tool use, each decision and who took it, the files changed, the problems and the receipt, in time order, from a drawer on the session row and the task card. View only (thanks @reztahardz)

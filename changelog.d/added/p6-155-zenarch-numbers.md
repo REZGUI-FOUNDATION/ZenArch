@@ -1,1 +1,0 @@
-ZenArch's numbers: `zenarch metrics [--json]`, `GET /api/metrics` and a card on the Health page show time to first reply, verified success, human help and repair success, each made from the records of the data home with its count of cases ("not enough yet" under five); the unknown time waits for P6-152 and the guard tests for the guard run (thanks @reztahardz)

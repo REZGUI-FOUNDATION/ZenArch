@@ -1,1 +1,0 @@
-The Plans place: a goal box with recipe chips, a board of step cards in stages with arrows between them, live updates, accept and stop, the answers of a paused plan, and the small edits (move a card to another stage, add a step) with a confirm for an accepted plan (thanks @reztahardz)
