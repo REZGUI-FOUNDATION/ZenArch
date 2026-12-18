@@ -11,6 +11,7 @@ import { askable, askGateway, defaultGateway, gatewayIdOf, panelTiles } from "..
 import type { AskOutcome } from "../lib/gateway-panel.ts";
 import { wordsOf } from "../lib/error-words.ts";
 import type { T } from "../lib/i18n.ts";
+import { gatewayCollapsed } from "../lib/opt-in.ts";
 import { DotWord } from "./ConnectTiles.tsx";
 
 const field = "w-full rounded-md border border-strong bg-paper px-3 py-2 text-sm outline-offset-2 focus-visible:outline-2";
@@ -67,6 +68,14 @@ export function GatewayPanel({ t }: { t: T }) {
     setBusy(false);
   };
 
+  if (rows === undefined) return null; // no answer yet, or none ever: nothing to show
+  if (gatewayCollapsed(tiles)) {
+    return (
+      <p className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-stone">{t("gw.absent")}
+        <button type="button" onClick={() => void look()} disabled={seeking} className="underline underline-offset-2 hover:text-torii disabled:opacity-60 max-sm:min-h-11">{t(seeking ? "gw.checking" : "gw.check")}</button>
+      </p>
+    );
+  }
   return (
     <section aria-labelledby="gw-title" className="mt-8">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -78,7 +87,6 @@ export function GatewayPanel({ t }: { t: T }) {
         {tiles.map((x) => (
           <li key={x.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-hairline bg-raised px-3 py-2 text-sm">
             <span className="font-semibold"><bdi>{x.name}</bdi></span>
-            {(x.id === "omniroute" || x.id === "freellmapi") && <span className="text-stone">{t(x.id === "omniroute" ? "gw.primary" : "gw.backup")}</span>}
             <DotWord dot={seeking && rows === undefined ? "seek" : x.dot} word={t(seeking && rows === undefined ? "cs.dot.seek" : DOT_WORD[x.dot])} />
             {x.dot === "ready" && x.models !== undefined && <span className="tabular-nums text-stone">{t("gw.models", { n: x.models })}</span>}
             {x.dot !== "off" && !x.saved && <span className="flex flex-wrap items-center gap-2 text-stone">{t("gw.connectFirst")}<button type="button" onClick={openConnect} className="underline underline-offset-2 hover:text-torii max-sm:min-h-11">{t("gw.connect")}</button></span>}

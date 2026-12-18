@@ -7,6 +7,7 @@ import { openConnect } from "../lib/connect-call.ts";
 import { openTab, settingsTabs } from "../lib/settings-tabs.ts";
 import type { SettingsTab } from "../lib/settings-tabs.ts";
 import { peekWanted } from "../lib/share.ts";
+import { peekAgentsTab } from "../lib/opt-in.ts";
 import { panelId, SettingsTabs, tabId } from "./SettingsTabs.tsx";
 import { ASSISTANTS, TABS } from "../lib/prefs.ts";
 import { offeredTabs } from "../lib/places.ts";
@@ -56,7 +57,7 @@ export function Settings({ prefs, set, t, lang, health, onHealth, onKeys, update
   const pickLang = (v: Lang | "auto") => set(v === "auto" ? { lang: undefined } : { lang: v });
   const pc = on === "pc";
   const tabs = settingsTabs(pc);
-  const [picked, setPicked] = useState<SettingsTab | undefined>(() => (peekWanted() ? "system" : prefs.settingsTab));
+  const [picked, setPicked] = useState<SettingsTab | undefined>(() => (peekWanted() ? "system" : peekAgentsTab() ? "agents" : prefs.settingsTab));
   const tab = openTab(picked, pc, false);
   const pick = (id: SettingsTab): void => { setPicked(id); set({ settingsTab: id }); };
   return (

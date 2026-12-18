@@ -77,3 +77,4 @@ The tasks of phase 5, one pull request each. What the phase delivers and its mil
 | P5-073 | Docs: the one cockpit (acts, alerts, gateway panel, what is never stored) in `docs/agents-repo.md` | docs | ✅ done | any | P5-068, P5-070 | - |
 | P5-074 | Live check of the one cockpit against the real agents repos and gateways on the board's PC, report in `docs/design/` | research | ✅ done | day | P5-060, P5-061, P5-069, P5-071 | - |
 | P5-075 | Telegram alerts on/off switch in the agents repos Settings card: writes the autonomy allow rule (agent `agents-repo`, kind `send-message`), human only, audited; and say on screen that after a restart alerts wait for one message to the bot (chat id kept only as a hash, P6-028) | feat | 🟢 ready | any | P5-061, P5-060 | [design](../docs/design/P5-062-one-cockpit.md) |
+| P5-076 | UI: the agents repo and gateway parts stay hidden until used: one small entry instead of empty boxes | feat | ✅ done | any | P5-071 | - |

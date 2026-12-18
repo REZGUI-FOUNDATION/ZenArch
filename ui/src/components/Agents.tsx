@@ -15,6 +15,7 @@ import { CloudAgents } from "./CloudAgents.tsx";
 import { GatewayPanel } from "./GatewayPanel.tsx";
 import { ConnState, RetryButton } from "./LinkState.tsx";
 import { Missions } from "./Missions.tsx";
+import { ConnectRepoLine } from "./ConnectRepoLine.tsx";
 import { RecordFacts, RoleRecords } from "./RecordFacts.tsx";
 import { Status } from "./Status.tsx";
 
@@ -87,6 +88,7 @@ export function Agents({ s, t, lang, live: link, pc }: { s: Sitrep; t: T; lang: 
           </div>
         );
       })}
+      {pc && <ConnectRepoLine t={t} />}
       <CloudAgents t={t} lang={lang} />
       {pc && <GatewayPanel t={t} />}
       <Missions t={t} lang={lang} />
