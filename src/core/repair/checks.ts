@@ -14,6 +14,7 @@ import { loadPolicySettings } from "../../sensors/policy-settings.mjs";
 import { AuditLog } from "../audit.ts";
 import { parseDoc } from "../control.ts";
 import { chatStates, canAnswer } from "../chat-ready.ts";
+import { lastCheck } from "../claude-headless.ts";
 import { listModels } from "../local-model-client.ts";
 import { readKey, readSettings } from "../local-model.ts";
 import { resolveInside } from "../paths.ts";
@@ -105,11 +106,13 @@ function heartbeat(home: string): number | undefined {
   }
 }
 
-/** A model can answer (18/12/2026): a Claude chat that proved it with a round trip, or the active local gateway that lists its
- * models with its key. A bounded, read-only look; no gateway turned on means no request. Before the person chose an assistant
+/** A model can answer (18/12/2026): a Claude chat that proved it with a round trip, headless Claude whose last check or reply
+ * answered (claude-headless.ts: checked on connect and after a failed run, never on a timer that spends the person's plan),
+ * or the active local gateway that lists its models with its key. A bounded, read-only look; no gateway turned on means no request. Before the person chose an assistant
  * the first-run screen asks, so nothing is wrong yet. */
 const model: Check = async (ctx) => {
-  const claude = Object.values(chatStates(ctx.home, ctx.now().getTime())).some(canAnswer);
+  const headless = lastCheck(ctx.home)?.ok === true;
+  const claude = headless || Object.values(chatStates(ctx.home, ctx.now().getTime())).some(canAnswer);
   const s = readSettings(ctx.home);
   let gateway = "off";
   if (s.local.enabled && s.local.endpoint !== "") {
@@ -121,7 +124,7 @@ const model: Check = async (ctx) => {
       gateway = "down";
     }
   }
-  const evidence = { claude, gateway, chosen: s.choice !== undefined };
+  const evidence = { claude, headless, gateway, chosen: s.choice !== undefined };
   return s.choice === undefined || claude || gateway === "up" ? [{ part: "model", state: "ok", evidence }] : [{ part: "model", state: "weak", symptom: "model-none", evidence }];
 };
 

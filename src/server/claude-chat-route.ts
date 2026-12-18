@@ -1,0 +1,176 @@
+// /api/chat/claude (board amendment of rule 4, 18/12/2026): the cockpit chat with the user's own Claude Code, headless, with
+// no terminal. The same NDJSON stream as /api/chat/local ({ message }, { delta }, { reply }, { error, code }) and the same
+// thread store, so the chat panel draws both the same way. One `claude -p` process per message; the conversation goes on
+// with the session id Claude returned (`--resume`), kept per thread in control/claude-headless.json. Permission requests of
+// a run come back as decision cards (src/mcp/permission.ts). Every run is a `claude.run` signal: event bus, audit, journal.
+// POST /api/chat/claude/check runs the one small check of the connect screen; GET /api/chat/claude/state reads its result.
+import { randomUUID } from "node:crypto";
+import { homedir } from "node:os";
+import { REPLY_LANGUAGE } from "../core/assistant-skill.ts";
+import { AuditLog } from "../core/audit.ts";
+import { appendFromZenarch, appendInbox, appendOutbox, MAX_TEXT, readMessages } from "../core/chat.ts";
+import { FAIL_PROBLEM, findClaude, lastCheck, permissionConfig, RUN_MODES, runArgs, runEnv, saveCheck, saveSession, sessionOf } from "../core/claude-headless.ts";
+import type { ClaudeBin, FailCode, RunMode } from "../core/claude-headless.ts";
+import { CLAUDE_RUN, runClaude } from "../core/claude-run.ts";
+import { readFolders } from "../core/launch.ts";
+import { saveSettings } from "../core/local-model.ts";
+import { clearProblem, reportProblem } from "../core/problem-log.ts";
+import { recordSignal } from "../core/signals.ts";
+import { SECURITY_HEADERS } from "./guard.ts";
+import type { Route } from "./http.ts";
+import { resolveFiles } from "./local-attach.ts";
+import { DEFAULT_THREAD, isThreadId, LOCAL, threadSession } from "./local-threads.ts";
+import { readJsonWrite, reply } from "./write.ts";
+
+export const CLAUDE_CHAT_PATHS = ["/api/chat/claude", "/api/chat/claude/check"] as const;
+
+export interface ClaudeChatDeps {
+  /** The binary; the default looks on the PATH each time (an install while ZenArch runs is seen at once). */
+  bin?: () => ClaudeBin | undefined;
+  /** How the run starts `zenarch mcp --permission`: node and the CLI entry. */
+  node?: string;
+  cli?: string;
+  limitMs?: number;
+  maxRuns?: number;
+  env?: NodeJS.ProcessEnv;
+}
+
+/** What Claude is told about where it runs. Its own system prompt stays; this is appended (docs: --append-system-prompt). */
+export const CHAT_SYSTEM = [
+  "You are answering in the ZenArch cockpit chat, a local web page, through Claude Code run headless on this person's own login.",
+  "The person cannot see a terminal: everything they need must be in your reply text.",
+  "When you need a permission, ZenArch shows the person a card with Allow and Deny; a deny says why in its message. Do not retry a denied action the same way.",
+  REPLY_LANGUAGE,
+].join(" ");
+
+const HELLO = { en: "English", ar: "Arabic" } as const;
+export const helloPrompt = (lang: "en" | "ar"): string => `Greet the person in ${HELLO[lang]}, in at most three short sentences: say that you are Claude, running through their own Claude Code, and one thing they can ask you. Nothing else.`;
+
+const asObject = (b: unknown): Record<string, unknown> => (typeof b === "object" && b !== null && !Array.isArray(b) ? (b as Record<string, unknown>) : {});
+/** The cockpit's word for the default mode is "manual" (claude-choice.ts); Claude Code takes both. */
+const modeOf = (v: unknown): RunMode | undefined | null => (v === undefined ? undefined : v === "manual" ? "default" : (RUN_MODES as readonly unknown[]).includes(v) ? (v as RunMode) : null);
+
+export function claudeChatRoute(home: string, deps: ClaudeChatDeps = {}): Route {
+  let audit: AuditLog | undefined;
+  const log = (action: string, target: string, detail: unknown): void => {
+    audit ??= new AuditLog(home);
+    audit.append({ actor: "board", action, target, detail });
+  };
+  const env = deps.env ?? process.env;
+  const bin = deps.bin ?? (() => findClaude({ env, home: homedir(), platform: process.platform }));
+  const record = (payload: { phase: "start" | "end"; purpose: "chat" | "check"; thread: string; mode: string; code?: string }): Promise<void> =>
+    recordSignal(home, CLAUDE_RUN, payload, { actor: "board", target: `claude:${payload.thread}` }).then(() => undefined, (e: unknown) => console.error("[zenarch] claude.run not recorded:", e));
+  /** The folder a run works in: the last folder the person used for a chat, else the home folder. */
+  const folder = (): string => readFolders(home)[0] ?? homedir();
+  const mcpFor = (cwd: string, mode: string, session: string): string | undefined =>
+    deps.cli === undefined ? undefined : permissionConfig(deps.node ?? process.execPath, deps.cli, home, { ZENARCH_HOME: home, ZENARCH_RUN_CWD: cwd, ZENARCH_RUN_MODE: mode, ZENARCH_RUN_SESSION: session });
+  const failed = (code: FailCode): void => {
+    if (code !== "stopped") reportProblem(FAIL_PROBLEM[code], { part: "claude" });
+  };
+
+  const check = async (req: Parameters<Route>[0], res: Parameters<Route>[1]): Promise<true> => {
+    const body = await readJsonWrite(req, res);
+    if (body === undefined) return true;
+    const lang = asObject(body)["lang"] === "ar" ? "ar" : "en";
+    const b = bin();
+    const at = new Date().toISOString();
+    if (b === undefined) {
+      saveCheck(home, { ok: false, at, code: "claude-missing" });
+      failed("claude-missing");
+      return reply(res, 200, { ok: false, code: "claude-missing", error: "Claude Code is not installed on this PC" });
+    }
+    void record({ phase: "start", purpose: "check", thread: "check", mode: "default" });
+    const out = await runClaude({ bin: b, args: runArgs({ prompt: helloPrompt(lang), appendSystem: CHAT_SYSTEM, tools: "", maxTurns: 1, noPersist: true }), cwd: folder(), env: runEnv(env, home), limitMs: Math.min(deps.limitMs ?? 120_000, 120_000) }, deps.maxRuns);
+    void record({ phase: "end", purpose: "check", thread: "check", mode: "default", ...(out.ok ? {} : { code: out.code }) });
+    log("chat.claude.check", "claude", { ok: out.ok, ...(out.ok ? {} : { code: out.code }) });
+    if (!out.ok || out.text === "") {
+      const code: FailCode = out.ok ? "claude-failed" : out.code;
+      saveCheck(home, { ok: false, at, code });
+      failed(code);
+      return reply(res, 200, { ok: false, code, error: out.ok ? "Claude answered with no words" : out.error });
+    }
+    saveCheck(home, { ok: true, at });
+    for (const code of Object.values(FAIL_PROBLEM)) clearProblem(code, "claude");
+    saveSettings(home, { choice: "claude" });
+    // The hello and ZenArch's own check open a new thread, as the local model's connect does (P6-128).
+    const thread = readMessages(home, LOCAL, 1).length > 0 ? randomUUID().replace(/-/g, "").slice(0, 12) : DEFAULT_THREAD;
+    const session = threadSession(thread);
+    appendOutbox(home, session, undefined, out.text.slice(0, MAX_TEXT));
+    const rows = [{ id: "model", state: "ok" as const, more: "Claude (your own Claude Code)" }];
+    appendFromZenarch(home, session, `ZenArch check: Claude answered through your own Claude Code, with no terminal.`, { kind: "check", rows });
+    return reply(res, 200, { ok: true, thread, text: out.text });
+  };
+
+  return async (req, res, url) => {
+    if (url.pathname === "/api/chat/claude/state") {
+      const b = bin();
+      return reply(res, 200, { installed: b !== undefined, check: lastCheck(home) ?? null });
+    }
+    if (url.pathname === "/api/chat/claude/check") {
+      if (req.method !== "POST") return reply(res, 405, { error: "POST only" });
+      return check(req, res);
+    }
+    if (url.pathname !== "/api/chat/claude") return false;
+    if (req.method === "GET" || req.method === "HEAD") {
+      const thread = url.searchParams.get("thread") ?? DEFAULT_THREAD;
+      if (!isThreadId(thread)) return reply(res, 400, { error: "invalid thread" });
+      return reply(res, 200, { enabled: bin() !== undefined, model: "", thread, messages: readMessages(home, threadSession(thread)) });
+    }
+    const raw = await readJsonWrite(req, res);
+    if (raw === undefined) return true;
+    const body = asObject(raw);
+    const thread = body["thread"] ?? DEFAULT_THREAD;
+    if (!isThreadId(thread)) return reply(res, 400, { error: "invalid thread" });
+    const text = body["text"];
+    if (typeof text !== "string" || text.trim() === "" || text.length > MAX_TEXT) return reply(res, 400, { error: `text must be 1 to ${MAX_TEXT} characters` });
+    const mode = modeOf(body["mode"]);
+    if (mode === null) return reply(res, 400, { error: `mode is one of manual, ${RUN_MODES.join(", ")}` });
+    const found = resolveFiles(home, LOCAL, body["files"]);
+    if ("error" in found) return reply(res, 400, { error: found.error });
+    const b = bin();
+    const session = threadSession(thread);
+    const id = randomUUID();
+    const sent = appendInbox(home, session, text, id, found.uploads.map((u) => ({ id: u.id, name: u.name, size: u.size, kind: u.kind })));
+    log("chat.claude.send", thread, { message: id, length: text.length, mode: mode ?? "default", files: found.uploads.length });
+    res.writeHead(200, { ...SECURITY_HEADERS, "content-type": "application/x-ndjson; charset=utf-8" });
+    const line = (v: unknown): void => {
+      if (!res.destroyed) res.write(`${JSON.stringify(v)}\n`);
+    };
+    line({ message: sent });
+    if (b === undefined) {
+      failed("claude-missing");
+      saveCheck(home, { ok: false, at: new Date().toISOString(), code: "claude-missing" });
+      line({ error: "Claude Code is not installed on this PC", code: "claude-missing" });
+      return res.end(), true;
+    }
+    const abort = new AbortController();
+    res.on("close", () => {
+      if (!res.writableFinished) abort.abort();
+    });
+    const cwd = folder();
+    const resume = sessionOf(home, thread);
+    // The files go as paths: Claude reads them with its own tools, and a read outside the folder asks the person first.
+    const prompt = found.uploads.length === 0 ? text : `${text}\n\nAttached files (read them with your Read tool):\n${found.uploads.map((u) => `- ${u.path}`).join("\n")}`;
+    const run = mode ?? "default";
+    void record({ phase: "start", purpose: "chat", thread, mode: run });
+    const out = await runClaude({ bin: b, args: runArgs({ prompt, resume, mode, mcpConfig: mcpFor(cwd, run, resume ?? `headless-${thread}`), appendSystem: CHAT_SYSTEM }), cwd, env: runEnv(env, home), signal: abort.signal, limitMs: deps.limitMs, onEvent: (e) => e.kind === "delta" && line({ delta: e.text }) }, deps.maxRuns);
+    void record({ phase: "end", purpose: "chat", thread, mode: run, ...(out.ok ? {} : { code: out.code }) });
+    if (out.sessionId !== undefined && out.sessionId !== resume) saveSession(home, thread, out.sessionId);
+    log("chat.claude.reply", thread, { message: id, ok: out.ok, ...(out.ok ? { length: out.text.length } : { code: out.code }) });
+    // The health part `model` reads the last check: a reply proves Claude answers, a sign-in, install or limit fault that it does not.
+    if (out.ok && out.text !== "") saveCheck(home, { ok: true, at: new Date().toISOString() });
+    else if (!out.ok && (out.code === "claude-signin" || out.code === "claude-missing" || out.code === "claude-limit")) saveCheck(home, { ok: false, at: new Date().toISOString(), code: out.code });
+    if (out.ok && out.text !== "") {
+      for (const code of Object.values(FAIL_PROBLEM)) clearProblem(code, "claude");
+      line({ reply: appendOutbox(home, session, id, out.text.slice(0, MAX_TEXT)) });
+    } else if (out.ok) line({ error: "Claude answered with no words", code: "claude-failed" });
+    else {
+      failed(out.code);
+      // A resume that Claude could not find starts a new conversation next time instead of failing for ever.
+      if (out.code === "claude-failed" && resume !== undefined && /no conversation found|session.*not found/i.test(out.error)) saveSession(home, thread, undefined);
+      line({ error: out.error, code: out.code });
+    }
+    res.end();
+    return true;
+  };
+}

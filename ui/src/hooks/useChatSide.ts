@@ -3,6 +3,7 @@
 // reply that is running goes on.
 import { useEffect, useState } from "react";
 import type { Sitrep } from "../lib/api.ts";
+import { CLAUDE_CHAT } from "../lib/assistant.ts";
 import { useChat } from "./useChat.ts";
 import { useLocalChat } from "./useLocalChat.ts";
 import { useThreads } from "./useThreads.ts";
@@ -13,7 +14,9 @@ export function useChatSide(s: Sitrep | undefined, canChat: boolean) {
   const chat = useChat(picked, canChat && s !== undefined ? s.to : "");
   const threads = useThreads();
   const local = useLocalChat(threads.thread);
+  // Headless Claude (board amendment of rule 4, 18/12/2026): the same threads, answered by the person's own Claude Code.
+  const claude = useLocalChat(threads.thread, CLAUDE_CHAT);
   // Keep the Chats list current: on load, on a thread switch and after each message.
-  useEffect(threads.refresh, [threads.refresh, threads.thread, local.messages.length]);
-  return { picked, setPicked, chat, threads, local };
+  useEffect(threads.refresh, [threads.refresh, threads.thread, local.messages.length, claude.messages.length]);
+  return { picked, setPicked, chat, threads, local, claude };
 }

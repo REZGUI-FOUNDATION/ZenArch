@@ -25,6 +25,11 @@ In a terminal, a command that fails ends with its code and what to type next. Th
 | `ZEN-CHAT-09` | weak | The gateway answered with an error. | ZenArch kept no part of it. Try again, or look at the gateway. | Try again |
 | `ZEN-CHAT-10` | weak | The answer of the gateway could not be read. | ZenArch dropped it. Try again, or check that the address is an OpenAI-compatible gateway. | Try again |
 | `ZEN-CHAT-11` | weak | The chat session could not be started. | Nothing was started. Try again. | Try again |
+| `ZEN-CLAUDE-01` | broken | Claude Code is not installed on this PC. | ZenArch runs your own Claude Code to chat with Claude. Install it, then try again. | Help to connect |
+| `ZEN-CLAUDE-02` | broken | Claude Code is not signed in. | ZenArch never signs in for you. Sign in once in Claude Code with your own account, then try again. | Help to connect |
+| `ZEN-CLAUDE-03` | weak | Your Claude plan is used up for now. | Claude says when it resets. Wait until then, or use a local model meanwhile. | none |
+| `ZEN-CLAUDE-04` | weak | Claude could not answer this time. | ZenArch kept your message. Try again; the details show Claude's own words. | Try again |
+| `ZEN-CLAUDE-05` | weak | Claude took too long and was stopped. | ZenArch kept what arrived. Try again with a smaller request. | Try again |
 | `ZEN-UI-01` | weak | A part of this page stopped working. | The rest of the page goes on. Reload that part, or reload the page. | Try again |
 | `ZEN-CONN-01` | broken | ZenArch could not connect to Claude Code. | Nothing was changed in its settings. Try Connect again. | Connect |
 | `ZEN-CONN-02` | weak | The connection could not be undone. | The settings are as they were. Try again, or remove the entries by hand. | Connect |

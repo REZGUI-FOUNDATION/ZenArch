@@ -122,10 +122,14 @@ export function localTiles(rows: readonly Found[] | undefined, installs: Readonl
   return tiles;
 }
 
-/** The state of the Claude tile, from the plan of the existing connect flow. */
-export type ClaudeState = "connected" | "plan" | "none" | "seek";
+/** The state of the Claude tile: headless Claude first (board amendment of rule 4, 18/12/2026: "headless" its check answered,
+ *  "check" installed and Start runs the check, "signin" its check said to sign in), then the plan of the channel connect flow. */
+export type ClaudeState = "headless" | "check" | "signin" | "connected" | "plan" | "none" | "seek";
 
-export const claudeDot = (c: ClaudeState): Dot => (c === "connected" || c === "plan" ? "ready" : "off");
+export const claudeDot = (c: ClaudeState): Dot => (c === "headless" || c === "connected" || c === "plan" ? "ready" : c === "check" ? "key" : c === "signin" ? "bad" : "off");
+
+/** Headless Claude can be started from the Claude tile. */
+export const isHeadless = (c: ClaudeState): boolean => c === "headless" || c === "check" || c === "signin";
 
 /** The tile that is chosen already: a saved gateway that answers, then one that is ready, Claude connected, one that needs a key,
  *  one with an error. Nothing found (a Claude Code that could be connected is not "found"): Ollama, which needs no key and no account. */
@@ -135,7 +139,7 @@ export function chooseTile(tiles: readonly Tile[], claude: ClaudeState, keep?: s
   const first = (f: (t: Tile) => boolean): Tile | undefined => tiles.find(f);
   const hit = first((t) => t.saved && t.dot === "ready") ?? first((t) => t.dot === "ready");
   if (hit !== undefined) return hit.id;
-  if (claude === "connected") return "claude";
+  if (claude === "connected" || isHeadless(claude)) return "claude";
   return (first((t) => t.dot === "key") ?? first((t) => t.dot === "bad") ?? first((t) => t.dot === "off" && t.install !== undefined))?.id ?? "ollama";
 }
 
@@ -158,8 +162,11 @@ export function leadOf(tiles: readonly Tile[], chosen: string, seeking: boolean,
   return { key: t.dot === "ready" ? "cs.lead.ready" : t.dot === "key" ? "cs.lead.key" : "cs.lead.bad", name: t.name };
 }
 
-/** The Claude tile's state from the plan of the existing connect flow (undefined: the server did not answer). */
-export const claudeOf = (plan: { state: string } | undefined): ClaudeState => (plan?.state === "connected" ? "connected" : plan?.state === "plan" ? "plan" : "none");
+/** The Claude tile's state: an installed Claude Code runs headless; else the plan of the channel connect flow (undefined: no answer). */
+export function claudeOf(plan: { state: string } | undefined, headless?: { installed: boolean; check: { ok: boolean; code?: string } | null }): ClaudeState {
+  if (headless?.installed === true) return headless.check?.ok === true ? "headless" : headless.check?.code === "claude-signin" ? "signin" : "check";
+  return plan?.state === "connected" ? "connected" : plan?.state === "plan" ? "plan" : "none";
+}
 
 /**
  * Whether the cockpit tabs are drawn (not the connect screen). A model is chosen, or the person chose "Look around first,

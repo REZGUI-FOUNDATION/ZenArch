@@ -5,20 +5,34 @@ import type { Plan } from "../lib/connect-claude.ts";
 import { OLLAMA_SITE } from "../lib/connect-screen.ts";
 import type { ClaudeState, Tile } from "../lib/connect-screen.ts";
 import type { Key, T } from "../lib/i18n.ts";
+import { CLAUDE_SETUP } from "../lib/claude-headless.ts";
+import { wordsOf } from "../lib/error-words.ts";
 import { ClaudePlan } from "./ClaudePlan.tsx";
 import { ConnectKey } from "./ConnectKey.tsx";
 import { ConnectStart } from "./ConnectStart.tsx";
 
 const CHIP = "mt-2.5 inline-flex min-h-10 items-center rounded-full border border-strong px-3.5 text-sm transition-transform active:scale-[0.97]";
 
-interface Props { t: T; tile: Tile | undefined; chosen: string; claude: ClaudeState; chat?: ClaudeChat | undefined; onLocal?: () => void; plan: Plan | undefined; onSearch: () => void; onKey: (key: string) => void; onClaude: () => void;
+interface Props { t: T; tile: Tile | undefined; chosen: string; claude: ClaudeState; chat?: ClaudeChat | undefined; claudeRun?: { state: "working" } | { state: "failed"; code: string; error: string } | undefined; onLocal?: () => void; plan: Plan | undefined; onSearch: () => void; onKey: (key: string) => void; onClaude: () => void;
   starting?: { id: string; state: "working" | "slow" | "failed" } | undefined; onStart?: (id: string) => void; onAppKey?: () => void }
 
 /** The word for a gateway that answers but cannot be used, from the code the server gave. */
 export const badKey = (code: string | undefined): Key => (code === "no-model" ? "cs.bad.no-model" : code === "slow" ? "cs.bad.slow" : "cs.bad.other");
 
-export function ConnectMore({ t, tile, chosen, claude, chat, onLocal, plan, onSearch, onKey, onClaude, starting, onStart, onAppKey }: Props) {
+export function ConnectMore({ t, tile, chosen, claude, chat, claudeRun, onLocal, plan, onSearch, onKey, onClaude, starting, onStart, onAppKey }: Props) {
   const wrap = "border-t border-hairline p-3.5";
+  if (chosen === "claude" && claudeRun !== undefined) {
+    // Headless Claude's one check (board amendment of rule 4, 18/12/2026): working, or Claude's own reason it failed.
+    if (claudeRun.state === "working") return <div className={wrap}><p role="status">{t("cs.claude.checking")}</p></div>;
+    const w = wordsOf(claudeRun.code);
+    return (
+      <div className={wrap} role="alert">
+        <p>{t(w.sentence)}</p>
+        {w.fix === "search" ? <a href={CLAUDE_SETUP} target="_blank" rel="noreferrer" className={CHIP}>{t("cs.fix.claude")}</a> : <button type="button" onClick={onSearch} className={CHIP}>{t("cs.again")}</button>}
+        {claudeRun.error !== "" && <details className="mt-1 text-xs text-stone"><summary className="cursor-pointer py-1">{t("cs.details")}</summary><bdi dir="ltr" className="break-words">{claudeRun.error}</bdi></details>}
+      </div>
+    );
+  }
   if (chosen === "claude") {
     if (claude === "connected" && chat === "no-answer" && onLocal !== undefined) {
       return (
@@ -28,11 +42,12 @@ export function ConnectMore({ t, tile, chosen, claude, chat, onLocal, plan, onSe
         </div>
       );
     }
-    if (claude === "connected") return null;
+    if (claude === "connected" || claude === "headless") return null;
+    if (claude === "check" || claude === "signin") return <div className={wrap}><p>{t(claude === "signin" ? "cs.err.claude-signin" : "cs.claude.checkNote")}</p></div>;
     return (
       <div className={wrap}>
         {claude === "plan" && plan !== undefined ? <ClaudePlan t={t} plan={plan} onConnected={onClaude} onRead={onSearch} /> : (
-          <><p>{t("cs.off.claude")}</p><button type="button" onClick={onSearch} className={CHIP}>{t("cs.again")}</button></>
+          <><p>{t("cs.off.claude")}</p><a href={CLAUDE_SETUP} target="_blank" rel="noreferrer" className={`${CHIP} me-2`}>{t("cs.fix.claude")}</a><button type="button" onClick={onSearch} className={CHIP}>{t("cs.again")}</button></>
         )}
       </div>
     );

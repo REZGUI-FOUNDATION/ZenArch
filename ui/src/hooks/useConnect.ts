@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { connectCall, detect, startApp } from "../lib/connect-call.ts";
 import { fetchPlan } from "../lib/connect-claude.ts";
+import { checkHeadless, fetchHeadless } from "../lib/claude-headless.ts";
 import { chooseTile, claudeOf, localTiles } from "../lib/connect-screen.ts";
 import type { Aim, ClaudeState, Found, Install, Tile } from "../lib/connect-screen.ts";
 import { reduceRun, start } from "../lib/connect-steps.ts";
@@ -37,6 +38,9 @@ export interface Connect {
   /** The steps ended well and the dots are lit: the cockpit opens in a moment. */
   landing: boolean;
   setClaude: (c: ClaudeState) => void;
+  /** The one check of headless Claude, run by Start on the Claude tile (never on a timer). */
+  claudeRun: { state: "working" } | { state: "failed"; code: string; error: string } | undefined;
+  checkClaude: (onReady: (thread: string) => void) => void;
 }
 
 export function useConnect(lang: Lang, onArrived: (a: Arrived, name: string) => void): Connect {
@@ -62,9 +66,9 @@ export function useConnect(lang: Lang, onArrived: (a: Arrived, name: string) => 
     setRun(undefined);
     setLanding(false);
     setSeeking(true);
-    void Promise.all([detect(), fetchPlan()]).then(([found, plan]) => {
+    void Promise.all([detect(), fetchPlan(), fetchHeadless()]).then(([found, plan, headless]) => {
       if (mine !== turn.current) return;
-      const c = claudeOf(plan);
+      const c = claudeOf(plan, headless);
       setRows(found?.rows ?? []);
       setInstalls(found?.installs ?? {});
       setClaude(c);
@@ -110,5 +114,13 @@ export function useConnect(lang: Lang, onArrived: (a: Arrived, name: string) => 
   }, [search]);
 
   const back = useCallback(() => { abort.current?.abort(); setRun(undefined); setLanding(false); }, []);
-  return { rows, starting, startIt, tiles, claude, plan, seeking, chosen, choose: setChosen, search, run, aimed, go, back, landing, setClaude };
+  const [claudeRun, setClaudeRun] = useState<Connect["claudeRun"]>();
+  const checkClaude = useCallback((onReady: (thread: string) => void) => {
+    setClaudeRun({ state: "working" });
+    void checkHeadless(latest.current.lang).then((r) => {
+      if (r.ok) { setClaudeRun(undefined); setClaude("headless"); onReady(r.thread); }
+      else { setClaudeRun({ state: "failed", code: r.code, error: r.error }); setClaude(r.code === "claude-signin" ? "signin" : r.code === "claude-missing" ? "none" : "check"); }
+    });
+  }, []);
+  return { rows, starting, startIt, tiles, claude, plan, seeking, chosen, choose: setChosen, search, run, aimed, go, back, landing, setClaude, claudeRun, checkClaude };
 }

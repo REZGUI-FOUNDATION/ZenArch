@@ -20,3 +20,5 @@ export function verifiedOutput(text: string, id: string, key: string | undefined
 export function logRefused(home: string, id: string, reason: string, now?: Date): void;
 /** The policy engine's allow or deny before the card (P2-036), with its inbox line; undefined means the card. */
 export function engineAnswer(text: string, data: string, userHome?: string, now?: Date): { output: HookOutput; entry: import("./policy-inbox.mjs").InboxEntry | undefined } | undefined;
+/** Write `<home>/decisions/pending/<id>.json` (temp file + rename, owner-only); the answers folder is made too. */
+export function writePending(home: string, record: PendingRequest): void;

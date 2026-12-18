@@ -45,9 +45,12 @@ interface Props {
 const DOT = { ready: "bg-moss", start: "bg-ochre", off: "bg-stone", down: "bg-torii" } as const;
 
 export function ChatDock({ s, now, t, lang, side, assistant, onAssistant, saved, onSaved, voice, voiceOn, onVoiceOn, noticeSeen, onNoticeSeen, watch }: Props) {
-  const { picked, setPicked, chat, threads, local } = side;
+  const { picked, setPicked, chat, threads, claude } = side;
   const target = assistant === "local" ? "local" : "claude";
-  const isLocal = local.enabled && target === "local";
+  // Headless Claude answers (board amendment of rule 4, 18/12/2026) unless a live channel chat is picked: the advanced mode.
+  const headless = target === "claude" && claude.enabled && !(picked !== undefined && chat.live.has(picked));
+  const local = headless ? claude : side.local;
+  const isLocal = local.enabled && (target === "local" || headless);
   const capable = isLocal || (picked !== undefined && chat.live.has(picked));
   const quick = !isLocal && target === "claude" && !capable;
   const size = sizeNow(saved, local.enabled || chat.live.size > 0);
@@ -62,7 +65,7 @@ export function ChatDock({ s, now, t, lang, side, assistant, onAssistant, saved,
   const names = useMemo(() => new Map(rows.flatMap((r) => (r.session !== undefined ? [[r.session, r.name] as const] : []))), [rows]);
   const name = picked !== undefined ? (rows.find((r) => r.session === picked)?.name ?? sessionName(picked, names, chat.cwd) ?? t("chat.newSession")) : undefined;
   const [newChat, setNewChat] = useState(0);
-  const tools = <ChatTools newChat={newChat} t={t} target={target} localEnabled={local.enabled} onAssistant={onAssistant} session={picked} live={chat.live} names={names}
+  const tools = <ChatTools newChat={newChat} t={t} target={target} localEnabled={side.local.enabled} onAssistant={onAssistant} session={picked} live={chat.live} names={names}
     onSession={setPicked} threads={threads} noticeSeen={noticeSeen} onNoticeSeen={onNoticeSeen} cwd={target === "local" ? null : chat.cwd} />;
 
   // The page makes room for the side panel (styles.css, from 900 px wide).
@@ -103,12 +106,12 @@ export function ChatDock({ s, now, t, lang, side, assistant, onAssistant, saved,
   useEffect(() => { if (size !== "min") since.current = Date.now(); }, [size, messages]);
   const unread = size === "min" ? unreadSince(messages, since.current) : 0;
   const waiting = isLocal ? local.streaming === "" : isWaiting(messages, now);
-  const state = dockState({ capable, quick, down: isLocal && watch?.watch?.state === "down" });
+  const state = dockState({ capable, quick, down: isLocal && !headless && watch?.watch?.state === "down" });
 
   return (
     <>
       <section ref={panel} id="chat-dock" aria-label={t("dock.title")} data-size={size} data-instant={instant ? "true" : undefined} inert={size === "min"} className="chat-panel">
-        <CommandBar t={t} lang={lang} chat={chat} local={local} voice={voice} voiceOn={voiceOn} onVoiceOn={onVoiceOn} onNewChat={() => setNewChat((n) => n + 1)} onSession={setPicked}
+        <CommandBar t={t} lang={lang} chat={chat} local={local} headless={headless} voice={voice} voiceOn={voiceOn} onVoiceOn={onVoiceOn} onNewChat={() => setNewChat((n) => n + 1)} onSession={setPicked}
           target={target} tools={tools} usage={<UsageLine t={t} lang={lang} quota={s.quota} line={chat.line} now={now} />} thread={threads.thread} onAssistant={onAssistant}
           size={size} onSize={(next) => change(next)} watch={watch} {...(picked !== undefined ? { badge: <ProtectionBadge p={register.get(sessionId(picked))?.protection} name={name ?? picked.slice(0, 8)} t={t} /> } : {})} {...(picked !== undefined ? { session: picked } : {})} {...(name !== undefined ? { name } : {})} />
       </section>

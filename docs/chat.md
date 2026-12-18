@@ -1,10 +1,44 @@
-# Cockpit chat with a Claude Code session
+# Cockpit chat with Claude
 
-Talk to a running Claude Code session from the ZenArch cockpit. You type in the command bar; Claude answers above it. It uses Claude Code **channels**, which are a research preview: https://code.claude.com/docs/en/channels and https://code.claude.com/docs/en/channels-reference.
+Talk to Claude from the ZenArch cockpit. You type in the chat box; Claude answers above it. **No terminal opens.** No Claude Code? You can also chat with a model behind your own local OpenAI-compatible gateway: see [local-model.md](local-model.md).
 
-No Claude Code? You can also chat with a model behind your own local OpenAI-compatible gateway: see [local-model.md](local-model.md).
+## Claude with no terminal (the default, board amendment of 18/12/2026)
+Claude Code channels are switched off server-side for some accounts ("Channels are not currently available", Claude Code 2.1.348 on Windows), and a person who is not technical leaves at the first error. So the cockpit chat runs **your own installed, unmodified `claude` binary** in its official headless mode (`claude -p`, https://code.claude.com/docs/en/headless), signed in with **your own login**. AGENTS.md rule 4 carries the amendment and Anthropic's wording (https://code.claude.com/docs/en/legal-and-compliance).
 
-ZenArch never runs `claude -p` or the Agent SDK. The session is your own interactive Claude Code.
+**What runs.** One `claude -p` process per message (`src/core/claude-headless.ts`, `src/core/claude-run.ts`, route `src/server/claude-chat-route.ts`):
+- the `claude` on your PATH (or in `~/.local/bin`); on Windows a `.cmd` shim is never run through a shell: the npm package's own `claude.exe` next to it is used, else the cockpit says Claude Code is not installed;
+- an argument list with no shell, `windowsHide`, in the last folder you used for a chat (else your home folder);
+- `--output-format stream-json --verbose --include-partial-messages`: the reply streams into the chat box word by word, the same way as the local model;
+- `--resume <session id>`: the next message of the same chat thread goes on with the same Claude conversation. The id Claude returned is kept per thread in `control/claude-headless.json`;
+- `--append-system-prompt`: a short note that the person reads the cockpit and sees no terminal, and to answer in the language of the message;
+- an environment without `CLAUDECODE`, `CLAUDE_CODE_*` (except `CLAUDE_CODE_GIT_BASH_PATH`) and `ANTHROPIC_*`, so the run uses your own sign-in and never a key, a token or a base URL.
+
+**What ZenArch never does.** It never reads, stores or forwards your credentials or tokens; it never signs in for you (sign-in completes in Claude Code, through Anthropic's own flow); it never sets `ANTHROPIC_BASE_URL`, never rotates accounts, and never uses the Agent SDK packages. It runs one reply at a time (a weak PC), at the pace you type: ordinary individual use.
+
+**Permissions with no terminal.** A headless run cannot ask in a terminal. Each run starts `zenarch mcp --permission` as its `--permission-prompt-tool` (`mcp__zenarch_permission__zenarch_permission`, with `--strict-mcp-config`, so the project's own MCP servers do not load in a cockpit chat). Each request takes the road of the decision hook ([decisions.md](decisions.md)): the policy engine first (your remembered approvals, autonomy rules, trusted folders and godmode allow; the fixed and personal deny lists refuse), else a **decision card** in Needs you, and only an answer signed by the server counts. Unlike the hook there is no prompt to fall back to: no answer within two minutes, an unsigned answer or a card that ended is a **deny**, and Claude is told why. A question form (`AskUserQuestion`) is refused with a note to ask in the reply text. The decision hook stands aside in these runs (`ZENARCH_DECIDE_WAIT_MS=0`), so one request makes one card. The mode under the box is passed as `--permission-mode` (manual, accept edits, plan, auto); Bypass permissions keeps the godmode rule of 14/12/2026 (a warning first) and each message is audited with its mode.
+
+**Records (rule 14).** Each run is a `claude.run` signal (start and end: purpose, thread, mode, code; never text or a path) on the event bus, in the audit log and in the journal. Each message adds `chat.claude.send` and `chat.claude.reply` audit lines (ids, lengths and codes, never the text). The messages themselves are in the same thread files as the local model's chat.
+
+**Connect screen.** The Claude tile is green ("ready, no terminal") only after a check answered. When Claude Code is installed, **Start** runs that one check: a short hello from Claude, then ZenArch's own check line, in a new chat thread, and Claude becomes the assistant (`POST /api/chat/claude/check`). It runs at connect only, never on a timer that spends your plan. The health part `model` counts Claude as able to answer after the check or a reply answered, and not after a sign-in, install or limit fault.
+
+**Plans.** With Claude as the assistant, a plan is one headless run with no tool (`--tools ""`), one turn and no session kept ([plans.md](plans.md)).
+
+**Errors, one button each.**
+
+| Code | Meaning | Button |
+|---|---|---|
+| ZEN-CLAUDE-01 | Claude Code is not installed | how to set up Claude |
+| ZEN-CLAUDE-02 | not signed in (read from Claude's own result, "Not logged in", never from a credential file) | how to set up Claude |
+| ZEN-CLAUDE-03 | your plan is used up for now ("You've hit your ... limit") | none: Claude says when it resets |
+| ZEN-CLAUDE-04 | the run failed for another reason; Details show Claude's own words | Try again |
+| ZEN-CLAUDE-05 | no full reply in 10 minutes: the process tree was ended | Try again |
+
+**Stop** ends the run's whole process tree (`taskkill /T` on Windows). The text so far stays on the page.
+
+**Limits and [TO VERIFY].** The input fields of the permission tool (`tool_name`, `input`, `tool_use_id`) are not listed on a doc page; `tool_input` is read too. Whether a run that resumes a session made in another folder keeps its context is as the docs say (the id is searched in every project). Tried for real once, 18/12/2026, Claude Code 2.1.348 on Windows 11: "reply with the single word PONG" answered "PONG" in about 13 s through `POST /api/chat/claude`. Permission cards in a real run, macOS and Linux are not tried yet.
+
+## Advanced: Claude Code channels
+When channels are available for your account, a live channel session picked in **Chats** still answers through the channel, as below (a research preview: https://code.claude.com/docs/en/channels and https://code.claude.com/docs/en/channels-reference). The interactive session is your own Claude Code.
 
 ## Stop, errors and buttons (P6-136)
 While a local reply streams, **Stop** replaces Send and keeps the text so far. An error is one plain sentence with one button that fixes it, and the raw text is behind **Details**. A model may suggest one button under its reply (open a page, check, repair, restart, connect Claude Code); restart and repair ask for one confirmation. When the gateway stops and another saved one answers, one card in the chat asks "Go on with Y?". Under the box only the model choice is visible; **More** opens the project, mode, branch and usage. All the codes and what each button does are in [local-model.md](local-model.md).
@@ -20,7 +54,7 @@ The first local chat of a gateway starts with two messages: the model's greeting
 - `zenarch serve` (or `zenarch demo`) running, to use the cockpit.
 
 ## First screen: choose your assistant
-On first entry, before anything else, the cockpit asks which assistant you work with: **Claude Code (via channels)** or a **local model gateway** (endpoint, key, Test connection, model; see [local-model.md](local-model.md)). It asks whenever no choice is saved yet in `assistant.json`, even when the home already has sessions. Change it later in Settings or with the assistant switch in the chat bar.
+On first entry, before anything else, the cockpit asks which assistant you work with: **Claude** (headless, above; channels only as the advanced mode) or a **local model gateway** (endpoint, key, Test connection, model; see [local-model.md](local-model.md)). It asks whenever no choice is saved yet in `assistant.json`, even when the home already has sessions. Change it later in Settings or with the assistant switch in the chat bar.
 
 ## New chat from the cockpit
 The chat bar has **New chat** next to the **Chats** picker.
@@ -60,7 +94,7 @@ Claude Code shows "WARNING: Loading development channels". Choose "I am using th
 ## Permissions
 In the default permission mode, Claude Code asks before each `zenarch_reply` call. `zenarch setup --yes` adds the allow rule `mcp__zenarch__zenarch_reply` to `permissions.allow` in your Claude Code user settings, so replies need no prompt. It adds only that one tool: no wildcard and no other ZenArch tool. `zenarch setup` without `--yes` shows the change first, and `zenarch setup --remove --yes` takes the rule out again.
 
-Permission relay (approving tools from the cockpit) is not built yet. It is a later part.
+In a channel session, permission requests reach the cockpit through the decision hook ([decisions.md](decisions.md)); with no terminal, headless Claude uses the permission tool above.
 
 ## What is stored where
 Under the data home (`~/.zenarch` or `ZENARCH_HOME`), one folder per session: `chat/<sessionId>/`.

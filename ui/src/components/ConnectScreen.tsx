@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useClaudeChat } from "../hooks/useClaudeChat.ts";
 import { useConnect } from "../hooks/useConnect.ts";
-import { chooseTile, leadOf, markDots } from "../lib/connect-screen.ts";
+import { chooseTile, isHeadless, leadOf, markDots } from "../lib/connect-screen.ts";
 import type { Arrived } from "../lib/connect-steps.ts";
 import type { Lang, T } from "../lib/i18n.ts";
 import { BigMark } from "./BigMark.tsx";
@@ -17,8 +17,8 @@ interface Props {
   lang: Lang;
   /** The steps ended well. `name` is the gateway's name. */
   onArrived: (a: Arrived, name: string) => void;
-  /** Claude Code is connected (or was already) and chosen. */
-  onClaude: () => void;
+  /** Claude is chosen: headless Claude answered its check (`thread` holds its hello), or the channel flow is connected. */
+  onClaude: (thread?: string) => void;
   /** "Look around first, without a model". */
   onSkip: () => void;
   /** The language switch at the top: a language, or undefined for the browser's. */
@@ -42,11 +42,12 @@ export function ConnectScreen({ t, lang, onArrived, onClaude, onSkip, onClose, o
     if (!seeking && run === undefined && (document.activeElement === document.body || document.activeElement === null)) go.current?.focus({ preventScroll: true });
   }, [seeking, run]);
 
-  const ready = tile?.dot === "ready" || (chosen === "claude" && c.claude === "connected" && chat !== "no-answer");
+  const ready = tile?.dot === "ready" || (chosen === "claude" && ((c.claude === "connected" && chat !== "no-answer") || (isHeadless(c.claude) && c.claudeRun?.state !== "working")));
   // "Use a model on this computer": the best local tile, as the screen would choose it with no Claude.
   const local = (): void => { c.choose(chooseTile(tiles, "none")); document.getElementById("connect-local")?.scrollIntoView({ block: "nearest" }); };
   const start = (): void => {
-    if (chosen === "claude") onClaude();
+    if (chosen === "claude" && isHeadless(c.claude)) c.checkClaude(onClaude);
+    else if (chosen === "claude") onClaude();
     else if (tile !== undefined) c.go({ name: tile.name, aim: tile.aim });
   };
   const byAddress = (key?: string): void => {
@@ -82,7 +83,7 @@ export function ConnectScreen({ t, lang, onArrived, onClaude, onSkip, onClose, o
             <div className="grid grid-cols-3 gap-2 px-3.5 pt-2 pb-3.5 max-sm:gap-1.5">
               {tiles.map((x) => <GatewayTile key={x.id} t={t} tile={x} seeking={seeking} chosen={chosen} onChoose={c.choose} />)}
             </div>
-            {!seeking && <ConnectMore t={t} tile={tile} chosen={chosen} claude={c.claude} chat={chat} onLocal={local} plan={c.plan} onSearch={() => c.search()} onKey={(key) => tile !== undefined && c.go({ name: tile.name, aim: tile.aim }, key)} onClaude={onClaude}
+            {!seeking && <ConnectMore t={t} tile={tile} chosen={chosen} claude={c.claude} chat={chat} claudeRun={c.claudeRun} onLocal={local} plan={c.plan} onSearch={() => c.search()} onKey={(key) => tile !== undefined && c.go({ name: tile.name, aim: tile.aim }, key)} onClaude={() => onClaude()}
               starting={c.starting} onStart={c.startIt} onAppKey={() => tile !== undefined && c.go({ name: tile.name, aim: tile.aim }, undefined, tile.id)} />}
           </section>
           {(seeking || ready || chosen === "") && (
