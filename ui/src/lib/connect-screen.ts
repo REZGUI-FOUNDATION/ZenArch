@@ -13,6 +13,8 @@ export interface Found {
   name: string;
   state: ServerState;
   code?: string;
+  /** How many models it listed (state ready). */
+  models?: number;
   confirmed: boolean;
 }
 
@@ -31,6 +33,8 @@ export interface Tile {
   page: string;
   /** Why it is an error, when it is. */
   code?: string;
+  /** How many models it listed. */
+  models?: number;
 }
 
 export const DOT_OF: Record<ServerState, Dot> = { ready: "ready", "needs-key": "key", error: "bad", absent: "off" };
@@ -56,7 +60,7 @@ export function parseDetect(v: unknown): Found[] | undefined {
     const state = str(r?.["state"]);
     if (r === undefined || state === undefined || !STATES.includes(state) || typeof r["kind"] !== "string" || typeof r["port"] !== "number" || typeof r["endpoint"] !== "string" || typeof r["name"] !== "string") continue;
     out.push({ kind: r["kind"], port: r["port"], endpoint: r["endpoint"], name: r["name"], state: state as ServerState, confirmed: r["confirmed"] === true,
-      ...(typeof r["gatewayId"] === "string" ? { gatewayId: r["gatewayId"] } : {}), ...(typeof r["code"] === "string" ? { code: r["code"] } : {}) });
+      ...(typeof r["gatewayId"] === "string" ? { gatewayId: r["gatewayId"] } : {}), ...(typeof r["code"] === "string" ? { code: r["code"] } : {}), ...(typeof r["models"] === "number" ? { models: r["models"] } : {}) });
   }
   return out;
 }
@@ -79,7 +83,7 @@ export function localTiles(rows: readonly Found[] | undefined): Tile[] {
   }
   const make = (r: Found, id: string, name: string): Tile => ({
     id, name, letter: LETTER[id] ?? name.slice(0, 1).toUpperCase(), dot: DOT_OF[r.state], saved: r.gatewayId !== undefined,
-    aim: r.gatewayId !== undefined ? { gatewayId: r.gatewayId } : { kind: r.kind, port: r.port }, page: pageOf(r.port), ...(r.code === undefined ? {} : { code: r.code }),
+    aim: r.gatewayId !== undefined ? { gatewayId: r.gatewayId } : { kind: r.kind, port: r.port }, page: pageOf(r.port), ...(r.code === undefined ? {} : { code: r.code }), ...(r.models === undefined ? {} : { models: r.models }),
   });
   const nameOf = (kind: string, r: Found | undefined): string => (kind === "omniroute" ? "OmniRoute" : kind === "freellmapi" ? "FreeLLMAPI" : kind === "ollama" ? "Ollama" : r?.name ?? kind);
   for (const kind of MAIN_KINDS) {
