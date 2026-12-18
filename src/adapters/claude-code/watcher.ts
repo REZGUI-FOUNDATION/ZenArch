@@ -60,9 +60,10 @@ interface Transcript {
 }
 
 /** Lists transcripts, or undefined when the projects folder cannot be read. */
-export function listTranscripts(projectsDir: string): { items: Transcript[]; mtimes: Map<string, number> } | undefined {
+export function listTranscripts(projectsDir: string): { items: Transcript[]; mtimes: Map<string, number>; sizes: Map<string, number> } | undefined {
   const items: Transcript[] = [];
   const mtimes = new Map<string, number>();
+  const sizes = new Map<string, number>();
   let projects;
   try {
     projects = readdirSync(projectsDir, { withFileTypes: true });
@@ -85,7 +86,9 @@ export function listTranscripts(projectsDir: string): { items: Transcript[]; mti
       if (!name.endsWith(".jsonl") || name.includes(".orphaned-")) continue;
       const file = path.join(projectsDir, dir.name, name);
       try {
-        mtimes.set(file, statSync(file).mtimeMs);
+        const st = statSync(file);
+        mtimes.set(file, st.mtimeMs);
+        sizes.set(file, st.size);
       } catch {
         // silent: a transcript that vanished between the listing and the stat is skipped
         continue;
@@ -93,7 +96,7 @@ export function listTranscripts(projectsDir: string): { items: Transcript[]; mti
       items.push({ file, project: dir.name, session: name.slice(0, -".jsonl".length) });
     }
   }
-  return { items, mtimes };
+  return { items, mtimes, sizes };
 }
 
 function toEntry(t: Transcript, line: { offset: number; bytes: number; text: string }): Entry {
@@ -131,6 +134,9 @@ export class SessionWatcher {
   #mode: WatchMode | undefined;
   #reason: string | undefined;
   #lastScan = 0;
+  /** Transcripts fs.watch named since the last pass, relative to the projects folder; a full pass is due when it named something else. */
+  readonly #dirty = new Set<string>();
+  #full = false;
 
   constructor(options: WatcherOptions) {
     this.#options = options;
@@ -190,21 +196,55 @@ export class SessionWatcher {
     this.#lastScan = this.#now();
     const found = listTranscripts(this.#projectsDir);
     if (!found) return;
+    this.#dirty.clear();
+    this.#full = false;
     let changed = this.#prune(store, found.items);
     const entries: Entry[] = [];
     for (const t of found.items) {
-      try {
-        const before = store.get(t.file);
-        const result = readNew(t.file, before);
-        for (const line of result.lines) entries.push(toEntry(t, line));
-        if (!before || before.offset !== result.cursor.offset || before.size !== result.cursor.size) {
-          store.set(t.file, result.cursor);
-          changed = true;
-        }
-      } catch (error) {
-        this.#fail(error);
-      }
+      // Same size as at the last read: nothing new, so the file is not opened (1700+ transcripts on a busy PC).
+      const before = store.get(t.file);
+      if (before !== undefined && found.sizes.get(t.file) === before.size) continue;
+      if (this.#readOne(t, store, entries)) changed = true;
     }
+    this.#emit(store, changed, entries);
+  }
+
+  /** Read only the transcripts fs.watch named, else one full pass. */
+  #flush(): void {
+    const store = this.#store;
+    if (!store) return;
+    if (this.#full || this.#dirty.size === 0) return this.scan();
+    const names = [...this.#dirty];
+    this.#dirty.clear();
+    const entries: Entry[] = [];
+    let changed = false;
+    for (const rel of names) {
+      const parts = rel.split(/[\\/]/);
+      // Only <project>/<session>.jsonl, as listTranscripts takes them.
+      if (parts.length !== 2 || !parts[1]!.endsWith(".jsonl") || parts[1]!.includes(".orphaned-")) continue;
+      const t: Transcript = { file: path.join(this.#projectsDir, parts[0]!, parts[1]!), project: parts[0]!, session: parts[1]!.slice(0, -".jsonl".length) };
+      if (this.#readOne(t, store, entries)) changed = true;
+    }
+    this.#emit(store, changed, entries);
+  }
+
+  /** Read the new lines of one transcript into `entries`; true when its cursor moved. */
+  #readOne(t: Transcript, store: CursorStore, entries: Entry[]): boolean {
+    try {
+      const before = store.get(t.file);
+      const result = readNew(t.file, before);
+      for (const line of result.lines) entries.push(toEntry(t, line));
+      if (!before || before.offset !== result.cursor.offset || before.size !== result.cursor.size) {
+        store.set(t.file, result.cursor);
+        return true;
+      }
+    } catch (error) {
+      this.#fail(error);
+    }
+    return false;
+  }
+
+  #emit(store: CursorStore, changed: boolean, entries: Entry[]): void {
     // Cursors move before onEntries runs, so a line is never emitted twice even if onEntries throws.
     if (changed) this.#saveStore(store);
     if (entries.length > 0) {
@@ -248,7 +288,11 @@ export class SessionWatcher {
     if (this.#options.forcePoll) return this.#poll("forced");
     if (!folderExists) return this.#poll("projects folder missing");
     try {
-      const w = watch(this.#projectsDir, { recursive: true }, () => this.#schedule());
+      const w = watch(this.#projectsDir, { recursive: true }, (_event, name) => {
+        if (typeof name === "string" && name.endsWith(".jsonl")) this.#dirty.add(name);
+        else this.#full = true;
+        this.#schedule();
+      });
       w.on("error", (error) => {
         this.#closeWatch();
         this.#poll(`fs.watch error: ${errorMessage(error)}`);
@@ -279,7 +323,7 @@ export class SessionWatcher {
 
   #schedule(): void {
     clearTimeout(this.#debounce);
-    this.#debounce = setTimeout(() => this.scan(), this.#options.debounceMs ?? 250);
+    this.#debounce = setTimeout(() => this.#flush(), this.#options.debounceMs ?? 250);
     this.#debounce.unref();
   }
 

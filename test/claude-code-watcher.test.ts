@@ -240,4 +240,41 @@ describe("session watcher", () => {
       w.stop();
     }
   });
+
+  test("a transcript of the same size is not read again (a busy PC keeps 1700+ of them)", () => {
+    const file = transcript("same.jsonl");
+    writeFileSync(file, line("user"));
+    const w = make();
+    w.start();
+    try {
+      // Same length, other bytes: the size did not move, so the scan skips the file.
+      writeFileSync(file, line("xser"));
+      w.scan();
+      assert.equal(seen.length, 0);
+      appendFileSync(file, line("assistant"));
+      w.scan();
+      assert.equal(seen.length, 1);
+      assert.equal(seen[0]?.kind, "assistant");
+    } finally {
+      w.stop();
+    }
+  });
+
+  test("with file watching, a change in one transcript reads that one", async () => {
+    const a = transcript("a.jsonl");
+    const b = transcript("b.jsonl", "proj-b");
+    mkdirSync(path.dirname(b), { recursive: true });
+    writeFileSync(a, line("user"));
+    writeFileSync(b, line("user"));
+    const w = make({ forcePoll: false, debounceMs: 20, pollMs: 3_600_000 });
+    w.start();
+    try {
+      await sleep(100);
+      appendFileSync(a, line("assistant"));
+      assert.ok(await until(() => seen.length >= 1), "no entry arrived within 5 s");
+      assert.deepEqual(seen.map((e) => [e.project, e.kind]), [["proj-a", "assistant"]]);
+    } finally {
+      w.stop();
+    }
+  });
 });
