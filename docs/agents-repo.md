@@ -139,9 +139,9 @@ How it works:
 ## Telegram alerts
 A new `needs-board` Issue or `fetch-local` request can reach your paired Telegram chats. Each alert is one message: the title on one line and the link. Nothing else of the repo.
 
-- It goes through the send gate, and ZenArch needs the autonomy allow rule for agent `agents-repo` and kind `send-message`. Without that rule nothing is sent. A switch for this in Settings is row P5-075.
+- It goes through the send gate, and ZenArch needs the autonomy allow rule for agent `agents-repo` and kind `send-message`. Without that rule nothing is sent. The switch "Telegram alerts for these repos" in Settings, Agents, writes or removes that rule (you only, audited), through the autonomy rules.
 - What was already sent is remembered in memory only. After a restart, the first read sends only Issues created after the start, so old ones are not repeated.
-- ZenArch keeps a chat id only as a hash. After a restart, alerts wait until you write one message to the bot, so the chat can be reached again.
+- ZenArch keeps a chat id only as a hash, except while this switch is on. Then the Telegram chat id needed to send is kept in `repo-alerts-chat.key` in the ZenArch home (owner-only, never logged, journaled, audited or sent to the browser), learned from the paired chat's next message, so alerts survive a restart. Turning the switch off, or revoking the chat, deletes it. Until a paired chat has written one message, the state is "waiting for a message to the bot".
 
 ## Gateway panel
 The Agents tab lists the local gateways (OmniRoute first, FreeLLMAPI as the backup) with up or down and their models. They come from the same detection as the connect screen. See [local-model.md](local-model.md).

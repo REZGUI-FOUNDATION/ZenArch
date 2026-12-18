@@ -9,6 +9,7 @@ import { z } from "zod";
 import { AuditLog } from "./audit.ts";
 import { readDoc, type Source, writeDoc } from "./control.ts";
 import type { PairingCodes } from "./phones.ts";
+import { forgetAlertChat } from "./repo-alert-chats.ts";
 
 export const CHATS_DOC = "chats";
 export const MAX_CHATS = 10;
@@ -90,6 +91,7 @@ export function revokeChat(home: string, source: Source, id: string, now: Date =
   if (item.revoked !== undefined) return item;
   item.revoked = now.toISOString();
   save(home, list);
+  forgetAlertChat(home, id); // the alerts chat id goes with the chat (P5-075)
   audit(home, "human", "chat.revoke", { channel: item.channel, chat: item.chatHash }, now, id);
   return item;
 }
