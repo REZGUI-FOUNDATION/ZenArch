@@ -40,7 +40,7 @@ The full list of doors and guards is in [docs/threat-model.md](docs/threat-model
 Written so you can judge the risk. Details and issue links are in [docs/threat-model.md](docs/threat-model.md).
 - An agent runs as your user, so file modes do not stop it from writing into the data folder. Answers to permission requests are signed with a key that changes at each start, and the policy hook (opt-in) denies such writes.
 - On Windows, file modes do nothing; the data folder relies on the ACL it inherits. `zenarch doctor` warns if others may read it.
-- The server token is kept in `auth-token` and `server.json` in the data folder, and appears in `logs/server.log` when the server runs in the background. Anyone who can read your data folder can use the cockpit. `zenarch token rotate` makes a new one.
+- The server token is kept in `auth-token` and `server.json` in the data folder. It is never written to `logs/server.log` (the background server prints the start address without it, and opening the log hides tokens an older version left there). Anyone who can read your data folder can use the cockpit. `zenarch token rotate` makes a new one.
 - Godmode (Bypass permissions) lets an agent run most actions without asking. It still asks for spending, security settings and autonomy, and the fixed deny list holds. Use it only on a PC and in folders you trust.
 - `zenarch channel` writes the system-wide Claude Code managed settings (after an admin prompt, with a backup) to allow the chat plugin. Review the plan it prints first.
 - Not tried live yet: macOS and Linux desktop integration, a real phone, a real Telegram bot, a real GitHub share. See PRIVACY.md.

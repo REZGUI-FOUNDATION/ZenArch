@@ -1,5 +1,5 @@
 // <home>/logs/server.log: what the server says when no terminal shows it (#169). Rotated once at 1 MB.
-import { chmodSync, closeSync, fstatSync, mkdirSync, openSync, readSync, renameSync, statSync } from "node:fs";
+import { chmodSync, closeSync, fstatSync, mkdirSync, openSync, readFileSync, readSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 import { stripVTControlCharacters } from "node:util";
@@ -12,7 +12,30 @@ export function logFile(home: string): string {
   return path.join(home, "logs", "server.log");
 }
 
-/** The log, open for appending, owner-only on POSIX: it holds the start address with its token. The caller closes the descriptor. */
+/** A start address with its token, as older versions wrote it to the log (audit 1.3). */
+const TOKEN_IN_URL = /([?&]token=)(?!\[REDACTED\])[^\s&"'#]+/g;
+
+/** The same text with the token of every start address hidden. Pure. */
+export function hideTokens(text: string): string {
+  return text.replace(TOKEN_IN_URL, "$1[REDACTED]");
+}
+
+/** Hide the tokens an older version wrote into a log file. A file that cannot be read or written is left as it is. */
+function scrub(file: string): void {
+  try {
+    const text = readFileSync(file, "utf8");
+    const clean = hideTokens(text);
+    if (clean !== text) writeFileSync(file, clean, { mode: 0o600 });
+  } catch {
+    // silent: no such log, or not ours to change: nothing to hide.
+  }
+}
+
+/**
+ * The log, open for appending, owner-only on POSIX. It never gets the token: the server prints the start address
+ * without it when its output is not a terminal (audit 1.3), and tokens left by older versions are hidden here.
+ * The caller closes the descriptor.
+ */
 export function openLog(home: string): number {
   const file = logFile(home);
   mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
@@ -21,6 +44,8 @@ export function openLog(home: string): number {
   } catch {
     // silent: no log yet.
   }
+  scrub(file);
+  scrub(`${file}.1`);
   const fd = openSync(file, "a", 0o600);
   try {
     chmodSync(file, 0o600); // a log made by an older version
@@ -55,7 +80,7 @@ export function tailLog(home: string, count = 20): string[] {
 
 /** Pure. */
 export function cleanLines(text: string, userHome: string): string[] {
-  const clean = redact(stripVTControlCharacters(text)).text.replace(/([?&]token=)[^\s&"'#]+/g, "$1[REDACTED]");
+  const clean = hideTokens(redact(stripVTControlCharacters(text)).text);
   const homes = [...new Set([userHome, userHome.replaceAll("\\", "/")])].filter((h) => h.length > 3);
   return clean
     .split(/\r?\n/)
