@@ -11,6 +11,7 @@ import { zenarchHome } from "../core/paths.ts";
 import { DEFAULT_PORT } from "../server/http.ts";
 import { NO_TOKEN_TEXT } from "../server/request-gate.ts";
 import { UI_DIR } from "../server/serve.ts";
+import { readServerFile } from "../server/server-file.ts";
 import type { Io } from "./main.ts";
 import { claudeSettingsFile } from "./setup.ts";
 
@@ -29,13 +30,16 @@ function portFree(port: number): Promise<boolean> {
   });
 }
 
+/** How long the port check waits for an answer: a server busy with a long day answers in 2 to 7 s (audit 2.4). */
+export const PROBE_MS = 5000;
+
 /**
  * True when the program on the port answers as ZenArch: a request with no token gets ZenArch's own 401 text (request-gate.ts),
- * which the server and the guardian's safe page both give. No token is read or sent. Any other answer, or none in 1.5 s, is false.
+ * which the server and the guardian's safe page both give. No token is read or sent. Any other answer, or none in time, is false.
  */
-export async function answersAsZenarch(port: number, doFetch: typeof fetch = fetch): Promise<boolean> {
+export async function answersAsZenarch(port: number, doFetch: typeof fetch = fetch, ms = PROBE_MS): Promise<boolean> {
   try {
-    const res = await doFetch(`http://127.0.0.1:${port}/api/health`, { redirect: "error", signal: AbortSignal.timeout(1500) });
+    const res = await doFetch(`http://127.0.0.1:${port}/api/health`, { redirect: "error", signal: AbortSignal.timeout(ms) });
     return res.status === 401 && (await res.text()).trim() === NO_TOKEN_TEXT;
   } catch {
     // silent: no answer, or not HTTP: another program holds the port
@@ -43,11 +47,46 @@ export async function answersAsZenarch(port: number, doFetch: typeof fetch = fet
   }
 }
 
-/** The port check: free, held by ZenArch itself (ok), or held by another program (a warning). */
-export async function portCheck(port: number, free = portFree, isZen = answersAsZenarch): Promise<Check> {
-  if (await free(port)) return { ok: true, name: "Port", detail: `127.0.0.1:${port} is free` };
-  if (await isZen(port)) return { ok: true, name: "Port", detail: `ZenArch is running on ${port}` };
-  return { ok: false, name: "Port", detail: `127.0.0.1:${port} is in use by another program` };
+/** False only when the system says that no such process exists. */
+function pidAlive(pid: number): boolean {
+  try {
+    process.kill(pid, 0); // signal 0 sends nothing
+    return true;
+  } catch (e) {
+    return (e as NodeJS.ErrnoException).code !== "ESRCH";
+  }
+}
+
+/** Who holds a port: nobody, ZenArch (answering, or alive but slow), or another program. */
+export type PortHolder = "free" | "zenarch" | "zenarch-slow" | "other";
+
+export interface HolderDeps { free: (port: number) => Promise<boolean>; isZen: (port: number) => Promise<boolean>; alive: (pid: number) => boolean; server: (home: string) => { pid: number; port: number } | undefined }
+const realHolderDeps: HolderDeps = { free: portFree, isZen: (p) => answersAsZenarch(p), alive: pidAlive, server: readServerFile };
+
+/**
+ * Who holds the port (audit 2.4). server.json comes first: when it names this port and its process is alive, the holder is
+ * ZenArch even if it does not answer in time. Only then is the port asked, with a 5 s wait.
+ */
+export async function portHolder(home: string, port: number, given: Partial<HolderDeps> = {}): Promise<PortHolder> {
+  const deps = { ...realHolderDeps, ...given };
+  if (await deps.free(port)) return "free";
+  const info = deps.server(home);
+  const ours = info !== undefined && info.port === port && deps.alive(info.pid);
+  if (await deps.isZen(port)) return "zenarch";
+  return ours ? "zenarch-slow" : "other";
+}
+
+const PORT_DETAIL: Record<PortHolder, (port: number) => string> = {
+  free: (p) => `127.0.0.1:${p} is free`,
+  zenarch: (p) => `ZenArch is running on ${p}`,
+  "zenarch-slow": (p) => `ZenArch is running on ${p} (slow to answer)`,
+  other: (p) => `127.0.0.1:${p} is in use by another program`,
+};
+
+/** The port check: free, held by ZenArch itself (ok, also when slow), or held by another program (a warning). */
+export async function portCheck(port: number, home: string = zenarchHome(), deps: Partial<HolderDeps> = {}): Promise<Check> {
+  const holder = await portHolder(home, port, deps);
+  return { ok: holder !== "other", name: "Port", detail: PORT_DETAIL[holder](port) };
 }
 
 /** Windows only (P2-120): who else may read the data home. Read only: the ACL is never changed. */
@@ -82,7 +121,7 @@ export async function runDoctor(args: string[], io: Io): Promise<number> {
   const settings = claudeSettingsFile();
   // The same reading as the health check of the server (P6-095).
   const hooks = sensorEntries(settings, sensors);
-  const port = await portCheck(DEFAULT_PORT);
+  const port = await portCheck(DEFAULT_PORT, home);
   const checks: Check[] = [
     { ok: major >= 24, name: "Node.js", detail: `${process.versions.node} (needs 24 or newer)` },
     { ok: true, name: "Data home", detail: existsSync(home) ? `${home}${hasEvents(home) ? "" : " (no events yet)"}` : `${home} (not created yet)` },
