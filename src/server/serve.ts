@@ -22,6 +22,7 @@ import { PairingBook } from "../core/pairing.ts";
 import { startRecurring } from "../core/recurring.ts";
 import { startBudgetStops } from "../core/budget-stop.ts";
 import { quotaCell } from "../core/sitrep.ts";
+import { startChatProbe } from "./chat-probe.ts";
 import { startSecretsAudit } from "../core/secrets-audit.ts";
 import { readRateLimits, recordsSince } from "./source.ts";
 import { keepCopies } from "../core/control-copies.ts";
@@ -257,6 +258,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   const recurring = startRecurring(options.home, (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
   // Files an agent wrote with a secret in them (P4-060): one audit entry per journal line, once a minute.
   const pushes = startPushWatch(options.home);
+  const chatProbe = startChatProbe(options.home);
   const budgets = startBudgetStops(options.home, (e) => schedulerAudit.append({ actor: "zenarch", ...e }), () => fiveHour(options.home));
   const secrets = startSecretsAudit(options.home, (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
   const port = options.port;
@@ -332,6 +334,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
       recurring.stop();
       secrets.stop();
       pushes.stop();
+      chatProbe.stop();
       budgets.stop();
       planner.stop();
       planner.stop();

@@ -13,7 +13,7 @@ export function NewChatDialog({ t, noticeSeen, onNoticeSeen, onReady, onClose }:
   const l = useLaunch(onReady);
   const folders = l.info?.folders ?? [];
   const busy = l.phase === "opening" || l.picking;
-  const notice = !noticeSeen && l.info?.terminal !== null;
+  const notice = l.info?.terminal !== null; // always: Claude Code asks to accept its warning at every start
   const go = () => { onNoticeSeen(); l.open(); };
   return (
     <Dialog title={t("launch.title")} closeLabel={t("chat.close")} onClose={onClose}>

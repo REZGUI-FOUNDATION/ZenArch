@@ -28,6 +28,19 @@ The chat bar has **New chat** next to the **Chats** picker.
 - **Claude Code:** New chat opens a dialog. Pick the working folder (the last one you used is the default; **Choose folder...** opens your system's folder dialog, so the browser never sends a path), then **Open terminal**. ZenArch opens a visible terminal in that folder running your own interactive `claude --dangerously-load-development-channels server:zenarch` with `ZENARCH_CHAT=1`: Windows Terminal if present, else PowerShell on Windows; Terminal on macOS; `x-terminal-emulator` (or gnome-terminal, konsole, xterm) on Linux. With no terminal found, the dialog shows the command to copy. Accept the development-channels warning in the terminal: the window is always in front, never minimized, and the cockpit says so. With the ZenArch channel plugin installed the line is `claude --dangerously-load-development-channels plugin:zenarch@zenarch-local`. It is `claude --channels plugin:zenarch@zenarch-local` only when the managed settings allow-list names the plugin and the installed plugin files match this ZenArch; otherwise the plain `--channels` flag would start Claude Code with no channel, because during the research preview it accepts only plugins on Anthropic's allowlist (https://code.claude.com/docs/en/channels, "Research preview", read 18/12/2026). Whether a personal Max account honors the managed allow-list is [TO VERIFY]. The cockpit waits for the new session to be "chat ready" and selects it.
 - The launch is `POST /api/chat/launch` (folder index only), the folder dialog is `POST /api/chat/pick-folder`: start token, loopback Host and same-origin Origin checked, at most one launch per 5 s, each one audited (`chat.launch`, `chat.pick-folder`, no path). Never `claude -p`. The permission mode picked under the box is passed as `--permission-mode` (allow-listed); Bypass permissions (godmode, board amendment 14/12/2026) is offered only after a warning and audited. Folders you picked are kept in `launch.json` in the ZenArch home (at most 8).
 
+## What "chat ready" means (18/12/2026)
+A link file only says that the `zenarch mcp` process of the session runs. Claude Code can run it and still not register the channel (the warning not accepted, a channel it refuses, a stale plugin), and then a message sits in the inbox for ever. So ZenArch proves the channel with a round trip (`src/core/chat-ready.ts`): one hidden check message goes into the inbox, and the session is **ready** only when the outbox holds the answer (`zenarch_reply` with the token). The check and its answer are hidden from the chat log. State comes from these files only, never from screen text (rule 13):
+
+| State | Meaning | What the cockpit says |
+|---|---|---|
+| `starting` / `checking` | linked, the check is out (first minute) | "Claude is still starting in its terminal window. Accept the warning there." |
+| `no-answer` | no check answered after a minute; a new check goes every 30 s, ten at most | the likely causes and **Open a new chat** |
+| `ready` | a check came back | green; "Connect a model" hides |
+| `busy` | ready before, but a message of yours waited a minute | "Claude is busy with another task" |
+| `off` | no live link | "This session has ended" and **Open a new chat** |
+
+`GET /api/chat` carries `states` (and `state` for one session); `POST /api/chat/recheck` (a session id) sends one more check. The top bar says "Claude, no chat answering yet" (ochre) until one session is ready.
+
 ## Start a chat-ready session by hand
 PowerShell:
 ```

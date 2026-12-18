@@ -3,11 +3,13 @@
 // selected and the page is visible, both are read every 2 s. A hidden page reads nothing.
 import { useCallback, useEffect, useState } from "react";
 import type { ChatMessage } from "../lib/chat.ts";
-import { parseConversation, parseLive, POLL_MS } from "../lib/chat.ts";
+import { parseConversation, parseLive, parseStates, POLL_MS } from "../lib/chat.ts";
 import type { SessionLine } from "../lib/usage-line.ts";
 
 export interface Chat {
   live: ReadonlySet<string>;
+  /** The proven state of each live session (chat-ready.ts): ready, busy, checking, no-answer, starting. */
+  states: Readonly<Record<string, string>>;
   messages: ChatMessage[];
   /** The working folder of the selected session, when its channel reports one. */
   cwd: string | null;
@@ -25,6 +27,7 @@ const NONE: ReadonlySet<string> = new Set();
 
 export function useChat(selected: string | undefined, signal: string): Chat {
   const [live, setLive] = useState<ReadonlySet<string>>(NONE);
+  const [states, setStates] = useState<Readonly<Record<string, string>>>({});
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [cwd, setCwd] = useState<string | null>(null);
   const [branch, setBranch] = useState<string | null>(null);
@@ -42,6 +45,7 @@ export function useChat(selected: string | undefined, signal: string): Chat {
     };
     const readLive = () => read("/api/chat").then((text) => {
       const ids = text === undefined ? undefined : parseLive(text);
+      if (alive && text !== undefined) { const s = parseStates(text); setStates((old) => (JSON.stringify(old) === JSON.stringify(s) ? old : s)); }
       if (alive && ids) setLive((old) => (old.size === ids.length && ids.every((id) => old.has(id)) ? old : new Set(ids)));
     // silent: a read: no answer means not loaded, the part keeps what it shows, and the link card says when the PC does not answer; the next pass asks again
     }).catch(() => undefined);
@@ -68,5 +72,5 @@ export function useChat(selected: string | undefined, signal: string): Chat {
   }, [selected, capable, signal, tick]);
 
   useEffect(() => { setMessages([]); setCwd(null); setBranch(null); setLine(undefined); }, [selected]);
-  return { live, messages: capable ? messages : [], cwd: capable ? cwd : null, branch: capable ? branch : null, line: capable ? line : undefined, refresh, append };
+  return { live, states, messages: capable ? messages : [], cwd: capable ? cwd : null, branch: capable ? branch : null, line: capable ? line : undefined, refresh, append };
 }

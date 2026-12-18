@@ -10,9 +10,10 @@ import type { LocalChat } from "../hooks/useLocalChat.ts";
 import { localNote, readyIds } from "../lib/attachments.ts";
 import { checkOf, claudeOn, starters as startersOf } from "../lib/check-card.ts";
 import { openConnect } from "../lib/connect-call.ts";
-import { CHAT_MAX, sendChat } from "../lib/chat.ts";
+import { canAnswer, CHAT_MAX, sendChat } from "../lib/chat.ts";
 import { draftKey, getDraft, isWaiting, setDraft } from "../lib/composer.ts";
 import type { Lang, T } from "../lib/i18n.ts";
+import { whyOf } from "../lib/wait-why.ts";
 import { joinText } from "../lib/voice.ts";
 import { dockState } from "../lib/chat-size.ts";
 import type { ChatSize } from "../lib/chat-size.ts";
@@ -100,6 +101,10 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
   const reason = isLocal ? "" : target === "local" ? t("cmdbar.localSetup") : session === undefined ? t(chat.live.size === 0 ? "cmdbar.noLive" : "cmdbar.pick") : capable ? "" : t("cmdbar.readOnly");
   const title = isLocal ? sender : name ?? "";
   const waiting = !isLocal && isWaiting(messages, Date.now());
+  // F: a Claude chat that proved it answers hides "Connect a model" at once. G: a late reply says why, from the session's proven state.
+  const claudeReady = target === "claude" && Object.values(chat.states).some(canAnswer);
+  const w = !isLocal && waiting ? whyOf(session === undefined ? undefined : chat.states[session]) : undefined;
+  const why = w === undefined ? undefined : { text: t(w.key), ...(w.newChat ? { action: { label: t("wait.why.new"), run: onNewChat } } : {}) };
 
   const checkRows = isLocal ? [...messages].reverse().map(checkOf).find((r) => r !== undefined) : undefined;
   const starterKeys = isLocal ? startersOf(messages, claudeOn(checkRows)) : [];
@@ -113,13 +118,13 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
       <ChatHeader t={t} title={title} size={size} state={dockState({ capable, quick, down: isLocal && watch?.watch?.state === "down" })} onSize={onSize} {...(badge !== undefined ? { badge } : {})} />
       {drag && <p role="status" className="px-4 pt-1 text-xs text-torii">{t("attach.drop")}</p>}
       {capable ? (
-        <ChatLog t={t} lang={lang} scope={key} messages={messages} senderOut={sender} waiting={waiting} streaming={isLocal ? local.streaming : undefined} fill={wide ? "wide" : true} starters={{ keys: starterKeys, onPick: (text) => void submit(text) }} actions={isLocal ? local.actions : undefined}
+        <ChatLog t={t} lang={lang} scope={key} messages={messages} senderOut={sender} waiting={waiting} streaming={isLocal ? local.streaming : undefined} why={why} fill={wide ? "wide" : true} starters={{ keys: starterKeys, onPick: (text) => void submit(text) }} actions={isLocal ? local.actions : undefined}
           tail={isLocal && watch !== undefined && (offerNow(watch) !== undefined || watch.watch?.switched !== undefined) ? <GatewayOffer t={t} view={watch} from={saved.gateways.find((g) => g.id === watch.watch?.gatewayId)?.name ?? ""} /> : undefined}
           failed={here} onRetry={() => void submit(here?.text ?? "")} onEdit={() => { if (here) { edit(here.text); setFailed(undefined); } }} />
       ) : (
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 text-sm text-stone">
-          <p>{local.enabled ? t("dock.blank") : t("cs.blank")}</p>
-          {!local.enabled && <button type="button" onClick={openConnect} className="mt-3 min-h-10 rounded-full border border-strong px-3.5 text-ink transition-transform active:scale-[0.97]">{t("cs.blank.go")}</button>}
+          <p>{local.enabled ? t("dock.blank") : claudeReady ? t("cmdbar.pick") : t("cs.blank")}</p>
+          {!local.enabled && !claudeReady && <button type="button" onClick={openConnect} className="mt-3 min-h-10 rounded-full border border-strong px-3.5 text-ink transition-transform active:scale-[0.97]">{t("cs.blank.go")}</button>}
         </div>
       )}
       <div className={`shrink-0 px-3 pt-2 pb-3 ${room}`}>

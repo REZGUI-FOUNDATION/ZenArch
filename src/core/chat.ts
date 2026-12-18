@@ -159,12 +159,13 @@ function readAll(home: string, sessionId: string, name: string): ChatMessage[] {
 }
 
 /** Both files merged, oldest first (by `at`, then inbox before outbox, then file order); the newest `limit`. */
-export function readMessages(home: string, sessionId: string, limit = 200): ChatMessage[] {
+export function readMessages(home: string, sessionId: string, limit = 200, includeHidden = false): ChatMessage[] {
   const all = [...readAll(home, sessionId, "inbox.jsonl"), ...readAll(home, sessionId, "outbox.jsonl")]
     .map((m, i) => ({ m, i }))
     .sort((a, b) => (a.m.at < b.m.at ? -1 : a.m.at > b.m.at ? 1 : a.i - b.i))
     .map((x) => x.m);
-  return all.slice(-limit);
+  // The link check and its answer (chat-ready.ts) are not part of the conversation.
+  return (includeHidden ? all : all.filter((m) => !(m.dir === "in" ? m.text.startsWith("ZenArch link check.") : m.text.startsWith("ZENARCH-CHECK-")))).slice(-limit);
 }
 
 /** Complete inbox lines from `byteOffset`; nextOffset stops before a torn last line. */
