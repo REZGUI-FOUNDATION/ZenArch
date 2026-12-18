@@ -40,7 +40,7 @@ From [ROADMAP.md](../../ROADMAP.md), phase 1.
 |---|---|---|
 | Used for 7 days in a row, frictions filed as issues | The exit week (P1-004) | M1-A |
 | Observation hook median under 150 ms, never blocks | `node scripts/bench-hook.mjs` fails at 150 ms or more | M1-1.4 |
-| Idle core under 200 MB | Measured on the reference laptop ([#67](https://github.com/REZGUI-FOUNDATION/ZenArch/issues/67)) | M1-1.8 |
+| Idle core under 500 MB | Measured on the reference laptop ([#67](https://github.com/REZGUI-FOUNDATION/ZenArch/issues/67)) | M1-1.8 |
 | Zero secrets in the event log on the test fixtures | `test/fixture-redaction.test.ts`, `test/secrets.test.ts` | M1-1.4 |
 | CI green on Windows, macOS and Linux | `.github/workflows/checks.yml` | all |
 

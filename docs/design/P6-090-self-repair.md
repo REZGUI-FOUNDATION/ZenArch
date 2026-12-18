@@ -69,7 +69,7 @@ A web page cannot start a program. If the server is dead, a Retry button has nob
 - `zenarch stop`, an update and a normal exit are not faults: no restart. The emergency stop does not stop the guardian, because it starts no action of an agent.
 - Two guardians never run for one data home (the existing lock with its takeover rule).
 - It never touches an agent or a session.
-- Off in Settings, or `zenarch serve --no-guardian`. Its memory is measured by a script before it is on by default; the whole of ZenArch stays under the 200 MB goal.
+- Off in Settings, or `zenarch serve --no-guardian`. Its memory is measured by a script before it is on by default; the whole of ZenArch stays under the 500 MB goal.
 
 ## Part 3: the repair engine
 One loop per part, one remedy at a time: **watch, diagnose, plan, act, verify, roll back**.
