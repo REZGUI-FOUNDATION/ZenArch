@@ -84,6 +84,12 @@ export function effectOf(tool: string): { key: EffectKey; vars: Record<string, s
 /** "Always allow" (P2-113) is offered only for a known level below L3 and a known project folder. */
 export const canAlways = (d: Decision): boolean => d.cwd !== undefined && d.risk !== undefined && riskStep(d.risk) < 3 && d.input !== "";
 
+/** A request is this much older than the reply that asks it at most: the clocks of the page and the server may differ a little. */
+export const ASK_SKEW_MS = 5000;
+/** The requests made since `sinceMs` (a headless reply started then), oldest first (P6-163). */
+export const asksSince = (pending: readonly Decision[], sinceMs: number): Decision[] =>
+  pending.filter((d) => Date.parse(d.ts) >= sinceMs - ASK_SKEW_MS).sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts));
+
 /** Whole seconds until the hook gives up and the native prompt takes over (0 when past). */
 export function secondsLeft(d: Decision, now: number): number {
   const ms = Date.parse(d.expires) - now;

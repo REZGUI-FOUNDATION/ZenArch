@@ -174,7 +174,7 @@ function Cockpit({ live }: { live: Live }) {
           {open && screen === "security" && <PanelBoundary panel="security" t={t}><Security t={t} lang={lang} version={s?.to ?? ""} /></PanelBoundary>}
         </main>
       </div>
-      {(chosen || looking) && !paired && s && <PanelBoundary panel="chat" t={t}><ChatDock watch={live.gateway} s={s} now={now} t={t} lang={lang} side={side} assistant={prefs.assistant} onAssistant={(assistant) => setPrefs({ assistant })} saved={prefs.chat} onSaved={(chat) => setPrefs({ chat })}
+      {(chosen || looking) && !paired && s && <PanelBoundary panel="chat" t={t}><ChatDock watch={live.gateway} decisions={live.decisions} s={s} now={now} t={t} lang={lang} side={side} assistant={prefs.assistant} onAssistant={(assistant) => setPrefs({ assistant })} saved={prefs.chat} onSaved={(chat) => setPrefs({ chat })}
         voice={speechSupported(window as unknown as SpeechHost)} voiceOn={prefs.voice} onVoiceOn={() => setPrefs({ voice: true })} noticeSeen={prefs.launchNoticeSeen === true} onNoticeSeen={() => setPrefs({ launchNoticeSeen: true })} /></PanelBoundary>}
       {phone && <PhoneBar screen={screen} needs={needs} unread={unread} t={t} />}
     </div>

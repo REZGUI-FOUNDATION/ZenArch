@@ -1,27 +1,13 @@
-// Does a permission request wait for the human right now (GET /api/decisions)? Read every 3 s, only while `on` (headless
-// Claude waits for its first word) and the page is visible, so the chat can say "Claude waits for your permission" instead
-// of "the model is slow". false until the first read.
+// The permission requests of the headless Claude reply that runs now (P6-163), from the live `decisions` list the Needs you
+// page reads too: the ones that came after the reply started. The chat shows their cards inline at the waiting spot, so the
+// person answers without leaving. One headless run at a time (claude-run.ts), so the time is the link to this chat.
 import { useEffect, useState } from "react";
+import { asksSince } from "../lib/decisions.ts";
+import type { Decision } from "../lib/decisions.ts";
 
-export function usePendingAsk(on: boolean): boolean {
-  const [asking, setAsking] = useState(false);
-  useEffect(() => {
-    if (!on) { setAsking(false); return; }
-    let alive = true;
-    const pass = (): void => {
-      if (document.visibilityState !== "visible") return;
-      fetch("/api/decisions", { credentials: "same-origin", cache: "no-store" })
-        .then((r) => (r.ok ? (r.json() as Promise<unknown>) : undefined))
-        .then((body) => {
-          const pending = (body as { pending?: unknown } | undefined)?.pending;
-          if (alive && body !== undefined) setAsking(Array.isArray(pending) && pending.length > 0);
-        })
-        // silent: a read: no answer keeps what the chat shows; the next pass asks again
-        .catch(() => undefined);
-    };
-    pass();
-    const timer = window.setInterval(pass, 3000);
-    return () => { alive = false; window.clearInterval(timer); };
-  }, [on]);
-  return asking;
+/** `running`: a headless reply runs. Empty when none runs. */
+export function usePendingAsk(running: boolean, pending: readonly Decision[] | undefined): Decision[] {
+  const [since, setSince] = useState<number>();
+  useEffect(() => { setSince(running ? Date.now() : undefined); }, [running]);
+  return running && since !== undefined ? asksSince(pending ?? [], since) : [];
 }

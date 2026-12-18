@@ -13,6 +13,7 @@ import type { WatchView } from "../lib/gateway-view.ts";
 import { sessionName } from "../lib/newchat.ts";
 import { badge } from "../lib/places.ts";
 import type { Assistant } from "../lib/prefs.ts";
+import type { Decision } from "../lib/decisions.ts";
 import { toRows } from "../lib/rows.ts";
 import { useRegister } from "../hooks/useRegister.ts";
 import { sessionId } from "../lib/lead-mark.ts";
@@ -40,11 +41,13 @@ interface Props {
   onNoticeSeen: () => void;
   /** The live watch of the active local gateway (P6-132). */
   watch?: WatchView | undefined;
+  /** The pending permission requests (the live stream), for the cards of a headless reply (P6-163). */
+  decisions?: Decision[] | undefined;
 }
 
 const DOT = { ready: "bg-moss", start: "bg-ochre", off: "bg-stone", down: "bg-torii" } as const;
 
-export function ChatDock({ s, now, t, lang, side, assistant, onAssistant, saved, onSaved, voice, voiceOn, onVoiceOn, noticeSeen, onNoticeSeen, watch }: Props) {
+export function ChatDock({ s, now, t, lang, side, assistant, onAssistant, saved, onSaved, voice, voiceOn, onVoiceOn, noticeSeen, onNoticeSeen, watch, decisions }: Props) {
   const { picked, setPicked, chat, threads, claude } = side;
   const target = assistant === "local" ? "local" : "claude";
   // Headless Claude answers (board amendment of rule 4, 18/12/2026) unless a live channel chat is picked: the advanced mode.
@@ -113,7 +116,7 @@ export function ChatDock({ s, now, t, lang, side, assistant, onAssistant, saved,
       <section ref={panel} id="chat-dock" aria-label={t("dock.title")} data-size={size} data-instant={instant ? "true" : undefined} inert={size === "min"} className="chat-panel">
         <CommandBar t={t} lang={lang} chat={chat} local={local} headless={headless} voice={voice} voiceOn={voiceOn} onVoiceOn={onVoiceOn} onNewChat={() => setNewChat((n) => n + 1)} onSession={setPicked}
           target={target} tools={tools} usage={<UsageLine t={t} lang={lang} quota={s.quota} line={chat.line} now={now} />} thread={threads.thread} onAssistant={onAssistant}
-          size={size} onSize={(next) => change(next)} watch={watch} {...(picked !== undefined ? { badge: <ProtectionBadge p={register.get(sessionId(picked))?.protection} name={name ?? picked.slice(0, 8)} t={t} /> } : {})} {...(picked !== undefined ? { session: picked } : {})} {...(name !== undefined ? { name } : {})} />
+          size={size} onSize={(next) => change(next)} watch={watch} decisions={decisions} {...(picked !== undefined ? { badge: <ProtectionBadge p={register.get(sessionId(picked))?.protection} name={name ?? picked.slice(0, 8)} t={t} /> } : {})} {...(picked !== undefined ? { session: picked } : {})} {...(name !== undefined ? { name } : {})} />
       </section>
       <button ref={fab} type="button" className="chat-fab" data-on={size === "min" ? "true" : "false"} data-instant={instant ? "true" : undefined} inert={size !== "min"} aria-controls="chat-dock" aria-expanded={size !== "min"}
         aria-label={unread > 0 ? t("dock.openN", { n: unread }) : t("dock.open")} title={t("dock.open")} onClick={() => change("side")}>

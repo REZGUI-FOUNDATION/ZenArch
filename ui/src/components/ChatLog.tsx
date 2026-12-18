@@ -12,6 +12,8 @@ import { ActionButton } from "./ActionButton.tsx";
 import { CheckCard } from "./CheckCard.tsx";
 import { Markdown } from "./Markdown.tsx";
 import { WaitingMark } from "./WaitingMark.tsx";
+import { Decisions } from "./Decisions.tsx";
+import type { Decision } from "../lib/decisions.ts";
 
 export interface Failed { text: string }
 
@@ -38,6 +40,8 @@ interface Props {
   tail?: ReactNode;
   /** Claude is the target: the real reason a reply is late (from the session's proven state) and the one button that helps. */
   why?: { text: string; action?: { label: string; run: () => void } } | undefined;
+  /** The permission requests of the reply that runs (P6-163): their cards, answered here, and the way to Needs you. */
+  asks?: { list: Decision[]; onNeeds: () => void } | undefined;
 }
 
 const ICON = "grid size-10 place-items-center rounded-md text-stone outline-offset-0 hover:bg-ink/5 hover:text-ink focus-visible:outline-2";
@@ -95,7 +99,7 @@ function Bubble({ t, lang, m, sender, action }: { t: T; lang: Lang; m: ChatMessa
   );
 }
 
-export function ChatLog({ t, lang, scope, messages, senderOut, waiting, streaming, failed, onRetry, onEdit, fill = false, starters, actions, tail, why }: Props) {
+export function ChatLog({ t, lang, scope, messages, senderOut, waiting, streaming, failed, onRetry, onEdit, fill = false, starters, actions, tail, why, asks }: Props) {
   const list = useRef<HTMLOListElement>(null);
   const [away, setAway] = useState(false);
   const toEnd = (): void => { const el = list.current; if (el) el.scrollTop = el.scrollHeight; setAway(false); };
@@ -104,7 +108,8 @@ export function ChatLog({ t, lang, scope, messages, senderOut, waiting, streamin
   useEffect(() => { if (!away) toEnd(); }, [messages.length, streaming, waiting, failed]);
   // A card that asks something (the gateway offer) is brought into view even when the reader had scrolled up.
   const asking = tail !== undefined && tail !== null;
-  useEffect(() => { if (asking) toEnd(); }, [asking]);
+  const cards = asks?.list.length ?? 0;
+  useEffect(() => { if (asking || cards > 0) toEnd(); }, [asking, cards]);
 
   return (
     <div className={`relative ${fill ? "flex min-h-0 flex-1 flex-col" : ""}`}>
@@ -117,6 +122,12 @@ export function ChatLog({ t, lang, scope, messages, senderOut, waiting, streamin
             <span className="text-xs text-stone">{senderOut}</span>
             {streaming === "" ? <Dots t={t} why={why} /> : <div data-md dir="auto" className="w-full break-words text-sm"><Markdown text={streaming} t={t} /></div>}
           </li>
+        )}
+        {asks !== undefined && asks.list.length > 0 && (
+          <>
+            <Decisions list={asks.list} t={t} inline />
+            <li><button type="button" onClick={asks.onNeeds} className="min-h-10 text-xs text-stone underline underline-offset-4 hover:text-ink">{t("wait.why.permission.go")}</button></li>
+          </>
         )}
         {tail !== undefined && tail !== null && <li className="flex flex-col items-start">{tail}</li>}
         {starters !== undefined && starters.keys.length > 0 && streaming === undefined && (
