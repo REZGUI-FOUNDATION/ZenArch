@@ -1,8 +1,7 @@
 // The tools of the local assistant (P6-131): the read-only tools of the MCP server, `zenarch_help` (a topic file)
 // and `zenarch_suggest` (a button for the page). Nothing here writes, runs a command or answers a request:
 // the suggestion is only a stream line, and the person's click runs it later, through the usual routes and policy.
-import { theSkill, pickTopics } from "../core/assistant-skill.ts";
-import { pageNames, passagesText, searchHandbook, theHandbook } from "../core/handbook.ts";
+import { helpAnswer } from "../core/handbook.ts";
 import { ToolError } from "../core/assistant-tools.ts";
 import type { AssistantTool } from "../core/assistant-tools.ts";
 import { ArgError } from "../mcp/protocol.ts";
@@ -19,7 +18,8 @@ const spec = (name: string, description: string, parameters: Record<string, unkn
 /** `onAction` is called with the id of the one suggestion of this reply. */
 export function assistantTools(home: string, version: string, onAction: (id: ActionId) => void, parts?: PartsNow): AssistantTool[] {
   const read = makeTools(home, version).tools
-    .filter((t) => t.annotations.readOnlyHint)
+    // zenarch_help and zenarch_health also exist in the MCP server; the assistant has its own, richer versions below.
+    .filter((t) => t.annotations.readOnlyHint && t.name !== "zenarch_help" && t.name !== "zenarch_health")
     .map((t): AssistantTool => ({
       spec: spec(t.name, t.description, t.inputSchema),
       run(args) {
@@ -36,12 +36,9 @@ export function assistantTools(home: string, version: string, onAction: (id: Act
     run(args) {
       const q = args["topic"];
       if (typeof q !== "string" || q.trim() === "" || q.length > 300) throw new ToolError("topic must be a short text: a topic or a question");
-      const found = searchHandbook(q);
-      if (found.length > 0) return passagesText(found);
-      // No handbook page matched: the older topic files, then the list of pages, so the model can say where to look.
-      const old = pickTopics(q).map((id) => theSkill()?.topics[id] ?? "").filter((t) => t !== "");
-      if (old.length > 0) return old.join("\n\n");
-      throw new ToolError(`nothing in the handbook matches. Say you do not know. Pages: ${pageNames(theHandbook()).join(", ")}`);
+      const a = helpAnswer(q);
+      if (a.found) return a.text;
+      throw new ToolError(`nothing in the handbook matches. Say you do not know. Pages: ${a.pages.join(", ")}`);
     },
   };
   const health: AssistantTool = { spec: spec("zenarch_health", "The state of each part of ZenArch now (works, weak, broken), and any repair that waits. Read only.", { type: "object", properties: {}, additionalProperties: false }), run: () => healthText(parts) };

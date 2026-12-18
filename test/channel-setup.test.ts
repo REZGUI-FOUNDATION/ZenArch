@@ -41,6 +41,14 @@ test("the plugin's server runs zenarch mcp with this node, this CLI and this dat
   assert.equal((JSON.parse(files[".claude-plugin/marketplace.json"]!) as { name: string }).name, "zenarch-local");
 });
 
+test("the plugin carries the ZenArch skill for interactive sessions (P6-137)", () => {
+  const files = marketplaceFiles("/usr/bin/node", "/z/zenarch.js", "/h", "0.1.0");
+  const skill = files["plugins/zenarch/skills/zenarch/SKILL.md"]!;
+  assert.match(skill, /^---\nname: zenarch\ndescription: .*ZenArch.*\n---\n/);
+  for (const tool of ["zenarch_help", "zenarch_needs_you", "zenarch_open_problems", "zenarch_health"]) assert.ok(skill.includes(tool), tool);
+  assert.match(skill, /Never change ZenArch settings/);
+});
+
 test("without --yes: the plan only, nothing written, claude never run", () => {
   const s = setup();
   assert.equal(runChannel([], s.io, s.d), 0);
@@ -56,6 +64,7 @@ test("--yes on a fresh profile: files written, marketplace added, plugin install
   const dir = path.join(s.d.home, "claude-marketplace");
   assert.deepEqual(s.calls, [["plugin", "marketplace", "add", dir], ["plugin", "install", "zenarch@zenarch-local"]]);
   assert.ok(existsSync(path.join(dir, "plugins", "zenarch", ".mcp.json")));
+  assert.ok(existsSync(path.join(dir, "plugins", "zenarch", "skills", "zenarch", "SKILL.md")));
 });
 
 test("already set up: nothing to do; changed files: uninstall then install again", () => {

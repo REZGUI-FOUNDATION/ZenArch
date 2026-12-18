@@ -82,7 +82,7 @@ export function runUninstall(args: string[], io: Io, deps: UninstallDeps = realD
     return `backup: ${backup}`;
   });
   if (existsSync(path.join(deps.home, MARKETPLACE_DIR))) {
-    io.out(`You also used "zenarch channel". To remove the chat plugin: claude plugin uninstall ${PLUGIN_ID}, then claude plugin marketplace remove ${MARKETPLACE}. The two lines it added to Claude Code's managed settings stay until you remove them as admin (a backup is next to that file).`);
+    io.out(`You also used "zenarch channel". To remove the chat plugin and its skill: claude plugin uninstall ${PLUGIN_ID}, then claude plugin marketplace remove ${MARKETPLACE}. The two lines it added to Claude Code's managed settings stay until you remove them as admin (a backup is next to that file).`);
   }
   io.out(`Last steps, if you want them: zenarch stop, then npm uninstall -g zenarch. Delete ${deps.home} to remove your data.`);
   return failed > 0 ? 1 : 0;

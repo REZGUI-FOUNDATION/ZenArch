@@ -1,5 +1,6 @@
 // zenarch channel (P1-072): make a cockpit chat start quietly through the Claude Code channel plugin (P1-071).
-// 1. Writes a local marketplace in <home>/claude-marketplace whose plugin `zenarch` runs `zenarch mcp`.
+// 1. Writes a local marketplace in <home>/claude-marketplace whose plugin `zenarch` runs `zenarch mcp` and holds the
+//    skill `skills/zenarch/SKILL.md` for interactive sessions (P6-137).
 // 2. Runs `claude plugin marketplace add <dir>` and `claude plugin install zenarch@zenarch-local`
 //    (reinstalls when our files changed, so the plugin cache never keeps an old path).
 // 3. Removes a hand-registered user `zenarch` MCP server, which shadows the plugin, after a backup of ~/.claude.json.
@@ -14,6 +15,7 @@ import { managedSettingsPath, MARKETPLACE, PLUGIN, PLUGIN_ID } from "../adapters
 import { zenarchHome } from "../core/paths.ts";
 import { cliBin } from "./autostart.ts";
 import { version, type Io } from "./main.ts";
+import { pluginSkill, SKILL_PATH } from "./plugin-skill.ts";
 import { planManaged, readManaged, runElevated, writeManaged, type ManagedPlan } from "./managed.ts";
 
 const USAGE = "Usage: zenarch channel [--yes]";
@@ -27,6 +29,8 @@ export function marketplaceFiles(node: string, bin: string, home: string, ver: s
     ".claude-plugin/marketplace.json": json({ name: MARKETPLACE, description: "ZenArch, local only", owner: { name: "ZenArch" }, plugins: [{ name: PLUGIN, source: `./plugins/${PLUGIN}`, description: "ZenArch cockpit chat channel" }] }),
     [`plugins/${PLUGIN}/.claude-plugin/plugin.json`]: json({ name: PLUGIN, version: ver, description: "ZenArch cockpit chat channel" }),
     [`plugins/${PLUGIN}/.mcp.json`]: json({ mcpServers: { [PLUGIN]: { command: node, args: [bin, "mcp", "--home", home] } } }),
+    // P6-137: the skill of an interactive session (layout: https://code.claude.com/docs/en/plugins/components.md, "Skills").
+    [`plugins/${PLUGIN}/${SKILL_PATH}`]: pluginSkill(),
   };
 }
 
