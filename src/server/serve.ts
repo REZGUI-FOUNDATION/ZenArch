@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createClaudeCodePlugin } from "../adapters/claude-code/plugin.ts";
 import { createOpenClawPlugin } from "../adapters/openclaw/plugin.ts";
+import { createAgentsRepoPlugin } from "../adapters/agents-repo/plugin.ts";
 import { DEFAULT_BASE_URL } from "../adapters/paperclip/client.ts";
 import { createPaperclipPlugin } from "../adapters/paperclip/plugin.ts";
 import { createTelegramPlugin } from "../adapters/telegram/plugin.ts";
@@ -41,6 +42,7 @@ import { timelineRoute } from "./timeline-route.ts";
 import { handoffRoute } from "./handoff-route.ts";
 import { agentsRoute } from "./agents-route.ts";
 import { locksRoute } from "./locks-route.ts";
+import { agentsRepoRoute } from "./agents-repo-route.ts";
 import { attentionRoute } from "./attention-route.ts";
 import { chatRoute } from "./chat-route.ts";
 import { folderRoute } from "./folder-route.ts";
@@ -158,6 +160,11 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   // The address a tool was connected at from the + button (P6-144) is used at the next start too.
   const savedAt = readTools(options.home).addresses;
   const toolAt = new Map<string, string>();
+  const agentsRepo = createAgentsRepoPlugin({ home: options.home });
+  if (plugins) {
+    registry.register(agentsRepo);
+    await registry.enable("agents-repo");
+  }
   const paperclipAt = savedAt["paperclip"];
   if (plugins && options.paperclip !== false) {
     registry.register(createPaperclipPlugin({ home: options.home, live, ...(paperclipAt === undefined ? {} : { baseUrl: paperclipAt }) }));
@@ -243,7 +250,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
   const uiDir = options.uiDir ?? UI_DIR;
   const phones = new PhoneControl(options.home, phoneCodes, () => phoneRoutes(options.home, uiDir, stream.route), (e) => schedulerAudit.append({ actor: "zenarch", ...e }));
   const lookAgain = (): void => void repairs.round(["sensors"]); // the Health page is right at once, not at the next round
-  const routes = [stream.route, problemsRoute(problems), metricsRoute(options.home), timelineRoute(options.home), chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home, {}, { parts: (areas) => health.run(areas), claudeConnected: () => buildConnectPlan({ file: settingsFile }).state === "connected" }, watcher, () => repairs.state()), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), reviewRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), trustedRoute(options.home), denyRoute(options.home), approvalsRoute(options.home), policyRoute(options.home), guardianRoute(options.home, options.guardian), repairRoute(options.home), repairRoute(options.home, undefined, () => stream.healthChanged()), healthRoute(options.home, repairs, history, shared, undefined, () => stream.healthChanged(), sharing, help), unknownRoute(help, () => stream.healthChanged()), shareRoute(options.home, repairs, sharing, undefined, () => stream.healthChanged()), budgetsRoute(options.home), haltRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), handoffRoute(options.home), agentsRoute(options.home, settingsFile), locksRoute(options.home), attentionRoute(options.home), catalogRoute(), recipesRoute(options.home), phoneRoute(options.home, phoneCodes, phones), inboxRoute(options.home), capturesRoute(options.home), captureSortRoute(options.home), botsRoute(options.home), connectClaudeRoute(options.home, {}, lookAgain), connectUndoRoute(options.home, () => connectFile(), lookAgain), toolsRoute(options.home, { connect: connectTool, options: { connected: (id, address) => (id === "claude-code" ? buildConnectPlan({ file: settingsFile }).state === "connected" : address !== undefined && registry.state(id) === "enabled" && toolAt.get(id) === address) } })];
+  const routes = [stream.route, problemsRoute(problems), metricsRoute(options.home), timelineRoute(options.home), chatRoute(options.home), folderRoute(options.home), launchRoute(options.home), leadRoute(options.home), uploadRoute(options.home), assistantRoute(options.home, {}, { parts: (areas) => health.run(areas), claudeConnected: () => buildConnectPlan({ file: settingsFile }).state === "connected" }, watcher, () => repairs.state()), auditRoute(options.home), activityRoute(options.home), reportRoute(options.home), reviewRoute(options.home), decisionsRoute(options.home), autonomyRoute(options.home), trustedRoute(options.home), denyRoute(options.home), approvalsRoute(options.home), policyRoute(options.home), guardianRoute(options.home, options.guardian), repairRoute(options.home), repairRoute(options.home, undefined, () => stream.healthChanged()), healthRoute(options.home, repairs, history, shared, undefined, () => stream.healthChanged(), sharing, help), unknownRoute(help, () => stream.healthChanged()), shareRoute(options.home, repairs, sharing, undefined, () => stream.healthChanged()), budgetsRoute(options.home), haltRoute(options.home), forgetRoute(options.home), connectionsRoute(options.home, undefined, pairing), tasksRoute(options.home), handoffRoute(options.home), agentsRoute(options.home, settingsFile), locksRoute(options.home), attentionRoute(options.home), agentsRepoRoute(agentsRepo), catalogRoute(), recipesRoute(options.home), phoneRoute(options.home, phoneCodes, phones), inboxRoute(options.home), capturesRoute(options.home), captureSortRoute(options.home), botsRoute(options.home), connectClaudeRoute(options.home, {}, lookAgain), connectUndoRoute(options.home, () => connectFile(), lookAgain), toolsRoute(options.home, { connect: connectTool, options: { connected: (id, address) => (id === "claude-code" ? buildConnectPlan({ file: settingsFile }).state === "connected" : address !== undefined && registry.state(id) === "enabled" && toolAt.get(id) === address) } })];
   let restart = (): void => undefined;
   const current = options.currentVersion;
   const checker = current === undefined ? undefined : createUpdateChecker({ home: options.home, current, activity, restart: () => restart() });
@@ -308,7 +315,7 @@ export async function serve(options: ServeOptions): Promise<Serving> {
       stream.close();
       await server.close();
       if (problemLog() === problems) useProblemLog(undefined);
-      for (const name of ["telegram", "openclaw", "paperclip", "claude-code"]) if (registry.state(name) === "enabled") await registry.disable(name);
+      for (const name of ["telegram", "openclaw", "paperclip", "agents-repo", "claude-code"]) if (registry.state(name) === "enabled") await registry.disable(name);
     },
   };
   return serving;
