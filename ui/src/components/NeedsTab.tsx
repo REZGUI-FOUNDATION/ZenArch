@@ -69,6 +69,7 @@ export function NeedsTab({ s, live, t, lang, pins }: { s: Sitrep; live: LiveStat
   }
   return (
     <section aria-labelledby="inbox-title" className="grid items-start gap-4 py-4 max-sm:flex max-sm:min-h-[calc(100dvh-var(--head)-var(--bar))] max-sm:flex-col max-sm:items-stretch max-sm:pt-3 max-sm:pb-0 lg:grid-cols-[minmax(16rem,24rem)_minmax(0,1fr)]">
+      {repairs > 0 && <div className="rounded-xl bg-raised lg:col-span-2"><RepairsWaiting n={repairs} t={t} /></div>}
       <div className="hidden rounded-xl border border-hairline bg-raised lg:block">
         <h2 id="inbox-title" className="flex items-center gap-2 border-b border-hairline px-4 py-3 font-semibold">
           <Shape kind="needs" />{t("needs.title")}<span aria-live="polite" className="ms-auto text-xs font-normal text-stone">{t("needs.waitingN", { n: list.length })}</span>

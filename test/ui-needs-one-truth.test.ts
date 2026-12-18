@@ -16,6 +16,7 @@ test("Needs you names the repairs that wait for a yes instead of saying nothing 
     const src = readFileSync(new URL(`../ui/src/components/${file}`, import.meta.url), "utf8");
     assert.match(src, /<RepairsWaiting n=\{repairs\}/, file);
     assert.match(src, /repairs > 0 \?/, `${file}: "Nothing needs you" is not shown while a repair waits`);
+    assert.equal(src.split("<RepairsWaiting n={repairs}").length - 1, file === "NeedsTab.tsx" ? 2 : 1, `${file}: shown with other asks too`);
   }
   assert.equal(translate("en", "needs.repairs", { n: 2 }), "Repairs waiting for your yes: 2");
 });
