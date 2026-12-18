@@ -58,16 +58,16 @@ export function sameOriginWrite(req: IncomingMessage, res: ServerResponse): bool
 }
 
 /** The parsed JSON body of a write, or undefined after the refusal (403, 415, 413 or 400) was sent. */
-export async function readJsonWrite(req: IncomingMessage, res: ServerResponse): Promise<unknown | undefined> {
+export async function readJsonWrite(req: IncomingMessage, res: ServerResponse, limit = MAX_BODY): Promise<unknown | undefined> {
   if (!sameOriginWrite(req, res)) return undefined;
   if (!(req.headers["content-type"] ?? "").toLowerCase().startsWith("application/json")) {
     reply(res, 415, { error: "application/json only" });
     return undefined;
   }
-  const buf = await readCapped(req, MAX_BODY);
+  const buf = await readCapped(req, limit);
   const raw = buf?.toString("utf8");
   if (raw === undefined) {
-    reply(res, 413, { error: "body over 16 KiB" });
+    reply(res, 413, { error: `body over ${limit / 1024} KiB` });
     return undefined;
   }
   try {
