@@ -61,12 +61,13 @@ export function Settings({ prefs, set, t, lang, health, onHealth, onKeys, update
   const tab = openTab(picked, pc, false);
   const pick = (id: SettingsTab): void => { setPicked(id); set({ settingsTab: id }); };
   return (
-    <section aria-labelledby="settings-title" className="max-w-3xl py-6">
+    <section aria-labelledby="settings-title" className="@container max-w-5xl py-6">
       <h1 id="settings-title" className="text-2xl font-semibold">{t("tab.settings")}</h1>
       <p className="mt-1 text-sm text-stone">{t("settings.local")}</p>
       {on === "phone" && <p className="mt-1 text-sm">{t("settings.onPc")}</p>}
+      <div className="@xl:mt-4 @xl:grid @xl:grid-cols-[11rem_minmax(0,1fr)] @xl:gap-6">
       <SettingsTabs tabs={tabs} current={tab} onPick={pick} t={t} />
-      <div role="tabpanel" id={panelId(tab)} aria-labelledby={tabId(tab)} tabIndex={0} className="outline-offset-4">
+      <div role="tabpanel" id={panelId(tab)} aria-labelledby={tabId(tab)} tabIndex={0} className="min-w-0 outline-offset-4">
       {tab === "general" && <>
       <Choice legend={t("settings.language")} value={prefs.lang ?? "auto"} onPick={pickLang}
         options={[["auto", t("settings.browser")], ["en", "English"], ["ar", "العربية"]]} />
@@ -160,6 +161,7 @@ export function Settings({ prefs, set, t, lang, health, onHealth, onKeys, update
       )}
 
       </>}
+      </div>
       </div>
     </section>
   );

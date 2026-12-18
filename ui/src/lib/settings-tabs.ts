@@ -16,11 +16,11 @@ export function openTab(saved: SettingsTab | undefined, pc: boolean, wantsShare:
   return saved !== undefined && offered.includes(saved) ? saved : offered[0]!;
 }
 
-/** The tab a key moves to (arrows by reading direction, Home, End), or undefined for any other key. */
+/** The tab a key moves to (arrows by reading direction, up and down for the vertical list, Home, End), or undefined for any other key. */
 export function moveTab(tabs: readonly SettingsTab[], current: SettingsTab, key: string, rtl: boolean): SettingsTab | undefined {
   const at = tabs.indexOf(current);
   if (at < 0) return undefined;
-  const step = key === "ArrowRight" ? (rtl ? -1 : 1) : key === "ArrowLeft" ? (rtl ? 1 : -1) : 0;
+  const step = key === "ArrowRight" ? (rtl ? -1 : 1) : key === "ArrowLeft" ? (rtl ? 1 : -1) : key === "ArrowDown" ? 1 : key === "ArrowUp" ? -1 : 0;
   if (key === "Home") return tabs[0];
   if (key === "End") return tabs.at(-1);
   return step === 0 ? undefined : tabs[(at + step + tabs.length) % tabs.length];

@@ -40,3 +40,10 @@ test("every tab has a name in both languages", () => {
     assert.notEqual(translate("ar", k), translate("en", k));
   }
 });
+
+test("up and down move through the vertical list, in either reading direction", () => {
+  const t = settingsTabs(true);
+  assert.equal(moveTab(t, "general", "ArrowDown", false), "assistant");
+  assert.equal(moveTab(t, "general", "ArrowDown", true), "assistant");
+  assert.equal(moveTab(t, "general", "ArrowUp", false), "system");
+});
