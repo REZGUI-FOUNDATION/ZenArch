@@ -104,7 +104,7 @@ export function Settings({ prefs, set, t, lang, health, onHealth, onKeys, update
       {tab === "agents" && <>
       <ConnectClaude t={t} />
       <LeadCapSetting t={t} />
-      <AgentsReposCard t={t} />
+      <AgentsReposCard t={t} onPair={() => pick("notify")} />
       <AdapterLevels t={t} />
       </>}
       {tab === "policy" && <>

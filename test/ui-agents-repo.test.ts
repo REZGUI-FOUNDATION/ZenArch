@@ -95,3 +95,17 @@ test("platform link: the first word that is a web host, built as https; a CLI, a
   assert.equal(platformUrl("see foo.bar/x then baz.io."), "https://baz.io");
   assert.deepEqual(["Claude Code CLI", "v1.2 build", "https://evil.test/x", "a@b.com", "", undefined].map(platformUrl), [undefined, undefined, undefined, undefined, undefined, undefined]);
 });
+
+test("the Telegram alerts switch: the state is read and saved, a bad answer shows nothing (P5-075)", async () => {
+  const { toAlerts, readAlerts, saveAlerts } = await import("../ui/src/lib/agents-repo-names.ts");
+  assert.deepEqual(toAlerts({ on: true, state: "waiting", paired: 1, ready: 0 }), { on: true, state: "waiting" });
+  assert.equal(toAlerts({ on: "yes", state: "ready" }), undefined);
+  assert.equal(toAlerts({ on: true, state: "chat-id-123" }), undefined);
+  const ok = (body: unknown) => (async () => ({ ok: true, json: async () => body })) as unknown as typeof fetch;
+  assert.deepEqual(await readAlerts(ok({ alerts: { on: false, state: "off" } })), { on: false, state: "off" });
+  let sent: { url: string; body: string } | undefined;
+  const spy = (async (url: string, init: { body: string }) => { sent = { url, body: init.body }; return { ok: true, json: async () => ({ alerts: { on: true, state: "no-chat" } }) }; }) as unknown as typeof fetch;
+  assert.deepEqual(await saveAlerts(true, spy), { on: true, state: "no-chat" });
+  assert.deepEqual(sent, { url: "/api/agents-repo/alerts", body: '{"on":true}' });
+  assert.equal(await saveAlerts(true, (async () => { throw new Error("down"); }) as unknown as typeof fetch), undefined);
+});
