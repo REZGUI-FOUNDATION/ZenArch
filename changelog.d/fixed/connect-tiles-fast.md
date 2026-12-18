@@ -1,0 +1,1 @@
+The "Who do you want to talk to?" screen fills each tile as soon as its own answer comes, so one slow gateway no longer keeps every tile "looking"; the second sign of a gateway is read at the same time as its model list (thanks @reztahardz)

@@ -58,6 +58,8 @@ The fields above the list (endpoint, key, model, Use a local model) edit the act
 
 The answer is `{ "gateways": [ { kind, port, endpoint, gatewayId?, name, state, models?, routes?, suggested?, code?, confirmed } ] }` (`routes` and `suggested` for a `ready` row, see below). `state` is `ready` (a model list), `needs-key` (401 or 403), `error` (anything else, with a `code`: `slow`, `redirect`, `too-large`, `bad-answer`, `no-model` or `http-<status>`) or `absent` (the port refused). A saved gateway on a known place is one row, with its `gatewayId`.
 
+With `{ "stream": true }` in the body the answer is NDJSON instead (P6-163): `{ "installs": [...] }`, `{ "expect": [ { kind, port, gatewayId? } ] }` (the places it asks), one `{ "gateway": row }` per place as soon as that place answered, then `{ "done": true }`. The connect screen uses it, so a slow gateway keeps only its own tile "looking"; the screen chooses a tile when every place answered, or after 2.5 seconds with what it knows. The second sign of a place is read at the same time as its model list, and the installs are looked at once per 30 seconds.
+
 - **A key is never sent to a place that was only found.** A saved key goes only to the saved endpoint of its own gateway; a saved gateway on a known port with another path is a row of its own and the known place gets no key.
 - **The kind is a guess from the port.** `confirmed` is true only when `GET /` (no key) gives a second sign: Ollama's exact text "Ollama is running" and a FreeLLMAPI page title [TO VERIFY]. OmniRoute and LM Studio have no sign we trust, so they stay unconfirmed: the screen says "a gateway on port N".
 
