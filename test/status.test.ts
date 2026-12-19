@@ -182,6 +182,14 @@ describe("status staleness, order and purity", () => {
     assert.equal(row.state, "working");
     assert.equal(row.needsYou?.reason, "permission");
   });
+  test("a session keeps the project of its start folder after a cd; its transcript folder confirms a start seen late", () => {
+    const moved = foldStatus([rec("hook.user-prompt-submit", { cwd: "D:\\r\\knowledge" }), rec("hook.post-tool-use", { cwd: "D:\\r\\20_WEBSITE" }, 1)], NOW)[0]!;
+    assert.deepEqual([moved.project, moved.cwd], ["knowledge", "D:\\r\\knowledge"]);
+    // The window starts after the cd: the first event is in 20_WEBSITE, a later one in the folder the transcript names.
+    const tp = "C:\\Users\\u\\.claude\\projects\\D--r-knowledge\\s1.jsonl";
+    const late = foldStatus([rec("hook.post-tool-use", { cwd: "D:\\r\\20_WEBSITE", transcript_path: tp }), rec("hook.post-tool-use", { cwd: "D:\\r\\knowledge", transcript_path: tp }, 1), rec("hook.post-tool-use", { cwd: "D:\\r\\20_WEBSITE", transcript_path: tp }, 2)], NOW)[0]!;
+    assert.equal(late.project, "knowledge");
+  });
   test("idle rows never go stale", () => {
     assert.equal(foldStatus([rec("hook.stop")], new Date(T0 + 10 * stale))[0]!.state, "idle");
   });

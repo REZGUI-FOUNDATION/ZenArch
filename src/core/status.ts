@@ -6,6 +6,8 @@
 // Hook events are documented at https://code.claude.com/docs/en/hooks (read 13/12/2026).
 
 import type { JournalRecord } from "./journal.ts";
+import { folderName, nextStartFolder } from "./session-folder.ts";
+import type { StartFolder } from "./session-folder.ts";
 
 export type SessionState = "working" | "idle" | "stuck";
 
@@ -40,9 +42,9 @@ export interface NeedsYou {
 
 export interface SessionRow {
   session: string;
-  /** Last path segment of the working directory. */
+  /** Last path segment of the folder the session started in (session-folder.ts), never of a later `cd`. */
   project?: string;
-  /** The full working directory (board 15/12/2026, P1-092): only for the local UI on 127.0.0.1, never sent anywhere
+  /** The full folder the session started in (board 15/12/2026, P1-092): only for the local UI on 127.0.0.1, never sent anywhere
    * else; the situation report leaves it out unless asked (`buildSitrep` with `paths`). */
   cwd?: string;
   model?: string;
@@ -71,6 +73,7 @@ interface HookData {
   session_id?: unknown;
   hook_event_name?: unknown;
   cwd?: unknown;
+  transcript_path?: unknown;
   model?: unknown;
   tool_name?: unknown;
   notification_type?: unknown;
@@ -86,12 +89,6 @@ function asObject(value: unknown): HookData | undefined {
 
 function cut(value: unknown, max: number): string | undefined {
   return typeof value === "string" ? value.slice(0, max) : undefined;
-}
-
-function projectOf(cwd: unknown): string | undefined {
-  if (typeof cwd !== "string") return undefined;
-  const parts = cwd.split(/[\\/]/).filter((p) => p.length > 0);
-  return parts.length > 0 ? parts[parts.length - 1] : undefined;
 }
 
 function modelOf(model: unknown): string | undefined {
@@ -233,6 +230,7 @@ export function foldStatus(records: Iterable<JournalRecord>, now: Date, options:
   const opts: StatusOptions = { ...DEFAULT_STATUS_OPTIONS, ...options };
   const rows = new Map<string, SessionRow>();
   const streaks = new Map<string, number>();
+  const folders = new Map<string, StartFolder>();
   for (const record of records) {
     if (record.source !== "claude-code" || !record.type.startsWith("hook.")) continue;
     const data = asObject(record.data);
@@ -254,9 +252,14 @@ export function foldStatus(records: Iterable<JournalRecord>, now: Date, options:
     }
     row.lastTs = record.ts;
     row.lastEvent = typeof data.hook_event_name === "string" ? data.hook_event_name : record.type;
-    const project = projectOf(data.cwd);
-    if (project !== undefined) row.project = project;
-    if (typeof data.cwd === "string" && data.cwd !== "") row.cwd = data.cwd;
+    const folder = nextStartFolder(folders.get(row.session), data.cwd, data.transcript_path);
+    if (folder !== undefined && folder !== folders.get(row.session)) {
+      folders.set(row.session, folder);
+      const project = folderName(folder.cwd);
+      if (project !== undefined) row.project = project;
+      else delete row.project;
+      row.cwd = folder.cwd;
+    }
     const model = modelOf(data.model);
     if (model !== undefined) row.model = model;
     applyRecord(row, record.type.slice("hook.".length), record.ts, data, opts, streaks);
