@@ -1,6 +1,7 @@
 // Settings card for the policy (P2-115): the first three days only watch. The fixed deny list already holds;
 // what would have asked is counted per rule. The human turns the policy on, with one confirm; it never turns
 // itself on.
+import { ruleName } from "../lib/policy-words.ts";
 import { useEffect, useState } from "react";
 import { changePolicy, getPolicy } from "../lib/policy.ts";
 import type { PolicyResult, PolicyView } from "../lib/policy.ts";
@@ -36,7 +37,7 @@ export function PolicyCard({ t }: { t: T }) {
           {w.rules.length > 0 && (
             <table className="mt-3 w-full text-sm">
               <thead><tr className="text-start text-xs text-stone"><th className="py-1 text-start font-normal">{t("policy.rule")}</th><th className="text-end font-normal">{t("policy.counted")}</th><th className="text-end font-normal">{t("policy.denied")}</th></tr></thead>
-              <tbody>{w.rules.map((r) => <tr key={r.rule} className="border-t border-hairline"><td className="py-1 font-mono text-xs">{r.rule}</td><td className="text-end tabular-nums">{r.counted}</td><td className="text-end tabular-nums">{r.denied}</td></tr>)}</tbody>
+              <tbody>{w.rules.map((r) => <tr key={r.rule} className="border-t border-hairline"><td className="py-1" title={r.rule}>{ruleName(r.rule, t)}</td><td className="text-end tabular-nums">{r.counted}</td><td className="text-end tabular-nums">{r.denied}</td></tr>)}</tbody>
             </table>
           )}
           {w.state === "watching" && (
