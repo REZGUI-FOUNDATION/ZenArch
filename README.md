@@ -105,10 +105,10 @@ Everything below is already on the public map, in order. Nothing is hidden for l
 |---|---|---|
 | AI agents | Coding agents, agent companies, the situation report, "needs you", decisions, orders | Built, in preview (phases 1 to 5) |
 | Field and channels | Phone (same web page), Telegram first, webhooks, one inbox, a bots registry | Built, in preview (phase 6) |
-| Chain of command | Multi-level delegation, teams, review gate, receipts, model choice per role | Phase 7 |
-| Headquarters | Second Brain (Markdown memory, graph), tool radar, open plugin registry, ready-made profiles, domain packs | Phase 8 |
-| Life and the physical world | Mail, calendar, voice, then home, cameras, energy, network and vehicles: observe first, then limited actions with your approval | Phase 9 |
-| Scale | Encrypted sync between your devices, single-file binary, many humans with roles, edge nodes | Phase 10 |
+| Chain of command | ZenArch plans and leads (working now), then multi-level delegation, teams, review gate, receipts, model choice per role | Phase 7, in progress |
+| Headquarters | Second Brain (Markdown memory, graph), tool radar, open plugin registry, ready-made profiles, domain packs | Phase 8, in progress |
+| Life and the physical world | Mail, calendar, voice, then home, cameras, energy, network and vehicles: observe first, then limited actions with your approval | Phase 9, in progress |
+| Scale | Encrypted sync between your devices, single-file binary, many humans with roles, edge nodes | Phase 10, in progress |
 | The horizon | Unify your AI, then make it smart, then one gateway to everything, then a human-machine operating layer | Beyond 10 |
 
 **Core rules, open plugins.** The core keeps its rules (native, no keys, no telemetry, the policy engine and the deny list). Everything else is yours to shape: a community plugin can add what we would never build into the core, such as a local model when you have a strong PC, trading tools or a car, and every action it takes still goes through the policy engine. See the [roadmap](ROADMAP.md) and the [entity model](docs/ENTITY-MODEL.md).
