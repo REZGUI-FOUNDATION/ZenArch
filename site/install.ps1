@@ -94,6 +94,8 @@
     Step 'ZenArch in Claude Code'
     $out = zenarch channel --yes --no-admin 2>&1
     if ($LASTEXITCODE -eq 0) { Done 'ZenArch in Claude Code' 'skill and tools added' }
+    # Exit 2: a ZenArch older than this flag (0.2.2 and before). Skipped; nothing else depends on it.
+    elseif ($LASTEXITCODE -eq 2) { Done 'ZenArch in Claude Code' 'skipped: comes with the next ZenArch version' }
     else { Fail 'ZenArch in Claude Code' 'Not added: the cockpit chat still works. Details:'; $out | Out-Host }
   }
 

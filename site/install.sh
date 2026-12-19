@@ -82,8 +82,13 @@ done_step "ZenArch $(zenarch --version 2>/dev/null || echo "$VERSION")" "npm ins
 # Claude Code headless and needs no channel (19/12/2026). Never fatal.
 if command -v claude >/dev/null 2>&1; then
   step "ZenArch in Claude Code"
-  if OUT="$(zenarch channel --yes --no-admin 2>&1)"; then
+  CODE=0
+  OUT="$(zenarch channel --yes --no-admin 2>&1)" || CODE=$?
+  if [ "$CODE" -eq 0 ]; then
     done_step "ZenArch in Claude Code" "skill and tools added"
+  elif [ "$CODE" -eq 2 ]; then
+    # A ZenArch older than this flag (0.2.2 and before). Skipped; nothing else depends on it.
+    done_step "ZenArch in Claude Code" "skipped: comes with the next ZenArch version"
   else
     fail_step "ZenArch in Claude Code" "Not added: the cockpit chat still works. Details:"
     printf '%s\n' "$OUT"
