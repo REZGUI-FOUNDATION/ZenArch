@@ -38,4 +38,18 @@ One line per task of the phase 6 cloud run (`phase-6` in [tasks/runs.md](../../t
 | P6-071 | [#587](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/587) | merged | POST /api/captures/sort (PC and paired phone, source human or human:phone:<id>), GET and POST /api/captures/rules and POST /api/captures/rules/remove (PC only); the capture list carries the suggestion of an unsorted capture; 2 tests |
 | P6-016 | [#588](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/588) | merged | /api/tasks/step/answer on the phone allow-list; the tasks route answers a phone's step as human with id phone:<id> and refuses every other phone request there, reads included (task projects are full paths, kept on the PC as P1-092 does); 1 test |
 | P6-072 | [#589](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/589) | merged | New row from the P6-063 split: GET and POST /api/bots, POST /api/bots/change and /api/bots/remove on 127.0.0.1, human source, audited by the core; 1 test |
-| P6-063 | [TO COMPLETE] | open | Bots section in the Agents tab: name, channel, what it may do, when it asks, highest level, heartbeat from the register; remove asks once more; checked in zenarch demo (English and Arabic, light and dark, 1280 and 390 wide, keyboard, reduced motion); adding or changing a bot from the screen is the new row P6-073; 2 tests |
+| P6-063 | [#590](https://github.com/REZGUI-FOUNDATION/ZenArch/pull/590) | merged | Bots section in the Agents tab: name, channel, what it may do, when it asks, highest level, heartbeat from the register; remove asks once more; checked in zenarch demo (English and Arabic, light and dark, 1280 and 390 wide, keyboard, reduced motion); adding or changing a bot from the screen is the new row P6-073; 2 tests |
+
+## Resumed by the board, 19/12/2026
+The board overrode the hand-off of `tasks/runs.md` (phase 6 moved to the run `desk` on 16/12/2026) for this cloud session: take phase 6 rows that the `desk` run has no open pull request or claim on, and leave what #828 to #836 cover.
+
+What the session found on `main`: four phase 6 rows are not done, and none can be built here.
+- P6-010 and P6-080 are `board` rows that need a real phone.
+- P6-167 waits for the board to see the drawing.
+- P6-138 is in the `day` lane: it needs a real PC and one new person timed without help.
+
+So this session only corrects the P6-063 line above (merged in #590) and stops.
+
+Notes for the board:
+- Pull requests #586 to #590 were opened after the pause of #575 had reached `main`; the session had not read `tasks/runs.md` again before each row.
+- Their descriptions first repeated the text of #583, because the description file was not written each time. All five descriptions were corrected after the merge.
