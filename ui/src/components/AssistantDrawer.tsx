@@ -6,6 +6,7 @@ import type { Sitrep } from "../lib/api.ts";
 import { clock, percent } from "../lib/format.ts";
 import type { Lang, T } from "../lib/i18n.ts";
 import { toAsks } from "../lib/needs.ts";
+import { listOf } from "../lib/plural.ts";
 import { summarize } from "../lib/report.ts";
 import type { Kind, Row } from "../lib/rows.ts";
 import { Badge } from "./CommandMap.tsx";
@@ -13,7 +14,7 @@ import { Mark } from "./Mark.tsx";
 
 interface Props { s: Sitrep; rows: Row[]; t: T; lang: Lang; onClose: () => void }
 
-const names = (rows: Row[], kind: Kind) => rows.filter((r) => r.kind === kind).slice(0, 3).map((r) => r.name).join(", ");
+const names = (rows: Row[], kind: Kind, lang: Lang) => listOf(lang, rows.filter((r) => r.kind === kind).slice(0, 3).map((r) => r.name));
 
 export function AssistantDrawer({ s, rows, t, lang, onClose }: Props) {
   const close = useRef<HTMLButtonElement>(null);
@@ -27,8 +28,8 @@ export function AssistantDrawer({ s, rows, t, lang, onClose }: Props) {
   const asks = toAsks(s);
   const n = (k: Kind) => rows.filter((x) => x.kind === k && !(k === "working" && x.unknown === true)).length; // unknown is never working (P6-152)
   const lines: { kind: Kind; head: string; body: string }[] = [];
-  if (asks.length > 0) lines.push({ kind: "needs", head: t("brief.needs", { n: asks.length }), body: asks.slice(0, 3).map((a) => a.who).join(", ") });
-  if (n("stuck") > 0) lines.push({ kind: "stuck", head: t("brief.stuck", { n: n("stuck") }), body: names(rows, "stuck") });
+  if (asks.length > 0) lines.push({ kind: "needs", head: t("brief.needs", { n: asks.length }), body: listOf(lang, asks.slice(0, 3).map((a) => a.who)) });
+  if (n("stuck") > 0) lines.push({ kind: "stuck", head: t("brief.stuck", { n: n("stuck") }), body: names(rows, "stuck", lang) });
   lines.push({ kind: "working", head: t("brief.working", { n: n("working") }), body: t("brief.since", { time: clock(s.from, lang), c: r.toolCalls, files: r.files, f: r.toolFailures }) });
   if (n("idle") > 0) lines.push({ kind: "idle", head: t("brief.idle", { n: n("idle") }), body: "" });
   const q = s.quota.recorded ? s.quota.fiveHourPct : undefined;
