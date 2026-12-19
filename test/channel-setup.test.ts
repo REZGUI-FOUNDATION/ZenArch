@@ -99,3 +99,22 @@ test("claude missing or failing: exit 1 with the reason; bad flags: exit 2", () 
   assert.match(s.err[0]!, /claude\) was not found/);
   assert.equal(runChannel(["--force"], s.io, s.d), 2);
 });
+
+test("--no-admin: the plugin is installed and no administrator prompt is ever asked (installers, 19/12/2026)", () => {
+  const s = setup();
+  let prompts = 0;
+  s.d.elevate = () => (prompts++, true);
+  assert.equal(runChannel([], s.io, s.d), 0);
+  const planWithAdmin = s.out.join("\n");
+  s.out.length = 0;
+  assert.equal(runChannel(["--no-admin"], s.io, s.d), 0);
+  assert.ok(!s.out.join("\n").includes("admin prompt"), "the plan has no admin step");
+  assert.match(planWithAdmin, /admin prompt/, "without the flag the admin step is planned");
+  assert.equal(runChannel(["--yes", "--no-admin"], s.io, s.d), 0);
+  assert.equal(prompts, 0);
+  assert.ok(s.calls.some((c) => c.join(" ") === "plugin install zenarch@zenarch-local"));
+  assert.equal(existsSync(s.d.managed), false);
+  assert.match(s.out.at(-1)!, /cockpit chat needs nothing more/);
+  assert.equal(runChannel(["--yes", "--yes"], s.io, s.d), 2);
+  assert.equal(runChannel(["--other"], s.io, s.d), 2);
+});

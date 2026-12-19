@@ -5,6 +5,8 @@
 //    (reinstalls when our files changed, so the plugin cache never keeps an old path).
 // 3. Removes a hand-registered user `zenarch` MCP server, which shadows the plugin, after a backup of ~/.claude.json.
 // 4. Allows the channel in Claude Code's managed settings with one admin prompt (merge, backup first; managed.ts).
+// --no-admin skips step 4 (19/12/2026): the cockpit chat runs Claude Code headless and needs no channel, so the
+// installers set up only the plugin (its skill and read-only tools) and never ask for an administrator.
 // Shows the plan first; changes only with --yes. Runs `claude` only for its plugin and mcp management commands,
 // never a session.
 import { spawnSync } from "node:child_process";
@@ -19,7 +21,7 @@ import { version, type Io } from "./main.ts";
 import { marketplaceFiles } from "./plugin-sync.ts";
 import { planManaged, readManaged, runElevated, writeManaged, type ManagedPlan } from "./managed.ts";
 
-const USAGE = "Usage: zenarch channel [--yes]";
+const USAGE = "Usage: zenarch channel [--yes] [--no-admin]";
 type Json = Record<string, unknown>;
 const isObject = (v: unknown): v is Json => typeof v === "object" && v !== null && !Array.isArray(v);
 
@@ -108,21 +110,23 @@ function realDeps(): ChannelDeps {
 }
 
 export function runChannel(args: string[], io: Io, d: ChannelDeps = realDeps()): number {
-  if (args.length > 1 || (args.length === 1 && args[0] !== "--yes")) {
+  const yes = args.includes("--yes");
+  const admin = !args.includes("--no-admin");
+  if (args.some((a) => a !== "--yes" && a !== "--no-admin") || new Set(args).size !== args.length) {
     io.err(USAGE);
     return 2;
   }
   const dir = path.join(d.home, "claude-marketplace");
   const s = channelState(d);
-  const plan = channelPlan(s, dir, d.managed);
-  if ("refused" in s.managed) io.err(`Managed settings ${d.managed}: ${s.managed.refused}. New chats keep the development flag.`);
+  const plan = channelPlan(s, dir, d.managed).filter((step) => admin || !step.startsWith("allow the channel in "));
+  if (admin && "refused" in s.managed) io.err(`Managed settings ${d.managed}: ${s.managed.refused}. New chats keep the development flag.`);
   if (plan.length === 0) {
     io.out("The ZenArch channel plugin is already set up.");
     return 0;
   }
   io.out(`zenarch channel will:\n${plan.map((p) => `  - ${p}`).join("\n")}`);
-  if (args[0] !== "--yes") {
-    io.out("Nothing changed. Run again with --yes: zenarch channel --yes");
+  if (!yes) {
+    io.out(`Nothing changed. Run again with --yes: zenarch channel --yes${admin ? "" : " --no-admin"}`);
     return 0;
   }
   for (const [rel, content] of Object.entries(s.files)) {
@@ -143,6 +147,10 @@ export function runChannel(args: string[], io: Io, d: ChannelDeps = realDeps()):
     const backup = `${file}.zenarch-backup-${d.now().toISOString().replace(/[-:.]/g, "")}`;
     if (existsSync(file)) copyFileSync(file, backup);
     if (!run(`hand-registered zenarch server removed (backup: ${backup})`, ["mcp", "remove", PLUGIN, "-s", "user"])) return 1;
+  }
+  if (!admin) {
+    io.out("Plugin ready: Claude Code sessions have the ZenArch skill and tools. The cockpit chat needs nothing more.");
+    return 0;
   }
   if ("changes" in s.managed && s.managed.changes.length > 0) {
     if (!writeManaged(d.home, d.managed, s.managed.next, d.now(), d.elevate)) {
