@@ -226,7 +226,7 @@ const en = {
   "nav.label": "Sections",
   "level.label": "View level",
   "settings.onPc": "The other settings are on the PC. This phone shows the ones it can use.",
-  "settings.local": "Kept in this browser only. Nothing is sent anywhere.",
+  "settings.local": "General is kept in this browser; the other sections are saved by ZenArch on this computer.",
   "settings.language": "Language",
   "settings.browser": "Browser language",
   "settings.theme": "Theme",
