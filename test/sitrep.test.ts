@@ -71,13 +71,19 @@ describe("buildSitrep", () => {
   test("files edited before the window are not listed", () => {
     assert.deepEqual(buildSitrep([edit(-5, "/x/old.ts"), rec("hook.pre-tool-use", 1)], { from: at(0), to: at(5) }).sessions[0]!.filesChanged, []);
   });
-  test("blocker: API error and silent minutes", () => {
+  test("blocker: API error; a silent session has no blocker and says unknown", () => {
     const records = [rec("hook.user-prompt-submit", 0, {}, "a"), rec("hook.stop-failure", 1, { error: "rate_limit" }, "a"), rec("hook.user-prompt-submit", 0, {}, "b")];
     const s = buildSitrep(records, { from: at(0), to: at(15 * 60 + 30) });
     const by = (id: string) => s.sessions.find((x) => x.session === id)!;
     assert.equal(by("a").blocker, "API error: rate_limit");
-    assert.equal(by("b").blocker, "silent for 15 min");
+    assert.equal(by("b").blocker, undefined);
+    assert.equal(by("b").silence, "unknown");
     assert.equal(by("a").state, "stuck");
+    assert.match(sitrepMarkdown(s), /- b \(proj\): unknown \(no signal for 15 min, no end signal\)/);
+    const later = buildSitrep(records, { from: at(0), to: at(4 * 3600) });
+    assert.equal(later.sessions.find((x) => x.session === "b")!.silence, "probably-closed");
+    assert.match(sitrepMarkdown(later), /probably closed/);
+    assert.doesNotMatch(sitrepMarkdown(later), /stuck/);
   });
   test("API error without an error text is just API error; ended sessions have no blocker", () => {
     const s = buildSitrep([rec("hook.stop-failure", 1), rec("hook.stop-failure", 1, {}, "b"), rec("hook.session-end", 2, {}, "b")], { from: at(0), to: at(5) });

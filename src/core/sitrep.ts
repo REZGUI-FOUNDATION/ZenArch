@@ -21,7 +21,7 @@ import { type SecretWritten, secretLine, secretsWritten } from "./secrets-writte
 import { quotaWarning } from "./budgets.ts";
 import type { NeedsYouItem } from "./needs-you.ts";
 import { foldStatus } from "./status.ts";
-import type { SessionRow, SessionState, StatusOptions } from "./status.ts";
+import type { SessionRow, SessionState, Silence, StatusOptions } from "./status.ts";
 
 export type QuotaCell =
   | { recorded: true; ts: string; fiveHourPct?: number; sevenDayPct?: number; fiveHourResetsAt?: string; sevenDayResetsAt?: string }
@@ -34,6 +34,10 @@ export interface SitrepSession {
   path?: string;
   model?: string;
   state: SessionState;
+  /** No signal and no end signal: `unknown`, or `probably-closed` after 3 hours (status.ts). The state is then "idle". */
+  silence?: Silence;
+  /** The time of the last signal; with `silence`, how long it has been silent. */
+  lastSignal?: string;
   ended: boolean;
   prompts: number;
   toolCalls: number;
@@ -147,12 +151,10 @@ interface Window {
   files: Set<string>;
 }
 
-function blockerOf(row: SessionRow, to: Date): string | undefined {
+function blockerOf(row: SessionRow): string | undefined {
   if (row.ended || row.state !== "stuck") return undefined;
   if (row.stuckReason === "error") return row.error !== undefined ? `API error: ${row.error}` : "API error";
-  if (row.stuckReason === "failures") return "repeated tool failures";
-  const minutes = Math.max(0, Math.floor((to.getTime() - Date.parse(row.lastTs)) / 60_000));
-  return `silent for ${minutes} min`;
+  return row.stuckReason === "failures" ? "repeated tool failures" : undefined;
 }
 
 /** Board answer to issue #47, question 4 (left to us, 13/12/2026): a report covers the time since the
@@ -210,7 +212,8 @@ export function buildSitrep(records: Iterable<JournalRecord>, input: { from: Dat
     if (row.project !== undefined) s.project = row.project;
     if (input.paths === true && row.cwd !== undefined) s.path = row.cwd;
     if (row.model !== undefined) s.model = row.model;
-    const blocker = blockerOf(row, to);
+    if (row.silence !== undefined) Object.assign(s, { silence: row.silence, lastSignal: row.lastTs });
+    const blocker = blockerOf(row);
     if (blocker !== undefined) s.blocker = blocker;
     const ask = needsYouItem(row, to);
     if (ask) s.ask = ask;
@@ -248,9 +251,17 @@ function askLine(item: NeedsYouItem): string {
   return `- ${item.session}${where}: ${item.reason}${tool}, waiting ${minutes(item.waitingMs)} since ${item.since}${message}`;
 }
 
-function sessionLine(s: SitrepSession): string {
+/** The one word of a session's state; a silent one says so and since when, never "stuck". */
+function stateWord(s: SitrepSession, to: string): string {
+  if (s.silence === undefined || s.lastSignal === undefined) return s.state;
+  const ms = Math.max(0, Date.parse(to) - Date.parse(s.lastSignal));
+  const since = ms >= 3_600_000 ? `${Math.floor(ms / 3_600_000)} h` : minutes(ms);
+  return `${s.silence === "unknown" ? "unknown" : "probably closed"} (no signal for ${since}, no end signal)`;
+}
+
+function sessionLine(s: SitrepSession, to: string): string {
   const who = [s.project, s.model].filter((x) => x !== undefined).join(", ");
-  const head = `- ${s.session}${who !== "" ? ` (${who})` : ""}: ${s.state}`;
+  const head = `- ${s.session}${who !== "" ? ` (${who})` : ""}: ${stateWord(s, to)}`;
   const failed = s.toolFailures > 0 ? ` (${s.toolFailures} failed)` : "";
   const parts = [`${s.prompts} prompts`, `${s.toolCalls} tool calls${failed}`];
   if (s.filesChanged.length > 0) parts.push(`files: ${s.filesChanged.join(", ")}`);
@@ -309,10 +320,13 @@ export function sitrepMarkdown(s: Sitrep): string {
   if (s.decisions !== undefined) lines.push("", "## Pending decisions", "", ...s.decisions.map((d) => `- ${d.risk !== undefined ? `${d.risk} ` : ""}${d.tool}${d.project !== undefined ? ` in ${d.project}` : ""}${d.session !== undefined ? ` (${d.session})` : ""}: waiting ${Math.round(d.waitingMs / 1000)} s since ${d.since}`));
   lines.push("", "## Sessions", "");
   const live = s.sessions.filter((x) => !x.ended);
-  const quiet = live.filter((x) => x.state === "idle" && x.prompts === 0 && x.toolCalls === 0 && x.filesChanged.length === 0 && x.ask === undefined);
+  const quiet = live.filter((x) => x.state === "idle" && x.prompts === 0 && x.toolCalls === 0 && x.filesChanged.length === 0 && x.ask === undefined && x.silence !== "unknown");
+  const closed = quiet.filter((x) => x.silence === "probably-closed");
+  const idle = quiet.length - closed.length;
   const shown = live.filter((x) => !quiet.includes(x));
-  for (const x of shown) lines.push(sessionLine(x));
-  if (quiet.length > 0) lines.push(`- ${quiet.length} idle ${quiet.length === 1 ? "session" : "sessions"}`);
+  for (const x of shown) lines.push(sessionLine(x, s.to));
+  if (idle > 0) lines.push(`- ${idle} idle ${idle === 1 ? "session" : "sessions"}`);
+  if (closed.length > 0) lines.push(`- ${closed.length} probably closed ${closed.length === 1 ? "session" : "sessions"} (no signal for 3 h or more, no end signal)`);
   if (live.length === 0) lines.push("No sessions.");
   if (s.agents.length > 0) lines.push("", "## Agent companies", "", ...s.agents.flatMap((c) => companyLines(c, new Date(s.to))));
   if (s.autoRuns.length > 0) lines.push("", "## Auto runs", "", ...s.autoRuns.map((r) => `- ${r.by}${r.task !== undefined ? ` on ${r.task}` : ""}: since ${r.startedAt}, counts until ${r.until} without an end`));

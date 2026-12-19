@@ -1,6 +1,6 @@
 // The agent register (P3-027, P3-028): heartbeat and queue length per agent, read from GET /api/agents. Pure.
 /** `unknown`: no end signal and silence past the quiet limit (P6-152); `gone` only with an end signal. */
-export type Heartbeat = "live" | "quiet" | "unknown" | "gone";
+export type Heartbeat = "live" | "quiet" | "unknown" | "probably-closed" | "gone";
 import type { Protection } from "./protection.ts";
 /** The facts of an agent's finished tasks (P6-153), as the server counts them. Never a grade. */
 export interface Reliability { finished: number; verified: number; claimedOnly: number; sentBacks: number; stops: number; avgMinutes?: number; scored: boolean }

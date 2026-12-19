@@ -1,7 +1,7 @@
 // Chaos test (task P4-055, design docs/design/P4-008-chaos.md): a session killed without its end hook.
 // The hook lines go through the real sensor into a temp journal. The session never shows "working"
-// forever: after the stale time (10 minutes, board answer on issue #47) it becomes "stuck: silent",
-// which brings it to the human. It does not turn idle: a silent session may be hung, so it asks for a look.
+// forever: after the stale time (10 minutes, board answer on issue #47) it is "unknown", and after 3 hours with no
+// signal "probably closed" (board 18/12/2026, audit 2.5). Silence is not a block, so it is never "stuck".
 import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -18,7 +18,7 @@ const hook = (home: string, event: string, at: number, extra: Record<string, unk
   record(home, buildEvent(JSON.stringify({ hook_event_name: event, session_id: "killed", cwd: "/work/site", ...extra }), false), new Date(at));
 
 describe("a session killed without its end hook (P4-055, milestone M4-H)", () => {
-  it("is working, then stuck: silent after the stale time, never working forever", () => {
+  it("is working, then unknown after the stale time, then probably closed; never working or stuck forever", () => {
     const home = mkdtempSync(path.join(tmpdir(), "zen-killed-"));
     hook(home, "SessionStart", T0);
     hook(home, "UserPromptSubmit", T0 + 1000, { prompt: "build it" });
@@ -30,10 +30,12 @@ describe("a session killed without its end hook (P4-055, milestone M4-H)", () =>
     };
     assert.equal(at(60_000).state, "working");
     const stale = DEFAULT_STATUS_OPTIONS.staleMs;
-    for (const later of [stale + 2001, 6 * 3_600_000]) {
-      const row = at(later);
-      assert.equal(row.state, "stuck");
-      assert.match(row.blocker ?? "", /^silent for \d+ min$/);
-    }
+    const unknown = at(stale + 2001);
+    assert.equal(unknown.state, "idle", "not counted as working");
+    assert.equal(unknown.silence, "unknown");
+    assert.equal(unknown.blocker, undefined, "silence is not a block");
+    const closed = at(6 * 3_600_000);
+    assert.equal(closed.silence, "probably-closed");
+    assert.equal(closed.state, "idle");
   });
 });
