@@ -18,10 +18,18 @@ export interface Company { id: string; name?: string; status?: string }
  * The statuses are Paperclip's ISSUE_STATUSES without the closed ones (done, cancelled), as normalize.ts counts them.
  */
 export const OPEN_ISSUES_QUERY = "?status=backlog,todo,in_progress,in_review,blocked&view=index&limit=1000";
+/**
+ * The done issues, for the track record of each agent (audit 18/12/2026). Read only, at most once in DONE_REFRESH_MS:
+ * on the board's PC 354 done issues were about 500 KB in 0.18 s (19/12/2026), too much for every 30 s poll. Only the
+ * assignee of each is kept. More than 1000 done issues count as 1000 (one page).
+ */
+export const DONE_ISSUES_QUERY = "?status=done&view=index&limit=1000";
+export const DONE_REFRESH_MS = 10 * 60_000;
 
 export class PaperclipClient {
   readonly base: URL;
   readonly timeoutMs: number;
+  readonly #done = new Map<string, { at: number; issues: unknown }>();
 
   constructor(baseUrl = DEFAULT_BASE_URL, timeoutMs = 15_000) {
     this.base = new URL(baseUrl);
@@ -47,6 +55,21 @@ export class PaperclipClient {
     }
   }
 
+  /** The done issues of a company, read again after DONE_REFRESH_MS. A failure keeps the last list, or gives none:
+   *  the track record is not worth a failed snapshot. */
+  async doneIssues(companyPath: string, now: number = Date.now()): Promise<unknown> {
+    const last = this.#done.get(companyPath);
+    if (last !== undefined && now - last.at < DONE_REFRESH_MS) return last.issues;
+    try {
+      const issues = await this.get(`${companyPath}/issues${DONE_ISSUES_QUERY}`);
+      this.#done.set(companyPath, { at: now, issues });
+      return issues;
+    } catch {
+      // silent: the done counts only feed the track record; the snapshot goes on with the last counts or none
+      return last?.issues;
+    }
+  }
+
   /** Companies by id and name only; archived or deleted ones are left out. */
   async companies(): Promise<Company[]> {
     const list = await this.get("/companies");
@@ -64,7 +87,7 @@ export class PaperclipClient {
   /** One snapshot of a company: agents, open issues, live runs and pending approvals. */
   async snapshot(company: Company): Promise<AgentSnapshot> {
     const c = `/companies/${encodeURIComponent(company.id)}`;
-    const [agents, issues, runs, approvals] = await Promise.all([this.get(`${c}/agents`), this.openIssues(c), this.get(`${c}/live-runs`), this.get(`${c}/approvals`)]);
-    return toSnapshot(company, agents, issues, runs, approvals);
+    const [agents, issues, runs, approvals, done] = await Promise.all([this.get(`${c}/agents`), this.openIssues(c), this.get(`${c}/live-runs`), this.get(`${c}/approvals`), this.doneIssues(c)]);
+    return toSnapshot(company, agents, issues, runs, approvals, done);
   }
 }

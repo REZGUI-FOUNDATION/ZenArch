@@ -70,3 +70,12 @@ test("a secret in an agent's free text never reaches the snapshot", () => {
   assert.equal(text.includes(token), false);
   assert.match(text, /REDACTED:github-token/);
 });
+
+test("done issues count per agent only when they were read; their text never reaches the snapshot", () => {
+  const agents = [{ id: "a", name: "A", status: "idle" }, { id: "b", name: "B", status: "idle" }];
+  const done = [{ id: "d1", status: "done", assigneeAgentId: "a", title: "secret plan", description: "x" }, { id: "d2", status: "done", assigneeAgentId: "a" }, { id: "d3", status: "cancelled", assigneeAgentId: "b" }, { id: "d4", status: "done" }];
+  const snap = toSnapshot({ id: "c" }, agents, [], [], [], done);
+  assert.deepEqual(snap.agents.map((x) => x.doneIssues), [2, 0]);
+  assert.equal(JSON.stringify(snap).includes("secret plan"), false);
+  assert.equal("doneIssues" in toSnapshot({ id: "c" }, agents, [], [], []).agents[0]!, false, "not read: no count, never zero");
+});

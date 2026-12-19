@@ -6,7 +6,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { Journal } from "../src/core/journal.ts";
 import { createTask } from "../src/core/tasks.ts";
-import { agentsRoute, registerView } from "../src/server/agents-route.ts";
+import { agentsRoute, doneSteps, orchestratorDone, registerView } from "../src/server/agents-route.ts";
 import { startServer } from "../src/server/http.ts";
 
 function get(port: number, p: string, method = "GET"): Promise<{ status: number; body: string }> {
@@ -68,10 +68,23 @@ test("the register view carries each row's reliability facts and the facts by ro
     assert.ok(a1, "the company agent is in the register");
     assert.equal(a1.role, "Engineer");
     assert.equal(a1.free, true);
-    assert.deepEqual(a1.reliability, { finished: 0, verified: 0, claimedOnly: 0, sentBacks: 0, stops: 0, scored: false });
+    assert.deepEqual(a1.reliability, { finished: 0, verified: 0, claimedOnly: 0, sentBacks: 0, stops: 0, planSteps: 0, orchestratorDone: 0, scored: false });
     assert.equal(view.roles.length, 1, "Engineer and engineer are one role");
     assert.equal(view.roles[0]!.agents, 2);
   } finally {
     rmSync(home, { recursive: true, force: true });
   }
+});
+
+test("the track record reads done plan steps with their proof, and the done issues of the latest company snapshot", () => {
+  const proof = { files: [{ path: "a.ts", exists: true }], commands: [] };
+  const receipt = (id: string, p: typeof proof) => ({ id, task: "t", action: "task.report", askedBy: { kind: "agent" as const }, ran: { kind: "k", target: "t" }, proof: p, effect: "", undo: "none", at: "2026-12-18T09:00:00.000Z" });
+  const step = (id: string, state: string, extra: Record<string, unknown> = {}) => ({ id, title: id, action: { kind: "k", target: "t" }, compensation: { kind: "none" as const, effect: "" }, state, ...extra });
+  const ops = [
+    { id: "o1", title: "p", planned: true, state: "running", createdBy: { kind: "human" as const }, created: "x", updated: "x", steps: [step("s1", "done", { agent: "agent:co/a", task: "t1", receipt: "r1" }), step("s2", "done", { task: "t2", receipt: "r2" }), step("s3", "running", { agent: "agent:co/a" })] },
+    { id: "o2", title: "by hand", state: "done", createdBy: { kind: "human" as const }, created: "x", updated: "x", steps: [step("s1", "done")] },
+  ];
+  assert.deepEqual(doneSteps(ops as never, [receipt("r1", proof), receipt("r2", { files: [], commands: [] })] as never), [{ agent: "agent:co/a", task: "t1", proof: true }, { task: "t2", proof: false }]);
+  const companies = [{ source: "paperclip", seenAt: "x", company: "co", pendingApprovals: 0, agents: [{ agent: "a", doneIssues: 3 }, { agent: "b", doneIssues: 0 }, { agent: "c" }] }];
+  assert.deepEqual([...orchestratorDone(companies as never)], [["agent:co/a", 3]]);
 });

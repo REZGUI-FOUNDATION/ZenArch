@@ -1,0 +1,1 @@
+The track record of each agent now counts done plan steps (with their proof) and the done issues of an agent company assigned to the agent (always as a claim, never as proof), so it is no longer zero for everyone. The Paperclip adapter reads the done issues at most once in ten minutes, GET only. (thanks @reztahardz)
