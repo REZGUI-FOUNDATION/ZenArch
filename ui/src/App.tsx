@@ -154,7 +154,7 @@ function Cockpit({ live }: { live: Live }) {
         {screen !== "settings" && <ProblemNotice problems={live.problems} t={t} lang={lang} onList={live.onProblems} />}
         {jump && <JumpBox tabs={tabs} rows={rows} t={t} onClose={() => setJump(false)} />}
         {help && <ShortcutsHelp t={t} onClose={() => setHelp(false)} />}
-        <main className="mx-auto max-w-[1600px] px-4 sm:px-6">
+        <main className="mx-auto max-w-[1600px] px-4 pb-[calc(var(--bar)+6rem)] sm:px-6">
           {/* P6-146: the first picture has not come yet; the tabs that read it would be blank. */}
           {!s && live.status !== "denied" && NEEDS_PICTURE.includes(screen) && <WaitingMark block size={72} label={t("wait.app")} what={t("wait.app.slow")} late={t("wait.late")} className="min-h-[50vh]" />}
           {phone && screen === "more" && <PanelBoundary panel="more" t={t}><PhoneMore tabs={tabs} counts={{ sessions, agents: rows.length - sessions }} prefs={prefs} set={setPrefs} onJump={() => setJump(true)} paired={paired} t={t} /></PanelBoundary>}

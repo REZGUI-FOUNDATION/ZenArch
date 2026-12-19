@@ -17,7 +17,9 @@ import { ConnState, RetryButton } from "./LinkState.tsx";
 import { Missions } from "./Missions.tsx";
 import { ConnectRepoLine } from "./ConnectRepoLine.tsx";
 import { RecordFacts, RoleRecords } from "./RecordFacts.tsx";
+import { ColumnsToggle } from "./ColumnsToggle.tsx";
 import { Shape, Status } from "./Status.tsx";
+import { useState } from "react";
 
 const kindOf = (a: AgentRow) => (a.needsYou ? "needs" : a.state);
 
@@ -35,12 +37,13 @@ function Lost({ part, name, since, live, t }: { part: string; name: string; sinc
 /** A paired phone gets no health and has no route to ask again, so it shows the state alone. */
 export function Agents({ s, t, lang, live: link, pc }: { s: Sitrep; t: T; lang: Lang; live: Pick<Live, "health" | "onHealth">; /** The wide page on the PC: only there a lead is named (P6-124). */ pc: boolean }) {
   const n = (x: number) => count(x, lang);
+  const [all, setAll] = useState(false);
   const version = usePace(s.to);
   const { rows: register, roles } = useRegisterView(version);
   const leads = pc ? [...register.values()].filter((r) => r.kind === "session" && r.mayLead && !r.ended) : [];
   return (
-    <section aria-labelledby="agents-title" className="py-6">
-      <h1 id="agents-title" className="text-2xl font-semibold">{t("tab.agents")}</h1>
+    <section aria-labelledby="agents-title" className="fit-table py-6" data-all={all ? "true" : undefined}>
+      <div className="flex flex-wrap items-baseline gap-4"><h1 id="agents-title" className="text-2xl font-semibold">{t("tab.agents")}</h1>{s.agents.length > 0 && <ColumnsToggle on={all} onChange={setAll} t={t} />}</div>
       {leads.length > 0 && (
         <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">{t("lead.sessions")}
           {leads.map((r) => <span key={r.id} className="inline-flex items-center gap-1.5"><a href="#sessions" className="underline underline-offset-2 hover:text-torii"><bdi>{r.project ?? r.id.slice(8, 16)}</bdi></a><LeadWord t={t} /></span>)}
@@ -59,7 +62,7 @@ export function Agents({ s, t, lang, live: link, pc }: { s: Sitrep; t: T; lang: 
               {c.pendingApprovals > 0 && <span className="ms-auto text-sm"><Status kind="needs" word={c.pendingApprovals === 1 ? t("reason.approvalsOne") : t("reason.approvals", { n: n(c.pendingApprovals) })} /></span>}
             </h2>
             <div className="relative mt-2 overflow-x-auto rounded-lg border border-hairline">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm" data-cols="agents">
                 <thead className="border-b border-hairline bg-raised">
                   <tr>{(["col.status", "col.agent", "col.role", "col.native", "col.issues", "col.runs", "col.queue", "col.heartbeat", "record.col", "col.error"] as Key[]).map((k) => <th key={k} scope="col" className={`${th} ${NUM.has(k) || k === "col.queue" ? "text-end" : "text-start"}`}>{t(k)}</th>)}</tr>
                 </thead>

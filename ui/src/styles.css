@@ -222,3 +222,18 @@ body { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
   .work-line { transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1), transform 200ms cubic-bezier(0.23, 1, 0.32, 1); @starting-style { opacity: 0; transform: translateY(2px); } }
   @media (prefers-reduced-motion: reduce) { .work-line { @starting-style { transform: none; } } }
 }
+
+/* P6-163: the Sessions and Agents tables in a narrow page (1366 px with the chat open, or 800 px). The page section is a
+   size container; under 62rem of its own width the columns a person reads least fold away, and "All columns" brings them
+   back with a sideways scroll. A model name stays on one line and the track record keeps a readable width. No motion. */
+@layer components {
+  .fit-table { container-type: inline-size; }
+  .fit-table [data-cols="sessions"] td:nth-child(4) { white-space: nowrap; }
+  .fit-table [data-cols="agents"] td:nth-child(9) { min-width: 13rem; }
+  .fit-table [data-cols="agents"] td:nth-child(8) { white-space: nowrap; }
+  @container (width < 62rem) {
+    .fit-table:not([data-all="true"]) [data-cols="sessions"] :is(th, td):is(:nth-child(5), :nth-child(6), :nth-child(7), :nth-child(8), :nth-child(10)) { display: none; }
+    .fit-table:not([data-all="true"]) [data-cols="agents"] :is(th, td):is(:nth-child(4), :nth-child(5), :nth-child(6), :nth-child(7), :nth-child(10)) { display: none; }
+  }
+  @container (width >= 62rem) { .fit-table .cols-toggle { display: none; } }
+}

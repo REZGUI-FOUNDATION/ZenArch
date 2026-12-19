@@ -14,6 +14,7 @@ import type { Said } from "./LeadMark.tsx";
 import { SessionLocks } from "./SessionLocks.tsx";
 import { SessionTools } from "./SessionTools.tsx";
 import { ProtectionBadge } from "./ProtectionBadge.tsx";
+import { ColumnsToggle } from "./ColumnsToggle.tsx";
 import { Status } from "./Status.tsx";
 import { ReplayButton } from "./Timeline.tsx";
 
@@ -44,13 +45,14 @@ export function Sessions({ s, t, lang, pins, pc }: { s: Sitrep; t: T; lang: Lang
   const register = useRegister(`${version}:${marks}`);
   const isLead = (x: SitrepSession) => pc && register.get(sessionId(x.session))?.mayLead === true;
   const [ended, setEnded] = useState(false);
+  const [all_, setAll] = useState(false);
   const beatOf = (x: SitrepSession) => (x.ended ? "gone" : (register.get(sessionId(x.session))?.heartbeat ?? "live"));
   // A session that waits for you stays first; then live, quiet, unknown and gone rows, each by state.
   const all = pinFirst([...s.sessions].sort((a, b) => Number(kindOf(a) !== "needs") - Number(kindOf(b) !== "needs") || BEAT[beatOf(a)] - BEAT[beatOf(b)] || RANK[kindOf(a)] - RANK[kindOf(b)] || b.toolCalls - a.toolCalls), pins.pinned, (x) => x.session);
   const list = ended ? all : all.filter((x) => !x.ended);
   const n = (x: number) => count(x, lang);
   return (
-    <section aria-labelledby="sessions-title" className="py-6">
+    <section aria-labelledby="sessions-title" className="fit-table py-6" data-all={all_ ? "true" : undefined}>
       <div className="flex flex-wrap items-baseline gap-4">
         <h1 id="sessions-title" ref={title} tabIndex={-1} className="scroll-mt-28 text-2xl font-semibold">{t("tab.sessions")}</h1>
         <p className="text-sm text-stone">{t("sessions.count", { n: n(list.length) })}</p>
@@ -58,10 +60,11 @@ export function Sessions({ s, t, lang, pins, pc }: { s: Sitrep; t: T; lang: Lang
           <input type="checkbox" checked={ended} onChange={(e) => setEnded(e.target.checked)} className="size-4 accent-ink" />
           {t("sessions.showEnded")}
         </label>
+        <ColumnsToggle on={all_} onChange={setAll} t={t} />
       </div>
       {pc && <p role={said?.bad === true ? "alert" : "status"} className={`mt-2 text-sm empty:hidden ${said?.bad === true ? "text-torii" : ""}`}>{said?.text ?? (where ? t(list.some((x) => !x.ended) ? "lead.where" : "lead.whereNone") : "")}</p>}
       <div className="relative mt-4 overflow-x-auto rounded-lg border border-hairline">
-        <table className="w-full text-sm">
+        <table className="w-full text-sm" data-cols="sessions">
           <thead className="border-b border-hairline bg-raised">
             <tr>{(["col.status", "col.project", "col.session", "col.model", "col.prompts", "col.tools", "col.failed", "col.files", "col.blocker", "col.cost"] as Key[]).map((k) => <th key={k} scope="col" className={`${th} ${NUM.has(k) ? "text-end" : "text-start"}`}>{t(k)}</th>)}<th scope="col" className={th}><span className="sr-only">{t("pins.title")}</span></th></tr>
           </thead>
@@ -70,7 +73,7 @@ export function Sessions({ s, t, lang, pins, pc }: { s: Sitrep; t: T; lang: Lang
               const kind = kindOf(x);
               return (
                 <tr key={x.session}>
-                  <td className={`${td} text-stone`}><Status kind={kind} word={t(`state.${kind}`)} />{!x.ended && kind !== "needs" && register.get(sessionId(x.session))?.heartbeat === "unknown" && <div className="text-xs" title={t("beat.unknownWhy")}>{unknownWord(register.get(sessionId(x.session))?.lastSignal, Date.parse(s.to), lang, t)}</div>}{!x.ended && <div><ProtectionBadge p={register.get(sessionId(x.session))?.protection} name={x.project ?? x.session.slice(0, 8)} t={t} className="-ms-1.5" /></div>}</td>
+                  <td className={`${td} text-stone`}><Status kind={kind} word={t(`state.${kind}`)} />{!x.ended && register.get(sessionId(x.session))?.heartbeat === "probably-closed" && <div className="max-w-56 text-xs">{t("beat.probablyClosedWhy")}</div>}{!x.ended && kind !== "needs" && register.get(sessionId(x.session))?.heartbeat === "unknown" && <div className="text-xs" title={t("beat.unknownWhy")}>{unknownWord(register.get(sessionId(x.session))?.lastSignal, Date.parse(s.to), lang, t)}</div>}{!x.ended && <div><ProtectionBadge p={register.get(sessionId(x.session))?.protection} name={x.project ?? x.session.slice(0, 8)} t={t} className="-ms-1.5" /></div>}</td>
                   <td className={`${td} font-semibold`}><bdi>{x.project ?? t("notRecorded")}</bdi>{isLead(x) && <> <LeadWord t={t} /></>}</td>
                   <td className={`${td} font-mono text-xs text-stone`}><bdi>{x.session.slice(0, 8)}</bdi>
                     {/* At the start of the row: the end of it lies outside a 1024 px window. */}

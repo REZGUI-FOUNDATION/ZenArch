@@ -50,6 +50,8 @@ export function TopBar({ tabs, tab, level, onLevel, link, health, needs, onJump,
       <p className="flex items-center gap-2 rounded-full border border-hairline bg-raised px-3 py-1.5 text-sm"><LinkWord link={link} t={t} /></p>
       {pill && <ModelPill t={t} assistant={assistant} watch={watch} />}
       <ModeSwitch t={t} />
+      {/* Stop, the bell and the theme move as one group: a narrow bar never leaves one round button alone on a line. */}
+      <div className="flex shrink-0 items-center gap-2">
       <StopButton t={t} />
       <a href={tabs.includes("needs") ? "#needs" : "#command"} aria-label={needs > 0 ? t("needs.count", { n: needs }) : t("bell.none")} title={needs > 0 ? t("needs.count", { n: needs }) : t("bell.none")}
         className="relative grid size-9 place-items-center rounded-full border border-hairline bg-raised text-stone transition-colors hover:text-ink">
@@ -60,6 +62,7 @@ export function TopBar({ tabs, tab, level, onLevel, link, health, needs, onJump,
         className="grid size-9 place-items-center rounded-full border border-hairline bg-raised text-stone transition-colors hover:text-ink active:scale-[0.97]">
         {dark ? <Sun size={16} strokeWidth={1.75} aria-hidden /> : <Moon size={16} strokeWidth={1.75} aria-hidden />}
       </button>
+      </div>
       <nav aria-label={t("nav.label")} className="order-last -mx-1 flex w-full gap-1 overflow-x-auto lg:hidden">
         {tabs.map((id) => {
           const Icon = TAB_ICON[id];
