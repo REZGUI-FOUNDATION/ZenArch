@@ -104,7 +104,7 @@ export const planAr: Record<keyof typeof planEn, string> = {
   "plan.recipes": "أو ابدأ من وصفة",
   "plan.recipe.on": "الوصفة: {name}. اضغط مرة أخرى لإسقاطها.",
   "plan.recipe.none": "لا يُسأل أي نموذج: الوصفة هي الخطة.",
-  "plan.godmode": "وضع godmode مفعّل: الخطة المقبولة تبدأ فوراً.",
+  "plan.godmode": "الوضع المطلق مفعّل: الخطة المقبولة تبدأ فورًا.",
   "plan.connect": "اربط نموذجاً",
   "plan.err.ZEN-PLAN-01": "لم يعطِ النموذج خطة صالحة. لم يبدأ شيء. حاول مرة أخرى أو اختر وصفة.",
   "plan.err.no-model": "لا يوجد نموذج مربوط، فلا يستطيع ZenArch كتابة خطة. اربط نموذجاً أو اختر وصفة.",
