@@ -13,7 +13,7 @@ import { startServer } from "../src/server/http.ts";
 import { PHONE_COOKIE, phoneHost, startPhoneListener } from "../src/server/phone-listener.ts";
 import { phoneRoutes } from "../src/server/serve.ts";
 import { createStream } from "../src/server/sse.ts";
-import { offStream, parseControl, parseControlText } from "../ui/src/lib/control.ts";
+import { controlShown, offStream, parseControl, parseControlText } from "../ui/src/lib/control.ts";
 import { INITIAL, reduce } from "../ui/src/lib/stream.ts";
 import type { LiveEvent } from "../ui/src/lib/stream.ts";
 
@@ -137,4 +137,12 @@ describe("what the page knows (P6-123)", () => {
     assert.deepEqual(offStream({}, { halted: false, resumeOnPc: true }), { resumeOnPc: true });
     assert.deepEqual(run(open, { type: "control", control: { halted: false, resumeOnPc: true } }, lost, read(true)), { halted: true, resumeOnPc: true });
   });
+});
+
+it("the first seconds of a page show a placeholder, never \"not known\" (audit section 3)", () => {
+  assert.equal(controlShown(undefined, true, "godmode"), "loading");
+  assert.equal(controlShown({}, true, "halted"), "loading", "the page waits for its first stream: nothing was lost");
+  assert.equal(controlShown({}, false, "halted"), "unknown", "after a loss the screen says not known");
+  assert.equal(controlShown({ halted: false, godmode: true }, true, "godmode"), "known");
+  assert.equal(controlShown({ halted: true }, false, "halted"), "known");
 });

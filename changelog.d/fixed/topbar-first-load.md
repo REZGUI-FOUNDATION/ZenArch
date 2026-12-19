@@ -1,0 +1,1 @@
+In the first seconds after the page opens, the top bar shows a quiet placeholder for godmode and no "state not known" on Stop everything, which still works; "not known" stays for a lost connection. (thanks @reztahardz)

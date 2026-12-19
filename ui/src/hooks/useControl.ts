@@ -6,6 +6,8 @@ import type { Control } from "../lib/control.ts";
 export interface ControlSource {
   /** Undefined only in the first moment of the page. */
   control: Control | undefined;
+  /** The first connection of the page is still opening: say "loading", not "not known". */
+  firstLoad?: boolean;
   /** The server's own answer to a button of this page: shown at once, before the stream repeats it. */
   onAnswer(answer: Control): void;
 }
