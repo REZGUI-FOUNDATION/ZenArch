@@ -1,0 +1,1 @@
+The audit log and the replay timeline say what happened in a plain sentence ("Claude answered in the chat") and who did it ("You" for board and human:board), in English and Arabic; the raw code, number and target sit under "Details" (thanks @reztahardz)

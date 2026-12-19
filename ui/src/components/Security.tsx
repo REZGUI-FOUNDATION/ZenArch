@@ -1,5 +1,6 @@
 // Security & audit (viewer): how this server is locked down, and the audit log with its chain check.
 import { useEffect, useState } from "react";
+import { auditWhat, auditWho } from "../lib/audit-words.ts";
 import { clock, count } from "../lib/format.ts";
 import type { Key, Lang, T } from "../lib/i18n.ts";
 import { readOffered } from "../lib/offered.ts";
@@ -44,16 +45,25 @@ export function Security({ t, lang, version }: { t: T; lang: Lang; version: stri
             <div className="relative mt-3 overflow-x-auto rounded-lg border border-hairline">
               <table className="w-full text-sm">
                 <thead className="border-b border-hairline bg-raised">
-                  <tr>{(["col.seq", "col.time", "col.actor", "col.action", "col.target"] as Key[]).map((k) => <th key={k} scope="col" className={`${th} text-start`}>{t(k)}</th>)}</tr>
+                  <tr>{(["col.time", "col.actor", "col.action", "audit.details"] as Key[]).map((k) => <th key={k} scope="col" className={`${th} text-start`}>{t(k)}</th>)}</tr>
                 </thead>
                 <tbody className="divide-y divide-hairline">
                   {view.entries.map((e) => (
                     <tr key={e.seq}>
-                      <td className={`${td} tabular-nums text-stone`}>{e.seq}</td>
-                      <td className={td}>{clock(e.ts, lang)}</td>
-                      <td className={td}><bdi>{e.actor}</bdi></td>
-                      <td className={`${td} font-mono text-xs`}><bdi>{e.action}</bdi></td>
-                      <td className={`${td} font-mono text-xs text-stone`}><bdi>{e.target ?? ""}</bdi></td>
+                      <td className={`${td} whitespace-nowrap tabular-nums`}>{clock(e.ts, lang)}</td>
+                      <td className={td}><bdi>{auditWho(e.actor, t)}</bdi></td>
+                      <td className={td}>{auditWhat(e.action, t)}</td>
+                      <td className={`${td} text-xs text-stone`}>
+                        <details>
+                          <summary className="cursor-pointer select-none hover:text-ink">{t("audit.details")}</summary>
+                          <dl className="mt-1 grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-0.5">
+                            <dt>{t("col.seq")}</dt><dd className="tabular-nums">{e.seq}</dd>
+                            <dt>{t("col.actor")}</dt><dd className="font-mono break-all"><bdi dir="ltr">{e.actor}</bdi></dd>
+                            <dt>{t("audit.code")}</dt><dd className="font-mono break-all"><bdi dir="ltr">{e.action}</bdi></dd>
+                            {e.target !== undefined && <><dt>{t("audit.target")}</dt><dd className="font-mono break-all"><bdi dir="ltr">{e.target}</bdi></dd></>}
+                          </dl>
+                        </details>
+                      </td>
                     </tr>
                   ))}
                 </tbody>

@@ -5,6 +5,7 @@ import type { LucideIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
+import { auditWhat } from "../lib/audit-words.ts";
 import { localeOf } from "../lib/i18n.ts";
 import type { Lang, T } from "../lib/i18n.ts";
 import { counts, dayMarks, FILTERS, fetchTimeline, keeps, whatOf } from "../lib/timeline.ts";
@@ -29,8 +30,7 @@ function Row({ e, t, lang, day }: { e: Entry; t: T; lang: Lang; day: boolean }) 
         <time dateTime={e.at} dir="ltr" className="pt-0.5 text-end text-xs tabular-nums text-stone">{new Intl.DateTimeFormat(localeOf(lang), { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).format(when)}</time>
         <Icon size={16} aria-hidden className={`mt-0.5 ${e.ok === false || e.kind === "problem" ? "text-ochre" : "text-stone"}`} />
         <div className="min-w-0">
-          <p className="text-sm"><span className="font-semibold">{t(`tl.what.${what}`)}</span><span className="sr-only"> ({t(`tl.kind.${e.kind}`)})</span> <span className="text-xs text-stone">{who ?? <bdi>{e.who}</bdi>}</span></p>
-          {what === "other" && <p className="mt-0.5 break-words font-mono text-xs text-stone"><bdi dir="ltr">{e.what}</bdi></p>}
+          <p className="text-sm"><span className="font-semibold" title={what === "other" ? e.what : undefined}>{what === "other" ? auditWhat(e.what, t) : t(`tl.what.${what}`)}</span><span className="sr-only"> ({t(`tl.kind.${e.kind}`)})</span> <span className="text-xs text-stone">{who ?? <bdi>{e.who}</bdi>}</span></p>
           {text !== "" && <p className={`mt-0.5 break-words text-sm text-stone ${mono ? "font-mono text-xs" : ""}`}><bdi dir={mono ? "ltr" : "auto"}>{text}</bdi></p>}
         </div>
       </li>
