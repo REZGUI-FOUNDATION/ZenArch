@@ -63,3 +63,6 @@ export const newPairCode = (doFetch?: typeof fetch) =>
     return typeof o["code"] === "string" && typeof o["expires"] === "string" ? { code: o["code"], expires: o["expires"] } : undefined;
   }, doFetch);
 export const revokePhone = (id: string, doFetch?: typeof fetch) => call("/api/phone/revoke", post({ id, confirm: true }), (b) => (typeof b === "object" && b !== null && "phone" in b ? true : undefined), doFetch);
+
+/** docs/phone.md, "What needs HTTPS": the steps, with what works without it (P6-163). */
+export const TLS_HOW = "https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/docs/phone.md#what-needs-https";

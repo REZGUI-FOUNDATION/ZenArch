@@ -2,7 +2,7 @@
 // the human on the PC. The server reads the files to check that they work together; only the paths come back here.
 import { useState } from "react";
 import type { T } from "../lib/i18n.ts";
-import { setPhoneTls } from "../lib/phone.ts";
+import { setPhoneTls, TLS_HOW } from "../lib/phone.ts";
 import type { PhoneResult, PhoneView } from "../lib/phone.ts";
 import { whyWords } from "../lib/why.ts";
 
@@ -27,7 +27,9 @@ export function PhoneTls({ view, onSaved, t }: { view: PhoneView; onSaved: (v: P
   };
   return (
     <details className="mt-4">
-      <summary className="cursor-pointer py-1 text-sm font-semibold">{t("phone.tls.title")} <span className="font-normal text-stone">{t(saved ? "phone.tls.set" : "phone.tls.unset")}</span></summary>
+      <summary className="cursor-pointer py-1 text-sm font-semibold">{t("phone.tls.title")} <span className="font-normal text-stone">{t(saved ? "phone.tls.set" : "phone.tls.unset")}</span>
+        {!saved && <span className="mt-0.5 block text-xs font-normal text-stone">{t("phone.tls.only")} <a href={TLS_HOW} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-ink">{t("phone.tls.how")}</a></span>}
+      </summary>
       <form className="mt-2 flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); void run({ cert, key }); }}>
         <p className="text-sm text-stone">{t("phone.tls.what")}</p>
         <label className="flex flex-col gap-1 text-sm">{t("phone.tls.cert")}<input type="text" dir="ltr" required autoComplete="off" spellCheck={false} maxLength={1000} value={cert} onChange={(e) => setCert(e.target.value)} className={field} /></label>
