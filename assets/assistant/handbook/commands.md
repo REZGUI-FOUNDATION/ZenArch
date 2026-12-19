@@ -19,7 +19,7 @@ Stop the background server and start it again (same port, no new tab). Type `zen
 Show what is wrong and what ZenArch would do; --yes repairs, --json prints JSON. Type `zenarch repair`.
 
 ## zenarch channel
-Set up the Claude Code channel plugin for quiet chats (--yes writes). Type `zenarch channel`.
+Set up the Claude Code channel plugin, only when channels are available for your account; the default chat needs nothing (--yes writes). Type `zenarch channel`.
 
 ## zenarch setup
 Connect Claude Code (shows the change; --yes writes it). Type `zenarch setup`.

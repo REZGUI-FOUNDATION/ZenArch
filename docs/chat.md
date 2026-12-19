@@ -39,7 +39,7 @@ Claude Code channels are switched off server-side for some accounts ("Channels a
 **Limits and [TO VERIFY].** The input fields of the permission tool (`tool_name`, `input`, `tool_use_id`) are not listed on a doc page; `tool_input` is read too. Whether a run that resumes a session made in another folder keeps its context is as the docs say (the id is searched in every project). Tried for real once, 18/12/2026, Claude Code 2.1.348 on Windows 11: "reply with the single word PONG" answered "PONG" in about 13 s through `POST /api/chat/claude`. Permission cards in a real run, macOS and Linux are not tried yet.
 
 ## Advanced: Claude Code channels
-When channels are available for your account, a live channel session picked in **Chats** still answers through the channel, as below (a research preview: https://code.claude.com/docs/en/channels and https://code.claude.com/docs/en/channels-reference). The interactive session is your own Claude Code.
+The default chat above needs none of this. When channels are available for your account, a live channel session picked in **Chats** still answers through the channel, as below (a research preview: https://code.claude.com/docs/en/channels and https://code.claude.com/docs/en/channels-reference). The interactive session is your own Claude Code.
 
 ## Stop, errors and buttons (P6-136)
 While a local reply streams, **Stop** replaces Send and keeps the text so far. An error is one plain sentence with one button that fixes it, and the raw text is behind **Details**. A model may suggest one button under its reply (open a page, check, repair, restart, connect Claude Code); restart and repair ask for one confirmation. When the gateway stops and another saved one answers, one card in the chat asks "Go on with Y?". Under the box only the model choice is visible; **More** opens the project, mode, branch and usage. All the codes and what each button does are in [local-model.md](local-model.md).
@@ -47,7 +47,8 @@ While a local reply streams, **Stop** replaces Send and keeps the text so far. A
 ## After a connect (P6-134)
 The first local chat of a gateway starts with two messages: the model's greeting, then the ZenArch check. The check is a card drawn from the message ZenArch wrote itself (`from: "zenarch"`, `data.rows`): it carries the mark and the words "ZenArch check", and its rows are in the language of the screen. A model cannot sign one. While Claude Code is off, the sensors row says "optional". Three starter questions show under the last message while the thread has no message of yours; pressing one sends it as your message.
 
-## Requirements
+## Requirements (advanced: when channels are available)
+The default chat needs only Claude Code installed and signed in. The channel path needs:
 - Claude Code with channels (tested on 2.1.346, Windows 11, 13/12/2026).
 - The ZenArch MCP server registered in Claude Code, for example `claude mcp add zenarch -s user -- node <repo>/src/cli/zenarch.ts mcp`. `zenarch setup` does not register it [TO VERIFY for later versions].
 - Team and Enterprise organizations must enable channels first.
@@ -58,12 +59,12 @@ The first local chat of a gateway starts with two messages: the model's greeting
 On first entry, before anything else, the cockpit asks which assistant you work with: **Claude** (headless, above; channels only as the advanced mode) or a **local model gateway** (endpoint, key, Test connection, model; see [local-model.md](local-model.md)). It asks whenever no choice is saved yet in `assistant.json`, even when the home already has sessions. Change it later in Settings or with the assistant switch in the chat bar.
 
 ## New chat from the cockpit
-The chat bar has **New chat** next to the **Chats** picker.
+The chat bar has **New chat** next to the **Chats** picker. The default headless chat needs no New chat: just type. With Claude Code, New chat opens the terminal dialog below, the advanced path for when channels are available.
 - **Local model:** New chat starts a new conversation thread. Chats lists your earlier threads.
-- **Claude Code:** New chat opens a dialog. Pick the working folder (the last one you used is the default; **Choose folder...** opens your system's folder dialog, so the browser never sends a path), then **Open terminal**. ZenArch opens a visible terminal in that folder running your own interactive `claude --dangerously-load-development-channels server:zenarch` with `ZENARCH_CHAT=1`: Windows Terminal if present, else PowerShell on Windows; Terminal on macOS; `x-terminal-emulator` (or gnome-terminal, konsole, xterm) on Linux. With no terminal found, the dialog shows the command to copy. Accept the development-channels warning in the terminal: the window is always in front, never minimized, and the cockpit says so. With the ZenArch channel plugin installed the line is `claude --dangerously-load-development-channels plugin:zenarch@zenarch-local`. It is `claude --channels plugin:zenarch@zenarch-local` only when the managed settings allow-list names the plugin and the installed plugin files match this ZenArch; otherwise the plain `--channels` flag would start Claude Code with no channel, because during the research preview it accepts only plugins on Anthropic's allowlist (https://code.claude.com/docs/en/channels, "Research preview", read 18/12/2026). Whether a personal Max account honors the managed allow-list is [TO VERIFY]. The cockpit waits for the new session to be "chat ready" and selects it.
-- The launch is `POST /api/chat/launch` (folder index only), the folder dialog is `POST /api/chat/pick-folder`: start token, loopback Host and same-origin Origin checked, at most one launch per 5 s, each one audited (`chat.launch`, `chat.pick-folder`, no path). Never `claude -p`. The permission mode picked under the box is passed as `--permission-mode` (allow-listed); Bypass permissions (godmode, board amendment 14/12/2026) is offered only after a warning and audited. Folders you picked are kept in `launch.json` in the ZenArch home (at most 8).
+- **Claude Code, advanced (when channels are available):** New chat opens a dialog. Pick the working folder (the last one you used is the default; **Choose folder...** opens your system's folder dialog, so the browser never sends a path), then **Open terminal**. ZenArch opens a visible terminal in that folder running your own interactive `claude --dangerously-load-development-channels server:zenarch` with `ZENARCH_CHAT=1`: Windows Terminal if present, else PowerShell on Windows; Terminal on macOS; `x-terminal-emulator` (or gnome-terminal, konsole, xterm) on Linux. With no terminal found, the dialog shows the command to copy. Accept the development-channels warning in the terminal: the window is always in front, never minimized, and the cockpit says so. With the ZenArch channel plugin installed the line is `claude --dangerously-load-development-channels plugin:zenarch@zenarch-local`. It is `claude --channels plugin:zenarch@zenarch-local` only when the managed settings allow-list names the plugin and the installed plugin files match this ZenArch; otherwise the plain `--channels` flag would start Claude Code with no channel, because during the research preview it accepts only plugins on Anthropic's allowlist (https://code.claude.com/docs/en/channels, "Research preview", read 18/12/2026). Whether a personal Max account honors the managed allow-list is [TO VERIFY]. The cockpit waits for the new session to be "chat ready" and selects it.
+- The launch is `POST /api/chat/launch` (folder index only), the folder dialog is `POST /api/chat/pick-folder`: start token, loopback Host and same-origin Origin checked, at most one launch per 5 s, each one audited (`chat.launch`, `chat.pick-folder`, no path). This launch starts an interactive session in a terminal; the headless runs above are separate. The permission mode picked under the box is passed as `--permission-mode` (allow-listed); Bypass permissions (godmode, board amendment 14/12/2026) is offered only after a warning and audited. Folders you picked are kept in `launch.json` in the ZenArch home (at most 8).
 
-## What "chat ready" means (18/12/2026)
+## What "chat ready" means (advanced: when channels are available, 18/12/2026)
 A link file only says that the `zenarch mcp` process of the session runs. Claude Code can run it and still not register the channel (the warning not accepted, a channel it refuses, a stale plugin), and then a message sits in the inbox for ever. So ZenArch proves the channel with a round trip (`src/core/chat-ready.ts`): one hidden check message goes into the inbox, and the session is **ready** only when the outbox holds the answer (`zenarch_reply` with the token). The check and its answer are hidden from the chat log. State comes from these files only, never from screen text (rule 13):
 
 | State | Meaning | What the cockpit says |
@@ -76,7 +77,7 @@ A link file only says that the `zenarch mcp` process of the session runs. Claude
 
 `GET /api/chat` carries `states` (and `state` for one session); `POST /api/chat/recheck` (a session id) sends one more check. The top bar says "Claude, no chat answering yet" (ochre) until one session is ready.
 
-## Start a chat-ready session by hand
+## Start a chat-ready session by hand (advanced: when channels are available)
 PowerShell:
 ```
 $env:ZENARCH_CHAT = '1'; claude --dangerously-load-development-channels server:zenarch
@@ -88,11 +89,11 @@ ZENARCH_CHAT=1 claude --dangerously-load-development-channels server:zenarch
 Claude Code shows "WARNING: Loading development channels". Choose "I am using this for local development". The flag has that name because ZenArch is not on the approved channel list; ZenArch is local code that you run yourself.
 
 ## How to chat
-1. Open the cockpit. Press **New chat**, or pick a session with the "chat ready" tag in "Sessions and agents" or in **Chats**.
-2. Type in the command bar and press Enter.
-3. Claude's reply appears above the bar. A test reply came back in about 12 s.
+1. Open the cockpit and the chat panel (Ctrl or Cmd with a full stop). With Claude as the assistant, just type: no session to pick, no terminal.
+2. Type in the chat box and press Enter.
+3. Claude's reply streams above the box. Advanced (when channels are available): press **New chat** for a terminal session, or pick a session with the "chat ready" tag in **Chats**; a test reply came back in about 12 s.
 
-## Permissions
+## Permissions (advanced: channel sessions)
 In the default permission mode, Claude Code asks before each `zenarch_reply` call. `zenarch setup --yes` adds the allow rule `mcp__zenarch__zenarch_reply` to `permissions.allow` in your Claude Code user settings, so replies need no prompt. It adds only that one tool: no wildcard and no other ZenArch tool. `zenarch setup` without `--yes` shows the change first, and `zenarch setup --remove --yes` takes the rule out again.
 
 In a channel session, permission requests reach the cockpit through the decision hook ([decisions.md](decisions.md)); with no terminal, headless Claude uses the permission tool above.
@@ -128,7 +129,7 @@ Settings, "Voice dictation" (off by default) adds a microphone button to the mes
 - Old messages stay in the chat files. Delete `<home>/chat/<sessionId>/` to remove them.
 - Replies go through the `zenarch_reply` tool. See [mcp.md](mcp.md), "Channel mode".
 
-## Quiet start with the channel plugin (P1-047, P1-071)
+## Quiet start with the channel plugin (advanced: when channels are available; P1-047, P1-071)
 
 A new chat loads the plugin (instead of a hand-registered server) when all of these hold (checked at each launch by `src/adapters/claude-code/channel-plugin.ts`, read only):
 
@@ -150,7 +151,7 @@ Under the plugin the reply tool is `mcp__plugin_zenarch_zenarch__zenarch_reply`;
 - Both writes are the actions `claude.connect` and `claude.connect-undo` of the human source, level L2: they pass the same checks as other human writes (start token, same origin, JSON), they are refused while ZenArch is halted, and they are not reachable from the phone listener or from an agent.
 - The administrator step (the managed settings for the channel plugin) is not done here: run `zenarch channel --yes` in a terminal.
 
-## Troubleshooting
+## Troubleshooting (advanced: channel sessions)
 - **No "chat ready" tag.** Check that `ZENARCH_CHAT=1` was set in the shell that started `claude`, and that the flag was used. In the session, run `/mcp` and check that `zenarch` is connected. Check that the cockpit and the session use the same data home.
 - **Message sent, no answer.** The session may be busy. Messages queue until Claude can take them.
 - **Claude answered in the terminal, not in the cockpit.** Tell it to answer with `zenarch_reply`, using the `chat_id` of the channel message.
