@@ -1,0 +1,1 @@
+Trusted folders in Settings no longer says ZenArch does not install the decision hook; it shows whether the hook is installed, not installed or not known, read from Claude Code's settings file. (thanks @reztahardz)

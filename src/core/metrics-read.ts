@@ -36,20 +36,25 @@ function taskFacts(home: string): TaskFact[] {
   });
 }
 
-/** One entry per incident id; sound when one of its records says `repaired`. Only the lines that name the type are parsed. */
-export function incidentFacts(home: string): { incident: string; sound: boolean }[] {
-  const byId = new Map<string, boolean>();
+/** Results that mean a remedy really ran. `told`, `asked`, `refused`, `declined` and `set-aside` alone are no try. */
+const TRIED: ReadonlySet<unknown> = new Set(["started", "repaired", "rolled-back", "rollback-failed"]);
+
+/** One entry per incident id; sound when one of its records says `repaired`, tried when one of its records is a remedy
+ *  that ran (a remedy and a result in TRIED). Only the lines that name the type are parsed. */
+export function incidentFacts(home: string): { incident: string; sound: boolean; tried: boolean }[] {
+  const byId = new Map<string, { sound: boolean; tried: boolean }>();
   const journal = new Journal(home);
   for (const day of safe(() => journal.days(), [])) {
     const text = safe(() => readFileSync(resolveInside(home, `events/${day}.jsonl`), "utf8"), "");
     for (const line of splitLines(text).lines) {
       if (!line.includes(`"${INCIDENT}"`)) continue;
-      const d = safe(() => (JSON.parse(line) as { type?: string; data?: { incident?: unknown; result?: unknown } }), {});
+      const d = safe(() => (JSON.parse(line) as { type?: string; data?: { incident?: unknown; result?: unknown; remedy?: unknown } }), {});
       if (d.type !== INCIDENT || typeof d.data?.incident !== "string") continue;
-      byId.set(d.data.incident, byId.get(d.data.incident) === true || d.data.result === "repaired");
+      const was = byId.get(d.data.incident);
+      byId.set(d.data.incident, { sound: was?.sound === true || d.data.result === "repaired", tried: was?.tried === true || (typeof d.data.remedy === "string" && TRIED.has(d.data.result)) });
     }
   }
-  return [...byId].map(([incident, sound]) => ({ incident, sound }));
+  return [...byId].map(([incident, f]) => ({ incident, ...f }));
 }
 
 export function guardFacts(home: string): MetricsInput["guard"] {
@@ -65,9 +70,15 @@ export function guardFacts(home: string): MetricsInput["guard"] {
 /** How many recent days of the journal the unknown-time number reads, to stay light on a weak PC. */
 export const SIGNAL_DAYS = 7;
 
-/** The signal times of each interactive session in the last SIGNAL_DAYS days of the journal, and whether it ended (P6-152). */
+/** Hook events after which a session waits for the human: its time is known, not unknown (board 18/12/2026). */
+const WAITS_FOR_HUMAN: ReadonlySet<unknown> = new Set(["SessionStart", "SessionEnd", "Stop", "StopFailure", "Notification", "PermissionRequest", "Elicitation"]);
+/** Hook events of the main agent at work: the wait is over. Others (a subagent that ends late, a compaction) change nothing. */
+const WORKS: ReadonlySet<unknown> = new Set(["UserPromptSubmit", "PreToolUse", "PostToolUse", "PostToolUseFailure"]);
+
+/** The signal times of each interactive session in the last SIGNAL_DAYS days of the journal, which of them start a wait
+ *  for the human, and whether it ended (P6-152). */
 export function sessionSignals(home: string): SessionSignals[] {
-  const bySession = new Map<string, { times: string[]; ended: boolean }>();
+  const bySession = new Map<string, { times: string[]; waits: string[]; ended: boolean; waiting: boolean }>();
   const journal = new Journal(home);
   for (const day of safe(() => journal.days(), []).slice(-SIGNAL_DAYS)) {
     const text = safe(() => readFileSync(resolveInside(home, `events/${day}.jsonl`), "utf8"), "");
@@ -77,13 +88,18 @@ export function sessionSignals(home: string): SessionSignals[] {
       if (d.source !== "claude-code" || typeof d.type !== "string" || !d.type.startsWith("hook.")) continue;
       const id = d.data?.session_id;
       if (typeof id !== "string" || id === "" || typeof d.ts !== "string") continue;
-      const row = bySession.get(id) ?? { times: [], ended: false };
+      const row = bySession.get(id) ?? { times: [], waits: [], ended: false, waiting: false };
       row.times.push(d.ts);
-      if (d.data?.hook_event_name === "SessionEnd") row.ended = true;
+      const event = d.data?.hook_event_name;
+      if (WAITS_FOR_HUMAN.has(event)) row.waiting = true;
+      else if (WORKS.has(event)) row.waiting = false;
+      if (row.waiting) row.waits.push(d.ts);
+      if (event === "SessionEnd") row.ended = true;
+      else if (event === "SessionStart" || WORKS.has(event)) row.ended = false; // a resumed session goes on
       bySession.set(id, row);
     }
   }
-  return [...bySession.values()];
+  return [...bySession.values()].map(({ times, waits, ended }) => ({ times, waits, ended }));
 }
 
 export function gatherMetrics(home: string): MetricsInput {

@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { translate } from "../ui/src/lib/i18n.ts";
 import type { Sitrep } from "../ui/src/lib/api.ts";
 import { summarize } from "../ui/src/lib/report.ts";
 
@@ -25,4 +27,14 @@ test("the report counts the whole window, lists busy sessions first and only cou
   assert.equal(r.quiet, 1);
   assert.deepEqual([r.prompts, r.toolCalls, r.toolFailures, r.files], [3, 45, 1, 2]);
   assert.deepEqual(r.companies, [{ key: "paperclip:c1", name: "c1", total: 3, working: 1, stuck: 1, idle: 1, seenAt: "t" }]);
+});
+
+test("a company that does not answer has its agents counted as unknown, with the time it was lost (audit item 2.9)", () => {
+  const lost: Sitrep = { ...report, agents: report.agents.map((c) => ({ ...c, unreachableSince: "2026-12-18T09:00:00.000Z" })) };
+  const [line] = summarize(lost).companies;
+  assert.equal(line?.lostSince, "2026-12-18T09:00:00.000Z");
+  assert.equal(line?.total, 3);
+  const words = readFileSync(new URL("../ui/src/components/Report.tsx", import.meta.url), "utf8");
+  assert.match(words, /c\.lostSince === undefined \?/, "the card shows Lost instead of the old working, stuck and idle counts");
+  assert.equal(translate("en", "link.agentUnknown"), "Unknown (company not answering)");
 });

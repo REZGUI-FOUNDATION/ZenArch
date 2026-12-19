@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { enqueue, MAX_QUEUED, nextFor, roomFor, without } from "../ui/src/lib/send-queue.ts";
+import { afterSend, enqueue, MAX_QUEUED, nextFor, roomFor, without } from "../ui/src/lib/send-queue.ts";
 
 const item = (id: string, key = "local") => ({ id, key, text: `msg ${id}`, files: [] });
 
@@ -15,4 +15,11 @@ test("the queue: in order per chat, a busy message keeps its place at the front,
   assert.equal(q.filter((i) => i.key === "local").length, MAX_QUEUED);
   assert.equal(roomFor(q, "local"), false);
   assert.equal(roomFor(q, "s:other"), true);
+});
+
+test("a waiting message that was sent leaves no failed copy behind; only a message that never arrived fails", () => {
+  assert.equal(afterSend(true, true), "none", "sent from the queue and answered: no 'Not sent' bubble");
+  assert.equal(afterSend(true, false), "clear", "typed and sent: the attachments clear");
+  assert.equal(afterSend(false, true), "failed");
+  assert.equal(afterSend(false, false), "failed");
 });

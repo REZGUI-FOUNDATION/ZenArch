@@ -4,7 +4,7 @@ export const arrivedEn = {
   "arrived.hint": "Decisions, steps, chat messages, webhook calls and kept captures, each once. Titles only; nothing is opened here.",
   "arrived.loading": "Loading the inbox…",
   "arrived.failed": "The inbox could not be read.",
-  "arrived.none": "Nothing has arrived.",
+  "arrived.none": "Nothing is here now. A question leaves the inbox once it is answered; the Daily review lists your answers.",
   "arrived.noneIn": "Nothing from this channel.",
   "arrived.filter": "Channel",
   "arrived.all": "All",
@@ -39,6 +39,8 @@ export const arrivedEn = {
   "arrived.t.link": "You kept a link",
   "arrived.t.linkTo": "You kept a link to {what}",
   "arrived.kept": "Kept things",
+  "needs.repairs": "Repairs waiting for your yes: {n}",
+  "needs.repairs.go": "Open Health",
 } as const;
 
 export const arrivedAr: Record<keyof typeof arrivedEn, string> = {
@@ -46,7 +48,7 @@ export const arrivedAr: Record<keyof typeof arrivedEn, string> = {
   "arrived.hint": "القرارات والخطوات ورسائل الدردشة واستدعاءات الخطّافات والالتقاطات المحفوظة، كلٌّ مرة واحدة. العناوين فقط؛ لا يُفتح شيء هنا.",
   "arrived.loading": "جارٍ تحميل الوارد…",
   "arrived.failed": "تعذّرت قراءة الوارد.",
-  "arrived.none": "لم يصل شيء.",
+  "arrived.none": "لا شيء هنا الآن. يخرج السؤال من الوارد حين يُجاب، والمراجعة اليومية تعرض أجوبتك.",
   "arrived.noneIn": "لا شيء من هذه القناة.",
   "arrived.filter": "القناة",
   "arrived.all": "الكل",
@@ -81,4 +83,6 @@ export const arrivedAr: Record<keyof typeof arrivedEn, string> = {
   "arrived.t.link": "حفظتَ رابطًا",
   "arrived.t.linkTo": "حفظتَ رابطًا إلى {what}",
   "arrived.kept": "المحفوظات",
+  "needs.repairs": "إصلاحات تنتظر موافقتك: {n}",
+  "needs.repairs.go": "افتح الصحة",
 };

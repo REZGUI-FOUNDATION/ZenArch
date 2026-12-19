@@ -12,7 +12,7 @@ import type { StartFolder } from "./session-folder.ts";
 export type SessionState = "working" | "idle" | "stuck";
 
 export interface StatusOptions {
-  /** A working session with no event for longer than this many milliseconds becomes stuck. */
+  /** A working session with no event for longer than this many milliseconds is unknown (`silence`), never stuck. */
   staleMs: number;
   /** Whether an idle_prompt notification counts as "needs you" (otherwise the row is just idle). */
   idlePromptNeedsYou: boolean;
@@ -20,10 +20,18 @@ export interface StatusOptions {
   failureStreak: number;
 }
 
-// The board answered issue #47 on 13/12/2026: 10 minutes of silence make a working session stuck;
-// an idle_prompt notification means "needs you"; repeated tool failures make a session stuck.
+// The board answered issue #47 on 13/12/2026: 10 minutes of silence end "working"; an idle_prompt notification
+// means "needs you"; repeated tool failures make a session stuck. Board 18/12/2026 (audit 2.5): silence is not a
+// block, so a silent session is "unknown", not stuck; "stuck" is kept for an API error or a failure streak.
 // The board left the streak length to us: 3 failures in a row.
 export const DEFAULT_STATUS_OPTIONS: StatusOptions = { staleMs: 10 * 60_000, idlePromptNeedsYou: true, failureStreak: 3 };
+
+/** After this much silence with no end signal, a session is "probably closed" (board 18/12/2026, audit 2.5). */
+export const PROBABLY_CLOSED_MS = 3 * 60 * 60_000;
+
+/** Why ZenArch does not know what a silent session does: `unknown` (it was working, then no signal for longer than
+ *  `staleMs`) or `probably-closed` (no signal for PROBABLY_CLOSED_MS, whatever it did last). One word everywhere. */
+export type Silence = "unknown" | "probably-closed";
 
 export interface NeedsYou {
   since: string;
@@ -41,7 +49,9 @@ export interface SessionRow {
   cwd?: string;
   model?: string;
   state: SessionState;
-  stuckReason?: "error" | "silent" | "failures";
+  stuckReason?: "error" | "failures";
+  /** Set when the session went silent with no end signal; its state is then "idle" and counts as neither working nor stuck. */
+  silence?: Silence;
   error?: string;
   needsYou?: NeedsYou;
   ended: boolean;
@@ -200,7 +210,8 @@ function applyRecord(row: SessionRow, event: string, ts: string, data: HookData,
 const STATE_RANK: Record<SessionState, number> = { stuck: 0, working: 1, idle: 2 };
 
 function rank(row: SessionRow): number {
-  if (row.ended) return 4;
+  if (row.ended) return 5;
+  if (row.silence === "probably-closed") return 4;
   if (row.needsYou) return 0;
   return 1 + STATE_RANK[row.state];
 }
@@ -253,13 +264,23 @@ export function foldStatus(records: Iterable<JournalRecord>, now: Date, options:
     if (model !== undefined) row.model = model;
     applyRecord(row, record.type.slice("hook.".length), record.ts, data, opts, streaks);
   }
-  const limit = now.getTime() - opts.staleMs;
   for (const row of rows.values()) {
-    // A session waiting for the human is not silent: it waits on us, so the stale limit does not apply.
-    if (row.state === "working" && !row.ended && !row.needsYou && Date.parse(row.lastTs) < limit) {
-      row.state = "stuck";
-      row.stuckReason = "silent";
-    }
+    const silence = silenceOf(row, now, opts.staleMs);
+    if (silence === undefined) continue;
+    row.silence = silence;
+    row.state = "idle";
+    delete row.stuckReason;
+    delete row.error;
   }
   return [...rows.values()].sort(compareRows);
+}
+
+/** The silence of a row at `now`, or undefined when its state is known. A session waiting for the human is not silent:
+ *  it waits on us. An idle session (it stopped and waits for a prompt) is known until PROBABLY_CLOSED_MS. Pure. */
+export function silenceOf(row: Pick<SessionRow, "ended" | "needsYou" | "state" | "lastTs">, now: Date, staleMs: number = DEFAULT_STATUS_OPTIONS.staleMs): Silence | undefined {
+  if (row.ended || row.needsYou) return undefined;
+  const age = now.getTime() - Date.parse(row.lastTs);
+  if (!(age > staleMs)) return undefined;
+  if (age > PROBABLY_CLOSED_MS) return "probably-closed";
+  return row.state === "working" ? "unknown" : undefined;
 }

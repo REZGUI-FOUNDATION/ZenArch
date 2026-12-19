@@ -20,7 +20,7 @@ import { ReplayButton } from "./Timeline.tsx";
 const RANK = { needs: 0, stuck: 1, working: 2, idle: 3, done: 4 } as const;
 const kindOf = (x: SitrepSession) => (x.ended ? "done" : x.ask ? "needs" : x.state);
 /** Live, quiet, unknown, gone (P6-152). A row the register does not list yet counts as live, so the order holds while it loads. */
-const BEAT = { live: 0, quiet: 1, unknown: 2, gone: 3 } as const;
+const BEAT = { live: 0, quiet: 1, unknown: 2, "probably-closed": 3, gone: 4 } as const;
 export const th = "px-3 py-2 text-xs font-normal text-stone";
 export const NUM = new Set<Key>(["col.prompts", "col.tools", "col.failed", "col.issues", "col.runs"]);
 export const td = "px-3 py-2 align-top";

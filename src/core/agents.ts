@@ -36,6 +36,8 @@ export interface AgentRow {
   openIssues: number;
   /** Runs of this agent that are queued or running. */
   liveRuns: number;
+  /** Issues assigned to this agent that the orchestrator marked done, when the adapter counts them (the track record). */
+  doneIssues?: number;
 }
 
 export interface AgentSnapshot {

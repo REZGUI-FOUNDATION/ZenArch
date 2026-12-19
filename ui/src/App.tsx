@@ -65,7 +65,7 @@ const NEEDS_PICTURE: readonly string[] = ["command", "needs", "sessions", "agent
 
 export function App() {
   const live = useLive();
-  return <ControlContext value={{ control: live.control, onAnswer: live.answered }}><Cockpit live={live} /></ControlContext>;
+  return <ControlContext value={{ control: live.control, firstLoad: live.status === "connecting", onAnswer: live.answered }}><Cockpit live={live} /></ControlContext>;
 }
 
 function Cockpit({ live }: { live: Live }) {

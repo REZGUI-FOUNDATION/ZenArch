@@ -9,9 +9,12 @@ import { readLeads, setLeadMark } from "../core/leads.ts";
 import { leadSlots, MAX_LEADS_SETTING, setLeadCap } from "../core/limits.ts";
 import { readRecords } from "../core/control.ts";
 import { readDelegations } from "../core/delegations.ts";
-import { readReceipts } from "../core/receipts.ts";
+import { hasProof, readReceipts } from "../core/receipts.ts";
+import { readOperations } from "../core/operations.ts";
 import { doneTimes, reliabilityOf, sentBackTasks } from "../core/reliability.ts";
-import type { Reliability, ReliabilityInput } from "../core/reliability.ts";
+import type { Reliability, ReliabilityInput, StepFact } from "../core/reliability.ts";
+import type { CompanyAgents } from "../core/agents.ts";
+import type { Receipt } from "../core/receipts.ts";
 import { REVIEW_LOG } from "../core/review-step.ts";
 import { buildRegister, heartbeat, queueFor } from "../core/register.ts";
 import type { Heartbeat, RegisterRow } from "../core/register.ts";
@@ -55,6 +58,19 @@ function orNone<V>(read: () => V, none: V, doc: string, damaged: string[]): V {
   }
 }
 
+/** The done steps of the plans the runner ran, with the proof of each step's work receipt. Pure. */
+export function doneSteps(operations: ReturnType<typeof readOperations>["operations"], receipts: readonly Receipt[]): StepFact[] {
+  return operations.filter((o) => o.planned === true).flatMap((o) => o.steps.filter((s) => s.state === "done").map((s): StepFact => {
+    const r = s.receipt === undefined ? undefined : receipts.find((x) => x.id === s.receipt);
+    return { ...(s.agent === undefined ? {} : { agent: s.agent }), ...(s.task === undefined ? {} : { task: s.task }), proof: r !== undefined && hasProof(r.proof) };
+  }));
+}
+
+/** The done issues of each company agent, by register id, from the latest snapshot that counted them. Pure. */
+export function orchestratorDone(companies: readonly CompanyAgents[]): Map<string, number> {
+  return new Map(companies.flatMap((c) => c.agents.flatMap((a) => (typeof a.doneIssues === "number" && a.doneIssues > 0 ? [[`agent:${c.company}/${a.agent}`, a.doneIssues] as [string, number]] : []))));
+}
+
 /** The register. `damaged` names the documents that could not be read, so a missing bot or mark is not taken for none. */
 export function registerView(home: string, now: Date = new Date(), settingsFile?: string): { agents: RegisterViewRow[]; roles: RoleView[]; damaged?: string[] } {
   const damaged: string[] = [];
@@ -67,10 +83,13 @@ export function registerView(home: string, now: Date = new Date(), settingsFile?
   const companies = foldAgents(records);
   const roleOf = new Map<string, string>(companies.flatMap((c) => c.agents.flatMap((a) => (a.role === undefined || a.role === "" ? [] : [[`agent:${c.company}/${a.agent}`, a.role] as [string, string]]))));
   const delegations = orNone(() => readDelegations(home), [], "delegations", damaged);
+  const receipts = orNone(() => readReceipts(home).receipts, [], "receipts", damaged);
   const input: ReliabilityInput = {
     tasks,
     delegations,
-    receipts: orNone(() => readReceipts(home).receipts, [], "receipts", damaged),
+    receipts,
+    steps: doneSteps(orNone(() => readOperations(home).operations, [], "operations", damaged), receipts),
+    orchestratorDone: orchestratorDone(companies),
     sentBack: orNone(() => sentBackTasks(readRecords(home, REVIEW_LOG).records), [], "reviews", damaged),
     doneAt: orNone(() => doneTimes(readRecords(home, TASK_LOG).records), new Map(), "tasks", damaged),
   };

@@ -27,7 +27,7 @@ describe("status golden", () => {
       const rows = foldStatus(records, new Date(last + DEFAULT_STATUS_OPTIONS.staleMs + 1000));
       for (const row of rows) {
         assert.notEqual(row.state, "working");
-        if (row.state === "stuck") assert.ok(row.stuckReason === "silent" || row.stuckReason === "error");
+        if (row.state === "stuck") assert.ok(row.stuckReason === "failures" || row.stuckReason === "error");
       }
     });
   }

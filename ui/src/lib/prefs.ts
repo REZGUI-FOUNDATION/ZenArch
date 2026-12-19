@@ -100,6 +100,18 @@ const LEVEL_TABS: Record<Level, readonly TabId[]> = {
   hq: TABS,
 };
 
+/**
+ * Tabs that are on in Settings but not shown at this level, with the first level that shows them (audit 18/12/2026,
+ * section 3): Settings says so instead of a checked box that seems to do nothing. Pure.
+ */
+export function hiddenAtLevel(level: Level, tabsOff: readonly TabId[]): { tabs: TabId[]; from: Level } | undefined {
+  const order: readonly Level[] = ["seat", "ops", "hq"];
+  const tabs = TABS.filter((t) => !tabsOff.includes(t) && !LEVEL_TABS[level].includes(t));
+  if (tabs.length === 0) return undefined;
+  const from = order.slice(order.indexOf(level) + 1).find((l) => tabs.every((t) => LEVEL_TABS[l].includes(t))) ?? "hq";
+  return { tabs, from };
+}
+
 export function visibleTabs(level: Level, tabsOff: readonly TabId[]): TabId[] {
   return LEVEL_TABS[level].filter((t) => !tabsOff.includes(t));
 }

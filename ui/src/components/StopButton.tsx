@@ -5,6 +5,7 @@
 import { OctagonX } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useControl } from "../hooks/useControl.ts";
+import { controlShown } from "../lib/control.ts";
 import { haltNow, resumeNow } from "../lib/halt.ts";
 import type { HaltResult } from "../lib/halt.ts";
 import type { T } from "../lib/i18n.ts";
@@ -14,9 +15,10 @@ const pill = "flex min-h-9 items-center gap-2 rounded-full border px-3 py-1.5 te
 
 /** `compact`: the short word and a 44 px target, for the phone's top bar (P6-005). */
 export function StopButton({ t, compact = false }: { t: T; compact?: boolean }) {
-  const { control, onAnswer } = useControl();
+  const { control, onAnswer, firstLoad = false } = useControl();
   const halted = control?.halted === true;
-  const unknown = control !== undefined && control.halted === undefined;
+  // While the page first connects the button stays (it always works) and says nothing about the state yet.
+  const unknown = control !== undefined && controlShown(control, firstLoad, "halted") === "unknown";
   const onPc = control?.resumeOnPc === true; // a paired phone stops; resuming is done on the PC
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);

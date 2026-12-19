@@ -84,5 +84,5 @@ The Sessions tab, the chat header and the map show one level for each session, m
 - **Asks you**: the `PermissionRequest` hook is installed in Claude Code's settings and was seen in this session (a permission request, or one of its own answers in the audit log). The native allow rules still apply.
 - **Guarded**: the `PreToolUse` policy hook answered in this session (a refusal or a question in the audit log). A line that only counted what would have asked, in the three-day watch, is not an answer.
 - **Installed, not seen yet**: a hook is written in the settings file but this session has not shown it. The level stays lower and says so.
-- **Godmode** (the session runs in `bypassPermissions` and godmode is on) gets its own mark, "checked with test payloads only", until the live check P2-117 is done.
+- **Godmode** (the session runs in `bypassPermissions` and godmode is on) gets its own mark. Until the live check P2-117 is done the core marks it as checked with test payloads only (`godmodeTestOnly`); by the board decision of 18/12/2026 that text is not shown to the person (`src/server/protection-view.ts`).
 "Turn on the guard" shows `zenarch setup --policy`, which prints the plan and writes nothing without `--yes`; the screen never writes the settings file. Code: `src/core/protection.ts`, `src/server/protection-view.ts`, `GET /api/agents`.

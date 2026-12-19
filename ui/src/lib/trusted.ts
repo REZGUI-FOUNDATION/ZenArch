@@ -4,18 +4,20 @@ import type { Key } from "./i18n.ts";
 
 /** `works`: agent sessions use this entry; a plain name or an unsafe folder written by hand is shown but not used. */
 export interface TrustedEntry { entry: string; works: boolean }
-export interface TrustedView { trusted: TrustedEntry[]; known: string[] }
+/** `hook`: the decision hook that applies the list is installed (true), not installed (false), or not known (null). */
+export interface TrustedView { trusted: TrustedEntry[]; known: string[]; hook: boolean | null }
 export type TrustedResult = { ok: true; view: TrustedView } | { ok: false; why?: string };
 
 export const TRUSTED_API = "/api/autonomy/trusted";
 const rec = (v: unknown): Record<string, unknown> => (typeof v === "object" && v !== null ? (v as Record<string, unknown>) : {});
 
 export function parseTrusted(v: unknown): TrustedView | undefined {
-  const { trusted, known } = rec(v);
+  const { trusted, known, hook } = rec(v);
   if (!Array.isArray(trusted) || !Array.isArray(known)) return undefined;
   return {
     trusted: trusted.flatMap((e) => { const { entry, works } = rec(e); return typeof entry === "string" && typeof works === "boolean" ? [{ entry, works }] : []; }),
     known: known.filter((f): f is string => typeof f === "string"),
+    hook: typeof hook === "boolean" ? hook : null,
   };
 }
 

@@ -9,13 +9,14 @@ import { useEffect, useRef, useState } from "react";
 import { useChatMode } from "../hooks/useChatMode.ts";
 import { useControl } from "../hooks/useControl.ts";
 import { chipPick, godmodeShown } from "../lib/claude-choice.ts";
+import { controlShown } from "../lib/control.ts";
 import type { T } from "../lib/i18n.ts";
 import { Dialog } from "./Dialog.tsx";
 
 const pill = "flex min-h-9 items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-colors active:scale-[0.97]";
 
 export function ModeSwitch({ t }: { t: T }) {
-  const { control } = useControl();
+  const { control, firstLoad = false } = useControl();
   const god = control?.godmode;
   const stopped = control?.halted === true;
   const [mode, setMode] = useChatMode();
@@ -40,7 +41,20 @@ export function ModeSwitch({ t }: { t: T }) {
     if (r === undefined || r.ok) { setAsking(false); setWhy(undefined); }
     else setWhy(r.why);
   };
-  if (control === undefined || control.resumeOnPc === true) return null; // the first moment, or a phone: the mode is the PC's
+  if (control?.resumeOnPc === true) return null; // a phone: the mode is the PC's
+  // The first connection is still opening: a neutral placeholder of the same size, not "not known" (audit section 3).
+  // Only opacity moves, and not at all with reduced motion.
+  if (!stopped && controlShown(control, firstLoad, "godmode") === "loading") {
+    return (
+      <div role="status" aria-busy="true" className={`${pill} border-hairline bg-raised`} title={t("gm.hint")}>
+        <ShieldCheck size={16} strokeWidth={1.75} aria-hidden className="text-stone" />
+        <span className="text-stone">{t("gm.label")}:</span>
+        <span aria-hidden className="h-3 w-12 animate-pulse rounded-full bg-sunken motion-reduce:animate-none" />
+        <span className="sr-only">{t("link.word.connecting")}</span>
+      </div>
+    );
+  }
+  if (control === undefined) return null; // the first moment after a loss: the stream or a read answers in half a second
   const label = (
     <span className="flex items-center gap-2" role="status">
       {shown === "on" ? <ShieldAlert size={16} strokeWidth={1.75} aria-hidden /> : <ShieldCheck size={16} strokeWidth={1.75} aria-hidden />}

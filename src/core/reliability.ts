@@ -5,6 +5,9 @@
 //   claimedOnly a done task with no such proof: the lead's word, or "closed by you, no evidence"
 //   sentBacks  times a review sent a task of this agent back (review.sent-back)
 //   stops      delegations that ended with the lead gone and no report
+// Two more sources of finished work (audit 18/12/2026, board): a done plan step (its task, given to an agent by the
+// operation runner, often never moves to done on the board) counts like a done task; a done issue of an agent company
+// assigned to an agent counts as finished for that agent, always as a claim: ZenArch holds no proof of it.
 // Under MIN_FINISHED finished tasks the answer is "new, no score yet" and the planner treats it as unscored.
 import type { ControlRecord } from "./control.ts";
 import type { Delegation } from "./delegations.ts";
@@ -23,7 +26,13 @@ export interface ReliabilityInput {
   sentBack: readonly string[];
   /** The time each task last moved to done (ISO), from `doneTimes`. */
   doneAt: ReadonlyMap<string, string>;
+  /** Done plan steps (operation runner): who did it, its task, and whether its work receipt holds proof. */
+  steps?: readonly StepFact[];
+  /** Done issues of an agent company, by register id (`agent:<company>/<agent>`), as its orchestrator counts them. */
+  orchestratorDone?: ReadonlyMap<string, number>;
 }
+
+export interface StepFact { agent?: string; task?: string; proof: boolean }
 
 export interface Reliability {
   /** Done tasks plus stops: the count the score stands on. */
@@ -32,6 +41,10 @@ export interface Reliability {
   claimedOnly: number;
   sentBacks: number;
   stops: number;
+  /** Of `verified` and `claimedOnly`: done plan steps whose task was not done on the board. */
+  planSteps: number;
+  /** Of `claimedOnly`: issues the agent company marked done. Its word, never proof. */
+  orchestratorDone: number;
   /** Average minutes from the hand-off to done, over the done tasks that had both times; absent when none. */
   avgMinutes?: number;
   /** False under MIN_FINISHED finished tasks: "new, no score yet". */
@@ -86,10 +99,24 @@ export function reliabilityOf(ids: readonly string[], input: ReliabilityInput): 
     const start = Date.parse(first?.started ?? "");
     if (!Number.isNaN(end) && !Number.isNaN(start) && end >= start) minutes.push((end - start) / 60_000);
   }
+  const doneTasks = new Set(input.tasks.filter((t) => t.status === "done").map((t) => t.id));
+  let planSteps = 0;
+  for (const s of input.steps ?? []) {
+    if (s.task !== undefined && doneTasks.has(s.task)) continue; // counted above with its task
+    const task = s.task === undefined ? undefined : input.tasks.find((t) => t.id === s.task);
+    const owner = s.agent ?? (task === undefined ? undefined : ownerOf(task, input.delegations));
+    if (owner === undefined || !mine.has(owner)) continue;
+    planSteps += 1;
+    if (s.proof) verified += 1;
+    else claimedOnly += 1;
+  }
+  let orchestratorDone = 0;
+  for (const id of mine) orchestratorDone += input.orchestratorDone?.get(id) ?? 0;
+  claimedOnly += orchestratorDone;
   const stops = input.delegations.filter((d) => mine.has(d.lead) && d.reason === "gone").length;
   const finished = verified + claimedOnly + stops;
   return {
-    finished, verified, claimedOnly, sentBacks, stops,
+    finished, verified, claimedOnly, sentBacks, stops, planSteps, orchestratorDone,
     ...(minutes.length === 0 ? {} : { avgMinutes: Math.round(minutes.reduce((a, b) => a + b, 0) / minutes.length) }),
     scored: finished >= MIN_FINISHED,
   };

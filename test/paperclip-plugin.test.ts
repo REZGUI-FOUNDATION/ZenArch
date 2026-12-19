@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
 
-import { OPEN_ISSUES_QUERY, PaperclipClient } from "../src/adapters/paperclip/client.ts";
+import { DONE_ISSUES_QUERY, DONE_REFRESH_MS, OPEN_ISSUES_QUERY, PaperclipClient } from "../src/adapters/paperclip/client.ts";
 import { createPaperclipPlugin } from "../src/adapters/paperclip/plugin.ts";
 import { foldAgents } from "../src/core/agents.ts";
 import { EventBus } from "../src/core/events.ts";
@@ -59,6 +59,23 @@ test("issues: only the open ones, lean, one page; the plain list when Paperclip 
     state.oldPaperclip = false;
   }
   await assert.rejects(client.openIssues("/companies/none"), /HTTP 500/, "another error is not hidden");
+});
+
+test("done issues: read at most once in ten minutes, GET only; a failure keeps the last list", async () => {
+  const client = new PaperclipClient(base);
+  issueQueries.length = 0;
+  const t0 = 1_000_000;
+  assert.deepEqual(await client.doneIssues("/companies/company-1", t0), fixture.issues);
+  assert.deepEqual(await client.doneIssues("/companies/company-1", t0 + DONE_REFRESH_MS - 1), fixture.issues);
+  assert.deepEqual(issueQueries, [DONE_ISSUES_QUERY], "the second read came from the last list");
+  state.fail = true;
+  try {
+    assert.deepEqual(await client.doneIssues("/companies/company-1", t0 + DONE_REFRESH_MS), fixture.issues, "kept after a failure");
+    assert.equal(await client.doneIssues("/companies/none", t0), undefined, "none read yet: no list, no throw");
+  } finally {
+    state.fail = false;
+  }
+  assert.ok(methods.every((m) => m === "GET"));
 });
 
 test("the client refuses any address that is not loopback http", () => {
