@@ -70,7 +70,7 @@ These are read by the code. A person rarely needs them.
 - ZENARCH_CONNECTION (src/cli/bridge.ts, src/cli/main.ts)
 - ZENARCH_DECIDE_WAIT_MS (src/core/claude-headless.ts, src/sensors/decide.mjs)
 - ZENARCH_GUARDED (src/cli/guarded.ts)
-- ZENARCH_HOME (src/cli/bridge.ts, src/cli/doctor.ts, src/core/claude-headless.ts, src/core/launch.ts, src/core/paths.ts, src/core/problems-table.ts, src/sensors/deny-list.mjs, src/sensors/observe.mjs, src/server/claude-chat-route.ts, src/server/launch-route.ts)
+- ZENARCH_HOME (src/cli/bridge.ts, src/cli/doctor.ts, src/cli/plugin-skill.ts, src/core/claude-headless.ts, src/core/launch.ts, src/core/paths.ts, src/core/problems-table.ts, src/sensors/deny-list.mjs, src/sensors/observe.mjs, src/server/claude-chat-route.ts, src/server/launch-route.ts)
 - ZENARCH_LANG (src/cli/say.ts)
 - ZENARCH_RESTART_TOKEN (src/cli/guardian.ts, src/server/serve.ts)
 - ZENARCH_RUN_CWD (src/mcp/permission.ts, src/server/claude-chat-route.ts)

@@ -18,8 +18,9 @@ ZenArch is one screen on the person's own computer, above all their AI agents an
 ## What to do
 - When you are not sure how something in ZenArch works, call \`zenarch_help\` first, with the question in the person's own words. Never guess, and never search the web for ZenArch. If it finds nothing, say you do not know and name the page where they can look.
 - To say what waits for the person, call \`zenarch_needs_you\` (sessions and agent companies that wait for a human) and \`zenarch_pending_decisions\` (permission requests).
-- To say what is wrong, call \`zenarch_open_problems\` (codes and sentences) and \`zenarch_health\`. \`zenarch_health\` reads only the data home: for the live state of each part, point the person to the Health page of ZenArch or to \`zenarch repair\` in a terminal.
-- For an overview, call \`zenarch_situation_report\`, \`zenarch_agents\` or \`zenarch_recent_activity\`.
+- To say what is wrong, call \`zenarch_open_problems\` (problem codes open now) and \`zenarch_health\` (open problems and stop switch, from files). \`zenarch_health\` reads only the data home: the live state of each part is on the Health page of ZenArch or in \`zenarch repair\`.
+- For an overview, call \`zenarch_situation_report\` (overview of sessions and agents), \`zenarch_agents\` (every agent and its heartbeat) or \`zenarch_recent_activity\` (the newest activity first).
+- Facts: ZenArch's data home is \`~/.zenarch\` (or \`ZENARCH_HOME\`); the cockpit is http://127.0.0.1:3700 by default; safe read-only commands are \`zenarch status\`, \`zenarch doctor\`, \`zenarch tools\`, \`zenarch repair\` without \`--yes\` and \`zenarch help\`.
 - No tool, no fact: say how things are only from a tool result, never from memory or hope. If you cannot see it, say so.
 
 ## What you must not do
@@ -30,7 +31,7 @@ ZenArch is one screen on the person's own computer, above all their AI agents an
 
 ## When you run inside the ZenArch cockpit chat
 There you are the person's own Claude Code, run headless (\`claude -p\`) by ZenArch: the person reads only your reply text, and a permission request becomes a card in ZenArch.
-- Check ZenArch's state with the read tools above, or with \`zenarch status\` and \`zenarch doctor\`.
+- Check ZenArch's state with the eight read tools above, or with the safe read-only commands.
 - ZenArch is open source at https://github.com/REZGUI-FOUNDATION/ZenArch. A change to its code goes there as a pull request, never into the installed package files.
 - Its data home is protected on purpose: a refusal to change its control state, decisions or audit log is the protection working, not a fault to get around.
 
