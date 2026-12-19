@@ -91,3 +91,17 @@ test("the lock is released when the work throws, and a nested lock of the same f
     rmSync(home, { recursive: true, force: true });
   }
 });
+
+test("an entry a few milliseconds behind the last one (another process's clock) keeps the chain in order", () => {
+  const home = tmp();
+  try {
+    const audit = new AuditLog(home);
+    const first = audit.append({ actor: "test:a", action: "skew" }, { at: new Date("2026-12-19T10:00:00.010Z") });
+    const second = audit.append({ actor: "test:b", action: "skew" }, { at: new Date("2026-12-19T10:00:00.009Z") });
+    assert.equal(second.ts, first.ts, "a 1 ms skew takes the last entry's time");
+    assert.throws(() => audit.append({ actor: "test:c", action: "skew" }, { at: new Date("2026-12-19T09:59:50.000Z") }), /back in time/, "a real clock jump is still refused");
+    assert.deepEqual(new AuditLog(home).verify(), { ok: true, count: 2 });
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
