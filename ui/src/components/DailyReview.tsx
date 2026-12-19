@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { clock, count, duration, percent } from "../lib/format.ts";
 import type { Key, Lang, T } from "../lib/i18n.ts";
-import { localDay, parseReview, REVIEW_KEY, reviewDue } from "../lib/review.ts";
+import { localDay, parseReview, REVIEW_KEY, reviewDue, sameNameMarks } from "../lib/review.ts";
 import type { DailyReview as Review } from "../lib/review.ts";
 import { blockerText, quotaWhy } from "../lib/server-text.ts";
 
@@ -48,7 +48,11 @@ export function DailyReview({ t, lang }: { t: T; lang: Lang }) {
     setOpen(false);
   };
   const more = (n: number) => t("review.more", { n: count(n, lang) });
-  const name = (x: { session: string; project?: string }) => <bdi>{x.project ?? x.session.slice(0, 8)}</bdi>;
+  const marks = review === "error" ? new Map<string, number>() : sameNameMarks([...review.needsYou, ...review.done, ...review.broken]);
+  const name = (x: { session: string; project?: string }) => {
+    const mark = marks.get(x.session);
+    return <bdi title={mark === undefined ? undefined : x.session}>{x.project ?? x.session.slice(0, 8)}{mark !== undefined && <span className="text-stone"> ({t("review.sameName", { n: mark })})</span>}</bdi>;
+  };
   return (
     <section aria-labelledby="review-title" className="mt-4 max-w-3xl rounded-lg border border-hairline bg-raised p-4">
       <div className="flex items-start justify-between gap-3">

@@ -36,3 +36,17 @@ export function parseReview(value: unknown): DailyReview | undefined {
   if (typeof r !== "object" || r === null || typeof r.day !== "string" || typeof r.quota !== "object") return undefined;
   return lists.every((k) => Array.isArray(r[k])) ? (r as DailyReview) : undefined;
 }
+
+/** When two sessions of the review share a project name, each gets its number in that project (1, 2…) so the lines differ (P6-163). */
+export function sameNameMarks(items: readonly { session: string; project?: string }[]): Map<string, number> {
+  const byName = new Map<string, string[]>();
+  for (const x of items) {
+    if (x.project === undefined) continue;
+    const list = byName.get(x.project) ?? [];
+    if (!list.includes(x.session)) list.push(x.session);
+    byName.set(x.project, list);
+  }
+  const out = new Map<string, number>();
+  for (const list of byName.values()) if (list.length > 1) list.forEach((s, i) => out.set(s, i + 1));
+  return out;
+}
