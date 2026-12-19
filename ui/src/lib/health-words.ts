@@ -1,5 +1,6 @@
 // Plain words for what the checks and the repairs say in codes (P6-109). Pure. A code this version does not know is
 // shown as it is: never hidden, never guessed.
+import { span } from "./format.ts";
 import { healthEn } from "./i18n-health.ts";
 import type { Key, T } from "./i18n.ts";
 import { repairEn } from "./i18n-repair.ts";
@@ -51,7 +52,7 @@ export function evidenceText(part: string, e: Evidence, t: T): string[] {
     if (e["entries"] === "none" && e["accepted"] !== "yes" && e["accepted"] !== "changed" && minutes < 0) say("repair.seen.notInstalled");
     else {
       if ((n("missing") ?? 0) > 0) say("repair.seen.missing", { n: n("missing")!, all: n("expected") ?? 0 });
-      if (minutes >= 0) say("repair.seen.event", { n: minutes });
+      if (minutes >= 0) say("repair.seen.event", { n: span(minutes, t) });
       else say("repair.seen.noEvent");
     }
   }
