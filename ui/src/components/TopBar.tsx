@@ -30,7 +30,7 @@ export function TopBar({ tabs, tab, level, onLevel, link, health, needs, onJump,
       <div className="min-w-0">
         <h1 className="text-xl font-semibold tracking-tight">{t(`tab.${tab}` as Key)}</h1>
         <div className="flex flex-wrap items-center gap-x-3 text-sm">
-          <p className="text-stone" aria-live="polite">{needs > 0 ? t("top.waitSome", { n: needs }) : t("top.waitNone")}</p>
+          <p className="text-stone" aria-live="polite">{needs > 0 ? t("top.waitSome", { n: needs }) : t(`level.${level}`)}</p>
           <HealthSign health={health} t={t} />
         </div>
       </div>

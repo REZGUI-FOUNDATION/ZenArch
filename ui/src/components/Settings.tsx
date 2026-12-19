@@ -9,7 +9,7 @@ import type { SettingsTab } from "../lib/settings-tabs.ts";
 import { peekWanted } from "../lib/share.ts";
 import { peekAgentsTab } from "../lib/opt-in.ts";
 import { panelId, SettingsTabs, tabId } from "./SettingsTabs.tsx";
-import { ASSISTANTS, TABS } from "../lib/prefs.ts";
+import { ASSISTANTS, hiddenAtLevel, TABS } from "../lib/prefs.ts";
 import { offeredTabs } from "../lib/places.ts";
 import { postMode } from "../lib/update.ts";
 import type { UpdateInfo, UpdateMode } from "../lib/update.ts";
@@ -59,6 +59,7 @@ export function Settings({ prefs, set, t, lang, health, onHealth, onKeys, update
   const tabs = settingsTabs(pc);
   const [picked, setPicked] = useState<SettingsTab | undefined>(() => (peekWanted() ? "system" : peekAgentsTab() ? "agents" : prefs.settingsTab));
   const tab = openTab(picked, pc, false);
+  const hidden = hiddenAtLevel(prefs.level, prefs.tabsOff);
   const pick = (id: SettingsTab): void => { setPicked(id); set({ settingsTab: id }); };
   return (
     <section aria-labelledby="settings-title" className="@container max-w-5xl py-6">
@@ -85,6 +86,7 @@ export function Settings({ prefs, set, t, lang, health, onHealth, onKeys, update
           ))}
         </div>
         <p className="mt-2 text-xs text-stone">{t("settings.tabsHint")}</p>
+        {hidden !== undefined && on !== "phone" && <p className="mt-1 text-xs text-stone">{t("settings.tabsLevel", { level: t(`level.${prefs.level}`), tabs: hidden.tabs.map((id) => t(`tab.${id}`)).join(lang === "ar" ? "، " : ", "), from: t(`level.${hidden.from}`) })}</p>}
       </fieldset>
       <div className="border-b border-hairline py-5">
         <button type="button" disabled={prefs.muted.length + prefs.pinned.length === 0} onClick={() => set({ muted: [], pinned: [] })}

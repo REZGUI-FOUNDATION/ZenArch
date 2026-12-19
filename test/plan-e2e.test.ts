@@ -35,7 +35,7 @@ const PLAN = {
   ],
 };
 
-const rel = (verified: number, finished: number, sentBacks = 0): Reliability => ({ finished, verified, claimedOnly: finished - verified, sentBacks, stops: 0, scored: finished >= 5 });
+const rel = (verified: number, finished: number, sentBacks = 0): Reliability => ({ finished, verified, claimedOnly: finished - verified, sentBacks, stops: 0, planSteps: 0, orchestratorDone: 0, scored: finished >= 5 });
 const row = (id: string, reliability: Reliability): Candidate => ({ id, kind: "session", heartbeat: "live", ended: false, mayLead: true, free: true, reliability });
 // Two candidates of different reliability, the weaker one listed first.
 const CANDIDATES = [row("session:weak", rel(5, 10, 3)), row("session:strong", rel(9, 10))];

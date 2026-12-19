@@ -30,6 +30,16 @@ export function parseControlText(text: string): Control {
   }
 }
 
+/**
+ * What the top bar may say about the stop state (audit 18/12/2026, section 3). While the first connection of the page is
+ * still opening (a busy server takes 5 to 8 s), nothing is known yet and nothing was lost: a neutral placeholder, never
+ * "not known". "Not known" is for a page that had the stream and lost it, or a server that answered without the state.
+ */
+export function controlShown(c: Control | undefined, firstLoad: boolean, field: "halted" | "godmode"): "loading" | "unknown" | "known" {
+  if (c?.[field] !== undefined) return "known";
+  return firstLoad ? "loading" : "unknown";
+}
+
 /** Without the stream: "stopped" is kept, "not stopped" and the mode become not known. */
 export function offStream(c: Control, before?: Control): Control {
   const phone = c.resumeOnPc === true || before?.resumeOnPc === true;

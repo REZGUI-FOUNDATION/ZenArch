@@ -27,6 +27,8 @@ export interface Metric {
   unit: "ms" | "share" | "per-task";
   /** For a share: how many of the cases counted (the numerator). */
   counted?: number;
+  /** Repair success only: incidents where nothing was tried, ZenArch only told the human. Shown apart, never a case. */
+  told?: number;
 }
 
 export interface MetricsView {
@@ -55,8 +57,8 @@ export interface MetricsInput {
   decisions: number;
   /** Times a finished task's work was sent back to its lead. */
   sendBacks: number;
-  /** One entry per repair incident; sound when its part came back. */
-  incidents: readonly { incident: string; sound: boolean }[];
+  /** One entry per repair incident; sound when a try repaired it; tried when a remedy was tried at all. */
+  incidents: readonly { incident: string; sound: boolean; tried: boolean }[];
   /** The last run of the guard suite; undefined when it was never run. */
   guard: { tried: number; refused: number } | undefined;
   /** The signal times of each interactive session of the last days. */
@@ -98,32 +100,41 @@ export function humanHelp(tasks: readonly TaskFact[], decisions: number, sendBac
   return made("human-help", "per-task", finished, finished === 0 ? null : (decisions + sendBacks) / finished, decisions + sendBacks);
 }
 
-export function repairSuccess(incidents: readonly { sound: boolean }[]): Metric {
-  const sound = incidents.filter((i) => i.sound).length;
-  return made("repair-success", "share", incidents.length, incidents.length === 0 ? null : sound / incidents.length, sound);
+/** Repairs that worked, of the incidents where a repair was tried (audit 18/12/2026, item 3a). An incident where ZenArch
+ *  only told the human was no try: it is counted apart (`told`), not as a failed repair. */
+export function repairSuccess(incidents: readonly { sound: boolean; tried: boolean }[]): Metric {
+  const tried = incidents.filter((i) => i.tried);
+  const sound = tried.filter((i) => i.sound).length;
+  return { ...made("repair-success", "share", tried.length, tried.length === 0 ? null : sound / tried.length, sound), told: incidents.length - tried.length };
 }
 
 /** The signals of one session, oldest first, and whether an end signal came (P6-152). */
 export interface SessionSignals {
   times: readonly string[];
+  /** The times, among `times`, at which the session waits for the human (after a stop, a question or a permission
+   *  request, until it works again): a silence that starts at one of them is known. */
+  waits?: readonly string[];
   ended: boolean;
 }
 
 /**
- * The share of session time spent unknown (P6-152): in each session, the part of every silence longer than the quiet
- * limit that passes the limit, and the same for the silence after the last signal while no end signal came. Each
- * session is one case. Pure: `quietMs` is the register's quiet limit.
+ * The share of session time spent unknown (P6-152, board 18/12/2026): in each session, the part of every silence
+ * longer than the quiet limit that passes the limit, unless the session was waiting for the human during it (that
+ * time is known). A session with no end signal is counted only up to its last signal plus the quiet limit: after
+ * that it is not "unknown time" but a session that is probably closed. Each session is one case. Pure: `quietMs` is
+ * the register's quiet limit.
  */
 export function unknownTime(sessions: readonly SessionSignals[], now: Date, quietMs: number): Metric {
   let total = 0;
   let unknown = 0;
   let cases = 0;
   for (const s of sessions) {
+    const waits = new Set((s.waits ?? []).map((t) => Date.parse(t)));
     const at = s.times.map((t) => Date.parse(t)).filter((n) => !Number.isNaN(n)).sort((a, b) => a - b);
     if (at.length === 0) continue;
-    const end = s.ended ? at[at.length - 1]! : Math.max(now.getTime(), at[at.length - 1]!);
-    const points = s.ended ? at : [...at, end];
-    for (let i = 1; i < points.length; i += 1) unknown += Math.max(0, points[i]! - points[i - 1]! - quietMs);
+    const last = at[at.length - 1]!;
+    const end = s.ended ? last : Math.max(last, Math.min(now.getTime(), last + quietMs));
+    for (let i = 1; i < at.length; i += 1) if (!waits.has(at[i - 1]!)) unknown += Math.max(0, at[i]! - at[i - 1]! - quietMs);
     total += end - at[0]!;
     cases += 1;
   }

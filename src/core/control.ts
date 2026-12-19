@@ -5,6 +5,7 @@
 //   <name>.jsonl   one append-only record log; the current state is a pure fold of it (tasks, locks, receipts)
 // The index rebuild never reads or writes this folder. No secret is ever stored here.
 import { appendFileSync, chmodSync, closeSync, fsyncSync, mkdirSync, openSync, readFileSync, writeSync } from "node:fs";
+import { withAppendLock } from "./append-lock.ts";
 import { keepCopy } from "./control-copies.ts";
 import { resolveInside } from "./paths.ts";
 import { replaceFile } from "../sensors/replace-file.mjs";
@@ -71,7 +72,11 @@ function readText(file: string): string | undefined {
 
 /** The records of a log, oldest first. A torn last line (a crash during an append) is skipped and reported. */
 export function readRecords(home: string, name: string): ReadRecords {
-  const text = readText(controlPath(home, name, ".jsonl")) ?? "";
+  return parseRecords(readText(controlPath(home, name, ".jsonl")) ?? "");
+}
+
+/** The records in the text of a log. Pure. */
+function parseRecords(text: string): ReadRecords {
   const lines = text.split("\n");
   const torn = lines.pop() ?? ""; // "" when the file ends with a newline, as every complete append does
   const out: ReadRecords = { records: [], problems: [] };
@@ -87,19 +92,24 @@ export function readRecords(home: string, name: string): ReadRecords {
   return out;
 }
 
-/** Append one record to a log and return it. `seq` is one more than the last valid record. */
+/**
+ * Append one record to a log and return it. `seq` is one more than the last valid record. The read of the last
+ * seq and the append run under a lock across processes (append-lock.ts), so two writers never share a seq.
+ */
 export function appendRecord(home: string, name: string, input: { source: Source; op: string; id: string; data?: unknown }, now: Date = new Date()): ControlRecord {
   if (!isSource(input.source)) throw new Error("invalid source");
   const file = controlPath(home, name, ".jsonl");
   ensureDir(home);
-  const before = readText(file) ?? "";
-  const seq = (readRecords(home, name).records.at(-1)?.seq ?? 0) + 1;
-  const record: ControlRecord = { v: 1, seq, ts: now.toISOString(), source: input.source, op: input.op, id: input.id, ...(input.data === undefined ? {} : { data: input.data }) };
-  // A torn last line stays as it was and is reported by readRecords; the new record starts on its own line.
-  const lead = before !== "" && !before.endsWith("\n") ? "\n" : "";
-  appendFileSync(file, `${lead}${JSON.stringify(record)}\n`, { mode: 0o600 });
-  chmodSync(file, 0o600);
-  return record;
+  return withAppendLock(`${file}.lock`, () => {
+    const before = readText(file) ?? "";
+    const seq = (parseRecords(before).records.at(-1)?.seq ?? 0) + 1;
+    const record: ControlRecord = { v: 1, seq, ts: now.toISOString(), source: input.source, op: input.op, id: input.id, ...(input.data === undefined ? {} : { data: input.data }) };
+    // A torn last line stays as it was and is reported by readRecords; the new record starts on its own line.
+    const lead = before !== "" && !before.endsWith("\n") ? "\n" : "";
+    appendFileSync(file, `${lead}${JSON.stringify(record)}\n`, { mode: 0o600 });
+    chmodSync(file, 0o600);
+    return record;
+  });
 }
 
 /** A document that is there but is not one JSON object (P4-064). Never read as empty, never written over. */

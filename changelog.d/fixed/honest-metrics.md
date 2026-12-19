@@ -1,0 +1,1 @@
+Repair success now counts only the incidents where a repair was tried, and shows the tell-only ones apart ("1 of 7 tried; 6 only told"). Unknown time counts time waiting for you as known, and an open session only up to its last signal plus 15 minutes. (thanks @reztahardz)

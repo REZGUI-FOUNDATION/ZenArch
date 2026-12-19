@@ -190,7 +190,7 @@ The theme follows the operating system (light or dark), with a manual switch in 
 
 ## Still open
 
-- Texts that come from the server (a blocker such as "silent for 12 min", a quota reason, an agent's error) stay in English in the Arabic UI until the server sends codes instead of sentences `[TO VERIFY]`.
+- Texts that come from the server (a blocker such as "repeated tool failures", a quota reason, an agent's error) stay in English in the Arabic UI until the server sends codes instead of sentences `[TO VERIFY]`.
 
 ## Stop button
 

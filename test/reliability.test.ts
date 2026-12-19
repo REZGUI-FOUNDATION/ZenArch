@@ -31,7 +31,7 @@ function fixture(): ReliabilityInput {
 describe("reliabilityOf (P6-153)", () => {
   it("counts verified, claimed only, send-backs, stops and the average time", () => {
     const r = reliabilityOf(["session:aaa"], fixture());
-    assert.deepEqual(r, { finished: 6, verified: 3, claimedOnly: 2, sentBacks: 2, stops: 1, avgMinutes: 40, scored: true });
+    assert.deepEqual(r, { finished: 6, verified: 3, claimedOnly: 2, sentBacks: 2, stops: 1, planSteps: 0, orchestratorDone: 0, avgMinutes: 40, scored: true });
   });
 
   it("is new, no score yet, under five finished tasks", () => {
@@ -44,7 +44,7 @@ describe("reliabilityOf (P6-153)", () => {
 
   it("gives nothing to another agent, and a claim with no proof never counts as verified", () => {
     const f = fixture();
-    assert.deepEqual(reliabilityOf(["session:zzz"], f), { finished: 0, verified: 0, claimedOnly: 0, sentBacks: 0, stops: 0, scored: false });
+    assert.deepEqual(reliabilityOf(["session:zzz"], f), { finished: 0, verified: 0, claimedOnly: 0, sentBacks: 0, stops: 0, planSteps: 0, orchestratorDone: 0, scored: false });
     assert.equal(reliabilityOf(["session:aaa"], { ...f, receipts: [] }).verified, 0);
     const closed = reliabilityOf(["session:aaa"], { ...f, tasks: [task(1, "session:aaa", "done", { noEvidence: true })] });
     assert.equal(closed.claimedOnly, 1);
@@ -55,6 +55,23 @@ describe("reliabilityOf (P6-153)", () => {
     const moved: ReliabilityInput = { ...f, delegations: [...f.delegations, del(1, "session:bbb", { started: "2026-12-18T08:40:00.000Z" })] };
     assert.equal(reliabilityOf(["session:aaa"], moved).verified, 2);
     assert.equal(reliabilityOf(["session:aaa", "session:bbb"], moved).verified, 3);
+  });
+
+  it("a done plan step counts once, with its proof; a done issue of an agent company is a claim, never verified", () => {
+    const f = fixture();
+    const b = "agent:co/b";
+    const steps = [
+      { agent: b, task: tid(20), proof: true }, // the runner's step: its task stays in review on the board
+      { agent: b, task: tid(21), proof: false },
+      { task: tid(1), proof: true }, // its task is done on the board: counted there already
+      { agent: "session:other", proof: true },
+    ];
+    const r = reliabilityOf([b], { ...f, steps, orchestratorDone: new Map([[b, 4], ["agent:co/c", 9]]) });
+    assert.deepEqual([r.verified, r.claimedOnly, r.planSteps, r.orchestratorDone, r.finished, r.scored], [1, 5, 2, 4, 6, true]);
+    const a = reliabilityOf(["session:aaa"], { ...f, steps });
+    assert.deepEqual([a.verified, a.planSteps], [3, 0], "the step of a done task is not counted twice");
+    const owner = reliabilityOf(["session:aaa"], { ...f, tasks: [...f.tasks, task(30, "session:aaa", "review")], steps: [{ task: tid(30), proof: true }] });
+    assert.deepEqual([owner.verified, owner.planSteps], [4, 1], "a step with no agent goes to the lead of its task");
   });
 
   it("reads done times and send-backs from the records", () => {
@@ -73,7 +90,7 @@ describe("reliabilityOf (P6-153)", () => {
   });
 });
 
-const R = (finished: number, verified: number, extra: Partial<Reliability> = {}): Reliability => ({ finished, verified, claimedOnly: finished - verified, sentBacks: 0, stops: 0, scored: finished >= 5, ...extra });
+const R = (finished: number, verified: number, extra: Partial<Reliability> = {}): Reliability => ({ finished, verified, claimedOnly: finished - verified, sentBacks: 0, stops: 0, planSteps: 0, orchestratorDone: 0, scored: finished >= 5, ...extra });
 const cand = (id: string, reliability: Reliability, extra: Partial<Candidate> = {}): Candidate => ({ id, role: "build", kind: "company-agent", heartbeat: "live", ended: false, mayLead: false, free: true, reliability, ...extra });
 
 describe("bestFor (P6-153, used by the plan P7-090)", () => {

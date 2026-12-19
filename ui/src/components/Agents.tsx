@@ -17,7 +17,7 @@ import { ConnState, RetryButton } from "./LinkState.tsx";
 import { Missions } from "./Missions.tsx";
 import { ConnectRepoLine } from "./ConnectRepoLine.tsx";
 import { RecordFacts, RoleRecords } from "./RecordFacts.tsx";
-import { Status } from "./Status.tsx";
+import { Shape, Status } from "./Status.tsx";
 
 const kindOf = (a: AgentRow) => (a.needsYou ? "needs" : a.state);
 
@@ -69,7 +69,9 @@ export function Agents({ s, t, lang, live: link, pc }: { s: Sitrep; t: T; lang: 
                     const seen = a.lastHeartbeatAt !== undefined ? clock(a.lastHeartbeatAt, lang) : t("notRecorded");
                     return (
                     <tr key={a.agent}>
-                      <td className={`${td} text-stone`}><Status kind={kindOf(a)} word={a.paused ? `${t(`state.${kindOf(a)}`)}, ${t("state.paused")}` : t(`state.${kindOf(a)}`)} /></td>
+                      <td className={`${td} text-stone`}>{c.unreachableSince !== undefined && !a.needsYou
+                        ? <span className="inline-flex items-center gap-1.5 whitespace-nowrap"><Shape kind="unknown" /><span>{t("link.agentUnknown")}</span></span>
+                        : <Status kind={kindOf(a)} word={a.paused ? `${t(`state.${kindOf(a)}`)}, ${t("state.paused")}` : t(`state.${kindOf(a)}`)} />}</td>
                       <td className={`${td} font-semibold`}><bdi>{a.name}</bdi>{pc && reg?.mayLead === true && <> <LeadWord t={t} /></>}</td>
                       <td className={td}><bdi>{a.role ?? ""}</bdi></td>
                       <td className={`${td} font-mono text-xs text-stone`}><bdi>{a.nativeStatus}</bdi></td>

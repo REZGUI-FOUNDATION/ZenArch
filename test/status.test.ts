@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
 import type { JournalRecord } from "../src/core/journal.ts";
-import { DEFAULT_STATUS_OPTIONS, foldStatus } from "../src/core/status.ts";
+import { DEFAULT_STATUS_OPTIONS, foldStatus, PROBABLY_CLOSED_MS } from "../src/core/status.ts";
 
 const T0 = Date.parse("2026-12-13T10:00:00.000Z");
 let counter = 0;
@@ -152,19 +152,43 @@ describe("status map", () => {
 
 describe("status staleness, order and purity", () => {
   const stale = DEFAULT_STATUS_OPTIONS.staleMs;
-  test("working just under staleMs stays working, just over becomes stuck silent", () => {
+  test("working just under staleMs stays working, just over is unknown (not stuck), after 3 h probably closed", () => {
     const records = [rec("hook.user-prompt-submit")];
     const under = foldStatus(records, new Date(T0 + stale), {})[0]!;
     assert.equal(under.state, "working");
+    assert.equal(under.silence, undefined);
     const over = foldStatus(records, new Date(T0 + stale + 1), {})[0]!;
-    assert.equal(over.state, "stuck");
-    assert.equal(over.stuckReason, "silent");
+    assert.equal(over.state, "idle");
+    assert.equal(over.silence, "unknown");
+    assert.equal(over.stuckReason, undefined);
+    const closed = foldStatus(records, new Date(T0 + PROBABLY_CLOSED_MS + 1), {})[0]!;
+    assert.equal(closed.silence, "probably-closed");
+  });
+  test("a real block stays stuck through silence until 3 h; an idle session is known until 3 h", () => {
+    const fails = [rec("hook.post-tool-use-failure"), rec("hook.post-tool-use-failure", {}, 1), rec("hook.post-tool-use-failure", {}, 2)];
+    const stuck = foldStatus(fails, new Date(T0 + 2 * stale))[0]!;
+    assert.equal(stuck.state, "stuck");
+    assert.equal(stuck.silence, undefined);
+    assert.equal(foldStatus(fails, new Date(T0 + PROBABLY_CLOSED_MS + 5000))[0]!.silence, "probably-closed");
+    const idle = foldStatus([rec("hook.stop")], new Date(T0 + 2 * 3_600_000))[0]!;
+    assert.equal(idle.silence, undefined, "a stopped session waits for a prompt: known");
+    assert.equal(foldStatus([rec("hook.stop")], new Date(T0 + PROBABLY_CLOSED_MS + 1))[0]!.silence, "probably-closed");
+    const waiting = foldStatus([rec("hook.permission-request", { tool_name: "Bash" })], new Date(T0 + 5 * PROBABLY_CLOSED_MS))[0]!;
+    assert.equal(waiting.silence, undefined, "a session waiting for the human is never silent");
   });
   test("a session waiting for the human never goes stale", () => {
     const records = [rec("hook.pre-tool-use"), rec("hook.permission-request", { tool_name: "Bash" }, 1)];
     const row = foldStatus(records, new Date(T0 + 10 * stale))[0]!;
     assert.equal(row.state, "working");
     assert.equal(row.needsYou?.reason, "permission");
+  });
+  test("a session keeps the project of its start folder after a cd; its transcript folder confirms a start seen late", () => {
+    const moved = foldStatus([rec("hook.user-prompt-submit", { cwd: "D:\\r\\knowledge" }), rec("hook.post-tool-use", { cwd: "D:\\r\\20_WEBSITE" }, 1)], NOW)[0]!;
+    assert.deepEqual([moved.project, moved.cwd], ["knowledge", "D:\\r\\knowledge"]);
+    // The window starts after the cd: the first event is in 20_WEBSITE, a later one in the folder the transcript names.
+    const tp = "C:\\Users\\u\\.claude\\projects\\D--r-knowledge\\s1.jsonl";
+    const late = foldStatus([rec("hook.post-tool-use", { cwd: "D:\\r\\20_WEBSITE", transcript_path: tp }), rec("hook.post-tool-use", { cwd: "D:\\r\\knowledge", transcript_path: tp }, 1), rec("hook.post-tool-use", { cwd: "D:\\r\\20_WEBSITE", transcript_path: tp }, 2)], NOW)[0]!;
+    assert.equal(late.project, "knowledge");
   });
   test("idle rows never go stale", () => {
     assert.equal(foldStatus([rec("hook.stop")], new Date(T0 + 10 * stale))[0]!.state, "idle");

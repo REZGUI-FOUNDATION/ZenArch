@@ -81,3 +81,17 @@ test("the route needs the token like the other API routes", () =>
       await s.close();
     }
   }));
+
+test("a session keeps the project it started in after a cd, also across days (audit 18/12/2026, item 5)", () =>
+  withHome((home, j) => {
+    const o = { source: "claude-code" };
+    j.append("hook.user-prompt-submit", hook("UserPromptSubmit", { cwd: "/r/knowledge" }), { ...o, ...at("2026-12-17T10:00:00Z") });
+    j.append("hook.post-tool-use", hook("PostToolUse", { cwd: "/r/20_WEBSITE", tool_name: "Bash" }), { ...o, ...at("2026-12-18T10:00:00Z") });
+    j.append("hook.post-tool-use", hook("PostToolUse", { cwd: "/r/20_WEBSITE", tool_name: "Bash" }), { ...o, ...at("2026-12-18T10:01:00Z") });
+    assert.deepEqual(activityView(home).items.map((i) => i.project), ["knowledge", "knowledge", "knowledge"]);
+    // Only the newest day is read for one item: without the transcript folder the start is not known there.
+    assert.deepEqual(activityView(home, 1).items.map((i) => i.project), ["20_WEBSITE"]);
+    // The transcript folder names the start folder, so one event of the newest day is enough.
+    j.append("hook.post-tool-use", hook("PostToolUse", { cwd: "/r/knowledge", transcript_path: "/u/.claude/projects/-r-knowledge/abcdef123456.jsonl", tool_name: "Bash" }), { ...o, ...at("2026-12-18T09:00:00Z") });
+    assert.deepEqual(activityView(home, 1).items.map((i) => i.project), ["knowledge"]);
+  }));
