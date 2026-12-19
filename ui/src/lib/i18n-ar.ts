@@ -1,5 +1,6 @@
 // The Arabic words of the UI; split from i18n.ts to keep files small. Every key of the English list must exist here.
 import type { Key } from "./i18n.ts";
+import { auditAr } from "./i18n-audit.ts";
 import { arrivedAr } from "./i18n-arrived.ts";
 import { attentionAr } from "./i18n-attention.ts";
 import { botsAr } from "./i18n-bots.ts";
@@ -47,7 +48,7 @@ import { agentWordsAr } from "./i18n-agentwords.ts";
 import { wizardAr } from "./i18n-wizard.ts";
 
 export const ar: Record<Key, string> = {
-  ...linkAr, ...guardianAr, ...waitAr, ...dockAr, ...inboxAr, ...haltAr, ...modeAr, ...policyAr, ...reviewAr, ...wizardAr,
+  ...auditAr, ...linkAr, ...guardianAr, ...waitAr, ...dockAr, ...inboxAr, ...haltAr, ...modeAr, ...policyAr, ...reviewAr, ...wizardAr,
   ...agentWordsAr, ...tasksAr, ...attentionAr, ...botsAr, ...connectAr, ...csAr, ...helpAr, ...phoneAr, ...arrivedAr,
   ...placesAr, ...captureAr, ...pushAr, ...budgetsAr, ...whyAr, ...trustedAr, ...agentsReposAr,
   ...noticeAr, ...toolsAr, ...healthAr, ...repairAr, ...shareAr, ...unknownAr, ...leadAr, ...metricsAr, ...protectAr, ...beatAr, ...timelineAr, ...planAr, ...recordAr, ...levelAr, ...cloudAr, ...gwAr, ...cs2Ar, ...cs3Ar, ...settingsTabsAr,
