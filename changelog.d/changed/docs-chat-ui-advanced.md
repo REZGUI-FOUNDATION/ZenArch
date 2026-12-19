@@ -1,0 +1,1 @@
+docs/chat.md and docs/ui.md describe the current chat panel; the channel and terminal sections are marked advanced, for when channels are available, and zenarch channel says the default chat needs nothing (thanks @reztahardz)

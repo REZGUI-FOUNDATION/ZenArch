@@ -1,5 +1,5 @@
 // "Your assistant" (#88, mockup v3): a drawer with a briefing built from the situation report by a
-// fixed template. No model in phase 1; the conversation arrives in phase 2.
+// fixed template, with no model. The conversation is the chat panel (ChatDock).
 import { X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import type { Sitrep } from "../lib/api.ts";

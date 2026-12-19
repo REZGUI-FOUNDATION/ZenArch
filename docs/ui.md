@@ -39,7 +39,7 @@ The first screen is the command screen. Its spirit is "the human talks to the le
 |         | Sessions and agents (status chips)  | (newest first)     |
 |         +-------------------------------------+--------------------+
 |         | situation report                                         |
-|         | [command bar, disabled: "Arrives in phase 2"]            |
+|         | (the chat dock: a button, a side panel or the full page) |
 +---------+----------------------------------------------------------+
 ```
 
@@ -49,12 +49,12 @@ The first screen is the command screen. Its spirit is "the human talks to the le
 - **Activity:** the newest events from `GET /api/activity` in words (ran Bash, edited a file, asked permission). The server sends allow-listed fields only, never prompts or commands.
 - **Jump box:** Ctrl+K (Cmd+K) or the "Jump to" button: pages, sessions and agents, filtered as you type.
 - **Bell:** the count of what needs you, on a `torii` circle. Browser notifications are opt-in in Settings, off by default, shown by the browser only. Quiet hours (P2-092), off until set, hold them except critical alerts (or down to the level the human picks) and send one digest notification when the hours end; the held count lives in the open tab only. Every Needs-you item and notification says "why now?" in one line: the level, what asked and how long it waited (P2-093).
-- **Command bar:** talks to the selected session when that session has a live ZenArch channel (#115): pick a session in the rows, type, Enter sends, Shift+Enter adds a line. The conversation shows above the bar as plain text. Any other session stays read only and the bar says why.
+- **Chat:** one chat panel above every tab (`ChatDock`), folded to a button, at the side or full page ([chat.md](chat.md), "The chat in three sizes"). By default your own Claude Code answers there, run headless with no terminal (board amendment of 18/12/2026); permission requests show as cards in the chat and in Needs you; a long reply is cut only after about 5 minutes of silence (60 minutes at most) and a cut reply keeps **Continue**; a message typed during a reply waits and goes after it. Enter sends, Shift+Enter adds a line. A local model gateway can answer instead ([local-model.md](local-model.md)). Advanced: when channels are available for your account, a live channel session picked in **Chats** answers through its channel.
 - **Below `lg`:** Needs you and Activity come before the map, the map is shorter and the tiles take two columns.
 
 ## The command map
 
-- Your assistant sits in the centre: the full ZenArch mark in its brand colours. Clicking it (or Enter) opens the **assistant briefing**, a drawer built from the situation report by a fixed template: what waits for you, what is stuck, how many work and what they did, the quota. No model in phase 1; the conversation arrives in phase 2.
+- Your assistant sits in the centre: the full ZenArch mark in its brand colours. Clicking it (or Enter) opens the **assistant briefing**, a drawer built from the situation report by a fixed template: what waits for you, what is stuck, how many work and what they did, the quota. The briefing uses no model; to talk, use the chat.
 - Hubs on a wide ring are projects (sessions) and agent companies (agents). Each session or agent hangs from its hub as the ZenArch mark in its status colour, with a small badge and its name. Needs-you nodes get a dashed `torii` thread and a faint `torii` curve to the centre.
 - **Project folders** (board 15/12/2026): when the sessions of a tool sit in two or more project folders, the tool links to one folder node each (a small folder shape in the colour of its loudest session, with the badge and the folder name), and each session hangs from its folder; with one folder the level is merged and the sessions link to the tool. The label is the last segment of the path; the full path is only in the folder node's title (P1-092), and two folders with the same last name stay two nodes. The full path comes only in the report the local page reads on 127.0.0.1 (`/api/sitrep` and its live stream); the MCP tools, `zenarch status` and the copied report never carry it.
 - **Containers** (board 15/12/2026): each container of a tool (an agent company of an orchestrator) is its own hub, so two companies never mix. The container's name sits above its top agent (the one with the largest tree) in a small `stone` italic pill, apart from the agent's own name; under a closed hub it is a second line under the tool name. Long names end with an ellipsis; the full name is in the title.
@@ -72,8 +72,8 @@ The first screen is the command screen. Its spirit is "the human talks to the le
 
 Earlier notes on layout A, still true:
 
-- **Centre:** the situation report, then the chat with the lead. In phase 1 the centre shows a basic, read-only situation report (part 1.6); the full report arrives in phase 2 and the chat in phases 2-3.
-- **Needs you:** a side column, the human's single inbox. Each card offers two to four ready choices and one click decides. In phase 1 it is read-only; the buttons arrive in phase 2.
+- **Centre:** the situation report. The chat is no longer in the centre: it is the chat panel above every tab (see "Chat" above).
+- **Needs you:** a side column, the human's single inbox. Each card offers two to four ready choices and one click decides (Allow, or Deny with a note; see the Needs-you tab below).
 - **Rows above:** one row per lead or agent, with its status. The list must stay readable with 30 sessions.
 - In right-to-left languages the whole layout mirrors: the Needs you column moves to the left.
 
