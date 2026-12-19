@@ -72,9 +72,10 @@ ZenArch (say "Zen-Arc") is **a harness, not a model**: a local web cockpit where
 | Set what an agent may do: a fixed deny list, your own lists, trusted folders, normal mode and godmode | [policy.md](docs/policy.md), [autonomy.md](docs/autonomy.md) |
 | Stop everything with one button | [halt.md](docs/halt.md) |
 | Give a goal, hand it to a lead session, and get a report with proof | [tasks.md](docs/tasks.md), [delegation.md](docs/delegation.md) |
-| Chat with a Claude Code session or with a local model | [chat.md](docs/chat.md), [local-model.md](docs/local-model.md) |
+| Chat with your own Claude Code from the cockpit, no terminal, or with a local model | [chat.md](docs/chat.md), [local-model.md](docs/local-model.md) |
+| Type a goal, get a plan you accept or change, and watch it run step by step on the plan board | [plans.md](docs/plans.md) |
 | Connect more tools: Paperclip, OpenClaw, ACP, stdio, HTTP and REST bridges | [adapters.md](docs/adapters.md), [openclaw.md](docs/openclaw.md) |
-| Show your shared agents repo (registry, missions, Issues for the board) in the cockpit, read only | [agents-repo.md](docs/agents-repo.md) |
+| Show your shared agents repo (registry, missions, Issues for the board) in the cockpit, and comment, claim or create Issues there through your own `gh` | [agents-repo.md](docs/agents-repo.md) |
 | Open the cockpit on your phone in your own network, and answer there (off until you pair) | [phone.md](docs/phone.md) |
 | Get and send messages: Telegram, webhooks, one inbox | [channels.md](docs/channels.md), [webhooks.md](docs/webhooks.md) |
 | Set budgets, back up, restore, and forget one session | [budgets.md](docs/budgets.md), [backup.md](docs/backup.md) |
@@ -159,18 +160,17 @@ zenarch update      # check for a newer version (only when you run it)
 ### Chat with Claude from the cockpit
 <p align="center"><img src="docs/assets/screens/chat-local-light.webp" width="100%" alt="Cockpit chat with a local model on demo data: the question, then a Markdown reply with a TypeScript code block and a table."></p>
 
-Type in the cockpit's command bar; a Claude Code session you started in a terminal answers there. Run `zenarch setup --yes` once (it also allows the chat reply tool, `mcp__zenarch__zenarch_reply`, and nothing else), register the MCP server once, then start the session:
-```
-claude mcp add zenarch -s user -- zenarch mcp
-ZENARCH_CHAT=1 claude --dangerously-load-development-channels server:zenarch
-```
-On Windows PowerShell: `$env:ZENARCH_CHAT = '1'; claude --dangerously-load-development-channels server:zenarch`. This uses Claude Code **channels, a research preview**; Claude Code shows a warning about development channels. Your own interactive Claude Code, no API key. Details: [docs/chat.md](docs/chat.md).
+Type in the chat box; your own Claude Code answers there. **No terminal opens.** ZenArch runs the `claude` you installed, unmodified, in its official headless mode (`claude -p`) on your own login: no API key, no token, nothing to register (board amendment of 18/12/2026, AGENTS.md rule 4). On the connect screen, one button runs one short check and makes Claude your assistant.
+- **Permissions** come as cards in the chat and in **Needs you**, with Allow and Deny; no answer in two minutes is a deny.
+- **Godmode is one switch.** "Godmode: on/off" in the top bar is the chat mode Bypass permissions; turning it on asks once.
+- **Long work keeps going.** A reply is cut only after about 5 minutes with no sign of life from Claude (60 minutes at most). A cut reply is kept, with **Continue**.
+- **Type while it works.** A message you send during a reply waits and goes when the reply ends.
 
-Or press **New chat** in the chat bar: ZenArch opens that terminal for you, in a folder you pick, and selects the new session when it is chat ready. The first screen is the connect screen: it looks for your models by itself and connects the best one with one button (Claude Code or a local model).
+**Advanced: Claude Code channels.** Only when channels are available for your account (they are a research preview, switched off for some accounts), a session you start in a terminal can answer through a channel instead: [docs/chat.md](docs/chat.md).
 
 Chat like a modern chat app: Markdown replies with code copy, file and image attachments, optional voice dictation (off by default, uses your browser's speech service), and open the session's folder from the chat header.
 
-**Or chat with a free local model.** ZenArch works with Claude Code (via channels) and with free local models through your own OpenAI-compatible gateway on this computer (for example FreeLLMAPI, OmniRoute, Ollama or LM Studio; none is official). The connect screen finds them by itself (nobody types an address), chooses the best one and connects it in one step; it also opens from the status pill in the top bar and from Settings. Off by default; loopback addresses only; the key stays in your ZenArch folder. Details: [docs/local-model.md](docs/local-model.md).
+**Or chat with a free local model.** ZenArch works with Claude Code and with free local models through your own OpenAI-compatible gateway on this computer (for example FreeLLMAPI, OmniRoute, Ollama or LM Studio; none is official). The connect screen finds them by itself (nobody types an address), chooses the best one and connects it in one step; it also opens from the status pill in the top bar and from Settings. Off by default; loopback addresses only; the key stays in your ZenArch folder. Details: [docs/local-model.md](docs/local-model.md).
 
 ### Requirements
 - Node.js 24 or newer.
@@ -178,7 +178,7 @@ Chat like a modern chat app: Markdown replies with code copy, file and image att
 - A modern browser.
 - Memory: the goal is under 500 MB idle; `npm run measure:memory` measured about 102 MB for the server on the demo data. The guardian, a small second process that starts the server again after a crash, comes on top: both together took about 160 MB on our Windows test PC.
 - Disk: the package is about 1 MB (about 2.7 MB unpacked), from `npm pack`, plus one dependency (zod).
-- For chat: Claude Code (channels, a research preview) or a local OpenAI-compatible gateway. Claude Code also shows your real sessions.
+- For chat: Claude Code, installed and signed in with your own login, or a local OpenAI-compatible gateway. Claude Code also shows your real sessions.
 - Optional: a local agent company (Paperclip is the first adapter), for the orchestrator view.
 
 ### Uninstall
