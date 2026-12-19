@@ -24,8 +24,10 @@ Key facts for agents:
 - [AGENTS.md](https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/AGENTS.md): the single source of rules for AI agents working in this repository
 - [ROADMAP](https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/ROADMAP.md): phases 0 to 10, version 1.0 = phases 1 to 5, and the whole map beyond
 - [Entity model](https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/docs/ENTITY-MODEL.md): the shared language of the core
+- [Cockpit chat](https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/docs/chat.md): chat with your own Claude Code from the cockpit, no terminal (headless, your own login), permission requests as cards
+- [Plans](https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/docs/plans.md): a goal becomes a plan you accept, run step by step by lead sessions
 - [Self-repair](https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/docs/self-repair.md): what ZenArch repairs alone, what it asks and how to turn it off
-- [Connect your agents repo](https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/docs/agents-repo.md): read your shared agents repo through `gh`, read only, nothing stored
+- [Connect your agents repo](https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/docs/agents-repo.md): show your shared agents repo through your own `gh`, and comment, claim or create Issues from the cockpit; no copy and no token stored
 - Ask ZenArch about itself, with no server running: `zenarch help <question>` prints the best passages of its handbook (the same text as the MCP tool `zenarch_help`; see [MCP](https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/docs/mcp.md))
 
 ## Contributing
