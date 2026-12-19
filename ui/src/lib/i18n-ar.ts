@@ -234,6 +234,7 @@ export const ar: Record<Key, string> = {
   "settings.light": "فاتحة",
   "settings.dark": "داكنة",
   "sessions.count": "{n} معروضة",
+  "cols.all": "كل الأعمدة",
   "sessions.showEnded": "اعرض الجلسات المنتهية",
   "agents.none": "لا شركة وكلاء متصلة. يقرأ ZenArch المنسّق المحلي حين يعمل.",
   "col.status": "الحالة",

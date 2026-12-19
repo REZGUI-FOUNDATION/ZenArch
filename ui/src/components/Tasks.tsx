@@ -68,7 +68,7 @@ export function Tasks({ t, lang, version }: { t: T; lang: Lang; version: string 
         ))}
       </div>
       {view === "calendar" && <TaskCalendar t={t} lang={lang} tasks={tasks ?? []} version={version} />}
-      {view === "board" && <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      {view === "board" && <div className="mt-6 grid gap-4 pb-2 sm:auto-cols-[minmax(15rem,1fr)] sm:grid-flow-col sm:overflow-x-auto sm:overscroll-x-contain">
         {COLUMNS.map((c) => (
           <section key={c} aria-labelledby={`col-${c}`} className="rounded-md bg-sunken p-3">
             <h2 id={`col-${c}`} className="flex items-baseline gap-2 text-sm font-semibold">{t(`tasks.col.${c}`)}<span className="font-normal text-stone">{cols[c].length}</span></h2>

@@ -239,6 +239,7 @@ const en = {
   "settings.light": "Light",
   "settings.dark": "Dark",
   "sessions.count": "{n} shown",
+  "cols.all": "All columns",
   "sessions.showEnded": "Show ended sessions",
   "agents.none": "No agent company is connected. ZenArch reads a local orchestrator when one runs.",
   "col.status": "Status",
