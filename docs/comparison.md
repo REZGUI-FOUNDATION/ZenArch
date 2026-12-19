@@ -7,15 +7,15 @@
 - Stars are a snapshot, not a quality score.
 - "How it runs Claude Code" describes the mechanism, not a judgment of the project. ZenArch's own rule is to use Claude Code only as the unmodified interactive tool on a subscription, so we note the difference.
 - Unknowns are marked `[TO VERIFY]`. We do not guess.
-- The facts about other projects are from 2026-12-10. The facts about ZenArch come from its own code on `main` and were updated for 0.2.0.
+- The facts about other projects are from 2026-12-10. The facts about ZenArch come from its own code and docs on `main`, checked 2026-12-19: the chat in [chat.md](chat.md), plans in [plans.md](plans.md), rule 4 in [AGENTS.md](../AGENTS.md), the version in `package.json` and on npm (`npm view zenarch version`).
 
 ## Be aware: ZenArch is pre-release
-ZenArch is a **public preview (0.2)**. It reads agent status, and it also acts: it answers permission requests under a policy and an audit log, keeps tasks, starts interactive chats, has an emergency stop, and has an optional phone door. Some parts were not tried live: macOS and Linux desktop integration, a real phone, a real Telegram bot, a real GitHub share. See [PRIVACY.md](../PRIVACY.md). Every project below ships working software now; that is an advantage they have over us.
+ZenArch is a **public preview (0.2)**. It reads agent status, and it also acts: it answers permission requests under a policy and an audit log, keeps tasks, runs your own Claude Code headless for the cockpit chat with permission requests as cards ([chat.md](chat.md)), turns a goal into a plan you accept ([plans.md](plans.md)), has an emergency stop, and has an optional phone door. Some parts were not tried live: macOS and Linux desktop integration, a real phone, a real Telegram bot, a real GitHub share. See [PRIVACY.md](../PRIVACY.md). Every project below ships working software now; that is an advantage they have over us.
 
 ## Summary
 | Project | Stars | Platforms | How it runs Claude Code | Scope | License |
 |---|---|---|---|---|---|
-| **ZenArch** (this project) | n/a | Windows, macOS, Linux (local web app; CI runs all three, desktop integration on macOS and Linux not tried live); phone through the same page (preview, not tried on a real phone) | Reads the unmodified interactive Claude Code (hooks, session files) and starts it interactively in a terminal, or runs the user's own binary headless for the cockpit chat (board amendment 18/12/2026); no keys, no Agent SDK | One board above many agents and agent companies; reads, and can approve, with a policy and an audit log | MIT |
+| **ZenArch** (this project) | n/a | Windows, macOS, Linux (local web app; CI runs all three, desktop integration on macOS and Linux not tried live); phone through the same page (preview, not tried on a real phone) | Reads the unmodified interactive Claude Code (hooks, session files); runs the user's own binary headless (`claude -p`, own login) for the cockpit chat and plans, with permission requests as cards (board amendment 18/12/2026, [chat.md](chat.md)); starts interactive lead sessions in a terminal; no keys, no Agent SDK | One board above many agents and agent companies; reads, and can approve, with a policy and an audit log | MIT |
 | supabitapp/supacode | 2404 | macOS 26 only | Interactive, in a terminal, with hooks | Sessions of coding agents on one Mac | FSL `[TO VERIFY]` exact variant |
 | colinhacks/frizz | 37 | Windows and others | Agent SDK | Agent sessions with a "needs you" queue | `[TO VERIFY]` |
 | aws-samples/sample-aidlc-command-center | 39 | Windows and others (Bun) | Does not run it; read-only view | Read-only dashboard for one methodology | MIT-0 |

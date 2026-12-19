@@ -161,11 +161,11 @@ Also outside ZenArch's own traffic:
 
 ## Chat, attachments and voice
 
-Chat is off unless you start a Claude Code session with `ZENARCH_CHAT=1` or from New chat (guide: [docs/chat.md](docs/chat.md)).
+Chat with Claude needs Claude Code installed and signed in: the cockpit then runs your own `claude` headless (`claude -p`), with no terminal, one run per message. Advanced: when channels are available for your account, a session started with `ZENARCH_CHAT=1` or from New chat can answer through a channel (guide: [docs/chat.md](docs/chat.md)).
 
-- **What it writes.** Each message you send goes to `chat/<session>/inbox.jsonl`, each reply to `outbox.jsonl`, in plain text, not redacted. The audit entry holds ids and lengths, never the text. Old messages stay until you delete the folder or use Forget.
-- **Where messages go.** To that Claude Code session and so to its provider. ZenArch sends nothing itself.
-- **New chat launches a terminal.** `POST /api/chat/launch` opens a visible terminal on this computer that runs your interactive `claude` in a folder you picked with the system dialog. It never runs `claude -p`. It passes the model, effort and permission mode you chose; Bypass permissions (godmode) only when you pick it and confirm. The same applies to a task hand-off to a new session. It sends nothing over the network.
+- **What it writes.** Each message you send goes to `chat/<session>/inbox.jsonl`, each reply to `outbox.jsonl`, in plain text, not redacted. Headless Claude uses the same thread files as the local model (`chat/_local/` and `chat/_local_<thread>/`), and keeps the id of each thread's Claude session in `control/claude-headless.json`. The audit entry holds ids and lengths, never the text. Old messages stay until you delete the folder or use Forget.
+- **Where messages go.** To your own Claude Code (the headless run, or the channel session) and so to its provider. ZenArch sends nothing itself.
+- **New chat launches a terminal (advanced).** `POST /api/chat/launch` opens a visible terminal on this computer that runs your interactive `claude` in a folder you picked with the system dialog. It never runs `claude -p`. It passes the model, effort and permission mode you chose; Bypass permissions (godmode) only when you pick it and confirm. The same applies to a task hand-off to a new session. It sends nothing over the network.
 - **Attachments** are kept in `chat-uploads/<session>/` until you press "Clear uploads" or delete the folder. A Claude Code session reads an attached file through its own tools. With the local model, the content of a text file (and of an image, only if you turned on "Model accepts images") goes to your loopback gateway.
 - **Voice dictation** is off by default (Settings; turn it off there at any time). It uses the speech service of your browser. In Chrome and Edge your voice is sent to the browser maker's servers to be turned into text; other browsers may differ [TO VERIFY]. ZenArch never receives the audio, only the text you then send.
 
