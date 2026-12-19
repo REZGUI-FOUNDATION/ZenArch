@@ -4,6 +4,7 @@ import { Plug, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Key, T } from "../lib/i18n.ts";
 import { openConnect } from "../lib/connect-call.ts";
+import { recipeName } from "../lib/builtin-words.ts";
 import { askPlan, fetchRecipes, knownCode } from "../lib/plan-board.ts";
 import type { PlanLine, Recipe } from "../lib/plan-board.ts";
 import { Reading } from "./WaitingMark.tsx";
@@ -55,11 +56,11 @@ export function PlanGoal({ t, godmode, onMade }: { t: T; godmode: boolean; onMad
           <span className="text-xs text-stone">{t("plan.recipes")}</span>
           {recipes.map((r) => (
             <button key={r.id} type="button" aria-pressed={recipe === r.id} onClick={() => setRecipe(recipe === r.id ? undefined : r.id)}
-              className={`min-h-9 rounded-full border px-3 text-sm ${press} ${recipe === r.id ? "border-ink font-semibold" : "border-strong text-stone hover:border-ink hover:text-ink"}`}><bdi>{r.name}</bdi></button>
+              className={`min-h-9 rounded-full border px-3 text-sm ${press} ${recipe === r.id ? "border-ink font-semibold" : "border-strong text-stone hover:border-ink hover:text-ink"}`}><bdi>{recipeName(r, t)}</bdi></button>
           ))}
         </div>
       )}
-      {chosen !== undefined && <p className="mt-2 text-xs text-stone">{t("plan.recipe.on", { name: chosen.name })} {t("plan.recipe.none")}</p>}
+      {chosen !== undefined && <p className="mt-2 text-xs text-stone">{t("plan.recipe.on", { name: recipeName(chosen, t) })} {t("plan.recipe.none")}</p>}
       <textarea id="plan-goal" aria-describedby="plan-goal-hint" rows={3} maxLength={2000} value={goal} onChange={(e) => setGoal(e.target.value)} dir="auto"
         onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); void go(); } }}
         className="mt-3 block w-full resize-y rounded-md border border-strong bg-paper px-3 py-2 text-base focus:border-ink" />

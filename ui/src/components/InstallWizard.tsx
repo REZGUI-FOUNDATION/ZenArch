@@ -4,6 +4,7 @@
 // only when the server says the tests passed (lib/wizard.ts).
 import { useEffect, useState } from "react";
 import type { T } from "../lib/i18n.ts";
+import { wizardName, wizardStep } from "../lib/builtin-words.ts";
 import { commandLine, parseWizard, stage, stepState, type WizardRecipe, type WizardView } from "../lib/wizard.ts";
 
 const btn = "rounded-md border border-hairline px-3 py-1 text-sm hover:bg-raised disabled:opacity-50";
@@ -16,7 +17,8 @@ async function post(path: string, body: unknown): Promise<void> {
   }
 }
 
-export function InstallWizard({ t }: { t: T }) {
+/** `installed(tool)`: that tool already holds what its recipe sets up, so the steps read as done until a run starts. */
+export function InstallWizard({ t, installed }: { t: T; installed?: (tool: string) => boolean }) {
   const [view, setView] = useState<WizardView>({ recipes: [] });
   const [ask, setAsk] = useState<WizardRecipe>();
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -51,7 +53,8 @@ export function InstallWizard({ t }: { t: T }) {
         const run = view.run?.recipe === r.id ? view.run : undefined;
         return (
           <div key={r.id} className="mt-3">
-            <p className="text-sm font-medium"><bdi>{r.name}</bdi></p>
+            <p className="text-sm font-medium"><bdi>{wizardName(r, t)}</bdi></p>
+            {run === undefined && installed?.(r.tool) === true && <p className="mt-1 text-xs text-stone">{t("wiz.installed")}</p>}
             {r.questions.map((q) => (
               <label key={q.id} className="mt-1 block text-sm">{q.text}{" "}
                 {q.kind === "choice"
@@ -61,10 +64,10 @@ export function InstallWizard({ t }: { t: T }) {
             ))}
             <ol className="mt-2 space-y-1 text-sm">
               {r.steps.map((s) => {
-                const st = stepState(s.id, run);
+                const st = stepState(s.id, run, installed?.(r.tool) === true);
                 return (
                   <li key={s.id}>
-                    {s.title} <span className="text-stone">({t(`wiz.state.${st}`)})</span>
+                    <bdi>{wizardStep(s, t)}</bdi> <span className="text-stone">({t(`wiz.state.${st}`)})</span>
                     <code dir="ltr" className="block font-mono text-xs">{commandLine(s)}</code>
                     {s.undo && <span className="block text-xs text-stone">{t("wiz.undo", { cmd: commandLine(s.undo) })}</span>}
                     {st === "waiting" && (
@@ -81,7 +84,7 @@ export function InstallWizard({ t }: { t: T }) {
             {run && now === "failed" && <p className="mt-2 text-sm" role="status">{t("wiz.failed")}{run.error ? ` ${run.error}` : ""}</p>}
             {run && now === "running" && <p className="mt-2 text-sm text-stone" role="status">{t("wiz.running")}</p>}
             {ask?.id === r.id ? (
-              <p role="alertdialog" aria-live="assertive" className="mt-2 text-sm">{t("wiz.startConfirm", { name: r.name })}{" "}
+              <p role="alertdialog" aria-live="assertive" className="mt-2 text-sm">{t("wiz.startConfirm", { name: wizardName(r, t) })}{" "}
                 <button type="button" className={btn} onClick={() => void act("/api/recipes/run", { id: r.id, answers })}>{t("wiz.yes")}</button>{" "}
                 <button type="button" className={btn} onClick={() => setAsk(undefined)}>{t("wiz.no")}</button>
               </p>

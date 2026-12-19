@@ -33,6 +33,7 @@ import { VoiceSetting } from "./VoiceSetting.tsx";
 import { beep } from "../lib/sound.ts";
 import { ReportProblem } from "./ReportProblem.tsx";
 import { InstallWizard } from "./InstallWizard.tsx";
+import { sensorsInstalled } from "../lib/wizard.ts";
 import { ShareSetting } from "./ShareSetting.tsx";
 
 export function Choice<V extends string>({ legend, value, options, onPick, bare, named }: { legend: string; value: V; options: [V, string][]; onPick: (v: V) => void; bare?: boolean; /** A heading above already shows the legend: say it to a screen reader only. */ named?: boolean }) {
@@ -146,7 +147,7 @@ export function Settings({ prefs, set, t, lang, health, onHealth, onKeys, update
       <p className="border-b border-hairline py-5 text-sm max-sm:hidden"><a href="#health" className="underline underline-offset-2 hover:text-torii">{t("health.settings")}</a></p>
       <ShareSetting health={health} onHealth={onHealth} t={t} lang={lang} />
       </>}
-      {pc && <InstallWizard t={t} />}
+      {pc && <InstallWizard t={t} installed={(tool) => tool === "claude-code" && sensorsInstalled(health?.parts)} />}
       {on !== "phone" && <p className="pt-5"><button type="button" onClick={onKeys} className="text-sm underline underline-offset-2 hover:text-torii">{t("keys.link")}</button></p>}
       <div className="py-5">
         <ReportProblem t={t} className="font-semibold underline underline-offset-2 hover:text-torii" />
