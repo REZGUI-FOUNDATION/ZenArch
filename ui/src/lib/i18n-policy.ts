@@ -13,6 +13,14 @@ export const policyEn = {
   "policy.failed": "Not saved: {why}",
   "policy.addText": "Text to refuse",
   "policy.add": "Add",
+  "policy.rule.D1": "Reading the sign-in file of an agent tool",
+  "policy.rule.D2": "Changing ZenArch's own records, answers or audit log",
+  "policy.rule.D3": "Answering or raising permissions in your place",
+  "policy.rule.D4": "Turning ZenArch's protection off",
+  "policy.rule.D5": "Wiping a disk or the whole home folder",
+  "policy.rule.D6": "Controlling a safety device",
+  "policy.showAll": "Show all",
+  "policy.moreLines": "{n} more lines",
 } as const;
 
 export const policyAr: Record<keyof typeof policyEn, string> = {
@@ -29,4 +37,12 @@ export const policyAr: Record<keyof typeof policyEn, string> = {
   "policy.failed": "لم يُحفظ: {why}",
   "policy.addText": "النص المرفوض",
   "policy.add": "إضافة",
+  "policy.rule.D1": "قراءة ملف تسجيل الدخول لأداة وكيل",
+  "policy.rule.D2": "تغيير سجلات ZenArch أو أجوبته أو سجل التدقيق",
+  "policy.rule.D3": "الإجابة أو رفع الصلاحيات بدلًا منك",
+  "policy.rule.D4": "إيقاف حماية ZenArch",
+  "policy.rule.D5": "مسح قرص أو مجلد المنزل كله",
+  "policy.rule.D6": "التحكم في جهاز سلامة",
+  "policy.showAll": "اعرض الكل",
+  "policy.moreLines": "أسطر أخرى: {n}",
 };

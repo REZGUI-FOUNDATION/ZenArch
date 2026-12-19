@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import type { T } from "../lib/i18n.ts";
 
-/** `phase` 1 means "soon" (in the current release), otherwise "phase N". */
+/** `phase` 1 means "soon" (in the current release), otherwise "coming": the person sees no phase number (P6-163). */
 export function Soon({ t, icon, label, phase, round }: { t: T; icon: ReactNode; label: string; phase: number; round?: boolean }) {
   const when = phase === 1 ? t("soon.soon") : t("soon.phase", { n: phase });
   return (

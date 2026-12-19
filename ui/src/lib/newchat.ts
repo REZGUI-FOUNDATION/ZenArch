@@ -135,3 +135,12 @@ export function chatStartLine(userAgent: string): string {
     ? "$env:ZENARCH_CHAT = '1'; claude --dangerously-load-development-channels server:zenarch"
     : "ZENARCH_CHAT=1 claude --dangerously-load-development-channels server:zenarch";
 }
+
+/**
+ * What "New chat" does (P6-163). The default chat is headless (board amendment of rule 4, 18/12/2026): New chat starts a
+ * fresh thread, never a terminal, and leaves a channel session that was picked. The terminal launch of a channel chat
+ * stays only as an advanced item, and only while channel chats are really in use on this PC.
+ */
+export function newChatPlan(i: { target: "claude" | "local"; picked: string | undefined; liveChannels: number }): { leaveSession: boolean; advancedLaunch: boolean } {
+  return { leaveSession: i.target === "claude" && i.picked !== undefined, advancedLaunch: i.target === "claude" && i.liveChannels > 0 };
+}

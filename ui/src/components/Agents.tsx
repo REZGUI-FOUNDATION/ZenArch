@@ -8,6 +8,7 @@ import { useRetry } from "../hooks/useRetry.ts";
 import { postHealth, RETRY } from "../lib/health.ts";
 import type { Live } from "../hooks/useLive.ts";
 import { companyAgentId } from "../lib/register.ts";
+import { nativeWord, roleWord } from "../lib/agent-words.ts";
 import { NUM, th, td } from "./Sessions.tsx";
 import { Beat, Bots } from "./Bots.tsx";
 import { LeadWord } from "./LeadMark.tsx";
@@ -76,8 +77,8 @@ export function Agents({ s, t, lang, live: link, pc }: { s: Sitrep; t: T; lang: 
                         ? <span className="inline-flex items-center gap-1.5 whitespace-nowrap"><Shape kind="unknown" /><span>{t("link.agentUnknown")}</span></span>
                         : <Status kind={kindOf(a)} word={a.paused ? `${t(`state.${kindOf(a)}`)}, ${t("state.paused")}` : t(`state.${kindOf(a)}`)} />}</td>
                       <td className={`${td} font-semibold`}><bdi>{a.name}</bdi>{pc && reg?.mayLead === true && <> <LeadWord t={t} /></>}</td>
-                      <td className={td}><bdi>{a.role ?? ""}</bdi></td>
-                      <td className={`${td} font-mono text-xs text-stone`}><bdi>{a.nativeStatus}</bdi></td>
+                      <td className={td} title={a.role}><bdi>{roleWord(a.role, t)}</bdi></td>
+                      <td className={`${td} text-xs text-stone`} title={a.nativeStatus}><bdi>{nativeWord(a.nativeStatus, t)}</bdi></td>
                       <td className={`${td} text-end tabular-nums`}>{n(a.openIssues)}</td>
                       <td className={`${td} text-end tabular-nums`}>{n(a.liveRuns)}</td>
                       <td className={`${td} text-end tabular-nums`}>{reg === undefined ? "" : n(reg.queue)}</td>

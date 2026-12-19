@@ -23,7 +23,8 @@ test("durations are short and honest", () => {
   assert.equal(duration(59_999, "en"), "under a minute");
   assert.equal(duration(12 * 60_000, "en"), "12 min");
   assert.equal(duration(185 * 60_000, "en"), "3 h 05 min");
-  assert.equal(duration(3 * 86_400_000, "en"), "3 d");
+  assert.equal(duration(3 * 86_400_000, "en"), "3 days");
+  assert.equal(duration(2 * 86_400_000, "ar"), "يومان");
   assert.equal(duration(12 * 60_000, "ar"), "12 د");
 });
 

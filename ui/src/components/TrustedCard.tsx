@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type { T } from "../lib/i18n.ts";
 import { folderBase } from "../lib/newchat.ts";
+import { isTempFolder } from "../lib/policy-words.ts";
 import { addTrusted, fetchTrusted, removeTrusted, trustedWhy } from "../lib/trusted.ts";
-import type { TrustedResult, TrustedView } from "../lib/trusted.ts";
+import type { TrustedEntry, TrustedResult, TrustedView } from "../lib/trusted.ts";
 import { Shape } from "./Status.tsx";
 import { Reading } from "./WaitingMark.tsx";
 
@@ -41,6 +42,17 @@ export function TrustedCard({ t }: { t: T }) {
     setNote(r.ok ? { bad: false, text: done } : { bad: true, text: t("trusted.failed", { why: trustedWhy(r.why, t) }) });
     title.current?.focus(); // the button that was pressed is gone
   };
+  const temp = view === undefined ? [] : view.trusted.filter((e) => isTempFolder(e.entry));
+  const row = (e: TrustedEntry) => (
+    <li key={e.entry} className="flex items-center gap-3 py-2">
+      <div className="min-w-0 flex-1">
+        <Folder path={e.entry} />
+        <span className="mt-0.5 flex items-center gap-1.5 text-xs text-stone"><Shape kind={e.works ? "done" : "idle"} />{t(e.works ? "trusted.works" : "trusted.ignored")}</span>
+      </div>
+      <button type="button" disabled={busy} aria-label={t("trusted.removeLabel", { folder: e.entry })} className={button}
+        onClick={() => void run(removeTrusted(e.entry), t("trusted.removed", { folder: folderBase(e.entry) }))}>{t("trusted.remove")}</button>
+    </li>
+  );
   const ask = (e: FormEvent) => { e.preventDefault(); setNote(undefined); setAsking(true); };
   return (
     <section aria-labelledby="trusted-title" className="border-b border-hairline py-5">
@@ -52,16 +64,18 @@ export function TrustedCard({ t }: { t: T }) {
         <>
           {view.trusted.length === 0 ? <p className="mt-3 text-sm text-stone">{t("trusted.none")}</p> : (
             <ul className="mt-3 divide-y divide-hairline">
-              {view.trusted.map((e) => (
-                <li key={e.entry} className="flex items-center gap-3 py-2">
-                  <div className="min-w-0 flex-1">
-                    <Folder path={e.entry} />
-                    <span className="mt-0.5 flex items-center gap-1.5 text-xs text-stone"><Shape kind={e.works ? "done" : "idle"} />{t(e.works ? "trusted.works" : "trusted.ignored")}</span>
-                  </div>
-                  <button type="button" disabled={busy} aria-label={t("trusted.removeLabel", { folder: e.entry })} className={button}
-                    onClick={() => void run(removeTrusted(e.entry), t("trusted.removed", { folder: folderBase(e.entry) }))}>{t("trusted.remove")}</button>
+              {view.trusted.filter((e) => !isTempFolder(e.entry)).map(row)}
+              {temp.length > 0 && (
+                <li className="py-2">
+                  <details>
+                    <summary className="cursor-pointer text-sm hover:text-ink">{t("trusted.temp", { n: temp.length })}</summary>
+                    <p className="mt-1 text-xs text-stone">{t("trusted.tempHint")}</p>
+                    <ul className="mt-1 divide-y divide-hairline">
+                      {temp.map(row)}
+                    </ul>
+                  </details>
                 </li>
-              ))}
+              )}
             </ul>
           )}
           {asking ? (

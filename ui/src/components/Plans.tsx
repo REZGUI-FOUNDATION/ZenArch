@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { Key, Lang, T } from "../lib/i18n.ts";
 import { doneCount, fetchPlans, parsePlansText, PLANS_EVENT } from "../lib/plan-board.ts";
 import type { PlanView } from "../lib/plan-board.ts";
+import { planCopies } from "../lib/plan-copies.ts";
 import { PlanBoard } from "./PlanBoard.tsx";
 import { PlanGoal } from "./PlanGoal.tsx";
 import { Reading } from "./WaitingMark.tsx";
@@ -23,6 +24,7 @@ export function Plans({ t, lang, godmode }: { t: T; lang: Lang; godmode: boolean
     return () => removeEventListener(PLANS_EVENT, on);
   }, [load]);
   const current = plans?.find((p) => p.id === picked) ?? (picked === undefined ? plans?.[0] : undefined);
+  const copies = planCopies(plans ?? []);
   const replace = (p: PlanView): void => setPlans((all) => (all ?? []).map((x) => (x.id === p.id ? p : x)));
   return (
     <section aria-labelledby="plans-title" className="py-6">
@@ -42,7 +44,7 @@ export function Plans({ t, lang, godmode }: { t: T; lang: Lang; godmode: boolean
                 <button type="button" aria-current={current?.id === p.id ? "true" : undefined} onClick={() => setPicked(p.id)}
                   className={`w-full rounded-md border px-3 py-2 text-start text-sm transition-colors ${current?.id === p.id ? "border-ink bg-raised" : "border-hairline hover:border-ink"}`}>
                   <span className="line-clamp-2 break-words font-semibold"><bdi>{p.title !== "" ? p.title : p.goal}</bdi></span>
-                  <span className="mt-0.5 block text-xs text-stone">{t(`plan.state.${p.state}` as Key)} · {t("plan.list.steps", { done: doneCount(p), n: p.steps.length })}</span>
+                  <span className="mt-0.5 block text-xs text-stone">{copies.has(p.id) && <span title={t("plan.copyHint")} className="me-1 rounded-full border border-hairline px-1.5 font-semibold text-ink">{t("plan.copy")}<span className="sr-only">: {t("plan.copyHint")}</span></span>}{t(`plan.state.${p.state}` as Key)} · {t("plan.list.steps", { done: doneCount(p), n: p.steps.length })}</span>
                 </button>
               </li>
             ))}

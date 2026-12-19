@@ -1,6 +1,16 @@
 // Numbers, times and durations for the screen. Pure; the language comes in as an argument.
 import { localeOf, translate } from "./i18n.ts";
-import type { Lang } from "./i18n.ts";
+import type { Key, Lang } from "./i18n.ts";
+
+type Tr = (key: Key, vars?: Record<string, string | number>) => string;
+
+/** A long span in one plain unit: "40 min", "25 h", "2 days" (Arabic «40 دقيقة», «25 ساعة», «يومان»). */
+export function span(minutes: number, t: Tr): string {
+  const m = Math.max(0, Math.floor(minutes));
+  if (m < 60) return t("time.spanMin", { n: m });
+  if (m < 48 * 60) return t("time.spanHours", { n: Math.floor(m / 60) });
+  return t("time.days", { n: Math.floor(m / 1440) });
+}
 
 export function duration(ms: number, lang: Lang): string {
   const minutes = Math.floor(Math.max(0, ms) / 60_000);
