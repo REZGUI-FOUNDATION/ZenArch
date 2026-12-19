@@ -30,6 +30,8 @@ export const trustedEn = {
   "trusted.why.own": "the folders of ZenArch and of the agent tool's settings cannot be trusted",
   "trusted.why.missing": "there is no such folder on this computer",
   "trusted.why.already": "this folder is already in the list",
+  "trusted.temp": "Temporary work folders: {n}",
+  "trusted.tempHint": "Folders that tools make for a short job and delete later. They are still trusted until you remove them.",
 } as const;
 
 export const trustedAr: Record<keyof typeof trustedEn, string> = {
@@ -63,4 +65,6 @@ export const trustedAr: Record<keyof typeof trustedEn, string> = {
   "trusted.why.own": "لا يمكن الوثوق بمجلدات ZenArch ولا بمجلد إعدادات أداة الوكيل",
   "trusted.why.missing": "لا يوجد مجلد كهذا على هذا الحاسوب",
   "trusted.why.already": "هذا المجلد موجود في القائمة",
+  "trusted.temp": "مجلدات عمل مؤقتة: {n}",
+  "trusted.tempHint": "مجلدات تصنعها الأدوات لعمل قصير ثم تحذفها. تبقى موثوقة حتى تزيلها.",
 };

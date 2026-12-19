@@ -57,6 +57,24 @@ export function truncateStrings(value, depth = 0) {
   return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, truncateStrings(v, depth + 1)]));
 }
 
+/**
+ * Board decision of 19/12/2026: the journal keeps only the shape of `tool_response` (PostToolUse), not its text.
+ * No reader in ZenArch uses the text, and it was about half of the journal. Kept: its size in bytes, its top-level
+ * keys and the yes/no and number fields among them (for example a success flag or an exit code).
+ */
+export function trimResponse(parsed) {
+  if (!Object.hasOwn(parsed, "tool_response")) return parsed;
+  const response = parsed.tool_response;
+  const summary = { trimmed: true, bytes: Buffer.byteLength(JSON.stringify(response) ?? "") };
+  if (response !== null && typeof response === "object" && !Array.isArray(response)) {
+    summary.keys = Object.keys(response).slice(0, 20);
+    for (const [key, value] of Object.entries(response).slice(0, 20)) {
+      if (typeof value === "boolean" || (typeof value === "number" && Number.isFinite(value))) summary[key] = value;
+    }
+  }
+  return { ...parsed, tool_response: summary };
+}
+
 /** Turn the raw stdin text into { type, data, session, event }. Bad input gives a minimal event with an error note. */
 export function buildEvent(text, tooBig) {
   let parsed;
@@ -69,7 +87,7 @@ export function buildEvent(text, tooBig) {
   if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
     return { type: "hook.unknown", data: { error: "input is not a JSON object" }, session: undefined, event: "unknown" };
   }
-  const data = truncateStrings(redactDeep(parsed).value);
+  const data = truncateStrings(redactDeep(trimResponse(parsed)).value);
   const event = typeof parsed.hook_event_name === "string" ? parsed.hook_event_name.slice(0, 100) : "unknown";
   const session = typeof parsed.session_id === "string" ? parsed.session_id.slice(0, 200) : undefined;
   return { type: eventType(event), data, session, event };

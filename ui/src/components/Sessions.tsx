@@ -2,6 +2,7 @@
 import { blockerText } from "../lib/server-text.ts";
 import { useCallback, useState } from "react";
 import type { Sitrep, SitrepSession } from "../lib/api.ts";
+import { costCell } from "../lib/cost-words.ts";
 import { count, duration } from "../lib/format.ts";
 import type { Key, Lang, T } from "../lib/i18n.ts";
 import { pinFirst } from "../lib/pins.ts";
@@ -81,7 +82,7 @@ export function Sessions({ s, t, lang, pins, pc }: { s: Sitrep; t: T; lang: Lang
                   <td className={`${td} text-end tabular-nums`}>{n(x.toolFailures)}</td>
                   <td className={`${td} max-w-64 font-mono text-xs`}><bdi className="line-clamp-2">{x.filesChanged.join(", ")}</bdi></td>
                   <td className={`${td} max-w-64 text-stone`}><bdi>{x.blocker === undefined ? "" : blockerText(x.blocker, t)}</bdi></td>
-                  <td className={`${td} tabular-nums text-stone`} title={x.cost === undefined ? undefined : x.cost.recorded ? t("cost.estimateNote") : x.cost.reason}>{x.cost?.recorded === true ? t("cost.estimate", { value: x.cost.value.toFixed(2) }) : t("notRecorded")}</td>
+                  <td className={`${td} tabular-nums text-stone`} title={costCell(x.cost, s.quota.recorded, t).why}>{costCell(x.cost, s.quota.recorded, t).text}</td>
                   <td className={td}><span className="inline-flex items-center gap-1"><SessionTools session={x.session} pins={pins} t={t} /><ReplayButton subject={{ session: x.session }} t={t} lang={lang} /></span></td>
                 </tr>
               );

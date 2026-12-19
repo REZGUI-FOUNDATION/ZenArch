@@ -48,7 +48,7 @@ export async function answersAsZenarch(port: number, doFetch: typeof fetch = fet
 }
 
 /** False only when the system says that no such process exists. */
-function pidAlive(pid: number): boolean {
+export function pidAlive(pid: number): boolean {
   try {
     process.kill(pid, 0); // signal 0 sends nothing
     return true;

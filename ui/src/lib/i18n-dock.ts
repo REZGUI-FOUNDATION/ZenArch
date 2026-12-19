@@ -11,7 +11,7 @@ export const dockEn = {
   "dock.start": "Ready to start a chat",
   "dock.off": "Not connected",
   "dock.blank": "Your conversation shows here.",
-  "dock.unread": "{n} new replies",
+  "dock.unread": "New replies: {n}",
   "keys.chat": "Open or fold the chat",
   "keys.chatFull": "Leave the full-page chat (back to the side)",
 } as const;
@@ -27,7 +27,7 @@ export const dockAr: Record<keyof typeof dockEn, string> = {
   "dock.start": "جاهز لبدء محادثة",
   "dock.off": "غير متصل",
   "dock.blank": "تظهر محادثتك هنا.",
-  "dock.unread": "{n} ردود جديدة",
+  "dock.unread": "ردود جديدة: {n}",
   "keys.chat": "افتح الشات أو اطوِه",
   "keys.chatFull": "اترك الشات الكامل (يعود إلى الجانب)",
 };

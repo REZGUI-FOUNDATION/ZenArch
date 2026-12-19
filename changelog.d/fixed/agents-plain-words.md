@@ -1,0 +1,1 @@
+The Agents page shows roles and each company status word in plain English or Arabic, the adapter list shows names instead of ids, and a track record now tells plan steps and "marked done by its company (its word, not proof)" apart (thanks @reztahardz)

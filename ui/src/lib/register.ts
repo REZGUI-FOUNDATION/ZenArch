@@ -3,7 +3,7 @@
 export type Heartbeat = "live" | "quiet" | "unknown" | "probably-closed" | "gone";
 import type { Protection } from "./protection.ts";
 /** The facts of an agent's finished tasks (P6-153), as the server counts them. Never a grade. */
-export interface Reliability { finished: number; verified: number; claimedOnly: number; sentBacks: number; stops: number; avgMinutes?: number; scored: boolean }
+export interface Reliability { finished: number; verified: number; claimedOnly: number; sentBacks: number; stops: number; /** Of verified and claimed: done plan steps (PR #816). */ planSteps?: number; /** Of claimed: issues its company marked done, its word only (PR #816). */ orchestratorDone?: number; avgMinutes?: number; scored: boolean }
 export interface RegisterRow { /** A session's protection level (P6-151). */ protection?: Protection; id: string; kind: "session" | "company-agent" | "bot"; heartbeat: Heartbeat; queue: number; /** The human marked it as one that may lead. */ mayLead: boolean; ended: boolean; /** The time of the last signal (ISO), when there is one. */ lastSignal?: string; /** The folder name, for a session. */ project?: string; role?: string; reliability?: Reliability }
 export interface RoleRecord { role: string; agents: number; reliability: Reliability }
 

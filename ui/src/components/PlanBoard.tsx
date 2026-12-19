@@ -38,7 +38,7 @@ function Card({ step, plan, t, stage, stages, busy, dragging, onMove, onDrag, on
         <p className="min-w-0 flex-1 break-words font-semibold"><bdi>{step.title}</bdi></p>
       </div>
       <p className="mt-1 text-xs text-stone">{t(`plan.role.${step.role}` as Key)} · <bdi>{who(step, t)}</bdi></p>
-      <p className="mt-0.5 text-xs text-stone">{t(`plan.check.${step.check.kind}` as Key)}</p>
+      <p className="mt-0.5 text-xs text-stone">{t("plan.checkedBy", { how: t(`plan.checkBy.${step.check.kind}` as Key) })}</p>
       <p className={`mt-2 flex items-center gap-1.5 text-xs font-semibold ${TONE[status]}`}>
         <Icon size={14} aria-hidden />{t(`plan.step.state.${status}` as Key)}
         {step.attempt !== undefined && step.attempt > 1 && <span className="font-normal text-stone">· {t("plan.attempt", { n: step.attempt })}</span>}
