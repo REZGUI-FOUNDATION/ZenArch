@@ -22,7 +22,7 @@ Before anything starts:
 
 The hand-off records a delegation in the control log `delegations` (task, lead, how), names the lead on the task and moves it to `doing`. A terminal that cannot start ends the delegation at once and leaves the task as it was.
 
-Interactive only (AGENTS.md rule 4): never `claude -p`, never the Agent SDK, no keys.
+Interactive only (AGENTS.md rule 4): the lead is an interactive session in a terminal, never a `claude -p` run (headless runs are only for the cockpit chat and plans) and never the Agent SDK; no keys.
 
 ## While the lead works
 The lead has these MCP tools in channel mode ([mcp.md](mcp.md)):
