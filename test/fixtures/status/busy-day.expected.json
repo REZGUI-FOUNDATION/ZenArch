@@ -9,8 +9,8 @@
     "prompts": 4,
     "toolCalls": 51,
     "toolFailures": 2,
-    "project": "p4",
-    "cwd": "/work/p4",
+    "project": "p2",
+    "cwd": "/work/p2",
     "model": "claude-sonnet-5-5"
   },
   {
