@@ -20,6 +20,11 @@ export const wizardEn = {
   "wiz.state.refused": "refused",
   "wiz.state.undone": "undone",
   "wiz.state.skipped": "not run",
+  "wiz.installed": "Already set up on this PC. Start runs the steps again.",
+  "wiz.recipe.claude-code": "ZenArch sensors for Claude Code",
+  "wiz.step.zenarch-runs": "ZenArch runs on this PC",
+  "wiz.step.sensors": "Add the ZenArch hooks and status line to the user settings of Claude Code (a backup is kept)",
+  "wiz.step.sensors-there": "The settings of Claude Code hold the ZenArch sensors",
 };
 
 export const wizardAr: Record<keyof typeof wizardEn, string> = {
@@ -42,4 +47,9 @@ export const wizardAr: Record<keyof typeof wizardEn, string> = {
   "wiz.state.refused": "مرفوض",
   "wiz.state.undone": "أُلغي",
   "wiz.state.skipped": "لم يُشغَّل",
+  "wiz.installed": "مُعدّ من قبل على هذا الحاسوب. «ابدأ» يعيد تشغيل الخطوات.",
+  "wiz.recipe.claude-code": "حسّاسات ZenArch في Claude Code",
+  "wiz.step.zenarch-runs": "ZenArch يعمل على هذا الحاسوب",
+  "wiz.step.sensors": "إضافة خطافات ZenArch وشريط الحالة إلى إعدادات المستخدم في Claude Code (مع نسخة احتياطية)",
+  "wiz.step.sensors-there": "إعدادات Claude Code تحتوي حسّاسات ZenArch",
 };

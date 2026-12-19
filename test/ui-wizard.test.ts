@@ -1,7 +1,10 @@
 // Task P5-037: the install wizard's pure view of /api/recipes.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { commandLine, parseWizard, stage, stepState } from "../ui/src/lib/wizard.ts";
+import { recipeName, wizardName, wizardStep } from "../ui/src/lib/builtin-words.ts";
+import { translate } from "../ui/src/lib/i18n.ts";
+import type { Key } from "../ui/src/lib/i18n.ts";
+import { commandLine, parseWizard, sensorsInstalled, stage, stepState } from "../ui/src/lib/wizard.ts";
 
 const recipe = { id: "claude-code", name: "Claude Code hooks", tool: "claude-code", questions: [], steps: [
   { id: "found", kind: "check", title: "ZenArch answers", cmd: "zenarch", args: ["--version"] },
@@ -39,4 +42,18 @@ test("wizard: stages follow the server's run; ready only when the result says re
 test("wizard: the command line shows every argument, quoting the odd ones", () => {
   assert.equal(commandLine({ cmd: "zenarch", args: ["setup", "--yes"] }), "zenarch setup --yes");
   assert.equal(commandLine({ cmd: "x", args: ["a b", "c;d"] }), 'x "a b" "c;d"');
+});
+
+test("wizard: shipped steps and recipes read in the page language; installed sensors read as done (P6-163)", () => {
+  const ar = (key: Key, vars?: Record<string, string | number>) => translate("ar", key, vars);
+  assert.equal(wizardStep({ id: "sensors", title: "Add the ZenArch hooks" }, ar).includes("خطافات ZenArch"), true);
+  assert.equal(wizardStep({ id: "plugin-step", title: "From a plugin" }, ar), "From a plugin");
+  assert.equal(wizardName({ tool: "claude-code", name: "x" }, ar), "حسّاسات ZenArch في Claude Code");
+  assert.equal(recipeName({ id: "build-app", name: "Build a small app", builtin: true }, ar), "بناء تطبيق صغير");
+  assert.equal(recipeName({ id: "build-app", name: "My own", builtin: false }, ar), "My own");
+  assert.equal(stepState("sensors", undefined, true), "ok");
+  assert.equal(stepState("sensors", undefined), "pending");
+  assert.equal(sensorsInstalled([{ part: "sensors", state: "ok", evidence: { entries: "installed" } }]), true);
+  assert.equal(sensorsInstalled([{ part: "sensors", state: "ok", evidence: { entries: "none" } }]), false, "never installed is ok too, but not installed");
+  assert.equal(sensorsInstalled(undefined), false);
 });

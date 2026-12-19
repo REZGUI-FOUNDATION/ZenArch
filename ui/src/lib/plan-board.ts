@@ -268,12 +268,12 @@ export const knownCode = (code: string | undefined): (typeof KNOWN_CODES)[number
 
 // ---- the calls ----
 
-export interface Recipe { id: string; name: string }
+export interface Recipe { id: string; name: string; builtin?: boolean }
 export async function fetchRecipes(doFetch: typeof fetch = fetch): Promise<Recipe[]> {
   try {
     const res = await doFetch("/api/plan/recipes", { cache: "no-store", credentials: "same-origin" });
     const list = res.ok ? obj(await res.json())?.["recipes"] : undefined;
-    return Array.isArray(list) ? list.map(obj).filter((r): r is Record<string, unknown> => r !== undefined && typeof r["id"] === "string" && typeof r["name"] === "string").map((r) => ({ id: r["id"] as string, name: (r["name"] as string).slice(0, 80) })) : [];
+    return Array.isArray(list) ? list.map(obj).filter((r): r is Record<string, unknown> => r !== undefined && typeof r["id"] === "string" && typeof r["name"] === "string").map((r) => ({ id: r["id"] as string, name: (r["name"] as string).slice(0, 80), ...(r["builtin"] === true ? { builtin: true } : {}) })) : [];
   } catch {
     // silent: the chips are a help; without them the goal box still works
     return [];

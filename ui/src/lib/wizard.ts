@@ -57,8 +57,9 @@ export function stage(run: WizardRun | undefined): Stage {
   return run.waiting !== undefined ? "waiting" : "running";
 }
 
-export function stepState(id: string, run: WizardRun | undefined): StepState {
-  if (run === undefined) return "pending";
+/** `installed`: the tool already holds what the recipe sets up (no run yet), so its steps read as done, not "waiting its turn". */
+export function stepState(id: string, run: WizardRun | undefined, installed = false): StepState {
+  if (run === undefined) return installed ? "ok" : "pending";
   if (run.result?.undone.includes(id)) return "undone";
   if (run.waiting?.id === id) return "waiting";
   const seen = (run.result?.steps ?? run.steps).find((s) => s.id === id);
@@ -67,3 +68,9 @@ export function stepState(id: string, run: WizardRun | undefined): StepState {
 
 /** The exact command line shown to the human, so nothing runs that they did not see. */
 export const commandLine = (c: { cmd: string; args: string[] }): string => [c.cmd, ...c.args.map((a) => (/^[\w./:=@-]+$/.test(a) ? a : JSON.stringify(a)))].join(" ");
+
+/** Claude Code already holds every ZenArch sensor and they work: the Health page's own check, never a guess. */
+export function sensorsInstalled(parts: readonly { part: string; state: string; evidence: Record<string, unknown> }[] | undefined): boolean {
+  const p = parts?.find((x) => x.part === "sensors");
+  return p?.state === "ok" && p.evidence["entries"] === "installed";
+}
