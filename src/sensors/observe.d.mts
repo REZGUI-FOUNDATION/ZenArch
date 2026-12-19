@@ -8,6 +8,8 @@ export function eventType(name: unknown): string;
 
 /** Copy of a value with every string over 2000 characters cut and marked. */
 export function truncateStrings(value: unknown, depth?: number): unknown;
+/** Keeps only the size, keys and yes/no and number fields of `tool_response` (board 19/12/2026). */
+export function trimResponse<T extends Record<string, unknown>>(parsed: T): T & { tool_response?: Record<string, unknown> };
 
 export interface BuiltEvent {
   type: string;
