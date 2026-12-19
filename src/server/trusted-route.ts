@@ -3,10 +3,12 @@
 // folders of the sessions of the last day). POST { op: "add" | "remove", folder, confirm: true } changes one entry.
 // The token check ran in http.ts; a write also passes readJsonWrite (same origin, JSON, 16 KiB). Only this
 // route saves with the human source; it is not on the phone listener, and the path sits under /api/autonomy,
-// so the fixed deny list (D3) refuses an agent that calls it.
+// so the fixed deny list (D3) refuses an agent that calls it. `hook` says whether the decision hook, which applies the
+// list, is written in Claude Code's settings (true or false), or null when that file is not known or cannot be read.
 import { homedir } from "node:os";
 import path from "node:path";
 
+import { installedGuards } from "../adapters/claude-code/hooks-installed.ts";
 import { readTrustedProjects, saveTrustedProjects } from "../core/autonomy-store.ts";
 import { folderExists, readFolders } from "../core/launch.ts";
 import { isInside, normPath } from "../sensors/risk.mjs";
@@ -18,7 +20,7 @@ import { readJsonWrite, reply } from "./write.ts";
 export const TRUSTED_PATH = "/api/autonomy/trusted";
 const HUMAN = { kind: "human", id: "board" } as const;
 
-export function trustedRoute(home: string, userHome: string = homedir()): Route {
+export function trustedRoute(home: string, userHome: string = homedir(), settingsFile?: string): Route {
   const places = { home: userHome, data: home };
   const same = (a: string, b: string): boolean => isInside(normPath(a), normPath(b)) && isInside(normPath(b), normPath(a));
   // `works`: the hooks use this entry. A plain name or an entry edited by hand into something unsafe is shown, not used.
@@ -26,7 +28,8 @@ export function trustedRoute(home: string, userHome: string = homedir()): Route 
     const entries = readTrustedProjects(home);
     const seen = [...readFolders(home), ...currentSitrep(home, new Date(), true).sessions.flatMap((s) => s.path ?? [])];
     const known = seen.filter((f, i) => folderProblem(f, places) === undefined && ![...entries, ...seen.slice(0, i)].some((e) => same(e, f)));
-    return { trusted: entries.map((entry) => ({ entry, works: folderProblem(entry, places) === undefined })), known };
+    const hook = settingsFile === undefined ? null : installedGuards(settingsFile)?.permission ?? null;
+    return { trusted: entries.map((entry) => ({ entry, works: folderProblem(entry, places) === undefined })), known, hook };
   };
   return async (req, res, url) => {
     if (url.pathname !== TRUSTED_PATH) return false;

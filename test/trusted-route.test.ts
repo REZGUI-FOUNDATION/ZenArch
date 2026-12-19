@@ -37,12 +37,12 @@ describe("trusted folders route (P4-062)", () => {
       const rules = [{ kind: "run-shell" as const, decision: "ask" as const }];
       saveAutonomy(home, { kind: "human" }, rules);
       saveFolder(home, site);
-      assert.deepEqual((await call()).body, { trusted: [], known: [site] });
+      assert.deepEqual((await call()).body, { trusted: [], known: [site], hook: null });
       assert.equal((await call({ op: "add", folder: site })).status, 400, "no confirm");
       assert.equal((await call({ op: "add", folder: site, confirm: true }, {})).status, 403, "no Origin");
       assert.deepEqual(readTrustedProjects(home), []);
       const added = await call({ op: "add", folder: `${site}${path.sep}`, confirm: true });
-      assert.deepEqual([added.status, added.body], [200, { trusted: [{ entry: site, works: true }], known: [] }]);
+      assert.deepEqual([added.status, added.body], [200, { trusted: [{ entry: site, works: true }], known: [], hook: null }]);
       assert.match((await call({ op: "add", folder: site, confirm: true })).body.error ?? "", /already/);
       assert.equal((await call({ op: "remove", folder: "other", confirm: true })).status, 400);
       assert.deepEqual((await call({ op: "remove", folder: site, confirm: true })).body.trusted, []);
@@ -93,5 +93,28 @@ describe("trusted folders route (P4-062)", () => {
     assert.throws(() => saveTrustedProjects(home, { kind: "agent", id: "a" }, ["/w/site"]), AutonomyRefused);
     for (const f of ["/", "C:\\", "D:", "~", "..", "w/site", user]) assert.throws(() => saveTrustedProjects(home, { kind: "human" }, [f], new Date(), user), Error, f);
     assert.deepEqual(readTrustedProjects(home), []);
+  });
+});
+
+describe("the decision hook's real state (audit item 2.8)", () => {
+  it("says installed, not installed, or not known, from Claude Code's settings file", async () => {
+    const user = path.join(root, "hook-user");
+    const home = path.join(user, ".zenarch");
+    mkdirSync(home, { recursive: true });
+    const file = path.join(root, "hook-settings.json");
+    const get = async (settings?: string) => {
+      const s = await startServer({ home, port: 0, token: "tok", routes: [trustedRoute(home, user, settings)] });
+      try {
+        const res = await fetch(`http://127.0.0.1:${s.port}${TRUSTED_PATH}`, { headers: { "x-zenarch-token": "tok" } });
+        return ((await res.json()) as { hook?: unknown }).hook;
+      } finally { await s.close(); }
+    };
+    writeFileSync(file, JSON.stringify({ hooks: { PermissionRequest: [{ matcher: "*", hooks: [{ type: "command", command: 'node "C:/z/src/sensors/decide.mjs"' }] }] } }));
+    assert.equal(await get(file), true);
+    writeFileSync(file, JSON.stringify({ hooks: {} }));
+    assert.equal(await get(file), false);
+    writeFileSync(file, "{ not json");
+    assert.equal(await get(file), null, "an unreadable file claims nothing");
+    assert.equal(await get(undefined), null);
   });
 });

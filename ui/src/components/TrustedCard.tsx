@@ -47,7 +47,7 @@ export function TrustedCard({ t }: { t: T }) {
       <h2 id="trusted-title" ref={title} tabIndex={-1} className="font-semibold focus:outline-none">{t("trusted.title")}</h2>
       <p className="mt-2 text-sm">{t("trusted.allows")}</p>
       <p className="mt-2 text-sm">{t("trusted.asks")}</p>
-      <p className="mt-2 text-xs text-stone">{t("trusted.waits")}</p>
+      {view !== undefined && <p role="status" className="mt-2 text-xs text-stone">{t(view.hook === true ? "trusted.hook.on" : view.hook === false ? "trusted.hook.off" : "trusted.hook.unknown")}</p>}
       {view === undefined ? note === undefined && <Reading t={t} label={t("trusted.loading")} className="mt-3" /> : (
         <>
           {view.trusted.length === 0 ? <p className="mt-3 text-sm text-stone">{t("trusted.none")}</p> : (
