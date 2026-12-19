@@ -8,7 +8,7 @@ Passing tests are not the same as a person using a feature on a real setup. Each
 - **tested**: automated tests pass (the files are named); nobody has recorded a real try.
 - **tried live**: a person tried it on a real setup. It always has a date and a piece of evidence, a link or a file of this repository. Without both it is not marked tried live.
 
-33 features: 3 tried live, 30 tested, 0 built. A part not in this list has not been looked at yet.
+34 features: 4 tried live, 30 tested, 0 built. A part not in this list has not been looked at yet.
 
 | Feature | State | Date | Evidence | Tests | Note |
 | --- | --- | --- | --- | --- | --- |
@@ -26,6 +26,7 @@ Passing tests are not the same as a person using a feature on a real setup. Each
 | Claude Code observation hooks and setup | tested |  |  | `observe.test.ts`, `claude-code-setup.test.ts`, `hook-route.test.ts`, `setup-decision-hook.test.ts` |  |
 | A permission request shows as a card, and Allow or Deny answers the agent | tried live | 2026-12-16 | [docs/decisions.md](../docs/decisions.md) | `decisions-e2e.test.ts`, `decisions.test.ts`, `decisions-answer.test.ts` | One interactive Claude Code 2.1.346 session on Windows 11, throwaway data home (section: Checked in a live session). macOS and Linux not tried. |
 | Chat from the cockpit with a Claude Code session (channel plugin) | tried live | 2026-12-14 | [docs/chat.md](../docs/chat.md) | `channel.test.ts`, `chat.test.ts`, `claude-code-channel-plugin.test.ts`, `channel-reply.test.ts` | Windows 11 with Claude Code 2.1.346. macOS and Linux not tried; managed settings on another machine not tried. |
+| Chat from the cockpit with Claude Code headless (no terminal), with the send queue and New chat | tried live | 2026-12-19 | [docs/chat.md](../docs/chat.md) | `claude-headless.test.ts`, `claude-chat-route.test.ts`, `ui-claude-headless.test.ts`, `ui-send-queue.test.ts` | Windows 11, the installed 0.2.2 build: two messages in a row (the second waited, then both got replies in order); New chat opened no terminal. A reply cut by silence and the permission card were not tried live that day. |
 | Policy hook refuses a denied action in normal mode | tried live | 2026-12-16 | [docs/roadmap/phase-2.md](../docs/roadmap/phase-2.md) | `policy-hook.test.ts`, `policy-engine.test.ts`, `deny-list.test.ts`, `setup-policy.test.ts` | Task P2-117, first part only (a refusal in normal mode). |
 | Policy: ask in normal mode, godmode, and the time the hook adds | tested |  |  | `policy-hook.test.ts`, `godmode-switch.test.ts`, `policy-autonomy.test.ts` | Left from P2-117: not yet tried in a live session. |
 | Hash-chained audit log | tested |  |  | `audit.test.ts`, `audit-tamper.test.ts`, `audit-segment.test.ts` |  |

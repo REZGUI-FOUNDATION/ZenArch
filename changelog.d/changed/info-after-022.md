@@ -1,0 +1,1 @@
+The repository says where 0.2.2 is published (npm, GitHub and the MCP registry; PyPI not yet), the package size of 0.2.2, and records the headless cockpit chat as tried live on 19/12/2026. (thanks @reztahardz)
