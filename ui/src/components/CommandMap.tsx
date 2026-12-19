@@ -32,7 +32,7 @@ import { isLive } from "../lib/contact.ts";
 import { COMPANY_TOOL, SESSION_TOOL } from "../lib/rows.ts";
 import type { Kind, Row } from "../lib/rows.ts";
 import { Mark } from "./Mark.tsx";
-import { ProtectionDetail, ProtGlyph } from "./ProtectionBadge.tsx";
+import { modeWord, ProtectionDetail, ProtGlyph } from "./ProtectionBadge.tsx";
 import { Dialog } from "./Dialog.tsx";
 import { CENTRE, useElastic } from "./useElastic.ts";
 import { BEND, curve, middle, side } from "../lib/curve.ts";
@@ -336,15 +336,15 @@ export function CommandMap({ rows, catalog = [], contact, direct = NONE, quota =
             </g>
           ) : (
             <g key={n.key} transform={`translate(${n.x} ${n.y}) rotate(${-rot})`} className="map-in cursor-grab" onPointerDown={grab(n.key)}
-              {...(n.protection === undefined ? {} : { role: "button", tabIndex: 0, "aria-label": `${n.label}: ${t(WORD[n.kind])}, ${t(`protect.${n.protection.level}`)}`, onClick: tap(() => setProt(n.key)), onKeyDown: (ev: KeyboardEvent) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); setProt(n.key); } } })}>
-              <title>{`${n.label} · ${n.unknown === true ? t("beat.unknown") : t(WORD[n.kind])}${n.protection === undefined ? "" : ` · ${t(`protect.${n.protection.level}`)}`}`}</title>
+              {...(n.protection === undefined ? {} : { role: "button", tabIndex: 0, "aria-label": `${n.label}: ${t(WORD[n.kind])}, ${modeWord(n.protection, t)}`, onClick: tap(() => setProt(n.key)), onKeyDown: (ev: KeyboardEvent) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); setProt(n.key); } } })}>
+              <title>{`${n.label} · ${n.unknown === true ? t("beat.unknown") : t(WORD[n.kind])}${n.protection === undefined ? "" : ` · ${modeWord(n.protection, t)}`}`}</title>
               <g transform={sc}>
               {glows(n)}
               {n.kind === "needs" && <circle r="16" fill="none" className="map-pulse stroke-torii" strokeWidth="1.5" />}
               <circle r="17" className={`fill-raised stroke-${TINT[n.kind]}`} strokeOpacity={n.unknown === true ? ".8" : ".5"} {...(n.unknown === true ? { strokeDasharray: "4 3", strokeWidth: 1.6 } : {})} />
               <g transform="translate(-11 -12)" className={n.kind === "working" ? "map-breathe" : undefined}><Mark size={22} tint={TINT[n.kind]} /></g>
               <g transform="translate(13 -12)"><circle r="6.5" className="fill-raised stroke-hairline" /><Badge kind={n.kind} /></g>
-              {n.protection !== undefined && <g transform="translate(13 12)"><circle r="6.5" className="fill-raised stroke-hairline" /><ProtGlyph level={n.protection.level} /></g>}
+              {n.protection !== undefined && <g transform="translate(13 12)"><circle r="6.5" className="fill-raised stroke-hairline" /><ProtGlyph p={n.protection} /></g>}
               </g>
               {name(n.key, n.label, foot(n), 11.5, "fill-stone")}
             </g>
