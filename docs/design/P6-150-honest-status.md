@@ -32,6 +32,7 @@ From the receipts and proof (P3-008), never from a model's opinion.
 - Per register row and per role: verified success, average time, send-backs, stops without a report.
 - Shown in the Agents tab and used by the plan (P7-090) to pick `who.kind: any`.
 - Under five finished tasks: "new, no score yet". The score is a fact with its count, never a grade with a colour alone.
+- Board 18/12/2026 (audit): two more sources of finished work. A done plan step (the operation runner) counts like a done task, verified only when its work receipt holds proof; its task is not counted twice. A done issue of an agent company assigned to an agent counts as finished for that agent, always as a claim (`claimedOnly`, with `orchestratorDone` saying how many): ZenArch holds no proof of it. The Paperclip adapter reads the done issues with one more GET, at most once in ten minutes.
 
 ## 5. Adapter certification (P6-154)
 Each adapter manifest already carries a compatibility matrix. It gains a level and a kit that proves it.

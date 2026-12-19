@@ -89,7 +89,7 @@ export function agentRow(agent: PaperclipAgent, openIssues: number, liveRuns: nu
 }
 
 /** The snapshot of one company from the four raw API answers. */
-export function toSnapshot(company: { id: string; name?: string }, agents: unknown, issues: unknown, runs: unknown, approvals: unknown): AgentSnapshot {
+export function toSnapshot(company: { id: string; name?: string }, agents: unknown, issues: unknown, runs: unknown, approvals: unknown, done?: unknown): AgentSnapshot {
   const openIssues = new Map<string, number>();
   for (const issue of pickIssues(issues)) {
     if (issue.assigneeAgentId === undefined || CLOSED_ISSUES.has(issue.status)) continue;
@@ -100,9 +100,15 @@ export function toSnapshot(company: { id: string; name?: string }, agents: unkno
     if (run.agentId === undefined || !LIVE_RUNS.has(run.status)) continue;
     liveRuns.set(run.agentId, (liveRuns.get(run.agentId) ?? 0) + 1);
   }
+  // Done issues (the track record): counted only when they were read, so an old record never reads as "none done".
+  const doneIssues = new Map<string, number>();
+  for (const issue of done === undefined ? [] : pickIssues(done)) {
+    if (issue.assigneeAgentId === undefined || issue.status !== "done") continue;
+    doneIssues.set(issue.assigneeAgentId, (doneIssues.get(issue.assigneeAgentId) ?? 0) + 1);
+  }
   const snapshot: AgentSnapshot = {
     company: company.id,
-    agents: pickAgents(agents).map((a) => agentRow(a, openIssues.get(a.id) ?? 0, liveRuns.get(a.id) ?? 0)),
+    agents: pickAgents(agents).map((a) => ({ ...agentRow(a, openIssues.get(a.id) ?? 0, liveRuns.get(a.id) ?? 0), ...(done === undefined ? {} : { doneIssues: doneIssues.get(a.id) ?? 0 }) })),
     pendingApprovals: pickApprovals(approvals).filter((a) => a.status === "pending").length,
   };
   if (company.name !== undefined) snapshot.companyName = redact(company.name).text;
