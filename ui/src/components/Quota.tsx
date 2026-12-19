@@ -1,5 +1,6 @@
 // Cost & quota: the subscription windows as Claude Code's status line last recorded them.
 // Cost stays "not recorded": the plan has no per-token bill and ZenArch never estimates one.
+import { NO_COST } from "../lib/cost-words.ts";
 import { liveQuota } from "../lib/quota-live.ts";
 import { quotaWhy } from "../lib/server-text.ts";
 import type { QuotaCell } from "../lib/api.ts";
@@ -39,10 +40,10 @@ export function Quota({ quota: sent, t, lang, now }: { quota: QuotaCell; t: T; l
           <p className="mt-3 text-xs text-stone">{t("quota.recorded", { time: clock(quota.ts, lang, now), d: duration(now - Date.parse(quota.ts), lang) })}</p>
         </>
       ) : (
-        <p className="mt-6">{t("notRecorded")}<bdi className="ms-2 text-stone">{quotaWhy(quota.why, t)}</bdi></p>
+        <p className="mt-6">{t("notRecorded")}{" "}<bdi className="text-stone">{quotaWhy(quota.why, t)}</bdi></p>
       )}
       <h2 className="mt-8 font-semibold">{t("quota.cost")}</h2>
-      <p className="mt-1 text-sm">{t("notRecorded")}<span className="ms-2 text-stone">{t("quota.costWhy")}</span></p>
+      <p className="mt-1 text-sm">{quota.recorded ? NO_COST : t("notRecorded")}{" "}<span className="text-stone">{t("quota.costWhy")}</span></p>
     </section>
   );
 }
