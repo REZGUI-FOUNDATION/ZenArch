@@ -559,6 +559,8 @@ const en = {
   "chat.assistant": "Assistant",
   "chat.chats": "Chats",
   "chat.new": "New chat",
+  "chat.advanced": "Advanced: channel chats in a terminal",
+  "chat.newChannel": "New channel chat (opens a terminal)",
   "chat.pickChat": "Switch chat",
   "chat.noChats": "No chat yet",
   "chat.newSession": "New Claude Code session",

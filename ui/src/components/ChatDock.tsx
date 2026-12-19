@@ -87,7 +87,7 @@ export function ChatDock({ s, now, t, lang, side, assistant, onAssistant, saved,
   const name = picked !== undefined ? (rows.find((r) => r.session === picked)?.name ?? sessionName(picked, names, chat.cwd) ?? t("chat.newSession")) : undefined;
   const [newChat, setNewChat] = useState(0);
   const tools = <ChatTools newChat={newChat} t={t} target={target} localEnabled={side.local.enabled} onAssistant={onAssistant} session={picked} live={chat.live} names={names}
-    onSession={setPicked} threads={threads} noticeSeen={noticeSeen} onNoticeSeen={onNoticeSeen} cwd={target === "local" ? null : chat.cwd} />;
+    onSession={setPicked} onLeaveSession={() => setPicked(undefined)} threads={threads} noticeSeen={noticeSeen} onNoticeSeen={onNoticeSeen} cwd={target === "local" ? null : chat.cwd} />;
 
   // The page makes room for the side panel (styles.css, from 900 px wide).
   useLayoutEffect(() => {
