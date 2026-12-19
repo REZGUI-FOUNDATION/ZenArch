@@ -46,13 +46,14 @@ import { toolsEn } from "./i18n-tools.ts";
 import { agentsReposEn } from "./i18n-agents-repo.ts";
 import { trustedEn } from "./i18n-trusted.ts";
 import { whyEn } from "./i18n-why.ts";
+import { agentWordsEn } from "./i18n-agentwords.ts";
 import { wizardEn } from "./i18n-wizard.ts";
 
 export type Lang = "en" | "ar";
 
 const en = {
   ...linkEn, ...guardianEn, ...waitEn, ...dockEn, ...inboxEn, ...haltEn, ...modeEn, ...policyEn, ...reviewEn, ...wizardEn,
-  ...tasksEn, ...attentionEn, ...botsEn, ...connectEn, ...csEn, ...helpEn, ...phoneEn, ...arrivedEn,
+  ...agentWordsEn, ...tasksEn, ...attentionEn, ...botsEn, ...connectEn, ...csEn, ...helpEn, ...phoneEn, ...arrivedEn,
   ...placesEn, ...captureEn, ...pushEn, ...budgetsEn, ...whyEn, ...trustedEn, ...agentsReposEn,
   ...noticeEn, ...toolsEn, ...healthEn, ...repairEn, ...shareEn, ...unknownEn, ...leadEn, ...metricsEn, ...protectEn, ...beatEn, ...timelineEn, ...planEn, ...recordEn, ...levelEn, ...cloudEn, ...gwEn, ...cs2En, ...cs3En, ...settingsTabsEn,
   "tab.command": "Command",
