@@ -43,7 +43,7 @@ const COMMANDS: Record<string, Command> = {
   stop: { summary: "Stop the background server", run: runStop },
   restart: { summary: "Stop the background server and start it again (same port, no new tab)", run: (args, io) => runRestart(args, io) },
   repair: { summary: "Show what is wrong and what ZenArch would do; --yes repairs, --json prints JSON", run: (args, io) => runRepair(args, io) },
-  channel: { summary: "Set up the Claude Code channel plugin, only when channels are available for your account; the default chat needs nothing (--yes writes)", run: (args, io) => runChannel(args, io) },
+  channel: { summary: "Set up the Claude Code channel plugin, only when channels are available for your account; the default chat needs nothing (--yes writes; --no-admin adds only the skill and tools, with no administrator prompt)", run: (args, io) => runChannel(args, io) },
   setup: { summary: "Connect Claude Code (shows the change; --yes writes it)", run: runSetup },
   doctor: { summary: "Check Node, data home, sensors, port and UI", run: runDoctor },
   mcp: { summary: "Read-only MCP server over stdio", run: runMcp },

@@ -6,7 +6,7 @@
 # ZENARCH_PACKAGE=<file, URL or npm spec> installs that instead (for testing a local `npm pack` output).
 # At the end it starts ZenArch: the desktop icon, autostart at login, and the cockpit opens in your browser (P1-060).
 # ZENARCH_NO_START=1 skips that last step (CI and tests).
-# With Claude Code installed, it also runs `zenarch channel --yes` (P1-072): one sudo prompt for managed settings.
+# With Claude Code installed, it also runs `zenarch channel --yes --no-admin`: the ZenArch skill and tools for Claude Code, no sudo prompt.
 # The screen shows the ZenArch mark and one line per step (P1-062); NO_COLOR=1 turns colour off.
 # Read it before you run it: it is short on purpose.
 set -eu
@@ -78,13 +78,19 @@ if ! OUT="$(npm install -g "$SOURCE" --no-fund --no-audit --loglevel=error 2>&1)
 fi
 done_step "ZenArch $(zenarch --version 2>/dev/null || echo "$VERSION")" "npm install -g $SOURCE"
 
-# P1-072: with Claude Code here, install the channel plugin and allow its channel (one sudo prompt). Never fatal.
+# With Claude Code here, add the ZenArch plugin (skill and read-only tools). No sudo prompt: the cockpit chat runs
+# Claude Code headless and needs no channel (19/12/2026). Never fatal.
 if command -v claude >/dev/null 2>&1; then
-  step "Claude Code chat channel"
-  if OUT="$(zenarch channel --yes 2>&1)"; then
-    done_step "Claude Code chat channel" "new chats start quietly"
+  step "ZenArch in Claude Code"
+  CODE=0
+  OUT="$(zenarch channel --yes --no-admin 2>&1)" || CODE=$?
+  if [ "$CODE" -eq 0 ]; then
+    done_step "ZenArch in Claude Code" "skill and tools added"
+  elif [ "$CODE" -eq 2 ]; then
+    # A ZenArch older than this flag (0.2.2 and before). Skipped; nothing else depends on it.
+    done_step "ZenArch in Claude Code" "skipped: comes with the next ZenArch version"
   else
-    fail_step "Claude Code chat channel" "Not set up: chats still work and ask once at start. Details:"
+    fail_step "ZenArch in Claude Code" "Not added: the cockpit chat still works. Details:"
     printf '%s\n' "$OUT"
   fi
 fi

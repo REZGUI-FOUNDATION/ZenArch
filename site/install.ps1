@@ -6,7 +6,7 @@
 # $env:ZENARCH_PACKAGE = <file, URL or npm spec> installs that instead (for testing a local `npm pack` output).
 # At the end it starts ZenArch: the desktop icon, autostart at login, and the cockpit opens in your browser (P1-060).
 # $env:ZENARCH_NO_START = '1' skips that last step (CI and tests).
-# With Claude Code installed, it also runs `zenarch channel --yes` (P1-072): one administrator prompt for managed settings.
+# With Claude Code installed, it also runs `zenarch channel --yes --no-admin`: the ZenArch skill and tools for Claude Code, no administrator prompt.
 # The screen shows the ZenArch mark and one line per step (P1-062); NO_COLOR=1 turns colour off.
 # Read it before you run it: it is short on purpose.
 
@@ -88,12 +88,15 @@
   if ($LASTEXITCODE -ne 0) { Fail 'ZenArch' 'The install failed. npm said:'; $out | Out-Host; return }
   Done "ZenArch $(zenarch --version)" "npm install -g $source"
 
-  # P1-072: with Claude Code here, install the channel plugin and allow its channel (one admin prompt). Never fatal.
+  # With Claude Code here, add the ZenArch plugin (skill and read-only tools). No administrator prompt: the cockpit chat
+  # runs Claude Code headless and needs no channel (19/12/2026). Never fatal.
   if (Get-Command claude -ErrorAction SilentlyContinue) {
-    Step 'Claude Code chat channel'
-    $out = zenarch channel --yes 2>&1
-    if ($LASTEXITCODE -eq 0) { Done 'Claude Code chat channel' 'new chats start quietly' }
-    else { Fail 'Claude Code chat channel' 'Not set up: chats still work and ask once at start. Details:'; $out | Out-Host }
+    Step 'ZenArch in Claude Code'
+    $out = zenarch channel --yes --no-admin 2>&1
+    if ($LASTEXITCODE -eq 0) { Done 'ZenArch in Claude Code' 'skill and tools added' }
+    # Exit 2: a ZenArch older than this flag (0.2.2 and before). Skipped; nothing else depends on it.
+    elseif ($LASTEXITCODE -eq 2) { Done 'ZenArch in Claude Code' 'skipped: comes with the next ZenArch version' }
+    else { Fail 'ZenArch in Claude Code' 'Not added: the cockpit chat still works. Details:'; $out | Out-Host }
   }
 
   if ($env:ZENARCH_NO_START) { Write-Host ''; Put '  Ready. Start it with: zenarch' ink -End; return }

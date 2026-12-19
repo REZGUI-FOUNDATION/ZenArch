@@ -1,0 +1,1 @@
+The installers no longer ask for an administrator (or sudo) to allow the Claude Code channel, which the cockpit chat does not need since it runs Claude Code headless. They add only the ZenArch skill and tools to Claude Code with the new `zenarch channel --yes --no-admin`. (thanks @reztahardz)
