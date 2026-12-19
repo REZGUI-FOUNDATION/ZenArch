@@ -5,7 +5,7 @@
 ## Method
 - We read each project's public repository (README, license, recent commits and issues) through the GitHub API on the date above. Nothing was installed or run.
 - Stars are a snapshot, not a quality score.
-- "How it runs Claude Code" describes the mechanism, not a judgment of the project. ZenArch's own rule is to use Claude Code only as the unmodified interactive tool on a subscription, so we note the difference.
+- "How it runs Claude Code" describes the mechanism, not a judgment of the project. ZenArch's own rule is to use Claude Code only as the unmodified tool on the user's own subscription: interactive for sessions and leads, headless (`claude -p`) only for the cockpit chat and plans (AGENTS.md rule 4), so we note the difference.
 - Unknowns are marked `[TO VERIFY]`. We do not guess.
 - The facts about other projects are from 2026-12-10. The facts about ZenArch come from its own code on `main` and were updated for 0.2.0.
 

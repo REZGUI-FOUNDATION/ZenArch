@@ -1,0 +1,1 @@
+AGENTS.md rule 4 now says one thing: no keys, proxies, account rotation or Agent SDK, agents in their official modes, and the only non-interactive use is the headless cockpit chat and plans on your own unmodified Claude Code (thanks @reztahardz)
