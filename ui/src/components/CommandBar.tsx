@@ -39,6 +39,7 @@ import type { WatchView } from "../lib/gateway-view.ts";
 import type { Assistant } from "../lib/prefs.ts";
 import { usePendingAsk } from "../hooks/usePendingAsk.ts";
 import { useSendQueue } from "../hooks/useSendQueue.ts";
+import { afterSend } from "../lib/send-queue.ts";
 import type { Queued } from "../lib/send-queue.ts";
 import { QueuedMessages } from "./QueuedMessages.tsx";
 import type { Decision } from "../lib/decisions.ts";
@@ -132,8 +133,9 @@ export function CommandBar({ t, lang, session, name, chat, local, target, tools,
       else setError(r.why === undefined ? t("chat.offline") : t("chat.failed", { why: r.why }));
     }
     setBusy(false);
-    if (sent && queued === undefined) att.clear();
-    else setFailed({ text: body, key });
+    const after = afterSend(sent, queued !== undefined);
+    if (after === "clear") att.clear();
+    else if (after === "failed") setFailed({ text: body, key });
     giveBack(typed, sent);
   };
   const idle = !busy && local.streaming === undefined;
