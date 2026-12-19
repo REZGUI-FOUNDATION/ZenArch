@@ -13,7 +13,7 @@ const GROUPS: { title?: Key; tabs: TabId[] }[] = [
   { title: "nav.watch", tabs: ["sessions", "agents", "tasks", "plans", "quota"] },
   { title: "nav.trust", tabs: ["health", "security", "settings"] },
 ];
-// What is not built yet, with its phase in ROADMAP.md.
+// What is not built yet, with its phase in ROADMAP.md (for us; the person sees "coming", no phase number).
 const ROAD: { key: Key; icon: LucideIcon; phase: number }[] = [
   { key: "road.models", icon: Bot, phase: 7 },
   { key: "road.brain", icon: Brain, phase: 8 },
@@ -53,11 +53,11 @@ export function Sidebar({ tabs, tab, counts, needs, t }: Props) {
         })}
         <p className="px-2 pt-4 pb-1.5 text-xs text-stone">{t("nav.road")}</p>
         <ul className="flex flex-col gap-0.5">
-          {ROAD.map(({ key, icon: Icon, phase }) => (
+          {ROAD.map(({ key, icon: Icon }) => (
             <li key={key} className="flex items-center gap-2.5 px-2.5 py-2 text-stone opacity-70">
               <Icon size={16} strokeWidth={1.75} aria-hidden />
               {t(key)}
-              <span className="ms-auto whitespace-nowrap rounded-full border border-hairline px-1.5 text-[11px]">{t("road.phase", { n: phase })}</span>
+              <span className="ms-auto whitespace-nowrap rounded-full border border-hairline px-1.5 text-[11px]">{t("road.coming")}</span>
             </li>
           ))}
         </ul>
