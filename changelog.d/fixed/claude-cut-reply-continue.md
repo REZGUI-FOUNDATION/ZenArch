@@ -1,1 +1,0 @@
-When a Claude reply in the chat is stopped, cut by the time limit or crashes, the words that arrived now stay in the chat, marked as cut off, with a Continue button that resumes the same conversation. A message the server received no longer shows "Not sent", only one retry button is shown, and the ZEN-CLAUDE-05 text now says what really happens. (thanks @reztahardz)

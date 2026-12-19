@@ -1,1 +1,0 @@
-The risk check and the fixed deny list now read the script inside `bash -lc`, `sh -ec`, `pwsh -Com` and other shell wrappers; a wrapper whose script cannot be read (encoded, missing, positional) is never treated as safe (thanks @reztahardz)

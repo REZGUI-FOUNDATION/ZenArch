@@ -1,1 +1,0 @@
-Health and Needs you now tell one truth: repairs that wait for your yes show in Needs you with a link to Health, a repair that only reports no longer says "Needs your hand", failed Paperclip checks are no longer called "Questions without an answer", and the empty inbox says that answered questions leave it. (thanks @reztahardz)

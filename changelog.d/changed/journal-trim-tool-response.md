@@ -1,1 +1,0 @@
-The journal no longer stores the text of a tool's answer (`tool_response`): only its size, its keys and its yes/no and number fields. Nothing in ZenArch read that text, and it was about half of the journal (board decision of 19/12/2026). (thanks @reztahardz)

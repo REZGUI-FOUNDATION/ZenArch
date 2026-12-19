@@ -1,1 +1,0 @@
-While headless Claude works, the chat says what it is doing now ("Claude is reading index.ts", "Claude is running a command", our own lines while it thinks) and says "no answer after a minute" only when nothing at all came for a minute (thanks @reztahardz)

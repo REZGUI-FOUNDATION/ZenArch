@@ -1,1 +1,0 @@
-README and README.ar describe the default cockpit chat with Claude: no terminal, permission cards, one godmode switch, Continue after a cut reply; channels are one advanced line; the plan board and agents repo actions are listed (thanks @reztahardz)

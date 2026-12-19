@@ -1,1 +1,0 @@
-Two ZenArch processes writing at the same moment (the server, the guardian, a `zenarch` command) no longer fork the audit chain or drop task and other control records: the read of the last entry and the append run under a lock across processes. (thanks @reztahardz)

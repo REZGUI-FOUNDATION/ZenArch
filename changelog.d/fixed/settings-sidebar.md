@@ -1,1 +1,0 @@
-Settings sections are a vertical list at the side on a wide page and wrap on a narrow one, with no horizontal scrollbar and no cut label; Settings opens at the settings, without the Command page cards above them (thanks @reztahardz)

@@ -1,1 +1,0 @@
-Security: the sign-in token is no longer written to logs/server.log, and tokens older versions left there are hidden; run zenarch token rotate once to replace a token that was logged (thanks @reztahardz)

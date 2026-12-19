@@ -1,1 +1,0 @@
-On a window narrower than 900 px the chat panel is a drawer over a dimmed page, folded until you open it and folded again when you change page, so it never covers a button such as Allow (thanks @reztahardz)

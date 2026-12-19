@@ -1,1 +1,0 @@
-Unknown time now reads as a share of session time over a number of sessions ("98 % of session time is unknown, over 142 sessions"), not "98% (0 of 142 cases)", in zenarch metrics and on the Health page. (thanks @reztahardz)

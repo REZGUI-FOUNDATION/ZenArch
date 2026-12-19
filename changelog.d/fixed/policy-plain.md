@@ -1,1 +1,0 @@
-The policy page names each fixed rule in plain words instead of "D2", shows a long "always allowed" script as its first line with "Show all", and folds temporary work folders of the trusted list under one line (thanks @reztahardz)

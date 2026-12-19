@@ -1,1 +1,0 @@
-On Windows, two ZenArch processes writing the audit chain a millisecond apart no longer have an entry refused as "going back in time": an entry up to 2 seconds behind the last one takes its time, and a real clock jump is still handled as before. (thanks @reztahardz)

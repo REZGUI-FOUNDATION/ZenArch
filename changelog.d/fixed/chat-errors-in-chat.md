@@ -1,1 +1,0 @@
-Chat errors of a Claude reply now show only inside the chat, not as a notice on every page, with the code under Details. A used-up Claude plan says when it comes back ("used up until 15:45") and offers "Try again at 15:45", when Claude gives the time. (thanks @reztahardz)

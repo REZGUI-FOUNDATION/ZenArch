@@ -1,1 +1,0 @@
-- The installers now upgrade an old Node.js on Windows with one question (winget), and restart a running ZenArch after an upgrade so the new version runs (thanks @reztahardz)

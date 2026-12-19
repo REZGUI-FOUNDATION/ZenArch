@@ -1,1 +1,0 @@
-A long Claude reply in the chat is no longer cut after 10 minutes: the run ends only after 5 minutes with no output at all (subagent lines count, and the clock stands still while a permission card waits), with a ceiling of 60 minutes. (thanks @reztahardz)

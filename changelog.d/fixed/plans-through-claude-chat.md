@@ -1,1 +1,0 @@
-- Plans: when Claude is the assistant and a chat proved it answers, the plan request goes to that session and the plan comes back through its reply, instead of "No model is connected" (thanks @reztahardz)

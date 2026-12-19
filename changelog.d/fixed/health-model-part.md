@@ -1,1 +1,0 @@
-- Health has a new part, "A model that can answer": when the chosen assistant has no Claude chat that answered a check and no gateway that answers, Health no longer says everything works and shows ZEN-MODEL-01 with the button to connect a model (thanks @reztahardz)

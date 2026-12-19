@@ -1,1 +1,0 @@
-- A new cockpit chat no longer opens a minimized terminal: it loads the channel plugin with the development flag unless the managed settings allow it, keeps the plugin files in step with the running install, and asks you to accept the Claude Code warning in the visible terminal (thanks @reztahardz)

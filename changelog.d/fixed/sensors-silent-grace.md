@@ -1,1 +1,0 @@
-Health no longer warns "Claude Code works, but its sensors send nothing" when a session writes its first line after a long quiet, a moment before its hook runs: a line younger than one minute is not counted yet. (thanks @reztahardz)

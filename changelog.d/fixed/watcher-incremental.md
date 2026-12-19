@@ -1,1 +1,0 @@
-The Claude Code watcher no longer opens every transcript on each pass: a file whose size did not change is skipped, and a change that file watching names reads only that file. On a PC with 1700+ transcripts the idle server used about 15% of a core. (thanks @reztahardz)
