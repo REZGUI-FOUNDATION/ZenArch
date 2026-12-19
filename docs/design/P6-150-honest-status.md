@@ -9,7 +9,7 @@ Board decision, 18/12/2026, after an outside review. ZenArch must never look saf
   - **Asks you** (تسألك): the `PermissionRequest` hook is installed and seen in this session; the native allow rules still apply.
   - **Guarded** (محمية): the `PreToolUse` policy hook is installed and has answered in this session.
 - A level is shown only when its hook was **seen in this session's journal**, not only installed. Installed but not seen: the lower level, with "installed, not seen yet".
-- Godmode shows its own mark next to the level, with "checked with test payloads only" until the live check P2-117 is done.
+- Godmode shows its own mark next to the level. The core keeps "checked with test payloads only" (`godmodeTestOnly`) until the live check P2-117 is done; board 18/12/2026: the user view does not show that text.
 - Where: a small badge on each session row, in the chat header and on the map node. A tap explains what is controlled and what is not, in one sentence each, and offers **Turn on the guard** (`zenarch setup --policy`, shown as the plan and the backup first).
 
 ## 2. "Unknown", not "gone" (P6-152)
