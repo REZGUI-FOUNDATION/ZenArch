@@ -1,0 +1,1 @@
+On a subscription the cost reads "—" with its reason on the cost page and in every session row, instead of "Not recorded" in one place and "about $0.00" in another; "Not recorded" keeps a space before its reason (thanks @reztahardz)

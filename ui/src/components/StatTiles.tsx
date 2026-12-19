@@ -58,7 +58,7 @@ export function StatTiles({ counts, needs, oldest, quota: sent, t, lang }: Props
             <Window label="top.sevenDay" pct={quota.sevenDayPct} resets={quota.sevenDayResetsAt} t={t} lang={lang} />
           </div>
         ) : (
-          <p className="text-sm">{t("notRecorded")}<span className="ms-2 text-stone">{quotaWhy(quota.why, t)}</span></p>
+          <p className="text-sm">{t("notRecorded")}{" "}<span className="text-stone">{quotaWhy(quota.why, t)}</span></p>
         )}
       </div>
     </section>
