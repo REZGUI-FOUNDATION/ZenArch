@@ -103,3 +103,11 @@ test("the one-time launch notice is a remembered preference", () => {
   assert.equal(parsePrefs(`{"launchNoticeSeen":true}`).launchNoticeSeen, true);
   assert.equal(parsePrefs(`{"launchNoticeSeen":"yes"}`).launchNoticeSeen, undefined);
 });
+
+test("New chat never opens a terminal by default; the channel launch is advanced and only while channels are in use (P6-163)", async () => {
+  const { newChatPlan } = await import("../ui/src/lib/newchat.ts");
+  assert.deepEqual(newChatPlan({ target: "claude", picked: undefined, liveChannels: 0 }), { leaveSession: false, advancedLaunch: false });
+  assert.deepEqual(newChatPlan({ target: "claude", picked: "s1", liveChannels: 1 }), { leaveSession: true, advancedLaunch: true });
+  assert.deepEqual(newChatPlan({ target: "claude", picked: undefined, liveChannels: 2 }), { leaveSession: false, advancedLaunch: true });
+  assert.deepEqual(newChatPlan({ target: "local", picked: "s1", liveChannels: 3 }), { leaveSession: false, advancedLaunch: false });
+});

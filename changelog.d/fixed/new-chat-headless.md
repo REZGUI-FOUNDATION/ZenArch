@@ -1,0 +1,1 @@
+New chat starts a fresh chat in the chat panel and puts the cursor in the box; it never opens a terminal. Channel chats and their terminal launch sit under "Advanced" in the chat menu, only while channel chats are in use (thanks @reztahardz)

@@ -559,6 +559,8 @@ export const ar: Record<Key, string> = {
   "chat.assistant": "المساعد",
   "chat.chats": "المحادثات",
   "chat.new": "محادثة جديدة",
+  "chat.advanced": "متقدم: محادثات القنوات في طرفية",
+  "chat.newChannel": "محادثة قناة جديدة (تفتح طرفية)",
   "chat.pickChat": "بدّل المحادثة",
   "chat.noChats": "لا توجد محادثة بعد",
   "chat.newSession": "جلسة Claude Code جديدة",
