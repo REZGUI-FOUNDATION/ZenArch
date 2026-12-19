@@ -9,7 +9,7 @@ import { codeLine } from "../core/problems.ts";
 import { guardProcess } from "../server/crash-guard.ts";
 import { serve, TOKEN_ENV } from "../server/serve.ts";
 import { candidatePorts, findRunning, portFree, readServerFile, removeServerFile, stableToken, startUrlFor, writeServerFile } from "../server/server-file.ts";
-import { hasEvents, portHolder, type PortHolder } from "./doctor.ts";
+import { hasEvents, pidAlive, portHolder, type PortHolder } from "./doctor.ts";
 import { isGuarded, restartedAfter, tell, whenAskedToStop, whenRecorded } from "./guarded.ts";
 import { version, type Io } from "./main.ts";
 import { openBrowser } from "./open.ts";
@@ -30,6 +30,15 @@ export function busyLine(holder: PortHolder, port: number): string {
 export function shownUrl(url: string, terminal: boolean): string {
   if (terminal) return url;
   return `${hideTokens(url)}  (the sign-in token is not printed here: run "zenarch" to open it signed in)`;
+}
+
+/**
+ * A ZenArch that is alive but did not answer in time (audit 18/12/2026): server.json names a living process and its port is
+ * taken. Then this command opens that one instead of starting a second server next to it. Pure apart from its deps.
+ */
+export async function slowRunning(info: { pid: number; port: number; token: string } | undefined, alive: (pid: number) => boolean, free: (port: number) => Promise<boolean>): Promise<{ port: number; token: string } | undefined> {
+  if (info === undefined || info.pid === process.pid || !alive(info.pid)) return undefined;
+  return (await free(info.port)) ? undefined : { port: info.port, token: info.token };
 }
 
 /** Resolves only after Ctrl+C (or SIGTERM) has stopped the server. */
@@ -69,10 +78,13 @@ export async function runServe(args: string[], io: Io): Promise<number> {
   const earlier = readServerFile(home); // read before this server writes its own
   const terminal = process.stdout.isTTY === true;
   // One step (#166): if ZenArch already runs, open it signed in instead of failing on the port.
-  const live = port === undefined ? await findRunning(home) : undefined;
+  const answering = port === undefined ? await findRunning(home) : undefined;
+  const slow = port === undefined && answering === undefined && !isGuarded() ? await slowRunning(earlier, pidAlive, portFree) : undefined;
+  const live = answering ?? slow;
   if (live !== undefined) {
     const url = startUrlFor(live.port, live.token);
-    io.out(`ZenArch is already running on port ${live.port}.${open ? " Opening it in your browser." : ""}\n  ${shownUrl(url, terminal)}`);
+    const state = slow !== undefined ? " It is slow to answer right now; no second server was started." : "";
+    io.out(`ZenArch is already running on port ${live.port}.${state}${open ? " Opening it in your browser." : ""}\n  ${shownUrl(url, terminal)}`);
     if (open) openBrowser(url);
     return 0;
   }

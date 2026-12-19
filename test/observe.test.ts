@@ -6,7 +6,7 @@ import path from "node:path";
 import { after, describe, test } from "node:test";
 
 import { Journal } from "../src/core/journal.ts";
-import { buildEvent, eventType, truncateStrings } from "../src/sensors/observe.mjs";
+import { buildEvent, eventType, trimResponse, truncateStrings } from "../src/sensors/observe.mjs";
 
 const HOOK = path.resolve("src/sensors/observe.mjs");
 const dirs: string[] = [];
@@ -48,9 +48,10 @@ describe("observe hook", () => {
     assert.equal(rec.type, "hook.post-tool-use");
     assert.equal(rec.source, "claude-code");
     assert.ok(!JSON.stringify(rec).includes(fakeKey));
-    const data = rec.data as { tool_input: { command: string }; tool_response: { stdout: string }; session_id: string };
+    const data = rec.data as { tool_input: { command: string }; tool_response: Record<string, unknown>; session_id: string };
     assert.equal(data.tool_input.command, "export KEY=[REDACTED:anthropic-key]");
-    assert.match(data.tool_response.stdout, /\.\.\.\[truncated 3000 chars\]$/);
+    // Board 19/12/2026: only the shape of the tool's answer is kept, never its text.
+    assert.deepEqual(data.tool_response, { trimmed: true, bytes: 5013, keys: ["stdout"] });
     assert.equal(data.session_id, "sess-1");
     const beat = JSON.parse(readFileSync(path.join(home, "sensors", "heartbeat.json"), "utf8"));
     assert.deepEqual(Object.keys(beat).sort(), ["event", "session_id", "ts"]);
@@ -151,4 +152,15 @@ test("a relative ZENARCH_HOME gives no data home, so nothing is written", async 
   const { dataHome } = await import("../src/sensors/observe.mjs");
   assert.equal(dataHome({ ZENARCH_HOME: "relative/dir" }, "/home/u"), undefined);
   assert.ok(dataHome({}, process.cwd())?.endsWith(".zenarch"));
+});
+
+describe("trimResponse", () => {
+  test("keeps the size, the keys and the yes/no and number fields of a tool's answer, never its text", () => {
+    const out = trimResponse({ hook_event_name: "PostToolUse", tool_response: { stdout: "secret text", success: true, exitCode: 2, nested: { a: 1 } } });
+    assert.deepEqual(out.tool_response, { trimmed: true, bytes: 69, keys: ["stdout", "success", "exitCode", "nested"], success: true, exitCode: 2 });
+    assert.ok(!JSON.stringify(out).includes("secret text"));
+    assert.deepEqual(trimResponse({ tool_response: "plain" }).tool_response, { trimmed: true, bytes: 7 });
+    const pre = { hook_event_name: "PreToolUse", tool_input: { command: "ls" } };
+    assert.equal(trimResponse(pre), pre);
+  });
 });

@@ -6,8 +6,24 @@ import type { ReactNode } from "react";
 import { addDenyItem, fetchApprovals, fetchDeny, removeApprovalItem, removeDenyItem } from "../lib/policy-lists.ts";
 import type { ApprovalItem, DenyItem, Result } from "../lib/policy-lists.ts";
 import type { T } from "../lib/i18n.ts";
+import { commandHead } from "../lib/policy-words.ts";
 
 const button = "min-h-10 rounded-md border border-strong px-3 py-1.5 text-sm hover:border-ink disabled:opacity-50";
+
+/** A long remembered command: its first line, and the whole script behind "Show all". */
+function Command({ text, t }: { text: string; t: T }) {
+  const c = commandHead(text);
+  if (!c.cut) return <code dir="ltr" className="block truncate font-mono text-sm">{text}</code>;
+  return (
+    <details className="group">
+      <summary className="flex cursor-pointer list-none flex-wrap items-baseline gap-x-2">
+        <code dir="ltr" className="min-w-0 truncate font-mono text-sm">{c.head}</code>
+        <span className="text-xs text-stone underline underline-offset-2 group-open:hidden">{c.more > 0 ? `${t("policy.moreLines", { n: c.more })} · ${t("policy.showAll")}` : t("policy.showAll")}</span>
+      </summary>
+      <pre dir="ltr" className="mt-1 max-h-60 overflow-auto whitespace-pre-wrap break-all rounded-md bg-sunken p-2 font-mono text-xs">{text}</pre>
+    </details>
+  );
+}
 
 function Rows({ t, title, hint, rows, extra }: { t: T; title: string; hint: string; rows: { key: string; text: string; sub: string; remove: () => void }[]; extra?: ReactNode }) {
   return (
@@ -19,10 +35,10 @@ function Rows({ t, title, hint, rows, extra }: { t: T; title: string; hint: stri
           {rows.map((r) => (
             <li key={r.key} className="flex items-center gap-3 py-2">
               <div className="min-w-0 flex-1">
-                <code dir="ltr" className="block truncate font-mono text-sm">{r.text}</code>
+                <Command text={r.text} t={t} />
                 <span className="text-xs text-stone">{r.sub}</span>
               </div>
-              <button type="button" onClick={r.remove} aria-label={t("policy.removeLabel", { text: r.text })} className={button}>{t("policy.remove")}</button>
+              <button type="button" onClick={r.remove} aria-label={t("policy.removeLabel", { text: commandHead(r.text).head })} className={button}>{t("policy.remove")}</button>
             </li>
           ))}
         </ul>

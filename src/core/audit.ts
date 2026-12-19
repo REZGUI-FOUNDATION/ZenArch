@@ -14,6 +14,9 @@ import path from "node:path";
 import { z } from "zod";
 
 import { withAppendLock } from "./append-lock.ts";
+
+/** How far behind the last entry a new one may be and still count as the same moment (clocks of two processes). */
+export const CLOCK_SKEW_MS = 2000;
 import { auditFiles } from "./audit-files.ts";
 import { explains, SEGMENT_ACTION } from "./audit-segment.ts";
 import type { AuditBreak, FileEnd } from "./audit-segment.ts";
@@ -143,6 +146,10 @@ export class AuditLog {
   #appendLocked(input: { actor: string; action: string; target?: string; detail?: unknown }, at: Date): AuditEntry {
     this.#loadTail();
     if (this.#broken !== undefined) throw new Error(`audit log tail is broken, refusing to append: ${this.#broken}`);
+    // Two processes on one PC can read clocks a millisecond or two apart (each Node process calibrates its own clock on
+    // Windows). Inside the lock, an entry a little behind the last one takes the last one's time, so the chain keeps its
+    // order; a clock that really went back (more than CLOCK_SKEW_MS) is still refused.
+    if (this.#tail !== undefined && at.toISOString() < this.#tail.ts && Date.parse(this.#tail.ts) - at.getTime() <= CLOCK_SKEW_MS) at = new Date(this.#tail.ts);
     const ts = at.toISOString();
     if (this.#tail && ts < this.#tail.ts) throw new Error("audit entries must not go back in time");
     const body: Omit<AuditEntry, "hash"> = {

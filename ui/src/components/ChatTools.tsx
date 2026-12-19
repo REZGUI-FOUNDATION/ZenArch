@@ -1,12 +1,13 @@
 // The project menu under the box (#162, P1-041): the working folder, the chats and
-// "New chat" (who answers is picked under the box, P1-034). Local target: threads. Claude target: live chat-ready sessions, and New chat opens the launch dialog.
+// "New chat" (who answers is picked under the box, P1-034). Both targets list threads, and New chat starts a fresh one (P6-163):
+// no terminal ever opens from it. Channel chats and their terminal launch sit under "Advanced", only while they are in use.
 import { Box, Check, ChevronDown, Copy, FolderOpen, Plus, SquarePen } from "lucide-react";
 import { openFolder } from "../lib/chat.ts";
 import { projectName } from "../lib/composer.ts";
 import { useEffect, useState } from "react";
 import type { Threads } from "../hooks/useThreads.ts";
 import type { T } from "../lib/i18n.ts";
-import { newThreadId, sessionName } from "../lib/newchat.ts";
+import { newChatPlan, newThreadId, sessionName } from "../lib/newchat.ts";
 import type { Assistant } from "../lib/prefs.ts";
 import { Dialog } from "./Dialog.tsx";
 import { LocalModelCard } from "./LocalModelCard.tsx";
@@ -23,6 +24,8 @@ interface Props {
   /** Names from the situation report, by session id. */
   names: ReadonlyMap<string, string>;
   onSession: (id: string) => void;
+  /** Leave the picked channel session, back to the default (headless) chat. */
+  onLeaveSession: () => void;
   threads: Threads;
   noticeSeen: boolean;
   onNoticeSeen: () => void;
@@ -32,27 +35,29 @@ interface Props {
   newChat: number;
 }
 
-export function ChatTools({ t, target, localEnabled, onAssistant, session, live, names, onSession, threads, noticeSeen, onNoticeSeen, cwd, newChat: asked }: Props) {
+export function ChatTools({ t, target, localEnabled, onAssistant, session, live, names, onSession, onLeaveSession, threads, noticeSeen, onNoticeSeen, cwd, newChat: asked }: Props) {
   const [dialog, setDialog] = useState<"new" | "setup">();
   const isLocal = target === "local";
   // Setting up from the dialog: as soon as the saved settings turn the model on, make it the assistant.
   useEffect(() => {
     if (dialog === "setup" && localEnabled) { onAssistant("local"); setDialog(undefined); }
   }, [dialog, localEnabled, onAssistant]);
-  const choices = isLocal
-    ? threads.list.map((x) => ({ id: x.id, label: x.title === "" ? t("chat.newThread") : x.title }))
-    : [...live].map((id) => ({ id, label: sessionName(id, names, null) ?? `${t("chat.newSession")} ${id.slice(0, 6)}` }));
+  const plan = newChatPlan({ target, picked: session, liveChannels: live.size });
+  const choices = threads.list.map((x) => ({ id: x.id, label: x.title === "" ? t("chat.newThread") : x.title }));
+  const channels = plan.advancedLaunch ? [...live].map((id) => ({ id, label: sessionName(id, names, null) ?? `${t("chat.newSession")} ${id.slice(0, 6)}` })) : [];
   const newChat = () => {
-    if (isLocal) threads.select(newThreadId());
-    else setDialog("new");
+    if (plan.leaveSession) onLeaveSession();
+    threads.select(newThreadId());
+    window.setTimeout(() => document.querySelector<HTMLTextAreaElement>("#chat-dock textarea")?.focus({ preventScroll: true }), 0);
   };
   useEffect(() => { if (asked > 0) newChat(); }, [asked]); // eslint-disable-line react-hooks/exhaustive-deps
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const project = projectName(cwd) ?? (isLocal ? t("picker.local") : t("chat.chats"));
-  const current = isLocal ? threads.thread : session;
+  const current = isLocal || session === undefined ? threads.thread : session;
   const item = "flex min-h-9 w-full items-center gap-2 rounded-md px-2 text-start text-sm hover:bg-ink/5 focus-visible:outline-2";
-  const pick = (id: string): void => { setOpen(false); (isLocal ? threads.select : onSession)(id); };
+  const pick = (id: string): void => { setOpen(false); if (plan.leaveSession) onLeaveSession(); threads.select(id); };
+  const pickChannel = (id: string): void => { setOpen(false); onSession(id); };
   return (
     <div className="flex items-center">
     <div className="relative" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false); }}
@@ -72,6 +77,18 @@ export function ChatTools({ t, target, localEnabled, onAssistant, session, live,
               <Check size={14} aria-hidden className={c.id === current ? "shrink-0" : "invisible shrink-0"} /><bdi className="flex-1 truncate">{c.label}</bdi>
             </button>
           ))}
+          {plan.advancedLaunch && (
+            <>
+              <div className="my-1 border-t border-hairline" />
+              <p className="px-2 pt-1 pb-0.5 text-[11px] text-stone">{t("chat.advanced")}</p>
+              {channels.map((c) => (
+                <button key={c.id} type="button" role="menuitemradio" aria-checked={c.id === session} onClick={() => pickChannel(c.id)} className={item}>
+                  <Check size={14} aria-hidden className={c.id === session ? "shrink-0" : "invisible shrink-0"} /><bdi className="flex-1 truncate">{c.label}</bdi>
+                </button>
+              ))}
+              <button type="button" role="menuitem" onClick={() => { setOpen(false); setDialog("new"); }} className={item}><Plus size={14} aria-hidden />{t("chat.newChannel")}</button>
+            </>
+          )}
           {cwd !== null && session !== undefined && !isLocal && (
             <>
               <div className="my-1 border-t border-hairline" />

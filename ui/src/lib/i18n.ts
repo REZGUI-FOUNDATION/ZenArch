@@ -3,6 +3,7 @@
 
 import { ar } from "./i18n-ar.ts";
 import { auditEn } from "./i18n-audit.ts";
+import { counted, isNoun } from "./plural.ts";
 import { arrivedEn } from "./i18n-arrived.ts";
 import { attentionEn } from "./i18n-attention.ts";
 import { botsEn } from "./i18n-bots.ts";
@@ -46,13 +47,14 @@ import { toolsEn } from "./i18n-tools.ts";
 import { agentsReposEn } from "./i18n-agents-repo.ts";
 import { trustedEn } from "./i18n-trusted.ts";
 import { whyEn } from "./i18n-why.ts";
+import { agentWordsEn } from "./i18n-agentwords.ts";
 import { wizardEn } from "./i18n-wizard.ts";
 
 export type Lang = "en" | "ar";
 
 const en = {
   ...auditEn, ...linkEn, ...guardianEn, ...waitEn, ...dockEn, ...inboxEn, ...haltEn, ...modeEn, ...policyEn, ...reviewEn, ...wizardEn,
-  ...tasksEn, ...attentionEn, ...botsEn, ...connectEn, ...csEn, ...helpEn, ...phoneEn, ...arrivedEn,
+  ...agentWordsEn, ...tasksEn, ...attentionEn, ...botsEn, ...connectEn, ...csEn, ...helpEn, ...phoneEn, ...arrivedEn,
   ...placesEn, ...captureEn, ...pushEn, ...budgetsEn, ...whyEn, ...trustedEn, ...agentsReposEn,
   ...noticeEn, ...toolsEn, ...healthEn, ...repairEn, ...shareEn, ...unknownEn, ...leadEn, ...metricsEn, ...protectEn, ...beatEn, ...timelineEn, ...planEn, ...recordEn, ...levelEn, ...cloudEn, ...gwEn, ...cs2En, ...cs3En, ...settingsTabsEn,
   "tab.command": "Command",
@@ -117,7 +119,9 @@ const en = {
   "time.underMinute": "under a minute",
   "time.minutes": "{n} min",
   "time.hours": "{h} h {m} min",
-  "time.days": "{n} d",
+  "time.days": "{n|day}",
+  "time.spanMin": "{n|minute}",
+  "time.spanHours": "{n|hour}",
   "time.atLeast": "at least {d}",
   "notRecorded": "Not recorded",
   "rows.empty": "No live session or agent yet. Start a Claude Code session and it appears here.",
@@ -129,7 +133,7 @@ const en = {
   "top.resets": "resets {time}",
   "top.waiting": "Waiting for you",
   "top.ready": "Ready",
-  "top.counts": "{s} sessions, {a} agents",
+  "top.counts": "{s|session}, {a|agent}",
   "top.updated": "updated {time}",
   "needs.title": "Needs you",
   "needs.empty": "Nothing needs you.",
@@ -138,7 +142,7 @@ const en = {
   "policy.title": "Policy",
   "policy.loading": "Loading the policy…",
   "policy.failed": "The policy could not be read or saved ({why}).",
-  "policy.watching": "Watching: the fixed deny list already holds; what would ask is only counted. {days} days left before you decide.",
+  "policy.watching": "Watching: the fixed deny list already holds; what would ask is only counted. {days|day} left before you decide.",
   "policy.watchDone": "Three days of watching are over. Look at the counts, then turn the policy on.",
   "policy.on": "On: actions that need you ask, and the deny lists refuse.",
   "policy.rule": "Rule",
@@ -191,14 +195,14 @@ const en = {
   "problem.link": "Report a problem",
   "problem.hint": "Opens GitHub's bug form in a new tab with only the ZenArch version, your OS and the Node version filled in. Nothing is sent until you submit it there.",
   "report.window": "Last 24 hours, to {time}",
-  "report.summary": "{p} prompts, {c} tool calls ({f} failed), {files} files changed.",
-  "report.session": "{p} prompts, {c} tool calls",
+  "report.summary": "{p|prompt}, {c|toolCall} ({f} failed), {files|file} changed.",
+  "report.session": "{p|prompt}, {c|toolCall}",
   "report.failed": "{n} failed",
   "report.blocker": "Blocker:",
-  "report.quiet": "{n} idle sessions did nothing in this window.",
+  "report.quiet": "Idle sessions that did nothing in this window: {n}.",
   "report.none": "No session did anything in the last 24 hours.",
   "report.companies": "Agent companies",
-  "report.company": "{n} agents",
+  "report.company": "{n|agent}",
   "report.seen": "seen {time}",
   "report.unreachable": "unreachable since {time}",
   "col.cost": "Cost",
@@ -264,7 +268,7 @@ const en = {
   "security.csp": "A strict content security policy: no script, style or font from outside.",
   "security.noTelemetry": "No telemetry: nothing about you leaves this machine.",
   "security.audit": "Audit log",
-  "security.chainOk": "Chain intact: {n} entries checked.",
+  "security.chainOk": "Chain intact: {n|entry} checked.",
   "security.chainExplained": "The chain holds, with {breaks} explained break(s): {n} entries checked. The last one is in {file}, line {line}. Run zenarch audit verify to see why.",
   "security.chainBroken": "Chain broken at {day}, line {line}: {reason}.",
   "security.empty": "No entries yet. Every change you make here is recorded as soon as it happens.",
@@ -303,6 +307,7 @@ const en = {
   "road.models": "Models",
   "road.brain": "Second Brain",
   "road.phase": "Phase {n}",
+  "road.coming": "coming",
   "needs.count": "{n} need you",
   "top.waitSome": "{n} waiting for you.",
   "top.waitNone": "Nothing waits for you.",
@@ -330,7 +335,7 @@ const en = {
   "map.fit": "Fit the map",
   "map.north": "Back to north (N), now turned {n}°",
   "map.ghostNotConnected": "not connected",
-  "map.ghostPlanned": "install wizard, after 0.1 · phase {n}",
+  "map.ghostPlanned": "coming, with the install helper",
   "map.addTool": "Add a tool",
   "map.addLegend": "Add a tool (+)",
   "map.addNote": "Use the + button at the top of the map to search this computer, add a tool by hand or install one.",
@@ -351,7 +356,7 @@ const en = {
   "brief.stuck": "{n} stuck.",
   "brief.working": "{n} working.",
   "brief.idle": "{n} idle.",
-  "brief.since": "Since {time}: {c} tool calls, {files} files changed, {f} failed.",
+  "brief.since": "Since {time}: {c|toolCall}, {files|file} changed, {f} failed.",
   "brief.quota": "Quota: {pct} of the 5-hour window.",
   "brief.calm": "Nothing waits for you and nothing is stuck.",
   "brief.foot": "Built from the situation report. Conversation with your assistant arrives in phase 2.",
@@ -472,7 +477,7 @@ const en = {
   "blocker.apiError": "API error",
   "blocker.apiErrorWhy": "API error: {why}",
   "blocker.failures": "repeated tool failures",
-  "blocker.silent": "silent for {n} min",
+  "blocker.silent": "silent for {d}",
   "local.title": "Local model",
   "local.loading": "Reading the settings...",
   "local.loadFailed": "The settings could not be read from the server.",
@@ -521,7 +526,7 @@ const en = {
   "attach.clear": "Clear uploads",
   "attach.clearConfirm": "Click again to delete all chat uploads",
   "attach.clearHint": "Deletes every file you attached in chats from the ZenArch folder on this computer.",
-  "attach.cleared": "Removed {n} files",
+  "attach.cleared": "Removed {n|file}",
   "attach.clearFailed": "Not cleared: {why}",
   "local.images": "Model accepts images",
   "local.imagesHint": "Turn this on only if your model can read images. They are sent to your gateway.",
@@ -560,6 +565,8 @@ const en = {
   "chat.assistant": "Assistant",
   "chat.chats": "Chats",
   "chat.new": "New chat",
+  "chat.advanced": "Advanced: channel chats in a terminal",
+  "chat.newChannel": "New channel chat (opens a terminal)",
   "chat.pickChat": "Switch chat",
   "chat.noChats": "No chat yet",
   "chat.newSession": "New Claude Code session",
@@ -568,7 +575,7 @@ const en = {
   "chat.close": "Close",
   "cmdbar.localSetup": "The local model is not set up yet. Use Set up the local model.",
   "soon.soon": "soon",
-  "soon.phase": "phase {n}",
+  "soon.phase": "coming",
   "footer.local": "Local",
   "footer.localHint": "ZenArch and your agents run on this computer",
   "footer.branch": "Branch",
@@ -635,9 +642,12 @@ export type T = (key: Key, vars?: Record<string, string | number>) => string;
 
 const WORDS: Record<Lang, Record<Key, string>> = { en, ar };
 
-/** The word for a key, with "{name}" replaced by the given values. */
+/** The word for a key, with "{name}" replaced by the given values; "{name|noun}" adds the noun in its plural form (plural.ts). */
 export function translate(lang: Lang, key: Key, vars: Record<string, string | number> = {}): string {
-  return WORDS[lang][key].replace(/\{(\w+)\}/g, (all, name: string) => (name in vars ? String(vars[name]) : all));
+  return WORDS[lang][key].replace(/\{(\w+)(?:\|(\w+))?\}/g, (all, name: string, noun?: string) => {
+    if (!(name in vars)) return all;
+    return noun !== undefined && isNoun(noun) ? counted(lang, vars[name]!, noun) : String(vars[name]);
+  });
 }
 
 export function dirOf(lang: Lang): "ltr" | "rtl" {

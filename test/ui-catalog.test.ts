@@ -24,5 +24,6 @@ test("catalog: only tools with no connected rows are faint, matched by source", 
 });
 
 test("map: the faint labels exist in English", () => {
-  assert.equal(translate("en", "map.ghostPlanned", { n: 5 }), "install wizard, after 0.1 · phase 5");
+  assert.equal(translate("en", "map.ghostPlanned", { n: 5 }), "coming, with the install helper");
+  assert.doesNotMatch(translate("ar", "map.ghostPlanned", { n: 5 }), /5|المرحلة/, "no phase number in the user view (P6-163)");
 });
