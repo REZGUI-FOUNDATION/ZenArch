@@ -1,1 +1,0 @@
-A permission request of a headless Claude reply shows its card in the chat at the waiting spot, with Allow and Deny and the same rules as Needs you, so the person answers without leaving the chat (thanks @reztahardz)

@@ -1,1 +1,0 @@
-Settings › Tabs now says which checked tabs the Central Command level hides and that they appear in Operations room, and the subtitle under the page title follows the current view level instead of always saying "Central Command". (thanks @reztahardz)

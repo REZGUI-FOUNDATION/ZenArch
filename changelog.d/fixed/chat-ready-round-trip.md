@@ -1,1 +1,0 @@
-- A Claude chat is "ready" only after Claude answered a hidden check through the channel, so the top bar is green only when a chat can answer, "Connect a model" hides at once, and a late reply says the real reason with one button instead of "slow to start" (thanks @reztahardz)

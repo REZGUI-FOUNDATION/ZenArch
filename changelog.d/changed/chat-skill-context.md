@@ -1,1 +1,0 @@
-The cockpit chat's Claude is now told it runs headless in ZenArch, where ZenArch's code is (changes go as pull requests), how to check ZenArch's state, and that its data home is protected on purpose. (thanks @reztahardz)

@@ -1,1 +1,0 @@
-The fixed deny rule D5 now refuses a delete of a whole Windows drive written with a wildcard or without the slash, such as `rm -rf C:/*`, `rm -rf C:\*` or `Remove-Item -Recurse -Force C:\*`, for every drive letter (thanks @reztahardz)
