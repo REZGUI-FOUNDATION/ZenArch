@@ -10,6 +10,8 @@ import type { JournalRecord } from "../src/core/journal.ts";
 import { GODMODE_LIVE_CHECKED, protectionLevels } from "../src/core/protection.ts";
 import type { PolicyLine } from "../src/core/protection.ts";
 import { registerView } from "../src/server/agents-route.ts";
+import { forUser } from "../src/server/protection-view.ts";
+import { savePolicy } from "../src/core/policy-store.ts";
 import { offersGuard } from "../ui/src/lib/protection.ts";
 
 let n = 0;
@@ -80,6 +82,9 @@ test("godmode needs the session in bypassPermissions and the policy switch, and 
   assert.equal(on.get("a")!.godmodeTestOnly, true);
   assert.equal(on.get("b")!.godmode, false);
   assert.equal(protectionLevels({ records, lines: [], installed: none, godmodeOn: false }).get("a")!.godmode, false, "godmode off in the policy");
+  // Board 18/12/2026: the person does not see the test-payload mark; the core keeps it.
+  assert.deepEqual(forUser(on.get("a")!), { level: "watched", godmode: true });
+  assert.equal(forUser(on.get("b")!), on.get("b"), "nothing to hide: the same object");
 });
 
 test("records of other sources, other types and sessions without an id are ignored", () => {
@@ -133,6 +138,19 @@ test("the register view carries the level of a session, from the journal, the au
     assert.equal(rows.get("session:s2")!.protection?.level, "watched");
     assert.equal(rows.get("session:s2")!.protection?.notSeen, "guarded");
     assert.equal(registerView(home).agents.find((r) => r.id === "session:s1")!.protection?.level, "guarded", "no settings file given: the audit answer alone still shows what was seen");
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test("the register never sends the test-payload mark to the person (board 18/12/2026)", () => {
+  const home = mkdtempSync(path.join(tmpdir(), "zen-god-"));
+  try {
+    savePolicy(home, { kind: "human" }, { godmode: true });
+    new Journal(home).append("hook.session-start", { hook_event_name: "SessionStart", session_id: "g1", permission_mode: "bypassPermissions" }, { source: "claude-code" });
+    const p = registerView(home).agents.find((r) => r.id === "session:g1")!.protection!;
+    assert.equal(p.godmode, true);
+    assert.equal("godmodeTestOnly" in p, false);
   } finally {
     rmSync(home, { recursive: true, force: true });
   }
