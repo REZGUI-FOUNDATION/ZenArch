@@ -4,13 +4,16 @@
 // and hash = sha256(canonicalJson(entry without hash)). The chain runs across day files.
 // After a break the chain goes on in a segment file, YYYY-MM-DD.<n>.jsonl (audit-segment.ts).
 // append() reads the tail again first, so several AuditLog objects (the server's routes) and short-lived
-// writers in other processes (`zenarch run`) extend one chain. Two appends at the very same moment could
-// still fork it; verify() finds that. If the tail of the log is broken, append() refuses rather than fork it.
+// writers in other processes (`zenarch run`, the guardian) extend one chain. The read of the tail and the append
+// run under one lock across processes (audit/append.lock, append-lock.ts), so two appends never fork the chain.
+// If the tail of the log is broken, append() refuses rather than fork it.
 
 import { createHash } from "node:crypto";
 import { appendFileSync, closeSync, fstatSync, mkdirSync, openSync, readFileSync, readSync } from "node:fs";
+import path from "node:path";
 import { z } from "zod";
 
+import { withAppendLock } from "./append-lock.ts";
 import { auditFiles } from "./audit-files.ts";
 import { explains, SEGMENT_ACTION } from "./audit-segment.ts";
 import type { AuditBreak, FileEnd } from "./audit-segment.ts";
@@ -131,9 +134,15 @@ export class AuditLog {
     input: { actor: string; action: string; target?: string; detail?: unknown },
     options: { at?: Date } = {},
   ): AuditEntry {
+    const dir = resolveInside(this.#home, "audit");
+    mkdirSync(dir, { recursive: true, mode: 0o700 });
+    // Joined, not resolved: the lock file comes and goes, and the folder was checked just now.
+    return withAppendLock(path.join(dir, "append.lock"), () => this.#appendLocked(input, options.at ?? new Date()));
+  }
+
+  #appendLocked(input: { actor: string; action: string; target?: string; detail?: unknown }, at: Date): AuditEntry {
     this.#loadTail();
     if (this.#broken !== undefined) throw new Error(`audit log tail is broken, refusing to append: ${this.#broken}`);
-    const at = options.at ?? new Date();
     const ts = at.toISOString();
     if (this.#tail && ts < this.#tail.ts) throw new Error("audit entries must not go back in time");
     const body: Omit<AuditEntry, "hash"> = {
@@ -147,7 +156,6 @@ export class AuditLog {
     if (input.target !== undefined) body.target = input.target;
     if (input.detail !== undefined) body.detail = input.detail;
     const entry: AuditEntry = { ...body, hash: hashOf(body) };
-    mkdirSync(resolveInside(this.#home, "audit"), { recursive: true, mode: 0o700 });
     // After a clock that went back, the newest file may carry a later day: the chain goes on in it until then.
     const day = utcDay(at);
     const name = this.#file !== undefined && day <= this.#file.day ? this.#file.name : `${day}.jsonl`;
