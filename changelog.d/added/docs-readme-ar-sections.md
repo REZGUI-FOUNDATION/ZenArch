@@ -1,0 +1,1 @@
+README.ar.md now has short Arabic versions of the sections it missed: first run, how it is built, the layers by role, principles, what ZenArch builds, compare, project and security, AI agents, languages, core team, built with AI, contributors (thanks @reztahardz)
