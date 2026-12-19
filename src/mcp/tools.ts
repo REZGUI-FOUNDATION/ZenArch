@@ -126,7 +126,7 @@ export function makeTools(home: string, version: string, chatSession?: string): 
     {
       name: "zenarch_health",
       title: "Health of ZenArch",
-      description: "The health of ZenArch as far as the data home shows it: the problems open now (code, part, level, sentence), the stop switch and whether a server was recorded. It does not run the checks: the live state of each part is in the running server, so for that point the person to the Health page or `zenarch repair`. Read only.",
+      description: "Open problems and stop switch, from files: the problems open now (code, part, level, sentence), the stop switch and whether a server was recorded, as far as the data home shows it. It does not run the checks: the live state of each part is on the Health page or in `zenarch repair`. Read only.",
       inputSchema: schema({}),
       annotations: READ_ONLY,
       run(args) {
