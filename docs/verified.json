@@ -32,6 +32,15 @@
       "note": "Windows 11 with Claude Code 2.1.346. macOS and Linux not tried; managed settings on another machine not tried."
     },
     {
+      "id": "cockpit-chat-headless",
+      "name": "Chat from the cockpit with Claude Code headless (no terminal), with the send queue and New chat",
+      "state": "live",
+      "tests": ["claude-headless.test.ts", "claude-chat-route.test.ts", "ui-claude-headless.test.ts", "ui-send-queue.test.ts"],
+      "date": "2026-12-19",
+      "evidence": "docs/chat.md",
+      "note": "Windows 11, the installed 0.2.2 build: two messages in a row (the second waited, then both got replies in order); New chat opened no terminal. A reply cut by silence and the permission card were not tried live that day."
+    },
+    {
       "id": "policy-refusal-normal",
       "name": "Policy hook refuses a denied action in normal mode",
       "state": "live",
