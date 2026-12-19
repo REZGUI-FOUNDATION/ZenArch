@@ -5,7 +5,8 @@ import type { Lang, T } from "../lib/i18n.ts";
 import type { Sitrep } from "../lib/api.ts";
 import { summarize } from "../lib/report.ts";
 import { CopyReport } from "./CopyReport.tsx";
-import { Status } from "./Status.tsx";
+import { ConnState } from "./LinkState.tsx";
+import { Shape, Status } from "./Status.tsx";
 
 export function Report({ s, t, lang }: { s: Sitrep; t: T; lang: Lang }) {
   const r = summarize(s);
@@ -50,9 +51,19 @@ export function Report({ s, t, lang }: { s: Sitrep; t: T; lang: Lang }) {
               <li key={c.key} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2 text-sm">
                 <bdi className="font-semibold">{c.name}</bdi>
                 <span className="text-stone">{t("report.company", { n: n(c.total) })}</span>
-                <Status kind="working" word={`${n(c.working)} ${t("state.working")}`} />
-                <Status kind="stuck" word={`${n(c.stuck)} ${t("state.stuck")}`} />
-                <Status kind="idle" word={`${n(c.idle)} ${t("state.idle")}`} />
+                {c.lostSince === undefined ? (
+                  <>
+                    <Status kind="working" word={`${n(c.working)} ${t("state.working")}`} />
+                    <Status kind="stuck" word={`${n(c.stuck)} ${t("state.stuck")}`} />
+                    <Status kind="idle" word={`${n(c.idle)} ${t("state.idle")}`} />
+                  </>
+                ) : (
+                  // A company that does not answer (audit item 2.9): its agents' old states would be a guess.
+                  <>
+                    <ConnState phase="lost" more={t("report.unreachable", { time: clock(c.lostSince, lang) })} t={t} />
+                    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-stone"><Shape kind="unknown" /><span>{t("link.agentsUnknown", { n: n(c.total) })}</span></span>
+                  </>
+                )}
                 <span className="ms-auto text-xs text-stone">{t("report.seen", { time: clock(c.seenAt, lang) })}</span>
               </li>
             ))}
