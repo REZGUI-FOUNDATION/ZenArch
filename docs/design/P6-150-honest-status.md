@@ -24,8 +24,8 @@ Made by a script from the journal, the audit log and the control state (rule 11)
 - **Time to first reply**: from the first connect step to the first assistant reply.
 - **Verified success**: tasks done with a passing proof, out of tasks claimed done.
 - **Human help**: decisions and send-backs per finished task.
-- **Repair success**: repair incidents that ended sound, out of all.
-- **Unknown time**: the share of session time spent unknown (a high number means signals are lost).
+- **Repair success**: repairs that worked, out of the incidents where a repair was tried. Incidents where ZenArch only told the human are shown apart ("1 of 7 tried; 6 only told"), never as failed repairs (audit 18/12/2026).
+- **Unknown time**: the share of session time spent unknown (a high number means signals are lost). Board 18/12/2026: time waiting for the human (after a stop, a question or a permission request) is known, and a session with no end signal counts only up to its last signal plus the quiet limit (15 min); after that it is probably closed, not unknown.
 - **Guard tests**: the policy bypass suite (cases refused out of cases tried), from the last run of `scripts/guard-check.mjs`.
 
 ## 4. A reliability score for each agent (P6-153)

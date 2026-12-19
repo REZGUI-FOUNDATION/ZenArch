@@ -22,7 +22,7 @@ test("a number with enough cases shows its value and its count; the others say w
   assert.equal(casesWords(by("verified-success") as never, en), "5 of 5 · 5 cases");
   assert.equal(valueWords(by("human-help") as never, en), "1 per task");
   assert.equal(valueWords(by("repair-success") as never, en), "Not enough yet");
-  assert.equal(casesWords(by("repair-success") as never, en), "0 cases");
+  assert.equal(casesWords(by("repair-success") as never, en), "0 tried");
   assert.equal(valueWords(by("unknown-time") as never, en), "Not enough yet");
   assert.equal(casesWords(by("unknown-time") as never, en), "over 0 sessions");
   assert.equal(valueWords(by("guard-tests") as never, en), "100 %");
@@ -47,4 +47,11 @@ test("unknown time is a share of time over sessions, never \"0 of N cases\"", ()
   assert.equal(valueWords(m, en), "98 %");
   assert.equal(casesWords(m, en), "over 142 sessions");
   assert.ok(!casesWords(m, en).includes(" of "));
+});
+
+test("repair success: of the repairs tried, with the tell-only incidents apart (audit 18/12/2026)", () => {
+  const m = { id: "repair-success", state: "ok", cases: 7, value: 1 / 7, unit: "share", counted: 1, told: 6 } as const;
+  assert.equal(valueWords(m, en), "14 %");
+  assert.equal(casesWords(m, en), "1 of 7 tried · 6 only told");
+  assert.equal(casesWords({ ...m, state: "not-enough", cases: 0, value: null, counted: 0 }, en), "0 tried · 6 only told");
 });
