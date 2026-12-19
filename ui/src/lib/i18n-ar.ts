@@ -438,7 +438,7 @@ export const ar: Record<Key, string> = {
   "welcome.title": "أهلًا بك في ZenArch",
   "welcome.lead": "لا شيء متصل بعد. اختر مساعدك. تختفي هذه البطاقة بمجرد ظهور جلسة أو شركة وكلاء.",
   "welcome.pick": "اختر مساعدك",
-  "welcome.channels": "جلسة Claude Code (عبر القنوات)",
+  "welcome.channels": "Claude Code على هذا الحاسوب (بلا طرفية)",
   "welcome.local": "بوابة نماذج محلية (FreeLLMAPI وOmniRoute وOllama وLM Studio...)",
   "welcome.localNote": "اكتب عنوان البوابة، واختبر الاتصال، واختر نموذجًا، وفعّل «استخدم نموذجًا محليًا» ثم احفظ. بعدها تحدّث في شريط الأوامر أسفله. يمكنك تغيير كل هذا لاحقًا من الإعدادات.",
   "welcome.demo": "جرّب العرض التجريبي",

@@ -1,0 +1,1 @@
+Settings names the Claude choice "Claude Code on this computer (no terminal)", and the channel plugin command now waits behind "Advanced" with a line saying the chat does not need it. (thanks @reztahardz)
