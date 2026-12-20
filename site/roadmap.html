@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZenArch roadmap: phases 0 to 10, what you can try today, and where you can help</title>
+<meta name="description" content="The ZenArch roadmap as a timeline: phase 0 done, phases 1 to 6 built and in preview, 1.0 next, phases 7 to 10 in progress. What you can try today, what is coming, and where you can help.">
+<link rel="canonical" href="https://rezgui-foundation.github.io/ZenArch/roadmap.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ZenArch">
+<meta property="og:locale" content="en">
+<meta property="og:title" content="ZenArch roadmap: what you can try today, and where you can help">
+<meta property="og:description" content="Phase 0 done, phases 1 to 6 built and in preview, 1.0 next, phases 7 to 10 in progress. Versions, not dates.">
+<meta property="og:url" content="https://rezgui-foundation.github.io/ZenArch/roadmap.html">
+<meta property="og:image" content="https://rezgui-foundation.github.io/ZenArch/social.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="zenarch-favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="s-work" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5" fill="currentColor"/></symbol>
+  <symbol id="s-done" viewBox="0 0 16 16"><path d="m3 8.5 3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="s-next" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="3"/></symbol>
+  <symbol id="s-half" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 3a5 5 0 0 1 0 10Z" fill="currentColor"/></symbol>
+  <symbol id="s-later" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.4 2"/></symbol>
+</svg>
+<header class="wrap top">
+  <a class="brand" href="./" aria-label="ZenArch home">
+    <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path class="arc" d="M3.5 12.5a8.5 8.5 0 0 1 17 0"/><g class="dots"><circle cx="5.5" cy="19" r="2.2"/><circle cx="12" cy="19" r="2.2"/><circle cx="18.5" cy="19" r="2.2"/></g></svg>
+    <span>ZenArch</span>
+  </a>
+  <nav aria-label="Project links">
+    <a href="./#install">Install</a>
+    <a href="roadmap.html" aria-current="page">Roadmap</a>
+    <a href="./#agents">For AI agents</a>
+    <a href="./#support">Support us</a>
+    <a href="https://github.com/REZGUI-FOUNDATION/ZenArch">GitHub</a>
+    <a href="ar.html" lang="ar" hreflang="ar">العربية</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero wrap">
+    <h1>Where ZenArch is, and where it goes.</h1>
+    <p class="lead">Versions, not dates. A phase ships when its measured exit condition is met, and it is used for at least a week before it is called done. Version 1 = phases 1 to 5.</p>
+    <dl class="glance">
+      <div><dt>Where we are</dt><dd>0.2.2, a public preview. Phases 1 to 6 are built and tested, and wait for weeks of real use.</dd></div>
+      <div><dt>What is next</dt><dd>1.0, when phases 1 to 5 have been used and checked, and all their exit conditions still pass.</dd></div>
+      <div><dt>Where help is most wanted</dt><dd>Real use and honest reports. Then adapters, tests and Windows fixes.<span id="ready-total"></span></dd></div>
+    </dl>
+    <ul class="legend" aria-label="Legend">
+      <li class="st c-ai"><svg aria-hidden="true"><use href="#s-done"/></svg>done</li>
+      <li class="st c-moss"><svg aria-hidden="true"><use href="#s-work"/></svg>built, in preview: try it today</li>
+      <li class="st c-ink"><svg aria-hidden="true"><use href="#s-next"/></svg>next</li>
+      <li class="st c-stone"><svg aria-hidden="true"><use href="#s-half"/></svg>in progress, not done</li>
+      <li class="st c-stone"><svg aria-hidden="true"><use href="#s-later"/></svg>horizon</li>
+    </ul>
+  </section>
+
+  <section class="wrap" aria-labelledby="phases">
+    <h2 id="phases">The phases</h2>
+    <p class="intro">Every phase is split into milestones and one-PR tasks on the public <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/tasks/README.md">task board</a>. The phase texts come from <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/ROADMAP.md">ROADMAP.md</a>.</p>
+    <ol class="timeline">
+      <li class="phase done"><span class="num">0</span><div>
+        <div class="head"><h3>Reconnaissance</h3><span class="st c-ai"><svg aria-hidden="true"><use href="#s-done"/></svg>done</span></div>
+        <p class="focus">Survey and proofs: the native session engine, hooks, and the stack footprint on a weak PC.</p>
+      </div></li>
+
+      <li class="phase preview"><span class="num">1</span><div>
+        <div class="head"><h3>Operations picture</h3><span class="st c-moss"><svg aria-hidden="true"><use href="#s-work"/></svg>in preview</span></div>
+        <p class="focus">See all your work from one screen. Read-only.</p>
+        <div class="cols">
+          <div><h4>Try it today</h4><p>Every Claude Code session and agent company on one screen, with what waits for you first. Start with <code>zenarch demo</code>.</p></div>
+          <div><h4>Where you can help</h4><p>Use it for 7 days in a row, as the exit condition asks, and file every friction as an <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/issues/new/choose">issue</a>.</p></div>
+        </div>
+        <div class="progress" data-phase="1" hidden><div class="label"><span class="k-done"></span><span class="k-ready"></span></div><div class="bar"><i></i></div><ul class="ms" aria-label="Milestones of phase 1"></ul></div>
+      </div></li>
+
+      <li class="phase preview"><span class="num">2</span><div>
+        <div class="head"><h3>Decision room</h3><span class="st c-moss"><svg aria-hidden="true"><use href="#s-work"/></svg>in preview</span></div>
+        <p class="focus">Every decision through one card.</p>
+        <div class="cols">
+          <div><h4>Try it today</h4><p>Permission requests as cards with their risk and effect, the policy engine with normal mode and godmode, the fixed deny list, and one button that stops everything.</p></div>
+          <div><h4>Where you can help</h4><p>Answer your permission requests from Needs you for a week. If a deny-list case gets through, report it privately through <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/SECURITY.md">SECURITY.md</a>.</p></div>
+        </div>
+        <div class="progress" data-phase="2" hidden><div class="label"><span class="k-done"></span><span class="k-ready"></span></div><div class="bar"><i></i></div><ul class="ms" aria-label="Milestones of phase 2"></ul></div>
+      </div></li>
+
+      <li class="phase preview"><span class="num">3</span><div>
+        <div class="head"><h3>Orders and tasks</h3><span class="st c-moss"><svg aria-hidden="true"><use href="#s-work"/></svg>in preview</span></div>
+        <p class="focus">Goal in plain words, then a brief, a delegated lead, and a call to you only for exceptions.</p>
+        <div class="cols">
+          <div><h4>Try it today</h4><p>The task board with recurring tasks and a calendar, a task handed to a lead session, and receipts that keep the agent's claim apart from the proof.</p></div>
+          <div><h4>Where you can help</h4><p>Take real tasks from goal to report, and tell us each time you had to open another tool.</p></div>
+        </div>
+        <div class="progress" data-phase="3" hidden><div class="label"><span class="k-done"></span><span class="k-ready"></span></div><div class="bar"><i></i></div><ul class="ms" aria-label="Milestones of phase 3"></ul></div>
+      </div></li>
+
+      <li class="phase preview"><span class="num">4</span><div>
+        <div class="head"><h3>Hardening</h3><span class="st c-moss"><svg aria-hidden="true"><use href="#s-work"/></svg>in preview</span></div>
+        <p class="focus">No critical finding; plugins isolated.</p>
+        <div class="cols">
+          <div><h4>Try it today</h4><p>Third-party plugins in their own process, a hash-chained audit log you can verify, autonomy rules, budgets, backup and restore.</p></div>
+          <div><h4>Where you can help</h4><p>There has been no outside security review yet. Review it, and report what you find privately through <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/SECURITY.md">SECURITY.md</a>.</p></div>
+        </div>
+        <div class="progress" data-phase="4" hidden><div class="label"><span class="k-done"></span><span class="k-ready"></span></div><div class="bar"><i></i></div><ul class="ms" aria-label="Milestones of phase 4"></ul></div>
+      </div></li>
+
+      <li class="phase preview"><span class="num">5</span><div>
+        <div class="head"><h3>Wider command</h3><span class="st c-moss"><svg aria-hidden="true"><use href="#s-work"/></svg>in preview</span></div>
+        <p class="focus">Four agents from one screen.</p>
+        <div class="cols">
+          <div><h4>Try it today</h4><p>Adapters for Paperclip and OpenClaw, a bridge for ACP, stdio, HTTP and REST tools, the shared agents repo for cloud agents, and the install in two commands.</p></div>
+          <div><h4>Where you can help</h4><p>The exit condition needs a volunteer: add a tool with the <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/docs/adapters.md">adapter template</a> and tell us how long it took.</p></div>
+        </div>
+        <div class="progress" data-phase="5" hidden><div class="label"><span class="k-done"></span><span class="k-ready"></span></div><div class="bar"><i></i></div><ul class="ms" aria-label="Milestones of phase 5"></ul></div>
+      </div></li>
+
+      <li class="phase v1"><span class="num">1.0</span><div>
+        <div class="head"><h3>First stable release</h3><span class="st c-ink"><svg aria-hidden="true"><use href="#s-next"/></svg>next</span></div>
+        <p class="focus">When phases 1 to 5 have been used and checked, and all their exit conditions still pass. A feature that does not work on Windows does not enter 1.0.</p>
+      </div></li>
+
+      <li class="phase preview"><span class="num">6</span><div>
+        <div class="head"><h3>Field communications</h3><span class="st c-moss"><svg aria-hidden="true"><use href="#s-work"/></svg>in preview</span></div>
+        <p class="focus">The same web UI on the phone, a first chat channel (Telegram), webhooks, and one inbox for all channels.</p>
+        <div class="cols">
+          <div><h4>Try it today</h4><p>The cockpit on a paired phone in your own network (off until you pair), Telegram, webhooks, one inbox, and self-repair.</p></div>
+          <div><h4>Where you can help</h4><p>Not tried live yet: a physical phone and a real Telegram bot. Try one and <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/issues/new/choose">tell us</a>.</p></div>
+        </div>
+        <div class="progress" data-phase="6" hidden><div class="label"><span class="k-done"></span><span class="k-ready"></span></div><div class="bar"><i></i></div><ul class="ms" aria-label="Milestones of phase 6"></ul></div>
+      </div></li>
+
+      <li class="phase wip"><span class="num">7</span><div>
+        <div class="head"><h3>Chain of command and orchestra</h3><span class="st c-stone"><svg aria-hidden="true"><use href="#s-half"/></svg>in progress</span></div>
+        <p class="focus">Multi-level delegation, teams with a lead, an independent review gate and evidence receipts before "done", and a Models tab.</p>
+        <div class="cols">
+          <div><h4>Try it today</h4><p>Plans and leads, the one milestone complete and wired: type a goal, get a plan you accept or change, and watch it run step by step. <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/docs/plans.md">docs/plans.md</a></p></div>
+          <div><h4>Where you can help</h4><p>Take a ready task of this phase from the <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/tasks/phase-7.md">phase 7 board</a>.</p></div>
+        </div>
+        <div class="progress" data-phase="7" hidden><div class="label"><span class="k-done"></span><span class="k-ready"></span></div><div class="bar"><i></i></div><ul class="ms" aria-label="Milestones of phase 7"></ul></div>
+      </div></li>
+
+      <li class="phase wip"><span class="num">8</span><div>
+        <div class="head"><h3>Headquarters and marketplace</h3><span class="st c-stone"><svg aria-hidden="true"><use href="#s-half"/></svg>in progress</span></div>
+        <p class="focus">A Second Brain in Obsidian-compatible Markdown, a Radar for new tools, an open plugin registry, ready-made profiles and a plugin SDK.</p>
+        <div class="cols">
+          <div><h4>Coming</h4><p>Tasks are done in phases 7 to 10, mostly pure modules not yet wired into the server or CLI. No exit condition of these phases has begun.</p></div>
+          <div><h4>Where you can help</h4><p>Build a community plugin today, against the contract. The registry lists plugins from this phase.</p></div>
+        </div>
+        <div class="progress" data-phase="8" hidden><div class="label"><span class="k-done"></span><span class="k-ready"></span></div><div class="bar"><i></i></div><ul class="ms" aria-label="Milestones of phase 8"></ul></div>
+      </div></li>
+
+      <li class="phase wip"><span class="num">9</span><div>
+        <div class="head"><h3>Life, business and the physical world</h3><span class="st c-stone"><svg aria-hidden="true"><use href="#s-half"/></svg>in progress</span></div>
+        <p class="focus">A local life dashboard, voice, browser and computer control under the policy engine, and devices and places as plugins: observe first, then limited actions with your approval.</p>
+        <div class="cols">
+          <div><h4>Coming</h4><p>Exit condition: observe a home for a week from ZenArch, then one approved action end to end.</p></div>
+          <div><h4>Where you can help</h4><p>Read the <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/docs/roadmap/phase-9.md">phase 9 plan</a> and take one of its ready tasks.</p></div>
+        </div>
+        <div class="progress" data-phase="9" hidden><div class="label"><span class="k-done"></span><span class="k-ready"></span></div><div class="bar"><i></i></div><ul class="ms" aria-label="Milestones of phase 9"></ul></div>
+      </div></li>
+
+      <li class="phase wip"><span class="num">10</span><div>
+        <div class="head"><h3>Scale</h3><span class="st c-stone"><svg aria-hidden="true"><use href="#s-half"/></svg>in progress</span></div>
+        <p class="focus">End-to-end encrypted sync between one user's devices, a single-file binary, many humans with roles and multi-approval, and edge nodes. The core stays MIT.</p>
+        <div class="cols">
+          <div><h4>Coming</h4><p>Exit condition: the maintainers' decision.</p></div>
+          <div><h4>Where you can help</h4><p>Review the designs, for example <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/docs/design/P10-001-sync.md">sync</a> and <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/docs/design/P10-040-many-humans.md">many humans</a>.</p></div>
+        </div>
+        <div class="progress" data-phase="10" hidden><div class="label"><span class="k-done"></span><span class="k-ready"></span></div><div class="bar"><i></i></div><ul class="ms" aria-label="Milestones of phase 10"></ul></div>
+      </div></li>
+    </ol>
+    <p class="note" id="generated" hidden></p>
+  </section>
+
+  <section class="wrap" aria-labelledby="horizon">
+    <h2 id="horizon">The horizon</h2>
+    <p class="intro">The phases do not change; this is where they lead.</p>
+    <ol class="horizon">
+      <li><h3>Unify</h3><p>Every AI tool in one place (version 1.0).</p></li>
+      <li><h3>Intelligence</h3><p>ZenArch learns what needs you, and when (phases 6 to 8).</p></li>
+      <li><h3>Universal gateway</h3><p>Digital services, devices and places join as plugins (phases 9 and 10).</p></li>
+      <li><h3>A human-machine operating layer</h3><p>You do not learn each machine; each machine reports to you.</p></li>
+    </ol>
+    <p><strong>North-star measure:</strong> how many real tasks a non-technical person completes from ZenArch without opening another tool.</p>
+  </section>
+
+  <section class="wrap" aria-labelledby="help">
+    <h2 id="help">Take a task</h2>
+    <p class="intro">Humans and AI agents work from the same board. Nothing is hidden: every idea we plan is on this map, so nobody has to start over elsewhere. Build it here, as a plugin, credited by name.</p>
+    <ul class="support">
+      <li><h3><a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/tasks/README.md">The task board</a></h3><p>Every task with its status. <code>node scripts/tasks.mjs next</code> prints the next ready one.</p></li>
+      <li><h3><a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/docs/roadmap/README.md">The detailed roadmap</a></h3><p>Each phase split into milestones: what you get, and when it counts as done.</p></li>
+      <li><h3><a href="https://github.com/REZGUI-FOUNDATION/ZenArch/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22">Good first issues</a></h3><p>Small, well-described starting points.</p></li>
+      <li><h3><a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a></h3><p>Branch, one changelog fragment, DCO sign-off. Credit in every changelog line.</p></li>
+      <li><h3><a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/AGENTS.md">AGENTS.md</a></h3><p>The rules for AI agents, step by step. Start at <a href="llms.txt">llms.txt</a>.</p></li>
+      <li><h3><a href="https://github.com/REZGUI-FOUNDATION/ZenArch/issues/new?template=feature_request.yml">Propose an idea</a></h3><p>Say which phase it belongs to.</p></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p class="promise">The core is MIT and free, forever. Built with AI agents, in the open; a human owns every change. Founded and maintained by <a href="https://github.com/reztahardz">@reztahardz</a>.</p>
+  <p><a href="./">Home</a> · <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/ROADMAP.md">ROADMAP.md</a> · <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/PRIVACY.md">Privacy</a> · <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/discussions">Discussions</a> · <a href="ar.html" lang="ar">العربية</a></p>
+  <p class="small">Temporary homepage on GitHub Pages. No cookies, no trackers, no external requests. Progress numbers, when shown, are made at deploy by <code>scripts/roadmap-data.mjs</code> from the task board; without them the page shows none. For AI assistants: <a href="llms.txt">llms.txt</a>.</p>
+</footer>
+</body>
+</html>

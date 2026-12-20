@@ -4,7 +4,7 @@ name: pages
 on:
   push:
     branches: [main]
-    paths: ["site/**", "docs/assets/zenarch-favicon.svg", "docs/assets/diagrams/**", "docs/assets/screens/**", "llms.txt", ".github/workflows/pages.yml"]
+    paths: ["site/**", "scripts/roadmap-data.mjs", "scripts/tasks.mjs", "tasks/**", "docs/roadmap/**", "ui/package-lock.json", "docs/assets/zenarch-favicon.svg", "docs/assets/diagrams/**", "docs/assets/screens/**", "llms.txt", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions: {}
@@ -17,13 +17,19 @@ jobs:
   build:
     name: build
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      # The brand fonts (SIL OFL 1.1) come from the UI's own locked packages, so the site loads nothing from a CDN.
+      - name: Install the UI font packages
+        run: npm ci --prefix ui --ignore-scripts --no-audit --no-fund
       - name: Assemble the site
         run: |
           mkdir _site
@@ -34,6 +40,12 @@ jobs:
           mkdir _site/diagrams _site/screens
           cp docs/assets/screens/*.webp _site/screens/
           cp docs/assets/diagrams/hero.svg docs/assets/diagrams/promise.svg docs/assets/diagrams/growing.svg _site/diagrams/
+          mkdir _site/fonts
+          f=ui/node_modules/@fontsource-variable; a=ui/node_modules/@fontsource/ibm-plex-sans-arabic
+          cp "$f/inter/files/inter-latin-wght-normal.woff2" "$f/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2" \
+            "$a/files/ibm-plex-sans-arabic-arabic-400-normal.woff2" "$a/files/ibm-plex-sans-arabic-arabic-600-normal.woff2" _site/fonts/
+          for p in "$f/inter" "$f/jetbrains-mono" "$a"; do printf '%s\n\n' "== $(basename "$p")" >> _site/fonts/LICENSES.txt; cat "$p/LICENSE" >> _site/fonts/LICENSES.txt; done
+          node scripts/roadmap-data.mjs _site/roadmap.json # the only source of the numbers on roadmap.html
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: _site
@@ -59,4 +71,4 @@ jobs:
           base=https://rezgui-foundation.github.io/ZenArch
           key="$(printf ZenArch | sha256sum | cut -c1-32)"
           curl -fsS -X POST https://api.indexnow.org/indexnow -H 'content-type: application/json; charset=utf-8' \
-            -d "{\"host\":\"rezgui-foundation.github.io\",\"key\":\"$key\",\"keyLocation\":\"$base/$key.txt\",\"urlList\":[\"$base/\",\"$base/ar.html\",\"$base/claude-code-sessions.html\"]}"
+            -d "{\"host\":\"rezgui-foundation.github.io\",\"key\":\"$key\",\"keyLocation\":\"$base/$key.txt\",\"urlList\":[\"$base/\",\"$base/ar.html\",\"$base/roadmap.html\",\"$base/claude-code-sessions.html\"]}"

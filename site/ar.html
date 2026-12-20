@@ -23,68 +23,97 @@
 <link rel="icon" href="zenarch-favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ar","mainEntity":[{"@type":"Question","name":"ما هو ZenArch؟","acceptedAnswer":{"@type":"Answer","text":"‏ZenArch لوحة قيادة محلية ومجانية ومفتوحة المصدر لوكلاء الذكاء الاصطناعي. تعرض كل جلسات Claude Code وشركات الوكلاء في شاشة واحدة، وتضع ما ينتظر قرارك أولًا، وتتيح لك الرد وتوزيع المهام وإيقاف كل شيء. تعمل على حاسوبك أنت، على Windows وmacOS وLinux، وتحتاج Node.js 24 أو أحدث."}},{"@type":"Question","name":"كيف أدير عدة جلسات Claude Code معًا؟","acceptedAnswer":{"@type":"Answer","text":"ثبّت ZenArch، وشغّل zenarch setup مرة واحدة، ثم ابدأ جلساتك كالمعتاد. تظهر كل جلسة في صفحة واحدة بمشروعها وحالتها (تعمل، أو تنتظرك، أو متعثرة، أو خاملة) وآخر نشاطها. تبقى تستعمل Claude Code العادي في الطرفية."}},{"@type":"Question","name":"هل أستطيع الرد على طلبات الإذن خارج الطرفية؟","acceptedAnswer":{"@type":"Answer","text":"نعم. يظهر طلب الإذن بطاقةً فيها الأمر ومستوى خطره من L0 إلى L4 وأثره. تسمح به، أو ترفضه برسالة، أو تسمح دائمًا بالأمر نفسه في ذلك المشروع. يبقى السؤال في الطرفية أيضًا، وأول جواب هو المعتمد."}},{"@type":"Question","name":"هل يعمل من الهاتف؟","acceptedAnswer":{"@type":"Answer","text":"نعم، على شبكتك الخاصة، بعد أن تفعّله وتقرن الهاتف برمز من ثمانية أرقام. وهو متوقف افتراضيًا. بُني واختُبر آليًا، ولم يُجرَّب بعد على هاتف حقيقي."}},{"@type":"Question","name":"هل يحتاج مفتاح API أو حسابًا مدفوعًا؟","acceptedAnswer":{"@type":"Answer","text":"لا. لا حساب ولا مفتاح API. يعمل كل وكيل باشتراكك أنت كما أراد مزوّده، ولا يخزّن ZenArch رموز اشتراكك."}},{"@type":"Question","name":"أين تذهب بياناتي؟","acceptedAnswer":{"@type":"Answer","text":"تبقى في مجلد واحد على حاسوبك. لا توجد قياسات ترسل عنك. وكل ما قد يرسل شيئًا إلى الخارج متوقف حتى تفعّله."}},{"@type":"Question","name":"هل هو جاهز للعمل الجاد؟","acceptedAnswer":{"@type":"Answer","text":"ليس بعد. الإصدار 0.2 معاينة عامة: المراحل من 1 إلى 6 مبنية ومختبرة على ثلاثة أنظمة، وتحتاج أسابيع من الاستعمال الحقيقي قبل 1.0."}}]}</script>
+<link rel="preload" href="fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script src="site.js" defer></script>
 </head>
 <body>
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
 <header class="wrap top">
   <a class="brand" href="./" aria-label="ZenArch home">
     <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path class="arc" d="M3.5 12.5a8.5 8.5 0 0 1 17 0"/><g class="dots"><circle cx="5.5" cy="19" r="2.2"/><circle cx="12" cy="19" r="2.2"/><circle cx="18.5" cy="19" r="2.2"/></g></svg>
     <span>ZenArch</span>
   </a>
   <nav aria-label="روابط المشروع">
-    <a href="./" lang="en" hreflang="en">English</a>
+    <a href="#install">التثبيت</a>
+    <a href="roadmap.html" hreflang="en">خارطة الطريق</a>
+    <a href="#support">ادعمنا</a>
     <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/README.ar.md">الدليل</a>
     <a href="https://github.com/REZGUI-FOUNDATION/ZenArch">GitHub</a>
+    <a href="./" lang="en" hreflang="en">English</a>
   </nav>
 </header>
 
-<main class="wrap">
-  <section class="hero">
+<main id="main">
+  <section class="hero wrap">
     <h1>بوابة الإنسان إلى كل شيء.</h1>
-    <p class="lead">كل وكيل ذكاء اصطناعي يرفع تقريره إلى مكان واحد، والكلمة الأخيرة لك. ‏ZenArch يعمل على حاسوبك، بلا مفاتيح API، وحتى على جهاز ضعيف.</p>
-    <img class="wide" src="screens/cockpit-arabic.webp" alt="قمرة ZenArch بالعربية، من اليمين إلى اليسار، بالوضع الداكن، ببيانات تجريبية وهمية.">
+    <div class="hero-grid">
+      <div>
+        <p class="lead">كل وكيل ذكاء اصطناعي يرفع تقريره إلى مكان واحد، والكلمة الأخيرة لك. ‏ZenArch يعمل على حاسوبك، بلا مفاتيح API، وحتى على جهاز ضعيف.</p>
+        <div class="hero-install">
+            <div class="cmd" dir="ltr"><span class="os">Windows</span><pre><code>irm https://rezgui-foundation.github.io/ZenArch/install.ps1 | iex</code></pre><button class="copy" type="button" lang="ar" data-copied="نُسخ" data-failed="حدّده وانسخه" hidden>نسخ</button></div>
+            <div class="cmd" dir="ltr"><span class="os">macOS, Linux</span><pre><code>curl -fsSL https://rezgui-foundation.github.io/ZenArch/install.sh | sh</code></pre><button class="copy" type="button" lang="ar" data-copied="نُسخ" data-failed="حدّده وانسخه" hidden>نسخ</button></div>
+        </div>
+        <p class="actions">
+          <a class="primary" href="#install">جرّبه: <code dir="ltr">zenarch demo</code></a>
+          <a class="btn" href="https://github.com/REZGUI-FOUNDATION/ZenArch">ضع نجمة على GitHub</a>
+        </p>
+      </div>
+      <figure class="frame">
+        <div class="chrome" dir="ltr">127.0.0.1:3700</div>
+        <img src="screens/cockpit-arabic.webp" width="1440" height="900" alt="قمرة ZenArch بالعربية، من اليمين إلى اليسار، بالوضع الداكن، ببيانات تجريبية وهمية.">
+      </figure>
+    </div>
   </section>
 
-  <section>
+  <section class="wrap" aria-labelledby="agents-repo">
     <h2 id="agents-repo">قيادة مركزية للوكلاء السحابيين</h2>
-    <p>الجلسات المحلية ترفع حالتها عبر الخطافات. أما الوكلاء السحابيون فلا يصلون إلى حاسوبك، فيلتقون في مستودع Git خاص واحد: سجلّ وبطاقة لكل وكيل، ولوحة مهام لكل مهمة، وقضايا (Issues) يتراسلون بها. لا يصلك منها إلا ما يحمل الوسم <code dir="ltr">needs-board</code>. يعرض ZenArch هذا المستودع في القمرة نفسها:</p>
-    <ul>
-      <li>صندوق واحد: كل قضية <code dir="ltr">needs-board</code> مفتوحة تظهر في «يحتاجك».</li>
-      <li>كل الوكلاء في عرض واحد: الوكلاء السحابيون بجانب الجلسات المحلية، مع صلاحياتهم المتحقق منها وآخر ظهور.</li>
-      <li>التصرف من القمرة: تعليق أو إنشاء أو إسناد أو وسم قضية عبر <code dir="ltr">gh</code> الخاص بك، وكل فعل يمر بمحرك السياسات وسجل التدقيق.</li>
-      <li>المستودع يبقى المرجع: لا نسخة على القرص، ولا يقرأ ZenArch رمز GitHub ولا يخزّنه.</li>
+    <p class="intro">الجلسات المحلية ترفع حالتها عبر الخطافات. أما الوكلاء السحابيون فلا يصلون إلى حاسوبك، فيلتقون في مستودع Git خاص واحد: سجلّ وبطاقة لكل وكيل، ولوحة مهام لكل مهمة، وقضايا (Issues) يتراسلون بها. لا يصلك منها إلا ما يحمل الوسم <code dir="ltr">needs-board</code>. يعرض ZenArch هذا المستودع في القمرة نفسها:</p>
+    <ul class="points">
+      <li><h3>صندوق واحد</h3><p>كل قضية <code dir="ltr">needs-board</code> مفتوحة تظهر في «يحتاجك».</p></li>
+      <li><h3>كل الوكلاء في عرض واحد</h3><p>الوكلاء السحابيون بجانب الجلسات المحلية، مع صلاحياتهم المتحقق منها وآخر ظهور.</p></li>
+      <li><h3>التصرف من القمرة</h3><p>تعليق أو إنشاء أو إسناد أو وسم قضية عبر <code dir="ltr">gh</code> الخاص بك، وكل فعل يمر بمحرك السياسات وسجل التدقيق.</p></li>
+      <li><h3>المستودع يبقى المرجع</h3><p>لا نسخة على القرص، ولا يقرأ ZenArch رمز GitHub ولا يخزّنه.</p></li>
     </ul>
   </section>
 
-  <section>
-    <h2 id="install">التثبيت</h2>
-    <p>على Windows، في PowerShell:</p>
-    <pre dir="ltr"><code>irm https://rezgui-foundation.github.io/ZenArch/install.ps1 | iex</code></pre>
-    <p>على macOS وLinux:</p>
-    <pre dir="ltr"><code>curl -fsSL https://rezgui-foundation.github.io/ZenArch/install.sh | sh</code></pre>
-    <p>على أي نظام فيه Node.js 24 أو أحدث: <code dir="ltr">npm install -g zenarch</code>. ثم جرّبه ببيانات وهمية: <code dir="ltr">zenarch demo</code>.</p>
+  <section class="wrap" id="install" aria-labelledby="install-h">
+    <h2 id="install-h">التثبيت</h2>
+    <p class="intro">سطر واحد، ثم جرّبه ببيانات وهمية: <code dir="ltr">zenarch demo</code>. يحتاج Node.js 24 أو أحدث.</p>
+    <div class="cmd" dir="ltr"><span class="os">Windows</span><pre><code>irm https://rezgui-foundation.github.io/ZenArch/install.ps1 | iex</code></pre><button class="copy" type="button" lang="ar" data-copied="نُسخ" data-failed="حدّده وانسخه" hidden>نسخ</button></div>
+    <div class="cmd" dir="ltr"><span class="os">macOS, Linux</span><pre><code>curl -fsSL https://rezgui-foundation.github.io/ZenArch/install.sh | sh</code></pre><button class="copy" type="button" lang="ar" data-copied="نُسخ" data-failed="حدّده وانسخه" hidden>نسخ</button></div>
+    <div class="cmd" dir="ltr"><span class="os">Node.js 24+</span><pre><code>npm install -g zenarch</code></pre><button class="copy" type="button" lang="ar" data-copied="نُسخ" data-failed="حدّده وانسخه" hidden>نسخ</button></div>
   </section>
 
-  <section>
-    <h2>أسئلة</h2>
-    <h3>ما هو ZenArch؟</h3>
-    <p>‏ZenArch لوحة قيادة محلية ومجانية ومفتوحة المصدر لوكلاء الذكاء الاصطناعي. تعرض كل جلسات Claude Code وشركات الوكلاء في شاشة واحدة، وتضع ما ينتظر قرارك أولًا، وتتيح لك الرد وتوزيع المهام وإيقاف كل شيء. تعمل على حاسوبك أنت، على Windows وmacOS وLinux، وتحتاج Node.js 24 أو أحدث.</p>
-    <h3>كيف أدير عدة جلسات Claude Code معًا؟</h3>
-    <p>ثبّت ZenArch، وشغّل <code>zenarch setup</code> مرة واحدة، ثم ابدأ جلساتك كالمعتاد. تظهر كل جلسة في صفحة واحدة بمشروعها وحالتها (تعمل، أو تنتظرك، أو متعثرة، أو خاملة) وآخر نشاطها. تبقى تستعمل Claude Code العادي في الطرفية.</p>
-    <h3>هل أستطيع الرد على طلبات الإذن خارج الطرفية؟</h3>
-    <p>نعم. يظهر طلب الإذن بطاقةً فيها الأمر ومستوى خطره من L0 إلى L4 وأثره. تسمح به، أو ترفضه برسالة، أو تسمح دائمًا بالأمر نفسه في ذلك المشروع. يبقى السؤال في الطرفية أيضًا، وأول جواب هو المعتمد.</p>
-    <h3>هل يعمل من الهاتف؟</h3>
-    <p>نعم، على شبكتك الخاصة، بعد أن تفعّله وتقرن الهاتف برمز من ثمانية أرقام. وهو متوقف افتراضيًا. بُني واختُبر آليًا، ولم يُجرَّب بعد على هاتف حقيقي.</p>
-    <h3>هل يحتاج مفتاح API أو حسابًا مدفوعًا؟</h3>
-    <p>لا. لا حساب ولا مفتاح API. يعمل كل وكيل باشتراكك أنت كما أراد مزوّده، ولا يخزّن ZenArch رموز اشتراكك.</p>
-    <h3>أين تذهب بياناتي؟</h3>
-    <p>تبقى في مجلد واحد على حاسوبك. لا توجد قياسات ترسل عنك. وكل ما قد يرسل شيئًا إلى الخارج متوقف حتى تفعّله.</p>
-    <h3>هل هو جاهز للعمل الجاد؟</h3>
-    <p>ليس بعد. الإصدار 0.2 معاينة عامة: المراحل من 1 إلى 6 مبنية ومختبرة على ثلاثة أنظمة، وتحتاج أسابيع من الاستعمال الحقيقي قبل 1.0.</p>
+  <section class="wrap" id="support" aria-labelledby="support-h">
+    <h2 id="support-h">كيف تدعمنا</h2>
+    <p class="intro">‏ZenArch مشروع مفتوح يُبنى أمام الجميع، وكل مساهمة يُنسب فضلها إلى صاحبها باسمه. هذه طرق المساعدة، من أبسطها:</p>
+    <ul class="support">
+      <li><h3><a href="https://github.com/REZGUI-FOUNDATION/ZenArch">ضع نجمة للمستودع</a></h3><p>النجمة تساعد غيرك على أن يجد ZenArch.</p></li>
+      <li><h3><a href="#install">جرّبه ببيانات وهمية</a></h3><p>ثبّته وشغّل <code dir="ltr">zenarch demo</code>، فلا يمسّ شيئًا من بياناتك.</p></li>
+      <li><h3><a href="https://github.com/REZGUI-FOUNDATION/ZenArch/issues/new/choose">أخبرنا بما يتعطّل</a></h3><p>لم يُجرَّب بعدُ استعمالًا فعليًا على هاتف حقيقي ولا مع بوت Telegram حقيقي. إن جرّبت أحدهما فأخبرنا.</p></li>
+      <li><h3><a href="https://github.com/REZGUI-FOUNDATION/ZenArch/discussions">اسأل وناقش</a></h3><p>أسئلتك وأفكارك وما تستعمله فيه.</p></li>
+      <li><h3><a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/CONTRIBUTING.md">ساهم في الشيفرة أو التوثيق</a></h3><p>خذ مهمة جاهزة من لوحة المهام العامة. ملفات المستودع بالإنجليزية.</p></li>
+      <li><h3><a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/docs/adapters.md">اكتب إضافة أو محوّلًا</a></h3><p>أدخل أداتك إلى القمرة، أو <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/issues/new?template=adapter_request.yml">اطلب دعمها</a>.</p></li>
+    </ul>
+    <p>أين وصلنا، وما القادم، وأين نحتاج المساعدة: <a href="roadmap.html" hreflang="en">خارطة الطريق</a> (بالإنجليزية).</p>
+  </section>
+
+  <section class="wrap faq" aria-labelledby="questions">
+    <h2 id="questions">أسئلة</h2>
+    <details><summary><h3>ما هو ZenArch؟</h3></summary><p>‏ZenArch لوحة قيادة محلية ومجانية ومفتوحة المصدر لوكلاء الذكاء الاصطناعي. تعرض كل جلسات Claude Code وشركات الوكلاء في شاشة واحدة، وتضع ما ينتظر قرارك أولًا، وتتيح لك الرد وتوزيع المهام وإيقاف كل شيء. تعمل على حاسوبك أنت، على Windows وmacOS وLinux، وتحتاج Node.js 24 أو أحدث.</p></details>
+    <details><summary><h3>كيف أدير عدة جلسات Claude Code معًا؟</h3></summary><p>ثبّت ZenArch، وشغّل <code>zenarch setup</code> مرة واحدة، ثم ابدأ جلساتك كالمعتاد. تظهر كل جلسة في صفحة واحدة بمشروعها وحالتها (تعمل، أو تنتظرك، أو متعثرة، أو خاملة) وآخر نشاطها. تبقى تستعمل Claude Code العادي في الطرفية.</p></details>
+    <details><summary><h3>هل أستطيع الرد على طلبات الإذن خارج الطرفية؟</h3></summary><p>نعم. يظهر طلب الإذن بطاقةً فيها الأمر ومستوى خطره من L0 إلى L4 وأثره. تسمح به، أو ترفضه برسالة، أو تسمح دائمًا بالأمر نفسه في ذلك المشروع. يبقى السؤال في الطرفية أيضًا، وأول جواب هو المعتمد.</p></details>
+    <details><summary><h3>هل يعمل من الهاتف؟</h3></summary><p>نعم، على شبكتك الخاصة، بعد أن تفعّله وتقرن الهاتف برمز من ثمانية أرقام. وهو متوقف افتراضيًا. بُني واختُبر آليًا، ولم يُجرَّب بعد على هاتف حقيقي.</p></details>
+    <details><summary><h3>هل يحتاج مفتاح API أو حسابًا مدفوعًا؟</h3></summary><p>لا. لا حساب ولا مفتاح API. يعمل كل وكيل باشتراكك أنت كما أراد مزوّده، ولا يخزّن ZenArch رموز اشتراكك.</p></details>
+    <details><summary><h3>أين تذهب بياناتي؟</h3></summary><p>تبقى في مجلد واحد على حاسوبك. لا توجد قياسات ترسل عنك. وكل ما قد يرسل شيئًا إلى الخارج متوقف حتى تفعّله.</p></details>
+    <details><summary><h3>هل هو جاهز للعمل الجاد؟</h3></summary><p>ليس بعد. الإصدار 0.2 معاينة عامة: المراحل من 1 إلى 6 مبنية ومختبرة على ثلاثة أنظمة، وتحتاج أسابيع من الاستعمال الحقيقي قبل 1.0.</p></details>
   </section>
 </main>
 
 <footer class="wrap">
-  <p>النواة برخصة MIT ومجانية دائمًا. · <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/README.ar.md">الدليل الكامل</a> · <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/issues/new/choose">أبلغ عن مشكلة</a></p>
+  <p class="promise">النواة برخصة MIT ومجانية دائمًا. يُبنى مع وكلاء الذكاء الاصطناعي أمام الجميع، وكل تغيير يملكه إنسان. أسّسه ويشرف عليه <a href="https://github.com/reztahardz" dir="ltr">@reztahardz</a>.</p>
+  <p><a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/README.ar.md">الدليل الكامل</a> · <a href="roadmap.html" hreflang="en">خارطة الطريق</a> · <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/issues/new/choose">أبلغ عن مشكلة</a> · <a href="./" lang="en">English</a></p>
+  <p class="small">صفحة مؤقتة على GitHub Pages. بلا ملفات تعريف ارتباط، وبلا متتبعات، وبلا طلبات إلى أي موقع خارجي.</p>
 </footer>
 </body>
 </html>
