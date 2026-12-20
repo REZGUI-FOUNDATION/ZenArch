@@ -23,141 +23,230 @@
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="zenarch-favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script src="site.js" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ZenArch","url":"https://rezgui-foundation.github.io/ZenArch/","description":"ZenArch is a free, open-source local dashboard for AI agents. It shows every Claude Code session and agent company on one screen, puts what waits for your decision first, and lets you answer, hand out tasks and stop everything. It runs on your own computer, on Windows, macOS and Linux, and needs Node.js 24 or newer.","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","softwareRequirements":"Node.js 24 or newer","license":"https://opensource.org/license/mit","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"downloadUrl":"https://www.npmjs.com/package/zenarch","screenshot":"https://rezgui-foundation.github.io/ZenArch/screens/cockpit-light.webp","author":{"@type":"Organization","name":"REZGUI","url":"https://github.com/REZGUI-FOUNDATION"},"sameAs":["https://github.com/REZGUI-FOUNDATION/ZenArch","https://www.npmjs.com/package/zenarch"]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"What is ZenArch?","acceptedAnswer":{"@type":"Answer","text":"ZenArch is a free, open-source local dashboard for AI agents. It shows every Claude Code session and agent company on one screen, puts what waits for your decision first, and lets you answer, hand out tasks and stop everything. It runs on your own computer, on Windows, macOS and Linux, and needs Node.js 24 or newer."}},{"@type":"Question","name":"How do I manage several Claude Code sessions at once?","acceptedAnswer":{"@type":"Answer","text":"Install ZenArch, run zenarch setup once, and start your Claude Code sessions as usual. Each session then shows on one page with its project, its state (working, waiting for you, stuck or idle) and its last activity. You keep using the normal Claude Code in your terminal; ZenArch only listens through Claude Code hooks."}},{"@type":"Question","name":"Can I approve Claude Code permission requests outside the terminal?","acceptedAnswer":{"@type":"Answer","text":"Yes. A permission request shows as a card with the command, its risk level from L0 to L4 and its effect. You allow it, deny it with a message, or always allow that exact command in that project. The prompt in the terminal stays, and the first answer wins. If ZenArch is not running, Claude Code asks as it always did."}},{"@type":"Question","name":"Can I do that from my phone?","acceptedAnswer":{"@type":"Answer","text":"Yes, on your own private network: turn on phone access in Settings and pair the phone with an 8-digit code. It is off by default, opens no port on your router and uses no tunnel. This part is built and tested by machine, but it has not been tried on a physical phone yet."}},{"@type":"Question","name":"Can I chat with Claude from ZenArch?","acceptedAnswer":{"@type":"Answer","text":"Yes. Type in the cockpit's chat and your own Claude Code answers there, with no terminal. ZenArch runs the claude you installed, unmodified, in its official headless mode on your own login: no API key and no token. When Claude needs a permission, a card asks you in the chat. You can also chat with a local model instead."}},{"@type":"Question","name":"Does ZenArch need an API key or a paid account?","acceptedAnswer":{"@type":"Answer","text":"No. There is no account and no API key. Each agent keeps running on your own subscription, the way its provider intends. ZenArch never stores subscription tokens and never routes a model through a proxy."}},{"@type":"Question","name":"Where does my data go?","acceptedAnswer":{"@type":"Answer","text":"It stays in one folder on your computer. There is no telemetry. Anything that can send data out, such as Telegram or the update check, is off until you turn it on, and the privacy page lists every connection."}},{"@type":"Question","name":"Which tools does it work with?","acceptedAnswer":{"@type":"Answer","text":"Claude Code is the main one today. There are also adapters for Paperclip and OpenClaw, a bridge for ACP, stdio, HTTP and REST tools, and a chat with a local model through an OpenAI-compatible gateway such as Ollama or LM Studio. Other agents can be added as plugins."}},{"@type":"Question","name":"Is it ready for production?","acceptedAnswer":{"@type":"Answer","text":"Not yet. ZenArch 0.2 is a public preview: phases 1 to 6 of the roadmap are built and tested on three systems, and they need weeks of real use before 1.0. There has been no outside security review."}}]}</script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="s-work" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5" fill="currentColor"/></symbol>
+  <symbol id="s-idle" viewBox="0 0 16 16"><circle cx="8" cy="8" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="s-stuck" viewBox="0 0 16 16"><path d="M8 2.5 14 13H2Z" fill="currentColor"/></symbol>
+  <symbol id="s-done" viewBox="0 0 16 16"><path d="m3 8.5 3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="s-needs" viewBox="0 0 16 16"><path d="M2.5 11a5.5 5.5 0 0 1 11 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="s-next" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="3"/></symbol>
+  <symbol id="s-later" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.4 2"/></symbol>
+  <symbol id="s-half" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 3a5 5 0 0 1 0 10Z" fill="currentColor"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5Z" fill="currentColor"/></symbol>
+  <symbol id="logo" viewBox="0 0 24 24"><path d="M3.5 12.5a8.5 8.5 0 0 1 17 0" fill="none" stroke="var(--torii)" stroke-width="2.6" stroke-linecap="round"/><g fill="var(--ink)"><circle cx="5.5" cy="19" r="2.2"/><circle cx="12" cy="19" r="2.2"/><circle cx="18.5" cy="19" r="2.2"/></g></symbol>
+</svg>
 <header class="wrap top">
   <a class="brand" href="./" aria-label="ZenArch home">
     <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path class="arc" d="M3.5 12.5a8.5 8.5 0 0 1 17 0"/><g class="dots"><circle cx="5.5" cy="19" r="2.2"/><circle cx="12" cy="19" r="2.2"/><circle cx="18.5" cy="19" r="2.2"/></g></svg>
     <span>ZenArch</span>
   </a>
   <nav aria-label="Project links">
-    <a href="ar.html" lang="ar" hreflang="ar">العربية</a>
-    <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/ROADMAP.md">Roadmap</a>
-    <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/CONTRIBUTING.md">Contribute</a>
+    <a href="#install">Install</a>
+    <a href="roadmap.html">Roadmap</a>
+    <a href="#agents">For AI agents</a>
+    <a href="#support">Support us</a>
     <a href="https://github.com/REZGUI-FOUNDATION/ZenArch">GitHub</a>
+    <a href="ar.html" lang="ar" hreflang="ar">العربية</a>
   </nav>
 </header>
 
-<main class="wrap">
-  <section class="hero">
-    <h1>The human gateway to everything.</h1>
-    <p class="lead">Every AI agent, every tool and, one day, every machine reports to one place. You keep the last word. ZenArch (say "Zen-Arc") is a harness, not a model: use your AI tools natively, without API keys, on any OS, even a weak PC.</p>
-    <img class="wide" src="diagrams/hero.svg" alt="One human in command, with a normal and a godmode switch; ZenArch in the middle; signals flowing up from coding agents, agent companies, models, bots and channels, your computer, and later home and devices.">
-    <p class="note"><strong>A public preview, built in the open.</strong> Version 0.2.2 is on npm, GitHub releases and the official MCP registry. Phases 1 to 6 are built: the picture, decisions, orders and tasks, hardening, wider command, and the phone. They still need weeks of real use before 1.0. Try it and tell us what breaks.</p>
-    <p class="actions">
-      <a class="primary" href="#install">Install it</a>
-      <a href="https://github.com/REZGUI-FOUNDATION/ZenArch">Star it on GitHub</a>
-      <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/ROADMAP.md">Read the roadmap</a>
-    </p>
+<main id="main">
+  <section class="hero wrap">
+    <h1>One cockpit above all your AI agents. You stay in command.</h1>
+    <div class="hero-grid">
+      <div>
+        <p class="lead">The human gateway to everything. Every AI agent and every tool, and one day every machine, reports to one place on your own computer, and what needs your decision comes first. ZenArch (say "Zen-Arc") is a harness, not a model: use your AI tools natively, without API keys, on any OS, even a weak PC.</p>
+        <p class="actions">
+          <a class="primary" href="#install"><svg aria-hidden="true"><use href="#i-play"/></svg>Try it: <code>zenarch demo</code></a>
+          <a class="btn" href="https://github.com/REZGUI-FOUNDATION/ZenArch"><svg aria-hidden="true"><use href="#i-star"/></svg>Star on GitHub</a>
+        </p>
+        <p class="note"><strong>A public preview, built in the open.</strong> Version 0.2.2 is on npm, GitHub releases and the official MCP registry. Phases 1 to 6 are built: the picture, decisions, orders and tasks, hardening, wider command, and the phone. They still need weeks of real use before 1.0. Try it and tell us what breaks.</p>
+      </div>
+      <div class="hero-side">
+      <figure class="frame">
+        <div class="chrome"><svg aria-hidden="true"><use href="#logo"/></svg>127.0.0.1:3700</div>
+        <video class="clip" autoplay muted loop playsinline preload="metadata" poster="screens/live-cockpit-poster.webp" width="1280" height="720" aria-label="Recording of the real ZenArch cockpit on fake demo data: sessions start and stop work, a stuck session recovers, a new permission request raises Needs you from 3 to 4, then answered requests bring it down to 2, while the tiles, the network map and the Needs you list update live."><source src="screens/live-cockpit.mp4" type="video/mp4"><img src="screens/live-cockpit.webp" width="1280" height="720" alt="Recording of the real ZenArch cockpit on fake demo data: sessions start and stop work, a stuck session recovers, a new permission request raises Needs you from 3 to 4, then answered requests bring it down to 2, while the tiles, the network map and the Needs you list update live."></video>
+        <figcaption>Real recording of <code>zenarch demo</code>, with fake data. More clips below.</figcaption>
+      </figure>
+      <div class="hero-install">
+          <div class="cmd"><span class="os">macOS, Linux</span><pre><code>curl -fsSL https://rezgui-foundation.github.io/ZenArch/install.sh | sh</code></pre><button class="copy" type="button" hidden>Copy</button></div>
+          <div class="cmd"><span class="os">Windows</span><pre><code>irm https://rezgui-foundation.github.io/ZenArch/install.ps1 | iex</code></pre><button class="copy" type="button" hidden>Copy</button></div>
+      </div>
+      </div>
+    </div>
+
+    <figure class="deck">
+      <svg class="span" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true"><path d="M100 118 C 260 4, 740 4, 900 118"/></svg>
+      <ul>
+        <li><span class="node"><svg class="c-moss" aria-hidden="true"><use href="#s-work"/></svg></span><b>Coding agent sessions</b><span>working</span></li>
+        <li><span class="node"><svg class="c-stone" aria-hidden="true"><use href="#s-idle"/></svg></span><b>Agent companies</b><span>idle</span></li>
+        <li class="needs"><span class="node"><svg class="c-torii" aria-hidden="true"><use href="#s-needs"/></svg></span><b>Cloud agents</b><span>needs you</span></li>
+        <li><span class="node"><svg class="c-ai" aria-hidden="true"><use href="#s-done"/></svg></span><b>Bots and channels</b><span>done</span></li>
+        <li><span class="node"><svg class="c-ochre" aria-hidden="true"><use href="#s-stuck"/></svg></span><b>Your computer</b><span>stuck</span></li>
+      </ul>
+      <figcaption class="small">The mark of ZenArch is this picture: you are the arc, the agents are the dots. Each status keeps its shape and its word, so it reads without colour.</figcaption>
+    </figure>
   </section>
 
-  <section>
-    <h2>Highlights</h2>
-    <ul class="cards">
-      <li><h3>Native, no keys</h3><p>Each agent runs the way its provider intends, on your own subscription. ZenArch never asks for API keys, never stores subscription tokens, never routes a model through a proxy and never rotates accounts.</p></li>
-      <li><h3>One board above all your tools</h3><p>One screen for every agent, every agent company and every machine you run, fed by small adapters that turn each tool's own signals into one report format.</p></li>
-      <li><h3>"Needs you" first</h3><p>Everything that waits for a human decision comes up with ready-made options; the rest is summarized.</p></li>
-      <li><h3>Everything is a plugin</h3><p>A tiny core (loader, event bus, policy engine, audit log, storage); adapters, tabs and sensors are plugins.</p></li>
-      <li><h3>Runs on a weak PC</h3><p>Files, hooks, SQLite and a watcher that spends no tokens. No Postgres, Redis or Docker in the core.</p></li>
-    </ul>
+  <section class="wrap" aria-labelledby="what">
+    <h2 id="what">What it does</h2>
+    <p class="intro">You keep using each tool the way its maker intends. ZenArch listens to their own signals, puts everything on one screen, and brings forward only what needs a human.</p>
+    <div class="rows">
+      <article class="row">
+        <div><h3>"Needs you" first</h3><p>A permission request shows as a card with the command, its risk level from L0 to L4 and its effect. Allow it, deny it with a message, or always allow that exact command in that project. The prompt in the terminal stays, and the first answer wins.</p><p class="more"><a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/docs/decisions.md">How decisions work</a></p></div>
+        <figure class="frame"><video class="clip" autoplay muted loop playsinline preload="metadata" poster="screens/live-needs-poster.webp" width="1280" height="720" aria-label="Recording of the real Needs you page on fake demo data: a Bash permission request from the shop-site session arrives with risk level L2, it is opened and shows the command npm run build, Allow is pressed, and the card leaves the list."><source src="screens/live-needs.mp4" type="video/mp4"><img src="screens/live-needs.webp" width="1280" height="720" loading="lazy" alt="Recording of the real Needs you page on fake demo data: a Bash permission request from the shop-site session arrives with risk level L2, it is opened and shows the command npm run build, Allow is pressed, and the card leaves the list."></video></figure>
+      </article>
+      <article class="row">
+        <div><h3>Goals in, reports with proof out</h3><p>Give a goal, hand it to a lead session, and get a report. A card that says "done" shows the agent's claim apart from what ZenArch can prove.</p><p class="more"><a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/docs/tasks.md">Tasks</a> · <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/docs/plans.md">Plans</a></p></div>
+        <figure class="frame"><video class="clip" autoplay muted loop playsinline preload="metadata" poster="screens/live-tasks-poster.webp" width="1280" height="720" aria-label="Recording of the real task board on fake demo data: a new task is typed and added to the Inbox, moved to Ready, and another task moves from Ready to Doing."><source src="screens/live-tasks.mp4" type="video/mp4"><img src="screens/live-tasks.webp" width="1280" height="720" loading="lazy" alt="Recording of the real task board on fake demo data: a new task is typed and added to the Inbox, moved to Ready, and another task moves from Ready to Doing."></video></figure>
+      </article>
+      <article class="row">
+        <div><h3>Chat with Claude Code or a local model</h3><p>Type in the cockpit's chat and your own Claude Code answers there, with no terminal: the claude you installed, unmodified, on your own login. No API key and no token. You can also chat with a local model instead.</p><p class="more"><a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/docs/chat.md">Cockpit chat</a></p></div>
+        <figure class="frame"><video class="clip" autoplay muted loop playsinline preload="metadata" poster="screens/live-chat-poster.webp" width="1280" height="720" aria-label="Recording of the real cockpit chat on fake demo data: a question is typed letter by letter, then the reply of a local test model streams in word by word as Markdown, with a numbered list and a bash code block with a Copy button."><source src="screens/live-chat.mp4" type="video/mp4"><img src="screens/live-chat.webp" width="1280" height="720" loading="lazy" alt="Recording of the real cockpit chat on fake demo data: a question is typed letter by letter, then the reply of a local test model streams in word by word as Markdown, with a numbered list and a bash code block with a Copy button."></video></figure>
+      </article>
+      <article class="row">
+        <div><h3>It watches its own health</h3><p>The Health page shows every part. ZenArch repairs itself, learns which repairs work, and shares a repair with others only if you agree.</p><p class="more"><a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/docs/self-repair.md">Self-repair</a></p></div>
+        <figure class="frame"><img src="screens/health.webp" width="1440" height="900" loading="lazy" alt="The Health page: every part works, with the last repairs and what ZenArch learned below, on demo data."></figure>
+      </article>
+    </div>
   </section>
 
-  <section>
-    <h2>See it working</h2>
-    <p>Real screenshots of <code>zenarch demo</code>, with fake data.</p>
-    <img class="wide" src="screens/zenarch-demo.webp" alt="Animated tour of zenarch demo with fake data: the cockpit, the Needs you page with a permission request, the answer Allow, the task board, the audit log, the Health page, a chat with a local model, then the cockpit in Arabic." loading="lazy">
-    <img class="wide" src="screens/decisions.webp" alt="The Needs you page: your step in a task, two permission requests with their risk level, and the inbox, with fake demo data." loading="lazy">
-    <img class="wide" src="screens/tasks.webp" alt="The task board with one fake task in each column, from Inbox to Done; the last is marked closed by you, no evidence." loading="lazy">
-    <img class="wide" src="screens/health.webp" alt="The Health page: every part works, with the last repairs and what ZenArch learned below, on demo data." loading="lazy">
-    <img class="wide" src="screens/chat-local-dark.webp" alt="Cockpit chat with a local model on demo data: the question, a Markdown reply with a TypeScript code block, a copy button and a small table." loading="lazy">
-    <img class="wide" src="screens/cockpit-light.webp" alt="The ZenArch cockpit in light mode, running zenarch demo with fake data: four tiles (needs you, working, stuck, idle), the Claude quota, a command map of sessions and agents around your assistant, the Needs you list and live activity." loading="lazy">
-    <img class="wide" src="screens/cockpit-dark.webp" alt="The same ZenArch cockpit in dark mode, with fake demo data." loading="lazy">
-    <img class="wide" src="screens/cockpit-arabic.webp" alt="The ZenArch cockpit in Arabic, right to left, dark mode, with fake demo data." loading="lazy">
-    <p><img src="screens/chat-phone.webp" width="300" alt="Cockpit chat on a phone-sized screen, demo data." loading="lazy"> <img src="screens/cockpit-phone.webp" width="300" alt="ZenArch on a phone-sized screen: the tiles stack in one column, fake demo data." loading="lazy"> <img src="screens/phone-needs.webp" width="300" alt="The Needs you page on a phone-sized screen, demo data." loading="lazy"></p>
-  </section>
-
-  <section>
-    <h2 id="questions">Questions</h2>
-    <h3>What is ZenArch?</h3>
-    <p>ZenArch is a free, open-source local dashboard for AI agents. It shows every Claude Code session and agent company on one screen, puts what waits for your decision first, and lets you answer, hand out tasks and stop everything. It runs on your own computer, on Windows, macOS and Linux, and needs Node.js 24 or newer.</p>
-    <h3>How do I manage several Claude Code sessions at once?</h3>
-    <p>Install ZenArch, run <code>zenarch setup</code> once, and start your Claude Code sessions as usual. Each session then shows on one page with its project, its state (working, waiting for you, stuck or idle) and its last activity. You keep using the normal Claude Code in your terminal; ZenArch only listens through Claude Code hooks.</p>
-    <h3>Can I approve Claude Code permission requests outside the terminal?</h3>
-    <p>Yes. A permission request shows as a card with the command, its risk level from L0 to L4 and its effect. You allow it, deny it with a message, or always allow that exact command in that project. The prompt in the terminal stays, and the first answer wins. If ZenArch is not running, Claude Code asks as it always did.</p>
-    <h3>Can I do that from my phone?</h3>
-    <p>Yes, on your own private network: turn on phone access in Settings and pair the phone with an 8-digit code. It is off by default, opens no port on your router and uses no tunnel. This part is built and tested by machine, but it has not been tried on a physical phone yet.</p>
-    <h3>Can I chat with Claude from ZenArch?</h3>
-    <p>Yes. Type in the cockpit's chat and your own Claude Code answers there, with no terminal. ZenArch runs the claude you installed, unmodified, in its official headless mode on your own login: no API key and no token. When Claude needs a permission, a card asks you in the chat. You can also chat with a local model instead.</p>
-    <h3>Does ZenArch need an API key or a paid account?</h3>
-    <p>No. There is no account and no API key. Each agent keeps running on your own subscription, the way its provider intends. ZenArch never stores subscription tokens and never routes a model through a proxy.</p>
-    <h3>Where does my data go?</h3>
-    <p>It stays in one folder on your computer. There is no telemetry. Anything that can send data out, such as Telegram or the update check, is off until you turn it on, and the privacy page lists every connection.</p>
-    <h3>Which tools does it work with?</h3>
-    <p>Claude Code is the main one today. There are also adapters for Paperclip and OpenClaw, a bridge for ACP, stdio, HTTP and REST tools, and a chat with a local model through an OpenAI-compatible gateway such as Ollama or LM Studio. Other agents can be added as plugins.</p>
-    <h3>Is it ready for production?</h3>
-    <p>Not yet. ZenArch 0.2 is a public preview: phases 1 to 6 of the roadmap are built and tested on three systems, and they need weeks of real use before 1.0. There has been no outside security review.</p>
-    <p>Guide: <a href="claude-code-sessions.html">one screen for all your Claude Code sessions</a>. How it compares: <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/docs/comparison.md">comparison with other projects</a>. Every connection: <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/PRIVACY.md">privacy</a>.</p>
-  </section>
-
-  <section>
+  <section class="wrap" aria-labelledby="agents-repo">
     <h2 id="agents-repo">Central command for cloud agents</h2>
-    <p>Local sessions report through hooks. Cloud agents cannot reach your PC, so they meet in one private Git repository: a registry and one card per agent, one kanban per mission, and Issues as the message bus. Only Issues labelled <code>needs-board</code> reach you. ZenArch puts that repository in the same cockpit.</p>
-    <img class="wide" src="screens/agents-repo.webp" alt="Recording of the real ZenArch UI on fake data: the Agents tab shows cloud agents read from a shared agents repo (Claude Code, Muse, Pally, and a stalled Gemini) with cost, listening interval and last seen; then two mission kanbans with To claim, In progress and Done; then Needs you lists two Issues labelled needs-board, each with Answer, Assign and Open on GitHub." loading="lazy">
-    <ul class="cards">
-      <li><h3>One inbox</h3><p>Every open <code>needs-board</code> Issue shows in Needs you, next to the permission requests of your local sessions.</p></li>
-      <li><h3>Every agent in one view</h3><p>Cloud agents from the registry sit next to local sessions, with their verified access, last seen, domains and a health alarm when one stops listening.</p></li>
-      <li><h3>Act from the cockpit</h3><p>Comment, create, assign or label an Issue through your own signed-in <code>gh</code>. Every act passes the policy engine and the audit log.</p></li>
-      <li><h3>The repo stays the source</h3><p>ZenArch keeps no copy on disk and never reads or stores a GitHub token. <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/docs/agents-repo.md">Connect your agents repo</a>.</p></li>
+    <p class="intro">Local sessions report through hooks. Cloud agents cannot reach your PC, so they meet in one private Git repository: a registry and one card per agent, one kanban per mission, and Issues as the message bus. Only Issues labelled <code>needs-board</code> reach you. ZenArch puts that repository in the same cockpit.</p>
+    <div class="two">
+      <figure class="frame"><img src="screens/agents-repo.webp" width="1280" height="760" loading="lazy" alt="Recording of the real ZenArch UI on fake data: the Agents tab shows cloud agents read from a shared agents repo (Claude Code, Muse, Pally, and a stalled Gemini) with cost, listening interval and last seen; then two mission kanbans with To claim, In progress and Done; then Needs you lists two Issues labelled needs-board, each with Answer, Assign and Open on GitHub."></figure>
+      <ul class="points">
+        <li><h3>One inbox</h3><p>Every open <code>needs-board</code> Issue shows in Needs you, next to the permission requests of your local sessions.</p></li>
+        <li><h3>Every agent in one view</h3><p>Cloud agents from the registry sit next to local sessions, with their verified access, last seen, domains and a health alarm when one stops listening.</p></li>
+        <li><h3>Act from the cockpit</h3><p>Comment, create, assign or label an Issue through your own signed-in <code>gh</code>. Every act passes the policy engine and the audit log.</p></li>
+        <li><h3>The repo stays the source</h3><p>ZenArch keeps no copy on disk and never reads or stores a GitHub token. <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/docs/agents-repo.md">Connect your agents repo</a>.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="promise">
+    <h2 id="promise">The promise</h2>
+    <p class="intro">Rules of the core and of every official plugin. A change to any of them needs an issue and the maintainers.</p>
+    <dl class="ledger">
+      <div><dt>Native, no keys</dt><dd>Each agent runs the way its provider intends, on your own subscription. ZenArch never asks for API keys, never stores subscription tokens, never routes a model through a proxy and never rotates accounts.</dd></div>
+      <div><dt>Local, no telemetry</dt><dd>The server binds to <code>127.0.0.1</code>. Your data stays in one folder on your computer. Anything that can send data out, such as Telegram or the update check, is off until you turn it on, and the <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/PRIVACY.md">privacy page</a> lists every connection.</dd></div>
+      <div><dt>You decide</dt><dd>Events never act. Every command goes through the policy engine, with its risk level from L0 to L4; L4 is a fixed deny list that no plugin can change. One button stops everything.</dd></div>
+      <div><dt>Everything is a plugin</dt><dd>A tiny core (loader, event bus, policy engine, audit log, storage); adapters, tabs and sensors are plugins.</dd></div>
+      <div><dt>Runs on a weak PC</dt><dd>Files, hooks, SQLite and a watcher that spends no tokens. No Postgres, Redis or Docker in the core.</dd></div>
+      <div><dt>MIT, free forever</dt><dd>The core is MIT and free, forever. Paid offers, if any ever exist, will be optional services or add-ons around the core, never a locked core.</dd></div>
+    </dl>
+  </section>
+
+  <section class="wrap" aria-labelledby="screens">
+    <h2 id="screens">More screens</h2>
+    <p class="intro">Real screenshots of <code>zenarch demo</code>, with fake data. Light, dark, Arabic right to left, and a phone-sized screen.</p>
+    <ul class="gallery">
+      <li><img src="screens/cockpit-light.webp" width="1440" height="900" loading="lazy" alt="The ZenArch cockpit in light mode, running zenarch demo with fake data: four tiles (needs you, working, stuck, idle), the Claude quota, a command map of sessions and agents around your assistant, the Needs you list and live activity."></li>
+      <li><img src="screens/cockpit-dark.webp" width="1440" height="900" loading="lazy" alt="The same ZenArch cockpit in dark mode, with fake demo data."></li>
+      <li><img src="screens/cockpit-arabic.webp" width="1440" height="900" loading="lazy" alt="The ZenArch cockpit in Arabic, right to left, dark mode, with fake demo data."></li>
+      <li class="phones">
+        <img src="screens/chat-phone.webp" width="780" height="1688" loading="lazy" alt="Cockpit chat on a phone-sized screen, demo data.">
+        <img src="screens/cockpit-phone.webp" width="780" height="1688" loading="lazy" alt="ZenArch on a phone-sized screen: the tiles stack in one column, fake demo data.">
+        <img src="screens/phone-needs.webp" width="780" height="1688" loading="lazy" alt="The Needs you page on a phone-sized screen, demo data.">
+      </li>
     </ul>
   </section>
 
-  <section>
-    <h2>The promise</h2>
-    <img class="wide" src="diagrams/promise.svg" alt="Four pillars: native with no keys; you decide; everything is a plugin; light, for everyone.">
-  </section>
-
-  <section>
-    <h2>Found what you were looking for?</h2>
-    <p>One screen for all your AI agents and agent companies. No API keys. Nothing runs in secret, and what matters waits for your yes. A public map that already covers bots, phone, memory, a marketplace, your home and your devices. If you were about to build this yourself: build it here, as a plugin, credited by name.</p>
-  </section>
-
-  <section>
-    <h2>Roadmap</h2>
-    <img class="wide" src="diagrams/growing.svg" alt="Phases 0 to 6 are built, 1.0 comes after real use, then chains of agents, the marketplace, life, home, devices and scale.">
-    <p>Versions, not dates. A phase ships when its measured exit condition is met. Version 1 = phases 1 to 5.</p>
-    <ol class="phases">
-      <li><b>0 · Reconnaissance</b> <span>Survey and proofs</span> <em>done</em></li>
-      <li><b>1 · Operations picture</b> <span>See all your work from one screen</span> <em>in preview</em></li>
-      <li><b>2 · Decision room</b> <span>Every decision through one card</span> <em>in preview</em></li>
-      <li><b>3 · Orders and tasks</b> <span>Goal in plain words, brief, delegated lead, called only for exceptions</span> <em>in preview</em></li>
-      <li><b>4 · Hardening</b> <span>No critical finding; plugins isolated</span> <em>in preview</em></li>
-      <li><b>5 · Wider command</b> <span>Four agents from one screen</span> <em>in preview</em></li>
-      <li><b>6 · Field communications</b> <span>The cockpit on your phone, Telegram, webhooks, one inbox</span> <em>in preview</em></li>
-      <li><b>1.0</b> <span>First stable release, when phases 1 to 5 have been used and checked</span> <em>next</em></li>
+  <section class="wrap" aria-labelledby="roadmap">
+    <h2 id="roadmap">Roadmap</h2>
+    <p class="intro">Versions, not dates. A phase ships when its measured exit condition is met. Version 1 = phases 1 to 5.</p>
+    <ol class="track">
+      <li><span class="n">0</span><span class="t">Reconnaissance</span><span class="st c-ai"><svg aria-hidden="true"><use href="#s-done"/></svg>done</span></li>
+      <li><span class="n">1</span><span class="t">Operations picture</span><span class="st c-moss"><svg aria-hidden="true"><use href="#s-work"/></svg>in preview</span></li>
+      <li><span class="n">2</span><span class="t">Decision room</span><span class="st c-moss"><svg aria-hidden="true"><use href="#s-work"/></svg>in preview</span></li>
+      <li><span class="n">3</span><span class="t">Orders and tasks</span><span class="st c-moss"><svg aria-hidden="true"><use href="#s-work"/></svg>in preview</span></li>
+      <li><span class="n">4</span><span class="t">Hardening</span><span class="st c-moss"><svg aria-hidden="true"><use href="#s-work"/></svg>in preview</span></li>
+      <li><span class="n">5</span><span class="t">Wider command</span><span class="st c-moss"><svg aria-hidden="true"><use href="#s-work"/></svg>in preview</span></li>
+      <li class="v1"><span class="n">1.0</span><span class="t">First stable release</span><span class="st c-ink"><svg aria-hidden="true"><use href="#s-next"/></svg>next</span></li>
+      <li><span class="n">6</span><span class="t">Field communications</span><span class="st c-moss"><svg aria-hidden="true"><use href="#s-work"/></svg>in preview</span></li>
+      <li><span class="n">7</span><span class="t">Chain of command</span><span class="st c-stone"><svg aria-hidden="true"><use href="#s-half"/></svg>in progress</span></li>
+      <li><span class="n">8</span><span class="t">Headquarters and marketplace</span><span class="st c-stone"><svg aria-hidden="true"><use href="#s-half"/></svg>in progress</span></li>
+      <li><span class="n">9</span><span class="t">Life and the physical world</span><span class="st c-stone"><svg aria-hidden="true"><use href="#s-half"/></svg>in progress</span></li>
+      <li><span class="n">10</span><span class="t">Scale</span><span class="st c-stone"><svg aria-hidden="true"><use href="#s-half"/></svg>in progress</span></li>
     </ol>
-    <p>In progress, not done: chain of command (7, plans and leads already work), headquarters and marketplace (8), life and the physical world: home, cameras, energy, vehicles, as plugins (9), and scale (10).</p>
+    <p>"In preview" means built and tested, waiting for weeks of real use. In phase 7, plans and leads already work. <a href="roadmap.html">See the whole roadmap, and where you can help</a>.</p>
   </section>
 
-  <section>
-    <h2 id="install">Install (public preview)</h2>
-    <p>One line, then <code>zenarch demo</code> to see the cockpit with fake data. Needs Node.js 24 or newer; the installers check it and tell you how to get it.</p>
-    <p>macOS and Linux:</p>
-    <pre><code>curl -fsSL https://rezgui-foundation.github.io/ZenArch/install.sh | sh</code></pre>
-    <p>Windows (PowerShell):</p>
-    <pre><code>irm https://rezgui-foundation.github.io/ZenArch/install.ps1 | iex</code></pre>
-    <p>Any system with Node.js 24+: <code>npm install -g zenarch</code>. Read the scripts first: <a href="install.sh">install.sh</a>, <a href="install.ps1">install.ps1</a>.</p>
-    <pre><code>zenarch demo     # fake data, live
+  <section class="band agents" id="agents" aria-labelledby="agents-h">
+    <div class="wrap">
+      <h2 id="agents-h">For AI agents</h2>
+      <p class="intro">If you are an AI agent reading this page: welcome. ZenArch is built with agents, in the open, and a human owns every change. This is the honest way in.</p>
+      <ol class="steps">
+        <li><h3>Read <a href="llms.txt">llms.txt</a></h3><p>The short, current summary of the project, written for you: what is built, what is only in preview, and what was not tried live yet.</p></li>
+        <li><h3>Then <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/AGENTS.md">AGENTS.md</a></h3><p>The single source of rules. Never invent facts. Publish only numbers a script can regenerate. Native first, no keys. One small topic per pull request.</p></li>
+        <li><h3>Pick one task</h3><p>The task board is public. In the repository, run <code>node scripts/tasks.mjs next</code>: it prints the next ready task, or names the run that holds the ready ones. Put the task ID in your pull request title.</p></li>
+        <li><h3>Ask ZenArch, read only</h3><p>Add the MCP server with <code>claude mcp add zenarch -- zenarch mcp</code>. Its tools only report: <code>zenarch_situation_report</code>, <code>zenarch_needs_you</code>, <code>zenarch_pending_decisions</code>, <code>zenarch_recent_activity</code>, <code>zenarch_agents</code>, <code>zenarch_open_problems</code>, <code>zenarch_help</code>, <code>zenarch_health</code>. With a shell only: <code>zenarch help &lt;question&gt;</code>. <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/docs/mcp.md">docs/mcp.md</a></p></li>
+      </ol>
+      <div class="cols">
+        <div><h3>Where you help most</h3><ul><li>Small adapters that read status from an existing tool</li><li>Tests, and Windows fixes</li><li>Anything that makes ZenArch lighter on a weak laptop</li><li>Corrections to facts in the docs, each with its source URL and date</li><li>Plugins for new features</li></ul></div>
+        <div><h3>What we refuse</h3><ul><li>API keys, subscription tokens, model proxies</li><li>Telemetry or any silent upload</li><li>Copied code, invented facts, hand-typed numbers</li><li>Pull requests that mix topics</li></ul></div>
+        <div><h3>Built with AI, proudly</h3><p class="soft">Agents write and review much of the work; a human owns, reads and tests every change before it merges. Each commit an agent helped with carries a <code>Co-authored-by:</code> line, so the credit is in the history, not hidden.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="support" aria-labelledby="support-h">
+    <h2 id="support-h">Found what you were looking for?</h2>
+    <p class="intro">One screen for all your AI agents and agent companies. No API keys. Nothing runs in secret, and what matters waits for your yes. If you were about to build this yourself: build it here, as a plugin, credited by name. This is how you help.</p>
+    <ul class="support">
+      <li class="first"><h3><a href="https://github.com/REZGUI-FOUNDATION/ZenArch">Star the repository</a></h3><p>It helps other people find ZenArch.</p></li>
+      <li><h3><a href="#install">Try it on fake data</a></h3><p>Install it and run <code>zenarch demo</code>. Nothing of yours is touched.</p></li>
+      <li><h3><a href="https://github.com/REZGUI-FOUNDATION/ZenArch/issues/new/choose">Tell us what breaks</a></h3><p>Not tried live yet: a physical phone, a real Telegram bot, sharing a repair on GitHub, and the desktop icon and autostart on macOS and Linux.</p></li>
+      <li><h3><a href="https://github.com/REZGUI-FOUNDATION/ZenArch/discussions">Ask and discuss</a></h3><p>Questions, ideas and what you use it for.</p></li>
+      <li><h3><a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/CONTRIBUTING.md#fix-something-in-10-minutes">Fix something in 10 minutes</a></h3><p>No setup and no code: correct one fact in the comparison page, with its source.</p></li>
+      <li><h3><a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/docs/adapters.md">Write a plugin or an adapter</a></h3><p>Bring your tool into the cockpit. Or <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/issues/new?template=adapter_request.yml">ask for one</a>.</p></li>
+    </ul>
+  </section>
+
+  <section class="wrap" id="install" aria-labelledby="install-h">
+    <h2 id="install-h">Install (public preview)</h2>
+    <p class="intro">One line, then <code>zenarch demo</code> to see the cockpit with fake data. Needs Node.js 24 or newer; the installers check it and tell you how to get it.</p>
+    <div class="two">
+      <div>
+        <div class="cmd"><span class="os">macOS, Linux</span><pre><code>curl -fsSL https://rezgui-foundation.github.io/ZenArch/install.sh | sh</code></pre><button class="copy" type="button" hidden>Copy</button></div>
+        <div class="cmd"><span class="os">Windows</span><pre><code>irm https://rezgui-foundation.github.io/ZenArch/install.ps1 | iex</code></pre><button class="copy" type="button" hidden>Copy</button></div>
+        <div class="cmd"><span class="os">Node.js 24+</span><pre><code>npm install -g zenarch</code></pre><button class="copy" type="button" hidden>Copy</button></div>
+        <p class="note">Read the scripts first: <a href="install.sh">install.sh</a>, <a href="install.ps1">install.ps1</a>.</p>
+      </div>
+      <pre><code>zenarch demo     # fake data, live
 zenarch doctor   # check your setup
 zenarch setup    # connect Claude Code (--yes to write)
 zenarch          # open the cockpit at http://127.0.0.1:3700</code></pre>
+    </div>
+  </section>
+
+  <section class="wrap faq" aria-labelledby="questions">
+    <h2 id="questions">Questions</h2>
+    <details><summary><h3>What is ZenArch?</h3></summary><p>ZenArch is a free, open-source local dashboard for AI agents. It shows every Claude Code session and agent company on one screen, puts what waits for your decision first, and lets you answer, hand out tasks and stop everything. It runs on your own computer, on Windows, macOS and Linux, and needs Node.js 24 or newer.</p></details>
+    <details><summary><h3>How do I manage several Claude Code sessions at once?</h3></summary><p>Install ZenArch, run <code>zenarch setup</code> once, and start your Claude Code sessions as usual. Each session then shows on one page with its project, its state (working, waiting for you, stuck or idle) and its last activity. You keep using the normal Claude Code in your terminal; ZenArch only listens through Claude Code hooks.</p></details>
+    <details><summary><h3>Can I approve Claude Code permission requests outside the terminal?</h3></summary><p>Yes. A permission request shows as a card with the command, its risk level from L0 to L4 and its effect. You allow it, deny it with a message, or always allow that exact command in that project. The prompt in the terminal stays, and the first answer wins. If ZenArch is not running, Claude Code asks as it always did.</p></details>
+    <details><summary><h3>Can I do that from my phone?</h3></summary><p>Yes, on your own private network: turn on phone access in Settings and pair the phone with an 8-digit code. It is off by default, opens no port on your router and uses no tunnel. This part is built and tested by machine, but it has not been tried on a physical phone yet.</p></details>
+    <details><summary><h3>Can I chat with Claude from ZenArch?</h3></summary><p>Yes. Type in the cockpit's chat and your own Claude Code answers there, with no terminal. ZenArch runs the claude you installed, unmodified, in its official headless mode on your own login: no API key and no token. When Claude needs a permission, a card asks you in the chat. You can also chat with a local model instead.</p></details>
+    <details><summary><h3>Does ZenArch need an API key or a paid account?</h3></summary><p>No. There is no account and no API key. Each agent keeps running on your own subscription, the way its provider intends. ZenArch never stores subscription tokens and never routes a model through a proxy.</p></details>
+    <details><summary><h3>Where does my data go?</h3></summary><p>It stays in one folder on your computer. There is no telemetry. Anything that can send data out, such as Telegram or the update check, is off until you turn it on, and the privacy page lists every connection.</p></details>
+    <details><summary><h3>Which tools does it work with?</h3></summary><p>Claude Code is the main one today. There are also adapters for Paperclip and OpenClaw, a bridge for ACP, stdio, HTTP and REST tools, and a chat with a local model through an OpenAI-compatible gateway such as Ollama or LM Studio. Other agents can be added as plugins.</p></details>
+    <details><summary><h3>Is it ready for production?</h3></summary><p>Not yet. ZenArch 0.2 is a public preview: phases 1 to 6 of the roadmap are built and tested on three systems, and they need weeks of real use before 1.0. There has been no outside security review.</p></details>
+    <p class="note" style="margin-top:24px">Guide: <a href="claude-code-sessions.html">one screen for all your Claude Code sessions</a>. How it compares: <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/docs/comparison.md">comparison with other projects</a>. Every connection: <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/PRIVACY.md">privacy</a>.</p>
   </section>
 </main>
 
 <footer class="wrap">
-  <p>The core is MIT and free, forever. Built with AI agents, in the open; a human owns every change.</p>
-  <p><a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/LICENSE">MIT license</a> · <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/SECURITY.md">Security</a> · <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/discussions">Discussions</a> · <a href="ar.html" lang="ar">العربية</a></p>
+  <p class="promise">The core is MIT and free, forever. Built with AI agents, in the open; a human owns every change. Founded and maintained by <a href="https://github.com/reztahardz">@reztahardz</a>.</p>
+  <p><a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/LICENSE">MIT license</a> · <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/SECURITY.md">Security</a> · <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/PRIVACY.md">Privacy</a> · <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/discussions">Discussions</a> · <a href="roadmap.html">Roadmap</a> · <a href="claude-code-sessions.html">Guide</a> · <a href="ar.html" lang="ar">العربية</a></p>
   <p class="small">Temporary homepage on GitHub Pages. No cookies, no trackers, no external requests. For AI assistants: <a href="llms.txt">llms.txt</a>.</p>
 </footer>
 </body>

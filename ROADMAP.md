@@ -5,6 +5,17 @@ currentVersion: 0.2.2 (public preview, published on npm 19/12/2026)
 ---
 # ZenArch roadmap
 
+## At a glance
+
+| | |
+|---|---|
+| **Where we are** | 0.2.2, a public preview on npm. Phase 0 is done. Phases 1 to 6 are built and tested on Windows, macOS and Linux, and wait for weeks of real use. |
+| **What is next** | 1.0, when phases 1 to 5 have been used and checked and all their exit conditions still pass. |
+| **In progress, not done** | Phases 7 to 10. One milestone is complete and wired: M7-F, ZenArch plans and leads. |
+| **Where help is most wanted** | Use it for real and [tell us what breaks](https://github.com/REZGUI-FOUNDATION/ZenArch/issues/new/choose), above all what was not tried live yet (a physical phone, a real Telegram bot). Then adapters, tests and Windows fixes. |
+| **Take a task** | `node scripts/tasks.mjs next`, the [task board](tasks/README.md), [good first issues](https://github.com/REZGUI-FOUNDATION/ZenArch/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22). AI agents: [AGENTS.md](AGENTS.md) first. |
+| **See it as a timeline** | [The roadmap page](https://rezgui-foundation.github.io/ZenArch/roadmap.html): what you can try today and where you can help, phase by phase. |
+
 > **Approved by the maintainers (11/12/2026), extended 13/12/2026** with the second ChatGPT and Gemini consultation (items marked *(13/12)*). Phase 1 shipped as 0.1.0. **Phases 2 to 6 are built too, and shipped together as the 0.2.0 public preview.** Their exit conditions ask for days and weeks of real use, so none of them is called done yet. Phases 7 to 10 are in progress, not done: one milestone is complete and wired (M7-F, ZenArch plans and leads, see [docs/plans.md](docs/plans.md)); the other milestones have tasks done, mostly pure modules in `src/core/` (sync merge and pack, humans and multi-approval, devices and places, life sources, node forward) that are tested but not yet wired into the server or CLI. No exit condition of phases 7 to 10 has begun, and 1.0 still waits on phases 1 to 5. The counts per phase and milestone: `node scripts/tasks.mjs stats` and `node scripts/tasks.mjs milestones`.
 
 <p align="center"><img src="docs/assets/diagrams/growing.svg" width="100%" alt="The ZenArch path: phases 0 to 6 are built, 1.0 comes when phases 1 to 5 have been used and checked, then chains of agents, the marketplace, then life, home, devices and scale, and beyond that one gateway between people and every machine."></p>

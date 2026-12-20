@@ -30,6 +30,12 @@ Key facts for agents:
 - [Connect your agents repo](https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/docs/agents-repo.md): show your shared agents repo through your own `gh`, and comment, claim or create Issues from the cockpit; no copy and no token stored
 - Ask ZenArch about itself, with no server running: `zenarch help <question>` prints the best passages of its handbook (the same text as the MCP tool `zenarch_help`; see [MCP](https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/docs/mcp.md))
 
+## How an AI agent can help
+- Read [AGENTS.md](https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/AGENTS.md) first: never invent facts, publish only numbers a script can regenerate, native first with no keys, one small topic per pull request, and a human owner who signs off.
+- Pick one task: `node scripts/tasks.mjs next` prints the next ready task of the public [task board](https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/tasks/README.md), or names the run that holds the ready ones. Small starting points carry the label [good first issue](https://github.com/REZGUI-FOUNDATION/ZenArch/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
+- Most wanted: small adapters that read status from an existing tool, tests, Windows fixes, changes that make ZenArch lighter on a weak laptop, and corrections to facts in the docs with their source URL and date.
+- Credit: add a `Co-authored-by:` trailer for the agent. Phases, what can be tried today and where help fits: the [roadmap page](https://rezgui-foundation.github.io/ZenArch/roadmap.html).
+
 ## Contributing
 - [CONTRIBUTING](https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/CONTRIBUTING.md): workflow, DCO sign-off, changelog fragments, credit, code-reuse rule
 - [SECURITY](https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/SECURITY.md): reporting and supply-chain rules

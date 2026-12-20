@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://rezgui-foundation.github.io/ZenArch/</loc><lastmod>2026-12-16</lastmod></url>
-  <url><loc>https://rezgui-foundation.github.io/ZenArch/ar.html</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://rezgui-foundation.github.io/ZenArch/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://rezgui-foundation.github.io/ZenArch/roadmap.html</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://rezgui-foundation.github.io/ZenArch/ar.html</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://rezgui-foundation.github.io/ZenArch/claude-code-sessions.html</loc><lastmod>2026-12-16</lastmod></url>
 </urlset>
