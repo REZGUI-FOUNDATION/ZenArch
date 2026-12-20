@@ -47,12 +47,15 @@ export function capturesRoute(home: string, clock: () => Date = () => new Date()
       if (type.startsWith("application/json")) {
         const raw = await readCapped(req, MAX_LINK + 1024);
         if (raw === undefined) return reply(res, 413, { error: "a link and its note are at most 4 KiB", code: "capture-link-big" });
-        let b: Record<string, unknown>;
+        let parsed: unknown;
         try {
-          b = JSON.parse(raw.toString("utf8")) as Record<string, unknown>;
+          parsed = JSON.parse(raw.toString("utf8"));
         } catch {
           return reply(res, 400, { error: "bad JSON" });
         }
+        // `null`, a number or an array parses but is not a link: 400, never a TypeError and a 500 (#795).
+        if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) return reply(res, 400, { error: "bad JSON" });
+        const b = parsed as Record<string, unknown>;
         capture = saveCaptureLink(home, b["url"], b["note"], from, clock());
       } else if (type.startsWith("application/octet-stream")) {
         const kind = url.searchParams.get("kind");
