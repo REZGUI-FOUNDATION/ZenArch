@@ -45,7 +45,7 @@
     <h1>The human gateway to everything.</h1>
     <p class="lead">Every AI agent, every tool and, one day, every machine reports to one place. You keep the last word. ZenArch (say "Zen-Arc") is a harness, not a model: use your AI tools natively, without API keys, on any OS, even a weak PC.</p>
     <img class="wide" src="diagrams/hero.svg" alt="One human in command, with a normal and a godmode switch; ZenArch in the middle; signals flowing up from coding agents, agent companies, models, bots and channels, your computer, and later home and devices.">
-    <p class="note"><strong>A public preview, built in the open.</strong> Phases 1 to 6 are built: the picture, decisions, orders and tasks, hardening, wider command, and the phone. They still need weeks of real use before 1.0. Try it and tell us what breaks.</p>
+    <p class="note"><strong>A public preview, built in the open.</strong> Version 0.2.2 is on npm, GitHub releases and the official MCP registry. Phases 1 to 6 are built: the picture, decisions, orders and tasks, hardening, wider command, and the phone. They still need weeks of real use before 1.0. Try it and tell us what breaks.</p>
     <p class="actions">
       <a class="primary" href="#install">Install it</a>
       <a href="https://github.com/REZGUI-FOUNDATION/ZenArch">Star it on GitHub</a>
@@ -99,6 +99,18 @@
     <h3>Is it ready for production?</h3>
     <p>Not yet. ZenArch 0.2 is a public preview: phases 1 to 6 of the roadmap are built and tested on three systems, and they need weeks of real use before 1.0. There has been no outside security review.</p>
     <p>Guide: <a href="claude-code-sessions.html">one screen for all your Claude Code sessions</a>. How it compares: <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/docs/comparison.md">comparison with other projects</a>. Every connection: <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/PRIVACY.md">privacy</a>.</p>
+  </section>
+
+  <section>
+    <h2 id="agents-repo">Central command for cloud agents</h2>
+    <p>Local sessions report through hooks. Cloud agents cannot reach your PC, so they meet in one private Git repository: a registry and one card per agent, one kanban per mission, and Issues as the message bus. Only Issues labelled <code>needs-board</code> reach you. ZenArch puts that repository in the same cockpit.</p>
+    <img class="wide" src="screens/agents-repo.webp" alt="Recording of the real ZenArch UI on fake data: the Agents tab shows cloud agents read from a shared agents repo (Claude Code, Muse, Pally, and a stalled Gemini) with cost, listening interval and last seen; then two mission kanbans with To claim, In progress and Done; then Needs you lists two Issues labelled needs-board, each with Answer, Assign and Open on GitHub." loading="lazy">
+    <ul class="cards">
+      <li><h3>One inbox</h3><p>Every open <code>needs-board</code> Issue shows in Needs you, next to the permission requests of your local sessions.</p></li>
+      <li><h3>Every agent in one view</h3><p>Cloud agents from the registry sit next to local sessions, with their verified access, last seen, domains and a health alarm when one stops listening.</p></li>
+      <li><h3>Act from the cockpit</h3><p>Comment, create, assign or label an Issue through your own signed-in <code>gh</code>. Every act passes the policy engine and the audit log.</p></li>
+      <li><h3>The repo stays the source</h3><p>ZenArch keeps no copy on disk and never reads or stores a GitHub token. <a href="https://github.com/REZGUI-FOUNDATION/ZenArch/blob/main/docs/agents-repo.md">Connect your agents repo</a>.</p></li>
+    </ul>
   </section>
 
   <section>
