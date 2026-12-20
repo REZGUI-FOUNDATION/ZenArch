@@ -31,17 +31,33 @@ export function onHost(host, list) {
   return list.some((h) => typeof h === "string" && h !== "" && (host === h.toLowerCase() || host.endsWith(`.${h.toLowerCase()}`)));
 }
 
-/** True when the text holds a 13 to 19 digit number (spaces or dashes allowed) that passes the Luhn check. */
+function luhn(digits) {
+  let sum = 0;
+  for (let i = 0; i < digits.length; i++) {
+    let d = Number(digits[digits.length - 1 - i]);
+    if (i % 2 === 1) { d *= 2; if (d > 9) d -= 9; }
+    sum += d;
+  }
+  return sum % 10 === 0;
+}
+
+/**
+ * True when the text holds a 13 to 19 digit number (spaces or dashes allowed) that passes the Luhn check.
+ * In a longer run of digit groups each stretch from one group edge to another is checked too, so a card next to
+ * other numbers is found (#791). Not every digit window: that would flag most long numbers.
+ */
 export function hasCardNumber(text) {
-  for (const m of String(text).matchAll(/\d(?:[ -]?\d){12,18}/g)) {
-    const digits = m[0].replace(/\D/g, "");
-    let sum = 0;
-    for (let i = 0; i < digits.length; i++) {
-      let d = Number(digits[digits.length - 1 - i]);
-      if (i % 2 === 1) { d *= 2; if (d > 9) d -= 9; }
-      sum += d;
+  for (const m of String(text).matchAll(/\d(?:[ -]?\d)*/g)) {
+    const groups = m[0].split(/[ -]/);
+    const digits = groups.join("");
+    if (digits.length < 13) continue;
+    const edges = [0];
+    for (const g of groups) edges.push(edges[edges.length - 1] + g.length);
+    for (const a of edges) {
+      for (const b of edges) {
+        if (b - a >= 13 && b - a <= 19 && luhn(digits.slice(a, b))) return true;
+      }
     }
-    if (sum % 10 === 0) return true;
   }
   return false;
 }
@@ -57,9 +73,11 @@ export function classifyAction(action, hosts = {}) {
   if (text !== "" && Object.keys(redact(text).found).length > 0) return { level: "L4", kind: "change-security-settings", why: "the text to type holds a secret" };
   if (text !== "" && hasCardNumber(text)) return { level: "L4", kind: "change-security-settings", why: "the text to type holds a card number" };
   if (onHost(host, hosts.security)) return { level: "L4", kind: "change-security-settings", why: `${host} is marked as an account security host` };
-  const [level, kind] = VERBS[verb] ?? ["L2", "call-mcp-tool"];
+  // Own keys only: `constructor` or `__proto__` must not reach Object.prototype (#786).
+  const known = Object.hasOwn(VERBS, verb);
+  const [level, kind] = known ? VERBS[verb] : ["L2", "call-mcp-tool"];
   if (onHost(host, hosts.payments) && level !== "L0" && level !== "L1") return { level: "L3", kind: "spend", why: `${host} is marked as a payments host` };
-  if (!(verb in VERBS)) return { level, kind, why: "an action the table does not know" };
+  if (!known) return { level, kind, why: "an action the table does not know" };
   return { level, kind, why: `${verb}${host ? ` on ${host}` : ""}` };
 }
 

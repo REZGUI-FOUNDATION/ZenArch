@@ -1,0 +1,1 @@
+Computer and device action levels no longer crash on verbs such as `constructor`, find a card number typed next to other digit groups, and read camelCase capability names such as `disableAlarm` as L4 (thanks @reztahardz)
