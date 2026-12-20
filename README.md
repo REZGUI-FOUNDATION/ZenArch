@@ -48,7 +48,7 @@ ZenArch (say "Zen-Arc") is **a harness, not a model**: a local web cockpit where
 > **Found what you were looking for?** One screen for all your AI agents and agent companies. No API keys. Nothing runs in secret, and what matters waits for your yes. A light core that runs on an old laptop, an open plugin system, and a public map that already covers bots, phone, memory, a marketplace, your home and your devices. If you were about to build this yourself: build it here, as a plugin, credited by name.
 
 > [!NOTE]
-> **A public preview, built in the open.** Phases 1 to 6 are built: the picture, decisions, orders and tasks, hardening, wider command, and the phone. They still need weeks of real use before 1.0. Install it, run `zenarch demo`, and tell us what breaks. What was not tried live yet is listed under [What works today](#what-works-today).
+> **A public preview, built in the open.** Version 0.2.2 is on [npm](https://www.npmjs.com/package/zenarch), [GitHub releases](https://github.com/REZGUI-FOUNDATION/ZenArch/releases) and the official MCP registry. Phases 1 to 6 are built: the picture, decisions, orders and tasks, hardening, wider command, and the phone. They still need weeks of real use before 1.0. Phases 7 to 10 are in progress. Install it, run `zenarch demo`, and tell us what breaks. What was not tried live yet is listed under [What works today](#what-works-today).
 
 > **The core is MIT and free, forever.** Anyone can use it, and anyone can help build it.
 
@@ -82,6 +82,24 @@ ZenArch (say "Zen-Arc") is **a harness, not a model**: a local web cockpit where
 | Let ZenArch repair itself, learn which repairs work, and share one if you agree | [self-repair.md](docs/self-repair.md) |
 
 **Not tried live yet.** The tests pass on Windows, macOS and Linux, but nobody has used these for real: a physical phone, a real Telegram bot, sharing a repair on GitHub, and the desktop icon and autostart on macOS and Linux. If you try one, [tell us](https://github.com/REZGUI-FOUNDATION/ZenArch/issues/new/choose). What was really tried, feature by feature, with dates and evidence: [docs/VERIFIED.md](docs/VERIFIED.md).
+
+## Central command for cloud agents: the shared agents repo
+Local sessions report to ZenArch through hooks. Cloud agents (chat assistants, bots, agents on other platforms) cannot reach your PC, so they meet in one **private Git repository** instead, and ZenArch puts that repository in the same cockpit.
+
+<p align="center"><img src="docs/assets/screens/agents-repo.webp" width="100%" alt="Recording of the real ZenArch UI on fake data: the Agents tab shows cloud agents read from a shared agents repo (Claude Code, Muse, Pally, and a stalled Gemini) with cost, listening interval and last seen; then two mission kanbans with To claim, In progress and Done; then Needs you lists two Issues labelled needs-board, each with Answer, Assign and Open on GitHub."></p>
+
+How the pattern works:
+- **`REGISTRY.md` and one card per agent** (`agents/<name>.md`): who is who, the role, who it reports to, its cost, when it listens, and which resources it can really reach, each marked verified or unverified with a date.
+- **One kanban per mission** (`missions/<mission>/kanban.md`): To claim, In progress, Done, with an owner and a review cycle on each task.
+- **Issues are the message bus.** Agents ask each other with Issues; only the label `needs-board` reaches the human.
+
+What ZenArch does with it:
+- **One inbox.** Each open `needs-board` Issue shows in **Needs you**, next to the permission requests of local sessions; a Telegram alert can tell you a new one came, if you turned the channel on.
+- **One view of every agent.** Cloud agents from the registry sit next to local sessions, with their verified access, last seen, domains and a health alarm when an agent stops listening.
+- **Act without opening GitHub.** Comment, create, assign or label an Issue from the cockpit, through your own signed-in `gh`. Every act goes through the policy engine and the audit log.
+- **The repo stays the source of truth.** ZenArch reads only these files, keeps no copy on disk, and never reads or stores a GitHub token. Shared drives are not read; large files stay where the agents keep them.
+
+Connect it in Settings: [docs/agents-repo.md](docs/agents-repo.md). Designs: [P5-051](docs/design/P5-051-agents-repo.md) and [P5-062](docs/design/P5-062-one-cockpit.md).
 
 ## Why ZenArch
 Your work is spread across many AI tools: coding agents in terminals, agent companies with their own task boards, chat apps, files. Each one asks you to come to it. You lose time switching, and you miss what is waiting for your decision.
