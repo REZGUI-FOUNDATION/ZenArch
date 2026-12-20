@@ -28,9 +28,12 @@ export class CounterFold {
     if (!r.type.startsWith("hook.")) return;
     const session = field(r.data, "session_id");
     if (typeof session !== "string" || session === "") return;
-    const at = Date.parse(r.ts);
+    // A line whose time cannot be read still counts as a call, but never sets the start (#784): one NaN would
+    // make the minutes NaN for the whole session, and no minutes budget would ever fire. Infinity = no start yet.
+    const parsed = Date.parse(r.ts);
+    const at = Number.isNaN(parsed) ? Infinity : parsed;
     const a = this.#acc.get(session) ?? { first: at, calls: 0 };
-    if (r.type === "hook.session-start" || at < a.first) a.first = Math.min(a.first, at);
+    a.first = Math.min(a.first, at);
     if (r.type === "hook.pre-tool-use") a.calls += 1;
     const project = projectOf(field(r.data, "cwd"));
     if (project !== undefined) a.project = project;
@@ -40,7 +43,7 @@ export class CounterFold {
   counters(now: Date): Map<string, Counters> {
     const out = new Map<string, Counters>();
     for (const [session, a] of this.#acc) {
-      const minutes = Math.max(0, Math.floor((now.getTime() - a.first) / 60_000));
+      const minutes = Number.isFinite(a.first) ? Math.max(0, Math.floor((now.getTime() - a.first) / 60_000)) : 0;
       out.set(session, { ...(a.project !== undefined ? { project: a.project } : {}), values: { "tool-calls": a.calls, minutes } });
     }
     return out;
