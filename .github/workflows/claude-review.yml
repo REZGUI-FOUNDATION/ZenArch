@@ -79,7 +79,7 @@ jobs:
         run: |
           jq -r '[.[] | select(.type == "result")] | last
             | if .subtype == "success" and (.is_error | not) then .result
-              else "No review: the run stopped early (\(.subtype)). Cap: $\(env.MAX_USD)." end' "$RESULT" > comment.md
+              else "No review: the run stopped early (\(.subtype)). Cap: $\(env.MAX_USD). Error: \((.result // "none") | tostring | .[0:300])" end' "$RESULT" > comment.md
           if grep -q 'sk-ant-' comment.md; then echo "The comment holds a key: not posted." >&2; exit 1; fi
           cost=$(jq -r '[.[] | select(.type == "result")] | last | .total_cost_usd // 0 | . * 100 | round / 100' "$RESULT")
           printf '\n\n<sub>Claude review of %s, cost $%s, model %s. Comment only: it never blocks a merge.</sub>\n' \
