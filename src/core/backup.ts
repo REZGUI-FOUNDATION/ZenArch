@@ -40,7 +40,9 @@ export function backupHome(home: string, destParent: string, now: Date = new Dat
   const root = path.resolve(home);
   const folder = path.join(path.resolve(destParent), `zenarch-backup-${stamp(now)}`);
   const rel = path.relative(root, folder);
-  if (rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel))) throw new Error("the backup folder must be outside the data home");
+  // Outside means `..` or `../...`; a folder named `..bk` inside the home is inside (#785).
+  const outside = rel === ".." || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel);
+  if (rel === "" || !outside) throw new Error("the backup folder must be outside the data home");
   // A destination that does not exist yet is made (board 18/12/2026); the backup folder itself must be new.
   mkdirSync(path.dirname(folder), { recursive: true, mode: 0o700 });
   mkdirSync(folder, { recursive: false, mode: 0o700 });
