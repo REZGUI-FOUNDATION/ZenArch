@@ -24,14 +24,14 @@ function Tile({ kind, n, help, t }: { kind: Kind; n: number; help?: string; t: T
 
 function Window({ label, pct, resets, t, lang }: { label: Key; pct: number | undefined; resets: string | undefined; t: T; lang: Lang }) {
   if (pct === undefined) return resetPast(resets, Date.now()) ? (
-    <div className="min-w-0 flex-1">
+    <div className="min-w-0 grow basis-24">
       <p className="text-sm">{t(label)}</p>
       <p className="mt-1 text-xs text-stone">{t("top.resetPast", { time: clock(resets!, lang) })}</p>
     </div>
   ) : null;
   return (
-    <div className="min-w-0 flex-1">
-      <p className="flex justify-between gap-2 text-sm"><span>{t(label)}</span><span className="font-semibold tabular-nums">{percent(pct, lang)}</span></p>
+    <div className="min-w-0 grow basis-24">
+      <p className="flex flex-wrap justify-between gap-x-2 text-sm"><span>{t(label)}</span><span className="font-semibold tabular-nums">{percent(pct, lang)}</span></p>
       <progress className="meter mt-1.5" max={100} value={Math.min(100, Math.max(0, pct))} aria-label={t(label)} />
       {resets !== undefined && <p className="mt-1 text-xs text-stone">{t("top.resets", { time: clock(resets, lang) })}</p>}
     </div>
@@ -53,7 +53,7 @@ export function StatTiles({ counts, needs, oldest, quota: sent, t, lang }: Props
       <div className="col-span-2 flex flex-col gap-2 rounded-xl border border-hairline bg-raised p-4 md:col-span-4 xl:col-span-1">
         <h2 className="text-sm text-stone">{t("tiles.quota")}</h2>
         {quota.recorded ? (
-          <div className="flex gap-5">
+          <div className="flex flex-wrap gap-x-5 gap-y-3">
             <Window label="top.fiveHour" pct={quota.fiveHourPct} resets={quota.fiveHourResetsAt} t={t} lang={lang} />
             <Window label="top.sevenDay" pct={quota.sevenDayPct} resets={quota.sevenDayResetsAt} t={t} lang={lang} />
           </div>
