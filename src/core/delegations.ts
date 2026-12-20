@@ -68,9 +68,14 @@ export function activeDelegation(home: string, task: string): Delegation | undef
   return readDelegations(home).find((d) => d.task === task && d.ended === undefined);
 }
 
+/** The register id of an agent source, `session:<id>`, whether or not its id already carries the prefix (#789). */
+const registerId = (source: Source): string | undefined =>
+  source.kind === "agent" && source.id !== undefined ? `session:${source.id.replace(/^session:/, "")}` : undefined;
+
 /** True when the source is the lead of a running delegation. */
 export function isActiveLead(home: string, source: Source): boolean {
-  return source.kind === "agent" && source.id !== undefined && readDelegations(home).some((d) => d.ended === undefined && d.lead === `session:${source.id}`);
+  const id = registerId(source);
+  return id !== undefined && readDelegations(home).some((d) => d.ended === undefined && d.lead === id);
 }
 
 /** The chain from a task up to its root, the task first. Uses the latest delegation of each task. Pure. */
@@ -126,7 +131,7 @@ export function startDelegation(home: string, source: Source, input: { task: str
   const all = readDelegations(home);
   if (all.some((d) => d.task === input.task && d.ended === undefined)) throw new Error("this task is already with a lead");
   if (input.parent !== undefined) {
-    const asker = source.kind === "agent" && source.id !== undefined ? `session:${source.id.replace(/^session:/, "")}` : undefined;
+    const asker = registerId(source);
     if (source.kind !== "human" && asker === undefined) refuseDelegation(home, source, input.task, "not-a-lead", now);
     const reason = checkChild(all, { parent: input.parent, lead: input.lead, ...(asker === undefined ? {} : { asker }) });
     if (reason !== undefined) refuseDelegation(home, source, input.task, reason, now);
