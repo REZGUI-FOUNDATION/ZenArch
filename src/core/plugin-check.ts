@@ -13,7 +13,7 @@ import { redact } from "../sensors/secrets.mjs";
 
 export type CheckResult = "pass" | "warn" | "fail";
 export interface CheckLine { item: string; result: CheckResult; detail: string }
-export interface CheckReport { name?: string; version?: string; treeHash?: string; lines: CheckLine[]; ok: boolean }
+export interface CheckReport { name?: string; version?: string; treeHash?: string; license?: string; lines: CheckLine[]; ok: boolean }
 
 /** An exact version: 1.2.3 with an optional pre-release and build part. No range, tag, git or URL. */
 const EXACT = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$/;
@@ -86,6 +86,7 @@ export function checkPlugin(dir: string, lockedHash?: string): CheckReport {
   const scripts = installScripts(pkg);
   add("install scripts", scripts.length > 0 ? "fail" : "pass", scripts.length > 0 ? `refused: ${scripts.join(", ")}` : "none");
   const license = typeof pkg["license"] === "string" ? pkg["license"].trim() : "";
+  if (license !== "") report.license = license; // the whole SPDX expression, for the lock (#793)
   if (license === "") add("license", "fail", "missing");
   else if (USUAL_LICENSES.includes(license)) add("license", "pass", license);
   else add("license", "warn", `${license} is outside the usual list (${USUAL_LICENSES.join(", ")}); read it before you accept`);

@@ -50,7 +50,7 @@ export function acceptPlugin(home: string, dir: string, now: Date = new Date()):
   const reasons = blockers(report);
   if (reasons.length > 0 || !report.name || !report.version || !report.treeHash) throw new Error(`cannot accept: ${reasons.join("; ") || "no manifest"}`);
   const lock = readLock(home);
-  const license = report.lines.find((l) => l.item === "license")?.detail.split(" ")[0] ?? "";
+  const license = report.license ?? "";
   const before = lock.plugins[report.name];
   const copy = keepCopy(home, folder, report.name, report.treeHash);
   const entry: LockEntry = { version: report.version, folder, treeHash: report.treeHash, license, acceptedAt: now.toISOString(), copy };
@@ -65,10 +65,11 @@ export function acceptPlugin(home: string, dir: string, now: Date = new Date()):
   return { name: report.name, entry, report };
 }
 
-// Copy the accepted folder (without .git) to <home>/plugins/accepted/<name>-<hash 12>/; reused when it exists.
+// Copy the accepted folder (without its top .git) to <home>/plugins/accepted/<name>-<hash 12>/; reused when it exists.
+// Only the top .git is left out, as in treeHash: a nested .git is part of the hash, so the copy keeps it (#783).
 function keepCopy(home: string, folder: string, name: string, hash: string): string {
   const target = resolveInside(home, `plugins/accepted/${name.replace(/[^a-z0-9.-]/g, "_")}-${hash.slice(0, 12)}`);
-  if (!existsSync(target)) cpSync(folder, target, { recursive: true, filter: (src) => path.basename(src) !== ".git" });
+  if (!existsSync(target)) cpSync(folder, target, { recursive: true, filter: (src) => path.relative(folder, src) !== ".git" });
   return target;
 }
 
