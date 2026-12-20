@@ -22,6 +22,8 @@ export function chatRoute(home: string): Route {
       // One more check message to a live session (the "check again" button); never the text of the board.
       const body = await readJsonWrite(req, res);
       if (body === undefined) return true;
+      // `null`, a number or an array is valid JSON but not a request: 400, never a TypeError and a 500 (#794).
+      if (body === null || typeof body !== "object" || Array.isArray(body)) return reply(res, 400, { error: "the body is a JSON object" });
       const id = (body as { session?: unknown }).session;
       if (!isValidSessionId(id) || !isLive(home, id)) return reply(res, 409, { error: "no live chat for this session" });
       sendProbe(home, id, Date.now(), true);
