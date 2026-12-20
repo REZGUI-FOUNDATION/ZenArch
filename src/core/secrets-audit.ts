@@ -58,23 +58,27 @@ export function auditSecretsWritten(home: string, now: Date, audit: AuditFn, pla
   const seen = new Set(done);
   let count = 0;
   const next: Places = new Map();
-  for (const day of days) {
-    const { records, place } = newLines(home, day, places);
-    if (place !== undefined) next.set(day, place);
-    for (const r of records) {
-      if (seen.has(r.id)) continue;
-      const d = (typeof r.data === "object" && r.data !== null ? r.data : {}) as Record<string, unknown>;
-      const file = typeof d["file_path"] === "string" ? path.basename(d["file_path"].replace(/\\/g, "/")) : "unknown";
-      const kinds = Array.isArray(d["kinds"]) ? d["kinds"].filter((k) => typeof k === "string") : [];
-      audit({ action: "secret.written", target: file, detail: { kinds, session: typeof d["session_id"] === "string" ? d["session_id"] : undefined, record: r.id } });
-      seen.add(r.id);
-      done.push(r.id);
-      count += 1;
+  try {
+    for (const day of days) {
+      const { records, place } = newLines(home, day, places);
+      if (place !== undefined) next.set(day, place);
+      for (const r of records) {
+        if (seen.has(r.id)) continue;
+        const d = (typeof r.data === "object" && r.data !== null ? r.data : {}) as Record<string, unknown>;
+        const file = typeof d["file_path"] === "string" ? path.basename(d["file_path"].replace(/\\/g, "/")) : "unknown";
+        const kinds = Array.isArray(d["kinds"]) ? d["kinds"].filter((k) => typeof k === "string") : [];
+        audit({ action: "secret.written", target: file, detail: { kinds, session: typeof d["session_id"] === "string" ? d["session_id"] : undefined, record: r.id } });
+        seen.add(r.id);
+        done.push(r.id);
+        count += 1;
+      }
     }
-  }
-  if (count > 0) {
-    const doc: { v: number; ids: string[] } = { v: 1, ids: done.slice(-KEEP) };
-    writeDoc(home, AUDITED_DOC, doc);
+  } finally {
+    // Also when an audit failed part way: the ids audited before it are saved, so the next round skips them (#790).
+    if (count > 0) {
+      const doc: { v: number; ids: string[] } = { v: 1, ids: done.slice(-KEEP) };
+      writeDoc(home, AUDITED_DOC, doc);
+    }
   }
   // Only now: a round that failed reads the same lines again.
   places.clear();
