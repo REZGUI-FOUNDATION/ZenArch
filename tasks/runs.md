@@ -2,7 +2,7 @@
 
 One row per unattended run (since 15/12/2026). How it works: [README.md](README.md). A run takes only its own rows, in the order its brief gives. A run with nothing left to build ends with its report.
 
-**Phases 1 to 6 go on (the board, 16/12/2026).** The order: the open build rows of phases 1 to 5, then phase 6, then the clean-up rows P6-082 to P6-087. The run `desk` (worked from the maintainer's PC) holds all of them. The cloud runs `policy`, `policy-2`, `needs-you`, `lead-review`, `alerts` and `phase-6` ended: a session of one of them that comes back builds nothing and stops. Phases 7 to 10 stay paused: no new row and no new pull request. This holds over every other line of this file until the board changes this paragraph.
+**Phases 1 to 6 go on (the board, 16/12/2026).** The order: the open build rows of phases 1 to 5, then phase 6, then the clean-up rows P6-082 to P6-087. The run `desk` (worked from the maintainer's PC) holds all of them. The cloud runs `policy`, `policy-2`, `needs-you`, `lead-review`, `alerts` and `phase-6` ended: a session of one of them that comes back builds nothing and stops. Phases 7 to 10 stay paused: no new row and no new pull request, **except** the Pro week (the board, 20/12/2026): the run `phase-7` is open again for the Pro week workers (queue: agents-core `queue/PRO_WEEK.md`), and the run `phase-8` opens once `phase-7` has no ready row left. Phases 9 and 10 stay paused. This holds over every other line of this file until the board changes this paragraph.
 
 | Key | Run | Branch or log | Rows |
 |---|---|---|---|
