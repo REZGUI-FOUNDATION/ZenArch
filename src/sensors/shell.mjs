@@ -133,6 +133,7 @@ export function splitShell(text, dialect = "bash", depth = 0) {
         i += 2;
         continue;
       }
+      if (c === ">" && s[i + 1] === "&") i++; // `>& file` writes stdout and stderr to the file (#782)
       target = c === ">";
       if (c === "<") target = false;
     } else if (c === "(" || c === ")" || (ps && (c === "{" || c === "}"))) {

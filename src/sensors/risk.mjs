@@ -47,7 +47,7 @@ export function isInside(p, dir) {
   const win = /^[a-z]:/i.test(p);
   const a = win ? p.toLowerCase() : p;
   const b = win ? dir.toLowerCase() : dir;
-  return a === b || a.startsWith(b === "/" ? "/" : `${b}/`);
+  return a === b || a.startsWith(b.endsWith("/") ? b : `${b}/`); // a root (`/`, `c:/`) ends in `/` already (#788)
 }
 
 /** True when the normalized path is the settings file of an agent tool. */
