@@ -29,7 +29,8 @@ export class IsolationError extends Error {
 
 function inside(root: string, target: string): boolean {
   const rel = path.relative(root, target);
-  return rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel));
+  // `..` or `../x` leaves the root; a name such as `..cache` inside it does not (as #785).
+  return rel === "" || (rel !== ".." && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel));
 }
 
 function readPath(spec: string, userHome: string): string {

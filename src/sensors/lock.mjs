@@ -16,7 +16,8 @@ const EDIT_TOOLS = new Set(["Edit", "Write", "NotebookEdit"]);
 
 function within(parent, child) {
   const rel = path.relative(path.resolve(parent), path.resolve(child));
-  return rel !== "" && !rel.startsWith("..") && !path.isAbsolute(rel);
+  // `..` or `../x` leaves the folder; a file such as `..env` inside it does not (as #785).
+  return rel !== "" && rel !== ".." && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel);
 }
 
 /** The local time of an ISO instant as HH:MM. */
