@@ -11,7 +11,8 @@ export const MOTION_KINDS = Object.freeze(["vehicle", "machine"]);
 /** Words in a capability name that disable, bypass, override, arm or disarm a function: L4 on any device. */
 export const SAFETY_WORDS = Object.freeze(["disable", "bypass", "override", "arm", "disarm", "silence", "test"]);
 
-const words = (name) => String(name).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+// camelCase and PascalCase are split before lowercasing, so `disableAlarm` holds the word `disable` (#792).
+const words = (name) => String(name).replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/([A-Z])([A-Z][a-z])/g, "$1 $2").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
 
 /**
  * The level of one action: `device` is `{ kind }`, `capability` is `{ name, safety? }` as the plugin declared them.
