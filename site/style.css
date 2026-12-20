@@ -90,6 +90,10 @@ main > section.hero { border-top: 0; padding-top: clamp(24px, 5vw, 56px); }
 .frame .chrome { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--hairline); font: 12px/1 var(--mono); color: var(--stone); }
 .frame .chrome svg { width: 16px; height: 16px; }
 .frame img { display: block; width: 100%; }
+.frame { position: relative; }
+.frame video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--sunken); }
+.clip-play { position: absolute; inset-inline-end: 10px; top: 10px; min-height: 32px; padding: 4px 12px; border: 1px solid var(--border); border-radius: 6px; background: color-mix(in srgb, var(--surface) 88%, transparent); color: var(--ink); font: 600 13px/1 var(--sans); cursor: pointer; }
+.clip-play:hover { border-color: var(--ink); }
 .frame figcaption, figure > figcaption { font-size: 13px; color: var(--stone); padding: 10px 12px; }
 .frame + .caption { font-size: 13px; color: var(--stone); margin-top: 10px; }
 

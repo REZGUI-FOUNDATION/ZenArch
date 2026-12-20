@@ -1,4 +1,4 @@
-// The only script of the homepage. Without it the pages still work: no copy buttons and no progress numbers.
+// The only script of the homepage. Without it the pages still work: no copy buttons, no progress numbers, and the clips just autoplay.
 // Copy buttons: copy the command in the <pre> next to the button.
 for (const b of document.querySelectorAll("button.copy")) {
   const pre = b.parentElement.querySelector("pre");
@@ -52,4 +52,44 @@ if (slots.length) {
       }
     })
     .catch(() => {}); // silent: no numbers is the designed fallback
+}
+
+// Live clips: they play only while on screen, and each has a Pause button (WCAG 2.2.2).
+// With reduced motion they stay on their poster until Play is pressed.
+const clips = document.querySelectorAll("video.clip");
+if (clips.length) {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const words = document.documentElement.lang === "ar" ? ["تشغيل", "إيقاف"] : ["Play", "Pause"];
+  const play = (v) => v.play().catch(() => {}); // silent: the poster stays
+  for (const v of clips) {
+    if (still) { // autoplay already began: stop it
+      v.pause();
+      v.autoplay = false;
+      v.removeAttribute("autoplay");
+      v.load(); // back to the poster
+      v.dataset.held = ""; // only Play starts it
+    }
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "clip-play";
+    b.textContent = v.paused ? words[0] : words[1];
+    b.style.top = `${v.offsetTop + 12}px`;
+    b.addEventListener("click", () => {
+      if (v.paused) { delete v.dataset.held; play(v); } else { v.dataset.held = ""; v.pause(); }
+    });
+    v.addEventListener("play", () => { b.textContent = words[1]; });
+    v.addEventListener("pause", () => { b.textContent = words[0]; });
+    v.parentElement.append(b);
+  }
+  if ("IntersectionObserver" in window) {
+    const seen = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) e.target.pause();
+        else if (!("held" in e.target.dataset)) play(e.target);
+      }
+    }, { threshold: 0.25 });
+    for (const v of clips) seen.observe(v);
+  } else if (!still) {
+    for (const v of clips) play(v);
+  }
 }

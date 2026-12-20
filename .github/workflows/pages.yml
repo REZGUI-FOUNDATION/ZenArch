@@ -38,7 +38,7 @@ jobs:
           key="$(printf ZenArch | sha256sum | cut -c1-32)" # the public IndexNow name of this site, not a secret
           printf %s "$key" > "_site/$key.txt"
           mkdir _site/diagrams _site/screens
-          cp docs/assets/screens/*.webp _site/screens/
+          cp docs/assets/screens/*.webp docs/assets/screens/*.mp4 _site/screens/
           cp docs/assets/diagrams/hero.svg docs/assets/diagrams/promise.svg docs/assets/diagrams/growing.svg _site/diagrams/
           mkdir _site/fonts
           f=ui/node_modules/@fontsource-variable; a=ui/node_modules/@fontsource/ibm-plex-sans-arabic

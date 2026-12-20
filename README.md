@@ -34,11 +34,8 @@
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screens/cockpit-dark.webp">
-    <img src="docs/assets/screens/cockpit-light.webp" width="100%" alt="The ZenArch cockpit in light mode, running zenarch demo with fake data: four tiles (needs you, working, stuck, idle), the Claude quota, a command map of sessions and agents around your assistant, the Needs you list and live activity.">
-  </picture>
-  <br><sub>Real screenshot of <code>zenarch demo</code> (fake data). More: <a href="docs/assets/screens/zenarch-demo.webp">animated demo</a> · <a href="docs/assets/screens/chat-local-light.webp">chat</a> · <a href="docs/assets/screens/cockpit-arabic.webp">Arabic, right to left</a> · <a href="docs/assets/screens/cockpit-phone.webp">phone</a> · <a href="docs/assets/screens/decisions.webp">a decision</a> · <a href="docs/assets/screens/tasks.webp">tasks</a> · <a href="docs/assets/screens/health.webp">health</a></sub>
+  <img src="docs/assets/screens/live-cockpit.webp" width="100%" alt="Recording of the real ZenArch cockpit on fake demo data: sessions start and stop work, a stuck session recovers, a new permission request raises Needs you from 3 to 4, then answered requests bring it down to 2, while the tiles, the network map and the Needs you list update live.">
+  <br><sub>Real recording of <code>zenarch demo</code> (fake data). More: <a href="docs/assets/screens/zenarch-demo.webp">animated tour</a> · <a href="docs/assets/screens/live-needs.webp">a permission request, live</a> · <a href="docs/assets/screens/live-tasks.webp">tasks, live</a> · <a href="docs/assets/screens/cockpit-light.webp">light</a> and <a href="docs/assets/screens/cockpit-dark.webp">dark</a> screenshots · <a href="docs/assets/screens/cockpit-arabic.webp">Arabic, right to left</a> · <a href="docs/assets/screens/cockpit-phone.webp">phone</a> · <a href="docs/assets/screens/decisions.webp">a decision</a> · <a href="docs/assets/screens/tasks.webp">tasks</a> · <a href="docs/assets/screens/health.webp">health</a></sub>
 </p>
 
 <p align="center"><img src="docs/assets/diagrams/hero.svg" width="100%" alt="ZenArch, the human gateway to everything: one human at the top, in command, with a normal and a godmode switch; ZenArch in the middle; signals flowing up from coding agents, agent companies, models, bots and channels, your computer, and later home and devices. What needs you flows up; your decisions flow down."></p>
@@ -63,7 +60,7 @@ ZenArch (say "Zen-Arc") is **a harness, not a model**: a local web cockpit where
 
 ## What works today
 
-<p align="center"><img src="docs/assets/screens/zenarch-demo.webp" width="100%" alt="Animated tour of zenarch demo with fake data: the cockpit, the Needs you page with a permission request, the answer Allow, the task board, the audit log, the Health page, a chat with a local model, then the cockpit in Arabic."></p>
+<p align="center"><img src="docs/assets/screens/live-needs.webp" width="100%" alt="Recording of the real Needs you page on fake demo data: a Bash permission request from the shop-site session arrives with risk level L2, it is opened and shows the command npm run build, Allow is pressed, and the card leaves the list."></p>
 
 | You can | More |
 |---|---|
@@ -176,7 +173,7 @@ zenarch update      # check for a newer version (only when you run it)
 - Tried live on Windows only. macOS and Linux are not checked live yet (P1-017, P1-018).
 
 ### Chat with Claude from the cockpit
-<p align="center"><img src="docs/assets/screens/chat-local-light.webp" width="100%" alt="Cockpit chat with a local model on demo data: the question, then a Markdown reply with a TypeScript code block and a table."></p>
+<p align="center"><img src="docs/assets/screens/live-chat.webp" width="100%" alt="Recording of the real cockpit chat on fake demo data: a question is typed letter by letter, then the reply of a local test model streams in word by word as Markdown, with a numbered list and a bash code block with a Copy button."></p>
 
 Type in the chat box; your own Claude Code answers there. **No terminal opens.** ZenArch runs the `claude` you installed, unmodified, in its official headless mode (`claude -p`) on your own login: no API key, no token, nothing to register (board amendment of 18/12/2026, AGENTS.md rule 4). On the connect screen, one button runs one short check and makes Claude your assistant.
 - **Permissions** come as cards in the chat and in **Needs you**, with Allow and Deny; no answer in two minutes is a deny.
