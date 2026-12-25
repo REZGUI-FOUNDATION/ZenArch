@@ -46,7 +46,7 @@ jobs:
             "$a/files/ibm-plex-sans-arabic-arabic-400-normal.woff2" "$a/files/ibm-plex-sans-arabic-arabic-600-normal.woff2" _site/fonts/
           for p in "$f/inter" "$f/jetbrains-mono" "$a"; do printf '%s\n\n' "== $(basename "$p")" >> _site/fonts/LICENSES.txt; cat "$p/LICENSE" >> _site/fonts/LICENSES.txt; done
           node scripts/roadmap-data.mjs _site/roadmap.json # the only source of the numbers on roadmap.html
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _site
 
