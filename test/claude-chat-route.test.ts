@@ -134,7 +134,7 @@ test("a reply cut by the silence limit is kept in the thread, marked cut; Try ag
     const msgs = readMessages(home, "_local");
     assert.deepEqual(msgs.map((m) => [m.dir, m.cut === true]), [["in", false], ["out", true]], "the words that arrived survive a reload");
     assert.equal(kept?.replyTo, msgs[0]?.id);
-  }, { silenceMs: 300 });
+  }, { silenceMs: 2000 }); // the clock starts at spawn: a slow Node start on a CI runner must not cut before the first words
   await withZen({ FAKE_CLAUDE: "crash" }, async ({ home, post }) => {
     await post("/api/chat/claude", { text: "hi" });
     const again = await post("/api/chat/claude", { text: "hi", again: true });

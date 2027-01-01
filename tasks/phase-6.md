@@ -168,6 +168,7 @@ From the first outside user's trial. Goes out in 0.2.3.
 | P6-165 | Permissions with no terminal: `zenarch mcp --permission` as the run's `--permission-prompt-tool`, the policy engine first, else a decision card; no answer is a deny | feat | ✅ done | any | P6-164 | [chat](../docs/chat.md) |
 | P6-166 | The cockpit chat, the Claude tile (green after its one check), plans and the health part `model` use headless Claude; channels stay as the advanced mode | feat | ✅ done | any | P6-164, P6-165 | [chat](../docs/chat.md) |
 | P6-167 | Build the big start banner of P6-162: our own block letters, one reveal of at most 12 frames, the small mark under 70 columns, plain and still when quiet; waits for the board to see the drawing | feat | 🙋 board | any | P6-162 | [design](../docs/design/P6-162-start-banner.md) |
+| P6-168 | Make the headless chat test "a reply cut by the silence limit" steady (cut before the first words on a slow macOS runner) | bug | ✅ done | any | P6-166 | [chat](../docs/chat.md) |
 
 ## I. Honest status (M6-H, the board, 18/12/2026)
 Seven additions from an outside review, and the release checks. Goes out in 0.2.2.
